@@ -19,7 +19,7 @@ Related: the sketch template `list/card-grid` is a grid of records that people f
 ## States
 
 - `grid`: the heading Home and Customize. The cards in one order. A card is Small (1 column), Medium (2 columns) or Large (the full row). The grid has 4 columns from 960 px. Opens on: the address of the page.
-- `edit`: the bar has Add a card, Reset, Cancel and Done. A line says how to move a card. Each card has a dashed outline and a head on one line: a handle to drag and the title. A card with room shows Move earlier, Move later, a size button and Hide as buttons. A card narrower than 340 px shows one card menu button in their place. Opens on: Customize.
+- `edit`: the bar has Add a card, Reset, Cancel and Done. A line says how to move a card. Each card has a dashed outline and a head on one line: a handle to drag and the title. A card with room shows Move earlier, Move later, a size button and Hide as buttons. A card with less than 340 px of room inside its padding shows one card menu button in their place. Opens on: Customize.
 - `size-menu`: a menu below the size button of a wide card, with Small, Medium and Large. The current size has a check mark. Opens on: the size button.
 - `card-menu`: the card menu of a narrow card, with Move earlier, Move later, then Small, Medium and Large, then Hide. The first card has Move earlier off, and the last card has Move later off. Opens on: the menu button of a narrow card.
 - `catalog`: a popover with each hidden card and its Add button. Opens on: Add a card. An added card goes to the end, Small.
