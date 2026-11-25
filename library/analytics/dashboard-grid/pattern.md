@@ -1,10 +1,10 @@
-# Customizable card grid
+# Dashboard grid
 
 Source: Mercury public demo, https://demo.mercury.com/dashboard, the Customize menu of the home page, and a study of the dashboard grids of Grafana, Kibana, react-grid-layout and Apple widgets.
 Captured: 2026-11-25, recorded by an agent
 Best for: a dashboard home where each person chooses which cards to see, their order and their size, and the same layout must hold from a phone to a wide screen.
 Row opens: no rows. Each card opens its own page.
-Related: `analytics/balance-card`, `analytics/quick-actions`, `analytics/account-list`, `analytics/summary-card` and `analytics/cashflow-chart` are cards that this grid holds.
+Related: the sketch template `list/card-grid` is a grid of records that people find by picture, not a dashboard. `analytics/balance-card`, `analytics/action-row`, `analytics/account-list`, `analytics/summary-card` and `analytics/cashflow-chart` are cards that this grid holds.
 
 ## Scenarios
 
@@ -24,8 +24,8 @@ Related: `analytics/balance-card`, `analytics/quick-actions`, `analytics/account
 - `catalog`: a popover with each hidden card and its Add button. Opens on: Add a card. An added card goes to the end, Small.
 - `dragging`: the card under the pointer is lifted, with a shadow, and follows the pointer. When it enters another card, the 2 cards change places and the others slide. On release it slides into its place. Opens on: a drag of a handle.
 - `card-hidden`: the card is gone, the others close the gap, and the line says how to add it again, with Undo. Opens on: Hide.
-- `tablet`: 2 columns. A Large card and a Medium card take the full row. The order is the same. Opens on: a grid from 560 to 959 px wide.
-- `phone`: 1 column, every card takes the full row, in the same order. Opens on: a grid less than 560 px wide.
+- `tablet`: 2 columns. A Large card and a Medium card take the full row. The order is the same. Opens on: a grid from 560 to 959 px wide. The sketch state narrows the page to 820 px.
+- `phone`: 1 column, every card takes the full row, in the same order. Opens on: a grid less than 560 px wide. The sketch state narrows the page to 390 px.
 - `loading`: each card has its title and pulsing lines. Opens on: the first load.
 - `no-cards`: in the edit mode, a frame says that Home has no cards and that Add a card adds one. Opens on: Hide on the last card.
 
@@ -51,5 +51,5 @@ Related: `analytics/balance-card`, `analytics/quick-actions`, `analytics/account
 ## Notes
 
 - Every product in the study has an edit mode, so a card does not move by accident.
-- The sketch tool "Try a width" above the page is not part of the pattern. It narrows the page so that the reflow can be seen.
+- The cards have general names and placeholder bodies, because the grid is the pattern. A product puts its own cards in the grid.
 - Left out, because only the source has them: the cards of the source's own product and their data.

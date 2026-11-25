@@ -37,6 +37,7 @@ Related: `analytics/filter-bar` sets the range and the direction. `analytics/flo
 
 ## Hard cases
 
+- Every view, loading and empty keep the same chart height, so the page below the chart does not jump.
 - Negative net: the net line goes below the zero line, and the total has a minus sign.
 - One period far larger than the others: the value axis keeps 3 grid lines, with the zero line in the middle, so the small periods stay flat. The tooltip gives their values.
 - Many periods: a long range by month gives many thin bars. Offer Quarter for a range of more than 12 months.

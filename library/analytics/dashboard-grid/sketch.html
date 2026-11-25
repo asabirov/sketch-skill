@@ -2,22 +2,21 @@
 <!--
   Best for: a dashboard home where each person chooses which cards to see, their order and their size, and the same layout must hold from a phone to a wide screen.
   Row opens: no rows. Each card opens its own page.
-  Related: analytics/balance-card, analytics/quick-actions, analytics/account-list, analytics/summary-card and analytics/cashflow-chart are cards that this grid holds.
+  Related: the sketch template list/card-grid is a grid of records that people find by picture, not a dashboard. analytics/balance-card, analytics/action-row, analytics/account-list, analytics/summary-card and analytics/cashflow-chart are cards that this grid holds.
   The grid keeps one order of cards for all widths. Each card has a size: Small (1 column), Medium (2 columns) or Large (the full row). The grid has 4 columns from 960 px, 2 from 560 px and 1 below it. A size never takes more than the full row.
   Customize opens the edit mode. In it, each card has a handle to drag, Move earlier and Move later, a size menu and Hide. Add a card opens a catalog of the hidden cards. Reset restores the default. Cancel undoes every change, and Done keeps them.
   A line below the bar says what the last change did, with Undo. A screen reader hears the same line.
-  The bar above the page, "Try a width", is a sketch tool and not part of the pattern. It narrows the page so the reflow can be seen.
+  The states tablet and phone narrow the page, so the reflow shows at any window width.
   Transition values, from transitions.json: when the order, a size or the column count changes, each card slides from its old place to its new place in 250 ms, cubic-bezier(0.2, 0, 0, 1). With reduced motion the cards jump.
   No value in this file is a design-system token.
 -->
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Customizable card grid</title>
+<title>Dashboard grid</title>
 <link rel="stylesheet" href="../../../assets/sketch.css">
 <style>
-  [data-sketch] .cg_tool { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 auto 12px; max-width: 1120px; padding: 8px 12px; border: 1px dashed var(--sketch-muted); border-radius: var(--sketch-wobble); color: var(--sketch-muted); font-size: 13px; }
-  [data-sketch] .cg_frame { max-width: var(--cg-w, 1120px); margin: 0 auto; transition: max-width 600ms ease-in-out; }
+  [data-sketch] .cg_frame { max-width: var(--cg-w, 1120px); margin: 0 auto; }
   [data-sketch] .cg_page { max-width: none; }
   [data-sketch] .cg_page :is(h1, h2, p) { margin: 0; }
   [data-sketch] .cg_head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
@@ -53,29 +52,21 @@
   [data-sketch] .cg_catalog ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
   [data-sketch] .sketch-menu-item[aria-checked="false"] > :first-child { visibility: hidden; }
   [data-sketch] .cg_sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  @media (prefers-reduced-motion: reduce) { [data-sketch] .cg_frame { transition: none; } [data-sketch] .cg_pulse { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { [data-sketch] .cg_pulse { animation: none; } }
 </style>
 <body data-sketch>
 <section data-state="grid"></section>
 <section data-state="edit" data-edit></section>
-<section data-state="size-menu" data-edit data-open-size="cashflow"></section>
+<section data-state="size-menu" data-edit data-open-size="chart"></section>
 <section data-state="catalog" data-edit data-open-catalog></section>
-<section data-state="dragging" data-edit data-drag="accounts"></section>
-<section data-state="card-hidden" data-edit data-hide="bills"></section>
+<section data-state="dragging" data-edit data-drag="list"></section>
+<section data-state="card-hidden" data-edit data-hide="count"></section>
 <section data-state="tablet" data-width="820"></section>
 <section data-state="phone" data-width="390"></section>
 <section data-state="loading" data-loading></section>
 <section data-state="no-cards" data-edit data-none></section>
 
 <template id="page">
-  <div class="cg_tool" role="group" aria-label="Sketch tool, not part of the pattern">
-    <span>Sketch tool. Try a width:</span>
-    <div class="sketch-segmented" role="radiogroup" aria-label="Width of the page">
-      <label><input type="radio" name="w___s__" value="390">Phone</label>
-      <label><input type="radio" name="w___s__" value="820">Tablet</label>
-      <label><input type="radio" name="w___s__" value="1120">Desktop</label>
-    </div>
-  </div>
   <div class="cg_frame" data-frame>
     <main class="sketch-main cg_page" data-page>
       <div class="cg_head">
@@ -89,17 +80,18 @@
 </template>
 
 <script>
+  // General card bodies: the grid is the pattern, not the content of each card.
   const all_cards = {
-    balance: {title: 'Balance', body: '<span class="cg_big">€1,284,300</span><span class="sketch-muted">Across 4 accounts</span>'},
-    actions: {title: 'Quick actions', body: '<div class="sketch-row"><button class="sketch-button" type="button" data-sketch-toast="Send money (sample)">Send</button><button class="sketch-button secondary" type="button" data-sketch-toast="Request (sample)">Request</button></div>'},
-    spend: {title: 'Card spend', body: '<span class="cg_big">€18,420</span><span class="sketch-meter" role="img" aria-label="61% of the limit"><i style="width:61%"></i></span><span class="sketch-muted">61% of the monthly limit</span>'},
-    cashflow: {title: 'Cash flow', body: '<div class="cg_bars" aria-hidden="true"><i style="height:40%"></i><i style="height:55%"></i><i style="height:35%"></i><i style="height:80%"></i><i style="height:60%"></i><i style="height:90%"></i></div><span class="sketch-muted">Net +€239k in 4 months</span>'},
-    accounts: {title: 'Accounts', body: '<div class="cg_lines"><span style="width:90%"></span><span style="width:75%"></span><span style="width:82%"></span><span style="width:60%"></span></div>'},
-    bills: {title: 'Bills to pay', body: '<span class="cg_big">3</span><span class="sketch-muted">€12,900 due this week</span>'},
-    team: {title: 'Team spend', body: '<div class="cg_lines"><span style="width:70%"></span><span style="width:50%"></span></div>'},
-    invoices: {title: 'Invoices', body: '<span class="cg_big">€42,000</span><span class="sketch-muted">5 open, 1 late</span>'}
+    number: {title: 'Key number', body: '<span class="cg_big">12,400</span><span class="sketch-muted">A short note</span>'},
+    actions: {title: 'Actions', body: '<div class="sketch-row"><button class="sketch-button" type="button" data-sketch-toast="Main action (sample)">Main</button><button class="sketch-button secondary" type="button" data-sketch-toast="Second action (sample)">Second</button></div>'},
+    progress: {title: 'Progress', body: '<span class="sketch-meter" role="img" aria-label="60%"><i style="width:60%"></i></span><span class="sketch-muted">60% of the goal</span>'},
+    chart: {title: 'Chart', body: '<div class="cg_bars" aria-hidden="true"><i style="height:40%"></i><i style="height:55%"></i><i style="height:35%"></i><i style="height:80%"></i><i style="height:60%"></i><i style="height:90%"></i></div>'},
+    list: {title: 'List', body: '<div class="cg_lines"><span style="width:90%"></span><span style="width:75%"></span><span style="width:82%"></span></div>'},
+    count: {title: 'Count', body: '<span class="cg_big">3</span><span class="sketch-muted">A short note</span>'},
+    table: {title: 'Table', body: '<div class="cg_lines"><span style="width:100%"></span><span style="width:100%"></span></div>'},
+    note: {title: 'Note', body: '<div class="cg_lines"><span style="width:70%"></span></div>'}
   };
-  const start = [['balance', 2], ['actions', 1], ['spend', 1], ['cashflow', 4], ['accounts', 2], ['bills', 2]];
+  const start = [['number', 2], ['actions', 1], ['progress', 1], ['chart', 4], ['list', 2], ['count', 2]];
   const size_name = {1: 'Small', 2: 'Medium', 4: 'Large'};
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -265,13 +257,8 @@
       });
     }
 
-    // The sketch tool narrows the page. The grid follows its own width, so the cards reflow during the change.
-    const set_width = w => frame.style.setProperty('--cg-w', `${w}px`);
-    section.querySelectorAll(`input[name="w_${id}"]`).forEach(r => {
-      r.checked = Number(r.value) === Number(ds.width || 1120);
-      r.addEventListener('change', () => set_width(r.value));
-    });
-    if (ds.width) { frame.style.transition = 'none'; set_width(ds.width); frame.offsetWidth; frame.style.transition = ''; }
+    // The states tablet and phone narrow the page. The grid follows its own width, not the window.
+    if (ds.width) frame.style.setProperty('--cg-w', `${ds.width}px`);
 
     st.cols = cols_for(grid.clientWidth || 1120);
     draw();

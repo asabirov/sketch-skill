@@ -1,4 +1,4 @@
-# Quick actions row
+# Action row with a More menu
 
 Source: Mercury public demo, https://demo.mercury.com/dashboard, the row of actions below the greeting.
 Captured: 2026-11-25, recorded by an agent

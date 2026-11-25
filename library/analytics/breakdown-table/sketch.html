@@ -3,7 +3,7 @@
   Best for: a report that splits the money in and the money out of a range into their largest parts, with each part's share of the total.
   Row opens: a row opens the transactions of that part, with the same range and direction.
   Related: analytics/flow-chart shows the same parts as bands. analytics/cashflow-chart shows the totals by period. analytics/filter-bar sets the range.
-  2 panels, Money in and Money out, side by side from 1000 px and one above the other below it. Each panel has its total and a switch: Source (or Recipient), Category and Account code.
+  One panel with a switch of the direction (Money in or Money out), the total of that direction, and a switch of the split: Source (Recipient for the money out), Category and Account code.
   The table shows the largest parts, each with a share meter and the amount. A Remaining row sums the rest and opens the full list.
   Transition values, from transitions.json: the rows of a new split fade in 200 ms, ease-out. A loading block pulses 1000 ms, ease.
   No value in this file is a design-system token.
@@ -14,9 +14,10 @@
 <title>Breakdown table with shares</title>
 <link rel="stylesheet" href="../../../assets/sketch.css">
 <style>
-  [data-sketch] .bt_page { max-width: 1120px; }
+  [data-sketch] .bt_page { max-width: 640px; }
   [data-sketch] .bt_page :is(h1, h2, p) { margin: 0; }
   [data-sketch] .bt_split { display: grid; gap: 16px; }
+  [data-sketch] .bt_switches { display: flex; flex-wrap: wrap; gap: 8px; }
   [data-sketch] .bt_split > section { display: grid; gap: 12px; align-content: start; }
   [data-sketch] .bt_head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
   [data-sketch] .bt_head span { font-size: 18px; font-weight: 600; }
@@ -37,13 +38,13 @@
     [data-sketch] .bt_split tbody tr:not([data-less]) { display: grid; grid-template-columns: minmax(0, 1fr) 110px 64px; align-items: center; gap: 8px; }
     [data-sketch] .bt_split tbody td:last-child { text-align: right; }
   }
-  @media (min-width: 1000px) { [data-sketch] .bt_split { grid-template-columns: 1fr 1fr; } }
   @media (prefers-reduced-motion: reduce) { [data-sketch] :is(.bt_split tbody, .bt_pulse) { animation: none; } }
 </style>
 <body data-sketch>
 <section data-state="by-source"></section>
 <section data-state="by-category" data-by="category"></section>
 <section data-state="by-code" data-by="code"></section>
+<section data-state="money-out" data-side="out"></section>
 <section data-state="remaining-open" data-all="in"></section>
 <section data-state="loading" data-loading></section>
 <section data-state="empty" data-empty></section>
@@ -77,9 +78,9 @@
     const id = section.dataset.state, ds = section.dataset;
     section.innerHTML = document.getElementById('page').innerHTML;
     const split = section.querySelector('[data-split]');
-    if (ds.loading !== undefined) { split.innerHTML = '<div class="bt_pulse" aria-label="Loading"></div><div class="bt_pulse sketch-from-tablet"></div>'; return; }
+    if (ds.loading !== undefined) { split.innerHTML = '<div class="bt_pulse" aria-label="Loading"></div>'; return; }
     if (ds.empty !== undefined) { split.innerHTML = '<p class="bt_empty">No money came in or went out in this range, so there is nothing to split.</p>'; return; }
-    const st = {in: {by: ds.by || 'source', all: ds.all === 'in'}, out: {by: ds.by || 'source', all: ds.all === 'out'}};
+    const st = {in: {by: ds.by || 'source', all: ds.all === 'in'}, out: {by: ds.by || 'source', all: ds.all === 'out'}, side: ds.side || 'in'};
 
     function rows(side) {
       const list = lists[side][st[side].by], shown = st[side].all ? list : list.slice(0, 3), rest = st[side].all ? [] : list.slice(3);
@@ -98,18 +99,24 @@
       const head = {source: who, category: 'Category', code: 'Account code'}[by];
       return `<section class="sketch-panel sketch-frame" data-side="${side}">
         <div class="bt_head"><h2>${title}</h2><span>${money(total[side], side)}</span></div>
+        <div class="bt_switches">
+        <div class="sketch-segmented" role="radiogroup" aria-label="Direction">
+          ${[['in', 'Money in'], ['out', 'Money out']].map(([v, l]) => `<label><input type="radio" name="side_${id}" value="${v}" data-side-pick ${side === v ? 'checked' : ''}>${l}</label>`).join('')}
+        </div>
         <div class="sketch-segmented" role="radiogroup" aria-label="Split ${title.toLowerCase()} by">
-          ${[['source', who], ['category', 'Category'], ['code', 'Account code']].map(([v, l]) => `<label><input type="radio" name="by_${side}_${id}" value="${v}" ${by === v ? 'checked' : ''}>${l}</label>`).join('')}
+          ${[['source', who], ['category', 'Category'], ['code', 'Account code']].map(([v, l]) => `<label><input type="radio" name="by_${side}_${id}" value="${v}" data-by-pick ${by === v ? 'checked' : ''}>${l}</label>`).join('')}
+        </div>
         </div>
         <div class="sketch-table-box"><table class="sketch-table"><thead><tr><th>${head}</th><th>Share</th><th>Amount</th></tr></thead><tbody>${rows(side)}</tbody></table></div>
       </section>`;
     }
 
     function draw() {
-      split.innerHTML = panel('in') + panel('out');
+      split.innerHTML = panel(st.side);
       split.querySelectorAll('[data-side]').forEach(p => {
         const side = p.dataset.side;
-        p.querySelectorAll('input[type="radio"]').forEach(r => r.addEventListener('change', () => { st[side].by = r.value; st[side].all = false; draw(); if (window.initSketch) initSketch(); }));
+        p.querySelectorAll('[data-by-pick]').forEach(r => r.addEventListener('change', () => { st[side].by = r.value; st[side].all = false; draw(); if (window.initSketch) initSketch(); }));
+        p.querySelectorAll('[data-side-pick]').forEach(r => r.addEventListener('change', () => { st.side = r.value; draw(); if (window.initSketch) initSketch(); }));
         p.querySelectorAll('tbody tr').forEach(tr => tr.addEventListener('click', () => {
           if (tr.dataset.rest) { st[side].all = true; draw(); return; }
           if (tr.dataset.less) { st[side].all = false; draw(); return; }
