@@ -4,7 +4,7 @@
   Row opens: no rows. Each card opens its own page.
   Related: the sketch template list/card-grid is a grid of records that people find by picture, not a dashboard. analytics/balance-card, analytics/action-row, analytics/account-list, analytics/summary-card and analytics/cashflow-chart are cards that this grid holds.
   The grid keeps one order of cards for all widths. Each card has a size: Small (1 column), Medium (2 columns) or Large (the full row). The grid has 4 columns from 960 px, 2 from 560 px and 1 below it. A size never takes more than the full row.
-  Customize opens the edit mode. In it, each card has a handle to drag, Move earlier and Move later, a size menu and Hide. Add a card opens a catalog of the hidden cards. Reset restores the default. Cancel undoes every change, and Done keeps them.
+  Customize opens the edit mode. In it, each card head keeps one line: a handle to drag, the title and one card menu with Move earlier, Move later, the 3 sizes and Hide. Add a card opens a catalog of the hidden cards. Reset restores the default. Cancel undoes every change, and Done keeps them.
   A line below the bar says what the last change did, with Undo. A screen reader hears the same line.
   The states tablet and phone narrow the page, so the reflow shows at any window width.
   Transition values, from transitions.json: when the order, a size or the column count changes, each card slides from its old place to its new place in 250 ms, cubic-bezier(0.2, 0, 0, 1). With reduced motion the cards jump.
@@ -28,9 +28,11 @@
   [data-sketch] .cg_card { position: relative; display: grid; gap: 10px; align-content: start; min-height: 150px; }
   [data-sketch] .cg_card:has([data-open]), [data-sketch] .cg_card:focus-within { z-index: 2; }
   [data-sketch] .cg_card { min-width: 0; }
-  [data-sketch] .cg_card_head { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; }
-  [data-sketch] .cg_card_head h2 { flex: 1 0 7em; font-size: 15px; }
+  /* The head stays on one line at every card size: the handle, the title and one card menu. */
+  [data-sketch] .cg_card_head { display: flex; align-items: center; gap: 6px; }
+  [data-sketch] .cg_card_head h2 { flex: 1; min-width: 0; overflow: hidden; font-size: 15px; text-overflow: ellipsis; white-space: nowrap; }
   [data-sketch] .cg_card_head > .cg_tools:last-child { margin-left: auto; }
+  [data-sketch] .cg_card_menu hr { margin: 4px 0; border: 0; border-top: 1px solid var(--sketch-muted); opacity: .4; }
   [data-sketch] .cg_card .sketch-meter { width: 100%; }
   [data-sketch] .cg_card_head > span { position: relative; }
   [data-sketch] .cg_tools { display: none; align-items: center; gap: 2px; }
@@ -143,7 +145,7 @@
         <button class="sketch-button secondary" type="button" data-cancel>Cancel</button>
         <button class="sketch-button" type="button" data-done>Done</button>`
         : '<button class="sketch-button secondary" type="button" data-customize><i data-icon="edit"></i>Customize</button>';
-      bar.querySelector('[data-customize]')?.addEventListener('click', () => { st.edit = true; st.saved = st.cards.map(c => [...c]); draw(); say('Drag a card by its handle, or use the arrows. One layout serves every width.'); });
+      bar.querySelector('[data-customize]')?.addEventListener('click', () => { st.edit = true; st.saved = st.cards.map(c => [...c]); draw(); say('Drag a card by its handle, or use its menu. One layout serves every width.'); });
       bar.querySelector('[data-done]')?.addEventListener('click', () => { st.edit = false; draw(); say('Home is saved.'); });
       bar.querySelector('[data-cancel]')?.addEventListener('click', () => { st.edit = false; flip(() => { st.cards = st.saved; draw(); }); say('No change was saved.'); });
       bar.querySelector('[data-reset]')?.addEventListener('click', () => { const undo = st.cards.map(c => [...c]); flip(() => { st.cards = start.map(c => [...c]); draw(); }); say('Home has the first layout again.', undo); });
@@ -160,15 +162,15 @@
         <div class="cg_card_head">
           <span class="cg_tools"><button class="sketch-icon-button cg_handle" type="button" aria-label="Drag ${c.title}" data-handle><i data-icon="menu"></i></button></span>
           <h2>${c.title}</h2>
-          <span class="cg_tools">
-            <button class="sketch-icon-button" type="button" aria-label="Move ${c.title} earlier" data-move="-1" ${i === 0 ? 'disabled' : ''}><i data-icon="chevron-left"></i></button>
-            <button class="sketch-icon-button" type="button" aria-label="Move ${c.title} later" data-move="1" ${i === n - 1 ? 'disabled' : ''}><i data-icon="chevron-right"></i></button>
-            <span><button class="sketch-icon-button" type="button" aria-label="Size of ${c.title}" data-sketch-popover="size_${key}_${id}"><i data-icon="sliders"></i></button>
-              <div class="sketch-menu" id="size_${key}_${id}" role="menu" aria-label="Size">
-                ${[1, 2, 4].map(s => `<button class="sketch-menu-item" type="button" role="menuitemradio" aria-checked="${s === size}" data-size="${s}"><i data-icon="check"></i>${size_name[s]}</button>`).join('')}
-              </div></span>
-            <button class="sketch-icon-button" type="button" aria-label="Hide ${c.title}" data-hide><i data-icon="eye"></i></button>
-          </span>
+          <span class="cg_tools"><button class="sketch-icon-button" type="button" aria-label="Edit ${c.title}" data-sketch-popover="size_${key}_${id}"><i data-icon="more"></i></button>
+            <div class="sketch-menu cg_card_menu" id="size_${key}_${id}" role="menu" aria-label="Edit ${c.title}">
+              <button class="sketch-menu-item" type="button" role="menuitem" data-move="-1" ${i === 0 ? 'disabled' : ''}><i data-icon="chevron-left"></i>Move earlier</button>
+              <button class="sketch-menu-item" type="button" role="menuitem" data-move="1" ${i === n - 1 ? 'disabled' : ''}><i data-icon="chevron-right"></i>Move later</button>
+              <hr>
+              ${[1, 2, 4].map(s => `<button class="sketch-menu-item" type="button" role="menuitemradio" aria-checked="${s === size}" data-size="${s}"><i data-icon="check"></i>${size_name[s]}</button>`).join('')}
+              <hr>
+              <button class="sketch-menu-item" type="button" role="menuitem" data-hide><i data-icon="eye"></i>Hide</button>
+            </div></span>
         </div>
         ${ds.loading !== undefined ? '<div class="cg_lines cg_pulse"><span style="width:80%;height:22px"></span><span style="width:60%"></span><span style="width:70%"></span></div>' : c.body}
       </section>`;
@@ -197,7 +199,7 @@
         let undo;
         flip(() => { undo = move(i, i + Number(b.dataset.move)); draw_cards(); });
         say(`${title} is now in place ${i + Number(b.dataset.move) + 1} of ${st.cards.length}.`, undo);
-        grid.querySelector(`[data-key="${key}"] [data-move="${b.dataset.move}"]:not(:disabled)`)?.focus();
+        grid.querySelector(`[data-key="${key}"] [data-sketch-popover]`)?.focus();
       }));
       el.querySelectorAll('[data-size]').forEach(b => b.addEventListener('click', () => {
         const undo = st.cards.map(c => [...c]);
@@ -292,7 +294,7 @@
     }).observe(grid);
 
     if (ds.hide) say(`${all_cards[ds.hide].title} is hidden. Add it again from Add a card.`, start.map(c => [...c]));
-    else if (st.edit && ds.none === undefined) say('Drag a card by its handle, or use the arrows. One layout serves every width.');
+    else if (st.edit && ds.none === undefined) say('Drag a card by its handle, or use its menu. One layout serves every width.');
     if (ds.openSize) $(`#size_${ds.openSize}_${id}`).setAttribute('data-open', '');
     if (ds.openCatalog !== undefined) $(`#catalog_${id}`).setAttribute('data-open', '');
     if (ds.drag) {
