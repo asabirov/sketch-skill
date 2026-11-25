@@ -1,0 +1,214 @@
+<!doctype html>
+<!--
+  Best for: the first page of a money product, where a person sees the state of each part of the business at a glance and starts the most common jobs.
+  Row opens: on the record's own page. A row of the account card opens the page of that account.
+  Related: analytics/balance-card is the first card. Here it is a plain box. analytics/cashflow-insights is the page for a deeper look at the money in and out.
+  The page has a greeting, a row of quick actions with one main action, and Customize at the right. Below them, a grid of cards. Each card has a name, at most one icon action, a more menu, its key numbers, and a foot line with a link.
+  Customize lists each card with Hide or Show. A hidden card leaves the grid, and the other cards close the gap.
+  On a phone, the quick actions become the main action and More. The cards stand in one column.
+  Transition values, from transitions.json: the menus, the hidden card and the account tooltip show at once. The loading pulse takes 1000 ms, ease. A card that Customize shows again pulses until its numbers are there.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home dashboard of cards</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  [data-sketch] .hc_page { max-width: 1040px; }
+  [data-sketch] .hc_page :is(h1, h2, p) { margin: 0; }
+  [data-sketch] .hc_actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  [data-sketch] .hc_actions > .hc_end { margin-left: auto; position: relative; }
+  [data-sketch] .hc_grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+  [data-sketch] .hc_card { display: grid; gap: 12px; align-content: start; }
+  [data-sketch] .hc_card[hidden] { display: none; }
+  [data-sketch] .hc_card > header { display: flex; align-items: center; gap: 4px; min-height: 44px; }
+  [data-sketch] .hc_card > header h2 { flex: 1; font-size: 15px; font-weight: 500; }
+  [data-sketch] .hc_card > header > div { position: relative; }
+  [data-sketch] .hc_big { font-size: 22px; font-weight: 600; }
+  [data-sketch] .hc_nums { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0; }
+  [data-sketch] .hc_nums dt { color: var(--sketch-muted); font-size: 14px; }
+  [data-sketch] .hc_nums dd { margin: 0; font-weight: 500; }
+  [data-sketch] .hc_foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; border-top: 1px solid var(--sketch-muted); }
+  [data-sketch] .hc_foot small { display: block; color: var(--sketch-muted); font-size: 14px; }
+  [data-sketch] .hc_rows { margin: 0; padding: 0; list-style: none; }
+  [data-sketch] .hc_rows li { position: relative; }
+  [data-sketch] .sketch-main .hc_rows a { display: flex; justify-content: flex-start; align-items: center; gap: 12px; min-height: 44px; padding: 0 8px; margin: 0 -8px; border-radius: var(--sketch-wobble); color: inherit; text-decoration: none; }
+  [data-sketch] .sketch-main .hc_rows a:hover, [data-sketch] .sketch-main .hc_rows a.hc_hover { background: var(--sketch-wash); }
+  [data-sketch] .sketch-main .hc_rows a > b { margin-left: auto; font-weight: 500; font-variant-numeric: tabular-nums; }
+  /* The tooltip of an account row: the money on the way, and what is free. */
+  [data-sketch] .hc_tip { position: absolute; z-index: 4; right: 0; bottom: calc(100% + 4px); display: grid; grid-template-columns: auto auto; gap: 2px 24px; padding: 8px 12px; border-radius: 6px; background: var(--sketch-ink); color: var(--sketch-page); font-size: 13px; pointer-events: none; }
+  [data-sketch] .hc_tip dd { margin: 0; text-align: right; }
+  [data-sketch] .hc_tip:not(.hc_show) { display: none; }
+  [data-sketch] .hc_rows a:is(:hover, :focus-visible) + .hc_tip { display: grid; }
+  [data-sketch] .hc_card .sketch-stack > .sketch-button { justify-self: start; }
+  [data-sketch] .hc_box { display: grid; place-items: center; min-height: 220px; padding: 16px; border: 1px dashed var(--sketch-ink); border-radius: var(--sketch-wobble); text-align: center; }
+  [data-sketch] .hc_pulse { height: 140px; border-radius: var(--sketch-wobble); background: var(--sketch-wash); animation: hc_pulse 1000ms ease infinite alternate; }
+  @keyframes hc_pulse { to { opacity: .4; } }
+  [data-sketch] .sketch-menu-item > small { margin-left: auto; padding-left: 16px; color: var(--sketch-muted); }
+  @media (min-width: 600px) {
+    [data-sketch] .hc_grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    [data-sketch] .hc_wide { grid-column: 1 / -1; }
+  }
+  @media (min-width: 1000px) {
+    [data-sketch] .hc_grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    [data-sketch] .hc_card { grid-column: span 2; }
+    [data-sketch] .hc_wide { grid-column: span 3; }
+  }
+  @media (prefers-reduced-motion: reduce) { [data-sketch] .hc_pulse { animation: none; } }
+</style>
+<body data-sketch>
+<!-- The page script fills each state from the template below. -->
+<section data-state="home"></section>
+<section data-state="row-hover" data-hover></section>
+<section data-state="card-menu" data-open-menu="more-accounts"></section>
+<section data-state="customize" data-open-menu="customize"></section>
+<section data-state="card-hidden" data-hide="bills"></section>
+<section data-state="more-actions" data-open-menu="more-actions"></section>
+<section data-state="loading" data-loading></section>
+<section data-state="new-business" data-new></section>
+
+<template id="page">
+  <main class="sketch-main hc_page">
+    <h1>Good morning, Rosa</h1>
+    <div class="hc_actions">
+      <button class="sketch-button" type="button" data-sketch-toast="Send money (sample)"><i data-icon="send"></i>Send money</button>
+      <button class="sketch-button secondary sketch-from-tablet" type="button" data-sketch-toast="Transfer (sample)"><i data-icon="arrow-right"></i>Transfer</button>
+      <button class="sketch-button secondary sketch-from-tablet" type="button" data-sketch-toast="Deposit (sample)"><i data-icon="plus"></i>Deposit</button>
+      <button class="sketch-button secondary sketch-from-tablet" type="button" data-sketch-toast="Request money (sample)"><i data-icon="download"></i>Request</button>
+      <button class="sketch-button secondary sketch-from-tablet" type="button" data-sketch-toast="Upload a bill (sample)"><i data-icon="upload"></i>Upload bill</button>
+      <span class="sketch-phone-only">
+        <button class="sketch-button secondary" type="button" data-sketch-popover="more-actions___s__">More<i data-icon="chevron-down"></i></button>
+        <span class="sketch-menu" id="more-actions___s__" role="menu" aria-label="More actions">
+          <button class="sketch-menu-item" type="button" data-sketch-toast="Transfer (sample)"><i data-icon="arrow-right"></i>Transfer</button>
+          <button class="sketch-menu-item" type="button" data-sketch-toast="Deposit (sample)"><i data-icon="plus"></i>Deposit</button>
+          <button class="sketch-menu-item" type="button" data-sketch-toast="Request money (sample)"><i data-icon="download"></i>Request</button>
+          <button class="sketch-menu-item" type="button" data-sketch-toast="Upload a bill (sample)"><i data-icon="upload"></i>Upload bill</button>
+        </span>
+      </span>
+      <span class="hc_end sketch-from-tablet">
+        <button class="sketch-button secondary" type="button" data-sketch-popover="customize___s__"><i data-icon="sliders"></i>Customize</button>
+        <span class="sketch-menu" id="customize___s__" role="menu" aria-label="Customize the cards"></span>
+      </span>
+    </div>
+    <div class="hc_grid">
+      <section class="hc_card hc_wide" data-card="balance" aria-label="Balance">
+        <div class="hc_box" data-body><p>Balance card<br><span class="sketch-muted">The pattern analytics/balance-card</span></p></div>
+      </section>
+      <section class="sketch-panel sketch-frame hc_card hc_wide" data-card="accounts" aria-labelledby="h_accounts___s__">
+        <header><h2 id="h_accounts___s__">Accounts</h2>
+          <button class="sketch-icon-button" type="button" aria-label="Add an account" data-sketch-toast="Add an account (sample)"><i data-icon="plus"></i></button>
+          <div><button class="sketch-icon-button" type="button" aria-label="More for Accounts" data-sketch-popover="more-accounts___s__"><i data-icon="more"></i></button>
+            <div class="sketch-menu" id="more-accounts___s__" role="menu" aria-label="More for Accounts">
+              <button class="sketch-menu-item" type="button" data-sketch-toast="Statements (sample)"><i data-icon="download"></i>Statements</button>
+              <button class="sketch-menu-item" type="button" data-sketch-toast="Transfer rules (sample)"><i data-icon="settings"></i>Transfer rules</button>
+            </div></div>
+        </header>
+        <div data-body>
+          <ul class="hc_rows">
+            <li><a href="#home"><span class="sketch-avatar square" aria-hidden="true">O</span>Operations<b>€182,410.20</b></a></li>
+            <li><a href="#home" data-tip-row><span class="sketch-avatar square" aria-hidden="true">P</span>Payroll<b>€96,000.00</b></a>
+              <dl class="hc_tip" role="tooltip"><dt>On the way in</dt><dd>€12,000.00</dd><dt>On the way out</dt><dd>€0.00</dd><dt>Available</dt><dd>€84,000.00</dd></dl></li>
+            <li><a href="#home"><span class="sketch-avatar square" aria-hidden="true">T</span>Tax reserve<b>€64,520.05</b></a></li>
+            <li><a href="#home"><span class="sketch-avatar square" aria-hidden="true">S</span>Savings<b>€69,900.00</b></a></li>
+          </ul>
+          <a href="#home">All 6 accounts<i data-icon="arrow-right"></i></a>
+        </div>
+      </section>
+      <section class="sketch-panel sketch-frame hc_card" data-card="card" aria-labelledby="h_card___s__">
+        <header><h2 id="h_card___s__">Company card</h2>
+          <div><button class="sketch-icon-button" type="button" aria-label="More for Company card" data-sketch-toast="More for Company card (sample)"><i data-icon="more"></i></button></div>
+        </header>
+        <div class="sketch-stack" data-body>
+          <b class="hc_big">€8,240.10 spent</b>
+          <div class="sketch-meter" role="img" aria-label="€8,240.10 of €20,000 used"><i style="width:41%"></i></div>
+          <span class="sketch-muted">€11,759.90 of €20,000 free</span>
+          <div class="hc_foot"><span><small>Next payment</small>30 Nov</span><button class="sketch-button secondary" type="button" data-sketch-toast="Pay now (sample)">Pay now</button></div>
+        </div>
+      </section>
+      <section class="sketch-panel sketch-frame hc_card" data-card="bills" aria-labelledby="h_bills___s__">
+        <header><h2 id="h_bills___s__">Bills to pay</h2>
+          <button class="sketch-icon-button" type="button" aria-label="Upload a bill" data-sketch-toast="Upload a bill (sample)"><i data-icon="upload"></i></button>
+          <div><button class="sketch-icon-button" type="button" aria-label="More for Bills to pay" data-sketch-toast="More for Bills to pay (sample)"><i data-icon="more"></i></button></div>
+        </header>
+        <div class="sketch-stack" data-body>
+          <dl class="hc_nums"><div><dt>To pay</dt><dd>9</dd></div><div><dt>Late</dt><dd>2</dd></div><div><dt>Due this week</dt><dd>3</dd></div></dl>
+          <div class="hc_foot"><span><small>New</small>4 bills · €6,300</span><a href="#home">View<i data-icon="chevron-right"></i></a></div>
+        </div>
+      </section>
+      <section class="sketch-panel sketch-frame hc_card" data-card="invoices" aria-labelledby="h_invoices___s__">
+        <header><h2 id="h_invoices___s__">Invoices</h2>
+          <button class="sketch-icon-button" type="button" aria-label="New invoice" data-sketch-toast="New invoice (sample)"><i data-icon="plus"></i></button>
+          <div><button class="sketch-icon-button" type="button" aria-label="More for Invoices" data-sketch-toast="More for Invoices (sample)"><i data-icon="more"></i></button></div>
+        </header>
+        <div class="sketch-stack" data-body>
+          <dl class="hc_nums"><div><dt>Late</dt><dd>3 · €1,450</dd></div><div><dt>Paid this month</dt><dd>14 · €22.8k</dd></div></dl>
+          <div class="hc_foot"><span><small>Open</small>11 invoices · €18.2k</span><a href="#home">View<i data-icon="chevron-right"></i></a></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</template>
+
+<script>
+  const card_names = {card: 'Company card', bills: 'Bills to pay', invoices: 'Invoices', reports: 'Reports'};
+
+  function fill(section) {
+    const id = section.dataset.state;
+    section.innerHTML = document.getElementById('page').innerHTML.replaceAll('__s__', id);
+    const hidden = new Set(['reports']);
+    if (section.dataset.hide) hidden.add(section.dataset.hide);
+    const customize = section.querySelector(`#customize_${id}`);
+
+    function draw() {
+      section.querySelectorAll('[data-card]').forEach(card => { card.hidden = hidden.has(card.dataset.card); });
+      customize.innerHTML = Object.entries(card_names).map(([key, name]) => {
+        const is_hidden = hidden.has(key);
+        return `<button class="sketch-menu-item" type="button" data-toggle="${key}"><i data-icon="eye"></i>${is_hidden ? 'Show' : 'Hide'} ${name}${is_hidden ? '<small>Hidden</small>' : ''}</button>`;
+      }).join('');
+    }
+    customize.addEventListener('click', e => {
+      const item = e.target.closest('[data-toggle]');
+      if (!item) return;
+      const key = item.dataset.toggle;
+      if (key === 'reports') { sketchToast('The sketch has no Reports card (sample)'); return; }
+      const shows_again = hidden.has(key);
+      shows_again ? hidden.delete(key) : hidden.add(key);
+      draw();
+      if (shows_again) {
+        const body = section.querySelector(`[data-card="${key}"] [data-body]`);
+        const html = body.innerHTML;
+        body.innerHTML = '<div class="hc_pulse" aria-label="Loading"></div>';
+        setTimeout(() => { body.innerHTML = html; initSketch(); }, 1200);
+      }
+      initSketch();
+    });
+    draw();
+
+    if (section.dataset.hover !== undefined) {
+      const row = section.querySelector('[data-tip-row]');
+      row.classList.add('hc_hover');
+      row.nextElementSibling.classList.add('hc_show');
+    }
+    if (section.dataset.loading !== undefined) {
+      section.querySelectorAll('[data-body]').forEach(body => { body.innerHTML = '<div class="hc_pulse" aria-hidden="true"></div>'; });
+      section.querySelector('.hc_grid').setAttribute('aria-busy', 'true');
+    }
+    if (section.dataset.new !== undefined) {
+      const empty = {
+        accounts: '<p>One account, with €0.</p><button class="sketch-button" type="button" data-sketch-toast="Add money (sample)">Add money</button>',
+        card: '<p>No card yet.</p><button class="sketch-button secondary" type="button" data-sketch-toast="Order a card (sample)">Order a card</button>',
+        bills: '<p>No bills yet.</p><button class="sketch-button secondary" type="button" data-sketch-toast="Upload a bill (sample)">Upload a bill</button>',
+        invoices: '<p>No invoices yet.</p><button class="sketch-button secondary" type="button" data-sketch-toast="New invoice (sample)">New invoice</button>'
+      };
+      Object.entries(empty).forEach(([key, html]) => {
+        section.querySelector(`[data-card="${key}"] [data-body]`).innerHTML = `<div class="sketch-stack">${html}</div>`;
+      });
+    }
+    const open = section.dataset.openMenu;
+    if (open) section.querySelector(`#${open}_${id}`).setAttribute('data-open', '');
+  }
+
+  document.querySelectorAll('[data-state]').forEach(fill);
+</script>
+<script src="../../../assets/sketch.js"></script>

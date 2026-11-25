@@ -1,0 +1,439 @@
+<!doctype html>
+<!--
+  Best for: a person studies where the money of a business came from and went to over a period, compares the months, and reads the main changes in plain words.
+  Row opens: no rows. The rows of the 2 split tables are not links in the source.
+  Related: analytics/balance-card shows the total of today and a small chart. analytics/home-cards links here.
+  The page has a title and Export, a bar of filters, and a range bar of the last 15 months with a frame on the chosen range.
+  Below them: the net cash flow, the money in and the money out of the range. Then a chart with 4 views and a choice of month or quarter, next to 3 short written trends.
+  At the end, 2 panels split the money in and the money out by source, by category or by account code, each with its share of the total.
+  Transition values, from transitions.json: a new chart view fades in 300 ms, ease-out, and its points grow in 160 ms, ease-out, one after the other. The group menu fades and grows in 150 ms, cubic-bezier(0.4, 0, 0.2, 1). The chevrons of the range button and the direction button turn in 200 ms, cubic-bezier(0.35, 0, 0.25, 1). After a new grouping, the totals rise in 200 ms, ease-out, and the loading blocks pulse 1000 ms, ease.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cash flow insights</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  [data-sketch] .ci_page { max-width: 1120px; }
+  [data-sketch] .ci_page :is(h1, h2, h3, p) { margin: 0; }
+  [data-sketch] .ci_title { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  [data-sketch] .ci_bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  [data-sketch] .ci_bar > .ci_end { margin-left: auto; }
+  [data-sketch] .ci_turn > :last-child { transition: transform 200ms cubic-bezier(.35, 0, .25, 1); }
+  [data-sketch] .ci_turn[aria-expanded="true"] > :last-child { transform: rotate(180deg); }
+  [data-sketch] .ci_note { color: var(--sketch-muted); font-size: 14px; }
+  /* The range bar: the months of the last 15 months, and a frame on the chosen range with a handle at each end. */
+  [data-sketch] .ci_range { position: relative; display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); height: 52px; padding-top: 18px; border-bottom: 1px solid var(--sketch-muted); user-select: none; }
+  [data-sketch] .ci_range > span { align-self: center; color: var(--sketch-muted); font-size: 12px; text-align: center; }
+  [data-sketch] .ci_window { cursor: grab; touch-action: none; position: absolute; top: 14px; bottom: 4px; left: calc(var(--a) / 15 * 100%); width: calc((var(--b) - var(--a)) / 15 * 100%); border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 4px; background: var(--sketch-wash); }
+  [data-sketch] .ci_window > b { position: absolute; bottom: 100%; left: -2px; padding: 0 6px; border-radius: 3px 3px 3px 0; background: var(--sketch-ink); color: var(--sketch-page); font-size: 12px; font-weight: 500; white-space: nowrap; }
+  [data-sketch] .ci_handle { position: absolute; top: 50%; width: 12px; height: 26px; margin-top: -13px; padding: 0; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 4px; background: var(--sketch-page); cursor: ew-resize; touch-action: none; }
+  [data-sketch] .ci_handle::before { content: ""; position: absolute; inset: -9px -16px; }
+  [data-sketch] .ci_handle:first-of-type { left: -7px; } [data-sketch] .ci_handle:last-of-type { right: -7px; }
+  [data-sketch] .ci_handle:focus-visible { outline: 2px solid var(--sketch-ink); outline-offset: 2px; }
+  /* The totals and the chart area. */
+  [data-sketch] .ci_totals dd b { font-size: 22px; }
+  [data-sketch] .ci_totals div:first-child dd b { font-size: 36px; }
+  [data-sketch] .ci_rise { animation: ci_rise 200ms ease-out; }
+  @keyframes ci_rise { from { opacity: 0; transform: translateY(6px); } }
+  [data-sketch] .ci_main { display: grid; gap: 24px; }
+  [data-sketch] .ci_trends { display: grid; gap: 20px; align-content: start; }
+  [data-sketch] .ci_trends h3 { font-size: 15px; }
+  [data-sketch] .ci_chart_bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+  [data-sketch] .ci_chart_box { position: relative; display: grid; gap: 8px; }
+  [data-sketch] .ci_fade { animation: ci_fade 300ms ease-out; }
+  @keyframes ci_fade { from { opacity: 0; } }
+  [data-sketch] .ci_svg { display: block; overflow: visible; }
+  [data-sketch] .ci_svg text { fill: var(--sketch-muted); font-size: 11px; }
+  [data-sketch] .ci_svg .grid { stroke: var(--sketch-muted); stroke-width: 1; stroke-dasharray: 2 4; }
+  [data-sketch] .ci_svg .zero { stroke: var(--sketch-ink); stroke-width: 1; }
+  [data-sketch] .ci_svg .in { fill: var(--sketch-ink); }
+  [data-sketch] .ci_svg .out { fill: color-mix(in srgb, var(--sketch-ink) 40%, var(--sketch-page)); }
+  [data-sketch] .ci_svg .net, [data-sketch] .ci_svg .series { fill: none; stroke: var(--sketch-ink); stroke-width: 2; stroke-linejoin: round; }
+  [data-sketch] .ci_svg .casing { fill: none; stroke: var(--sketch-page); stroke-width: 5; stroke-linejoin: round; }
+  [data-sketch] .ci_svg .series.dashed { stroke-width: 1.5; stroke-dasharray: 5 4; }
+  [data-sketch] .ci_svg .dot { fill: var(--sketch-page); stroke: var(--sketch-ink); stroke-width: 2; paint-order: stroke; filter: drop-shadow(0 0 1.5px var(--sketch-page)); transform-box: fill-box; transform-origin: center; animation: ci_grow 160ms ease-out backwards; }
+  [data-sketch] .ci_svg .dot.square { fill: var(--sketch-ink); }
+  @keyframes ci_grow { from { transform: scale(0); } }
+  [data-sketch] .ci_svg .band { fill: var(--sketch-wash); stroke: var(--sketch-ink); stroke-width: .6; }
+  [data-sketch] .ci_svg .node { fill: var(--sketch-ink); }
+  [data-sketch] .ci_svg .label { fill: var(--sketch-ink); font-size: 12px; }
+  [data-sketch] .ci_svg .col_hit { fill: transparent; }
+  [data-sketch] .ci_svg .col_hit.on { fill: var(--sketch-wash); }
+  [data-sketch] .ci_tip { position: absolute; z-index: 3; top: 48px; display: grid; grid-template-columns: auto auto; gap: 2px 20px; padding: 8px 12px; border-radius: 6px; background: var(--sketch-ink); color: var(--sketch-page); font-size: 13px; pointer-events: none; }
+  [data-sketch] .ci_tip dd { margin: 0; text-align: right; }
+  [data-sketch] .ci_tip[hidden] { display: none; }
+  [data-sketch] .ci_pulse { height: 260px; border-radius: var(--sketch-wobble); background: var(--sketch-wash); animation: ci_pulse 1000ms ease infinite alternate; }
+  [data-sketch] .ci_pulse.ci_line { height: 18px; }
+  @keyframes ci_pulse { to { opacity: .4; } }
+  [data-sketch] .ci_empty { display: grid; place-items: center; align-content: center; gap: 8px; height: 260px; border: 1px dashed var(--sketch-muted); border-radius: var(--sketch-wobble); text-align: center; }
+  /* The 2 split panels at the end. */
+  [data-sketch] .ci_split { display: grid; gap: 16px; }
+  [data-sketch] .ci_split section { display: grid; gap: 12px; align-content: start; }
+  [data-sketch] .ci_split .sketch-meter { width: 100%; min-width: 60px; height: 8px; }
+  [data-sketch] .ci_split td:last-child, [data-sketch] .ci_split th:last-child { text-align: right; white-space: nowrap; }
+  [data-sketch] .ci_share { display: grid; grid-template-columns: 48px minmax(60px, 1fr); align-items: center; gap: 8px; }
+  [data-sketch] .ci_months { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  [data-sketch] .ci_months .sketch-chip { justify-content: center; }
+  [data-sketch] .ci_dir label { align-items: start; }
+  [data-sketch] .ci_dir small { display: block; color: var(--sketch-muted); font-size: 13px; }
+  [data-sketch] .sketch-menu.ci_pop { transition: opacity 150ms cubic-bezier(.4, 0, .2, 1), scale 150ms cubic-bezier(.4, 0, .2, 1); }
+  @starting-style { [data-sketch] .sketch-menu.ci_pop:not([hidden]) { opacity: 0; scale: .96; } }
+  [data-sketch] .sketch-menu-item[aria-checked="false"] > :first-child { visibility: hidden; }
+  @media (min-width: 1000px) {
+    [data-sketch] .ci_main { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+    [data-sketch] .ci_main > .ci_trends { order: -1; }
+    [data-sketch] .ci_split { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 599px) {
+    [data-sketch] .ci_range > span:nth-child(even) { visibility: hidden; }
+    [data-sketch] .ci_totals div:first-child dd b { font-size: 30px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-sketch] :is(.ci_rise, .ci_fade, .ci_svg .dot, .ci_pulse) { animation: none; }
+    [data-sketch] :is(.ci_turn > :last-child, .sketch-menu.ci_pop) { transition: none; }
+  }
+</style>
+<body data-sketch>
+<!-- The page script fills each state from the template below. -->
+<section data-state="overview" data-view="overview"></section>
+<section data-state="hover" data-view="overview" data-hover="2"></section>
+<section data-state="line" data-view="line"></section>
+<section data-state="by-category" data-view="by-category"></section>
+<section data-state="flow" data-view="flow"></section>
+<section data-state="group-menu" data-view="overview" data-open-part="group"></section>
+<section data-state="quarter" data-view="overview" data-group="quarter"></section>
+<section data-state="range-menu" data-view="overview" data-open-part="range"></section>
+<section data-state="range-changed" data-view="overview" data-range-a="8"></section>
+<section data-state="direction-menu" data-view="overview" data-open-part="direction"></section>
+<section data-state="money-in" data-view="overview" data-direction="in"></section>
+<section data-state="split-category" data-view="overview" data-split="category"></section>
+<section data-state="loading" data-view="loading"></section>
+<section data-state="empty" data-view="empty"></section>
+
+<template id="page">
+  <main class="sketch-main ci_page">
+    <div class="ci_title"><h1>Cash flow</h1><button class="sketch-button secondary" type="button" data-sketch-toast="Export (sample)"><i data-icon="download"></i>Export</button></div>
+    <div class="ci_bar">
+      <button class="sketch-button secondary" type="button" data-sketch-toast="Saved views (sample)">Saved views<i data-icon="chevron-down"></i></button>
+      <button class="sketch-button secondary" type="button" data-sketch-toast="Filters (sample)"><i data-icon="filter"></i>Filters</button>
+      <span>
+        <button class="sketch-button secondary ci_turn" type="button" data-sketch-popover="range___s__"><i data-icon="calendar"></i><span data-range-name></span><i data-icon="chevron-down"></i></button>
+        <div class="sketch-popover sketch-stack" id="range___s__" role="dialog" aria-label="Range">
+          <label class="sketch-field">Range <select class="sketch-input"><option>Custom</option><option>Last 30 days</option><option>This quarter</option><option>This year</option></select></label>
+          <div class="sketch-row"><label class="sketch-field">From <input class="sketch-input" value="17 Aug 2026"></label><label class="sketch-field">To <input class="sketch-input" value="Today"></label></div>
+          <b>2026</b>
+          <div class="ci_months" data-months></div>
+        </div>
+      </span>
+      <span>
+        <button class="sketch-button secondary ci_turn" type="button" data-sketch-popover="direction___s__"><span data-direction-name></span><i data-icon="chevron-down"></i></button>
+        <div class="sketch-popover ci_dir" id="direction___s__" role="dialog" aria-label="Direction">
+          <label class="sketch-choice"><input type="radio" name="dir___s__" value="all"><span>All cash flow</span></label>
+          <label class="sketch-choice"><input type="radio" name="dir___s__" value="in"><span>Money in<small>Such as sales and refunds</small></span></label>
+          <label class="sketch-choice"><input type="radio" name="dir___s__" value="out"><span>Money out<small>Such as payments and card spend</small></span></label>
+        </div>
+      </span>
+      <span class="ci_end sketch-from-tablet"><button class="sketch-button secondary" type="button" disabled>Compare to<i data-icon="chevron-down"></i></button></span>
+      <span class="ci_note sketch-from-tablet">Compare needs one month or less.</span>
+    </div>
+    <div class="ci_range sketch-from-tablet" data-range-bar></div>
+    <dl class="sketch-summary ci_totals" data-totals></dl>
+    <div class="ci_main">
+      <div class="ci_chart_box">
+        <div class="ci_chart_bar">
+          <span>
+            <button class="sketch-button secondary ci_turn" type="button" data-sketch-popover="group___s__"><span data-group-name></span><i data-icon="chevron-down"></i></button>
+            <div class="sketch-menu ci_pop" id="group___s__" role="menu" aria-label="Group by"></div>
+          </span>
+          <div class="sketch-segmented" role="radiogroup" aria-label="Chart">
+            <label><input type="radio" name="view___s__" value="overview">Overview</label>
+            <label><input type="radio" name="view___s__" value="line">Lines</label>
+            <label><input type="radio" name="view___s__" value="by-category">By category</label>
+            <label><input type="radio" name="view___s__" value="flow">Flow</label>
+          </div>
+        </div>
+        <div data-chart></div>
+        <dl class="ci_tip" hidden data-tip></dl>
+      </div>
+      <div class="ci_trends" data-trends></div>
+    </div>
+    <div class="ci_split" data-split></div>
+  </main>
+</template>
+
+<script>
+  const month_names = ['Sep', 'Oct', 'Nov', 'Dec', 'Jan 2026', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'];
+  const data = {
+    month: {labels: ['Aug', 'Sep', 'Oct', 'Nov'], in: [82, 120, 160, 640], out: [95, 88, 270, 310]},
+    quarter: {labels: ['Q1', 'Q2', 'Q3', 'Q4 to date'], in: [310, 280, 290, 800], out: [340, 300, 290, 580]}
+  };
+  const payroll = [52, 50, 160, 168];
+  const k = v => `€${Math.abs(v) >= 1000 ? (v / 1000).toFixed(1) + 'M' : v + 'k'}`;
+  const signed = v => (v < 0 ? '−' : '+') + k(Math.abs(v));
+
+  // Both charts draw at the real pixel width of the chart, so a point stays round and a label keeps its shape.
+  const chart_h = 240, gutter = 56, top_y = 12, base_y = 212;
+  const axis = (ticks) => ticks.map(([y, t, zero]) => `<line class="${zero ? 'zero' : 'grid'}" x1="${gutter}" x2="100%" y1="${y}" y2="${y}"/><text x="${gutter - 8}" y="${y + 4}" text-anchor="end">${t}</text>`).join('');
+  const dots = (pts, square) => pts.map(([x, y], i) => square
+    ? `<rect class="dot square" x="${x - 4}" y="${y - 4}" width="8" height="8" style="animation-delay:${Math.round(i * 153.33)}ms"/>`
+    : `<circle class="dot" cx="${x}" cy="${y}" r="4.5" style="animation-delay:${Math.round(i * 153.33)}ms"/>`).join('');
+
+  function overview_svg(d, direction, w) {
+    const mid = (top_y + base_y - 20) / 2, half = mid - top_y, scale = half / 700;
+    const n = d.labels.length, step = (w - gutter) / n, bar_w = Math.min(48, step * .5);
+    let bars = '', hits = '', labels = '', points = [];
+    d.labels.forEach((label, i) => {
+      const x = gutter + step * i + step / 2;
+      const in_v = direction === 'out' ? 0 : d.in[i], out_v = direction === 'in' ? 0 : d.out[i];
+      hits += `<rect class="col_hit" data-col="${i}" x="${gutter + step * i}" y="0" width="${step}" height="${base_y - 16}"/>`;
+      bars += `<rect class="in" x="${x - bar_w / 2}" y="${mid - in_v * scale}" width="${bar_w}" height="${in_v * scale}"/>`;
+      bars += `<rect class="out" x="${x - bar_w / 2}" y="${mid}" width="${bar_w}" height="${out_v * scale}"/>`;
+      labels += `<text x="${x}" y="${base_y + 14}" text-anchor="middle">${label}</text>`;
+      points.push([x, mid - (in_v - out_v) * scale]);
+    });
+    const line = points.map(p => p.join(',')).join(' ');
+    const net = direction === 'all' ? `<polyline class="casing" points="${line}"/><polyline class="net" points="${line}"/>${dots(points)}` : '';
+    return `<svg class="ci_svg ci_fade" width="${w}" height="${chart_h}" role="img" aria-label="Money in and money out: ${d.labels.map((l, i) => `${l}, in ${k(d.in[i])}, out ${k(d.out[i])}`).join('; ')}.">
+        ${hits}${axis([[top_y, '+€700k'], [mid, '0', true], [mid + half, '−€700k']])}${bars}${net}${labels}
+      </svg>
+      <ul class="sketch-key" aria-hidden="true">${direction !== 'out' ? '<li><i></i>Money in, up</li>' : ''}${direction !== 'in' ? '<li><i class="second"></i>Money out, down</li>' : ''}${direction === 'all' ? '<li><i class="line"></i>Net cash flow</li>' : ''}</ul>`;
+  }
+
+  function line_svg(d, w) {
+    const low = base_y - 8, scale = (low - top_y) / 700, n = d.labels.length, step = (w - gutter) / n;
+    const pts = series => series.map((v, i) => [gutter + step * i + step / 2, low - v * scale]);
+    const a = pts(d.in), b = pts(d.out), poly = p => p.map(q => q.join(',')).join(' ');
+    let hits = '';
+    d.labels.forEach((l, i) => { hits += `<rect class="col_hit" data-col="${i}" x="${gutter + step * i}" y="0" width="${step}" height="${low}"/>`; });
+    return `<svg class="ci_svg ci_fade" width="${w}" height="${chart_h}" role="img" aria-label="Money in and money out as lines: ${d.labels.map((l, i) => `${l}, in ${k(d.in[i])}, out ${k(d.out[i])}`).join('; ')}.">
+        ${hits}${axis([[top_y, '€700k'], [(top_y + low) / 2, '€350k'], [low, '0', true]])}
+        <polyline class="series" points="${poly(a)}"/><polyline class="series dashed" points="${poly(b)}"/>
+        ${dots(a)}${dots(b, true)}
+        ${d.labels.map((l, i) => `<text x="${gutter + step * i + step / 2}" y="${base_y + 14}" text-anchor="middle">${l}</text>`).join('')}
+      </svg>
+      <ul class="sketch-key" aria-hidden="true"><li><i class="line"></i>Money in</li><li><i class="line compare"></i>Money out</li></ul>`;
+  }
+
+  function category_html(d) {
+    const top = 350;
+    const cols = d.labels.map((l, i) => {
+      const all = d.out[i], pay = Math.min(payroll[i], all);
+      return `<div style="--v:${(all / top * 100).toFixed(1)}%"><b>${k(all)}</b><i class="second" style="--v:${((all - pay) / top * 100).toFixed(1)}%"></i><i style="--v:${(pay / top * 100).toFixed(1)}%"></i></div>`;
+    }).join('');
+    return `<div class="ci_fade sketch-stack"><div class="sketch-chart" style="--n:${d.labels.length}" role="img" aria-label="Money out by category: ${d.labels.map((l, i) => `${l}, payroll ${k(payroll[i])}, everything else ${k(d.out[i] - payroll[i])}`).join('; ')}.">
+        <div class="sketch-plot" style="--h:220px"><span class="sketch-tick" style="--v:0%"><span>0</span></span><span class="sketch-tick" style="--v:100%"><span>€350k</span></span>${cols}</div>
+        <ol class="sketch-periods" aria-hidden="true">${d.labels.map(l => `<li>${l}</li>`).join('')}</ol>
+      </div>
+      <ul class="sketch-key" aria-hidden="true"><li><i></i>Payroll</li><li><i class="second"></i>Everything else</li></ul></div>`;
+  }
+
+  function flow_svg() {
+    const left = [['Customer sales', 420], ['Loan', 300], ['Refunds', 160], ['Interest', 122]];
+    const right = [['Payroll', 430], ['Suppliers', 260], ['Rent', 140], ['Kept', 172]];
+    const scale = 150 / 1002, gap = 12, mid_top = 25;
+    const band = (x1, y1, x2, y2, h) => `<path class="band" d="M${x1},${y1} C${(x1 + x2) / 2},${y1} ${(x1 + x2) / 2},${y2} ${x2},${y2} L${x2},${y2 + h} C${(x1 + x2) / 2},${y2 + h} ${(x1 + x2) / 2},${y1 + h} ${x1},${y1 + h} Z"/>`;
+    let paths = '', labels = '', y = 6, y_mid = mid_top;
+    left.forEach(([name, v]) => {
+      const h = v * scale;
+      paths += band(120, y, 196, y_mid, h);
+      labels += `<rect class="node" x="116" y="${y}" width="4" height="${h}"/><text class="label" x="110" y="${y + h / 2 + 4}" text-anchor="end">${name} ${k(v)}</text>`;
+      y += h + gap; y_mid += h;
+    });
+    y = 6; y_mid = mid_top;
+    right.forEach(([name, v]) => {
+      const h = v * scale;
+      paths += band(204, y_mid, 280, y, h);
+      labels += `<rect class="node" x="280" y="${y}" width="4" height="${h}"/><text class="label" x="290" y="${y + h / 2 + 4}">${name} ${k(v)}</text>`;
+      y += h + gap; y_mid += h;
+    });
+    return `<svg class="ci_svg ci_fade" viewBox="0 0 400 216" style="width:100%;height:auto;max-height:300px" role="img" aria-label="Flow of money: in from customer sales ${k(420)}, a loan ${k(300)}, refunds ${k(160)} and interest ${k(122)}; out to payroll ${k(430)}, suppliers ${k(260)} and rent ${k(140)}; ${k(172)} kept.">
+        ${paths}<rect class="node" x="196" y="${mid_top}" width="8" height="150"/><text class="label" x="200" y="200" text-anchor="middle">All money in, €1.0M</text>${labels}
+      </svg>`;
+  }
+
+  const trends_html = `<div><h3>Runway and cash</h3><p>Net cash flow this year is −€42k. With a monthly burn of €38k, the cash lasts about 11 months.</p></div>
+      <div><h3>Money out</h3><p>Payroll was €168k in November, up from €160k in October. It is 54% of the money out.</p></div>
+      <div><h3>Money in</h3><p>Money in reached €640k in November. The new loan is €300k of it.</p></div>
+      <p class="ci_note">The trends are written by a program and can have mistakes.</p>`;
+
+  function split_html(by, id) {
+    const kinds = {source: ['Source', 'Recipient'], category: ['Category', 'Category'], code: ['Account code', 'Account code']};
+    const rows_in = by === 'category' ? [['Sales', 47, '€471k'], ['Financing', 30, '€300k'], ['Refunds', 16, '€160k'], ['Other', 7, '€71k']] : [['Customer sales', 42, '€420k'], ['Loan', 30, '€300k'], ['Card refunds', 16, '€160k'], ['Remaining sources', 12, '€122k']];
+    const rows_out = by === 'category' ? [['Payroll', 56, '−€430k'], ['Suppliers', 34, '−€260k'], ['Rent', 10, '−€73k']] : [['Payroll service', 56, '−€430k'], ['Fabric supplier', 22, '−€170k'], ['Landlord', 10, '−€73k'], ['Remaining recipients', 12, '−€90k']];
+    const panel = (title, total, kind, rows, name) => `<section class="sketch-panel sketch-frame">
+        <div><h2>${title}</h2><span>${total}</span></div>
+        <div class="sketch-segmented" role="radiogroup" aria-label="Split ${title} by">
+          <label><input type="radio" name="${name}" value="source" ${by === 'source' ? 'checked' : ''}>${kind}</label>
+          <label><input type="radio" name="${name}" value="category" ${by === 'category' ? 'checked' : ''}>Category</label>
+          <label><input type="radio" name="${name}" value="code" ${by === 'code' ? 'checked' : ''}>Account code</label>
+        </div>
+        <div class="sketch-table-box"><table class="sketch-table"><thead><tr><th>${by === 'category' ? 'Category' : kind}</th><th>Share</th><th>Amount</th></tr></thead><tbody>
+          ${rows.map(([n, p, a]) => `<tr><td>${n}</td><td><span class="ci_share">${p}%<span class="sketch-meter" role="img" aria-label="${p}% of the total"><i style="width:${p}%"></i></span></span></td><td>${a}</td></tr>`).join('')}
+        </tbody></table></div>
+      </section>`;
+    return panel('Money in', '€1,002,000', kinds.source[0], rows_in, `split_in_${id}`) + panel('Money out', '−€763,000', kinds.source[1], rows_out, `split_out_${id}`);
+  }
+
+  function fill(section) {
+    const id = section.dataset.state;
+    section.innerHTML = document.getElementById('page').innerHTML.replaceAll('__s__', id);
+    const st = {view: section.dataset.view, group: section.dataset.group || 'month', direction: section.dataset.direction || 'all', split: section.dataset.split || 'source', a: Number(section.dataset.rangeA || 11), b: 15};
+    const $ = sel => section.querySelector(sel);
+
+    const range_name = (a, b) => {
+      const start = a === 11 ? '17 Aug' : `1 ${month_names[a].replace(' 2026', '')}`;
+      const end = b === 15 ? 'today' : `end of ${month_names[b - 1].replace(' 2026', '')}`;
+      return `${start} – ${end}`;
+    };
+
+    function draw_range() {
+      const bar = $('[data-range-bar]');
+      const name = range_name(st.a, st.b);
+      $('[data-range-name]').textContent = name;
+      bar.innerHTML = month_names.map(m => `<span>${m}</span>`).join('') +
+        `<div class="ci_window" style="--a:${st.a};--b:${st.b}"><b>${name}</b>
+          <button class="ci_handle" type="button" role="slider" aria-label="Start of the range" aria-valuemin="0" aria-valuemax="14" aria-valuenow="${st.a}" aria-valuetext="${month_names[st.a]}" data-end="a"></button>
+          <button class="ci_handle" type="button" role="slider" aria-label="End of the range" aria-valuemin="1" aria-valuemax="15" aria-valuenow="${st.b}" aria-valuetext="${month_names[st.b - 1]}" data-end="b"></button></div>`;
+      const win = bar.querySelector('.ci_window'), label = win.querySelector('b');
+      const commit = (a, b, focus) => {
+        const changed = a !== st.a || b !== st.b;
+        st.a = a; st.b = b;
+        draw_range();
+        if (focus) bar.querySelector(`[data-end="${focus}"]`)?.focus();
+        if (changed) sketchToast('Range changed (sample: the chart keeps the sample months)');
+      };
+      // A drag moves the frame with the pointer, then snaps it to whole months on release.
+      const drag = (target, end) => target.addEventListener('pointerdown', e => {
+        if (end === 'window' && e.target !== win && e.target !== label) return;
+        e.preventDefault();
+        target.setPointerCapture(e.pointerId);
+        const r = bar.getBoundingClientRect(), month = r.width / 15, x0 = e.clientX;
+        let a = st.a, b = st.b;
+        const on_move = ev => {
+          const dx = (ev.clientX - x0) / month;
+          if (end === 'a') a = Math.max(0, Math.min(st.b - 1, st.a + dx));
+          else if (end === 'b') b = Math.max(st.a + 1, Math.min(15, st.b + dx));
+          else { const shift = Math.max(-st.a, Math.min(15 - st.b, dx)); a = st.a + shift; b = st.b + shift; }
+          win.style.setProperty('--a', a); win.style.setProperty('--b', b);
+          label.textContent = range_name(Math.round(a), Math.round(b));
+        };
+        const on_up = () => {
+          target.removeEventListener('pointermove', on_move);
+          target.removeEventListener('pointerup', on_up);
+          target.removeEventListener('pointercancel', on_up);
+          commit(Math.round(a), Math.round(b), end === 'window' ? null : end);
+        };
+        target.addEventListener('pointermove', on_move);
+        target.addEventListener('pointerup', on_up);
+        target.addEventListener('pointercancel', on_up);
+      });
+      bar.querySelectorAll('.ci_handle').forEach(h => {
+        drag(h, h.dataset.end);
+        h.addEventListener('keydown', e => {
+          const end = h.dataset.end, step = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
+          if (!step) return;
+          e.preventDefault();
+          if (end === 'a') commit(Math.max(0, Math.min(st.b - 1, st.a + step)), st.b, 'a');
+          else commit(st.a, Math.max(st.a + 1, Math.min(15, st.b + step)), 'b');
+        });
+      });
+      drag(win, 'window');
+    }
+
+    function draw_totals(rise) {
+      const d = data[st.group];
+      const sum = a => a.reduce((x, y) => x + y, 0);
+      const tin = sum(d.in), tout = sum(d.out);
+      const items = st.direction === 'in' ? [['Money in', `+${k(tin)}`]] : st.direction === 'out' ? [['Money out', `−${k(tout)}`]] : [['Net cash flow', signed(tin - tout)], ['Money in', `+${k(tin)}`], ['Money out', `−${k(tout)}`]];
+      $('[data-totals]').innerHTML = items.map(([t, v]) => `<div><dt>${t}</dt><dd><b class="${rise ? 'ci_rise' : ''}">${v}</b></dd></div>`).join('');
+    }
+
+    function draw_chart() {
+      const chart = $('[data-chart]'), d = data[st.group];
+      section.querySelectorAll(`input[name="view_${id}"]`).forEach(r => { r.checked = r.value === st.view; });
+      $('[data-group-name]').textContent = st.group === 'month' ? 'Month' : 'Quarter';
+      $(`#group_${id}`).innerHTML = ['Month', 'Quarter'].map(g => `<button class="sketch-menu-item" type="button" role="menuitemradio" aria-checked="${g.toLowerCase() === st.group}" data-group="${g.toLowerCase()}"><i data-icon="check"></i>${g}</button>`).join('');
+      const w = Math.max(280, chart.clientWidth);
+      if (st.view === 'line') chart.innerHTML = line_svg(d, w);
+      else if (st.view === 'by-category') chart.innerHTML = category_html(d);
+      else if (st.view === 'flow') chart.innerHTML = flow_svg();
+      else chart.innerHTML = overview_svg(d, st.direction, w);
+      chart.dataset.width = w;
+      wire_hover();
+    }
+    let resize_frame = 0;
+    new ResizeObserver(() => {
+      cancelAnimationFrame(resize_frame);
+      resize_frame = requestAnimationFrame(() => {
+        const chart = $('[data-chart]');
+        if (chart.clientWidth && chart.querySelector('.ci_svg[width]') && Number(chart.dataset.width) !== chart.clientWidth) draw_chart();
+      });
+    }).observe($('[data-chart]'));
+
+    function wire_hover() {
+      const tip = $('[data-tip]'), box = $('.ci_chart_box'), d = data[st.group];
+      const show = i => {
+        section.querySelectorAll('.col_hit').forEach(c => c.classList.toggle('on', Number(c.dataset.col) === i));
+        tip.innerHTML = `<dt>Money in</dt><dd>+${k(d.in[i])}</dd><dt>Money out</dt><dd>−${k(d.out[i])}</dd><dt>${d.labels[i]} net</dt><dd>${signed(d.in[i] - d.out[i])}</dd>`;
+        tip.hidden = false;
+        const col = section.querySelector(`.col_hit[data-col="${i}"]`).getBoundingClientRect(), r = box.getBoundingClientRect();
+        tip.style.left = `${Math.min(r.width - tip.offsetWidth, Math.max(0, col.left - r.left + col.width / 2 - tip.offsetWidth / 2))}px`;
+      };
+      section.querySelectorAll('.col_hit').forEach(c => c.addEventListener('pointerenter', () => show(Number(c.dataset.col))));
+      const svg = $('.ci_svg');
+      if (svg) svg.addEventListener('pointerleave', () => { tip.hidden = true; section.querySelectorAll('.col_hit').forEach(c => c.classList.remove('on')); });
+      if (section.dataset.hover && section.querySelector('.col_hit')) requestAnimationFrame(() => show(Number(section.dataset.hover)));
+    }
+
+    function draw_split() {
+      $('[data-split]').innerHTML = split_html(st.split, id);
+      section.querySelectorAll('[data-split] input').forEach(r => r.addEventListener('change', () => { st.split = r.value; draw_split(); initSketch(); }));
+    }
+
+    $('[data-direction-name]').textContent = {all: 'All cash flow', in: 'Money in', out: 'Money out'}[st.direction];
+    section.querySelectorAll(`input[name="dir_${id}"]`).forEach(r => {
+      r.checked = r.value === st.direction;
+      r.addEventListener('change', () => { st.direction = r.value; $('[data-direction-name]').textContent = r.nextElementSibling.firstChild.textContent; draw_totals(true); draw_chart(); initSketch(); });
+    });
+    $('[data-months]').innerHTML = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'].map((m, i) => `<button class="sketch-chip" type="button" aria-pressed="${i >= 7 && i <= 10}" ${i > 10 ? 'disabled' : ''}>${m}</button>`).join('');
+    section.querySelectorAll(`input[name="view_${id}"]`).forEach(r => r.addEventListener('change', () => { st.view = r.value; draw_chart(); initSketch(); }));
+    $(`#group_${id}`).addEventListener('click', e => {
+      const item = e.target.closest('[data-group]');
+      if (!item) return;
+      st.group = item.dataset.group;
+      $('[data-chart]').innerHTML = '<div class="ci_pulse" aria-label="Loading"></div>';
+      setTimeout(() => { draw_totals(true); draw_chart(); initSketch(); }, 400);
+    });
+
+    draw_range();
+    $('[data-trends]').innerHTML = trends_html;
+    draw_split();
+    if (st.view === 'loading') {
+      $('[data-totals]').innerHTML = '<div><dt>Net cash flow</dt><dd><span class="ci_pulse ci_line" style="display:block;width:160px"></span></dd></div>';
+      $('[data-chart]').innerHTML = '<div class="ci_pulse" aria-label="Loading"></div>';
+      $('[data-trends]').innerHTML = '<span class="ci_pulse ci_line"></span><span class="ci_pulse ci_line"></span><span class="ci_pulse ci_line" style="width:60%"></span>';
+      section.querySelectorAll(`input[name="view_${id}"]`).forEach(r => { r.checked = r.value === 'overview'; });
+      $('[data-group-name]').textContent = 'Month';
+      return;
+    }
+    if (st.view === 'empty') {
+      $('[data-totals]').innerHTML = '<div><dt>Net cash flow</dt><dd><b>€0</b></dd></div><div><dt>Money in</dt><dd><b>€0</b></dd></div><div><dt>Money out</dt><dd><b>€0</b></dd></div>';
+      $('[data-chart]').innerHTML = '<div class="ci_empty"><p>No money came in or went out in this range.</p><button class="sketch-button secondary" type="button" data-wide>Show the last 12 months</button></div>';
+      $('[data-chart] [data-wide]').addEventListener('click', () => { location.hash = 'overview'; });
+      $('[data-trends]').innerHTML = '<p class="ci_note">No trends for an empty range.</p>';
+      $('[data-split]').innerHTML = '';
+      section.querySelectorAll(`input[name="view_${id}"]`).forEach(r => { r.checked = r.value === 'overview'; });
+      $('[data-group-name]').textContent = 'Month';
+      return;
+    }
+    draw_totals(st.group === 'quarter');
+    draw_chart();
+    const open = section.dataset.openPart;
+    if (open) $(`#${open}_${id}`).setAttribute('data-open', '');
+  }
+
+  document.querySelectorAll('[data-state]').forEach(fill);
+</script>
+<script src="../../../assets/sketch.js"></script>
