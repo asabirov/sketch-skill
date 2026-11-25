@@ -4,7 +4,7 @@
   Row opens: a row opens the transactions of that part, with the same range and direction.
   Related: analytics/flow-chart shows the same parts as bands. analytics/cashflow-chart shows the totals by period. analytics/filter-bar sets the range.
   One panel with a switch of the direction (Money in or Money out), the total of that direction, and a switch of the split: Source (Recipient for the money out), Category and Account code.
-  The table shows the largest parts, each with a share meter and the amount. A Remaining row sums the rest and opens the full list.
+  The table shows the largest parts, each with a share meter and the amount. A row sums the rest and opens the full list, only when 2 or more parts remain. A single part shows as its own row.
   Transition values, from transitions.json: the rows of a new split fade in 200 ms, ease-out. A loading block pulses 1000 ms, ease.
   No value in this file is a design-system token.
 -->
@@ -58,7 +58,7 @@
 </template>
 
 <script>
-  // Each list is sorted by amount. The table shows the top 3 and sums the rest into Remaining.
+  // Each list is sorted by amount. The table shows the top 3 and sums the rest into one row, only when 2 or more parts remain.
   const lists = {
     in: {
       source: [['Customer sales', 420], ['Loan', 300], ['Card refunds', 160], ['Interest', 62], ['Card cash back', 36], ['Grants', 24]],
@@ -83,14 +83,14 @@
     const st = {in: {by: ds.by || 'source', all: ds.all === 'in'}, out: {by: ds.by || 'source', all: ds.all === 'out'}, side: ds.side || 'in'};
 
     function rows(side) {
-      const list = lists[side][st[side].by], shown = st[side].all ? list : list.slice(0, 3), rest = st[side].all ? [] : list.slice(3);
+      const list = lists[side][st[side].by], fold = !st[side].all && list.length > 4, shown = fold ? list.slice(0, 3) : list, rest = fold ? list.slice(3) : [];
       const row = ([name, v]) => { const p = Math.round(v / total[side] * 100); return `<tr data-row="${name}"><td><button type="button">${name}</button></td><td><span class="bt_share">${p}%<span class="sketch-meter" role="img" aria-label="${p}% of the total"><i style="width:${p}%"></i></span></span></td><td>${money(v, side)}</td></tr>`; };
       let html = shown.map(row).join('');
       if (rest.length) {
         const v = rest.reduce((a, [, x]) => a + x, 0), p = Math.round(v / total[side] * 100);
         html += `<tr class="bt_rest" data-rest="${side}"><td><button type="button">${rest.length} more</button></td><td><span class="bt_share">${p}%<span class="sketch-meter" role="img" aria-label="${p}% of the total"><i style="width:${p}%"></i></span></span></td><td>${money(v, side)}</td></tr>`;
       }
-      if (st[side].all && list.length > 3) html += `<tr class="bt_rest" data-less="${side}"><td colspan="3"><button type="button">Show the top 3 only</button></td></tr>`;
+      if (st[side].all && list.length > 4) html += `<tr class="bt_rest" data-less="${side}"><td colspan="3"><button type="button">Show the top 3 only</button></td></tr>`;
       return html;
     }
 

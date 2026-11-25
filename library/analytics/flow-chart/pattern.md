@@ -34,7 +34,7 @@ Related: `analytics/cashflow-chart` shows the same money by period. `analytics/b
 - A use larger than all the money in, such as a loan payment from savings: the middle bar is the money in, so show the extra as its own source, such as "From savings".
 - Negative kept amount: the business spent more than came in. The Kept node goes, and a "From savings" source takes its place on the left.
 - Narrow screen: at 390 px each label takes 2 lines, the chart is taller, and the Other node takes the items that are smaller than 2 lines.
-- Touch screen: a tap on a band or a label shows its tooltip.
+- Touch screen: a tap on a band or a label shows its tooltip. On a narrow screen, the tooltip shows below the chart, so it covers no label.
 - Keyboard: each band takes the focus, and its label says its name, amount and share.
 
 ## Notes

@@ -262,9 +262,23 @@
 
     st.cols = cols_for(grid.clientWidth || 1120);
     draw();
+    // The cards slide only when a settled page changes its width. The first layout, and a hidden state that shows, set the columns at once.
+    const settled_at = performance.now() + 800;
+    let last_w = grid.clientWidth;
     new ResizeObserver(() => {
-      const cols = cols_for(grid.clientWidth);
-      if (grid.clientWidth && cols !== st.cols) flip(() => { st.cols = cols; draw_cards(); });
+      const w = grid.clientWidth, slide = last_w > 0 && performance.now() > settled_at;
+      last_w = w;
+      if (!w) return;
+      const cols = cols_for(w);
+      if (cols === st.cols) return;
+      if (slide) flip(() => { st.cols = cols; draw_cards(); });
+      else {
+        // Set the spans in place, so an open menu keeps its card. The kit then places the menu again.
+        st.cols = cols;
+        grid.style.setProperty('--cols', cols);
+        st.cards.forEach(([key, size]) => { const el = grid.querySelector(`[data-key="${key}"]`); if (el) el.style.gridColumn = `span ${Math.min(size, cols)}`; });
+        dispatchEvent(new Event('resize'));
+      }
     }).observe(grid);
 
     if (ds.hide) say(`${all_cards[ds.hide].title} is hidden. Add it again from Add a card.`, start.map(c => [...c]));

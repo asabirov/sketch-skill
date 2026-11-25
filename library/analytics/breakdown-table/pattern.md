@@ -35,7 +35,7 @@ Related: `analytics/flow-chart` shows the same parts as bands. `analytics/cashfl
 
 - A long name: the name wraps to 2 lines, and the share and the amount stay on the first line of the row.
 - One part takes almost all: its meter is nearly full, and the "more" row can show 1%. Keep it, so the shares add up to 100%.
-- Fewer than 4 parts: no "more" row.
+- 4 parts or fewer: no "more" row. The table shows every part, because a "1 more" row hides one name for no gain.
 - A part with a negative amount, such as a refund in the money out: show it with its sign, and leave its meter empty.
 - Narrow screen: at 390 px the table header goes, and each row is the name, the share with a short meter, and the amount.
 - Each direction keeps its own split. A change of the split for the money in does not change the split for the money out.
