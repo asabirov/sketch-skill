@@ -223,7 +223,16 @@
           const now = card.getBoundingClientRect();
           card.style.transform = `translate(${ev.clientX - x0 + home.left - now.left}px, ${ev.clientY - y0 + home.top - now.top}px)`;
         };
+        // Near the top or the bottom edge, the page scrolls, so a card can reach a place that is off screen.
+        let last_ev = e, edge_frame = 0;
+        const edge = () => {
+          const y = last_ev.clientY, step = y < 48 ? -12 : y > innerHeight - 48 ? 12 : 0;
+          if (step) { scrollBy(0, step); on_move(last_ev); }
+          edge_frame = requestAnimationFrame(edge);
+        };
+        edge_frame = requestAnimationFrame(edge);
         const on_move = ev => {
+          last_ev = ev;
           place(ev);
           const over = [...grid.querySelectorAll('[data-key]')].find(o => {
             if (o === card) return false;
@@ -239,6 +248,7 @@
           place(ev);
         };
         const on_up = () => {
+          cancelAnimationFrame(edge_frame);
           document.removeEventListener('pointermove', on_move);
           document.removeEventListener('pointerup', on_up);
           document.removeEventListener('pointercancel', on_up);

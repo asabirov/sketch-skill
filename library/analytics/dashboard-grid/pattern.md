@@ -43,7 +43,7 @@ Related: the sketch template `list/card-grid` is a grid of records that people f
 - One layout for all widths: the grid keeps one order and one size for each card. A Medium card on a 1-column phone takes the full row. A separate layout for each width is left out, because a person must then arrange the cards again for each width.
 - A free resize to any number of columns is left out. 3 sizes keep the layout clean at each width.
 - Keyboard: Move earlier, Move later, the size menu and Hide do everything that a drag does. Each change is said in the line below the bar, which a screen reader hears.
-- Touch: a drag starts only from the handle, so a scroll on a card does not move it.
+- Touch: a drag starts only from the handle, so a scroll on a card does not move it. Near the top or the bottom edge of the screen, the page scrolls during a drag, so a card reaches a place that is off screen.
 - A card that is too narrow for its edit buttons puts them on a second line.
 - Cancel after many changes returns the layout that Customize found. Undo returns only the last change.
 - The edit mode outside a dashboard home, such as a report page with a fixed layout, is not this pattern.
