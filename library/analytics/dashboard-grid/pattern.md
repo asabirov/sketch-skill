@@ -19,8 +19,9 @@ Related: the sketch template `list/card-grid` is a grid of records that people f
 ## States
 
 - `grid`: the heading Home and Customize. The cards in one order. A card is Small (1 column), Medium (2 columns) or Large (the full row). The grid has 4 columns from 960 px. Opens on: the address of the page.
-- `edit`: the bar has Add a card, Reset, Cancel and Done. A line says how to move a card. Each card has a dashed outline and a head on one line: a handle to drag, the title and one card menu button. Opens on: Customize.
-- `size-menu`: the card menu with Move earlier, Move later, then Small, Medium and Large, then Hide. The current size has a check mark. The first card has Move earlier off, and the last card has Move later off. Opens on: the menu button of a card.
+- `edit`: the bar has Add a card, Reset, Cancel and Done. A line says how to move a card. Each card has a dashed outline and a head on one line: a handle to drag and the title. A card with room shows Move earlier, Move later, a size button and Hide as buttons. A card narrower than 340 px shows one card menu button in their place. Opens on: Customize.
+- `size-menu`: a menu below the size button of a wide card, with Small, Medium and Large. The current size has a check mark. Opens on: the size button.
+- `card-menu`: the card menu of a narrow card, with Move earlier, Move later, then Small, Medium and Large, then Hide. The first card has Move earlier off, and the last card has Move later off. Opens on: the menu button of a narrow card.
 - `catalog`: a popover with each hidden card and its Add button. Opens on: Add a card. An added card goes to the end, Small.
 - `dragging`: the card under the pointer is lifted, with a shadow, and follows the pointer. When it enters another card, the 2 cards change places and the others slide. On release it slides into its place. Opens on: a drag of a handle.
 - `card-hidden`: the card is gone, the others close the gap, and the line says how to add it again, with Undo. Opens on: Hide.
@@ -42,9 +43,9 @@ Related: the sketch template `list/card-grid` is a grid of records that people f
 - A size that leaves a gap: a Small card next to a Large card leaves the rest of its row empty. The grid does not fill the gap with a later card, because the order on the screen must match the order for the keyboard.
 - One layout for all widths: the grid keeps one order and one size for each card. A Medium card on a 1-column phone takes the full row. A separate layout for each width is left out, because a person must then arrange the cards again for each width.
 - A free resize to any number of columns is left out. 3 sizes keep the layout clean at each width.
-- Keyboard: the card menu does everything that a drag does. After a move, the focus returns to the menu button of the moved card. Each change is said in the line below the bar, which a screen reader hears.
+- Keyboard: the buttons, or the card menu, do everything that a drag does. After a move, the focus returns to the same control of the moved card. Each change is said in the line below the bar, which a screen reader hears.
 - Touch: a drag starts only from the handle, so a scroll on a card does not move it. Near the top or the bottom edge of the screen, the page scrolls during a drag, so a card reaches a place that is off screen.
-- A narrow card keeps its head on one line. Only the handle and one menu button sit next to the title, and a long title ends with an ellipsis.
+- The card width, not the screen width, chooses the buttons or the card menu. On one screen, a Small card can show the menu while a Large card shows the buttons. The head stays on one line, and a long title ends with an ellipsis.
 - Cancel after many changes returns the layout that Customize found. Undo returns only the last change.
 - The edit mode outside a dashboard home, such as a report page with a fixed layout, is not this pattern.
 
