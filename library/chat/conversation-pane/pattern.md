@@ -2,6 +2,7 @@
 
 Captured: 2026-11-12, from public pictures
 Best for: a chat app where one-to-one and small group conversations get their own page. Use it for a list of conversations beside the open conversation, with a reading pane and a composer.
+Related: `chat/message-box` covers the message field, keyboard actions and queued drafts. This pattern covers the conversation list and reading pane.
 
 ## States
 
