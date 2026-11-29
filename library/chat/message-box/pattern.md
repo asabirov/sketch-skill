@@ -1,0 +1,80 @@
+# Message box
+
+Captured: 2026-11-29, from public pictures
+Best for: A person writes a message or a reply in a chat, comment thread, or support conversation.
+Row opens: no rows. The attach menu changes the draft.
+Related: `chat/conversation-pane` covers reading a conversation. This pattern covers writing a message or a reply.
+
+## States
+
+Each state is drawn for general use. The pictures do not establish every state or control arrangement below.
+
+- `empty`: the box shows “Write a reply…” with Attach and disabled Send. Beside Send, “Add text or a file” gives the reason. Opens on: a new draft.
+- `typed`: the box holds a short draft with enabled Send. Opens on: typing text.
+- `multiline`: the field grows above the controls. Opens on: wrapped text or a newline.
+- `max-height`: the field stops growing and scrolls inside the box. Opens on: a long draft. Drawn. The pictures show no such state.
+- `attach-menu`: a menu offers files and images. Opens on: Add attachments. Drawn. The pictures show no such state.
+- `file-attached`: a removable file card sits above the draft. Opens on: selecting or dropping a file. Drawn. The pictures show no such state.
+- `image-attached`: a removable image card sits above the draft. Opens on: selecting, pasting, or dropping an image. Drawn. The pictures show no such state.
+- `paste-attached`: a removable text card sits above the draft. Opens on: a long paste. Drawn. The pictures show no such state.
+- `drag-over`: a dashed drop target covers the box. Opens on: dragging files over the box. Drawn. The pictures show no such state.
+- `sending`: the draft and cards remain visible with disabled controls and “Sending…”. Opens on: Send or Retry. Drawn. The pictures show no such state.
+- `dictating`: optional dictation shows sample status and Stop. Opens on: Dictate, when the product includes dictation. Drawn. The pictures show no such state.
+- `send-error`: the box keeps the draft and cards, with an error and Retry. Opens on: a failed send. Drawn. The pictures show no such state.
+- `narrow`: the page is at most 390 px wide, including on a wide screen. Opens on: a narrow screen or `#narrow`. On a wide screen, typing in `#narrow` goes to `typed` at the full page width.
+- `sent`: the box clears and accepts another draft. Opens on: successful delivery. Drawn. The pictures show no such state.
+
+## Transitions
+
+All durations, delays, and easing values are unmeasured. The pictures do not establish animation values.
+`transitions.json` remains `[]` because no animation values were measured. This does not prove that a product has no animations.
+The sketch uses immediate changes, estimated at 0 ms, with no delay or easing. No value is a design-system token.
+
+- `empty` to `typed`: typing replaces the hint and enables Send.
+- `typed` to `multiline` to `max-height`: typing or Shift+Enter grows the field, then scrolls its content.
+- An editing state to `empty`: deleting all text and cards disables Send.
+- An editing state to `attach-menu`: Add attachments opens a menu beside the button.
+- `attach-menu` to the previous editing state: Escape, Tab, an outside click, or file-picker cancellation closes the menu and returns focus.
+- `attach-menu` to `file-attached` or `image-attached`: file selection adds cards and keeps the draft.
+- An editing state to `paste-attached`: a paste of 1,000 or more characters adds a text card and keeps the draft.
+- An editing state to `drag-over`: dragging files over the box reveals the drop target.
+- `drag-over` to an attachment state: dropping files adds cards and keeps the draft.
+- `drag-over` to an editing state: leaving the box, pressing Escape, or selecting Cancel removes the drop target.
+- An attachment state to an editing state: Remove deletes one card and keeps the draft and other cards.
+- An editing state to `sending`: Send or Enter starts delivery and disables the controls.
+- `sending` to `sent`: successful delivery clears the draft and cards, then restores editing.
+- `sending` to `send-error`: failed delivery keeps the draft and cards, then enables Retry.
+- `send-error` to `sending`: Retry starts delivery of the retained draft and cards.
+- An editing state to `dictating`: optional Dictate starts a local speech preview.
+- `dictating` to an editing state: Stop adds sample text to the draft. The person can edit it before sending.
+
+## Hard cases
+
+- Empty draft: Send stays disabled until text or a card exists. Spaces alone do not enable Send.
+- Long draft: the field grows from 80 px to 240 px, then scrolls. These limits are unmeasured sketch choices.
+- Long paste: 1,000 characters is an unmeasured sketch threshold. The sketch keeps a card name, without retaining the pasted text.
+- Attachment names: long names wrap. Remove deletes one card. The image card uses a named placeholder.
+- File selection: the sketch keeps file names only. It reads no file contents and uploads nothing.
+- Slow send: the draft and cards stay visible. Send, editing, attachments, and dictation stay disabled until delivery ends.
+- Failed send: the draft and cards stay available for editing or Retry. The error state has no test button.
+- Narrow screen: the box uses the available width. Controls wrap when needed, and Send remains visible.
+- Dictation: the default box omits Dictate. Add `?dictation=1` to show it, or open `#dictating` to review its state.
+- Dictation preview: Stop inserts sample text. The sketch does not record audio or request microphone access.
+- Keyboard: Enter sends, Shift+Enter adds a line, and Enter during text composition does not send.
+- Attach menu: arrow keys move focus. Home and End reach the first and last item. Escape returns focus to Add attachments.
+- Reduced motion: each state changes immediately, including when reduced motion is requested.
+
+## Notes
+
+- The box has no visible label. Its accessible name is “Reply”, and the hint stays visible when the field is empty.
+- A form with several fields shows a visible label for each field.
+
+- Keep the draft above its controls inside one outline. Keep cards beside the draft they support.
+- Form `dictating` is optional. It converts speech into editable text before the person sends it.
+- The sketch retains the message area from `templates/conversation/with-side-panel.html`. Navigation and the side panel are outside this pattern.
+- The sketch has no conversation content. A product can place it below a chat, comment thread, or support reply.
+- Sending, attachments, dictation, and Retry are local simulations. They perform no external action.
+- The send simulation succeeds after 1.5 seconds. This delay is not an animation value.
+- Open `#sending` to review pending delivery. Open `#send-error` to review failure and Retry. These direct states do not start delivery.
+
+- Model, thinking, research, tools, connectors, voice controls, and a reply that streams are outside this pattern.
