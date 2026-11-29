@@ -25,7 +25,7 @@ The pattern joins two references. A bank app gives the place, the count that nam
 
 ## Hard cases
 
-- 390 px screen: the count is one line, and the chevron buttons are the next line, on the left. So the buttons do not move from page to page. Each row shows the date on its own line, then the payee, the account and the amount. On page 1 the empty place of First page shows at the start of the button line.
+- 390 px screen: the count and the chevron buttons share one row. The count wraps on the left. The buttons stay at the right edge, with 44 px touch targets. On page 1, the empty First page place stays between the count and Previous. Each record shows the date above the payee, with the amount on the right. The account has its own muted line below the payee. Long payees wrap without moving the amount. These phone rules apply below 600 px in [sketch.html](sketch.html), in the `max-width: 599px` block.
 - Long count: "1,101–1,176 of 1,176 transactions" is the longest text. From 600 px the count keeps that width, so the buttons stay in one place.
 - Slow network: the skeleton rows and the "Loading" count show until the rows arrive. The buttons are disabled, so a second click cannot skip a page.
 - Keyboard: focus stays on the button that the person pressed. On the last page, focus moves to Previous page, because Next page is disabled. Back on page 1, focus moves to Next page, because Previous page is disabled.
