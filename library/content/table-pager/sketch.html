@@ -5,7 +5,7 @@
   The pager is under the table, on the left. It shows the range and the count that names the records, such as "101–200 of 1,176 transactions", then quiet chevron buttons.
   The First page button shows only away from page 1. On page 1 its place stays empty, so Previous and Next do not move.
   The last page ends with an "End of the list" line. One page shows only the count and no buttons. An empty list shows no pager.
-  Each page has its own address. The sketch keeps the address of the state.
+  Each page has its own address. The sketch keeps the state id and the page number in the address.
   Transition values: loading-next pulses the skeleton rows in 1000 ms, ease. A pager button changes its color and its background color in 100 ms, cubic-bezier(0.4, 0, 0.2, 1). All other changes are at once.
   No value in this file is a design-system token.
 -->
@@ -148,34 +148,59 @@
     section.querySelector('[data-go="next"]').disabled = loading || page === pages;
   };
 
+  // The address keeps the state id in the hash and the page number in the query, so a reload
+  // opens the same page again. A state address with no page number opens its own start page.
+  const page_param = () => {
+    const asked = Number(new URLSearchParams(location.search).get('page'));
+    return Number.isInteger(asked) && asked >= 1 ? asked : 0;
+  };
+  const page_from_address = section => {
+    const total = Number(section.dataset.total);
+    const asked = page_param();
+    return asked >= 1 && asked <= page_count(total) ? asked : Number(section.dataset.page);
+  };
+  const address_of = (state, page) => {
+    const params = new URLSearchParams(location.search);
+    params.set('page', String(page));
+    return `?${params.toString()}#${state}`;
+  };
+  const focus_button = (section, where) => {
+    const button = section.querySelector(`[data-go="${where}"]`);
+    return button && !button.disabled && button.checkVisibility() ? button : null;
+  };
+
   // A page change shows the skeleton rows, then the new rows, and scrolls back to the top of the table.
-  // The address changes to the state of the shown page, so a person can share the page.
+  // The address changes to the state and the page of the shown page, so a person can share the page.
   let load_timer = 0;
   const go = (section, where) => {
     const total = Number(section.dataset.total);
     const now = Number(section.dataset.shown);
     const page = where === 'first' ? 1 : where === 'previous' ? now - 1 : now + 1;
-    const keep_focus = where;
     clearTimeout(load_timer);
     draw(section, page, true);
-    history.replaceState(null, '', `#${state_of(total, page, true)}`);
+    history.replaceState(null, '', address_of(state_of(total, page, true), page));
     section.scrollIntoView({ block: 'start' });
     load_timer = setTimeout(() => {
       draw(section, page, false);
-      history.replaceState(null, '', `#${state_of(total, page, false)}`);
-      const target = section.querySelector(`[data-go="${keep_focus}"]`);
-      const fallback = section.querySelector('[data-go="previous"]');
-      (target && !target.disabled ? target : fallback).focus({ preventScroll: true });
+      history.replaceState(null, '', address_of(state_of(total, page, false), page));
+      // Focus stays on the pressed button. A disabled pressed button moves focus to the
+      // button that goes the other way: Previous on the last page, Next back on page 1.
+      const target = focus_button(section, where);
+      const fallback = focus_button(section, where === 'next' ? 'previous' : 'next');
+      (target || fallback)?.focus({ preventScroll: true });
     }, load_ms);
   };
 
-  document.querySelectorAll('[data-state]').forEach(build_section);
-  // A state that opens from its address starts from its own page again.
-  addEventListener('hashchange', () => {
+  const apply_address = () => {
     clearTimeout(load_timer);
     document.querySelectorAll('[data-state]').forEach(section => {
-      if (section.querySelector('.pager')) draw(section, Number(section.dataset.page), section.hasAttribute('data-loading'));
+      if (section.querySelector('.pager')) draw(section, page_from_address(section), section.hasAttribute('data-loading'));
     });
-  });
+  };
+
+  document.querySelectorAll('[data-state]').forEach(build_section);
+  // A state that opens from its address starts from its own page again, or from the page in the address.
+  apply_address();
+  addEventListener('hashchange', apply_address);
 </script>
 <script src="../../../assets/sketch.js"></script>
