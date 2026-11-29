@@ -21,7 +21,7 @@ Each state is drawn for general use. The pictures do not establish every state o
 - `sending`: the draft and cards remain visible with disabled controls and “Sending…”. Opens on: Send or Retry. Drawn. The pictures show no such state.
 - `dictating`: optional dictation shows sample status and Stop. Opens on: Dictate, when the product includes dictation. Drawn. The pictures show no such state.
 - `send-error`: the box keeps the draft and cards, with an error and Retry. Opens on: a failed send. Drawn. The pictures show no such state.
-- `narrow`: the page is at most 390 px wide, including on a wide screen. Opens on: a narrow screen or `#narrow`.
+- `narrow`: the page is at most 390 px wide, including on a wide screen. Opens on: a narrow screen or `#narrow`. On a wide screen, typing in `#narrow` goes to `typed` at the full page width.
 - `sent`: the box clears and accepts another draft. Opens on: successful delivery. Drawn. The pictures show no such state.
 
 ## Transitions
