@@ -1,84 +1,81 @@
 # Message box
 
-Captured: 2026-11-28, recorded by an agent
-Best for: A person writes messages or replies with keyboard shortcuts and keeps the next draft ready during a reply.
-Row opens: no rows. Suggestion items insert text into the field.
-Related: `chat/conversation-pane` shows the conversation list and reading pane. This pattern covers the message field and its keyboard actions.
+Captured: 2026-11-29, from public pictures
+Best for: A person writes a message, adds supporting material, and chooses how an assistant replies.
+Row opens: no rows. Menu items change the draft or its options.
+Related: `chat/conversation-pane` covers the conversation list and reading pane. This pattern covers the composer.
 
 ## States
 
-- `empty`: an empty field shows a hint between two horizontal lines. A mode label sits below it. Opens on: a new session.
-- `typed`: the field holds one line. Opens on: typing text.
-- `multiline`: the field grows for multiple lines. Opens on: a newline or wrapped text.
-- `command-menu`: a slash opens suggestions below the field. Each suggestion has a command and a short description. Opens on: `/`.
-- `file-menu`: an at sign opens suggestions below the field. Opens on: `@`. The empty folder showed only helper entries. File rows are drawn.
-- `file-no-match`: the field keeps the path, and the suggestion list disappears. Opens on: a path with no match.
-- `shell-mode`: an exclamation mark replaces the prompt marker. Opens on: `!` in an empty field. No command was run.
-- `plan-mode`: the mode label says that the session plans work. Opens on: Shift+Tab during the mode cycle.
-- `unchecked-mode`: the mode label says that checks are bypassed. Opens on: Shift+Tab during the mode cycle.
-- `auto-mode`: the mode label says that automatic mode is on. Opens on: Shift+Tab during the mode cycle.
-- `manual-mode`: the mode label says that manual mode is on. Opens on: Shift+Tab during the mode cycle.
-- `edit-mode`: the mode label says that edits are accepted. Opens on: Shift+Tab during the mode cycle.
-- `shortcut-help`: shortcut columns replace the mode footer. Opens on: `?` in an empty field.
-- `paste-collapsed`: a long paste becomes one label with its line count. Opens on: pasting 30 lines.
-- `paste-expanded`: the same paste shows its lines. Opens on: pasting the same text again.
-- `history`: the previous submitted message returns to the field. Opens on: Up at the start of the field.
-- `running`: progress appears above an empty field. The field remains available. Opens on: sending a message. The visible Esc hint is drawn.
-- `queued`: a queued message appears above the field. The field hints that Up takes the message back. Opens on: Enter during a reply.
-- `reply-complete`: progress ends, and the field accepts another message. Opens on: the reply completes. The sketch uses an eight-second sample delay.
-- `exit-hint`: the footer asks for Ctrl+C again to exit. Opens on: Ctrl+C while no reply runs.
-- `exited`: the session has ended. Opens on: the second Ctrl+C. The closing screen is drawn. The source process closed without a retained frame.
-- `send-error`: an error appears above the unchanged draft, with Retry. Opens on: a failed send. Drawn. The source showed no failed send.
+- `empty`: a hint appears above the controls. Add and tools sit left. The model and inactive send button sit right. Opens on: a new chat.
+- `typed`: a short message replaces the hint. The send button becomes active. Opens on: typing text.
+- `multiline`: wrapped text uses more lines above the same control row. Opens on: more text or a newline.
+- `max-height`: the field stops growing and scrolls inside the box. Opens on: a long draft. Drawn. No picture establishes the height limit.
+- `attach-menu`: the plus button opens file and image choices. Opens on: Add attachments. Drawn. The instructions describe this action without a menu picture.
+- `file-attached`: a removable file chip sits above the draft. Opens on: selecting a file. Drawn. No picture shows this chip.
+- `image-attached`: an image chip sits above the draft. Opens on: selecting or pasting an image. Drawn. No picture shows this chip.
+- `paste-attached`: a long paste becomes an attachment card above the draft. Opens on: pasting long text. Drawn. No picture establishes this behavior.
+- `drag-over`: a dashed drop target covers the box. Opens on: dragging files over the page. Drawn. Instructions confirm dropping files, but not this appearance.
+- `tools-menu`: a menu shows search, research, and connector choices. Opens on: Tools and connectors. Drawn. No picture shows the open menu.
+- `model-menu`: a menu shows model choices and extended thinking. Opens on: Choose model. Drawn. Instructions describe these choices without a menu picture.
+- `thinking`: a selected Thinking control appears below the draft. Opens on: Thinking. Drawn. No picture shows this selected state.
+- `research`: the Research control has selected emphasis. Opens on: Research. The pictures show this control beside Add and tools.
+- `running`: the draft clears and Stop replaces Send. Opens on: sending a message. Drawn. The video shows reply progress, but not the composer.
+- `dictating`: speech appears as text with a Stop control. Opens on: Dictate. Drawn. Instructions describe dictation without this complete state.
+- `voice`: a Stop control keeps a spoken conversation active. Opens on: Start voice. A picture shows the voice Stop control. Its surrounding layout is drawn.
+- `send-error`: the draft and attachments remain available with Retry. Opens on: a failed send. Drawn. No picture shows a failed send.
+- `narrow`: the hint sits above Add, tools, microphone, and voice controls. Opens on: a phone width. A phone picture shows these controls.
+- `reply-complete`: the field accepts another message. Opens on: reply completion or Stop. Drawn. No picture shows the composer after completion.
 
 ## Transitions
 
-The terminal has no CSS transitions. Every layout change is immediate. `transitions.json` is `[]`. The sketch has no animated transition.
+All durations, delays, and easing values are unmeasured. Pictures and videos do not establish transition values.
+`transitions.json` is `[]` because no page animation values were read. This does not establish that the app has no animations.
+The sketch uses immediate changes, estimated at 0 ms, with no delay or easing. No value is a design-system token.
 
-- `empty` to `typed` or `multiline`: typing changes the field and its height.
-- `empty` to `command-menu`, `file-menu`, `shell-mode` or `shortcut-help`: `/`, `@`, `!` or `?` opens the corresponding state.
-- `command-menu` or `file-menu` to `typed`: a suggestion inserts text. Escape closes the suggestions and keeps the text.
-- `file-menu` to `file-no-match`: a path with no match removes the suggestions.
-- Any editing state to another mode: Shift+Tab cycles manual, accept edits, plan, bypass checks, then automatic. The draft stays.
-- An editing state to `paste-collapsed`: a long paste becomes a line-count label.
-- `paste-collapsed` to `paste-expanded`: pasting the same text again expands it. The sketch also supports a click.
-- An editing state to `history`: Up recalls the previous message. Down restores the draft in the sketch.
-- An editing state to `running`: Enter sends the message and clears the field. Shift+Enter inserts a newline in the sketch.
-- `running` to `queued`: Enter keeps the next message above the field until the current reply finishes.
-- `queued` to `running`: Up restores the queued text for editing. The queued message is removed.
-- `running` or `queued` to `reply-complete`: the reply finishes. The sketch simulates the delay and queue delivery.
-- `running` to `typed`: Escape stops the reply and keeps the draft. The help documentation describes this action. Its result is drawn.
-- An editing state to `exit-hint`: Ctrl+C clears the field and shows the exit hint.
-- `exit-hint` to `exited`: a second Ctrl+C exits. Continue cancels the hint in the sketch.
-- `send-error` to `running`: Retry sends the retained draft. Drawn.
+- `empty` to `typed`: typing replaces the hint and enables Send.
+- `typed` to `multiline` to `max-height`: typing or Shift+Enter increases the field height, then scrolls its content. The growth rule is drawn.
+- An editing state to `attach-menu`, `tools-menu`, or `model-menu`: clicking the corresponding control opens a menu beside it. Placement is drawn.
+- A menu to the previous editing state: Escape or an outside click closes the menu and returns focus. This behavior is drawn.
+- `attach-menu` to `file-attached` or `image-attached`: a file selection adds a chip and keeps the draft. Chip placement is drawn.
+- An editing state to `paste-attached`: a long paste adds a text card and keeps the draft. Conversion is drawn.
+- An editing state to `drag-over` to an attachment state: dragging reveals a target, then dropping adds files. The target is drawn.
+- `model-menu` to an editing state: choosing a model changes the model label and keeps the draft. The menu layout is drawn.
+- `model-menu` to `thinking`: the thinking choice adds a selected control. The selected control is drawn.
+- `tools-menu` to `research`: the research choice adds a selected control. Clicking that control turns research off.
+- An editing state to `running`: Send or Enter clears the draft and shows Stop. The composer change is drawn.
+- `running` to `reply-complete`: Stop or reply completion restores editing. The sketch uses a five-second sample reply delay.
+- An editing state to `dictating` to `typed`: Dictate opens a local speech preview. Stop inserts sample text. The sketch never uses a microphone.
+- An editing state to `voice`: Start voice opens a local voice preview. Stop returns to editing. Its full layout is drawn.
+- `send-error` to `running`: Retry sends the retained draft in the local simulation. The failure and recovery are drawn.
 
 ## Hard cases
 
-- Empty field: Enter sends nothing. The sketch keeps focus in the field.
-- Long text: the terminal grows the field and scrolls earlier content. The sketch limits field height and scrolls inside it.
-- Long paste: 30 captured lines collapsed to one label. The sketch collapses pastes from 10 lines. That threshold is drawn.
-- Empty folder: the file menu showed helper entries, but no files. The sketch omits helpers and draws two sample file results.
-- No file match: the terminal keeps the path without a menu. The sketch filters its two sample paths.
-- Slow reply: progress stays above the usable field. A second message can wait there without replacing the active reply.
-- Queue editing: the source hint gives Up as the action. The sketch adds an Edit button for pointer access.
-- Failed send: the source showed no error. The drawn error keeps the draft and provides Retry.
-- Narrow screen: no phone was captured. The drawn layout wraps controls and shortcut columns without horizontal page scrolling.
-- Exit hint: the sketch clears the hint after two seconds. This delay is drawn.
-- Keyboard focus: the browser adds visible focus and labelled controls. The terminal captures do not establish browser accessibility.
-- Newline keys: the terminal accepted Escape then Enter. Its help also described backslash then Enter. The sketch uses Shift+Enter.
-- Input composition: Enter during text composition does not send the draft in the sketch.
-- Reduced motion: every change remains immediate. No timing value was measured from terminal frames.
+- Empty draft: Send is disabled until text or an attachment exists. The sketch adds a visible reason beside the controls.
+- Long draft: the sketch uses an 80 px minimum and a 240 px maximum field height. Both values are unmeasured choices.
+- Long paste: the sketch converts 1,000 or more characters to a card. This threshold is drawn and unmeasured.
+- Attachment names: long names wrap. Remove deletes one chip without clearing the draft. The image chip uses a named placeholder.
+- File selection: the sketch retains file names only. It reads no file contents and uploads nothing.
+- Drag cancellation: leaving the page, pressing Escape, or selecting Cancel removes the target. These recovery actions are drawn.
+- Slow reply: Stop stays available. The sketch disables the other controls while a reply runs. That restriction is drawn.
+- Failed send: the sketch keeps the draft and its attachment chips. Retry is available. There is no test button inside the screen.
+- Narrow screen: the controls wrap when needed. The model selector remains available. Its phone placement is drawn because the picture omits it.
+- Phone Send: the empty picture shows voice access. The sketch also keeps disabled Send visible. This addition makes its unavailable state explicit.
+- Voice: voice mode and dictation are separate actions. Both use local sample feedback. No audio is recorded.
+- Model options: availability varies. The sketch uses generic choices and one thinking toggle. It does not infer account access.
+- Keyboard: Enter sends, Shift+Enter adds a line, and Enter during text composition does not send. These browser details are drawn.
+- Menus: arrow keys move focus. Home and End reach the first and last item. Escape returns focus to the trigger.
+- Reduced motion: every state changes immediately, including when reduced motion is requested.
 
 ## Notes
 
-- Keep the writing field dominant, with mode and shortcut information directly below it.
-- Keep suggestions attached to the field. They supplement the draft without opening another screen.
-- The five captured modes are forms of one footer. Their availability depends on the product and session configuration.
-- Form `manual-mode` asks first. Form `edit-mode` accepts edits. Form `plan-mode` plans only.
-- Form `unchecked-mode` bypasses checks. Form `auto-mode` uses automatic mode. The sketch changes labels only and grants no permissions.
-- The conversation is a plain box naming `chat/conversation-pane`. This record does not draw another conversation pattern.
-- The sketch starts from `templates/conversation/with-side-panel.html` and keeps its message area. Navigation and the details panel are outside this pattern.
-- Send, mode, stop, paste, queue, help and exit controls add pointer access. The captured terminal used keys for these actions.
-- The sketch leaves out the launch banner, account and model details, folder path, effort setting, helper names, and installed command names.
-- The sketch uses new sample text and generic commands. It contains no captured text, pictures, logos or source identifiers.
-- The reply delay, queue delivery, retry, command execution and restart are local simulations. They perform no external action.
-- The sketch timer is a sample response delay, not a transition duration or a design-system token.
+- Keep the message above its controls inside one outline. Keep attachments beside the draft they support.
+- Form `dictating` converts speech to an editable draft. Form `voice` represents a spoken conversation.
+- The record combines public pictures from different dates. It does not establish one current app version or identical desktop and phone layouts.
+- The selected research control follows the pictured layout. The menu entry follows written instructions. Their combined route is drawn.
+- The desktop quick-entry bar is a separate form. It is outside this pattern, which covers the main chat composer.
+- The conversation is a plain box for `chat/conversation-pane`. This record does not draw a second conversation pattern.
+- The sketch starts from `templates/conversation/with-side-panel.html` and retains its message area. Navigation and the side panel are outside this pattern.
+- The sketch omits account details, greetings, suggested prompts, model brands, connector brands, logos, and plan badges.
+- Sample text, generic model names, and generic connector names replace captured content.
+- The voice preview, reply delay, attachment handling, and retry are local simulations. They perform no external action.

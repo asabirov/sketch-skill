@@ -4,7 +4,7 @@
 
 ### Added
 
-- The pattern `chat/message-box` covers writing, commands, file suggestions, input modes, long pastes, history and queued messages.
+- The pattern `chat/message-box` covers writing, attachments, long pastes, reply options, voice input and send states.
 - The message box and conversation pane records link to each other.
 
 ## 0.25.0 — 2026-11-27
