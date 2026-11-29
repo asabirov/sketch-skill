@@ -87,7 +87,7 @@ The library has 83 patterns in 9 categories. Each pattern holds a record, its tr
 | --- | ---: | --- |
 | Account | 5 | Sign-up, waitlist, OAuth consent, connected apps |
 | Analytics | 11 | Account list, action row, balance card, breakdown table, cash flow chart, dashboard grid, filter bar, flow chart, range brush, summary card, written insights |
-| Chat | 16 | Chat list, conversation pane, message box with attachments, channel thread panel, create a chat, voice message, avatar badges, app in a chat |
+| Chat | 16 | Chat list, conversation pane, message or reply box with attachments, channel thread panel, create a chat, voice message, avatar badges, app in a chat |
 | Content | 22 | Feeds, catalog views, comment threads, document match, fact cards, forum list, kanban, timeline, product page, leaderboard, marketplace |
 | Navigation | 8 | User menu, foot menu, topics tree, swipe back |
 | Notifications | 5 | Notification inbox, inbox popover, activity feed, follow menu, subscribe popover |

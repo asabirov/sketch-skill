@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-Best for: A person writes a message, adds supporting material, and chooses how an assistant replies.
+Best for: A person writes a message or a reply in a chat, comment thread, or support conversation.
 Row opens: no rows.
 Transitions: unmeasured. The sketch uses immediate changes, estimated at 0 ms with no easing or delay.
 The layout starts from conversation/with-side-panel and keeps its message area.
@@ -511,33 +511,30 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 [data-sketch] .message-input:focus-visible { outline: 2px dashed var(--sketch-ink); outline-offset: 3px; }
 [data-sketch] .composer-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
 [data-sketch] .composer-options { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
-[data-sketch] .composer-submit { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+[data-sketch] .composer-submit { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-left: auto; }
 [data-sketch] .composer-button { min-height: 44px; min-width: 44px; border: 0; background: none; padding: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; border-radius: 8px; }
 [data-sketch] .composer-button:hover { background: var(--sketch-wash); }
 [data-sketch] .composer-button:active { outline: 1px solid var(--sketch-ink); }
 [data-sketch] .composer-button:focus-visible { outline: 2px dashed var(--sketch-ink); outline-offset: 2px; }
 [data-sketch] .composer-button:disabled { opacity: .45; cursor: default; }
-[data-sketch] .composer-primary, [data-sketch] .composer-button[aria-pressed="true"] { color: var(--sketch-page); background: var(--sketch-ink); }
-[data-sketch] .composer-primary:hover, [data-sketch] .composer-button[aria-pressed="true"]:hover { color: var(--sketch-page); background: var(--sketch-ink); outline: 2px dashed var(--sketch-ink); outline-offset: 2px; }
-[data-sketch] .composer-reason { margin: 0; font-size: 14px; }
+[data-sketch] .composer-primary { color: var(--sketch-page); background: var(--sketch-ink); }
+[data-sketch] .composer-primary:hover { color: var(--sketch-page); background: var(--sketch-ink); outline: 2px dashed var(--sketch-ink); outline-offset: 2px; }
 [data-sketch] .attachment-list { display: flex; gap: 8px; flex-wrap: wrap; }
 [data-sketch] .attachment { display: flex; align-items: center; gap: 8px; border: 1px solid var(--sketch-ink); border-radius: 8px; padding: 4px 8px; max-width: 100%; }
-[data-sketch] .attachment-name { overflow-wrap: anywhere; }
+[data-sketch] .attachment-name { min-width: 0; overflow-wrap: anywhere; }
 [data-sketch] .attachment-picture { display: grid; place-items: center; min-width: 44px; height: 44px; border: 1px dashed var(--sketch-ink); }
 [data-sketch] .composer-panel { position: fixed; z-index: 10; width: min(300px, calc(100vw - 32px)); padding: 12px; background: var(--sketch-page); overflow-y: auto; }
 [data-sketch] .panel-item { display: flex; justify-content: space-between; width: 100%; text-align: left; }
 [data-sketch] .panel-heading { font-size: 16px; margin: 0 0 8px; }
 [data-sketch] .drop-target { position: absolute; inset: 8px; z-index: 5; display: grid; place-content: center; gap: 12px; text-align: center; border: 2px dashed var(--sketch-ink); border-radius: 12px; background: var(--sketch-page); }
-[data-sketch] .conversation-box { padding: 24px; border: 1px dashed var(--sketch-ink); text-align: center; }
 [data-sketch] .composer-status { margin: 0; }
-[data-sketch] .voice-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+[data-sketch] .dictation-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 @media (max-width: 440px) {
 [data-sketch] .composer-page { padding: 16px 12px; }
 [data-sketch] .composer-stage { min-height: calc(100svh - 32px); gap: 16px; }
 [data-sketch] .composer { padding: 12px; }
 [data-sketch] .composer-submit { gap: 0; }
 [data-sketch] .composer-button { padding: 8px 6px; }
-[data-sketch] .composer-model { max-width: 132px; }
 }
 </style>
 <body data-sketch>
@@ -545,121 +542,91 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 <main class="sketch-narrow composer-page" style="--width:780px">
 <section data-state="empty" class="sketch-stack composer-state" aria-label="empty">
 <div class="composer-stage">
-<h1 class="composer-heading">Write a message</h1>
+<h1 class="composer-heading">Write a reply</h1>
 <form class="sketch-frame composer" aria-label="Message composer">
 <div class="attachment-list" hidden></div>
-<label class="message-label" for="message-empty">Message</label>
-<textarea id="message-empty" class="message-input" rows="3" placeholder="Ask a question or describe a task" ></textarea>
+<label class="message-label" for="message-empty">Reply</label>
+<textarea id="message-empty" class="message-input" rows="3" placeholder="Write a reply…" ></textarea>
 <div class="composer-controls">
 <div class="composer-options">
 <button type="button" class="composer-button" data-action="attach-menu" aria-label="Add attachments" aria-haspopup="menu" aria-expanded="false"><i data-icon="plus"></i></button>
-<button type="button" class="composer-button" data-action="tools-menu" aria-label="Tools and connectors" aria-haspopup="menu" aria-expanded="false"><i data-icon="sliders"></i></button>
-<button type="button" class="composer-button thinking-toggle" data-action="thinking" aria-pressed="true" hidden>Thinking</button>
-<button type="button" class="composer-button research-toggle" data-action="research" aria-pressed="false" hidden>Research</button>
 </div>
 <div class="composer-submit">
-<button type="button" class="composer-button composer-model" data-action="model-menu" aria-label="Choose model" aria-haspopup="menu" aria-expanded="false"><span class="model-name">Balanced</span><i data-icon="chevron-down"></i></button>
-<button type="button" class="composer-button dictation-button" data-action="dictating" aria-label="Dictate"><i data-glyph="microphone"></i></button>
-<button type="button" class="composer-button voice-button" data-action="voice" aria-label="Start voice"><i data-glyph="voice"></i></button>
-<button type="submit" class="composer-button composer-primary send-button" aria-label="Send"><i data-glyph="up"></i></button>
+<button type="button" class="composer-button dictation-button" data-action="dictating" aria-label="Dictate" hidden><i data-glyph="microphone"></i></button>
+<button type="submit" class="composer-button composer-primary send-button" aria-label="Send">Send</button>
 </div></div>
-<p class="composer-reason">Add text or an attachment to send.</p>
 <input class="file-input" type="file" multiple hidden aria-label="Attach files">
 </form>
 </div></section>
 <section data-state="typed" class="sketch-stack composer-state" aria-label="typed" hidden>
 <div class="composer-stage">
-<h1 class="composer-heading">Write a message</h1>
+<h1 class="composer-heading">Write a reply</h1>
 <form class="sketch-frame composer" aria-label="Message composer">
 <div class="attachment-list" hidden></div>
-<label class="message-label" for="message-typed">Message</label>
-<textarea id="message-typed" class="message-input" rows="3" placeholder="Ask a question or describe a task" ></textarea>
+<label class="message-label" for="message-typed">Reply</label>
+<textarea id="message-typed" class="message-input" rows="3" placeholder="Write a reply…" ></textarea>
 <div class="composer-controls">
 <div class="composer-options">
 <button type="button" class="composer-button" data-action="attach-menu" aria-label="Add attachments" aria-haspopup="menu" aria-expanded="false"><i data-icon="plus"></i></button>
-<button type="button" class="composer-button" data-action="tools-menu" aria-label="Tools and connectors" aria-haspopup="menu" aria-expanded="false"><i data-icon="sliders"></i></button>
-<button type="button" class="composer-button thinking-toggle" data-action="thinking" aria-pressed="true" hidden>Thinking</button>
-<button type="button" class="composer-button research-toggle" data-action="research" aria-pressed="false" hidden>Research</button>
 </div>
 <div class="composer-submit">
-<button type="button" class="composer-button composer-model" data-action="model-menu" aria-label="Choose model" aria-haspopup="menu" aria-expanded="false"><span class="model-name">Balanced</span><i data-icon="chevron-down"></i></button>
-<button type="button" class="composer-button dictation-button" data-action="dictating" aria-label="Dictate"><i data-glyph="microphone"></i></button>
-<button type="button" class="composer-button voice-button" data-action="voice" aria-label="Start voice"><i data-glyph="voice"></i></button>
-<button type="submit" class="composer-button composer-primary send-button" aria-label="Send"><i data-glyph="up"></i></button>
+<button type="button" class="composer-button dictation-button" data-action="dictating" aria-label="Dictate" hidden><i data-glyph="microphone"></i></button>
+<button type="submit" class="composer-button composer-primary send-button" aria-label="Send">Send</button>
 </div></div>
-<p class="composer-reason">Add text or an attachment to send.</p>
 <input class="file-input" type="file" multiple hidden aria-label="Attach files">
 </form>
 </div></section>
 <section data-state="multiline" class="sketch-stack composer-state" aria-label="multiline" hidden>
 <div class="composer-stage">
-<h1 class="composer-heading">Write a message</h1>
+<h1 class="composer-heading">Write a reply</h1>
 <form class="sketch-frame composer" aria-label="Message composer">
 <div class="attachment-list" hidden></div>
-<label class="message-label" for="message-multiline">Message</label>
-<textarea id="message-multiline" class="message-input" rows="3" placeholder="Ask a question or describe a task" ></textarea>
+<label class="message-label" for="message-multiline">Reply</label>
+<textarea id="message-multiline" class="message-input" rows="3" placeholder="Write a reply…" ></textarea>
 <div class="composer-controls">
 <div class="composer-options">
 <button type="button" class="composer-button" data-action="attach-menu" aria-label="Add attachments" aria-haspopup="menu" aria-expanded="false"><i data-icon="plus"></i></button>
-<button type="button" class="composer-button" data-action="tools-menu" aria-label="Tools and connectors" aria-haspopup="menu" aria-expanded="false"><i data-icon="sliders"></i></button>
-<button type="button" class="composer-button thinking-toggle" data-action="thinking" aria-pressed="true" hidden>Thinking</button>
-<button type="button" class="composer-button research-toggle" data-action="research" aria-pressed="false" hidden>Research</button>
 </div>
 <div class="composer-submit">
-<button type="button" class="composer-button composer-model" data-action="model-menu" aria-label="Choose model" aria-haspopup="menu" aria-expanded="false"><span class="model-name">Balanced</span><i data-icon="chevron-down"></i></button>
-<button type="button" class="composer-button dictation-button" data-action="dictating" aria-label="Dictate"><i data-glyph="microphone"></i></button>
-<button type="button" class="composer-button voice-button" data-action="voice" aria-label="Start voice"><i data-glyph="voice"></i></button>
-<button type="submit" class="composer-button composer-primary send-button" aria-label="Send"><i data-glyph="up"></i></button>
+<button type="button" class="composer-button dictation-button" data-action="dictating" aria-label="Dictate" hidden><i data-glyph="microphone"></i></button>
+<button type="submit" class="composer-button composer-primary send-button" aria-label="Send">Send</button>
 </div></div>
-<p class="composer-reason">Add text or an attachment to send.</p>
 <input class="file-input" type="file" multiple hidden aria-label="Attach files">
 </form>
 </div></section>
 <section data-state="max-height" class="sketch-stack composer-state" aria-label="max height" hidden>
 <div class="composer-stage">
-<h1 class="composer-heading">Write a message</h1>
+<h1 class="composer-heading">Write a reply</h1>
 <form class="sketch-frame composer" aria-label="Message composer">
 <div class="attachment-list" hidden></div>
-<label class="message-label" for="message-max-height">Message</label>
-<textarea id="message-max-height" class="message-input" rows="3" placeholder="Ask a question or describe a task" ></textarea>
+<label class="message-label" for="message-max-height">Reply</label>
+<textarea id="message-max-height" class="message-input" rows="3" placeholder="Write a reply…" ></textarea>
 <div class="composer-controls">
 <div class="composer-options">
 <button type="button" class="composer-button" data-action="attach-menu" aria-label="Add attachments" aria-haspopup="menu" aria-expanded="false"><i data-icon="plus"></i></button>
-<button type="button" class="composer-button" data-action="tools-menu" aria-label="Tools and connectors" aria-haspopup="menu" aria-expanded="false"><i data-icon="sliders"></i></button>
-<button type="button" class="composer-button thinking-toggle" data-action="thinking" aria-pressed="true" hidden>Thinking</button>
-<button type="button" class="composer-button research-toggle" data-action="research" aria-pressed="false" hidden>Research</button>
 </div>
 <div class="composer-submit">
-<button type="button" class="composer-button composer-model" data-action="model-menu" aria-label="Choose model" aria-haspopup="menu" aria-expanded="false"><span class="model-name">Balanced</span><i data-icon="chevron-down"></i></button>
-<button type="button" class="composer-button dictation-button" data-action="dictating" aria-label="Dictate"><i data-glyph="microphone"></i></button>
-<button type="button" class="composer-button voice-button" data-action="voice" aria-label="Start voice"><i data-glyph="voice"></i></button>
-<button type="submit" class="composer-button composer-primary send-button" aria-label="Send"><i data-glyph="up"></i></button>
+<button type="button" class="composer-button dictation-button" data-action="dictating" aria-label="Dictate" hidden><i data-glyph="microphone"></i></button>
+<button type="submit" class="composer-button composer-primary send-button" aria-label="Send">Send</button>
 </div></div>
-<p class="composer-reason">Add text or an attachment to send.</p>
 <input class="file-input" type="file" multiple hidden aria-label="Attach files">
 </form>
 </div></section>
 <section data-state="attach-menu" class="sketch-stack composer-state" aria-label="attach menu" hidden>
 <div class="composer-stage">
-<h1 class="composer-heading">Write a message</h1>
+<h1 class="composer-heading">Write a reply</h1>
 <form class="sketch-frame composer" aria-label="Message composer">
 <div class="attachment-list" hidden></div>
-<label class="message-label" for="message-attach-menu">Message</label>
-<textarea id="message-attach-menu" class="message-input" rows="3" placeholder="Ask a question or describe a task" ></textarea>
+<label class="message-label" for="message-attach-menu">Reply</label>
+<textarea id="message-attach-menu" class="message-input" rows="3" placeholder="Write a reply…" ></textarea>
 <div class="composer-controls">
 <div class="composer-options">
 <button type="button" class="composer-button" data-action="attach-menu" aria-label="Add attachments" aria-haspopup="menu" aria-expanded="true"><i data-icon="plus"></i></button>
-<button type="button" class="composer-button" data-action="tools-menu" aria-label="Tools and connectors" aria-haspopup="menu" aria-expanded="false"><i data-icon="sliders"></i></button>
-<button type="button" class="composer-button thinking-toggle" data-action="thinking" aria-pressed="true" hidden>Thinking</button>
-<button type="button" class="composer-button research-toggle" data-action="research" aria-pressed="false" hidden>Research</button>
 </div>
 <div class="composer-submit">
-<button type="button" class="composer-button composer-model" data-action="model-menu" aria-label="Choose model" aria-haspopup="menu" aria-expanded="false"><span class="model-name">Balanced</span><i data-icon="chevron-down"></i></button>
-<button type="button" class="composer-button dictation-button" data-action="dictating" aria-label="Dictate"><i data-glyph="microphone"></i></button>
-<button type="button" class="composer-button voice-button" data-action="voice" aria-label="Start voice"><i data-glyph="voice"></i></button>
-<button type="submit" class="composer-button composer-primary send-button" aria-label="Send"><i data-glyph="up"></i></button>
+<button type="button" class="composer-button dictation-button" data-action="dictating" aria-label="Dictate" hidden><i data-glyph="microphone"></i></button>
+<button type="submit" class="composer-button composer-primary send-button" aria-label="Send">Send</button>
 </div></div>
-<p class="composer-reason">Add text or an attachment to send.</p>
 <input class="file-input" type="file" multiple hidden aria-label="Attach files">
 </form>
 <div class="sketch-frame composer-panel" role="menu" aria-label="Add attachments">
@@ -667,356 +634,172 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 </div></section>
 <section data-state="file-attached" class="sketch-stack composer-state" aria-label="file attached" hidden>
 <div class="composer-stage">
-<h1 class="composer-heading">Write a message</h1>
+<h1 class="composer-heading">Write a reply</h1>
 <form class="sketch-frame composer" aria-label="Message composer">
 <div class="attachment-list" hidden></div>
-<label class="message-label" for="message-file-attached">Message</label>
-<textarea id="message-file-attached" class="message-input" rows="3" placeholder="Ask a question or describe a task" ></textarea>
+<label class="message-label" for="message-file-attached">Reply</label>
+<textarea id="message-file-attached" class="message-input" rows="3" placeholder="Write a reply…" ></textarea>
 <div class="composer-controls">
 <div class="composer-options">
 <button type="button" class="composer-button" data-action="attach-menu" aria-label="Add attachments" aria-haspopup="menu" aria-expanded="false"><i data-icon="plus"></i></button>
-<button type="button" class="composer-button" data-action="tools-menu" aria-label="Tools and connectors" aria-haspopup="menu" aria-expanded="false"><i data-icon="sliders"></i></button>
-<button type="button" class="composer-button thinking-toggle" data-action="thinking" aria-pressed="true" hidden>Thinking</button>
-<button type="button" class="composer-button research-toggle" data-action="research" aria-pressed="false" hidden>Research</button>
 </div>
 <div class="composer-submit">
-<button type="button" class="composer-button composer-model" data-action="model-menu" aria-label="Choose model" aria-haspopup="menu" aria-expanded="false"><span class="model-name">Balanced</span><i data-icon="chevron-down"></i></button>
-<button type="button" class="composer-button dictation-button" data-action="dictating" aria-label="Dictate"><i data-glyph="microphone"></i></button>
-<button type="button" class="composer-button voice-button" data-action="voice" aria-label="Start voice"><i data-glyph="voice"></i></button>
-<button type="submit" class="composer-button composer-primary send-button" aria-label="Send"><i data-glyph="up"></i></button>
+<button type="button" class="composer-button dictation-button" data-action="dictating" aria-label="Dictate" hidden><i data-glyph="microphone"></i></button>
+<button type="submit" class="composer-button composer-primary send-button" aria-label="Send">Send</button>
 </div></div>
-<p class="composer-reason">Add text or an attachment to send.</p>
 <input class="file-input" type="file" multiple hidden aria-label="Attach files">
 </form>
 </div></section>
 <section data-state="image-attached" class="sketch-stack composer-state" aria-label="image attached" hidden>
 <div class="composer-stage">
-<h1 class="composer-heading">Write a message</h1>
+<h1 class="composer-heading">Write a reply</h1>
 <form class="sketch-frame composer" aria-label="Message composer">
 <div class="attachment-list" hidden></div>
-<label class="message-label" for="message-image-attached">Message</label>
-<textarea id="message-image-attached" class="message-input" rows="3" placeholder="Ask a question or describe a task" ></textarea>
+<label class="message-label" for="message-image-attached">Reply</label>
+<textarea id="message-image-attached" class="message-input" rows="3" placeholder="Write a reply…" ></textarea>
 <div class="composer-controls">
 <div class="composer-options">
 <button type="button" class="composer-button" data-action="attach-menu" aria-label="Add attachments" aria-haspopup="menu" aria-expanded="false"><i data-icon="plus"></i></button>
-<button type="button" class="composer-button" data-action="tools-menu" aria-label="Tools and connectors" aria-haspopup="menu" aria-expanded="false"><i data-icon="sliders"></i></button>
-<button type="button" class="composer-button thinking-toggle" data-action="thinking" aria-pressed="true" hidden>Thinking</button>
-<button type="button" class="composer-button research-toggle" data-action="research" aria-pressed="false" hidden>Research</button>
 </div>
 <div class="composer-submit">
-<button type="button" class="composer-button composer-model" data-action="model-menu" aria-label="Choose model" aria-haspopup="menu" aria-expanded="false"><span class="model-name">Balanced</span><i data-icon="chevron-down"></i></button>
-<button type="button" class="composer-button dictation-button" data-action="dictating" aria-label="Dictate"><i data-glyph="microphone"></i></button>
-<button type="button" class="composer-button voice-button" data-action="voice" aria-label="Start voice"><i data-glyph="voice"></i></button>
-<button type="submit" class="composer-button composer-primary send-button" aria-label="Send"><i data-glyph="up"></i></button>
+<button type="button" class="composer-button dictation-button" data-action="dictating" aria-label="Dictate" hidden><i data-glyph="microphone"></i></button>
+<button type="submit" class="composer-button composer-primary send-button" aria-label="Send">Send</button>
 </div></div>
-<p class="composer-reason">Add text or an attachment to send.</p>
 <input class="file-input" type="file" multiple hidden aria-label="Attach files">
 </form>
 </div></section>
 <section data-state="paste-attached" class="sketch-stack composer-state" aria-label="paste attached" hidden>
 <div class="composer-stage">
-<h1 class="composer-heading">Write a message</h1>
+<h1 class="composer-heading">Write a reply</h1>
 <form class="sketch-frame composer" aria-label="Message composer">
 <div class="attachment-list" hidden></div>
-<label class="message-label" for="message-paste-attached">Message</label>
-<textarea id="message-paste-attached" class="message-input" rows="3" placeholder="Ask a question or describe a task" ></textarea>
+<label class="message-label" for="message-paste-attached">Reply</label>
+<textarea id="message-paste-attached" class="message-input" rows="3" placeholder="Write a reply…" ></textarea>
 <div class="composer-controls">
 <div class="composer-options">
 <button type="button" class="composer-button" data-action="attach-menu" aria-label="Add attachments" aria-haspopup="menu" aria-expanded="false"><i data-icon="plus"></i></button>
-<button type="button" class="composer-button" data-action="tools-menu" aria-label="Tools and connectors" aria-haspopup="menu" aria-expanded="false"><i data-icon="sliders"></i></button>
-<button type="button" class="composer-button thinking-toggle" data-action="thinking" aria-pressed="true" hidden>Thinking</button>
-<button type="button" class="composer-button research-toggle" data-action="research" aria-pressed="false" hidden>Research</button>
 </div>
 <div class="composer-submit">
-<button type="button" class="composer-button composer-model" data-action="model-menu" aria-label="Choose model" aria-haspopup="menu" aria-expanded="false"><span class="model-name">Balanced</span><i data-icon="chevron-down"></i></button>
-<button type="button" class="composer-button dictation-button" data-action="dictating" aria-label="Dictate"><i data-glyph="microphone"></i></button>
-<button type="button" class="composer-button voice-button" data-action="voice" aria-label="Start voice"><i data-glyph="voice"></i></button>
-<button type="submit" class="composer-button composer-primary send-button" aria-label="Send"><i data-glyph="up"></i></button>
+<button type="button" class="composer-button dictation-button" data-action="dictating" aria-label="Dictate" hidden><i data-glyph="microphone"></i></button>
+<button type="submit" class="composer-button composer-primary send-button" aria-label="Send">Send</button>
 </div></div>
-<p class="composer-reason">Add text or an attachment to send.</p>
 <input class="file-input" type="file" multiple hidden aria-label="Attach files">
 </form>
 </div></section>
 <section data-state="drag-over" class="sketch-stack composer-state" aria-label="drag over" hidden>
 <div class="composer-stage">
-<h1 class="composer-heading">Write a message</h1>
+<h1 class="composer-heading">Write a reply</h1>
 <form class="sketch-frame composer" aria-label="Message composer">
 <div class="attachment-list" hidden></div>
-<label class="message-label" for="message-drag-over">Message</label>
-<textarea id="message-drag-over" class="message-input" rows="3" placeholder="Ask a question or describe a task" ></textarea>
+<label class="message-label" for="message-drag-over">Reply</label>
+<textarea id="message-drag-over" class="message-input" rows="3" placeholder="Write a reply…" ></textarea>
 <div class="composer-controls">
 <div class="composer-options">
 <button type="button" class="composer-button" data-action="attach-menu" aria-label="Add attachments" aria-haspopup="menu" aria-expanded="false"><i data-icon="plus"></i></button>
-<button type="button" class="composer-button" data-action="tools-menu" aria-label="Tools and connectors" aria-haspopup="menu" aria-expanded="false"><i data-icon="sliders"></i></button>
-<button type="button" class="composer-button thinking-toggle" data-action="thinking" aria-pressed="true" hidden>Thinking</button>
-<button type="button" class="composer-button research-toggle" data-action="research" aria-pressed="false" hidden>Research</button>
 </div>
 <div class="composer-submit">
-<button type="button" class="composer-button composer-model" data-action="model-menu" aria-label="Choose model" aria-haspopup="menu" aria-expanded="false"><span class="model-name">Balanced</span><i data-icon="chevron-down"></i></button>
-<button type="button" class="composer-button dictation-button" data-action="dictating" aria-label="Dictate"><i data-glyph="microphone"></i></button>
-<button type="button" class="composer-button voice-button" data-action="voice" aria-label="Start voice"><i data-glyph="voice"></i></button>
-<button type="submit" class="composer-button composer-primary send-button" aria-label="Send"><i data-glyph="up"></i></button>
+<button type="button" class="composer-button dictation-button" data-action="dictating" aria-label="Dictate" hidden><i data-glyph="microphone"></i></button>
+<button type="submit" class="composer-button composer-primary send-button" aria-label="Send">Send</button>
 </div></div>
-<p class="composer-reason">Add text or an attachment to send.</p>
 <input class="file-input" type="file" multiple hidden aria-label="Attach files">
 <div class="drop-target"><strong>Drop files here</strong><button type="button" class="composer-button" data-action="cancel-drop">Cancel</button></div></form>
 </div></section>
-<section data-state="tools-menu" class="sketch-stack composer-state" aria-label="tools menu" hidden>
+<section data-state="sending" class="sketch-stack composer-state" aria-label="sending" hidden>
 <div class="composer-stage">
-<h1 class="composer-heading">Write a message</h1>
+<h1 class="composer-heading">Write a reply</h1>
 <form class="sketch-frame composer" aria-label="Message composer">
 <div class="attachment-list" hidden></div>
-<label class="message-label" for="message-tools-menu">Message</label>
-<textarea id="message-tools-menu" class="message-input" rows="3" placeholder="Ask a question or describe a task" ></textarea>
+<label class="message-label" for="message-sending">Reply</label>
+<textarea id="message-sending" class="message-input" rows="3" placeholder="Write a reply…" ></textarea>
 <div class="composer-controls">
 <div class="composer-options">
 <button type="button" class="composer-button" data-action="attach-menu" aria-label="Add attachments" aria-haspopup="menu" aria-expanded="false"><i data-icon="plus"></i></button>
-<button type="button" class="composer-button" data-action="tools-menu" aria-label="Tools and connectors" aria-haspopup="menu" aria-expanded="true"><i data-icon="sliders"></i></button>
-<button type="button" class="composer-button thinking-toggle" data-action="thinking" aria-pressed="true" hidden>Thinking</button>
-<button type="button" class="composer-button research-toggle" data-action="research" aria-pressed="false" hidden>Research</button>
 </div>
 <div class="composer-submit">
-<button type="button" class="composer-button composer-model" data-action="model-menu" aria-label="Choose model" aria-haspopup="menu" aria-expanded="false"><span class="model-name">Balanced</span><i data-icon="chevron-down"></i></button>
-<button type="button" class="composer-button dictation-button" data-action="dictating" aria-label="Dictate"><i data-glyph="microphone"></i></button>
-<button type="button" class="composer-button voice-button" data-action="voice" aria-label="Start voice"><i data-glyph="voice"></i></button>
-<button type="submit" class="composer-button composer-primary send-button" aria-label="Send"><i data-glyph="up"></i></button>
+<button type="button" class="composer-button dictation-button" data-action="dictating" aria-label="Dictate" hidden><i data-glyph="microphone"></i></button>
+<button type="submit" class="composer-button composer-primary send-button" disabled><span role="status">Sending…</span></button>
 </div></div>
-<p class="composer-reason">Add text or an attachment to send.</p>
-<input class="file-input" type="file" multiple hidden aria-label="Attach files">
-</form>
-<div class="sketch-frame composer-panel" role="menu" aria-label="Tools and connectors">
-<button type="button" class="composer-button panel-item" role="menuitemcheckbox" aria-checked="false" data-action="web-search">Search<span class="choice-mark" aria-hidden="true"></span></button><button type="button" class="composer-button panel-item" role="menuitemcheckbox" aria-checked="false" data-action="research">Research<span class="choice-mark" aria-hidden="true"></span></button><button type="button" class="composer-button panel-item" role="menuitemcheckbox" aria-checked="false" data-action="documents">Documents<span class="choice-mark" aria-hidden="true"></span></button><button type="button" class="composer-button panel-item" role="menuitemcheckbox" aria-checked="false" data-action="calendar">Calendar<span class="choice-mark" aria-hidden="true"></span></button></div>
-</div></section>
-<section data-state="model-menu" class="sketch-stack composer-state" aria-label="model menu" hidden>
-<div class="composer-stage">
-<h1 class="composer-heading">Write a message</h1>
-<form class="sketch-frame composer" aria-label="Message composer">
-<div class="attachment-list" hidden></div>
-<label class="message-label" for="message-model-menu">Message</label>
-<textarea id="message-model-menu" class="message-input" rows="3" placeholder="Ask a question or describe a task" ></textarea>
-<div class="composer-controls">
-<div class="composer-options">
-<button type="button" class="composer-button" data-action="attach-menu" aria-label="Add attachments" aria-haspopup="menu" aria-expanded="false"><i data-icon="plus"></i></button>
-<button type="button" class="composer-button" data-action="tools-menu" aria-label="Tools and connectors" aria-haspopup="menu" aria-expanded="false"><i data-icon="sliders"></i></button>
-<button type="button" class="composer-button thinking-toggle" data-action="thinking" aria-pressed="true" hidden>Thinking</button>
-<button type="button" class="composer-button research-toggle" data-action="research" aria-pressed="false" hidden>Research</button>
-</div>
-<div class="composer-submit">
-<button type="button" class="composer-button composer-model" data-action="model-menu" aria-label="Choose model" aria-haspopup="menu" aria-expanded="true"><span class="model-name">Balanced</span><i data-icon="chevron-down"></i></button>
-<button type="button" class="composer-button dictation-button" data-action="dictating" aria-label="Dictate"><i data-glyph="microphone"></i></button>
-<button type="button" class="composer-button voice-button" data-action="voice" aria-label="Start voice"><i data-glyph="voice"></i></button>
-<button type="submit" class="composer-button composer-primary send-button" aria-label="Send"><i data-glyph="up"></i></button>
-</div></div>
-<p class="composer-reason">Add text or an attachment to send.</p>
-<input class="file-input" type="file" multiple hidden aria-label="Attach files">
-</form>
-<div class="sketch-frame composer-panel" role="menu" aria-label="Choose model">
-<button type="button" class="composer-button panel-item" role="menuitemradio" aria-checked="true" data-model="Balanced">Balanced<span class="choice-mark" aria-hidden="true">✓</span></button><button type="button" class="composer-button panel-item" role="menuitemradio" aria-checked="false" data-model="Fast">Fast<span class="choice-mark" aria-hidden="true"></span></button><button type="button" class="composer-button panel-item" role="menuitemradio" aria-checked="false" data-model="Thorough">Thorough<span class="choice-mark" aria-hidden="true"></span></button><button type="button" class="composer-button panel-item" role="menuitemcheckbox" aria-checked="false" data-action="thinking">Thinking<span class="choice-mark" aria-hidden="true"></span></button></div>
-</div></section>
-<section data-state="thinking" class="sketch-stack composer-state" aria-label="thinking" hidden>
-<div class="composer-stage">
-<h1 class="composer-heading">Write a message</h1>
-<form class="sketch-frame composer" aria-label="Message composer">
-<div class="attachment-list" hidden></div>
-<label class="message-label" for="message-thinking">Message</label>
-<textarea id="message-thinking" class="message-input" rows="3" placeholder="Ask a question or describe a task" ></textarea>
-<div class="composer-controls">
-<div class="composer-options">
-<button type="button" class="composer-button" data-action="attach-menu" aria-label="Add attachments" aria-haspopup="menu" aria-expanded="false"><i data-icon="plus"></i></button>
-<button type="button" class="composer-button" data-action="tools-menu" aria-label="Tools and connectors" aria-haspopup="menu" aria-expanded="false"><i data-icon="sliders"></i></button>
-<button type="button" class="composer-button thinking-toggle" data-action="thinking" aria-pressed="true" hidden>Thinking</button>
-<button type="button" class="composer-button research-toggle" data-action="research" aria-pressed="false" hidden>Research</button>
-</div>
-<div class="composer-submit">
-<button type="button" class="composer-button composer-model" data-action="model-menu" aria-label="Choose model" aria-haspopup="menu" aria-expanded="false"><span class="model-name">Balanced</span><i data-icon="chevron-down"></i></button>
-<button type="button" class="composer-button dictation-button" data-action="dictating" aria-label="Dictate"><i data-glyph="microphone"></i></button>
-<button type="button" class="composer-button voice-button" data-action="voice" aria-label="Start voice"><i data-glyph="voice"></i></button>
-<button type="submit" class="composer-button composer-primary send-button" aria-label="Send"><i data-glyph="up"></i></button>
-</div></div>
-<p class="composer-reason">Add text or an attachment to send.</p>
-<input class="file-input" type="file" multiple hidden aria-label="Attach files">
-</form>
-</div></section>
-<section data-state="research" class="sketch-stack composer-state" aria-label="research" hidden>
-<div class="composer-stage">
-<h1 class="composer-heading">Write a message</h1>
-<form class="sketch-frame composer" aria-label="Message composer">
-<div class="attachment-list" hidden></div>
-<label class="message-label" for="message-research">Message</label>
-<textarea id="message-research" class="message-input" rows="3" placeholder="Ask a question or describe a task" ></textarea>
-<div class="composer-controls">
-<div class="composer-options">
-<button type="button" class="composer-button" data-action="attach-menu" aria-label="Add attachments" aria-haspopup="menu" aria-expanded="false"><i data-icon="plus"></i></button>
-<button type="button" class="composer-button" data-action="tools-menu" aria-label="Tools and connectors" aria-haspopup="menu" aria-expanded="false"><i data-icon="sliders"></i></button>
-<button type="button" class="composer-button thinking-toggle" data-action="thinking" aria-pressed="true" hidden>Thinking</button>
-<button type="button" class="composer-button research-toggle" data-action="research" aria-pressed="false" hidden>Research</button>
-</div>
-<div class="composer-submit">
-<button type="button" class="composer-button composer-model" data-action="model-menu" aria-label="Choose model" aria-haspopup="menu" aria-expanded="false"><span class="model-name">Balanced</span><i data-icon="chevron-down"></i></button>
-<button type="button" class="composer-button dictation-button" data-action="dictating" aria-label="Dictate"><i data-glyph="microphone"></i></button>
-<button type="button" class="composer-button voice-button" data-action="voice" aria-label="Start voice"><i data-glyph="voice"></i></button>
-<button type="submit" class="composer-button composer-primary send-button" aria-label="Send"><i data-glyph="up"></i></button>
-</div></div>
-<p class="composer-reason">Add text or an attachment to send.</p>
-<input class="file-input" type="file" multiple hidden aria-label="Attach files">
-</form>
-</div></section>
-<section data-state="running" class="sketch-stack composer-state" aria-label="running" hidden>
-<div class="composer-stage">
-<h1 class="composer-heading">Continue the conversation</h1>
-<div class="conversation-box">Conversation pane</div>
-<p class="composer-status" role="status">Reply in progress (sample)</p>
-<form class="sketch-frame composer" aria-label="Message composer">
-<div class="attachment-list" hidden></div>
-<label class="message-label" for="message-running">Message</label>
-<textarea id="message-running" class="message-input" rows="3" placeholder="Ask a question or describe a task" ></textarea>
-<div class="composer-controls">
-<div class="composer-options">
-<button type="button" class="composer-button" data-action="attach-menu" aria-label="Add attachments" aria-haspopup="menu" aria-expanded="false"><i data-icon="plus"></i></button>
-<button type="button" class="composer-button" data-action="tools-menu" aria-label="Tools and connectors" aria-haspopup="menu" aria-expanded="false"><i data-icon="sliders"></i></button>
-<button type="button" class="composer-button thinking-toggle" data-action="thinking" aria-pressed="true" hidden>Thinking</button>
-<button type="button" class="composer-button research-toggle" data-action="research" aria-pressed="false" hidden>Research</button>
-</div>
-<div class="composer-submit">
-<button type="button" class="composer-button composer-model" data-action="model-menu" aria-label="Choose model" aria-haspopup="menu" aria-expanded="false"><span class="model-name">Balanced</span><i data-icon="chevron-down"></i></button>
-<button type="button" class="composer-button dictation-button" data-action="dictating" aria-label="Dictate"><i data-glyph="microphone"></i></button>
-<button type="button" class="composer-button voice-button" data-action="voice" aria-label="Start voice"><i data-glyph="voice"></i></button>
-<button type="button" class="composer-button composer-primary send-button" data-action="stop" aria-label="Stop reply"><i data-glyph="stop"></i></button>
-</div></div>
-<p class="composer-reason">Add text or an attachment to send.</p>
 <input class="file-input" type="file" multiple hidden aria-label="Attach files">
 </form>
 </div></section>
 <section data-state="dictating" class="sketch-stack composer-state" aria-label="dictating" hidden>
 <div class="composer-stage">
-<h1 class="composer-heading">Write a message</h1>
+<h1 class="composer-heading">Write a reply</h1>
 <form class="sketch-frame composer" aria-label="Message composer">
 <div class="attachment-list" hidden></div>
-<label class="message-label" for="message-dictating">Message</label>
-<textarea id="message-dictating" class="message-input" rows="3" placeholder="Ask a question or describe a task" ></textarea>
-<div class="voice-controls"><span role="status">Dictating (sample)</span><button type="button" class="composer-button" data-action="voice-stop">Stop</button></div><div class="composer-controls">
+<label class="message-label" for="message-dictating">Reply</label>
+<textarea id="message-dictating" class="message-input" rows="3" placeholder="Write a reply…" ></textarea>
+<div class="dictation-controls"><span role="status">Dictating (sample)</span><button type="button" class="composer-button" data-action="dictation-stop">Stop</button></div><div class="composer-controls">
 <div class="composer-options">
 <button type="button" class="composer-button" data-action="attach-menu" aria-label="Add attachments" aria-haspopup="menu" aria-expanded="false"><i data-icon="plus"></i></button>
-<button type="button" class="composer-button" data-action="tools-menu" aria-label="Tools and connectors" aria-haspopup="menu" aria-expanded="false"><i data-icon="sliders"></i></button>
-<button type="button" class="composer-button thinking-toggle" data-action="thinking" aria-pressed="true" hidden>Thinking</button>
-<button type="button" class="composer-button research-toggle" data-action="research" aria-pressed="false" hidden>Research</button>
 </div>
 <div class="composer-submit">
-<button type="button" class="composer-button composer-model" data-action="model-menu" aria-label="Choose model" aria-haspopup="menu" aria-expanded="false"><span class="model-name">Balanced</span><i data-icon="chevron-down"></i></button>
-<button type="button" class="composer-button dictation-button" data-action="dictating" aria-label="Dictate"><i data-glyph="microphone"></i></button>
-<button type="button" class="composer-button voice-button" data-action="voice" aria-label="Start voice"><i data-glyph="voice"></i></button>
-<button type="submit" class="composer-button composer-primary send-button" aria-label="Send"><i data-glyph="up"></i></button>
+<button type="button" class="composer-button dictation-button" data-action="dictating" aria-label="Dictate" hidden><i data-glyph="microphone"></i></button>
+<button type="submit" class="composer-button composer-primary send-button" aria-label="Send">Send</button>
 </div></div>
-<p class="composer-reason">Add text or an attachment to send.</p>
-<input class="file-input" type="file" multiple hidden aria-label="Attach files">
-</form>
-</div></section>
-<section data-state="voice" class="sketch-stack composer-state" aria-label="voice" hidden>
-<div class="composer-stage">
-<h1 class="composer-heading">Write a message</h1>
-<form class="sketch-frame composer" aria-label="Message composer">
-<div class="attachment-list" hidden></div>
-<label class="message-label" for="message-voice">Message</label>
-<textarea id="message-voice" class="message-input" rows="3" placeholder="Ask a question or describe a task" ></textarea>
-<div class="voice-controls"><span role="status">Listening (sample)</span><button type="button" class="composer-button" data-action="voice-stop">Stop</button></div><div class="composer-controls">
-<div class="composer-options">
-<button type="button" class="composer-button" data-action="attach-menu" aria-label="Add attachments" aria-haspopup="menu" aria-expanded="false"><i data-icon="plus"></i></button>
-<button type="button" class="composer-button" data-action="tools-menu" aria-label="Tools and connectors" aria-haspopup="menu" aria-expanded="false"><i data-icon="sliders"></i></button>
-<button type="button" class="composer-button thinking-toggle" data-action="thinking" aria-pressed="true" hidden>Thinking</button>
-<button type="button" class="composer-button research-toggle" data-action="research" aria-pressed="false" hidden>Research</button>
-</div>
-<div class="composer-submit">
-<button type="button" class="composer-button composer-model" data-action="model-menu" aria-label="Choose model" aria-haspopup="menu" aria-expanded="false"><span class="model-name">Balanced</span><i data-icon="chevron-down"></i></button>
-<button type="button" class="composer-button dictation-button" data-action="dictating" aria-label="Dictate"><i data-glyph="microphone"></i></button>
-<button type="button" class="composer-button voice-button" data-action="voice" aria-label="Start voice"><i data-glyph="voice"></i></button>
-<button type="submit" class="composer-button composer-primary send-button" aria-label="Send"><i data-glyph="up"></i></button>
-</div></div>
-<p class="composer-reason">Add text or an attachment to send.</p>
 <input class="file-input" type="file" multiple hidden aria-label="Attach files">
 </form>
 </div></section>
 <section data-state="send-error" class="sketch-stack composer-state" aria-label="send error" hidden>
 <div class="composer-stage">
-<h1 class="composer-heading">Write a message</h1>
-<p class="composer-status" id="send-error-detail" role="alert">The message was not sent. Your draft is ready to retry.</p>
+<h1 class="composer-heading">Write a reply</h1>
+<p class="composer-status" id="send-error-detail" role="alert">The message was not sent. Try again.</p>
 <form class="sketch-frame composer" aria-label="Message composer">
 <div class="attachment-list" hidden></div>
-<label class="message-label" for="message-send-error">Message</label>
-<textarea id="message-send-error" class="message-input" rows="3" placeholder="Ask a question or describe a task" aria-invalid="true"></textarea>
+<label class="message-label" for="message-send-error">Reply</label>
+<textarea id="message-send-error" class="message-input" rows="3" placeholder="Write a reply…" aria-invalid="true"></textarea>
 <div class="composer-controls">
 <div class="composer-options">
 <button type="button" class="composer-button" data-action="attach-menu" aria-label="Add attachments" aria-haspopup="menu" aria-expanded="false"><i data-icon="plus"></i></button>
-<button type="button" class="composer-button" data-action="tools-menu" aria-label="Tools and connectors" aria-haspopup="menu" aria-expanded="false"><i data-icon="sliders"></i></button>
-<button type="button" class="composer-button thinking-toggle" data-action="thinking" aria-pressed="true" hidden>Thinking</button>
-<button type="button" class="composer-button research-toggle" data-action="research" aria-pressed="false" hidden>Research</button>
 </div>
 <div class="composer-submit">
-<button type="button" class="composer-button composer-model" data-action="model-menu" aria-label="Choose model" aria-haspopup="menu" aria-expanded="false"><span class="model-name">Balanced</span><i data-icon="chevron-down"></i></button>
-<button type="button" class="composer-button dictation-button" data-action="dictating" aria-label="Dictate"><i data-glyph="microphone"></i></button>
-<button type="button" class="composer-button voice-button" data-action="voice" aria-label="Start voice"><i data-glyph="voice"></i></button>
-<button type="submit" class="composer-button composer-primary send-button" aria-label="Retry"><i data-glyph="up"></i></button>
+<button type="button" class="composer-button dictation-button" data-action="dictating" aria-label="Dictate" hidden><i data-glyph="microphone"></i></button>
+<button type="submit" class="composer-button composer-primary send-button" aria-label="Retry">Retry</button>
 </div></div>
-<p class="composer-reason">Add text or an attachment to send.</p>
 <input class="file-input" type="file" multiple hidden aria-label="Attach files">
 </form>
 </div></section>
 <section data-state="narrow" class="sketch-stack composer-state" aria-label="narrow" hidden>
 <div class="composer-stage">
-<h1 class="composer-heading">Write a message</h1>
+<h1 class="composer-heading">Write a reply</h1>
 <form class="sketch-frame composer" aria-label="Message composer">
 <div class="attachment-list" hidden></div>
-<label class="message-label" for="message-narrow">Message</label>
-<textarea id="message-narrow" class="message-input" rows="3" placeholder="Ask a question or describe a task" ></textarea>
+<label class="message-label" for="message-narrow">Reply</label>
+<textarea id="message-narrow" class="message-input" rows="3" placeholder="Write a reply…" ></textarea>
 <div class="composer-controls">
 <div class="composer-options">
 <button type="button" class="composer-button" data-action="attach-menu" aria-label="Add attachments" aria-haspopup="menu" aria-expanded="false"><i data-icon="plus"></i></button>
-<button type="button" class="composer-button" data-action="tools-menu" aria-label="Tools and connectors" aria-haspopup="menu" aria-expanded="false"><i data-icon="sliders"></i></button>
-<button type="button" class="composer-button thinking-toggle" data-action="thinking" aria-pressed="true" hidden>Thinking</button>
-<button type="button" class="composer-button research-toggle" data-action="research" aria-pressed="false" hidden>Research</button>
 </div>
 <div class="composer-submit">
-<button type="button" class="composer-button composer-model" data-action="model-menu" aria-label="Choose model" aria-haspopup="menu" aria-expanded="false"><span class="model-name">Balanced</span><i data-icon="chevron-down"></i></button>
-<button type="button" class="composer-button dictation-button" data-action="dictating" aria-label="Dictate"><i data-glyph="microphone"></i></button>
-<button type="button" class="composer-button voice-button" data-action="voice" aria-label="Start voice"><i data-glyph="voice"></i></button>
-<button type="submit" class="composer-button composer-primary send-button" aria-label="Send"><i data-glyph="up"></i></button>
+<button type="button" class="composer-button dictation-button" data-action="dictating" aria-label="Dictate" hidden><i data-glyph="microphone"></i></button>
+<button type="submit" class="composer-button composer-primary send-button" aria-label="Send">Send</button>
 </div></div>
-<p class="composer-reason">Add text or an attachment to send.</p>
 <input class="file-input" type="file" multiple hidden aria-label="Attach files">
 </form>
 </div></section>
-<section data-state="reply-complete" class="sketch-stack composer-state" aria-label="reply complete" hidden>
+<section data-state="sent" class="sketch-stack composer-state" aria-label="sent" hidden>
 <div class="composer-stage">
-<h1 class="composer-heading">Continue the conversation</h1>
-<div class="conversation-box">Conversation pane</div>
-<p class="composer-status" role="status">Reply complete (sample)</p>
+<h1 class="composer-heading">Write a reply</h1>
+<p class="composer-status" role="status">Message sent (sample)</p>
 <form class="sketch-frame composer" aria-label="Message composer">
 <div class="attachment-list" hidden></div>
-<label class="message-label" for="message-reply-complete">Message</label>
-<textarea id="message-reply-complete" class="message-input" rows="3" placeholder="Ask a question or describe a task" ></textarea>
+<label class="message-label" for="message-sent">Reply</label>
+<textarea id="message-sent" class="message-input" rows="3" placeholder="Write a reply…" ></textarea>
 <div class="composer-controls">
 <div class="composer-options">
 <button type="button" class="composer-button" data-action="attach-menu" aria-label="Add attachments" aria-haspopup="menu" aria-expanded="false"><i data-icon="plus"></i></button>
-<button type="button" class="composer-button" data-action="tools-menu" aria-label="Tools and connectors" aria-haspopup="menu" aria-expanded="false"><i data-icon="sliders"></i></button>
-<button type="button" class="composer-button thinking-toggle" data-action="thinking" aria-pressed="true" hidden>Thinking</button>
-<button type="button" class="composer-button research-toggle" data-action="research" aria-pressed="false" hidden>Research</button>
 </div>
 <div class="composer-submit">
-<button type="button" class="composer-button composer-model" data-action="model-menu" aria-label="Choose model" aria-haspopup="menu" aria-expanded="false"><span class="model-name">Balanced</span><i data-icon="chevron-down"></i></button>
-<button type="button" class="composer-button dictation-button" data-action="dictating" aria-label="Dictate"><i data-glyph="microphone"></i></button>
-<button type="button" class="composer-button voice-button" data-action="voice" aria-label="Start voice"><i data-glyph="voice"></i></button>
-<button type="submit" class="composer-button composer-primary send-button" aria-label="Send"><i data-glyph="up"></i></button>
+<button type="button" class="composer-button dictation-button" data-action="dictating" aria-label="Dictate" hidden><i data-glyph="microphone"></i></button>
+<button type="submit" class="composer-button composer-primary send-button" aria-label="Send">Send</button>
 </div></div>
-<p class="composer-reason">Add text or an attachment to send.</p>
 <input class="file-input" type="file" multiple hidden aria-label="Attach files">
 </form>
 </div></section>
 </main>
 <script>
 window.sketchGlyphs = {
- up: 'M12 19V5M6 11l6-6 6 6',
- stop: 'M6 6h12v12H6z',
- microphone: 'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM6 11v1a6 6 0 0 0 12 0v-1M12 18v4M8 22h8',
- voice: 'M4 9v6M8 5v14M12 2v20M16 7v10M20 10v4'
+ microphone: 'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM6 11v1a6 6 0 0 0 12 0v-1M12 18v4M8 22h8'
 };
 </script>
 <script data-sketch-kit="0.25.0">
@@ -1426,24 +1209,20 @@ window.sketchGlyphs = {
 </script>
 <script>
 const sections = [...document.querySelectorAll('[data-state]')];
-const menu_states = ['attach-menu', 'tools-menu', 'model-menu'];
-const text_states = ['empty', 'typed', 'multiline', 'max-height'];
-const sample_draft = 'Compare the two plans and list the open questions.';
+const text_states = ['empty', 'typed', 'multiline', 'max-height', 'narrow', 'sent'];
+const sample_draft = 'The updated plan is attached. Please check the delivery date.';
 let draft = '';
 let attachments = [];
-let model_name = 'Balanced';
-let enabled_tools = new Set();
-let thinking = false;
-let reply_timer;
+let send_timer;
 let previous_state = 'empty';
-let focus_action = '';
+let dictation_enabled = new URLSearchParams(location.search).get('dictation') === '1';
 const current_section = () => sections.find(section => !section.hidden);
 const current_state = () => current_section().dataset.state;
 const current_input = () => current_section().querySelector('.message-input');
 
 function text_state() {
-  if (!draft.trim()) return attachments.length ? 'file-attached' : 'empty';
-  if (draft.split('\n').length > 9) return 'max-height';
+  if (!draft.trim()) return attachments.length ? `${attachments[0].kind === 'image' ? 'image' : attachments[0].kind === 'text' ? 'paste' : 'file'}-attached` : 'empty';
+  if (current_input().scrollHeight > 240) return 'max-height';
   return draft.includes('\n') || draft.length > 130 ? 'multiline' : 'typed';
 }
 function fit_input() {
@@ -1452,11 +1231,9 @@ function fit_input() {
   input.style.height = `${Math.min(240, Math.max(80, input.scrollHeight))}px`;
 }
 function place_panel() {
-  const section = current_section();
-  const panel = section.querySelector('.composer-panel');
+  const panel = current_section().querySelector('.composer-panel');
   if (!panel) return;
-  const trigger = section.querySelector(`[data-action="${current_state()}"]`);
-  const box = trigger.getBoundingClientRect();
+  const box = current_section().querySelector('[data-action="attach-menu"]').getBoundingClientRect();
   panel.style.maxHeight = `${innerHeight - 32}px`;
   panel.style.left = `${Math.min(Math.max(16, box.left), innerWidth - panel.offsetWidth - 16)}px`;
   const height = panel.offsetHeight;
@@ -1465,24 +1242,22 @@ function place_panel() {
 function render() {
   const section = current_section();
   const state = current_state();
+  const busy = ['sending', 'dictating', 'drag-over'].includes(state);
   const input = current_input();
   input.value = draft;
-  input.disabled = state === 'running';
-  input.setAttribute('aria-describedby', `reason-${state}${state === 'send-error' ? ' send-error-detail' : ''}`);
-  const reason = section.querySelector('.composer-reason');
-  reason.id = `reason-${state}`;
-  reason.hidden = Boolean(draft.trim() || attachments.length) || ['running', 'voice', 'dictating'].includes(state);
+  input.disabled = busy;
+  if (state === 'send-error') input.setAttribute('aria-describedby', 'send-error-detail');
   const list = section.querySelector('.attachment-list');
   list.replaceChildren();
   list.hidden = attachments.length === 0;
   attachments.forEach((file, index) => {
-    const chip = document.createElement('div');
-    chip.className = 'attachment';
+    const card = document.createElement('div');
+    card.className = 'attachment';
     if (file.kind === 'image') {
       const picture = document.createElement('span');
       picture.className = 'attachment-picture';
       picture.textContent = 'Image';
-      chip.append(picture);
+      card.append(picture);
     }
     const label = document.createElement('span');
     label.className = 'attachment-name';
@@ -1491,36 +1266,22 @@ function render() {
     remove.type = 'button';
     remove.className = 'composer-button';
     remove.textContent = '×';
+    remove.disabled = busy;
     remove.setAttribute('aria-label', `Remove ${file.name}`);
     remove.addEventListener('click', () => {
       attachments.splice(index, 1);
       render();
       current_input().focus();
     });
-    chip.append(label, remove);
-    list.append(chip);
+    card.append(label, remove);
+    list.append(card);
   });
-  section.querySelector('.model-name').textContent = model_name;
-  section.querySelector('.composer-model').setAttribute('aria-label', `Choose model: ${model_name}${thinking ? ', extended thinking on' : ''}`);
-  section.querySelector('.thinking-toggle').hidden = !thinking;
-  const research = section.querySelector('.research-toggle');
-  research.hidden = !enabled_tools.has('research');
-  research.setAttribute('aria-pressed', String(enabled_tools.has('research')));
-  section.querySelectorAll('[role="menuitemcheckbox"]').forEach(button => {
-    const checked = button.dataset.action === 'thinking' ? thinking : enabled_tools.has(button.dataset.action);
-    button.setAttribute('aria-checked', String(checked));
-    button.querySelector('.choice-mark').textContent = checked ? '✓' : '';
-  });
-  section.querySelectorAll('[data-model]').forEach(button => {
-    const checked = button.dataset.model === model_name;
-    button.setAttribute('aria-checked', String(checked));
-    button.querySelector('.choice-mark').textContent = checked ? '✓' : '';
-  });
-  section.querySelectorAll('.composer-controls button').forEach(button => { button.disabled = state === 'running' && button.dataset.action !== 'stop'; });
+  section.querySelectorAll('.composer-controls button').forEach(button => { button.disabled = busy; });
   const send = section.querySelector('.send-button');
-  if (state !== 'running') send.disabled = !draft.trim() && !attachments.length;
-  section.querySelector('.voice-button').hidden = Boolean(draft.trim() || attachments.length) || ['running', 'voice', 'dictating'].includes(state);
-  section.querySelector('.dictation-button').hidden = ['running', 'voice', 'dictating'].includes(state);
+  send.disabled = busy || (!draft.trim() && !attachments.length);
+  section.querySelector('.dictation-button').hidden = !dictation_enabled || busy;
+  section.querySelector('[data-action="attach-menu"]').setAttribute('aria-expanded', String(state === 'attach-menu'));
+  section.querySelector('.composer').setAttribute('aria-busy', String(state === 'sending'));
   fit_input();
   place_panel();
 }
@@ -1529,104 +1290,93 @@ function navigate(state, focus = '') {
   sections.forEach(section => { section.hidden = section.dataset.state !== state; });
   history.pushState(null, '', `#${state}`);
   render();
-  if (menu_states.includes(state)) current_section().querySelector('.panel-item').focus();
+  if (state === 'attach-menu') current_section().querySelector('.panel-item').focus();
   else if (focus) current_section().querySelector(focus)?.focus();
 }
 function close_panel() {
-  const action = current_state();
-  navigate(previous_state, `[data-action="${action}"]`);
+  navigate(previous_state, '[data-action="attach-menu"]');
 }
 function seed_state() {
-  clearTimeout(reply_timer);
+  clearTimeout(send_timer);
   const state = current_state();
-  draft = ['empty', 'narrow', 'attach-menu', 'tools-menu', 'model-menu', 'running', 'reply-complete', 'voice', 'drag-over'].includes(state) ? '' : sample_draft;
+  draft = ['empty', 'narrow', 'attach-menu', 'sent', 'drag-over'].includes(state) ? '' : sample_draft;
   attachments = [];
-  model_name = 'Balanced';
-  thinking = state === 'thinking';
-  enabled_tools = new Set(state === 'research' ? ['research'] : []);
-  if (state === 'multiline') draft = 'Compare the two plans.\nList the delivery dates.\nExplain the main risks.\nKeep the summary to one page.';
-  if (state === 'max-height') draft = Array.from({length: 20}, (_, index) => `Question ${index + 1}: Which parts of the plan need review?`).join('\n');
-  if (state === 'file-attached') attachments = [{name: 'project-notes.pdf', kind: 'file'}];
+  if (state === 'multiline') draft = 'The delivery date works for us.\nPlease use the side entrance.\nThe front door will be closed.\nI can meet the driver at noon.';
+  if (state === 'max-height') draft = Array.from({length: 20}, (_, index) => `Item ${index + 1}: Please confirm the delivery date.`).join('\n');
+  if (state === 'file-attached' || state === 'send-error' || state === 'sending') attachments = [{name: 'project-notes.pdf', kind: 'file'}];
   if (state === 'image-attached') attachments = [{name: 'room-layout.png', kind: 'image'}];
   if (state === 'paste-attached') attachments = [{name: 'Pasted text', kind: 'text'}];
-  if (state === 'dictating') draft = 'Compare the two plans';
+  dictation_enabled = new URLSearchParams(location.search).get('dictation') === '1' || state === 'dictating';
   previous_state = 'empty';
   render();
 }
-function start_reply() {
-  if (!draft.trim() && !attachments.length) return;
-  draft = '';
-  attachments = [];
-  navigate('running', '[data-action="stop"]');
-  clearTimeout(reply_timer);
-  // This delay simulates a reply. It is not a measured transition.
-  reply_timer = setTimeout(() => navigate('reply-complete', '.message-input'), 5000);
+function start_send() {
+  if (['sending', 'dictating', 'drag-over'].includes(current_state()) || (!draft.trim() && !attachments.length)) return;
+  navigate('sending');
+  clearTimeout(send_timer);
+  // This delay simulates delivery. It is not a measured transition.
+  send_timer = setTimeout(() => {
+    draft = '';
+    attachments = [];
+    navigate('sent', '.message-input');
+  }, 1500);
 }
 function add_files(files) {
   attachments.push(...[...files].map(file => ({name: file.name, kind: file.type.startsWith('image/') ? 'image' : 'file'})));
   navigate(attachments.some(file => file.kind === 'image') ? 'image-attached' : 'file-attached', '.message-input');
   sketchToast('Attachments added locally (sample)');
 }
-document.addEventListener('submit', event => { event.preventDefault(); start_reply(); });
+document.addEventListener('submit', event => { event.preventDefault(); start_send(); });
 document.addEventListener('input', event => {
   if (!event.target.matches('.message-input')) return;
   draft = event.target.value;
-  const cursor = event.target.selectionStart;
+  const start = event.target.selectionStart;
+  const end = event.target.selectionEnd;
+  fit_input();
   const next = text_state();
-  if (text_states.includes(current_state()) && next !== current_state()) {
-    navigate(next, '.message-input');
-    current_input().setSelectionRange(cursor, cursor);
-  } else render();
+  if (text_states.includes(current_state()) && next !== current_state()) navigate(next, '.message-input');
+  else render();
+  current_input().setSelectionRange(start, end);
 });
 document.addEventListener('click', event => {
   const button = event.target.closest('button');
   const panel = current_section().querySelector('.composer-panel');
   if (panel && !panel.contains(event.target) && !event.target.closest('[aria-haspopup]')) { close_panel(); return; }
-  if (!button) return;
-  if (button.dataset.model) { model_name = button.dataset.model; close_panel(); return; }
+  if (!button || button.disabled) return;
   const action = button.dataset.action;
-  if (menu_states.includes(action)) {
+  if (action === 'attach-menu') {
     if (current_state() === action) close_panel();
-    else {
-      if (!menu_states.includes(current_state())) previous_state = current_state();
-      navigate(action);
-    }
+    else { previous_state = current_state(); navigate(action); }
   } else if (action === 'pick-files' || action === 'pick-images') {
     const input = current_section().querySelector('.file-input');
     input.accept = action === 'pick-images' ? 'image/*' : '';
+    input.value = '';
     input.click();
-  } else if (['web-search', 'research', 'documents', 'calendar'].includes(action)) {
-    enabled_tools.has(action) ? enabled_tools.delete(action) : enabled_tools.add(action);
-    if (action === 'research') navigate(enabled_tools.has(action) ? 'research' : text_state(), '.research-toggle:not([hidden]), .message-input');
-    else render();
-  } else if (action === 'thinking') {
-    thinking = !thinking;
-    navigate(thinking ? 'thinking' : text_state(), '.composer-model');
-  } else if (action === 'stop') {
-    clearTimeout(reply_timer);
-    navigate('reply-complete', '.message-input');
-    sketchToast('Reply stopped (sample)');
-  } else if (action === 'dictating' || action === 'voice') {
-    focus_action = action;
-    navigate(action, '[data-action="voice-stop"]');
-    sketchToast('Voice preview (sample). The microphone stays off.');
-  } else if (action === 'voice-stop') {
-    if (current_state() === 'dictating') draft += `${draft ? ' ' : ''}List the open questions.`;
-    navigate(text_state(), `[data-action="${focus_action || 'dictating'}"]`);
+  } else if (action === 'dictating') {
+    navigate(action, '[data-action="dictation-stop"]');
+    sketchToast('Dictation preview (sample). The microphone stays off.');
+  } else if (action === 'dictation-stop') {
+    draft += `${draft ? ' ' : ''}Please confirm the delivery date.`;
+    navigate(text_state(), '.message-input');
   } else if (action === 'cancel-drop') navigate(text_state(), '.message-input');
 });
 document.addEventListener('change', event => {
   if (event.target.matches('.file-input') && event.target.files.length) add_files(event.target.files);
 });
+document.addEventListener('cancel', event => {
+  if (event.target.matches('.file-input') && current_state() === 'attach-menu') close_panel();
+}, true);
 document.addEventListener('keydown', event => {
   if (event.isComposing) return;
   if (event.key === 'Escape') {
-    if (menu_states.includes(current_state())) { event.preventDefault(); close_panel(); }
+    if (current_state() === 'attach-menu') { event.preventDefault(); close_panel(); }
     else if (current_state() === 'drag-over') navigate(text_state(), '.message-input');
   }
-  if (event.target.matches('.message-input') && event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); start_reply(); }
+  if (event.target.matches('.message-input') && event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); start_send(); }
   const panel = event.target.closest('.composer-panel');
-  if (!panel || !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+  if (!panel) return;
+  if (event.key === 'Tab') { event.preventDefault(); close_panel(); return; }
+  if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
   event.preventDefault();
   const items = [...panel.querySelectorAll('button')];
   const index = items.indexOf(document.activeElement);
@@ -1634,36 +1384,40 @@ document.addEventListener('keydown', event => {
   items[next].focus();
 });
 document.addEventListener('paste', event => {
-  if (!event.target.matches('.message-input')) return;
+  if (!event.target.matches('.message-input') || current_input().disabled) return;
   if (event.clipboardData.files.length) { event.preventDefault(); add_files(event.clipboardData.files); return; }
   const text = event.clipboardData.getData('text/plain');
-  // The paste threshold is a drawn choice. Public pictures do not establish it.
+  // The paste threshold is an unmeasured sketch choice.
   if (text.length < 1000) return;
   event.preventDefault();
   attachments.push({name: 'Pasted text', kind: 'text'});
   navigate('paste-attached', '.message-input');
 });
 document.addEventListener('dragover', event => {
-  if (!event.dataTransfer.types.includes('Files') || current_state() === 'running') return;
+  if (!event.dataTransfer.types.includes('Files')) return;
   event.preventDefault();
+  if (['sending', 'dictating'].includes(current_state())) { event.dataTransfer.dropEffect = 'none'; return; }
+  if (!event.target.closest('.composer')) return;
   if (current_state() !== 'drag-over') navigate('drag-over');
 });
 document.addEventListener('dragleave', event => {
-  if (!event.relatedTarget && current_state() === 'drag-over') navigate(text_state());
+  if (current_state() === 'drag-over' && (!event.relatedTarget || !current_section().querySelector('.composer').contains(event.relatedTarget))) navigate(text_state());
 });
 document.addEventListener('drop', event => {
   event.preventDefault();
-  if (current_state() !== 'running' && event.dataTransfer.files.length) add_files(event.dataTransfer.files);
+  if (!['sending', 'dictating'].includes(current_state()) && event.target.closest('.composer') && event.dataTransfer.files.length) add_files(event.dataTransfer.files);
+  else if (current_state() === 'drag-over') navigate(text_state());
 });
-addEventListener('hashchange', seed_state);
-addEventListener('popstate', () => {
+function load_hash() {
   const state = location.hash.slice(1);
   sections.forEach(section => { section.hidden = section.dataset.state !== state; });
   if (!current_section()) sections[0].hidden = false;
   seed_state();
-});
+}
+addEventListener('hashchange', load_hash);
+addEventListener('popstate', load_hash);
 addEventListener('resize', () => { fit_input(); place_panel(); });
-seed_state();
+load_hash();
 
 </script>
 </body>
