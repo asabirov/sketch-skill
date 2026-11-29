@@ -1,6 +1,6 @@
 # Pattern library
 
-The library has 83 patterns in 9 categories. A category is a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`.
+The library has 85 patterns in 9 categories. A category is a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`.
 
 Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits the screen. A pattern value is a proposal to the designer, not a design-system token.
 
@@ -46,6 +46,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`chat/create-a-chat`](../library/chat/create-a-chat/) | A phone app where a person makes a new chat and gives it an avatar that tells it apart from the other chats. |
 | [`chat/create-a-chat-initials`](../library/chat/create-a-chat-initials/) | A phone app with many chats that a person knows by name, where a new chat needs only a name and a colour. |
 | [`chat/create-a-chat-picture`](../library/chat/create-a-chat-picture/) | A phone app where a chat stands for a real person, place or thing, and a picture tells it apart from the other chats. |
+| [`chat/message-box`](../library/chat/message-box/) | A person writes a message or a reply in a chat, comment thread, or support conversation. |
 | [`chat/voice-message`](../library/chat/voice-message/) | A chat where a person listens to a spoken message, and records one in place of text. |
 | [`chat/voice-message-hold-to-record`](../library/chat/voice-message-hold-to-record/) | A chat where spoken messages are short and frequent, and a person records one with one hold of a button. |
 | [`chat/voice-message-transcript`](../library/chat/voice-message-transcript/) | A chat where a person cannot listen, or looks for a spoken message by its words. |
@@ -54,6 +55,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 
 | Pattern | Best for |
 | --- | --- |
+| [`content/bulk-action-bar`](../library/content/bulk-action-bar/) | A work tool where a person gives many records of a list the same change, such as a status, an owner or a date, in one step, and then goes on with the same records. |
 | [`content/card-strips`](../library/content/card-strips/) | A team product where a member wants a look at each group of records before a choice. |
 | [`content/catalog-base-view`](../library/content/catalog-base-view/) | A product with one set of records that people scan by picture, compare by field and follow by status. |
 | [`content/catalog-display-panel`](../library/content/catalog-display-panel/) | A product with one set of records that people scan by picture, compare by field and follow by status. |

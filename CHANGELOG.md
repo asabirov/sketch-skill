@@ -4,7 +4,19 @@
 
 ### Added
 
-- The pattern `content/table-pager`: Table pager. A money product where a person reads a long list of records, such as transactions or an audit log, pages forward and back, and must know how many records the list has and where it ends.
+- The pattern [`chat/message-box`](library/chat/message-box/sketch.html) covers messages, replies, attachments, long pastes, optional dictation, and send states.
+- The message box and conversation pane records link to each other.
+- The pattern [`content/bulk-action-bar`](library/content/bulk-action-bar/sketch.html) covers a bar for the selected rows of a list, with one picker for each field, Duplicate, Archive, Delete and More.
+- The pattern [`content/table-pager`](library/content/table-pager/sketch.html) covers a pager under a table, with the range and the total, First page, Previous page and Next page, and an end line on the last page.
+
+## 0.25.0 — 2026-11-27
+
+### Changed
+
+- The kit part `sketch-facts`: a `dt` beside a control, such as a `sketch-switch`, a button, an input or a select, is centred on that control, and a `sketch-facts-share` wrapper gives several `sketch-facts` groups one shared label column.
+
+### Added
+
 - The pattern `analytics/dashboard-grid`: Dashboard grid. A dashboard home where each person chooses which cards to see, their order and their size, and the same layout must hold from a phone to a wide screen.
 - The pattern `analytics/breakdown-table`: Breakdown table with shares. A report that splits the money in and the money out of a range into their largest parts, with each part's share of the total.
 - The pattern `analytics/written-insights`: Written insights. Any page with data where a program writes its few most useful facts in plain sentences, next to a chart, a table or a list, for a reader who does not read the data.
