@@ -77,6 +77,4 @@ The sketch uses immediate changes, estimated at 0 ms, with no delay or easing. N
 - The send simulation succeeds after 1.5 seconds. This delay is not an animation value.
 - Open `#sending` to review pending delivery. Open `#send-error` to review failure and Retry. These direct states do not start delivery.
 
-## Variations
-
-AI products can add model, thinking, research, tools, connectors, or voice controls beside Send. A separate state can show a reply that streams.
+- Model, thinking, research, tools, connectors, voice controls, and a reply that streams are outside this pattern.

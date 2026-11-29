@@ -4,7 +4,7 @@
 
 ### Added
 
-- The pattern `chat/message-box` covers writing, attachments, long pastes, reply options, voice input and send states.
+- The pattern [`chat/message-box`](library/chat/message-box/sketch.html) covers messages, replies, attachments, long pastes, optional dictation, and send states.
 - The message box and conversation pane records link to each other.
 
 ## 0.25.0 — 2026-11-27
