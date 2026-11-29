@@ -7,6 +7,7 @@
 - The pattern [`chat/message-box`](library/chat/message-box/sketch.html) covers messages, replies, attachments, long pastes, optional dictation, and send states.
 - The message box and conversation pane records link to each other.
 - The pattern [`content/bulk-action-bar`](library/content/bulk-action-bar/sketch.html) covers a bar for the selected rows of a list, with one picker for each field, Duplicate, Archive, Delete and More.
+- The pattern [`content/table-pager`](library/content/table-pager/sketch.html) covers a pager under a table, with the range and the total, First page, Previous page and Next page, and an end line on the last page.
 
 ## 0.25.0 — 2026-11-27
 
