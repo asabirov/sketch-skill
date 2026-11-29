@@ -66,6 +66,9 @@ The sketch uses immediate changes, estimated at 0 ms, with no delay or easing. N
 
 ## Notes
 
+- The box has no visible label. Its accessible name is “Reply”, and the hint stays visible when the field is empty.
+- A form with several fields shows a visible label for each field.
+
 - Keep the draft above its controls inside one outline. Keep cards beside the draft they support.
 - Form `dictating` is optional. It converts speech into editable text before the person sends it.
 - The sketch retains the message area from `templates/conversation/with-side-panel.html`. Navigation and the side panel are outside this pattern.
