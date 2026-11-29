@@ -2,8 +2,8 @@
 <!--
   Best for: a money product where a person reads a long list of records, such as transactions or an audit log, pages forward and back, and must know how many records the list has and where it ends.
   Row opens: in a pane. The sketch draws no pane, because this pattern is only the pager. The rows of the sketch are not links.
-  The pager is under the table, on the left. It shows the range and the count that names the records, such as "101–200 of 1,176 transactions", then quiet chevron buttons.
-  The First page button shows only away from page 1. On page 1 its place stays empty, so Previous and Next do not move.
+  The pager is under the table, on the left. It shows the total, such as "1,176 transactions", then two quiet chevron buttons.
+  Previous and Next keep their places. Previous is disabled on page 1. Next is disabled on the last page.
   The last page ends with an "End of the list" line. One page shows only the count and no buttons. An empty list shows no pager.
   Each page has its own address. The sketch keeps the state id and the page number in the address.
   Transition values: loading-next pulses the skeleton rows in 1000 ms, ease. A pager button changes its color and its background color in 100 ms, cubic-bezier(0.4, 0, 0.2, 1). All other changes are at once.
@@ -25,13 +25,9 @@
   [data-sketch] .pager_count strong { font-weight: 600; }
   [data-sketch] .pager_buttons { display: inline-flex; align-items: center; }
   [data-sketch] .pager_buttons[hidden] { display: none; }
-  /* The count keeps the width of its longest text, so the buttons do not move from page to page. */
-  @media (min-width: 600px) { [data-sketch] .pager_count { min-width: 31ch; } }
   /* A pager button changes its color and its hover fill in 100 ms. A disabled button is the thinned ink, not a faded button. */
   [data-sketch] .pager .sketch-icon-button { transition: color 100ms cubic-bezier(0.4, 0, 0.2, 1), background-color 100ms cubic-bezier(0.4, 0, 0.2, 1); }
   [data-sketch] .pager .sketch-icon-button:disabled { opacity: 1; color: color-mix(in srgb, var(--sketch-ink) 30%, transparent); }
-  /* First page keeps its place on page 1, so Previous and Next stay where they are. */
-  [data-sketch] .pager_first.is_away { visibility: hidden; }
 
   /* Loading the next page: skeleton bars pulse. */
   [data-sketch] .skeleton { display: block; height: 14px; border-radius: 4px 6px 5px 3px; background: var(--sketch-wash); animation: skeleton_pulse 1000ms ease infinite alternate; }
@@ -107,11 +103,6 @@
     return html;
   };
   const skeleton_html = () => '<tr class="skeleton_row">' + ['22%', '60%', '45%', '70%'].map(width => `<td><span class="skeleton" style="width:${width}"></span></td>`).join('') + '</tr>';
-  const range_html = (total, page) => {
-    const first = (page - 1) * page_size + 1;
-    const last = Math.min(total, page * page_size);
-    return `<strong>${number_text(first)}–${number_text(last)}</strong> of <strong>${number_text(total)}</strong> transactions`;
-  };
 
   // Each section draws its table once. A page change then changes the rows, the count and the buttons in place.
   const build_section = section => {
@@ -127,7 +118,6 @@
       <nav class="pager" aria-label="Pages of transactions">
         <p class="pager_count" aria-live="polite"></p>
         <span class="pager_buttons">
-          <button type="button" class="sketch-icon-button pager_first" data-go="first" aria-label="First page"><svg class="sketch-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6l-6 6 6 6M19 6l-6 6 6 6"/></svg></button>
           <button type="button" class="sketch-icon-button" data-go="previous" aria-label="Previous page"><i data-icon="chevron-left"></i></button>
           <button type="button" class="sketch-icon-button" data-go="next" aria-label="Next page"><i data-icon="chevron-right"></i></button>
         </span>
@@ -145,11 +135,8 @@
     section.querySelector('tbody').innerHTML = loading ? skeleton_html().repeat(12) : rows_html(total, page);
     section.querySelector('tfoot').innerHTML = !loading && page === pages ? '<tr class="ledger_end"><td colspan="4">End of the list</td></tr>' : '';
     const count = section.querySelector('.pager_count');
-    count.innerHTML = pages === 1 ? `<strong>${number_text(total)}</strong> transactions` : `${loading ? 'Loading ' : ''}${range_html(total, page)}`;
+    count.innerHTML = `<strong>${number_text(total)}</strong> transactions`;
     section.querySelector('.pager_buttons').hidden = pages === 1;
-    const first = section.querySelector('[data-go="first"]');
-    first.classList.toggle('is_away', page === 1);
-    first.disabled = loading || page === 1;
     section.querySelector('[data-go="previous"]').disabled = loading || page === 1;
     section.querySelector('[data-go="next"]').disabled = loading || page === pages;
   };
@@ -181,7 +168,7 @@
   const go = (section, where) => {
     const total = Number(section.dataset.total);
     const now = Number(section.dataset.shown);
-    const page = where === 'first' ? 1 : where === 'previous' ? now - 1 : now + 1;
+    const page = where === 'previous' ? now - 1 : now + 1;
     clearTimeout(load_timer);
     draw(section, page, true);
     history.replaceState(null, '', address_of(state_of(total, page, true), page));
