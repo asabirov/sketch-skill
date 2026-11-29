@@ -9,20 +9,20 @@ Related: `chat/conversation-pane` covers reading a conversation. This pattern co
 
 Each state is drawn for general use. The pictures do not establish every state or control arrangement below.
 
-- `empty`: the box shows “Write a reply…” with Attach and disabled Send. Opens on: a new draft.
+- `empty`: the box shows “Write a reply…” with Attach and disabled Send. Beside Send, “Add text or a file” gives the reason. Opens on: a new draft.
 - `typed`: the box holds a short draft with enabled Send. Opens on: typing text.
 - `multiline`: the field grows above the controls. Opens on: wrapped text or a newline.
-- `max-height`: the field stops growing and scrolls inside the box. Opens on: a long draft.
-- `attach-menu`: a menu offers files and images. Opens on: Add attachments.
-- `file-attached`: a removable file card sits above the draft. Opens on: selecting or dropping a file.
-- `image-attached`: a removable image card sits above the draft. Opens on: selecting, pasting, or dropping an image.
-- `paste-attached`: a removable text card sits above the draft. Opens on: a long paste.
-- `drag-over`: a dashed drop target covers the box. Opens on: dragging files over the box.
-- `sending`: the draft and cards remain visible with disabled controls and “Sending…”. Opens on: Send or Retry.
-- `dictating`: optional dictation shows sample status and Stop. Opens on: Dictate, when the product includes dictation.
-- `send-error`: the box keeps the draft and cards, with an error and Retry. Opens on: a failed send.
-- `narrow`: the same box fits a phone width. Opens on: a narrow screen.
-- `sent`: the box clears and accepts another draft. Opens on: successful delivery.
+- `max-height`: the field stops growing and scrolls inside the box. Opens on: a long draft. Drawn. The pictures show no such state.
+- `attach-menu`: a menu offers files and images. Opens on: Add attachments. Drawn. The pictures show no such state.
+- `file-attached`: a removable file card sits above the draft. Opens on: selecting or dropping a file. Drawn. The pictures show no such state.
+- `image-attached`: a removable image card sits above the draft. Opens on: selecting, pasting, or dropping an image. Drawn. The pictures show no such state.
+- `paste-attached`: a removable text card sits above the draft. Opens on: a long paste. Drawn. The pictures show no such state.
+- `drag-over`: a dashed drop target covers the box. Opens on: dragging files over the box. Drawn. The pictures show no such state.
+- `sending`: the draft and cards remain visible with disabled controls and “Sending…”. Opens on: Send or Retry. Drawn. The pictures show no such state.
+- `dictating`: optional dictation shows sample status and Stop. Opens on: Dictate, when the product includes dictation. Drawn. The pictures show no such state.
+- `send-error`: the box keeps the draft and cards, with an error and Retry. Opens on: a failed send. Drawn. The pictures show no such state.
+- `narrow`: the page is at most 390 px wide, including on a wide screen. Opens on: a narrow screen or `#narrow`.
+- `sent`: the box clears and accepts another draft. Opens on: successful delivery. Drawn. The pictures show no such state.
 
 ## Transitions
 

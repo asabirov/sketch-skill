@@ -502,6 +502,7 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 </style>
 <style>
 [data-sketch] .composer-page { padding: 24px 16px; }
+[data-sketch] .composer-page:has([data-state="narrow"]:not([hidden])) { max-width: 390px; }
 [data-sketch] .composer-stage { min-height: calc(100svh - 48px); display: grid; align-content: center; gap: 24px; }
 [data-sketch] .composer-state { min-width: 0; }
 [data-sketch] .composer-heading { margin: 0; }
@@ -511,6 +512,7 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 [data-sketch] .composer-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
 [data-sketch] .composer-options { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 [data-sketch] .composer-submit { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-left: auto; }
+[data-sketch] .send-reason { margin-right: 8px; }
 [data-sketch] .composer-button { min-height: 44px; min-width: 44px; border: 0; background: none; padding: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; border-radius: 8px; }
 [data-sketch] .composer-button:hover { background: var(--sketch-wash); }
 [data-sketch] .composer-button:active { outline: 1px solid var(--sketch-ink); }
@@ -1255,8 +1257,11 @@ function render() {
     remove.setAttribute('aria-label', `Remove ${file.name}`);
     remove.addEventListener('click', () => {
       attachments.splice(index, 1);
-      render();
-      current_input().focus();
+      if (['file-attached', 'image-attached', 'paste-attached'].includes(state)) navigate(text_state(), '.message-input');
+      else {
+        render();
+        current_input().focus();
+      }
     });
     card.append(label, remove);
     list.append(card);
@@ -1264,6 +1269,17 @@ function render() {
   section.querySelectorAll('.composer-controls button').forEach(button => { button.disabled = busy; });
   const send = section.querySelector('.send-button');
   send.disabled = busy || (!draft.trim() && !attachments.length);
+  let send_reason = section.querySelector('.send-reason');
+  if (!send_reason) {
+    send_reason = document.createElement('span');
+    send_reason.className = 'send-reason';
+    send_reason.id = `send-reason-${state}`;
+    send_reason.textContent = 'Add text or a file';
+    send.before(send_reason);
+  }
+  send_reason.hidden = busy || !send.disabled;
+  if (send_reason.hidden) send.removeAttribute('aria-describedby');
+  else send.setAttribute('aria-describedby', send_reason.id);
   section.querySelector('.dictation-button').hidden = !dictation_enabled || busy;
   section.querySelector('[data-action="attach-menu"]').setAttribute('aria-expanded', String(state === 'attach-menu'));
   section.querySelector('.composer').setAttribute('aria-busy', String(state === 'sending'));
