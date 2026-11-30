@@ -11,8 +11,8 @@ The pager shows the total and two quiet chevron buttons under the table. Each pa
 
 - `first-page`: the title "Transactions" and 100 rows, newest first. The pager shows "1,176 transactions", with the total in bold. Previous page is disabled. Next page is enabled. Opens on: page load, or Previous page from page 2.
 - `middle-page`: the next 100 rows. The pager shows "1,176 transactions". Previous page and Next page are enabled. Opens on: Next page from page 1, or Previous page from page 3. This state holds pages 2 to 11.
-- `last-page`: the last 76 rows, then "End of the list". The pager shows "1,176 transactions". Previous page is enabled. Next page is disabled. Opens on: Next page from page 11.
-- `one-page`: 38 rows, then "End of the list". The pager shows "38 transactions" and no buttons. Opens on: a list with 1 to 100 records.
+- `last-page`: the last 76 rows. The pager shows "1,176 transactions". Previous page is enabled. Next page is disabled. Opens on: Next page from page 11.
+- `one-page`: 38 rows. The pager shows "38 transactions" and no buttons. Opens on: a list with 1 to 100 records.
 - `empty`: the title, a rule, "No transactions yet", and a muted hint. No rows or pager show. Opens on: a list with no records.
 - `loading-next`: the title and table head stay. Twelve skeleton rows pulse. The pager keeps "1,176 transactions", and both buttons are disabled. Opens on: either page button. The page scrolls to the top of the table. The new rows replace the skeleton rows after loading.
 
@@ -21,7 +21,7 @@ The pager shows the total and two quiet chevron buttons under the table. Each pa
 - Any page change: click Previous page or Next page. The rows change to skeleton rows at once. The page scrolls to the top of the table at once.
 - Loading: the skeleton bars pulse their opacity in 1000 ms, ease. With reduced motion, the bars stay still. The sketch waits 600 ms before it shows the new rows.
 - Loading ends: the new rows replace the skeleton rows at once. The button colour and hover fill change in 100 ms, cubic-bezier(0.4, 0, 0.2, 1).
-- Page 11 to `last-page`: Next page becomes disabled, and the end line shows at once.
+- Page 11 to `last-page`: Next page becomes disabled.
 - Page 2 to `first-page`: Previous page becomes disabled. Both buttons keep their places.
 
 The values above are sketch values. [sketch.html](sketch.html) defines them in `skeleton_pulse`, the pager button transition, and `load_ms`.
@@ -38,7 +38,6 @@ The values above are sketch values. [sketch.html](sketch.html) defines them in `
 ## Notes
 
 - Keep the total in bold and the chevrons without frames.
-- Keep the end line on the last page and on a list with one page.
 - The pager is under the table on the left. It is not sticky.
 - The pattern has no page size control, visible page number, Last page button, or jump field.
 - A page holds at most 100 rows. Below 600 px, [sketch.css](../../../assets/sketch.css) hides the table head.
