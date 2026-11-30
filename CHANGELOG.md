@@ -4,6 +4,13 @@
 
 ### Added
 
+- The pattern [`content/bulk-action-bar`](library/content/bulk-action-bar/sketch.html) covers a bar for the selected rows of a list, with one picker for each field, Duplicate, Archive, Delete and More.
+- The pattern [`content/table-pager`](library/content/table-pager/sketch.html) covers a pager under a table, with the total, and Previous page and Next page.
+
+## 0.26.0 — 2026-11-29
+
+### Added
+
 - The pattern [`chat/message-box`](library/chat/message-box/sketch.html) covers messages, replies, attachments, long pastes, optional dictation, and send states.
 - The message box and conversation pane records link to each other.
 
