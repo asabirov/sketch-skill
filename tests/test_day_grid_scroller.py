@@ -1,5 +1,6 @@
 import json
 import pathlib
+import re
 import unittest
 
 ROOT = pathlib.Path(__file__).parents[1]
@@ -20,6 +21,14 @@ class DayGridScrollerTest(unittest.TestCase):
         sketch = (SCROLLER / "sketch.html").read_text(encoding="utf-8")
         self.assertNotIn("pointerenter", sketch)
         self.assertIn("if (at === pointer) return;", sketch)
+
+    def test_each_day_button_is_a_44_px_target_without_overlap(self):
+        sketch = (SCROLLER / "sketch.html").read_text(encoding="utf-8")
+        self.assertGreaterEqual(int(re.search(r"--cell: (\d+)px", sketch)[1]), 44)
+        grid = re.search(r"\.day_grid \{([^}]*)\}", sketch)[1]
+        self.assertIn("repeat(var(--cols), minmax(var(--cell),", grid)
+        self.assertIn("repeat(7, var(--cell))", grid)
+        self.assertNotIn("gap:", grid)
 
     def test_no_transition_is_recorded(self):
         self.assertEqual(json.loads((SCROLLER / "transitions.json").read_text(encoding="utf-8")), [])

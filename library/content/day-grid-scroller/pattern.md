@@ -44,18 +44,18 @@ The code has no transition, so the sketch has none, and `transitions.json` is em
 
 ## Hard cases
 
-- Phone, 390 px: the grid shows about 8 weeks. The labels and the bar keep their places. The page does not scroll sideways.
-- 768 px: the grid shows about 18 weeks.
-- 1280 px and wider: the grid shows about 25 weeks in the 1080 px reading column. A grid of 52 weeks still overflows, so the bar shows.
+- Phone, 390 px: the grid shows about 7 weeks. The labels and the bar keep their places. The page does not scroll sideways.
+- 768 px: the grid shows about 15 weeks.
+- 1280 px and wider: the grid shows about 22 weeks in the 1080 px reading column. A grid of 52 weeks still overflows, so the bar shows.
 - Short grid: a grid that fits its box shows no bar and no thumb. The `short` state shows it.
 - Keyboard: the grid is one tab stop. The arrow keys move one day or one week, and Home and End go to the oldest and the newest day. The box scrolls so that the focused day stops one cell clear of the labels and of the right edge. Only the box scrolls, never the page. The bar is hidden from assistive technology, because the arrow keys already move through the weeks. The `focus_cell` and `reveal` functions in [sketch.html](sketch.html) set this behaviour.
 - Reduced motion: no change, because nothing moves.
-- Touch: a swipe scrolls the box as a native scroller. The bar is 44 px high, so a finger can take the thumb.
+- Touch: a swipe scrolls the box as a native scroller. Each day button is a target of at least 44 × 44 px. The buttons touch, and no button covers another. The bar is 44 px high, so a finger can take the thumb.
 - Each cell has an accessible name with its date and its count, such as "Wed 2 Dec 2026, 1 issue closed".
 
 ## Notes
 
-- The label column is 40 px, and a cell is 36 to 48 px wide. A short grid does not stretch its cells to fill the box.
+- The label column is 40 px. A cell is 44 to 48 px wide and 44 px high. The drawn square is 4 px inside the cell, so two squares have a gap of 8 px. A short grid does not stretch its cells to fill the box.
 - The drawn bar is 10 px high in a hit area of 44 px.
 - Keep these parts when the look changes: the open at the newest end, the bar that always shows, the sticky labels, and the wheel rule that gives the page the wheel at an end.
 - The dates, counts and issue titles are sample content.

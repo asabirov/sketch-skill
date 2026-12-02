@@ -18,15 +18,18 @@
 <style>
   /* The scroll box hides the native bar, because an overlay bar can fade and leave nothing to grab.
      The scroll padding is the label column plus one cell, so a focused day stops clear of the labels. */
-  [data-sketch] .day_scroll { position: relative; --label: 40px; --cell: 36px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-padding-left: calc(var(--label) + var(--cell)); scroll-padding-right: var(--cell); scrollbar-width: none; }
+  [data-sketch] .day_scroll { position: relative; --label: 40px; --cell: 44px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-padding-left: calc(var(--label) + var(--cell)); scroll-padding-right: var(--cell); scrollbar-width: none; }
   [data-sketch] .day_scroll::-webkit-scrollbar { display: none; }
-  [data-sketch] .day_grid { display: grid; grid-template-columns: var(--label) repeat(var(--cols), minmax(var(--cell), 48px)); grid-template-rows: 20px repeat(7, 30px); gap: 3px; min-width: calc(var(--label) + var(--cols) * (var(--cell) + 3px)); padding: 3px 0; }
+  /* Each day button is a 44 px touch target. The buttons touch, and the drawn square sits 4 px inside
+     each one, so the squares keep a gap of 8 px and no hit area covers another. */
+  [data-sketch] .day_grid { display: grid; grid-template-columns: var(--label) repeat(var(--cols), minmax(var(--cell), 48px)); grid-template-rows: 20px repeat(7, var(--cell)); min-width: calc(var(--label) + var(--cols) * var(--cell)); padding: 3px 0; }
   [data-sketch] .day_month { font-size: 12px; line-height: 20px; color: var(--sketch-muted); white-space: nowrap; }
   /* The labels stay at the left. They fill with the page, so a cell under them does not show through. */
-  [data-sketch] .day_label { position: sticky; left: 0; z-index: 1; padding-right: 6px; background: var(--sketch-page); font-size: 12px; line-height: 30px; color: var(--sketch-muted); }
-  [data-sketch] .day_cell { display: block; min-width: 0; margin: 0; padding: 0; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 5px 3px 6px 4px; background: color-mix(in srgb, var(--sketch-ink) var(--level), transparent); cursor: pointer; }
-  [data-sketch] .day_cell[data-level="0"] { border-color: var(--sketch-wash); border-style: dashed; }
-  [data-sketch] .day_cell:focus-visible { outline-width: 3px; outline-offset: 2px; }
+  [data-sketch] .day_label { position: sticky; left: 0; z-index: 1; padding-right: 6px; background: var(--sketch-page); font-size: 12px; line-height: var(--cell); color: var(--sketch-muted); }
+  [data-sketch] .day_cell { position: relative; display: block; min-width: 0; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; }
+  [data-sketch] .day_cell::before { content: ""; position: absolute; inset: 4px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 5px 3px 6px 4px; background: color-mix(in srgb, var(--sketch-ink) var(--level), transparent); }
+  [data-sketch] .day_cell[data-level="0"]::before { border-color: var(--sketch-wash); border-style: dashed; }
+  [data-sketch] .day_cell:focus-visible { outline-width: 3px; outline-offset: -1px; }
 
   /* The bar: a track and a thumb under the grid. The drawn line is 10 px. The hit area is 44 px high. */
   [data-sketch] .day_bar { position: relative; height: 44px; touch-action: none; cursor: pointer; }
