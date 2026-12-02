@@ -1,6 +1,10 @@
 # Changelog
 
-## 0.26.0 — 2026-11-29
+## Unreleased
+
+### Changed
+
+- The pattern [`chat/message-box`](library/chat/message-box/sketch.html) shows attachments as small tiles above the text: a square image thumbnail, and a file tile with a file icon and a shortened name, such as "...13508.pdf". Each tile has a round remove button at its top-right corner. The new states `mixed-attached` and `long-name` show an image with a file, and a long file name.
 
 ### Added
 

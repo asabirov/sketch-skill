@@ -1,0 +1,37 @@
+import pathlib
+import re
+import unittest
+
+ROOT = pathlib.Path(__file__).parents[1]
+BOX = ROOT / "library" / "chat" / "message-box"
+
+
+class MessageBoxTest(unittest.TestCase):
+    def setUp(self):
+        self.sketch = (BOX / "sketch.html").read_text(encoding="utf-8")
+        self.record = (BOX / "pattern.md").read_text(encoding="utf-8")
+
+    def test_record_lists_each_sketch_state(self):
+        drawn = set(re.findall(r'<section data-state="([a-z-]+)"', self.sketch))
+        listed = set(re.findall(r"^- `([a-z-]+)`:", self.record, re.MULTILINE))
+        self.assertTrue({"file-attached", "image-attached", "mixed-attached", "long-name"} <= drawn)
+        self.assertEqual(drawn, listed)
+
+    def test_tiles_have_a_corner_remove_button(self):
+        self.assertIn("remove.className = 'attachment-remove';", self.sketch)
+        self.assertRegex(self.sketch, r"\.attachment-remove \{ position: absolute; top: -8px; right: -8px;")
+        self.assertIn(".attachment-remove:focus-visible { outline:", self.sketch)
+        self.assertNotIn("attachment-picture", self.sketch)
+
+    def test_short_name_keeps_the_full_name(self):
+        self.assertIn("name.length > 12 ? `...${name.slice(-9)}` : name", self.sketch)
+        self.assertIn("label.setAttribute('aria-hidden', 'true');", self.sketch)
+        self.assertIn("full.className = 'attachment-full';", self.sketch)
+        self.assertIn("tile.title = file.name;", self.sketch)
+
+    def test_failed_send_keeps_the_tiles(self):
+        self.assertIn("if (['mixed-attached', 'sending', 'send-error'].includes(state)) attachments =", self.sketch)
+
+
+if __name__ == "__main__":
+    unittest.main()
