@@ -1,0 +1,143 @@
+<!doctype html>
+<!--
+  Best for: a product with a feature that works only after other people join, where the first visit must give the reasons to invite them and still show the page that the feature becomes.
+  Row opens: no rows.
+  Related: onboarding/feature-intro-steps gives the steps of a feature that one person starts. data/empty-state is an empty page of one record kind. analytics/report-controls is the filter bar when it is on.
+  The page keeps its real title, actions, tabs and filter bar. The filter bar is off. Under it, the intro has a headline, a list of 3 benefits and one action, with a picture beside them.
+  One benefit is open and shows 2 sentences. The other benefits show only their name. A click on a benefit opens it and closes the open one. The action and the picture do not move.
+  Transition values, from transitions.json: none.
+  New components, for a later kit issue: sketch-button soft, sketch-button quiet, sketch-dot, glyphs scan, card and gear.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feature intro with benefits</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* New component: sketch-button soft. A lighter button with a wash and no outline, for an action that is not the main one. */
+  [data-sketch] .sketch-button.soft { background: var(--sketch-wash); border-color: transparent; color: var(--sketch-ink); }
+  [data-sketch] .sketch-button.soft:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+  /* New component: sketch-button quiet. A text button with no outline and no fill. */
+  [data-sketch] .sketch-button.quiet { padding-inline: 10px; background: none; border-color: transparent; color: var(--sketch-ink); }
+  [data-sketch] .sketch-button.quiet:hover:not(:disabled) { background: var(--sketch-wash); }
+  /* New component: sketch-dot. A small filled dot on a control. It says "something new is here". Its words are in the accessible name. */
+  [data-sketch] .sketch-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+  [data-sketch] .fb_title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  [data-sketch] .fb_title > h1 { flex: 1 1 auto; margin: 0; }
+  [data-sketch] .fb_bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  [data-sketch] .fb_bar .sketch-segmented label { min-height: 32px; }
+  /* The kit dims a disabled radio to 40%, which shows the hidden radio of a segmented control as a ring. */
+  [data-sketch] .fb_bar .sketch-segmented input:disabled { opacity: 0; }
+  [data-sketch] .fb_intro { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px 24px; align-items: center; padding: 16px 0; }
+  [data-sketch] .fb_intro h2 { margin: 0; font-size: clamp(22px, 4vw, 28px); line-height: 1.2; font-weight: 600; }
+  [data-sketch] .fb_list { display: grid; align-content: start; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--sketch-muted); }
+  [data-sketch] .fb_list > li { border-bottom: 1px solid var(--sketch-wash); }
+  [data-sketch] .fb_list button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 0; border: 0; background: none; color: var(--sketch-muted); font: inherit; text-align: left; cursor: pointer; }
+  [data-sketch] .fb_list button[aria-expanded="true"] { color: var(--sketch-ink); font-weight: 600; }
+  [data-sketch] .fb_list button:hover { color: var(--sketch-ink); }
+  [data-sketch] .fb_list p { margin: -6px 0 14px 32px; }
+  [data-sketch] .fb_picture { display: grid; padding: 24px; border-radius: var(--sketch-wobble); }
+  @media (min-width: 1000px) {
+    [data-sketch] .fb_intro { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 32px 36px; }
+  }
+</style>
+<body data-sketch>
+<section data-state="intro" data-open-benefit="0"></section>
+<section data-state="benefit-changed" data-open-benefit="1"></section>
+
+<template id="page">
+  <main class="sketch-main sketch-stack">
+    <div class="fb_title">
+      <h1>Time off</h1>
+      <button class="sketch-button quiet" type="button" aria-label="Settings, new" data-sketch-toast="Opens the settings of time off (sample)"><span class="sketch-dot" aria-hidden="true"></span><i data-glyph="gear"></i>Settings</button>
+      <button class="sketch-button soft" type="button" data-sketch-toast="Opens the request form (sample)"><i data-icon="plus"></i>Request time off</button>
+    </div>
+    <div class="sketch-tabs" aria-label="Whose requests">
+      <button role="tab" type="button" aria-selected="true" aria-controls="all-__s__">All requests</button>
+      <button role="tab" type="button" aria-selected="false" aria-controls="mine-__s__">My requests</button>
+    </div>
+    <div id="all-__s__" role="tabpanel" class="sketch-stack">
+      <div class="sketch-stack" style="gap:4px">
+        <div class="fb_bar" aria-describedby="why-__s__">
+          <div class="sketch-segmented" role="radiogroup" aria-label="Shown requests">
+            <label><input type="radio" name="shown-__s__" checked disabled>All</label>
+            <label><input type="radio" name="shown-__s__" disabled>Needs review</label>
+          </div>
+          <button class="sketch-chip" type="button" disabled><i data-icon="filter"></i>Add filter</button>
+          <button class="sketch-chip" type="button" disabled>Status<i data-icon="chevron-down"></i></button>
+          <button class="sketch-chip" type="button" disabled>Team member<i data-icon="chevron-down"></i></button>
+          <span class="sketch-spacer"></span>
+          <button class="sketch-button quiet" type="button" disabled><i data-icon="download"></i>Export all</button>
+        </div>
+        <p class="sketch-muted" id="why-__s__" style="margin:0">The filters and the export are off until the first request arrives.</p>
+      </div>
+      <div class="fb_intro">
+        <div class="sketch-stack" style="gap:24px">
+          <h2>Plan time off without the email threads</h2>
+          <ul class="fb_list">
+            <li><button type="button" aria-expanded="false" aria-controls="b0-__s__"><i data-glyph="scan"></i>Your team asks in the app</button>
+              <p id="b0-__s__" hidden>Each person picks the days and sends the request. Nobody keeps a shared calendar by hand.</p></li>
+            <li><button type="button" aria-expanded="false" aria-controls="b1-__s__"><i data-icon="sliders"></i>Set the rules one time</button>
+              <p id="b1-__s__" hidden>Say how many days each person gets and who approves. The app checks each request against it.</p></li>
+            <li><button type="button" aria-expanded="false" aria-controls="b2-__s__"><i data-glyph="card"></i>Approve and pay from one list</button>
+              <p id="b2-__s__" hidden>Each request waits in one list. An approved day goes to the pay run without a second entry.</p></li>
+          </ul>
+          <div><button class="sketch-button" type="button" data-sketch-toast="Opens the invitation form (sample)">Invite your team</button></div>
+        </div>
+        <div class="fb_picture sketch-ground"><div class="sketch-placeholder" style="min-height:240px" data-picture>Picture of benefit 1</div></div>
+      </div>
+    </div>
+    <div id="mine-__s__" role="tabpanel" class="sketch-stack" hidden>
+      <p class="sketch-muted">You have no requests yet.</p>
+    </div>
+  </main>
+</template>
+
+<script>
+  window.sketchGlyphs = {
+    scan: 'M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z',
+    card: 'M3 6h18v12H3zM3 10h18M7 15h3',
+    gear: 'M10.1 5L10.7 2.6L13.3 2.6L13.9 5L15.6 5.8L17.7 4.4L19.6 6.3L18.2 8.4L19 10.1L21.4 10.7L21.4 13.3L19 13.9L18.2 15.6L19.6 17.7L17.7 19.6L15.6 18.2L13.9 19L13.3 21.4L10.7 21.4L10.1 19L8.4 18.2L6.3 19.6L4.4 17.7L5.8 15.6L5 13.9L2.6 13.3L2.6 10.7L5 10.1L5.8 8.4L4.4 6.3L6.3 4.4L8.4 5.8zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0 -6z',
+  };
+  const fitters = [];
+
+  function fill(section) {
+    section.innerHTML = document.getElementById('page').innerHTML.replaceAll('__s__', section.dataset.state);
+    const list = section.querySelector('.fb_list');
+    const buttons = [...list.querySelectorAll('button')];
+    let open_index = Number(section.dataset.openBenefit);
+
+    function show_benefit(index) {
+      buttons.forEach((button, i) => {
+        button.setAttribute('aria-expanded', i === index);
+        button.nextElementSibling.hidden = i !== index;
+      });
+    }
+    function open_benefit(index) {
+      open_index = index;
+      show_benefit(index);
+      section.querySelector('[data-picture]').textContent = `Picture of benefit ${index + 1}`;
+    }
+    /* The list keeps the height of its tallest benefit, so the action and the picture do not move. */
+    function fit_list() {
+      list.style.minHeight = '';
+      let tallest = 0;
+      buttons.forEach((_, i) => { show_benefit(i); tallest = Math.max(tallest, list.offsetHeight); });
+      show_benefit(open_index);
+      if (tallest) list.style.minHeight = `${tallest}px`;
+    }
+
+    buttons.forEach((button, i) => button.addEventListener('click', () => open_benefit(i)));
+    open_benefit(open_index);
+    fitters.push(fit_list);
+  }
+
+  document.querySelectorAll('[data-state]').forEach(fill);
+  const fit_all = () => fitters.forEach(fit => fit());
+  addEventListener('resize', fit_all);
+  addEventListener('hashchange', () => requestAnimationFrame(fit_all));
+  addEventListener('load', fit_all);
+</script>
+<script src="../../../assets/sketch.js"></script>

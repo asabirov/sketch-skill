@@ -1,0 +1,103 @@
+<!doctype html>
+<!--
+  Best for: a page with helpers that a person can turn on, where the page offers 2 to 4 ready ways to start, each as a tile with a glyph, a name and one line that says what it does.
+  Row opens: no rows.
+  Related: pickers/rule-start-dialog starts an automation from a ready-made rule inside a dialog. pickers/option-row-cards has full rows that choose one way to do a task. onboarding/path-choice-cards makes a customer choose one of 2 ways before a feature starts, and these tiles are options that each start alone. onboarding/setup-steps-card lists steps that a person must do. settings/rule-list is a page with this box.
+  The box is above the title of the page. It has a small heading that names the aim, and the tiles in one row below it.
+  Each tile is one button with a glyph at its top, a name and one line. The tiles have the same width and the same height.
+  On a narrow screen, the tiles are one below the other.
+  A click on a tile opens a small dialog that says what starts, with Cancel and one button. A tile that is on shows the word On in its top corner and keeps its size.
+  Transition values, from transitions.json: none.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starter tiles</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* New component: sketch-tile. A button as a tile with a glyph, a name and an optional line. */
+  [data-sketch] .sketch-tile { display: grid; align-content: start; justify-items: start; gap: 6px; padding: 20px; border: var(--sketch-stroke) solid var(--sketch-muted); border-radius: var(--sketch-wobble); background: none; text-align: left; cursor: pointer; }
+  [data-sketch] .sketch-tile:hover { border-color: var(--sketch-ink); background: var(--sketch-wash); }
+  [data-sketch] .sketch-tile > .sketch-icon { width: 18px; height: 18px; margin-bottom: 6px; }
+  [data-sketch] .sketch-tile > b { font-size: 16px; font-weight: 500; }
+  [data-sketch] .sketch-tile > span { font-size: 13px; color: var(--sketch-muted); }
+  /* The state word of a tile stands in its top corner, outside the flow. So a tile that goes on keeps its size and its text keeps its place. */
+  [data-sketch] .sketch-tile { position: relative; }
+  [data-sketch] .sketch-tile > .sketch-badge { position: absolute; top: 16px; right: 16px; font-size: 12px; color: var(--sketch-ink); }
+  /* New component: sketch-button quiet. A text button with no outline and no fill. */
+  [data-sketch] .sketch-button.quiet { padding-inline: 10px; background: none; border-color: transparent; color: var(--sketch-ink); }
+  [data-sketch] .sketch-button.quiet:hover:not(:disabled) { background: var(--sketch-wash); }
+
+  [data-sketch] .st_box { display: grid; gap: 16px; padding: 24px; }
+  [data-sketch] .st_box > h2 { margin: 0; font-size: 16px; font-weight: 500; }
+  [data-sketch] .st_dialog { width: min(400px, calc(100vw - 32px)); }
+  [data-sketch] .st_dialog :is(h2, p) { margin: 0; }
+  [data-sketch] .st_dialog_foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+  [data-sketch] .st_dialog_foot > [data-tile-off] { margin-right: auto; margin-left: -12px; }
+  [data-sketch] .st_tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+</style>
+<body data-sketch>
+<section data-state="tiles"></section>
+<section data-state="tile-setup" data-preset="setup"></section>
+<section data-state="tile-on" data-preset="on"></section>
+
+<template id="page">
+  <main class="sketch-main sketch-stack">
+    <section class="st_box sketch-panel sketch-frame" aria-labelledby="start-__s__">
+      <h2 id="start-__s__">Enable receipt matching</h2>
+      <div class="st_tiles">
+        <button class="sketch-tile" type="button" data-tile data-dialog-title="Connect your mailbox" data-dialog-text="The mail service asks you to sign in and to allow read access. After that, each receipt in your mailbox is matched to its transaction." data-dialog-button="Connect"><i data-glyph="mail"></i><b>Mailbox receipt matching</b><span>Connect your mailbox. Receipts in it are found and matched to your transactions automatically.</span><span class="sketch-badge" data-tile-on hidden>On</span></button>
+        <button class="sketch-tile" type="button" data-tile data-dialog-title="Text message receipt matching" data-dialog-text="Send a photo of a receipt as a text message. The receipt is matched to the right transaction." data-dialog-button="Turn on"><i data-icon="comment"></i><b>Text message receipt matching</b><span>Send your receipts as a text message. Each receipt is matched to the right transaction automatically.</span><span class="sketch-badge" data-tile-on hidden>On</span></button>
+      </div>
+    </section>
+    <h1>Spend policies</h1>
+    <div class="sketch-placeholder" style="min-height:240px">Content of the page</div>
+
+    <dialog class="sketch-dialog st_dialog" aria-labelledby="tile-title-__s__" data-tile-dialog>
+      <h2 id="tile-title-__s__" data-tile-title></h2>
+      <p data-tile-text></p>
+      <div class="st_dialog_foot">
+        <button class="sketch-button quiet" type="button" data-tile-off hidden>Turn off</button>
+        <button class="sketch-button quiet" type="button" data-sketch-close>Cancel</button>
+        <button class="sketch-button" type="button" data-tile-confirm></button>
+      </div>
+    </dialog>
+  </main>
+</template>
+
+<script>
+  window.sketchGlyphs = { mail: 'M3 6h18v12H3zM3 7l9 6 9-6' };
+  function fill(section) {
+    section.innerHTML = document.getElementById('page').innerHTML.replaceAll('__s__', section.dataset.state);
+    const q = sel => section.querySelector(sel);
+
+    /* The 2 tiles. A tile opens a small dialog that says what starts. The confirm button turns the tile on, and a tile that is on opens the same dialog with Turn off. */
+    const tile_dialog = q('[data-tile-dialog]');
+    let tile = null;
+    function open_tile(next, at_load) {
+      tile = next;
+      const on = 'on' in tile.dataset;
+      q('[data-tile-title]').textContent = on ? tile.querySelector('b').textContent : tile.dataset.dialogTitle;
+      q('[data-tile-text]').textContent = tile.dataset.dialogText;
+      q('[data-tile-confirm]').textContent = tile.dataset.dialogButton;
+      q('[data-tile-confirm]').hidden = on;
+      q('[data-tile-off]').hidden = !on;
+      if (at_load) tile_dialog.setAttribute('data-open', ''); else tile_dialog.showModal();
+    }
+    function set_tile(next, on) {
+      if (on) next.dataset.on = ''; else delete next.dataset.on;
+      next.querySelector('[data-tile-on]').hidden = !on;
+    }
+    section.querySelectorAll('[data-tile]').forEach(next => next.addEventListener('click', () => open_tile(next)));
+    q('[data-tile-confirm]').addEventListener('click', () => { set_tile(tile, true); tile_dialog.close(); });
+    q('[data-tile-off]').addEventListener('click', () => { set_tile(tile, false); tile_dialog.close(); });
+
+    const all_tiles = section.querySelectorAll('[data-tile]');
+    if (section.dataset.preset === 'setup') open_tile(all_tiles[0], true);
+    if (section.dataset.preset === 'on') set_tile(all_tiles[0], true);
+  }
+
+  document.querySelectorAll('[data-state]').forEach(fill);
+</script>
+<script src="../../../assets/sketch.js"></script>

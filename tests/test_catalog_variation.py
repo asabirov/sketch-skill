@@ -4,29 +4,25 @@ import unittest
 
 
 ROOT = pathlib.Path(__file__).parents[1]
-CONTENT = ROOT / "library" / "content"
+CATALOG = ROOT / "library" / "data" / "catalog" / "sketch.html"
 
-# Each catalog pattern is its own folder and renders one fixed variation.
-EXPECTED = {
-    "catalog-base-view": "base",
-    "catalog-display-panel": "display-panel",
-    "catalog-side-list": "side-list",
-    "catalog-tabs": "view-tabs",
-}
+# The 4 catalog patterns merged into one folder. One sketch shows all 4
+# variations, and the kit's shared switch chooses the active one.
+VARIATIONS = ["base", "view-tabs", "display-panel", "side-list"]
 
 
 class CatalogVariationTests(unittest.TestCase):
-    def text_for(self, name):
-        return (CONTENT / name / "sketch.html").read_text(encoding="utf-8")
+    def test_each_catalog_variation_has_a_template(self):
+        text = CATALOG.read_text(encoding="utf-8")
+        html_tag = re.search(r"<html\b[^>]*>", text).group(0)
+        self.assertIn('data-variation="base"', html_tag)
+        for variation in VARIATIONS:
+            with self.subTest(variation=variation):
+                self.assertIn(f'id="chrome_{variation}"', text)
+        # The load call keeps the file's own variation, and the kit's shared
+        # switch (section 1.3) calls set_variation with the chosen one.
+        self.assertIn("set_variation(document.documentElement.dataset.variation);", text)
 
-    def test_each_catalog_pattern_renders_its_own_variation(self):
-        for name, variation in EXPECTED.items():
-            with self.subTest(name=name):
-                text = self.text_for(name)
-                html_tag = re.search(r"<html\b[^>]*>", text).group(0)
-                self.assertIn(f'data-variation="{variation}"', html_tag)
-                # The load call keeps the file's own variation. It reads no query
-                # parameter and no removed variation button can push it to base.
-                self.assertIn("set_variation(document.documentElement.dataset.variation);", text)
-                self.assertNotIn("variation_buttons", text)
-                self.assertNotIn("[data-variation-button]", text)
+
+if __name__ == "__main__":
+    unittest.main()

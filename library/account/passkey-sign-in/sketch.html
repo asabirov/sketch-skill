@@ -1,0 +1,145 @@
+<!doctype html>
+<!--
+  Best for: a product that holds money or private data, where people come back often on their own device. A passkey signs the person in with one press and the lock of the device, with no code to type. Use it when the product keeps a password as the other way. Use the template sign-in/email when the product has only a password. Use account/email-code-signup when the product has no password and sends a code to the e-mail.
+  Row opens: no rows.
+  Related: the template sign-in/email is the sign-in with an e-mail and a password only, and this sketch shows its form as a plain box. account/two-step-sign-in is the second step after a password. account/email-code-signup signs in with a code from an e-mail and has no password. account/oauth-consent gives an outside app access to the account, and it is not the sign-in of the person. account/step-up-check proves the person again inside the product. settings/passkey-setup adds the passkey. settings/sign-in-methods is the page with each sign-in method.
+  Transition values, from transitions.json: the file has no record. The window of the device shows and goes at once, 0 ms. estimated.
+  New components, for a later kit issue: sketch-dialog system, sketch-button quiet, sketch-button soft, sketch-link, glyph key.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Passkey sign-in</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<script>window.sketchGlyphs = { key: 'M11.500 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M12.700 10.800L5 18.500v2h2.500M8 15.500l2 2' };</script>
+<style>
+  /* New component: sketch-button quiet. A text button with no outline and no fill. */
+  [data-sketch] .sketch-button.quiet { padding-inline: 10px; background: none; border-color: transparent; color: var(--sketch-ink); }
+  [data-sketch] .sketch-button.quiet:hover:not(:disabled) { background: var(--sketch-wash); }
+  /* New component: sketch-button soft. A lighter button with a wash and no outline, for an action that is not the main one. */
+  [data-sketch] .sketch-button.soft { background: var(--sketch-wash); border-color: transparent; color: var(--sketch-ink); }
+  [data-sketch] .sketch-button.soft:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+  /* New component: sketch-link. A link in a line of text or below a field, with an optional glyph after its words. */
+  [data-sketch] .sketch-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0; border: 0; background: none; text-decoration: underline; text-decoration-color: var(--sketch-muted); text-underline-offset: 3px; cursor: pointer; }
+  [data-sketch] .sketch-link:hover { text-decoration-color: currentColor; }
+  [data-sketch] .sketch-link .sketch-icon { width: 16px; height: 16px; }
+  /* New component: sketch-dialog system. A window of the device or the browser, not of the product. It has a dashed frame, and its first line says whose window it is. */
+  [data-sketch] .sketch-dialog.system > .sketch-outline path { stroke-dasharray: 7 6; }
+  [data-sketch] .sketch-dialog.system > .sketch-owner { margin: 0; color: var(--sketch-muted); font-size: 13px; }
+
+  /* A small window over the page. */
+  [data-sketch] .sec_dialog { width: min(420px, calc(100vw - 32px)); padding: 32px; }
+  [data-sketch] .sec_dialog > :is(h2, p), [data-sketch] .sec_dialog > div > :is(h2, p) { margin: 0; }
+  [data-sketch] .sec_dialog h2 { font-weight: 500; }
+  [data-sketch] .sec_dialog:focus-visible { outline: 0; }
+  [data-sketch] .sec_end { justify-content: end; }
+  @media (max-width: 599px) { [data-sketch] .sec_dialog { padding: 24px; } }
+  /* The parts of one step lie in one grid cell, so the frame keeps one size when the step loads and when the person takes another way. */
+  [data-sketch] .sec_stack { display: grid; }
+  [data-sketch] .sec_layer { grid-area: 1 / 1; display: grid; gap: 16px; align-content: start; justify-items: start; min-width: 0; }
+  [data-sketch] .sec_layer > :is(h1, h2, p) { margin: 0; }
+  [data-sketch] .sec_layer > .sketch-placeholder { justify-self: stretch; padding: 8px 16px; text-align: center; }
+  [data-sketch] .sec_wait { place-content: center; justify-items: center; }
+  [data-sketch] .sec_ways { display: grid; justify-items: start; }
+  /* The sign-in card: the form half and the note half. From 600 px the 2 halves are side by side. The card keeps one height in each state. */
+  [data-sketch] .sec_sign { display: grid; align-content: center; min-height: calc(100vh - 62px); padding: 24px 16px; }
+  [data-sketch] .sec_card { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; max-width: 720px; margin: 0 auto; padding: 0; }
+  [data-sketch] .sec_card h1 { margin: 0; font-size: 20px; font-weight: 500; letter-spacing: -.3px; }
+  [data-sketch] .sec_card p { margin: 0; }
+  [data-sketch] .sec_half { display: grid; gap: 16px; align-content: start; justify-items: start; min-width: 0; padding: 32px; }
+  [data-sketch] .sec_half > :is(.sketch-field, .sketch-placeholder) { justify-self: stretch; }
+  [data-sketch] .sec_side { margin: 6px; padding: 26px; border-radius: 10px; }
+  [data-sketch] .sec_side > .sketch-placeholder { align-self: stretch; min-height: 200px; padding: 8px; text-align: center; }
+  [data-sketch] .sec_small { font-size: 13px; }
+  [data-sketch] .sec_bar { border-bottom-color: transparent; }
+  [data-sketch] .sec_mark { width: 28px; height: 28px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 50%; }
+  [data-sketch] .sec_half .sketch-link { min-height: 24px; }
+  [data-sketch] .sec_home { min-height: 60vh; padding: 16px; text-align: center; }
+  [data-sketch] .sketch-main > .sketch-button.quiet { justify-self: start; }
+  @media (min-width: 600px) {
+    [data-sketch] .sec_card { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
+    [data-sketch] .sec_side { grid-column: 2; grid-row: 1 / span 2; align-content: stretch; }
+  }
+  /* The plain box of the e-mail and password form. It has the height of the form of the source, so the card keeps its size. */
+  [data-sketch] .psi_form { min-height: 258px; padding: 8px 16px; text-align: center; }
+  [data-sketch] .psi_rule { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--sketch-wash); }
+</style>
+<body data-sketch>
+<!-- The page script copies the template into each state. -->
+<section data-state="sign-in" data-template="page"></section>
+<section data-state="device-prompt" data-template="page" data-back="not-finished"></section>
+<section data-state="not-finished" data-template="page"></section>
+<section data-state="signed-in" data-template="home"></section>
+
+<template id="page">
+  <header class="sketch-bar sec_bar"><span class="sec_mark" role="img" aria-label="Product mark"></span><span class="sketch-spacer"></span><button type="button" class="sketch-button quiet" data-sketch-toast="Opens the sign-up (sample)">Open an account<i data-icon="chevron-right"></i></button></header>
+  <main class="sec_sign">
+    <div class="sketch-panel sketch-frame sec_card">
+      <div class="sec_half">
+        <h1>Log in</h1>
+        <div class="sketch-placeholder psi_form">E-mail and password form, with a link for a forgotten password and the main button. Template: sign-in/email. The main button opens account/two-step-sign-in.</div>
+        <hr class="psi_rule">
+        <button type="button" class="sketch-button soft" data-go="device-prompt" data-focus="not-finished"><i data-glyph="key"></i>Continue with passkey</button>
+        <div class="sec_stack psi_help">
+          <p class="sec_layer sketch-muted sec_small" data-layer="sign-in device-prompt"><span>A passkey signs you in with your fingerprint, your face or the lock of your device. <button type="button" class="sketch-link" data-sketch-toast="Opens the help page (sample)">Learn how to set it up<i data-icon="external"></i></button></span></p>
+          <p class="sec_layer sketch-error sec_small" data-layer="not-finished" role="alert">Error: The device did not finish the passkey sign-in. Try again, or use your password.</p>
+        </div>
+        <button type="button" class="sketch-link sec_small" data-sketch-toast="Opens the privacy policy (sample)">Privacy policy</button>
+      </div>
+      <div class="sec_half sec_side sketch-ground"><div class="sketch-placeholder">Note of the product, such as an offer or a piece of news</div></div>
+    </div>
+  </main>
+  <dialog class="sketch-dialog system sec_dialog" aria-labelledby="device_title___state__" data-open-in="device-prompt">
+    <p class="sketch-owner">Window of the device</p>
+    <h2 id="device_title___state__">Sign in with your passkey?</h2>
+    <p>The device asks for your fingerprint, your face or its lock.</p>
+    <div class="sketch-row sec_end"><button type="button" class="sketch-button secondary" data-go="not-finished">Cancel</button><button type="button" class="sketch-button" data-go="signed-in" data-focus>Continue</button></div>
+  </dialog>
+</template>
+
+<template id="home">
+  <main class="sketch-main">
+    <div class="sketch-placeholder sec_home">Home page of the product. Pattern: layouts/app-frame</div>
+    <button type="button" class="sketch-button quiet" data-go="sign-in">Log out</button>
+  </main>
+</template>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+  const state_sections = [...document.querySelectorAll('[data-state]')];
+  const shown_section = () => state_sections.find(section => !section.hidden);
+  const names = text => (text || '').split(' ');
+  // Copy the template into each state.
+  state_sections.forEach(section => {
+    const state = section.dataset.state;
+    section.innerHTML = document.getElementById(section.dataset.template).innerHTML.replaceAll('__state__', state);
+    section.querySelectorAll('[data-open-in]').forEach(layer => { if (names(layer.dataset.openIn).includes(state)) layer.setAttribute('data-open', ''); else layer.remove(); });
+    // Layers that lie in one grid cell keep the size of the cell. Only the layer of the state shows.
+    section.querySelectorAll('[data-layer]').forEach(layer => { if (!names(layer.dataset.layer).includes(state)) { layer.inert = true; layer.style.visibility = 'hidden'; } });
+  });
+  // A control with data-go opens a state.
+  function go(state) { location.hash = state; }
+  // A layer that the kit closes in place sends the sketch to the state in data-back.
+  function sync_address() {
+    const section = shown_section();
+    if (section.dataset.back && [...section.querySelectorAll('[data-open]')].some(layer => !layer.open)) go(section.dataset.back);
+  }
+  document.addEventListener('click', event => {
+    const opener = event.target.closest('[data-go]');
+    if (opener) go(opener.dataset.go); else sync_address();
+  });
+  document.addEventListener('close', sync_address, true);
+  document.addEventListener('keydown', sync_address);
+  // A part with data-focus gets the focus when its state opens, because "autofocus" does not work in a sandboxed frame. A part that names the state goes first.
+  function settle(event) {
+    const section = shown_section(), state = section.dataset.state;
+    const parts = [...section.querySelectorAll('[data-focus]')].filter(part => !part.closest('[inert]') && (!part.dataset.focus || names(part.dataset.focus).includes(state)));
+    const target = parts.find(part => part.dataset.focus) || parts[0];
+    // When the sketch opens, a button of the page gets no focus. It gets the focus back when its window closes.
+    if (target && (event || !target.matches('main button'))) target.focus({ preventScroll: true });
+  }
+  addEventListener('hashchange', settle);
+  initSketch();
+  settle();
+</script>

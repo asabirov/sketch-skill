@@ -4,22 +4,23 @@
 
 ### Added
 
-- The pattern [`content/day-grid-scroller`](library/content/day-grid-scroller/sketch.html) covers a day grid that scrolls sideways and opens at the newest end, with its own scrollbar that always shows, sticky weekday labels, a wheel that scrolls the grid sideways until an end, and a hint with the date and the count of a day that shows on hover and on keyboard focus. A click on a day does nothing.
+- The pattern [`analytics/day-grid-scroller`](library/analytics/day-grid-scroller/sketch.html) covers a day grid that scrolls sideways and opens at the newest end, with its own scrollbar that always shows, sticky weekday labels, a wheel that scrolls the grid sideways until an end, and a hint with the date and the count of a day that shows on hover and on keyboard focus. A click on a day does nothing.
 - A browser test in headless Chromium checks the day grid scroller, and the library check in CI runs it. The `focused` state takes its focus only after the kit hides the other states, so the first Tab in another state goes to the grid.
-- The pattern [`content/bulk-action-bar`](library/content/bulk-action-bar/sketch.html) covers a bar for the selected rows of a list, with one picker for each field, Duplicate, Archive, Delete and More.
-- The pattern [`content/table-pager`](library/content/table-pager/sketch.html) covers a pager under a table, with the total, and Previous page and Next page.
+- The pattern [`data/bulk-action-bar`](library/data/bulk-action-bar/sketch.html) covers a bar for the selected rows of a list, with one picker for each field, Duplicate, Archive, Delete and More.
+- The pattern [`data/table-pager`](library/data/table-pager/sketch.html) covers a pager under a table, with the total, and Previous page and Next page.
 
 ### Changed
 
-- The pattern [`chat/message-box`](library/chat/message-box/sketch.html) shows attachments as small tiles above the text: a square image thumbnail, and a file tile with a file icon and a shortened name, such as "...13508.pdf". Each tile has a round remove button at its top-right corner. The new states `mixed-attached` and `long-name` show an image with a file, and a long file name.
-- In the pattern [`chat/message-box`](library/chat/message-box/sketch.html), Enter adds a line and never sends. Cmd+Enter on a Mac and Ctrl+Enter on Windows and Linux send. The Send title names the shortcut.
-- In the pattern [`chat/message-box`](library/chat/message-box/sketch.html), the image tile shows a real photo, cropped to the square, in place of the image icon. The photo has the CC0 license and is embedded in the sketch. This is the one place where a sketch shows a photo.
+- The pattern library is restructured into 15 categories by job: 168 patterns (was 86 in 9 categories). Each old name maps to its new name in `scripts/name_map.json`. The template library has 40 templates in 19 categories (was 48 in 23), and each template now has a `Patterns` line.
+- The pattern [`communication/message-box`](library/communication/message-box/sketch.html) shows attachments as small tiles above the text: a square image thumbnail, and a file tile with a file icon and a shortened name, such as "...13508.pdf". Each tile has a round remove button at its top-right corner. The new states `mixed-attached` and `long-name` show an image with a file, and a long file name.
+- In the pattern [`communication/message-box`](library/communication/message-box/sketch.html), Enter adds a line and never sends. Cmd+Enter on a Mac and Ctrl+Enter on Windows and Linux send. The Send title names the shortcut.
+- In the pattern [`communication/message-box`](library/communication/message-box/sketch.html), the image tile shows a real photo, cropped to the square, in place of the image icon. The photo has the CC0 license and is embedded in the sketch. This is the one place where a sketch shows a photo.
 
 ## 0.26.0 — 2026-11-29
 
 ### Added
 
-- The pattern [`chat/message-box`](library/chat/message-box/sketch.html) covers messages, replies, attachments, long pastes, optional dictation, and send states.
+- The pattern [`communication/message-box`](library/communication/message-box/sketch.html) covers messages, replies, attachments, long pastes, optional dictation, and send states.
 - The message box and conversation pane records link to each other.
 
 ## 0.25.0 — 2026-11-27
@@ -35,18 +36,18 @@
 - The pattern `analytics/written-insights`: Written insights. Any page with data where a program writes its few most useful facts in plain sentences, next to a chart, a table or a list, for a reader who does not read the data.
 - The pattern `analytics/flow-chart`: Flow chart. A report that shows where the money of a period came from and where it went, in one picture.
 - The pattern `analytics/cashflow-chart`: Cash flow chart. A report that shows whether each month or quarter earned or burned money, and how the money in and the money out moved.
-- The pattern `analytics/filter-bar`: Filter bar with range and direction. The top of a report page, where a person sets what the whole report shows: a saved view, filters, a date range and the direction of the money.
+- The pattern `analytics/report-controls`: Filter bar with range and direction. The top of a report page, where a person sets what the whole report shows: a saved view, filters, a date range and the direction of the money.
 - The pattern `analytics/range-brush`: Range brush under a chart. Any chart over time where a person sets the shown range by a drag, and needs to see where that range sits in the whole time.
 - The pattern `analytics/summary-card`: Summary card. A small card on an overview page that answers one question about one part of the product, such as "how much of the limit is used" or "how many bills are late", and links to the full page.
 - The pattern `analytics/account-list`: Account list card. A card on an overview page that compares the money in a few accounts, pots or wallets, and opens one of them.
-- The pattern `analytics/action-row`: Action row with a More menu. The top of an overview page, where a person starts the most common jobs of the product without a menu.
+- The pattern `navigation/action-row`: Action row with a More menu. The top of an overview page, where a person starts the most common jobs of the product without a menu.
 - The pattern `analytics/balance-card`: Balance card. A person opens a money product to see how much money the business has now, and how the total moved over a period that they choose.
 
 ## 0.24.0 — 2026-11-24
 
 ### Added
 
-- The pattern `chat/channel-thread-panel`. A message of a channel shows a card of its thread. The thread opens in a panel at the right of the channel, and the channel keeps its place. Below 1000 px the thread takes the place of the channel, and on a phone a drag from the left edge goes back.
+- The pattern `communication/channel-thread-panel`. A message of a channel shows a card of its thread. The thread opens in a panel at the right of the channel, and the channel keeps its place. Below 1000 px the thread takes the place of the channel, and on a phone a drag from the left edge goes back.
 - The kit part `sketch-split-handle`: a handle on the line between 2 columns of a `sketch-split`. A drag, the arrow keys, Home and End change the width of a column, and a double click gives the start width. Each column keeps its `--pane-min`, and the browser keeps the width for the next visit. `references/sketch-prototypes.md` shows an example.
 - The kit part `sketch-slide-in`: a panel that slides in from the right edge in 300 ms each time it shows. With reduced motion, it shows at once.
 
@@ -58,13 +59,13 @@
 
 ### Added
 
-- The pattern `content/marketplace`. A start page with sections of add-ons in two columns, a search with a short list, a kind switch, a filter menu, a results page, a full list and the page of one item. A dialog for an item with settings.
+- The pattern `settings/add-ons`. A start page with sections of add-ons in two columns, a search with a short list, a kind switch, a filter menu, a results page, a full list and the page of one item. A dialog for an item with settings.
 
 ## 0.22.0 — 2026-11-24
 
 ### Changed
 
-- `account/connected-apps` and `account/oauth-consent`: each row shows Disconnect as a direct button. A row menu is used only when a row has more than one action. The `menu` state of `account/connected-apps` is gone.
+- `settings/connected-apps` and `account/oauth-consent`: each row shows Disconnect as a direct button. A row menu is used only when a row has more than one action. The `menu` state of `settings/connected-apps` is gone.
 
 ## 0.21.0 — 2026-11-24
 
@@ -96,7 +97,7 @@
 
 ### Added
 
-- The pattern `content/document-match`. A person matches a bank transaction with an invoice, then checks each value that the product read from the invoice against the document. The document zooms to the value of each step and marks it. A value that differs from the document shows both values, with one button to use the document value. A summary and an edit screen come before the confirmation. On a phone, a bar at the foot opens the document in a drawer, and a down arrow closes it.
+- The pattern `data/document-match`. A person matches a bank transaction with an invoice, then checks each value that the product read from the invoice against the document. The document zooms to the value of each step and marks it. A value that differs from the document shows both values, with one button to use the document value. A summary and an edit screen come before the confirmation. On a phone, a bar at the foot opens the document in a drawer, and a down arrow closes it.
 
 ### Fixed
 
@@ -115,7 +116,7 @@
 ### Added
 
 - The pattern `settings/theme-switch-preview-cards`. A reader chooses how the product looks on a page of its own, and sees a small picture of each choice first. The choice applies at once, with no Save button.
-- The pattern `account/connected-apps`. A reader sees each outside app that uses their account, with its access, the connect date and the last use. The reader disconnects one app after a confirmation. The pattern fits a phone and a desktop.
+- The pattern `settings/connected-apps`. A reader sees each outside app that uses their account, with its access, the connect date and the last use. The reader disconnects one app after a confirmation. The pattern fits a phone and a desktop.
 
 ## 0.16.0 — 2026-11-21
 

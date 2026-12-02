@@ -1,0 +1,157 @@
+<!doctype html>
+<!--
+  Best for: a product where members answer a comment, and each answer stays next to its comment. A reader sees the newest answers first and gets the earlier ones when the talk matters.
+  Row opens: in place. The earlier replies of a comment open in the list.
+  Related: communication/comment-thread is the library pattern that this part comes from. communication/reply-tree is a list where a reply has its own replies. communication/comment-row draws the comment above the list. communication/message-box draws the field below the list.
+  Transition values, from transitions.json: the file has no record. The earlier replies show at once, 0 ms. measured.
+  New components, for a later kit issue: none.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Replies in one level sketch</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* A box with the class pattern_part stands for a part that another pattern draws. It names the part and that pattern. */
+  [data-sketch] .pattern_part { display: grid; gap: 2px; place-content: center; justify-items: center; min-width: 200px; padding: 16px; text-align: center; }
+  [data-sketch] .pattern_part > * { padding: 0 8px; background: var(--sketch-page); }
+  [data-sketch] .pattern_part b { color: var(--sketch-ink); }
+  /* A small box of the same kind, for a part in a line. */
+  [data-sketch] .pattern_part.small { display: inline-grid; min-width: 0; min-height: 32px; padding: 2px 4px; font-size: 13px; }
+  /* A title with the class pattern_hidden_title names the page. Only a screen reader reads it. */
+  [data-sketch] .pattern_hidden_title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  [data-sketch] .sketch-main.dp_column { max-width: 784px; padding-block: 24px 64px; }
+  [data-sketch] .dp_page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  [data-sketch] .dp_page p { margin: 0; overflow-wrap: anywhere; }
+  /* The author line of a comment: the avatar, the name, the age, a role mark, and the buttons at the right. */
+  [data-sketch] .dp_by { display: flex; align-items: center; gap: 0 8px; min-height: 44px; margin: 0; font-size: 14px; }
+  [data-sketch] .dp_by > :is(b, .sketch-muted) { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  [data-sketch] .dp_by > b { flex-shrink: 0; max-width: 60%; }
+  [data-sketch] .dp_by > :is(.sketch-badge, .sketch-icon-button, .sketch-avatar) { flex: none; }
+  [data-sketch] .dp_by > .sketch-spacer { flex: 1 0 0; }
+  [data-sketch] .dp_by .sketch-icon-button + .sketch-icon-button { margin: 0 -10px 0 -8px; }
+  [data-sketch] .dp_by .sketch-avatar { width: 32px; height: 32px; font-size: 12px; }
+  /* The foot line of a comment: the marks at the left and the count of the replies at the right. */
+  [data-sketch] .dp_foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 44px; }
+  [data-sketch] .dp_count { font-size: 14px; white-space: nowrap; }
+  [data-sketch] .dp_comment { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 4px 16px 8px; }
+  /* The replies of one comment, in one level. A line at the left joins them. */
+  [data-sketch] .dp_replies { display: grid; margin: 0 0 0 15px; padding: 0 0 0 16px; list-style: none; border-left: var(--sketch-stroke) solid var(--sketch-muted); }
+  [data-sketch] .dp_item { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 0 10px; align-items: start; }
+  [data-sketch] .dp_item > .sketch-avatar { width: 24px; height: 24px; margin-top: 10px; font-size: 9px; }
+  [data-sketch] .dp_item > div { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; padding-bottom: 8px; }
+  [data-sketch] .dp_item .dp_by { margin-bottom: -8px; }
+  @media (max-width: 599px) {
+    [data-sketch] .dp_replies { margin-left: 11px; padding-left: 8px; }
+    [data-sketch] .dp_item { gap: 0 8px; }
+  }
+  /* The control that shows the earlier replies. */
+  [data-sketch] .dp_earlier { justify-self: start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-left: -12px; padding: 0 12px; background: none; border: 0; border-radius: var(--sketch-wobble); font-weight: 600; cursor: pointer; }
+  [data-sketch] .dp_earlier:hover { background: var(--sketch-wash); }
+</style>
+<body data-sketch>
+
+<section data-state="replies">
+  <div data-screen="part"></div>
+</section>
+<section data-state="replies-all">
+  <div data-screen="part" data-show="all"></div>
+</section>
+<section data-state="no-replies">
+  <div data-screen="part" data-show="none"></div>
+</section>
+
+<!-- A plain box stands for the comment. Under it, the replies in one level on a line, with the control for the earlier replies. Then a plain box for the reply field. -->
+<template id="part">
+<main class="sketch-main dp_column">
+  <div class="dp_page">
+    <h1 class="pattern_hidden_title">Replies in one level</h1>
+    <div class="sketch-placeholder pattern_part"><b>Comment</b><span>Pattern: communication/comment-row</span></div>
+    <ul class="dp_replies" aria-label="Replies" data-part="!none">
+      <li data-part="!all"><button class="dp_earlier" type="button" data-go="replies-all"><i data-icon="chevron-down"></i>Show 3 previous replies</button></li>
+      <li class="dp_item" data-part="all"><span class="sketch-avatar">ET</span><div>
+        <p class="dp_by"><b>Emi Tanaka</b><span class="sketch-muted">3 h</span><span class="sketch-spacer"></span><button class="sketch-icon-button" type="button" aria-label="Actions for the reply of Emi Tanaka" data-sketch-toast="The menu of a reply is the menu of communication/comment-row (sample)"><i data-icon="more"></i></button></p>
+        <p>Which sort did you sow last year?</p>
+      </div></li>
+      <li class="dp_item" data-part="all"><span class="sketch-avatar">NH</span><div>
+        <p class="dp_by"><b>Noor Haddad</b><span class="sketch-badge">Author</span><span class="sketch-muted">3 h</span><span class="sketch-spacer"></span><button class="sketch-icon-button" type="button" aria-label="Actions for the reply of Noor Haddad" data-sketch-toast="The menu of a reply is the menu of communication/comment-row (sample)"><i data-icon="more"></i></button></p>
+        <p>A winter sort from the seed swap. I do not know its name.</p>
+      </div></li>
+      <li class="dp_item" data-part="all"><span class="sketch-avatar">PV</span><div>
+        <p class="dp_by"><b>Paul Verbeek</b><span class="sketch-muted">2 h</span><span class="sketch-spacer"></span><button class="sketch-icon-button" type="button" aria-label="Actions for the reply of Paul Verbeek" data-sketch-toast="The menu of a reply is the menu of communication/comment-row (sample)"><i data-icon="more"></i></button></p>
+        <p>Most winter sorts are fine until the ground freezes. A sort for spring is not, and its plants die in the first hard frost of the year.</p>
+      </div></li>
+      <li class="dp_item"><span class="sketch-avatar">ET</span><div>
+        <p class="dp_by"><b>Emi Tanaka</b><span class="sketch-muted">1 h</span><span class="sketch-spacer"></span><button class="sketch-icon-button" type="button" aria-label="Actions for the reply of Emi Tanaka" data-sketch-toast="The menu of a reply is the menu of communication/comment-row (sample)"><i data-icon="more"></i></button></p>
+        <p>Then sow them this week and cover the row.</p>
+      </div></li>
+      <li class="dp_item"><span class="sketch-avatar">NH</span><div>
+        <p class="dp_by"><b>Noor Haddad</b><span class="sketch-badge">Author</span><span class="sketch-muted">20 min</span><span class="sketch-spacer"></span><button class="sketch-icon-button" type="button" aria-label="Actions for the reply of Noor Haddad" data-sketch-toast="The menu of a reply is the menu of communication/comment-row (sample)"><i data-icon="more"></i></button></p>
+        <p>Thanks. I sow them on Saturday.</p>
+      </div></li>
+    </ul>
+    <div class="sketch-placeholder pattern_part"><b>Reply field</b><span>Pattern: communication/message-box</span></div>
+  </div>
+</main>
+</template>
+
+<script>
+/* Screens of a pattern sketch. This script runs before the kit script.
+   A block with data-screen takes a copy of the <template> with that id. Its data-show names the parts that the state shows.
+   In a template, data-part="name" shows an element only with that part, and "!name" only without it. On a menu, a popover or a
+   dialog, the part opens it. data-select-in="name" selects a tab or an option, data-current-in="name" marks the open row, and
+   data-off-in="name" clears a checkbox, and data-check-in="name" chooses a radio. A tab that is a link, and a button or an option with data-go, change the state.
+   A block with data-toast shows that toast when its state opens. */
+(() => {
+  const has_part = (shown, names) => {
+    const list = names.split(' '), wanted = list.filter(name => name[0] !== '!');
+    return list.every(name => name[0] !== '!' || !shown.includes(name.slice(1))) && (!wanted.length || wanted.some(name => shown.includes(name)));
+  };
+  document.querySelectorAll('[data-screen]').forEach((block, index) => {
+    const copy = document.getElementById(block.dataset.screen).content.cloneNode(true);
+    const shown = (block.dataset.show || '').split(' ');
+    ['id', 'name', 'aria-controls', 'aria-labelledby', 'data-sketch-popover', 'data-sketch-open'].forEach(name =>
+      copy.querySelectorAll(`[${name}]`).forEach(node => node.setAttribute(name, `s${index}_${node.getAttribute(name)}`)));
+    copy.querySelectorAll('[data-part]').forEach(part => {
+      const on = has_part(shown, part.dataset.part);
+      if (part.matches('.sketch-menu, .sketch-popover, dialog')) part.toggleAttribute('data-open', on);
+      else part.hidden = !on;
+    });
+    copy.querySelectorAll('[data-select-in]').forEach(node => {
+      if (!has_part(shown, node.dataset.selectIn)) return;
+      if (node.matches('option')) { node.setAttribute('selected', ''); return; }
+      node.parentElement.querySelectorAll('[aria-selected]').forEach(other => other.setAttribute('aria-selected', 'false'));
+      node.setAttribute('aria-selected', 'true');
+    });
+    copy.querySelectorAll('[data-current-in]').forEach(node => { if (has_part(shown, node.dataset.currentIn)) node.setAttribute('aria-current', 'true'); });
+    copy.querySelectorAll('[data-off-in]').forEach(box => { if (has_part(shown, box.dataset.offIn)) box.checked = false; });
+    copy.querySelectorAll('[data-check-in]').forEach(box => { if (has_part(shown, box.dataset.checkIn)) box.setAttribute('checked', ''); });
+    block.append(copy);
+  });
+  /* The kit selects a clicked tab in the state that the reader leaves. Each state gets its own tab and option back. */
+  const link_tabs = [...document.querySelectorAll('a[role="tab"]')].map(tab => [tab, tab.getAttribute('aria-selected') === 'true']);
+  addEventListener('hashchange', () => {
+    link_tabs.forEach(([tab, chosen]) => tab.setAttribute('aria-selected', String(chosen)));
+    const block = document.querySelector(`[data-state="${location.hash.slice(1)}"] [data-screen][data-toast]`);
+    const toast = document.querySelector('.sketch-toast');
+    if (block) sketchToast(block.dataset.toast); else if (toast) toast.hidden = true;
+  });
+  /* The capture phase keeps the kit from pressing a chip in the state that the reader leaves.
+     A sample link with the address "#" leads nowhere, so it keeps the state. Without this, it opens the first state. */
+  document.addEventListener('click', event => {
+    if (event.target.closest('a[href="#"]')) event.preventDefault();
+    const button = event.target.closest('button[data-go]');
+    if (!button) return;
+    event.stopPropagation();
+    location.hash = button.dataset.go;
+  }, true);
+  document.addEventListener('change', event => {
+    const to = event.target.selectedOptions?.[0].dataset.go;
+    if (!to) return;
+    event.target.selectedIndex = Math.max(0, [...event.target.options].findIndex(option => option.defaultSelected));
+    location.hash = to;
+  });
+})();
+</script>
+<script src="../../../assets/sketch.js"></script>

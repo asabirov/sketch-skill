@@ -1,0 +1,150 @@
+<!doctype html>
+<!--
+  Best for: a product where members sort the comments of a post by their worth, and a reader gives one vote to a comment or a question.
+  Row opens: no rows. A vote changes the control in place.
+  Related: communication/reply-tree is the library pattern that this part comes from. communication/reaction-bar shows more than one kind of mark for each comment, and it does not sort the comments. communication/comment-sort is the control that sorts the comments by their votes.
+  Transition values, from transitions.json: the file has no record. A vote shows at once, 0 ms. estimated.
+  New components, for a later kit issue: none.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vote control sketch</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* A box with the class pattern_part stands for a part that another pattern draws. It names the part and that pattern. */
+  [data-sketch] .pattern_part { display: grid; gap: 2px; place-content: center; justify-items: center; min-width: 200px; padding: 16px; text-align: center; }
+  [data-sketch] .pattern_part > * { padding: 0 8px; background: var(--sketch-page); }
+  [data-sketch] .pattern_part b { color: var(--sketch-ink); }
+  /* A small box of the same kind, for a part in a line. */
+  [data-sketch] .pattern_part.small { display: inline-grid; min-width: 0; min-height: 32px; padding: 2px 4px; font-size: 13px; }
+  /* A title with the class pattern_hidden_title names the page. Only a screen reader reads it. */
+  [data-sketch] .pattern_hidden_title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  [data-sketch] .sketch-main.dp_column { max-width: 784px; padding-block: 24px 64px; }
+  [data-sketch] .dp_page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  [data-sketch] .dp_page p { margin: 0; overflow-wrap: anywhere; }
+  /* The author line of a comment: the avatar, the name, the age, a role mark, and the buttons at the right. */
+  [data-sketch] .dp_by { display: flex; align-items: center; gap: 0 8px; min-height: 44px; margin: 0; font-size: 14px; }
+  [data-sketch] .dp_by > :is(b, .sketch-muted) { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  [data-sketch] .dp_by > b { flex-shrink: 0; max-width: 60%; }
+  [data-sketch] .dp_by > :is(.sketch-badge, .sketch-icon-button, .sketch-avatar) { flex: none; }
+  [data-sketch] .dp_by > .sketch-spacer { flex: 1 0 0; }
+  [data-sketch] .dp_by .sketch-icon-button + .sketch-icon-button { margin: 0 -10px 0 -8px; }
+  [data-sketch] .dp_by .sketch-avatar { width: 32px; height: 32px; font-size: 12px; }
+  /* The foot line of a comment: the marks at the left and the count of the replies at the right. */
+  [data-sketch] .dp_foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 44px; }
+  [data-sketch] .dp_count { font-size: 14px; white-space: nowrap; }
+  [data-sketch] .dp_comment { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 4px 16px 8px; }
+  /* The votes: an up arrow, the points and a down arrow. A pressed vote has its arrow in a filled circle. */
+  [data-sketch] .dp_votes { display: inline-flex; align-items: center; margin-left: -12px; }
+  [data-sketch] .dp_votes b { min-width: 2ch; text-align: center; font-size: 14px; font-variant-numeric: tabular-nums; }
+  [data-sketch] .dp_act { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--sketch-wobble); background: none; color: inherit; cursor: pointer; }
+  [data-sketch] .dp_act:hover { background: var(--sketch-wash); }
+  [data-sketch] .dp_act:active { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+  [data-sketch] .dp_act[aria-pressed="true"] .sketch-icon { border-radius: 50%; background: var(--sketch-ink); color: var(--sketch-page); padding: 2px; }
+  /* Form up-only: one pill with the arrow and the count. */
+  [data-sketch] .dp_up { font-variant-numeric: tabular-nums; }
+  [data-sketch] .dp_up .sketch-icon { width: 18px; height: 18px; }
+</style>
+<body data-sketch>
+
+<section data-state="votes">
+  <div data-screen="part"></div>
+</section>
+<section data-state="voted-up">
+  <div data-screen="part" data-show="up"></div>
+</section>
+<section data-state="voted-down">
+  <div data-screen="part" data-show="down"></div>
+</section>
+<section data-state="up-only">
+  <div data-screen="part" data-show="single"></div>
+</section>
+<section data-state="up-only-voted">
+  <div data-screen="part" data-show="single singlevoted"></div>
+</section>
+
+<!-- A plain box stands for the comment. Under it, the row with the vote control. The form with 2 arrows has the points between them. The form up-only is one pill before the reactions. -->
+<template id="part">
+<main class="sketch-main dp_column">
+  <div class="dp_page">
+    <h1 class="pattern_hidden_title">Vote control</h1>
+    <div class="sketch-placeholder pattern_part"><b>Comment</b><span>Pattern: communication/comment-row</span></div>
+    <div class="dp_foot" data-part="!single">
+      <span class="dp_votes" role="group" aria-label="Votes for the comment of Emi Tanaka">
+        <button class="dp_act" type="button" aria-pressed="false" aria-label="Vote up" data-go="voted-up" data-part="!up"><i data-glyph="arrow-up"></i></button><button class="dp_act" type="button" aria-pressed="true" aria-label="Vote up" data-go="votes" data-part="up"><i data-glyph="arrow-up"></i></button>
+        <b aria-label="16 points" data-part="!up !down">16</b><b aria-label="17 points" data-part="up">17</b><b aria-label="15 points" data-part="down">15</b>
+        <button class="dp_act" type="button" aria-pressed="false" aria-label="Vote down" data-go="voted-down" data-part="!down"><i data-glyph="arrow-down"></i></button><button class="dp_act" type="button" aria-pressed="true" aria-label="Vote down" data-go="votes" data-part="down"><i data-glyph="arrow-down"></i></button>
+      </span>
+      <span class="sketch-placeholder pattern_part small"><span>Reply and more. Pattern: communication/reply-tree</span></span>
+    </div>
+    <div class="dp_foot" data-part="single">
+      <button class="sketch-chip dp_up" type="button" aria-pressed="false" aria-label="Vote up, 55 votes" data-go="up-only-voted" data-part="!singlevoted"><i data-glyph="arrow-up"></i>55</button><button class="sketch-chip dp_up" type="button" aria-pressed="true" aria-label="Take the vote back, 56 votes" data-go="up-only" data-part="singlevoted"><i data-glyph="arrow-up"></i>56</button>
+      <span class="sketch-placeholder pattern_part small"><span>Reactions. Pattern: communication/reaction-bar</span></span>
+    </div>
+  </div>
+</main>
+</template>
+
+<script>
+/* Screens of a pattern sketch. This script runs before the kit script.
+   A block with data-screen takes a copy of the <template> with that id. Its data-show names the parts that the state shows.
+   In a template, data-part="name" shows an element only with that part, and "!name" only without it. On a menu, a popover or a
+   dialog, the part opens it. data-select-in="name" selects a tab or an option, data-current-in="name" marks the open row, and
+   data-off-in="name" clears a checkbox, and data-check-in="name" chooses a radio. A tab that is a link, and a button or an option with data-go, change the state.
+   A block with data-toast shows that toast when its state opens. */
+(() => {
+  const has_part = (shown, names) => {
+    const list = names.split(' '), wanted = list.filter(name => name[0] !== '!');
+    return list.every(name => name[0] !== '!' || !shown.includes(name.slice(1))) && (!wanted.length || wanted.some(name => shown.includes(name)));
+  };
+  document.querySelectorAll('[data-screen]').forEach((block, index) => {
+    const copy = document.getElementById(block.dataset.screen).content.cloneNode(true);
+    const shown = (block.dataset.show || '').split(' ');
+    ['id', 'name', 'aria-controls', 'aria-labelledby', 'data-sketch-popover', 'data-sketch-open'].forEach(name =>
+      copy.querySelectorAll(`[${name}]`).forEach(node => node.setAttribute(name, `s${index}_${node.getAttribute(name)}`)));
+    copy.querySelectorAll('[data-part]').forEach(part => {
+      const on = has_part(shown, part.dataset.part);
+      if (part.matches('.sketch-menu, .sketch-popover, dialog')) part.toggleAttribute('data-open', on);
+      else part.hidden = !on;
+    });
+    copy.querySelectorAll('[data-select-in]').forEach(node => {
+      if (!has_part(shown, node.dataset.selectIn)) return;
+      if (node.matches('option')) { node.setAttribute('selected', ''); return; }
+      node.parentElement.querySelectorAll('[aria-selected]').forEach(other => other.setAttribute('aria-selected', 'false'));
+      node.setAttribute('aria-selected', 'true');
+    });
+    copy.querySelectorAll('[data-current-in]').forEach(node => { if (has_part(shown, node.dataset.currentIn)) node.setAttribute('aria-current', 'true'); });
+    copy.querySelectorAll('[data-off-in]').forEach(box => { if (has_part(shown, box.dataset.offIn)) box.checked = false; });
+    copy.querySelectorAll('[data-check-in]').forEach(box => { if (has_part(shown, box.dataset.checkIn)) box.setAttribute('checked', ''); });
+    block.append(copy);
+  });
+  /* The kit selects a clicked tab in the state that the reader leaves. Each state gets its own tab and option back. */
+  const link_tabs = [...document.querySelectorAll('a[role="tab"]')].map(tab => [tab, tab.getAttribute('aria-selected') === 'true']);
+  addEventListener('hashchange', () => {
+    link_tabs.forEach(([tab, chosen]) => tab.setAttribute('aria-selected', String(chosen)));
+    const block = document.querySelector(`[data-state="${location.hash.slice(1)}"] [data-screen][data-toast]`);
+    const toast = document.querySelector('.sketch-toast');
+    if (block) sketchToast(block.dataset.toast); else if (toast) toast.hidden = true;
+  });
+  /* The capture phase keeps the kit from pressing a chip in the state that the reader leaves.
+     A sample link with the address "#" leads nowhere, so it keeps the state. Without this, it opens the first state. */
+  document.addEventListener('click', event => {
+    if (event.target.closest('a[href="#"]')) event.preventDefault();
+    const button = event.target.closest('button[data-go]');
+    if (!button) return;
+    event.stopPropagation();
+    location.hash = button.dataset.go;
+  }, true);
+  document.addEventListener('change', event => {
+    const to = event.target.selectedOptions?.[0].dataset.go;
+    if (!to) return;
+    event.target.selectedIndex = Math.max(0, [...event.target.options].findIndex(option => option.defaultSelected));
+    location.hash = to;
+  });
+})();
+/* Line icons that the kit does not have. The kit draws <i data-glyph="name"></i> with the paths in window.sketchGlyphs. */
+window.sketchGlyphs = { 'arrow-up': 'M12 19V5M6 11l6-6 6 6', 'arrow-down': 'M12 5v14M6 13l6 6 6-6' };
+</script>
+<script src="../../../assets/sketch.js"></script>

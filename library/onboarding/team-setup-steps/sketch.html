@@ -1,0 +1,255 @@
+<!doctype html>
+<!--
+  Best for: a product where a business lets its people spend with company cards, and an admin sets up the first people: who spends, what each role can see, how much each card gets, and which rules apply.
+  Row opens: no rows.
+  Related: onboarding/setup-steps-card is a card that lists setup tasks, and this box does the tasks inside itself. The template onboarding/steps is a general setup in steps. settings/members-list manages the people after the setup. settings/rule-list is the full page of the rules that the last step starts.
+  The setup is one framed box on the page of the feature. Its head names 3 steps in one line, each with a number in a circle. The current step has a filled circle.
+  The body has 2 halves. The left half has a heading, 2 lines, one e-mail field and the list of people. The right half is a quiet ground with 2 cards that compare the 2 roles line by line.
+  The foot has the reason of the disabled Next button beside the button, on the right.
+  The 3 steps share one area, so the box keeps its height and the Next button keeps its place.
+  Transition values, from transitions.json: none. Each step shows at once.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team spend setup</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* New component: sketch-button quiet. A text button with no outline and no fill. */
+  [data-sketch] .sketch-button.quiet { padding-inline: 10px; background: none; border-color: transparent; color: var(--sketch-ink); }
+  [data-sketch] .sketch-button.quiet:hover:not(:disabled) { background: var(--sketch-wash); }
+  /* New component: sketch-link. A link in a line of text or below a field, with an optional glyph after its words. */
+  [data-sketch] .sketch-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0; border: 0; background: none; text-decoration: underline; text-decoration-color: var(--sketch-muted); text-underline-offset: 3px; cursor: pointer; }
+  [data-sketch] .sketch-link:hover { text-decoration-color: currentColor; }
+  [data-sketch] .sketch-link .sketch-icon { width: 16px; height: 16px; }
+  /* New component: sketch-input-group. One field frame that holds an input, with a sketch-addon before it or after it. */
+  [data-sketch] .sketch-input-group { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 6px 16px 5px 15px / 15px 5px 17px 6px; }
+  [data-sketch] .sketch-input-group:focus-within { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
+  [data-sketch] .sketch-input-group:has([aria-invalid="true"]) { box-shadow: inset 0 0 0 1.5px var(--sketch-ink); }
+  [data-sketch] .sketch-input-group > input { flex: 1; min-width: 0; min-height: 40px; padding: 0; border: 0; background: none; outline: 0; font-variant-numeric: tabular-nums; }
+  [data-sketch] .sketch-addon { color: var(--sketch-muted); white-space: nowrap; }
+  [data-sketch] button.sketch-addon { min-height: 44px; margin-right: -12px; padding: 0 14px; border: 0; border-left: 1px solid var(--sketch-muted); background: none; color: var(--sketch-ink); cursor: pointer; }
+  [data-sketch] button.sketch-addon:hover { background: var(--sketch-wash); }
+  /* New component: sketch-step-row. The steps of a setup in one line, each with a number in a circle. */
+  [data-sketch] .sketch-step-row { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0; padding: 0; list-style: none; }
+  [data-sketch] .sketch-step-row > li { display: flex; align-items: center; gap: 8px; color: var(--sketch-muted); }
+  [data-sketch] .sketch-step-row > li > b { display: grid; place-items: center; width: 24px; height: 24px; border: var(--sketch-stroke) solid var(--sketch-muted); border-radius: 50%; font-size: 12px; font-weight: 400; }
+  [data-sketch] .sketch-step-row > li[aria-current] { color: var(--sketch-ink); }
+  [data-sketch] .sketch-step-row > li[aria-current] > b { background: var(--sketch-ink); border-color: var(--sketch-ink); color: var(--sketch-page); }
+  [data-sketch] .sketch-step-row > li[data-done] > b { border-color: var(--sketch-ink); color: var(--sketch-ink); }
+
+  [data-sketch] .ts_box { padding: 0; }
+  [data-sketch] .ts_head, [data-sketch] .ts_foot { padding: 12px 20px; }
+  [data-sketch] .ts_head { border-bottom: 1px solid var(--sketch-muted); }
+  [data-sketch] .ts_foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 16px; min-height: 68px; border-top: 1px solid var(--sketch-muted); }
+  [data-sketch] .ts_foot > [data-back] { margin-right: auto; margin-left: -12px; }
+  /* The 3 steps lie in one grid cell. The box takes the height of the tallest step, so the foot does not move. */
+  [data-sketch] .ts_steps { display: grid; grid-template-columns: minmax(0, 1fr); }
+  [data-sketch] .ts_body { grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, 1fr); }
+  [data-sketch] .ts_body[inert] { visibility: hidden; }
+  [data-sketch] .ts_body > * { display: grid; align-content: start; gap: 12px; padding: 20px; }
+  [data-sketch] .ts_body > .sketch-ground { margin: 0 3px; }
+  [data-sketch] .ts_body h2 { margin: 0; font-size: 24px; font-weight: 500; }
+  [data-sketch] .ts_body p { margin: 0; }
+  [data-sketch] .ts_error { min-height: 20px; margin-top: -8px; font-size: 13px; line-height: 20px; }
+  [data-sketch] .ts_people { display: grid; align-content: start; min-height: 240px; }
+  [data-sketch] .ts_person { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 64px; }
+  [data-sketch] .ts_person > div { flex: 1 1 170px; min-width: 0; overflow-wrap: anywhere; }
+  [data-sketch] .ts_person small { display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--sketch-muted); }
+  [data-sketch] .ts_person small .sketch-icon, [data-sketch] .ts_admin .sketch-icon { width: 16px; height: 16px; }
+  [data-sketch] .ts_person select { width: auto; }
+  [data-sketch] .ts_admin { display: inline-flex; align-items: center; gap: 4px; }
+  [data-sketch] .ts_person .sketch-input-group { width: 128px; }
+  [data-sketch] .ts_role { display: grid; gap: 6px; padding: 20px; background: var(--sketch-page); border-radius: var(--sketch-wobble); }
+  [data-sketch] .ts_role h3 { margin: 0 0 4px; font-size: 16px; }
+  [data-sketch] .ts_role ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
+  [data-sketch] .ts_role li { display: flex; align-items: center; gap: 8px; }
+  [data-sketch] .ts_role li .sketch-icon { width: 18px; height: 18px; }
+  [data-sketch] .ts_role .sketch-link { font-size: 14px; justify-self: start; }
+  /* The reason keeps its room while it is hidden, so the buttons of the foot do not move. */
+  [data-sketch] .ts_foot > [data-reason][data-off] { visibility: hidden; }
+  @media (max-width: 599px) {
+    [data-sketch] .ts_error { min-height: 40px; }
+    [data-sketch] .ts_people { min-height: 330px; }
+    [data-sketch] .ts_foot { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
+    [data-sketch] .ts_foot > [data-reason] { grid-area: 1 / 1 / 2 / -1; min-height: 40px; }
+    [data-sketch] .ts_foot > [data-back] { grid-area: 2 / 1; }
+    [data-sketch] .ts_foot > [data-next] { grid-area: 2 / 3; }
+  }
+  @media (min-width: 1000px) {
+    [data-sketch] .ts_body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    [data-sketch] .ts_body > .sketch-ground { margin: 0 3px 0 0; padding: 48px 40px; }
+  }
+</style>
+<body data-sketch>
+<section data-state="add-team"></section>
+<section data-state="member-added" data-preset="member"></section>
+<section data-state="fund-cards" data-preset="fund"></section>
+<section data-state="set-policies" data-preset="policies"></section>
+
+<template id="page">
+  <main class="sketch-main sketch-stack">
+    <h1>Team spend</h1>
+    <div class="ts_box sketch-panel sketch-frame">
+      <div class="ts_head">
+        <ol class="sketch-step-row">
+          <li data-step-name="1"><b>1</b>Add your team</li>
+          <li data-step-name="2"><b>2</b>Fund their cards</li>
+          <li data-step-name="3"><b>3</b>Set spend policies</li>
+        </ol>
+      </div>
+
+      <div class="ts_steps">
+        <div class="ts_body" data-step="1">
+          <div>
+            <h2>Set up your team to spend</h2>
+            <p>Each person that you invite gets a virtual credit card. A person that you add as a teammate cannot see your bank account information.</p>
+            <label class="sketch-field">Team member
+              <span class="sketch-input-group"><input type="email" name="email" placeholder="Enter an e-mail address" autocomplete="off" aria-describedby="email-error-__s__"><button class="sketch-addon" type="button" data-add>Add</button></span>
+            </label>
+            <span class="sketch-error ts_error" id="email-error-__s__" role="alert"></span>
+            <div class="ts_people" data-people>
+              <div class="ts_person">
+                <span class="sketch-avatar" aria-hidden="true">ML</span>
+                <div><strong>Mira Lane</strong> <span class="sketch-badge">You</span><small>Has a company card<i data-icon="check"></i></small></div>
+                <span class="ts_admin"><i data-icon="check"></i>Admin</span>
+              </div>
+            </div>
+          </div>
+          <div class="sketch-ground">
+            <div class="ts_role">
+              <h3>Admins</h3>
+              <ul>
+                <li><i data-icon="check"></i>Spend with company cards</li>
+                <li><i data-icon="check"></i>View bank account information</li>
+              </ul>
+              <button class="sketch-link" type="button" data-sketch-toast="A demo account for an admin opens in a new tab (sample)">Try the admin demo<i data-icon="external"></i></button>
+            </div>
+            <div class="ts_role">
+              <h3>Teammates</h3>
+              <ul>
+                <li><i data-icon="check"></i>Spend with company cards</li>
+                <li><i data-icon="close"></i><span>View bank account information <span class="sketch-muted">(not allowed)</span></span></li>
+              </ul>
+              <button class="sketch-link" type="button" data-sketch-toast="A demo account for a teammate opens in a new tab (sample)">Try the teammate demo<i data-icon="external"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ts_body" data-step="2">
+          <div>
+            <h2>Fund their cards</h2>
+            <p>Set how much each person can spend in a month. You can change a limit later.</p>
+            <div class="ts_people" data-limits></div>
+          </div>
+          <div class="sketch-ground">
+            <div class="ts_role">
+              <h3>Where the money comes from</h3>
+              <label class="sketch-field">Account that pays
+                <select class="sketch-input"><option>Operating ••3301</option><option>Reserve ••7745</option></select>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="ts_body" data-step="3">
+          <div>
+            <h2>Set spend policies</h2>
+            <p>The policies apply to each card of the team. You can change them later on the policies page.</p>
+            <label class="sketch-switch"><input type="checkbox" checked>Receipt requirement</label>
+            <label class="sketch-switch"><input type="checkbox">Notes requirement</label>
+            <label class="sketch-switch"><input type="checkbox">Automatic card locking</label>
+          </div>
+          <div class="sketch-ground">
+            <div class="ts_role">
+              <h3>What a cardholder sees</h3>
+              <p style="font-size:14px">After a payment, the cardholder gets one message that asks for the receipt or the note.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ts_foot">
+        <button class="sketch-button quiet" type="button" data-back hidden><i data-icon="chevron-left"></i>Back</button>
+        <span id="reason-__s__" data-reason>Add at least one team member to continue.</span>
+        <button class="sketch-button" type="button" data-next disabled aria-describedby="reason-__s__">Next</button>
+      </div>
+    </div>
+  </main>
+</template>
+
+<script>
+  function fill(section) {
+    section.innerHTML = document.getElementById('page').innerHTML.replaceAll('__s__', section.dataset.state);
+    const q = sel => section.querySelector(sel);
+    const people = [];
+    let step = 1;
+
+    function initials(email) { return email.slice(0, 2).toUpperCase(); }
+    function render() {
+      section.querySelectorAll('[data-step]').forEach(el => { el.inert = Number(el.dataset.step) !== step; });
+      section.querySelectorAll('[data-step-name]').forEach(el => {
+        const at = Number(el.dataset.stepName);
+        if (at === step) el.setAttribute('aria-current', 'step'); else el.removeAttribute('aria-current');
+        el.toggleAttribute('data-done', at < step);
+        el.querySelector('b').textContent = at < step ? '✓' : at;
+      });
+      q('[data-back]').hidden = step === 1;
+      q('[data-next]').textContent = step === 3 ? 'Finish' : 'Next';
+      q('[data-next]').disabled = people.length === 0;
+      q('[data-reason]').toggleAttribute('data-off', people.length > 0);
+      q('[data-people]').querySelectorAll('[data-added]').forEach(el => el.remove());
+      q('[data-limits]').innerHTML = '';
+      people.forEach(email => {
+        q('[data-people]').insertAdjacentHTML('beforeend', `<div class="ts_person" data-added>
+          <span class="sketch-avatar" aria-hidden="true">${initials(email)}</span>
+          <div><strong>${email}</strong><small>Gets an invitation and a virtual card</small></div>
+          <select class="sketch-input" aria-label="Role of ${email}"><option>Teammate</option><option>Admin</option></select>
+          <button class="sketch-icon-button" type="button" aria-label="Remove ${email}" data-remove="${email}"><i data-icon="close"></i></button>
+        </div>`);
+        q('[data-limits]').insertAdjacentHTML('beforeend', `<div class="ts_person">
+          <span class="sketch-avatar" aria-hidden="true">${initials(email)}</span>
+          <div><strong>${email}</strong><small>Monthly limit</small></div>
+          <span class="sketch-input-group"><span class="sketch-addon" aria-hidden="true">$</span><input inputmode="decimal" value="500.00" aria-label="Monthly limit of ${email} in dollars"></span>
+        </div>`);
+      });
+      if (window.initSketch) initSketch();
+    }
+    function add_person() {
+      const field = q('[name="email"]');
+      const email = field.value.trim();
+      const known = people.includes(email);
+      const ok = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) && !known;
+      field.setAttribute('aria-invalid', !ok);
+      q('.ts_error').textContent = ok ? '' : known ? 'This person is in the list.' : 'Enter a full e-mail address, such as name@example.com.';
+      field.focus();
+      if (!ok) return;
+      people.push(email);
+      field.value = '';
+      render();
+    }
+
+    /* A sandboxed frame blocks the submit event of a form, so the button and the Enter key call the same function. */
+    q('[data-add]').addEventListener('click', add_person);
+    q('[name="email"]').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); add_person(); } });
+    q('[data-people]').addEventListener('click', e => {
+      const remove = e.target.closest('[data-remove]');
+      if (remove) { people.splice(people.indexOf(remove.dataset.remove), 1); render(); q('[name="email"]').focus(); }
+    });
+    q('[data-next]').addEventListener('click', e => {
+      if (step === 3) { sketchToast('Team spend is set up (sample)', e.currentTarget); return; }
+      step += 1; render();
+    });
+    q('[data-back]').addEventListener('click', () => { step -= 1; render(); });
+
+    const preset = section.dataset.preset;
+    if (preset) people.push('theo@example.com');
+    if (preset === 'fund') step = 2;
+    if (preset === 'policies') step = 3;
+    render();
+  }
+
+  document.querySelectorAll('[data-state]').forEach(fill);
+</script>
+<script src="../../../assets/sketch.js"></script>

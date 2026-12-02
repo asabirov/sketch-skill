@@ -1,0 +1,102 @@
+<!doctype html>
+<!--
+  Best for: a suite of 2 to 4 products under one sign-in, where a person changes the product many times a day and the frame stays the same.
+  Row opens: no rows. The switch changes the links of the side list, and it holds no records.
+  Related: layouts/app-frame is the frame that holds this switch. navigation/account-menu changes the business. onboarding/coachmark-tip is the tip that points at this switch.
+  Transition values, from transitions.json: the file has no record. The switch, the links and the page change at once, 0 ms. estimated.
+  New components, for a later kit issue: sketch-segmented soft, sketch-dot, sketch-button soft.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product switcher</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* New component: sketch-segmented soft. A switcher on a pale track, with no outline. The chosen part is a tile of the page colour with a thin line. A part can hold an icon before its name and a sketch-dot. */
+  [data-sketch] .sketch-segmented.soft { border-color: transparent; background: var(--sketch-wash); }
+  [data-sketch] .sketch-segmented.soft label:hover { background: color-mix(in srgb, var(--sketch-ink) 10%, transparent); }
+  [data-sketch] .sketch-segmented.soft label:has(input:checked) { background: var(--sketch-page); color: var(--sketch-ink); box-shadow: 0 0 0 1px var(--sketch-muted); }
+  /* New component: sketch-dot. A small filled dot at the corner of a toggle button, a tab or an icon button. It says "something new is here". Its words are in the accessible name. */
+  [data-sketch] .sketch-dot { position: absolute; top: 8px; right: 4px; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  /* New component: sketch-button soft. A lighter button with a wash and no outline, for an action that is not the main one. */
+  [data-sketch] .sketch-button.soft { background: var(--sketch-wash); border-color: transparent; color: var(--sketch-ink); }
+  [data-sketch] .sketch-button.soft:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+
+  [data-sketch] .switch_shell { display: grid; min-height: 100vh; align-content: start; }
+  [data-sketch] .switch_side { display: grid; align-content: start; gap: 12px; padding: 8px 12px 16px; border-bottom: 1px solid var(--sketch-wash); background: color-mix(in srgb, var(--sketch-wash) 35%, var(--sketch-page)); }
+  [data-sketch] .switch_head { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 8px; font-weight: 600; }
+  [data-sketch] .switch_head .sketch-avatar { width: 28px; height: 28px; font-size: 12px; }
+  /* Each part has a fixed share of the width, so a change of the chosen part moves no other part. The first part holds an icon, so it is wider. */
+  [data-sketch] .switch_products { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr); }
+  [data-sketch] .switch_products label { gap: 4px; min-width: 0; padding: 0 6px; font-size: 14px; }
+  [data-sketch] .switch_products label > span:first-of-type { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  [data-sketch] .switch_products .sketch-icon { flex: none; width: 16px; height: 16px; }
+  [data-sketch] .switch_links { display: grid; gap: 2px; }
+  [data-sketch] .switch_links a { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 0 12px; border-radius: var(--sketch-wobble); text-decoration: none; }
+  [data-sketch] .switch_links a:hover { background: var(--sketch-wash); }
+  [data-sketch] .switch_links a[aria-current] { font-weight: 600; background: var(--sketch-wash); }
+  [data-sketch] .switch_intro { max-width: 60ch; }
+  @media (min-width: 1000px) {
+    [data-sketch] .switch_shell { grid-template-columns: 248px minmax(0, 1fr); align-content: stretch; }
+    [data-sketch] .switch_side { border-bottom: 0; border-right: 1px solid var(--sketch-wash); }
+  }
+</style>
+<body data-sketch>
+<!-- The page script copies the template into each state. -->
+<section class="switch_shell" data-state="first-product" data-template="shell"></section>
+<section class="switch_shell" data-state="second-product" data-template="shell"></section>
+<section class="switch_shell" data-state="not-set-up" data-template="shell"></section>
+
+<template id="shell">
+  <aside class="switch_side" aria-label="Side list">
+    <div class="switch_head"><span class="sketch-avatar square" aria-hidden="true">H</span><span>Harbor Studio</span></div>
+    <div class="sketch-segmented soft switch_products" role="radiogroup" aria-label="Product">
+      <label><input type="radio" name="product___state__" value="first-product"><i data-icon="box"></i><span>Orders</span></label>
+      <label><input type="radio" name="product___state__" value="second-product" data-new="Stock"><span>Stock</span><span class="sketch-dot" aria-hidden="true" data-only="first-product"></span></label>
+      <label><input type="radio" name="product___state__" value="not-set-up" data-new="Staff"><span>Staff</span><span class="sketch-dot" aria-hidden="true" data-only="first-product second-product"></span></label>
+    </div>
+    <nav class="switch_links" aria-label="Sections of Orders" data-only="first-product">
+      <a href="#first-product" aria-current="page"><i data-icon="home"></i>Home</a><a href="#first-product"><i data-icon="box"></i>Orders</a><a href="#first-product"><i data-icon="user"></i>Customers</a><a href="#first-product"><i data-icon="calendar"></i>Reports</a>
+    </nav>
+    <nav class="switch_links" aria-label="Sections of Stock" data-only="second-product">
+      <a href="#second-product" aria-current="page"><i data-icon="home"></i>Overview</a><a href="#second-product"><i data-icon="copy"></i>Items</a><a href="#second-product"><i data-icon="box"></i>Places</a><a href="#second-product"><i data-icon="check"></i>Counts</a>
+    </nav>
+    <nav class="switch_links" aria-label="Sections of Staff" data-only="not-set-up">
+      <a href="#not-set-up" aria-current="page"><i data-icon="home"></i>Overview</a>
+    </nav>
+  </aside>
+  <main class="sketch-main" data-only="first-product"><div class="sketch-placeholder" style="min-height:44px">Top bar. Pattern: layouts/app-frame</div><h1>Home</h1><div class="sketch-placeholder" style="min-height:240px">Home page of Orders</div></main>
+  <main class="sketch-main" data-only="second-product"><div class="sketch-placeholder" style="min-height:44px">Top bar. Pattern: layouts/app-frame</div><h1>Overview</h1><div class="sketch-placeholder" style="min-height:240px">Home page of Stock</div></main>
+  <main class="sketch-main" data-only="not-set-up">
+    <div class="sketch-placeholder" style="min-height:44px">Top bar. Pattern: layouts/app-frame</div>
+    <h1>Staff</h1>
+    <p class="switch_intro">Plan the shifts of the team next to its orders. Each order shows who packs it, and each shift shows its orders.</p>
+    <div class="sketch-row"><button type="button" class="sketch-button" data-sketch-toast="Starts the setup of Staff (sample)">Start with Staff</button><button type="button" class="sketch-button soft" data-sketch-toast="Opens the page about Staff (sample)">Read more</button></div>
+  </main>
+</template>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+  const state_sections = [...document.querySelectorAll('[data-state]')];
+  const shown_section = () => state_sections.find(section => !section.hidden);
+  // Copy the template into each state that names one. A part with data-only stays only in the states that it names.
+  state_sections.forEach(section => {
+    const state = section.dataset.state;
+    section.innerHTML = document.getElementById(section.dataset.template).innerHTML.replaceAll('__state__', state);
+    section.querySelectorAll('[data-only]').forEach(part => { if (!part.dataset.only.split(' ').includes(state)) part.remove(); });
+    // A part that still has its dot is a new product. A screen reader gets the word "new" with the name.
+    section.querySelectorAll('[data-new]').forEach(input => { if (input.parentElement.querySelector('.sketch-dot')) input.setAttribute('aria-label', `${input.dataset.new}, new`); });
+    // The raised part of the switch is the open product.
+    section.querySelector(`input[value="${state}"]`).checked = true;
+  });
+  // A click on a part, or an arrow key, opens that product.
+  document.addEventListener('change', event => {
+    if (!event.target.matches('.switch_products input')) return;
+    const from = shown_section();
+    location.hash = event.target.value;
+    from.querySelector(`input[value="${from.dataset.state}"]`).checked = true;
+  });
+  addEventListener('hashchange', () => shown_section().querySelector('input:checked')?.focus({ focusVisible: false }));
+  initSketch();
+</script>

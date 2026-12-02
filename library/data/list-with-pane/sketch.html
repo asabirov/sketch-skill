@@ -1,0 +1,256 @@
+<!doctype html>
+<!--
+  Best for: a product that gives payment cards to the people of a business, where a cardholder or an admin checks one card: how much it spent against its limit, its number, and the controls to freeze it or change the limit.
+  Row opens: no rows.
+  Related: data/list-with-pane is the list that opens this pane. tasks/form-with-live-preview makes a card. detail/properties-panel is a general pane of facts for a record. settings/fact-rows changes a fact in its row, and this pane changes the limit in a dialog.
+  The head has 2 sides. The name of the card and its holder are on the left. The amount and its period are on the right.
+  Below the meter, Show details opens the spend facts of the meter. The box lies over the top of the card face, so no other part moves.
+  The face of the card has a masked number. A click on the number line shows the number, the date and the code in the same place.
+  3 text buttons stand in one row: Freeze, Transactions and More. The facts have the label on the left and the value on the right.
+  The pencil beside the limit opens a small dialog. The pane does not change its size for the edit.
+  Transition values, from transitions.json: the arrow of Show details turns in 350 ms, ease. The spend facts open in 350 ms, ease-out, and the short limit text goes in the same time.
+  The pane fades behind the limit dialog in 350 ms, ease. The focus line of the limit field changes in 80 ms, linear.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card detail pane</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* New component: sketch-button quiet. A text button with no outline and no fill. */
+  [data-sketch] .sketch-button.quiet { padding-inline: 10px; background: none; border-color: transparent; color: var(--sketch-ink); }
+  [data-sketch] .sketch-button.quiet:hover:not(:disabled) { background: var(--sketch-wash); }
+  [data-sketch] .sketch-button.quiet[aria-pressed="true"], [data-sketch] .sketch-button.quiet[aria-expanded="true"] { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+  /* New component: sketch-disclosure. A small arrow and words that show and hide more facts. */
+  [data-sketch] .sketch-disclosure { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 8px 0 0; border: 0; background: none; font-size: 13px; cursor: pointer; border-radius: var(--sketch-wobble); }
+  [data-sketch] .sketch-disclosure:hover { text-decoration: underline; }
+  [data-sketch] .sketch-disclosure > i { width: 0; height: 0; border: 5px solid transparent; border-right: 0; border-left: 7px solid currentColor; }
+  [data-sketch] .sketch-disclosure[aria-expanded="true"] > i { transform: rotate(90deg); }
+  /* New component: sketch-input-group. One field frame that holds an input, with a sketch-addon before it or after it. */
+  [data-sketch] .sketch-input-group { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 6px 16px 5px 15px / 15px 5px 17px 6px; }
+  [data-sketch] .sketch-input-group:focus-within { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
+  [data-sketch] .sketch-input-group:has([aria-invalid="true"]) { box-shadow: inset 0 0 0 1.5px var(--sketch-ink); }
+  [data-sketch] .sketch-input-group > input { flex: 1; min-width: 0; min-height: 40px; padding: 0; border: 0; background: none; outline: 0; font-variant-numeric: tabular-nums; }
+  [data-sketch] .sketch-addon { color: var(--sketch-muted); white-space: nowrap; }
+  [data-sketch] button.sketch-addon { min-height: 44px; margin-right: -12px; padding: 0 14px; border: 0; border-left: 1px solid var(--sketch-muted); background: none; color: var(--sketch-ink); cursor: pointer; }
+  [data-sketch] button.sketch-addon:hover { background: var(--sketch-wash); }
+  /* New component: sketch-card-face. The face of a payment card: a chip, a network mark and lines of text. */
+  [data-sketch] .sketch-card-face { position: relative; display: grid; align-content: end; justify-items: start; aspect-ratio: 1.586; padding: 12px 16px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 14px; font-variant-numeric: tabular-nums; }
+  [data-sketch] .sketch-card-face .network { position: absolute; top: 14px; right: 16px; display: flex; }
+  [data-sketch] .sketch-card-face .network i { width: 26px; height: 26px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 50%; }
+  [data-sketch] .sketch-card-face .network i + i { margin-left: -10px; }
+  [data-sketch] .sketch-card-face .chip { position: absolute; left: 16px; top: 34%; width: 34px; height: 26px; border: var(--sketch-stroke) solid var(--sketch-muted); border-radius: 6px; background: linear-gradient(var(--sketch-muted), var(--sketch-muted)) center / 100% 1.5px no-repeat, linear-gradient(var(--sketch-muted), var(--sketch-muted)) center / 1.5px 100% no-repeat; }
+
+  [data-sketch] .cp_pane { position: relative; width: min(400px, 100%); margin-inline: auto; padding: 24px; }
+  [data-sketch] .cp_head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 16px; }
+  [data-sketch] .cp_head h1 { margin: 0; font-size: 16px; font-weight: 400; letter-spacing: 0; line-height: 1.5; overflow-wrap: anywhere; }
+  [data-sketch] .cp_head b { text-align: right; font-size: 16px; font-variant-numeric: tabular-nums; }
+  [data-sketch] .cp_head span { font-size: 13px; color: var(--sketch-muted); }
+  [data-sketch] .cp_head span:last-child { text-align: right; }
+  [data-sketch] .cp_meter { display: flex; margin-top: 10px; }
+  [data-sketch] .cp_meter i.pending, [data-sketch] .cp_mark.pending { background: repeating-linear-gradient(135deg, var(--sketch-ink) 0 2px, transparent 2px 5px); }
+  [data-sketch] .cp_under { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+  [data-sketch] .cp_short { font-size: 13px; color: var(--sketch-muted); text-align: right; font-variant-numeric: tabular-nums; }
+  [data-sketch] .cp_under:has([aria-expanded="true"]) .cp_short { opacity: 0; transform: translateY(-4px); }
+  /* The spend facts lie over the top of the face. The parts below keep their place. */
+  [data-sketch] .cp_details { position: absolute; z-index: 2; top: 100%; left: 0; right: 0; max-height: 0; overflow: hidden; opacity: 0; visibility: hidden; border-radius: var(--sketch-wobble); }
+  [data-sketch] .cp_under:has([aria-expanded="true"]) .cp_details { max-height: 240px; opacity: 1; visibility: visible; }
+  [data-sketch] .cp_details dl { display: grid; margin: 0; padding: 8px 16px; }
+  [data-sketch] .cp_details dl > div { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+  [data-sketch] .cp_details dl > div:first-child { border-bottom: 1px solid var(--sketch-muted); }
+  [data-sketch] .cp_details dt { display: flex; align-items: center; gap: 8px; flex: 1; }
+  [data-sketch] .cp_details dd { margin: 0; font-variant-numeric: tabular-nums; }
+  [data-sketch] .cp_details .sketch-icon-button { margin: 0 -12px; }
+  [data-sketch] .cp_details .sketch-icon { width: 16px; height: 16px; }
+  [data-sketch] .cp_mark { flex: none; width: 12px; height: 12px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 50%; }
+  [data-sketch] .cp_mark.posted { background: var(--sketch-ink); }
+  [data-sketch] .cp_number { display: grid; gap: 2px; min-height: 44px; margin: 0 -8px; padding: 2px 8px; border: 0; background: none; text-align: left; cursor: pointer; border-radius: var(--sketch-wobble); font-variant-numeric: tabular-nums; }
+  [data-sketch] .cp_number:hover { background: var(--sketch-wash); }
+  [data-sketch] .cp_number > span:first-child { min-width: calc(19ch + 1.2em); letter-spacing: 0.06em; white-space: nowrap; }
+  [data-sketch] .cp_number > span:last-child { display: flex; gap: 20px; font-size: 13px; color: var(--sketch-muted); }
+  [data-sketch] .cp_number b { display: inline-block; min-width: 5ch; font-weight: 400; color: var(--sketch-ink); }
+  [data-sketch] .cp_frozen { position: absolute; top: 14px; left: 16px; }
+  [data-sketch] .sketch-card-face[data-frozen] { border-style: dashed; }
+  [data-sketch] .cp_actions { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 4px; margin: 12px -8px 0; }
+  [data-sketch] .cp_actions .sketch-button { padding-inline: 8px; white-space: nowrap; }
+  [data-sketch] .cp_actions .sketch-button:first-child { min-width: 120px; justify-content: flex-start; }
+  [data-sketch] .cp_rule { margin: 12px -24px; border: 0; border-top: 1px solid var(--sketch-muted); }
+  [data-sketch] .cp_facts { display: grid; margin: 0; }
+  [data-sketch] .cp_facts > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+  [data-sketch] .cp_facts dt { flex: none; }
+  [data-sketch] .cp_facts dd { display: flex; align-items: center; margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+  [data-sketch] .cp_facts .sketch-icon { width: 16px; height: 16px; }
+  [data-sketch] .cp_link { min-height: 44px; padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  [data-sketch] .cp_address_head { display: flex; align-items: center; font-size: 13px; color: var(--sketch-muted); }
+  [data-sketch] .cp_address_head .sketch-icon-button { color: var(--sketch-ink); }
+  [data-sketch] .cp_address { margin: 0; font-style: normal; font-size: 16px; }
+  [data-sketch] .cp_dialog { width: min(400px, calc(100vw - 32px)); }
+  [data-sketch] .cp_dialog h2 { margin: 0; }
+  [data-sketch] .cp_dialog .sketch-choice { margin: 0 -12px; }
+  [data-sketch] .cp_dialog small { display: block; font-size: 12px; color: var(--sketch-muted); }
+  [data-sketch] .cp_dialog_foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+  [data-sketch] main:has(dialog[open]) .cp_pane > :not(.sketch-outline) { opacity: 0.35; }
+  /* Each motion value below comes from transitions.json. */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .sketch-disclosure > i { transition: transform 350ms ease; }
+    [data-sketch] .cp_details { transition: max-height 350ms ease-out, opacity 350ms ease-out, visibility 0s 350ms; }
+    [data-sketch] .cp_under:has([aria-expanded="true"]) .cp_details { transition: max-height 350ms ease-out, opacity 350ms ease-out; }
+    [data-sketch] .cp_short { transition: transform 350ms ease, opacity 350ms ease-out; }
+    [data-sketch] .cp_pane > :not(.sketch-outline) { transition: opacity 350ms ease; }
+    [data-sketch] .sketch-input-group:not(:focus-within) { outline: var(--sketch-stroke) solid transparent; outline-offset: 3px; }
+    [data-sketch] .sketch-input-group { transition: outline-color 80ms linear; }
+  }
+</style>
+<body data-sketch>
+<section data-state="pane"></section>
+<section data-state="details-shown" data-preset="details"></section>
+<section data-state="number-shown" data-preset="number"></section>
+<section data-state="more-menu" data-preset="menu"></section>
+<section data-state="limit-edit" data-preset="limit"></section>
+<section data-state="frozen" data-preset="frozen"></section>
+
+<template id="page">
+  <main class="sketch-main">
+    <aside class="cp_pane sketch-panel sketch-frame" aria-label="Card">
+      <div class="cp_head">
+        <h1>Travel card</h1><b>$182.40</b>
+        <span>Mira Lane</span><span>Spent today</span>
+      </div>
+      <div class="sketch-meter cp_meter" role="img" aria-label="12 percent of the daily limit is posted and 6 percent is pending"><i style="width:12%"></i><i class="pending" style="width:6%"></i></div>
+      <div class="cp_under">
+        <button class="sketch-disclosure" type="button" aria-expanded="false" aria-controls="details-__s__" data-details><i></i><span>Show details</span></button>
+        <span class="cp_short" data-short>$817.60 of $1,000.00 available</span>
+        <div class="cp_details sketch-ground" id="details-__s__">
+          <dl>
+            <div><dt>Daily spending limit</dt><dd data-limit-value>$1,000.00</dd></div>
+            <div><dt><i class="cp_mark posted"></i>Posted<button class="sketch-icon-button" type="button" aria-label="What posted means" data-sketch-toast="Payments that are complete (sample)"><i data-glyph="help"></i></button></dt><dd>$120.00</dd></div>
+            <div><dt><i class="cp_mark pending"></i>Pending<button class="sketch-icon-button" type="button" aria-label="What pending means" data-sketch-toast="Payments that are not complete yet (sample)"><i data-glyph="help"></i></button></dt><dd>$62.40</dd></div>
+            <div><dt><i class="cp_mark"></i>Available to spend</dt><dd data-available>$817.60</dd></div>
+          </dl>
+        </div>
+      </div>
+
+      <div class="sketch-card-face" data-face>
+        <span class="network" role="img" aria-label="Card network"><i></i><i></i></span>
+        <span class="chip" aria-hidden="true"></span>
+        <span class="sketch-badge cp_frozen" data-frozen-badge hidden>Frozen</span>
+        <button class="cp_number" type="button" aria-pressed="false" aria-label="Show the card number, the date and the code" data-number>
+          <span data-n>•••• •••• •••• 4821</span>
+          <span><span>Exp <b data-exp>••/••</b></span><span>CVC <b data-cvc>•••</b></span></span>
+        </button>
+      </div>
+
+      <div class="cp_actions">
+        <button class="sketch-button quiet" type="button" aria-pressed="false" data-freeze><i data-glyph="snow"></i><span>Freeze</span></button>
+        <button class="sketch-button quiet" type="button" data-sketch-toast="The transactions of this card open (sample)"><i data-glyph="list"></i>Transactions</button>
+        <button class="sketch-button quiet" type="button" data-sketch-popover="more-__s__">More<i data-icon="chevron-down"></i></button>
+      </div>
+      <div class="sketch-menu" id="more-__s__" __menu_open__>
+        <button class="sketch-menu-item" type="button" data-sketch-toast="The nickname field opens (sample)"><i data-icon="edit"></i>Edit nickname</button>
+        <button class="sketch-menu-item" type="button" data-sketch-toast="The merchant search opens (sample)"><i data-glyph="store"></i>Restrict to merchant</button>
+        <button class="sketch-menu-item" type="button" data-sketch-toast="The list of merchant types opens (sample)"><i data-glyph="tag"></i>Restrict merchant types</button>
+        <button class="sketch-menu-item" type="button" data-sketch-open="limit-__s__"><i data-icon="sliders"></i>Edit limit</button>
+        <button class="sketch-menu-item" type="button" data-sketch-toast="The PIN steps open (sample)"><i data-glyph="lock"></i>Reset PIN</button>
+      </div>
+
+      <hr class="cp_rule">
+      <dl class="cp_facts">
+        <div><dt>Daily spend limit</dt><dd><button class="sketch-icon-button" type="button" aria-label="Change the daily spend limit" data-sketch-open="limit-__s__"><i data-icon="edit"></i></button><span data-limit-value>$1,000.00</span></dd></div>
+        <div><dt>Account</dt><dd><button class="cp_link" type="button" data-sketch-toast="The account opens (sample)">Operating ••3301</button></dd></div>
+        <div><dt>Card type</dt><dd>Virtual debit</dd></div>
+      </dl>
+      <hr class="cp_rule">
+      <div class="cp_address_head">Billing address<button class="sketch-icon-button" type="button" aria-label="Copy the billing address" data-sketch-toast="Address copied (sample)"><i data-icon="copy"></i></button></div>
+      <address class="cp_address">18 Sample Street<br>Springfield, ST 01020</address>
+    </aside>
+
+    <dialog class="sketch-dialog cp_dialog" id="limit-__s__" aria-labelledby="limit-title-__s__" __dialog_open__>
+      <h2 id="limit-title-__s__">Edit card limits</h2>
+      <label class="sketch-field">Limit type
+        <select class="sketch-input" style="max-width:none" data-limit-type><option>Daily</option><option>Monthly</option></select>
+      </label>
+      <label class="sketch-field">Spend limit
+        <span class="sketch-input-group"><span class="sketch-addon" aria-hidden="true">$</span><input inputmode="decimal" value="1,000" data-limit-input></span>
+      </label>
+      <label class="sketch-choice"><input type="checkbox" data-limit-temporary><span>This is a temporary change<small>The card gets its present limits back after a period of time</small></span></label>
+      <div class="cp_dialog_foot">
+        <button class="sketch-button quiet" type="button" data-sketch-close>Cancel</button>
+        <button class="sketch-button" type="button" disabled data-limit-save>Save limit</button>
+      </div>
+    </dialog>
+  </main>
+</template>
+
+<script>
+  window.sketchGlyphs = {
+    snow: 'M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M10 4.5l2 2 2-2M10 19.5l2-2 2 2',
+    list: 'M9 6h11M9 12h11M9 18h11M4.500 6h.01M4.500 12h.01M4.500 18h.01',
+    help: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 16.5v.5',
+    store: 'M4 9l1.500-5h13L20 9M4 9v11h16V9M4 9h16M9 20v-6h6v6',
+    tag: 'M3 12V4h8l10 10-8 8zM7.500 8h.01',
+    lock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',
+  };
+  function fill(section) {
+    const preset = section.dataset.preset;
+    section.innerHTML = document.getElementById('page').innerHTML
+      .replaceAll('__s__', section.dataset.state)
+      .replace('__menu_open__', preset === 'menu' ? 'data-open' : '')
+      .replace('__dialog_open__', preset === 'limit' ? 'data-open' : '');
+    const q = sel => section.querySelector(sel);
+    const all = sel => [...section.querySelectorAll(sel)];
+    const dollars = amount => '$' + amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const spent = 182.4;
+    let limit = 1000;
+
+    function set_details(on) {
+      q('[data-details]').setAttribute('aria-expanded', on);
+      q('[data-details] span').textContent = on ? 'Hide details' : 'Show details';
+    }
+    function set_number(on) {
+      q('[data-n]').textContent = on ? '5200 0000 0000 4821' : '•••• •••• •••• 4821';
+      q('[data-exp]').textContent = on ? '09/31' : '••/••';
+      q('[data-cvc]').textContent = on ? '314' : '•••';
+      q('[data-number]').setAttribute('aria-pressed', on);
+    }
+    function set_frozen(on) {
+      q('[data-freeze]').setAttribute('aria-pressed', on);
+      q('[data-freeze] span').textContent = on ? 'Unfreeze' : 'Freeze';
+      q('[data-frozen-badge]').hidden = !on;
+      q('[data-face]').toggleAttribute('data-frozen', on);
+    }
+    function check_limit() {
+      const amount = Number(q('[data-limit-input]').value.replace(/[^0-9.]/g, '')) || 0;
+      const changed = amount > 0 && (amount !== limit || q('[data-limit-type]').selectedIndex > 0 || q('[data-limit-temporary]').checked);
+      q('[data-limit-save]').disabled = !changed;
+      return amount;
+    }
+
+    q('[data-details]').addEventListener('click', e => set_details(e.currentTarget.getAttribute('aria-expanded') !== 'true'));
+    q('[data-number]').addEventListener('click', e => set_number(e.currentTarget.getAttribute('aria-pressed') !== 'true'));
+    q('[data-freeze]').addEventListener('click', e => {
+      const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
+      set_frozen(on);
+      sketchToast(on ? 'The card is frozen. Each new payment fails (sample)' : 'The card works again (sample)', e.currentTarget);
+    });
+    q('.cp_dialog').addEventListener('input', check_limit);
+    q('[data-limit-input]').addEventListener('keydown', e => { if (e.key === 'Enter' && !q('[data-limit-save]').disabled) q('[data-limit-save]').click(); });
+    /* A sandboxed frame blocks the autofocus attribute, so a script puts the focus in the field. */
+    section.querySelectorAll('[data-sketch-open]').forEach(opener => opener.addEventListener('click', () => setTimeout(() => { q('[data-limit-input]').focus(); q('[data-limit-input]').select(); })));
+    q('[data-limit-save]').addEventListener('click', () => {
+      limit = check_limit();
+      all('[data-limit-value]').forEach(el => { el.textContent = dollars(limit); });
+      q('[data-available]').textContent = dollars(Math.max(0, limit - spent));
+      q('[data-short]').textContent = `${dollars(Math.max(0, limit - spent))} of ${dollars(limit)} available`;
+      q('.cp_dialog').close();
+      check_limit();
+    });
+
+    if (preset === 'details') set_details(true);
+    if (preset === 'number') set_number(true);
+    if (preset === 'frozen') set_frozen(true);
+  }
+
+  document.querySelectorAll('[data-state]').forEach(fill);
+</script>
+<script src="../../../assets/sketch.js"></script>

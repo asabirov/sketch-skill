@@ -1,0 +1,93 @@
+<!doctype html>
+<!--
+  Best for: a product where a person sets an automation, and can start it from a ready-made rule, from an empty form, or from a sentence in their own words.
+  Row opens: no rows.
+  Related: data/record-table has the Create rule button that opens this dialog. tasks/task-form moves money one time.
+  A dialog with 4 toggle buttons for ready-made rules, each with a boxed glyph, a quiet button for a custom rule, the word "or", and a text field for the rule in the person's own words with a character counter. Generate rule is off until a rule is chosen or the field has text.
+  Transition values, from transitions.json: none. The dialog shows at once.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transfer rule dialog</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* New component: sketch-button quiet. A text button with no outline and no fill. */
+  [data-sketch] .sketch-button.quiet { padding-inline: 10px; background: none; border-color: transparent; color: var(--sketch-ink); }
+  [data-sketch] .sketch-button.quiet:hover:not(:disabled) { background: var(--sketch-wash); }
+  /* New component: sketch-toggle. A toggle button with a boxed glyph before its words. aria-pressed marks the chosen one with a wash and a thick frame, and no part changes its size. */
+  [data-sketch] .sketch-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px 6px 6px; background: none; cursor: pointer; text-align: left;
+    border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); }
+  [data-sketch] .sketch-toggle > .sketch-icon { box-sizing: content-box; width: 16px; height: 16px; padding: 6px; border: 1px solid var(--sketch-muted); border-radius: 7px 4px 6px 5px; }
+  [data-sketch] .sketch-toggle:hover { background: var(--sketch-wash); }
+  [data-sketch] .sketch-toggle[aria-pressed="true"] { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); box-shadow: inset 0 0 0 var(--sketch-stroke) var(--sketch-ink); }
+  /* New component: sketch-counter. The count of the used and the allowed characters below a text field. */
+  [data-sketch] .sketch-counter { color: var(--sketch-muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+
+  [data-sketch] .tr_part { padding: 16px; border: 1px dashed var(--sketch-muted); border-radius: var(--sketch-wobble); color: var(--sketch-muted); }
+  [data-sketch] .tr_dialog { width: min(720px, calc(100vw - 32px)); }
+  [data-sketch] .tr_dialog h2 { margin: 0; font-size: 20px; }
+  [data-sketch] .tr_ready { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  [data-sketch] .tr_or { display: flex; align-items: center; gap: 12px; color: var(--sketch-muted); }
+  [data-sketch] .tr_or::before, [data-sketch] .tr_or::after { content: ""; flex: 1; border-top: 1px solid var(--sketch-muted); }
+  [data-sketch] .tr_label { display: flex; align-items: center; gap: 6px; }
+  [data-sketch] .tr_label .sketch-icon { width: 16px; height: 16px; }
+  [data-sketch] .tr_foot { display: flex; justify-content: flex-end; gap: 8px; }
+  @media (max-width: 599px) { [data-sketch] .tr_ready > * { flex: 1 1 100%; justify-content: flex-start; } }
+</style>
+<body data-sketch>
+<section data-state="dialog"></section>
+<section data-state="kind-chosen" data-kind="2"></section>
+<section data-state="described" data-text="Each Friday, move all money above $20,000 from the main account to savings."></section>
+
+<script>
+  /* More glyphs for the kit: each is one path on the 24 px grid of the kit icons. */
+  window.sketchGlyphs = {
+    distribute: 'M4 12h5M9 12l4-6h7M9 12l4 6h7M17 3l3 3-3 3M17 15l3 3-3 3',
+    redirect: 'M12 3l9 9-9 9-9-9zM9 14v-3h5M12 8.500l2.500 2.500-2.500 2.500',
+    recurring: 'M20 12a8 8 0 1 1-2.300-5.600M20 4v4h-4',
+    scale: 'M12 4v16M7 20h10M5 7h14M5 7l-2.500 6h5zM19 7l-2.500 6h5z',
+    sparkle: 'M11 4l1.800 5.200L18 11l-5.200 1.800L11 18l-1.800-5.200L4 11l5.200-1.800zM19 3v4M17 5h4',
+  };
+  const kinds = [['distribute', 'Distribute funds out'], ['redirect', 'Redirect incoming funds'], ['recurring', 'Send recurring transfers'], ['scale', 'Maintain a target balance']];
+
+  function fill(section) {
+    const id = section.dataset.state;
+    section.innerHTML = `
+      <main class="sketch-main">
+        <h1>Accounts</h1>
+        <p class="tr_part">The accounts page. See data/record-table.</p>
+        <div><button class="sketch-button secondary" type="button" data-sketch-open="rule_${id}"><i data-icon="plus"></i>Create rule</button></div>
+      </main>
+      <dialog class="sketch-dialog tr_dialog" id="rule_${id}" aria-labelledby="title_${id}" data-open>
+        <div class="sketch-stack">
+          <h2 id="title_${id}">Create a new auto transfer rule</h2>
+          <div class="tr_ready">
+            ${kinds.map(k => `<button class="sketch-toggle" type="button" aria-pressed="false" data-kind><i data-glyph="${k[0]}"></i>${k[1]}</button>`).join('')}
+            <button class="sketch-button quiet" type="button" data-sketch-toast="An empty rule form opens (sample)"><i data-icon="edit"></i>Create custom rule</button>
+          </div>
+          <div class="tr_or">or</div>
+          <label class="sketch-field"><span class="tr_label"><i data-glyph="sparkle"></i>Describe the rule in your own words</span>
+            <textarea class="sketch-input" maxlength="1000" style="min-height:96px" placeholder="Every Friday, transfer $500 from Checking to Savings." aria-describedby="count_${id}" data-words></textarea>
+            <span class="sketch-counter" id="count_${id}"><span data-count>0</span>/1000 characters</span></label>
+          <div class="tr_foot"><button class="sketch-button secondary" type="button" data-sketch-close>Cancel</button><button class="sketch-button" type="button" disabled data-make data-sketch-toast="A draft of the rule opens as a form (sample)"><i data-glyph="sparkle"></i>Generate rule</button></div>
+        </div>
+      </dialog>`;
+    const $ = sel => section.querySelector(sel), words = $('[data-words]'), toggles = [...section.querySelectorAll('[data-kind]')];
+    const ready = () => { $('[data-count]').textContent = words.value.length; $('[data-make]').disabled = !words.value.trim() && !toggles.some(t => t.getAttribute('aria-pressed') === 'true'); };
+    words.addEventListener('input', ready);
+    toggles.forEach(t => t.addEventListener('click', () => {
+      const on = t.getAttribute('aria-pressed') === 'true';
+      toggles.forEach(o => o.setAttribute('aria-pressed', 'false'));
+      t.setAttribute('aria-pressed', String(!on));
+      ready();
+    }));
+    if (section.dataset.kind) toggles[section.dataset.kind].setAttribute('aria-pressed', 'true');
+    if (section.dataset.text) words.value = section.dataset.text;
+    ready();
+  }
+
+  document.querySelectorAll('[data-state]').forEach(fill);
+</script>
+<script src="../../../assets/sketch.js"></script>

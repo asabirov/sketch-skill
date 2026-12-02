@@ -1,0 +1,139 @@
+<!doctype html>
+<!--
+  Best for: a money product where a person reads each payment in and out, and sorts each payment into a category without leaving the list.
+  Row opens: in a pane. data/list-with-pane shows the pane.
+  Related: data/filter-bar and data/table-view-menus show the bar above this table. data/bulk-action-bar is the bar for the checked rows. data/sort-heads is a table head that sorts. analytics/table-summary-graphs shows the totals above the table.
+  Each row has a check box, the date, the other party with a status word, the amount, the account, the method with a glyph, the category and the attachment.
+  The category is an edit in place: a click opens a list below the field, and the first choice is the suggested one. A cell with no attachment holds a small round plus button.
+  Transition values, from transitions.json: the border and the fill of the category field change in 80 ms, linear. The list shows at once.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transaction table</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* New component: sketch-icon-button soft. A small round icon button with a wash, for an action inside a table cell. Its target is 44 px. */
+  [data-sketch] .sketch-icon-button.soft { position: relative; width: 32px; height: 32px; border-radius: 50%; background: var(--sketch-wash); }
+  [data-sketch] .sketch-icon-button.soft::after { content: ""; position: absolute; inset: -6px; }
+  [data-sketch] .sketch-icon-button.soft:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+  [data-sketch] .sketch-icon-button.soft .sketch-icon { width: 16px; height: 16px; }
+
+  [data-sketch] .tt_page { max-width: 1180px; }
+  [data-sketch] .tt_part { padding: 12px 16px; border: 1px dashed var(--sketch-muted); border-radius: var(--sketch-wobble); color: var(--sketch-muted); }
+  [data-sketch] .tt_table td { white-space: nowrap; }
+  [data-sketch] .tt_table td:first-child, [data-sketch] .tt_table th:first-child { width: 44px; }
+  [data-sketch] .tt_table th .sketch-icon { width: 16px; height: 16px; vertical-align: middle; }
+  [data-sketch] .tt_table tbody tr:hover, [data-sketch] .tt_table tr.tt_hover, [data-sketch] .tt_table tr:has(.tt_cat [aria-expanded="true"]) { background: var(--sketch-wash); }
+  /* The kit sets each head cell to the left with 2 classes and 1 type. This rule has 3 classes, so the head of a number column goes to the right. */
+  [data-sketch] .sketch-table :is(th, td).tt_num { text-align: right; font-variant-numeric: tabular-nums; }
+  [data-sketch] .tt_num sup { font-size: 10px; }
+  [data-sketch] .tt_num s { color: var(--sketch-muted); }
+  [data-sketch] .tt_who { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  [data-sketch] .tt_who .sketch-avatar { width: 28px; height: 28px; font-size: 11px; }
+  [data-sketch] .tt_who button { min-height: 44px; padding: 0; background: none; border: 0; cursor: pointer; text-align: left; overflow: hidden; text-overflow: ellipsis; max-width: 220px; text-decoration: underline; text-decoration-color: var(--sketch-muted); }
+  [data-sketch] .tt_method { display: inline-flex; align-items: center; gap: 6px; }
+  [data-sketch] .tt_method .sketch-icon { width: 16px; height: 16px; }
+  /* The category field: a value button and, at its end, a chevron or a clear button. The 2 end parts have the same width, so the value does not move. */
+  [data-sketch] .tt_cat { display: inline-flex; align-items: center; width: 200px; min-height: 40px; background-color: transparent;
+    border: var(--sketch-stroke) solid var(--sketch-muted); border-radius: 6px 16px 5px 15px / 15px 5px 17px 6px;
+    transition: border-color 80ms linear, background-color 80ms linear; }
+  [data-sketch] .tt_cat:has([aria-expanded="true"]) { border-color: var(--sketch-ink); background-color: var(--sketch-page); }
+  [data-sketch] .tt_cat > button:first-child { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 0 0 10px; background: none; border: 0; cursor: pointer; text-align: left; }
+  [data-sketch] .tt_cat [data-value] { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  [data-sketch] .tt_cat .sketch-icon { flex: none; width: 16px; height: 16px; }
+  [data-sketch] .tt_cat :is([data-chevron], [data-auto-mark]) { display: inline-flex; flex: none; }
+  [data-sketch] .tt_cat [data-chevron] { padding: 0 10px 0 4px; }
+  [data-sketch] .tt_cat [data-clear] { flex: none; width: 36px; height: 36px; }
+  [data-sketch] .tt_cat[data-set] [data-chevron], [data-sketch] .tt_cat:not([data-set]) [data-clear], [data-sketch] .tt_cat:not([data-auto]) [data-auto-mark] { display: none; }
+  [data-sketch] .tt_cat[data-set]:has([aria-expanded="true"]) [data-chevron] { display: inline-flex; }
+  [data-sketch] .tt_cat[data-set]:has([aria-expanded="true"]) [data-clear] { display: none; }
+  [data-sketch] .tt_cat [aria-expanded="true"] [data-chevron] .sketch-icon { transform: rotate(180deg); }
+  [data-sketch] .tt_options { width: 200px; max-height: 300px; overflow-y: auto; }
+  [data-sketch] .tt_options small { display: flex; align-items: center; gap: 4px; color: var(--sketch-muted); font-size: 12px; }
+  [data-sketch] .tt_options small .sketch-icon { width: 12px; height: 12px; }
+  [data-sketch] .tt_options .sketch-menu-item { align-items: start; flex-direction: column; gap: 0; justify-content: center; }
+  [data-sketch] .tt_options .sketch-menu-item:first-of-type { box-shadow: inset 0 0 0 var(--sketch-stroke) var(--sketch-ink); }
+  [data-sketch] .tt_empty { padding: 48px 16px; text-align: center; justify-items: center; }
+  @media (max-width: 599px) {
+    [data-sketch] .tt_table tr { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: 0 8px; padding: 8px 0; }
+    [data-sketch] .tt_table td:nth-child(1) { grid-area: 1 / 1; }
+    [data-sketch] .tt_table td:nth-child(3) { grid-area: 1 / 2; }
+    [data-sketch] .tt_table td:nth-child(4) { grid-area: 1 / 3; }
+    [data-sketch] .tt_table td:nth-child(2) { grid-area: 2 / 2; color: var(--sketch-muted); }
+    [data-sketch] .tt_table td:nth-child(6) { grid-area: 2 / 3; justify-self: end; }
+    [data-sketch] .tt_table td:nth-child(7) { grid-area: 3 / 2; }
+    [data-sketch] .tt_table td:nth-child(8) { grid-area: 3 / 3; justify-self: end; }
+    [data-sketch] .tt_who button { max-width: 130px; }
+  }
+  @media (prefers-reduced-motion: reduce) { [data-sketch] .tt_cat { transition: none; } }
+</style>
+<body data-sketch>
+<section data-state="table"></section>
+<section data-state="row-hover" data-hover="1"></section>
+<section data-state="category-open" data-open="0"></section>
+<section data-state="empty" data-empty></section>
+
+<script>
+  /* More glyphs for the kit: each is one path on the 24 px grid of the kit icons. */
+  window.sketchGlyphs = {
+    'arrow-down': 'M12 5v14M6 13l6 6 6-6',
+    sparkle: 'M11 4l1.800 5.200L18 11l-5.200 1.800L11 18l-1.800-5.200L4 11l5.200-1.800zM19 3v4M17 5h4',
+    card: 'M3 6h18v12H3zM3 10h18M7 15h3',
+    receipt: 'M7 3h7l4 4v14H7zM14 3v4h4M14.200 12.200c-.3-.7-1-1.100-1.900-1.100-1 0-1.700.5-1.700 1.300 0 1.800 3.700.9 3.700 2.700 0 .8-.8 1.400-1.900 1.400-1 0-1.800-.4-2.100-1.100M12.500 10v8',
+  };
+  const payments = [
+    {date: '28 Nov', who: 'City Tax Office', initials: 'CT', amount: '−$2,480', cents: '00', account: 'Checking ••4821', method: ['arrow-left', 'Direct debit'], category: 'Taxes', auto: true},
+    {date: '27 Nov', who: 'Harbor Print', initials: 'HP', amount: '−$310', cents: '00', status: 'Failed', account: 'Checking ••4821', method: ['g:card', 'Card of Lena'], category: ''},
+    {date: '25 Nov', who: 'Corner Bakery', initials: 'CB', amount: '$86', cents: '50', account: 'Checking ••4821', method: ['arrow-right', 'Card refund'], category: ''},
+    {date: '24 Nov', who: 'Northwind Supply', initials: 'NS', amount: '−$1,240', cents: '00', account: 'Checking ••4821', method: ['send', 'Bank transfer'], category: 'Supplies', auto: true, receipt: true},
+    {date: '21 Nov', who: 'Lena Ortiz Design Studio and Partners', initials: 'LO', amount: '−$900', cents: '00', account: 'Savings ••7730', method: ['send', 'Wire'], category: ''},
+    {date: '20 Nov', who: 'Cloud Hosting', initials: 'CH', amount: '−$80', cents: '00', status: 'Blocked', account: 'Checking ••4821', method: ['arrow-left', 'Direct debit'], category: 'Software', receipt: true},
+  ];
+  const categories = ['Taxes', 'Bank fees', 'Meals', 'Software', 'Supplies', 'Travel', 'Rent'];
+
+  function fill(section) {
+    const id = section.dataset.state, ds = section.dataset;
+    const mark = name => name.startsWith('g:') ? `<i data-glyph="${name.slice(2)}"></i>` : `<i data-icon="${name}"></i>`;
+    const rows = payments.map((p, i) => `
+      <tr class="${ds.hover === String(i) ? 'tt_hover' : ''}">
+        <td><input type="checkbox" aria-label="Select the payment of ${p.who}"></td>
+        <td>${p.date}</td>
+        <td><span class="tt_who"><span class="sketch-avatar" aria-hidden="true">${p.initials}</span><button type="button" data-sketch-toast="The pane of this payment opens (sample)">${p.who}</button>${p.status ? `<span class="sketch-badge">${p.status}</span>` : ''}</span></td>
+        <td class="tt_num">${p.status ? `<s>${p.amount}<sup>.${p.cents}</sup></s>` : `${p.amount}<sup>.${p.cents}</sup>`}</td>
+        <td class="sketch-from-tablet">${p.account}</td>
+        <td><span class="tt_method">${mark(p.method[0])}${p.method[1]}</span></td>
+        <td><span class="tt_cat" ${p.category ? 'data-set' : ''} ${p.auto ? 'data-auto' : ''}><button type="button" aria-label="Category of ${p.who}" data-sketch-popover="cat_${id}_${i}"><span data-auto-mark><i data-glyph="sparkle"></i></span><span data-value>${p.category}</span><span data-chevron><i data-icon="chevron-down"></i></span></button><button class="sketch-icon-button" type="button" aria-label="Clear the category of ${p.who}" data-clear><i data-icon="close"></i></button></span>
+          <div class="sketch-menu tt_options" id="cat_${id}_${i}" aria-label="Category" ${ds.open === String(i) ? 'data-open' : ''}>
+            ${categories.map((c, k) => `<button class="sketch-menu-item" type="button" data-category="${c}">${c}${k === 0 ? '<small><i data-glyph="sparkle"></i>Suggested by [Product]</small>' : ''}</button>`).join('')}
+          </div></td>
+        <td>${p.receipt
+          ? `<button class="sketch-icon-button" type="button" aria-label="Open the attachment of ${p.who}" data-sketch-toast="The attachment opens (sample)"><i data-glyph="receipt"></i></button>`
+          : `<button class="sketch-icon-button soft" type="button" aria-label="Add an attachment to the payment of ${p.who}" data-sketch-toast="A file choice opens (sample)"><i data-icon="plus"></i></button>`}</td>
+      </tr>`).join('');
+    section.innerHTML = `
+      <main class="sketch-main tt_page">
+        <h1>Transactions</h1>
+        <div class="tt_part">Filters, saved views, sort and group. See data/filter-bar and data/table-view-menus.</div>
+        <div class="tt_part">The totals of the rows. See analytics/table-summary-graphs.</div>
+        <div class="sketch-table-box"><table class="sketch-table tt_table">
+          <thead><tr><th><input type="checkbox" aria-label="Select all payments"></th><th aria-sort="descending">Date <i data-glyph="arrow-down"></i></th><th>To or from</th><th class="tt_num">Amount</th><th class="sketch-from-tablet">Account</th><th>Method</th><th>Category</th><th>Attachment</th></tr></thead>
+          <tbody>${'empty' in ds ? '' : rows}</tbody>
+        </table></div>
+        ${'empty' in ds ? '<div class="sketch-stack tt_empty"><p>No payment matches these filters.</p><button class="sketch-button secondary" type="button" data-sketch-toast="The filters clear (sample)">Clear filters</button></div>' : ''}
+      </main>`;
+    section.addEventListener('click', e => {
+      const choice = e.target.closest('[data-category]'), clear = e.target.closest('[data-clear]');
+      const field = choice ? section.querySelector(`[data-sketch-popover="${choice.closest('.sketch-menu').id}"]`).parentElement : clear?.parentElement;
+      if (!field) return;
+      field.querySelector('[data-value]').textContent = choice ? choice.dataset.category : '';
+      field.toggleAttribute('data-set', Boolean(choice));
+      field.toggleAttribute('data-auto', Boolean(choice) && choice.matches(':first-of-type'));
+      if (clear) field.firstElementChild.focus();
+    });
+  }
+
+  document.querySelectorAll('[data-state]').forEach(fill);
+</script>
+<script src="../../../assets/sketch.js"></script>

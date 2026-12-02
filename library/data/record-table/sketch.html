@@ -1,0 +1,119 @@
+<!doctype html>
+<!--
+  Best for: a money product where a business has a few accounts, and a person checks the balance of each, moves money between them, and sets rules that move money on a schedule.
+  Row opens: on the record's own page, as data/record-page shows.
+  Related: analytics/account-list is the short list of accounts on an overview page. pickers/rule-start-dialog is the dialog behind Create rule. pickers/option-row-cards has the same icon in a round wash.
+  The title with a quiet Transfer funds button and Add account, a banner with 2 buttons, 3 tabs, the sum of the available money, and a table: account, balance and transfer rule. The last row creates an account.
+  Transition values, from transitions.json: the chevron of Add account turns in 200 ms, cubic-bezier(0.35, 0, 0.25, 1). The menu shows at once.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accounts table</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* New component: sketch-button quiet. A text button with no outline and no fill. */
+  [data-sketch] .sketch-button.quiet { padding-inline: 10px; background: none; border-color: transparent; color: var(--sketch-ink); }
+  [data-sketch] .sketch-button.quiet:hover:not(:disabled) { background: var(--sketch-wash); }
+  /* New component: sketch-disc. An icon in a small round wash. It is a mark, not a control. */
+  [data-sketch] .sketch-disc { display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--sketch-wash); }
+  [data-sketch] .sketch-disc .sketch-icon { width: 16px; height: 16px; }
+
+  [data-sketch] .at_page { max-width: 960px; }
+  /* The kit makes the chosen tab bold, so the next tabs move when the choice changes. Here each tab keeps one weight, and the other tabs are muted. */
+  [data-sketch] .sketch-tabs [role="tab"][aria-selected="true"] { font-weight: inherit; }
+  [data-sketch] .sketch-tabs [role="tab"]:not([aria-selected="true"]) { color: var(--sketch-muted); }
+  [data-sketch] .at_head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  [data-sketch] .at_head h1 { margin: 0; margin-right: auto; }
+  [data-sketch] .at_turn > :last-child { transition: transform 200ms cubic-bezier(.35, 0, .25, 1); }
+  [data-sketch] .at_turn[aria-expanded="true"] > :last-child { transform: rotate(180deg); }
+  [data-sketch] .at_banner { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; padding: 20px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); }
+  [data-sketch] .at_banner > div { flex: 1 1 280px; display: grid; gap: 8px; justify-items: start; }
+  [data-sketch] .at_banner p { margin: 0; color: var(--sketch-muted); }
+  [data-sketch] .at_banner .sketch-placeholder { flex: 0 1 220px; min-height: 96px; }
+  [data-sketch] .at_sub { display: block; color: var(--sketch-muted); font-size: 13px; }
+  [data-sketch] .at_sum { display: grid; margin: 0; }
+  [data-sketch] .at_sum > span { display: flex; align-items: center; color: var(--sketch-muted); }
+  [data-sketch] .at_sum b { font-size: 28px; line-height: 1.2; letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+  [data-sketch] .at_name { display: flex; align-items: center; gap: 12px; }
+  [data-sketch] .at_name a { justify-content: flex-start; color: inherit; }
+  /* The kit sets each head cell to the left with 2 classes and 1 type. This rule has 3 classes, so the head of a number column goes to the right. */
+  [data-sketch] .sketch-table :is(th, td).at_num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  [data-sketch] .at_table .sketch-button.quiet { margin-left: -10px; text-align: left; justify-content: flex-start; }
+  [data-sketch] .at_new { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0; background: none; border: 0; cursor: pointer; text-align: left; }
+  [data-sketch] .at_empty { padding: 40px 16px; color: var(--sketch-muted); text-align: center; }
+  @media (max-width: 599px) {
+    [data-sketch] .at_table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+    [data-sketch] .at_table td:nth-child(3), [data-sketch] .at_table td[colspan] { grid-column: 1 / -1; }
+  }
+  @media (prefers-reduced-motion: reduce) { [data-sketch] .at_turn > :last-child { transition: none; } }
+</style>
+<body data-sketch>
+<section data-state="accounts"></section>
+<section data-state="add-menu-open" data-open></section>
+<section data-state="banner-closed" data-quiet></section>
+
+<script>
+  /* More glyphs for the kit: each is one path on the 24 px grid of the kit icons. */
+  window.sketchGlyphs = {
+    transfer: 'M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4',
+    repeat: 'M4 12a8 8 0 0 1 13.7-5.6L20 8M20 4v4h-4M20 12a8 8 0 0 1-13.7 5.6L4 16M4 20v-4h4',
+    bank: 'M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18',
+  };
+  const accounts = [
+    ['Main account', 'Checking ••4821', '$48,200.00', 'Keep $20,000 here. Move the rest to Savings each Friday.'],
+    ['Savings', 'Savings ••7730', '$12,000.00', null],
+    ['Tax reserve', 'Checking ••1055', '$6,400.00', 'Set aside 25% of each deposit.'],
+  ];
+
+  function fill(section) {
+    const id = section.dataset.state;
+    section.innerHTML = `
+      <main class="sketch-main at_page">
+        <div class="at_head">
+          <h1>Accounts</h1>
+          <button class="sketch-button quiet" type="button" data-sketch-toast="The transfer form opens (sample)"><i data-glyph="transfer"></i>Transfer funds</button>
+          <button class="sketch-button secondary at_turn" type="button" data-sketch-popover="add_${id}">Add account<i data-icon="chevron-down"></i></button>
+          <div class="sketch-menu" id="add_${id}" aria-label="Add account">
+            <button class="sketch-menu-item" type="button" data-sketch-toast="The form for a new account opens (sample)"><i data-icon="plus"></i>Create account</button>
+            <button class="sketch-menu-item" type="button" data-sketch-toast="The steps to link an account of [Product] open (sample)"><i data-icon="link"></i>Link a [Product] account</button>
+            <button class="sketch-menu-item" type="button" data-sketch-toast="The steps to link a bank account open (sample)"><i data-icon="link"></i>Link another bank account</button>
+            <button class="sketch-menu-item" type="button" data-sketch-toast="The steps to link a credit account open (sample)"><i data-icon="link"></i>Link a credit account</button>
+          </div>
+        </div>
+        <div class="at_banner" data-banner>
+          <div><b>See all your money in one place</b><p>Link an account at another bank to see its balance here.</p>
+            <span class="sketch-row"><button class="sketch-button" type="button" data-sketch-toast="The steps to link a bank account open (sample)">Link an account</button>
+            <button class="sketch-button secondary" type="button" data-close-banner>No thanks</button></span></div>
+          <div class="sketch-placeholder" aria-hidden="true">Picture</div>
+        </div>
+        <div class="sketch-tabs" aria-label="Kinds of account">
+          <button type="button" role="tab" aria-selected="true" aria-controls="own_${id}">[Product] accounts</button>
+          <button type="button" role="tab" aria-controls="linked_${id}">Linked accounts</button>
+          <button type="button" role="tab" aria-controls="rules_${id}">Auto transfer rules</button>
+        </div>
+        <div class="sketch-stack" id="own_${id}" role="tabpanel">
+          <p class="at_sum"><span>Available<button class="sketch-icon-button" type="button" aria-label="About the available money" data-sketch-popover="info_${id}"><i data-icon="info"></i></button></span><b>$66,600.00</b></p>
+          <div class="sketch-popover" id="info_${id}">The money that you can use now, in all accounts of this tab. (sample)</div>
+          <div class="sketch-table-box"><table class="sketch-table at_table">
+            <thead><tr><th>Account</th><th class="at_num">Balance</th><th>Auto transfer rules</th></tr></thead>
+            <tbody>${accounts.map(a => `<tr>
+              <td><span class="at_name"><i data-glyph="bank"></i><span><a href="#${id}" data-sketch-toast="The page of ${a[0]} opens (sample)">${a[0]}</a><span class="at_sub">${a[1]}</span></span></span></td>
+              <td class="at_num">${a[2]}</td>
+              <td>${a[3] ? `<button class="sketch-button quiet" type="button" data-sketch-toast="The rule opens for an edit (sample)"><i data-glyph="repeat"></i>${a[3]}</button>` : `<button class="sketch-button quiet" type="button" data-sketch-toast="The dialog for a new rule opens (sample)"><i data-icon="plus"></i>Create rule</button>`}</td></tr>`).join('')}
+              <tr><td colspan="3"><button class="at_new" type="button" data-sketch-toast="The form for a new account opens (sample)"><span class="sketch-disc"><i data-icon="plus"></i></span>Create account</button></td></tr></tbody>
+          </table></div>
+        </div>
+        <div id="linked_${id}" role="tabpanel" hidden><p class="at_empty">No account from another bank is linked.</p></div>
+        <div id="rules_${id}" role="tabpanel" hidden><p class="at_empty">2 rules move money between your accounts. See pickers/rule-start-dialog.</p></div>
+      </main>`;
+    const $ = sel => section.querySelector(sel);
+    $('[data-close-banner]').addEventListener('click', () => { $('[data-banner]').hidden = true; $('h1').setAttribute('tabindex', '-1'); $('h1').focus(); });
+    if ('open' in section.dataset) $(`#add_${id}`).setAttribute('data-open', '');
+    if ('quiet' in section.dataset) $('[data-banner]').hidden = true;
+  }
+
+  document.querySelectorAll('[data-state]').forEach(fill);
+</script>
+<script src="../../../assets/sketch.js"></script>

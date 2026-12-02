@@ -1,0 +1,143 @@
+<!doctype html>
+<!--
+  Best for: a business tool where an admin keeps one short list of labels that the team chooses from, such as categories, tags or cost centres, and decides in which parts of the product each label shows.
+  Row opens: in place. The edit button opens the label in a small window over the table. The designer chose it.
+  Related: settings/settings is the settings page with the side list that holds this page. settings/members-list is a table of people with a role in each row.
+  Transition values, from transitions.json: the file has no record. Each small window shows and goes at once, 0 ms. estimated.
+  New components, for a later kit issue: sketch-button soft, sketch-icon-button soft, sketch-tooltip.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Label table</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* New component: sketch-button soft. A lighter button with a wash and no outline, for an action that is not the main one. */
+  [data-sketch] .sketch-button.soft { background: var(--sketch-wash); border-color: transparent; color: var(--sketch-ink); }
+  [data-sketch] .sketch-button.soft:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+  /* New component: sketch-icon-button soft. A small round icon button with a wash. Its target is 44 px. */
+  [data-sketch] .sketch-icon-button.soft { position: relative; width: 32px; height: 32px; border-radius: 50%; background: var(--sketch-wash); }
+  [data-sketch] .sketch-icon-button.soft::after { content: ""; position: absolute; inset: -6px; }
+  [data-sketch] .sketch-icon-button.soft:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+  [data-sketch] .sketch-icon-button.soft .sketch-icon { width: 16px; height: 16px; }
+  /* New component: sketch-tooltip. One filled line above its control. It shows on hover and on keyboard focus, and it takes no room in the layout. */
+  [data-sketch] .sketch-tooltip-anchor { position: relative; display: inline-flex; }
+  [data-sketch] .sketch-tooltip { position: absolute; z-index: 3; bottom: calc(100% + 8px); left: 50%; translate: -50% 0; width: max-content; max-width: min(260px, calc(100vw - 32px)); padding: 6px 12px; border-radius: var(--sketch-wobble); background: var(--sketch-ink); color: var(--sketch-page); font-size: 13px; font-weight: 400; visibility: hidden; }
+  [data-sketch] .sketch-tooltip::after { content: ""; position: absolute; top: 100%; left: 50%; translate: -50% 0; border: 6px solid transparent; border-top-color: var(--sketch-ink); border-bottom: 0; }
+  [data-sketch] .sketch-tooltip.end { left: auto; right: 0; translate: none; }
+  [data-sketch] .sketch-tooltip.end::after { left: auto; right: 16px; translate: none; }
+  [data-sketch] .sketch-tooltip-anchor:is(:hover, :focus-within) .sketch-tooltip { visibility: visible; }
+
+  [data-sketch] .label_head h1 { margin: 0; }
+  [data-sketch] .label_offer { display: grid; gap: 16px; padding: 12px; }
+  [data-sketch] .label_words { display: grid; gap: 8px; align-content: center; justify-items: start; padding: 8px 10px; }
+  [data-sketch] .label_offer :is(strong, p) { margin: 0; }
+  [data-sketch] .label_offer strong { font-size: 18px; font-weight: 500; }
+  [data-sketch] .label_marks { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 120px; padding: 12px; border-radius: var(--sketch-wobble); background: var(--sketch-wash); }
+  [data-sketch] .label_marks .sketch-avatar { width: 64px; height: 64px; background: var(--sketch-page); }
+  [data-sketch] .label_table th { font-size: 13px; font-weight: 400; border-bottom-width: 1px; border-bottom-color: var(--sketch-wash); }
+  [data-sketch] .label_table :is(th, td):first-child { padding-left: 0; }
+  [data-sketch] .label_table :is(th, td):last-child { padding-right: 0; }
+  [data-sketch] .label_table td { height: 60px; padding-block: 4px; }
+  [data-sketch] .label_table th .sketch-tooltip-anchor { vertical-align: middle; margin-left: 4px; }
+  [data-sketch] .label_info { display: inline-grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; background: none; color: inherit; cursor: help; }
+  [data-sketch] .label_info .sketch-icon { width: 14px; height: 14px; }
+  [data-sketch] .label_acts { display: flex; justify-content: end; gap: 12px; }
+  /* Words for a screen reader only. */
+  [data-sketch] .label_hide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  [data-sketch] .label_window { width: min(420px, calc(100vw - 32px)); }
+  [data-sketch] .label_window fieldset { display: grid; margin: 0; padding: 0; border: 0; }
+  [data-sketch] .label_note a:not(.sketch-button) { display: inline; }
+  [data-sketch] .label_none { display: grid; gap: 12px; justify-items: start; }
+  [data-sketch] .label_none p { margin: 0; }
+  @media (min-width: 600px) {
+    [data-sketch] .label_offer { grid-template-columns: minmax(0, 1fr) minmax(0, 320px); }
+    [data-sketch] .label_table :is(th, td):not(:first-child):not(:last-child) { width: 16%; }
+  }
+  @media (max-width: 599px) {
+    [data-sketch] .label_table td { height: auto; }
+    [data-sketch] .label_table td:first-child { flex-basis: 100%; font-weight: 600; }
+    [data-sketch] .label_table td:not(:first-child):not(:last-child) { display: inline-flex; align-items: center; gap: 4px; }
+    [data-sketch] .label_table td.label_off:not(:first-child):not(:last-child) { display: none; }
+    [data-sketch] .label_table td:last-child { margin-left: auto; }
+  }
+</style>
+<body data-sketch>
+<!-- The page script copies the template into each state. -->
+<section data-state="table" data-template="page"></section>
+<section data-state="create" data-template="page" data-back="table"></section>
+<section data-state="edit" data-template="page" data-back="table"></section>
+<section data-state="delete-confirm" data-template="page" data-back="table"></section>
+<section data-state="empty" data-template="page"></section>
+
+<template id="page">
+  <main class="sketch-main" style="--width:880px">
+    <div class="sketch-row label_head"><h1>Categories</h1><span class="sketch-spacer"></span><button type="button" class="sketch-button soft" data-go="create" data-only="table create edit delete-confirm"><i data-icon="plus"></i>Create category</button></div>
+    <div class="sketch-panel sketch-frame label_offer" data-offer data-only="table create edit delete-confirm">
+      <div class="label_words"><strong>Connect your books for faster matching</strong><p>Connect your bookkeeping tool, or upload the list of your ledger codes. Then each category maps to a code.</p>
+        <div class="sketch-row"><button type="button" class="sketch-button" data-sketch-toast="Opens the set-up of the books (sample)">Set up books</button><button type="button" class="sketch-button soft" data-dismiss>Dismiss</button></div></div>
+      <div class="label_marks" aria-hidden="true"><span class="sketch-avatar square">L</span><span class="sketch-avatar square">B</span><span class="sketch-avatar square">T</span></div>
+    </div>
+    <p class="label_note">Create categories that your team chooses from when they sort an order or an expense. Map the categories to ledger codes in the <a href="#__state__" data-sketch-toast="Opens the settings of the books (sample)">settings of your books</a>.</p>
+    <div class="sketch-table-box" data-only="table create edit delete-confirm"><table class="sketch-table label_table">
+        <thead><tr><th>Category</th><th>Orders</th><th>Expenses</th><th>Other<span class="sketch-tooltip-anchor"><button type="button" class="label_info" aria-label="About Other" aria-describedby="tip_other___state__"><i data-icon="info"></i></button><span class="sketch-tooltip" role="tooltip" id="tip_other___state__">Each other part, such as invoices</span></span></th><th><span class="label_hide">Actions</span></th></tr></thead>
+        <tr><td>Delivery</td><td><span class="sketch-phone-only sketch-muted">Orders </span><i data-icon="check" role="img" aria-label="Yes"></i></td><td><span class="sketch-phone-only sketch-muted">Expenses </span><i data-icon="check" role="img" aria-label="Yes"></i></td><td><span class="sketch-phone-only sketch-muted">Other </span><i data-icon="check" role="img" aria-label="Yes"></i></td><td><span class="label_acts"><button type="button" class="sketch-icon-button soft" aria-label="Delete Delivery" data-go="delete-confirm"><i data-icon="trash"></i></button><button type="button" class="sketch-icon-button soft" aria-label="Edit Delivery" data-go="edit"><i data-icon="edit"></i></button></span></td></tr>
+        <tr><td>Equipment</td><td class="label_off"><span class="label_hide">No</span></td><td><span class="sketch-phone-only sketch-muted">Expenses </span><i data-icon="check" role="img" aria-label="Yes"></i></td><td><span class="sketch-phone-only sketch-muted">Other </span><i data-icon="check" role="img" aria-label="Yes"></i></td><td><span class="label_acts"><button type="button" class="sketch-icon-button soft" aria-label="Delete Equipment" data-go="delete-confirm"><i data-icon="trash"></i></button><button type="button" class="sketch-icon-button soft" aria-label="Edit Equipment" data-go="edit"><i data-icon="edit"></i></button></span></td></tr>
+        <tr><td>Marketing</td><td class="label_off"><span class="label_hide">No</span></td><td><span class="sketch-phone-only sketch-muted">Expenses </span><i data-icon="check" role="img" aria-label="Yes"></i></td><td class="label_off"><span class="label_hide">No</span></td><td><span class="label_acts"><button type="button" class="sketch-icon-button soft" aria-label="Delete Marketing" data-go="delete-confirm"><i data-icon="trash"></i></button><button type="button" class="sketch-icon-button soft" aria-label="Edit Marketing" data-go="edit"><i data-icon="edit"></i></button></span></td></tr>
+        <tr><td>Packaging and materials</td><td><span class="sketch-phone-only sketch-muted">Orders </span><i data-icon="check" role="img" aria-label="Yes"></i></td><td><span class="sketch-phone-only sketch-muted">Expenses </span><i data-icon="check" role="img" aria-label="Yes"></i></td><td><span class="sketch-phone-only sketch-muted">Other </span><i data-icon="check" role="img" aria-label="Yes"></i></td><td><span class="label_acts"><button type="button" class="sketch-icon-button soft" aria-label="Delete Packaging and materials" data-go="delete-confirm"><i data-icon="trash"></i></button><button type="button" class="sketch-icon-button soft" aria-label="Edit Packaging and materials" data-go="edit"><i data-icon="edit"></i></button></span></td></tr>
+        <tr><td>Rent</td><td class="label_off"><span class="label_hide">No</span></td><td><span class="sketch-phone-only sketch-muted">Expenses </span><i data-icon="check" role="img" aria-label="Yes"></i></td><td class="label_off"><span class="label_hide">No</span></td><td><span class="label_acts"><button type="button" class="sketch-icon-button soft" aria-label="Delete Rent" data-go="delete-confirm"><i data-icon="trash"></i></button><button type="button" class="sketch-icon-button soft" aria-label="Edit Rent" data-go="edit"><i data-icon="edit"></i></button></span></td></tr>
+        <tr><td>Services for customers</td><td><span class="sketch-phone-only sketch-muted">Orders </span><i data-icon="check" role="img" aria-label="Yes"></i></td><td class="label_off"><span class="label_hide">No</span></td><td><span class="sketch-phone-only sketch-muted">Other </span><i data-icon="check" role="img" aria-label="Yes"></i></td><td><span class="label_acts"><button type="button" class="sketch-icon-button soft" aria-label="Delete Services for customers" data-go="delete-confirm"><i data-icon="trash"></i></button><button type="button" class="sketch-icon-button soft" aria-label="Edit Services for customers" data-go="edit"><i data-icon="edit"></i></button></span></td></tr>
+        <tr><td>Travel</td><td class="label_off"><span class="label_hide">No</span></td><td><span class="sketch-phone-only sketch-muted">Expenses </span><i data-icon="check" role="img" aria-label="Yes"></i></td><td class="label_off"><span class="label_hide">No</span></td><td><span class="label_acts"><button type="button" class="sketch-icon-button soft" aria-label="Delete Travel" data-go="delete-confirm"><i data-icon="trash"></i></button><button type="button" class="sketch-icon-button soft" aria-label="Edit Travel" data-go="edit"><i data-icon="edit"></i></button></span></td></tr>
+    </table></div>
+    <div class="sketch-panel sketch-frame label_none" data-only="empty"><strong>No categories yet</strong><p>A category is a label that your team gives to an order or an expense. Reports add up each category.</p><button type="button" class="sketch-button" data-go="create"><i data-icon="plus"></i>Create category</button></div>
+  </main>
+  <dialog class="sketch-dialog label_window" aria-labelledby="create_title___state__" data-open-in="create">
+    <h2 id="create_title___state__" style="margin:0">Create a category</h2>
+    <label class="sketch-field">Name<input class="sketch-input" type="text" value="Training"></label>
+    <fieldset><legend class="sketch-muted">Show in</legend><label class="sketch-choice"><input type="checkbox" checked>Orders</label><label class="sketch-choice"><input type="checkbox" checked>Expenses</label><label class="sketch-choice"><input type="checkbox">Other</label></fieldset>
+    <div class="sketch-row"><span class="sketch-spacer"></span><button type="button" class="sketch-button secondary" data-go="table">Cancel</button><button type="button" class="sketch-button" data-go="table" data-sketch-toast="Category created (sample)">Create</button></div>
+  </dialog>
+  <dialog class="sketch-dialog label_window" aria-labelledby="edit_title___state__" data-open-in="edit">
+    <h2 id="edit_title___state__" style="margin:0">Edit "Delivery"</h2>
+    <label class="sketch-field">Name<input class="sketch-input" type="text" value="Delivery"></label>
+    <fieldset><legend class="sketch-muted">Show in</legend><label class="sketch-choice"><input type="checkbox" checked>Orders</label><label class="sketch-choice"><input type="checkbox" checked>Expenses</label><label class="sketch-choice"><input type="checkbox" checked>Other</label></fieldset>
+    <div class="sketch-row"><span class="sketch-spacer"></span><button type="button" class="sketch-button secondary" data-go="table">Cancel</button><button type="button" class="sketch-button" data-go="table" data-sketch-toast="Category saved (sample)">Save</button></div>
+  </dialog>
+  <dialog class="sketch-dialog label_window" aria-labelledby="delete_title___state__" data-open-in="delete-confirm">
+    <h2 id="delete_title___state__" style="margin:0">Delete "Delivery"?</h2>
+    <p style="margin:0">14 records use this category. They keep the name as text, and your team cannot choose it again.</p>
+    <div class="sketch-row"><span class="sketch-spacer"></span><button type="button" class="sketch-button secondary" data-go="table">Cancel</button><button type="button" class="sketch-button" data-go="table" data-sketch-toast="Category deleted (sample)">Delete</button></div>
+  </dialog>
+</template>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+  const state_sections = [...document.querySelectorAll('[data-state]')];
+  const shown_section = () => state_sections.find(section => !section.hidden);
+  // Copy the template into each state that names one. A part with data-only stays only in the states that it names.
+  state_sections.forEach(section => {
+    const state = section.dataset.state;
+    if (!section.dataset.template) return;
+    section.innerHTML = document.getElementById(section.dataset.template).innerHTML.replaceAll('__state__', state);
+    section.querySelectorAll('[data-only]').forEach(part => { if (!part.dataset.only.split(' ').includes(state)) part.remove(); });
+    section.querySelectorAll('[data-open-in]').forEach(layer => { if (layer.dataset.openIn.split(' ').includes(state)) layer.setAttribute('data-open', ''); else layer.remove(); });
+  });
+  // A control with data-go opens a state. A layer that the kit closes in place sends the sketch to the state in data-back.
+  function sync_address() {
+    const section = shown_section(), layer = section.querySelector('[data-open]');
+    if (!layer || !section.dataset.back) return;
+    if (layer.matches('dialog') ? !layer.open : layer.hidden) location.hash = section.dataset.back;
+  }
+  document.addEventListener('click', event => {
+    const opener = event.target.closest('[data-go]');
+    if (opener && opener.dataset.go !== shown_section().dataset.state) location.hash = opener.dataset.go; else sync_address();
+  });
+  document.addEventListener('keydown', sync_address);
+  document.addEventListener('close', sync_address, true);
+  // "Dismiss" takes the offer away in each state, as a saved choice does.
+  document.addEventListener('click', event => {
+    if (event.target.closest('[data-dismiss]')) document.querySelectorAll('[data-offer]').forEach(offer => { offer.hidden = true; });
+  });
+  initSketch();
+</script>

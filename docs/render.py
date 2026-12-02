@@ -32,10 +32,9 @@ FONT_SHA256 = "28258d0621216948416a859d32487ab6ad1c9effa0d08795698e70be3c917630"
 
 # The order of the categories in the README "Template categories" table.
 CATEGORY_ORDER = [
-    "app-shell", "home", "conversation", "list", "catalog", "projects",
-    "project", "search", "menu", "settings", "landing", "notes", "detail",
-    "form", "dashboard", "chart", "board", "checkout", "pricing", "sign-in",
-    "onboarding", "empty", "mobile",
+    "board", "chart", "checkout", "conversation", "dashboard", "empty",
+    "form", "home", "list", "marketing", "menu", "mobile", "notes",
+    "onboarding", "project", "projects", "settings", "sign-in", "support",
 ]
 
 # Wait for the page and every same-origin iframe to finish loading and fonts.

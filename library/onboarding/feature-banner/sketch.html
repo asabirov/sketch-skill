@@ -1,0 +1,69 @@
+<!doctype html>
+<!--
+  Best for: a page that people open each day, where the product tells them one time about a new feature of this page, and they start it or close the news.
+  Row opens: no rows.
+  Related: onboarding/coachmark-tip points at one new part of a screen, and this banner presents a feature with its own action. onboarding/feature-intro-steps and onboarding/feature-intro-benefits take the full page before the first use. notifications/updates-panel lists all the news below the bell. data/list-with-pane is a page with this banner.
+  The banner is one framed box between the title of the page and its content. The left part has a heading, 2 lines of text and one filled button. The right part is a picture of the feature.
+  The close button is at the top right corner of the box. After the close, the content of the page moves up into the room of the banner.
+  Transition values, from transitions.json: none.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feature banner</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* New component: sketch-button soft. A button with a wash and no outline. It is lighter than the outlined button. */
+  [data-sketch] .sketch-button.soft { background: var(--sketch-wash); color: var(--sketch-ink); border-color: transparent; border-radius: 22px 20px 23px 19px / 20px 23px 19px 22px; }
+  [data-sketch] .sketch-button.soft:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+  /* New component: sketch-banner. A box with a heading, a text, one button, a picture and a close button. */
+  [data-sketch] .sketch-banner { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); padding: 0; overflow: hidden; }
+  [data-sketch] .sketch-banner > .text { display: grid; gap: 12px; justify-items: start; padding: 24px; }
+  [data-sketch] .sketch-banner > .text > * { margin: 0; }
+  [data-sketch] .sketch-banner > .text > h2 { padding-right: 44px; font-size: 18px; font-weight: 500; }
+  [data-sketch] .sketch-banner > .picture { display: none; }
+  [data-sketch] .sketch-banner > .close { position: absolute; top: 4px; right: 4px; }
+
+  [data-sketch] .fb_title { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  [data-sketch] .fb_title > h1 { margin: 0; }
+  @media (min-width: 720px) {
+    [data-sketch] .sketch-banner { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+    [data-sketch] .sketch-banner > .picture { display: grid; place-items: center; border: 0; border-radius: 0; min-height: 0; }
+  }
+</style>
+<body data-sketch>
+<section data-state="banner"></section>
+<section data-state="closed" data-closed></section>
+
+<template id="page">
+  <main class="sketch-main sketch-stack">
+    <div class="fb_title"><h1>Cards</h1><button class="sketch-button soft" type="button" data-sketch-toast="The form for a new card opens (sample)"><i data-icon="plus"></i>Create card</button></div>
+    <section class="sketch-banner sketch-panel sketch-frame" aria-label="New feature" data-banner>
+      <div class="text">
+        <h2>Meet single-use cards</h2>
+        <p>Create a virtual card for each one-time purchase. The card closes after its first approved payment, so you do not have to.</p>
+        <button class="sketch-button" type="button" data-sketch-toast="The form for a new card opens (sample)">Create card</button>
+      </div>
+      <div class="picture sketch-placeholder sketch-ground">Picture of the feature</div>
+      <button class="sketch-icon-button close" type="button" aria-label="Close the banner" data-banner-close><i data-icon="close"></i></button>
+    </section>
+    <div class="sketch-placeholder" style="min-height:280px" tabindex="-1" data-content>Content of the page</div>
+  </main>
+</template>
+
+<script>
+  function fill(section) {
+    section.innerHTML = document.getElementById('page').innerHTML;
+    const banner = section.querySelector('[data-banner]');
+    section.querySelector('[data-banner-close]').addEventListener('click', () => {
+      banner.hidden = true;
+      /* The focus goes to the content, because the close button is gone. */
+      section.querySelector('[data-content]').focus();
+    });
+    if ('closed' in section.dataset) banner.hidden = true;
+  }
+
+  document.querySelectorAll('[data-state]').forEach(fill);
+</script>
+<script src="../../../assets/sketch.js"></script>

@@ -3,7 +3,7 @@
 Captured: 2026-11-22, from public pictures
 Best for: a person who manages a shared account, such as a family or a small team, sees each member with a role and the last activity, invites a member with a role, decides on a request to join, and signs a member out of one device or of all devices. For the profile that other members see, use `profile/member-profile`.
 Row opens: on the record's own page. Each row of the source ends with a chevron and opens the page of the person. The help text of the source says that this page shows the join date and the action that made the person join.
-Related: `profile/member-profile`, the public page of a member. `settings/settings-modal`, a settings window that can hold this list for a shared workspace. `account/connected-apps`, a list of outside apps with a disconnect after a confirmation.
+Related: `profile/member-profile`, the public page of a member. `settings/settings`, a settings window that can hold this list for a shared workspace. `settings/connected-apps`, a list of outside apps with a disconnect after a confirmation.
 
 ## States
 
@@ -66,7 +66,7 @@ The source gives only still pictures, so no value is measured. `transitions.json
 - Each decision about one person happens on the page of that person: the name and the email, the role, the devices, Remove, and Approve or Decline for a request. The list holds only the actions for many people at once.
 - Each role field shows the icon of the role, and its menu gives one line about what each role can do. An admin then chooses a role without a separate help page.
 - Keep these parts when the look changes: the status word after the name, the chevron that opens the person, the floating bar of actions for checked rows, the 2 tabs of the invite dialog, the role field with icons, Send invite that stays off until an email is typed, Edit on the person page, the devices on the person page with Sign out on each device, and a Remove confirmation with a check box.
-- The pattern has no side list and no top bar. The product puts the page in its own frame, such as `settings/settings-modal`.
+- The pattern has no side list and no top bar. The product puts the page in its own frame, such as `settings/settings`.
 - Left out to make the pattern general: the side list of the admin area and the account switch, the back and forward arrows, the seat type pictures, the access column for paid credits, the billing group column and filter, the billing cycle, charge, last edit and workspace filters, the download of a file of members, the user groups tab, and the change workspace and change billing group actions.
 - The role column of the source holds a paid seat type. The sketch uses a role in its place, because each product with members has roles.
 - The sketch keeps no brand, no colour and no picture of the source. All words are sample content.

@@ -1,0 +1,114 @@
+<!doctype html>
+<!--
+  Best for: a money product where a person brings money in from outside, and must choose between a few ways that differ in speed and effort.
+  Row opens: no rows. A method row is a link to the screen of that method.
+  Related: pickers/option-row-cards is the row card alone, in each of its forms. navigation/action-menu has the Deposit row that opens this page. data/record-page shows the same account numbers on the page of one account.
+  A full page with a close button: the fastest method is an open card with the account, 2 numbers with a copy button inside each field, a filled download button and a quiet button. Each other method is a row card with a glyph in a round wash and a chevron.
+  Transition values, from transitions.json: none. The copy button shows a check mark at once.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add funds methods</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* New component: sketch-button quiet. A text button with no outline and no fill. */
+  [data-sketch] .sketch-button.quiet { padding-inline: 10px; background: none; border-color: transparent; color: var(--sketch-ink); }
+  [data-sketch] .sketch-button.quiet:hover:not(:disabled) { background: var(--sketch-wash); }
+  /* New component: sketch-disc. An icon in a small round wash. It is a mark, not a control. */
+  [data-sketch] .sketch-disc { display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--sketch-wash); }
+  [data-sketch] .sketch-disc .sketch-icon { width: 16px; height: 16px; }
+  /* New component: sketch-row-card. A whole row that is one link: a sketch-disc, a title with an optional badge, an optional second line, and a chevron at the end. */
+  [data-sketch] :is(a, button).sketch-row-card:not(.sketch-button) { display: flex; justify-content: flex-start; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 12px 16px;
+    background: none; color: inherit; text-align: left; text-decoration: none; cursor: pointer; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); }
+  [data-sketch] :is(a, button).sketch-row-card:hover { background: var(--sketch-wash); }
+  [data-sketch] .sketch-row-card > span:not(.sketch-disc) { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  [data-sketch] .sketch-row-card b { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 500; }
+  [data-sketch] .sketch-row-card small { color: var(--sketch-muted); font-size: 13px; }
+  /* New component: sketch-input-group. One field frame that holds a value or an input, with a sketch-addon before it or after it. An addon after the value has a line at its left. */
+  [data-sketch] .sketch-input-group { display: flex; align-items: stretch; min-height: 44px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 6px 16px 5px 15px / 15px 5px 17px 6px; color: var(--sketch-ink); }
+  [data-sketch] .sketch-input-group > :is(.sketch-input, output) { flex: 1; min-width: 0; min-height: 40px; padding: 10px 12px; border: 0; }
+  [data-sketch] .sketch-addon { display: inline-grid; place-items: center; flex: none; padding: 0 0 0 12px; background: none; border: 0; color: var(--sketch-muted); white-space: nowrap; }
+  [data-sketch] .sketch-addon:last-child { min-width: 44px; padding: 0 12px; border-left: 1px solid var(--sketch-muted); border-radius: 0 16px 15px 0; color: var(--sketch-ink); }
+  [data-sketch] button.sketch-addon { cursor: pointer; }
+  [data-sketch] button.sketch-addon:hover { background: var(--sketch-wash); }
+
+  [data-sketch] .af_top { display: flex; align-items: center; padding: 8px 16px; }
+  [data-sketch] .af_card { display: grid; gap: 16px; padding: 20px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); }
+  [data-sketch] .af_card h2, [data-sketch] .af_card p { margin: 0; }
+  [data-sketch] .af_card h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 18px; }
+  [data-sketch] .af_time { color: var(--sketch-muted); font-size: 13px; }
+  [data-sketch] .af_two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+  [data-sketch] .af_card select.sketch-input { width: 100%; max-width: none; }
+  [data-sketch] .af_two output { font-variant-numeric: tabular-nums; }
+  /* The copy button holds 2 marks of the same size. The check shows for 2 seconds, so no part moves. */
+  [data-sketch] [data-copy] > :last-child, [data-sketch] [data-copy].af_done > :first-child { display: none; }
+  [data-sketch] [data-copy].af_done > :last-child { display: inline; }
+  [data-sketch] .af_said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  [data-sketch] .af_rows { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+  @media (max-width: 599px) { [data-sketch] .af_two { grid-template-columns: minmax(0, 1fr); } }
+</style>
+<body data-sketch>
+<section data-state="methods"></section>
+<section data-state="copied" data-copied></section>
+
+<script>
+  /* More glyphs for the kit: each is one path on the 24 px grid of the kit icons. */
+  window.sketchGlyphs = {
+    transfer: 'M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4',
+    'check-paper': 'M3 7h18v10H3zM6 14h6M15 11h3',
+    sign: 'M4 16c3-7 5.500-9 6.500-8s-2.500 7-.5 7 3-4 4.500-4-.5 3.500 1.500 3.500H20M4 20h16',
+  };
+  const numbers = {'Main account': ['110 000 019', '4821'], 'Savings': ['110 000 019', '7730']};
+  const rows = [
+    ['transfer', 'Bank transfer', 'Most common', 'Arrives in 1 to 3 business days.', 'The screen for a bank transfer opens'],
+    ['check-paper', 'Check deposit', '', 'Shows in 4 to 5 business days.', 'The screen for a check deposit opens'],
+    ['', 'Invoice', '', '', 'The form for an invoice opens'],
+    ['sign', 'Investment agreement', '', '', 'The form for an investment agreement opens'],
+  ];
+
+  function fill(section) {
+    const id = section.dataset.state;
+    const copy = (name, label) => `
+      <div class="sketch-field"><span id="${name}_${id}">${label}</span>
+        <span class="sketch-input-group"><output aria-labelledby="${name}_${id}" data-${name}></output><button class="sketch-addon" type="button" aria-label="Copy the ${label.toLowerCase()}" data-copy><i data-icon="copy"></i><i data-icon="check"></i></button></span></div>`;
+    section.innerHTML = `
+      <header class="af_top"><strong>[Product]</strong><span class="sketch-spacer"></span><button class="sketch-icon-button" type="button" aria-label="Close" data-sketch-toast="The page before this page returns (sample)"><i data-icon="close"></i></button></header>
+      <main class="sketch-narrow" style="--width:480px">
+        <h1>Add funds to your accounts</h1>
+        <div class="af_card">
+          <div><h2>Wire transfer <span class="sketch-badge">Fastest</span></h2><p class="af_time">Arrives in 1 to 2 business days.</p></div>
+          <label class="sketch-field">Receiving account <select class="sketch-input" data-account><option value="Main account">Main account ••4821</option><option value="Savings">Savings ••7730</option></select></label>
+          <div class="af_two">${copy('routing', 'Routing number')}${copy('account', 'Account number')}</div>
+          <div class="sketch-row"><button class="sketch-button" type="button" data-sketch-toast="A document with the wire instructions downloads (sample)"><i data-icon="download"></i>Wire instructions</button><button class="sketch-button quiet" type="button" data-sketch-toast="The bank name, the bank address and the full account number show (sample)">View more details</button></div>
+          <span class="af_said" role="status" data-said></span>
+        </div>
+        <ul class="af_rows">${rows.map(r => `
+          <li><a class="sketch-row-card" href="#${id}" data-sketch-toast="${r[4]} (sample)"><span class="sketch-disc">${r[0] ? `<i data-glyph="${r[0]}"></i>` : '<i data-icon="arrow-right"></i>'}</span><span><b>${r[1]}${r[2] ? ` <span class="sketch-badge">${r[2]}</span>` : ''}</b>${r[3] ? `<small>${r[3]}</small>` : ''}</span><i data-icon="chevron-right"></i></a></li>`).join('')}
+        </ul>
+      </main>`;
+    const $ = sel => section.querySelector(sel);
+    let timer = null;
+
+    function show() {
+      const n = numbers[$('select[data-account]').value];
+      $('[data-routing]').textContent = n[0];
+      $('output[data-account]').textContent = `•••• •••• ${n[1]}`;
+    }
+    function said(button, keep) {
+      section.querySelectorAll('[data-copy]').forEach(b => b.classList.remove('af_done'));
+      button.classList.add('af_done');
+      $('[data-said]').textContent = 'Copied';
+      clearTimeout(timer);
+      if (!keep) timer = setTimeout(() => { button.classList.remove('af_done'); $('[data-said]').textContent = ''; }, 2000);
+    }
+    $('select[data-account]').addEventListener('change', show);
+    section.addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if (b) said(b, false); });
+    show();
+    if ('copied' in section.dataset) said($('[data-copy]'), true);
+  }
+
+  document.querySelectorAll('[data-state]').forEach(fill);
+</script>
+<script src="../../../assets/sketch.js"></script>

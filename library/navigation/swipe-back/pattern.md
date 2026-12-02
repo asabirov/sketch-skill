@@ -3,7 +3,7 @@
 Captured: 2026-11-20, recorded by an agent
 Best for: a phone app where a person goes into a record and comes back with one thumb, without a reach to the top of the screen.
 Row opens: on the record's own page
-Related: `navigation/swipe-back-full-width` starts the drag at each point of the page. `navigation/swipe-back-labelled` shows the name of the list on the Back button. `chat/chat-list` draws the list.
+Related: `navigation/swipe-back` starts the drag at each point of the page. `navigation/swipe-back` shows the name of the list on the Back button. `communication/chat-list` draws the list.
 
 ## States
 
@@ -22,7 +22,7 @@ Related: `navigation/swipe-back-full-width` starts the drag at each point of the
 ## Hard cases
 
 - Start outside the edge: a drag that starts more than 24 px from the left edge does not move the page.
-- Sheet: an open sheet does not move sideways. A drag down on its head closes it, as `sheets/bottom-sheet` shows.
+- Sheet: an open sheet does not move sideways. A drag down on its head closes it, as `navigation/bottom-sheet` shows.
 - Stopped gesture: if the system stops the gesture, the page goes back to its position.
 - Wide screen: from 736 px, the source keeps the list beside the page.
 - Reduced motion: the page still follows the finger. After the release, the source shows the end position at once.
@@ -35,3 +35,9 @@ Related: `navigation/swipe-back-full-width` starts the drag at each point of the
 - The page stays under the finger with no delay. The person can stop and let the page go back.
 - One third of the width, or a short fast flick, is sufficient. A full drag across the screen is not necessary.
 - The list and the content of the page are not part of this pattern. The sketch draws each as a plain box. A tap on the box of the list opens the page.
+
+## Variations
+
+- `base`: the states of the variation `base`.
+- `full-width`: the states of the variation `full-width`.
+- `labelled`: the states of the variation `labelled`.

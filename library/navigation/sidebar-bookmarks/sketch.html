@@ -1,0 +1,134 @@
+<!doctype html>
+<!--
+  Best for: a tool with many pages and records, where each person keeps the few pages of their own day one click away in the side list.
+  Row opens: on the record's own page. A bookmark is a link to a page or to the page of one record.
+  Related: layouts/app-frame is the frame that holds this group at the end of the side list. navigation/topics-tree is a side list of the sections that each member sees.
+  Transition values, from transitions.json: the file has no record. The help window, the button and the new row change at once, 0 ms. estimated.
+  New components, for a later kit issue: sketch-tooltip, sketch-icon-button soft, glyphs bookmark and grid-plus.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sidebar bookmarks</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* New component: sketch-tooltip. One filled line above its control. It shows on hover and on keyboard focus, and it takes no room in the layout. */
+  [data-sketch] .sketch-tooltip-anchor { position: relative; display: inline-flex; }
+  [data-sketch] .sketch-tooltip { position: absolute; z-index: 3; bottom: calc(100% + 8px); left: 50%; translate: -50% 0; width: max-content; max-width: min(260px, calc(100vw - 32px)); padding: 6px 12px; border-radius: var(--sketch-wobble); background: var(--sketch-ink); color: var(--sketch-page); font-size: 13px; font-weight: 400; visibility: hidden; }
+  [data-sketch] .sketch-tooltip::after { content: ""; position: absolute; top: 100%; left: 50%; translate: -50% 0; border: 6px solid transparent; border-top-color: var(--sketch-ink); border-bottom: 0; }
+  [data-sketch] .sketch-tooltip.end { left: auto; right: 0; translate: none; }
+  [data-sketch] .sketch-tooltip.end::after { left: auto; right: 16px; translate: none; }
+  [data-sketch] .sketch-tooltip-anchor:is(:hover, :focus-within) .sketch-tooltip { visibility: visible; }
+  /* New component: sketch-icon-button soft. A small round icon button with a wash. Its target is 44 px. */
+  [data-sketch] .sketch-icon-button.soft { position: relative; width: 32px; height: 32px; border-radius: 50%; background: var(--sketch-wash); }
+  [data-sketch] .sketch-icon-button.soft::after { content: ""; position: absolute; inset: -6px; }
+  [data-sketch] .sketch-icon-button.soft:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+  [data-sketch] .sketch-icon-button.soft .sketch-icon { width: 16px; height: 16px; }
+  /* The button of the label is a small tile, as in the capture. */
+  [data-sketch] .mark_head .sketch-icon-button.soft { width: 28px; height: 28px; border-radius: var(--sketch-wobble); }
+
+  [data-sketch] .mark_shell { display: grid; min-height: 100vh; align-content: start; }
+  /* On a narrow screen the side list is below the page in this sketch, so a new bookmark row moves no part of the page. In a product, the list is in the side menu. */
+  [data-sketch] .mark_side { order: 1; display: grid; align-content: start; gap: 12px; padding: 16px 12px; border-top: 1px solid var(--sketch-wash); background: color-mix(in srgb, var(--sketch-wash) 35%, var(--sketch-page)); }
+  [data-sketch] .mark_head { display: flex; align-items: center; min-height: 36px; padding: 0 4px 0 12px; }
+  [data-sketch] .mark_title { margin: 0; font-size: 13px; font-weight: 400; color: var(--sketch-muted); }
+  [data-sketch] .mark_links { display: grid; gap: 2px; }
+  [data-sketch] .mark_links a { display: flex; align-items: start; gap: 12px; min-height: 40px; padding: 8px 12px; border-radius: var(--sketch-wobble); text-decoration: none; }
+  [data-sketch] .mark_links a:hover { background: var(--sketch-wash); }
+  [data-sketch] .mark_links a[aria-current] { font-weight: 600; background: var(--sketch-wash); }
+  [data-sketch] .mark_links .sketch-icon { flex: none; width: 18px; height: 18px; margin-top: 3px; }
+  [data-sketch] .mark_links a > span { display: grid; min-width: 0; }
+  [data-sketch] .mark_links a > span > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  [data-sketch] .mark_links a > span > span + span { font-size: 13px; font-weight: 400; }
+  [data-sketch] .mark_none { margin: 0; padding: 0 12px; }
+  [data-sketch] .mark_learn { width: min(360px, calc(100vw - 16px)); padding: 8px 8px 20px; gap: 16px; }
+  [data-sketch] .mark_learn > :is(strong, p) { margin: 0; padding: 0 12px; }
+  [data-sketch] .mark_learn strong { font-size: 17px; }
+  [data-sketch] .mark_learn p .sketch-icon { width: 16px; height: 16px; padding: 2px; border-radius: 4px; background: var(--sketch-wash); vertical-align: -5px; }
+  /* The picture in the help window is one picture box. The source shows a picture there, not controls. */
+  [data-sketch] .mark_picture { min-height: 180px; padding: 16px; text-align: center; }
+  [data-sketch] .mark_back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; text-decoration: none; }
+  [data-sketch] .mark_page_title { display: flex; align-items: center; gap: 12px; }
+  [data-sketch] .mark_page_title h1 { margin: 0; }
+  [data-sketch] .mark_button[aria-pressed="true"] .sketch-icon path { fill: currentColor; }
+  @media (min-width: 1000px) {
+    [data-sketch] .mark_shell { grid-template-columns: 248px minmax(0, 1fr); align-content: stretch; }
+    [data-sketch] .mark_side { order: 0; border-top: 0; border-right: 1px solid var(--sketch-wash); }
+  }
+</style>
+<body data-sketch>
+<!-- The page script copies the template into each state. -->
+<section class="mark_shell" data-state="list" data-template="shell"></section>
+<section class="mark_shell" data-state="learn-open" data-template="shell" data-back="list"></section>
+<section class="mark_shell" data-state="added" data-template="shell"></section>
+<section class="mark_shell" data-state="empty" data-template="shell"></section>
+
+<template id="shell">
+  <aside class="mark_side" aria-label="Side list">
+    <div class="sketch-placeholder" style="min-height:96px;padding:8px;font-size:13px;text-align:center;overflow-wrap:anywhere">Head and links of the side list. Pattern: layouts/app-frame</div>
+    <div class="sketch-stack" style="gap:4px">
+      <div class="mark_head">
+        <h2 class="mark_title">Bookmarks</h2><span class="sketch-spacer"></span>
+        <button type="button" class="sketch-icon-button soft" aria-label="About bookmarks" data-sketch-popover="learn___state__" data-go="learn-open"><i data-glyph="grid-plus"></i></button>
+      </div>
+      <div class="sketch-popover mark_learn" id="learn___state__" aria-label="About bookmarks" data-open-in="learn-open">
+        <div class="sketch-placeholder mark_picture" role="img" aria-label="Picture of a page title with the bookmark button after it">Picture: the bookmark button after the title of a page</div>
+        <strong>Add bookmarks from each page</strong>
+        <p class="sketch-muted">Look for the <i data-glyph="bookmark" aria-label="bookmark"></i> button near the title of a page. Add the pages of your day that the side list does not show, such as the page of one customer.</p>
+      </div>
+      <nav class="mark_links" aria-label="Bookmarks" data-only="list learn-open added">
+        <a href="#list"><i data-glyph="bookmark"></i><span><span>Reports</span></span></a>
+        <a href="#list"><i data-glyph="bookmark"></i><span><span>Open invoices</span></span></a>
+        <a href="#list"><i data-glyph="bookmark"></i><span><span>Late orders</span></span></a>
+        <a href="#list"><i data-glyph="bookmark"></i><span><span>Lakeside Books and Stationery</span><span class="sketch-muted">3 open orders</span></span></a>
+        <a href="#added" aria-current="page" data-only="added"><i data-glyph="bookmark"></i><span><span>Pine Street Cafe</span><span class="sketch-muted">1 open order</span></span></a>
+      </nav>
+      <p class="sketch-muted mark_none" data-only="empty">No bookmarks yet. Add a page with the bookmark button near its title.</p>
+    </div>
+  </aside>
+  <main class="sketch-main">
+    <div>
+      <a class="mark_back" href="#__state__"><i data-icon="chevron-left"></i>Customers</a>
+      <div class="mark_page_title">
+        <h1>Pine Street Cafe</h1>
+        <span class="sketch-tooltip-anchor" data-only="list learn-open empty"><button type="button" class="sketch-icon-button soft mark_button" aria-pressed="false" aria-label="Add bookmark" data-go="added"><i data-glyph="bookmark"></i></button><span class="sketch-tooltip" aria-hidden="true">Add bookmark</span></span>
+        <span class="sketch-tooltip-anchor" data-only="added"><button type="button" class="sketch-icon-button soft mark_button" aria-pressed="true" aria-label="Remove bookmark" data-go="list"><i data-glyph="bookmark"></i></button><span class="sketch-tooltip" aria-hidden="true">Remove bookmark</span></span>
+      </div>
+    </div>
+    <div class="sketch-placeholder" style="min-height:240px">Page of the customer</div>
+  </main>
+</template>
+
+<script>
+  window.sketchGlyphs = {
+    bookmark: 'M7 4h10v16l-5-4-5 4z',
+    'grid-plus': 'M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM16.5 14v5M14 16.5h5'
+  };
+</script>
+<script src="../../../assets/sketch.js"></script>
+<script>
+  const state_sections = [...document.querySelectorAll('[data-state]')];
+  const shown_section = () => state_sections.find(section => !section.hidden);
+  // Copy the template into each state that names one. A part with data-only stays only in the states that it names.
+  state_sections.forEach(section => {
+    const state = section.dataset.state;
+    if (!section.dataset.template) return;
+    section.innerHTML = document.getElementById(section.dataset.template).innerHTML.replaceAll('__state__', state);
+    section.querySelectorAll('[data-only]').forEach(part => { if (!part.dataset.only.split(' ').includes(state)) part.remove(); });
+    section.querySelectorAll('[data-open-in]').forEach(layer => { if (layer.dataset.openIn.split(' ').includes(state)) layer.setAttribute('data-open', ''); });
+  });
+  // A control with data-go opens a state. A layer that the kit closes in place sends the sketch to the state in data-back.
+  function sync_address() {
+    const section = shown_section(), layer = section.querySelector('[data-open]');
+    if (!layer || !section.dataset.back) return;
+    if (layer.matches('dialog') ? !layer.open : layer.hidden) location.hash = section.dataset.back;
+  }
+  document.addEventListener('click', event => {
+    const opener = event.target.closest('[data-go]');
+    if (opener && opener.dataset.go !== shown_section().dataset.state) location.hash = opener.dataset.go; else sync_address();
+  });
+  document.addEventListener('keydown', sync_address);
+  document.addEventListener('close', sync_address, true);
+  initSketch();
+</script>

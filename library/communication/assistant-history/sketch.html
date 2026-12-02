@@ -1,0 +1,151 @@
+<!doctype html>
+<!--
+  Best for: an assistant where a person starts many short conversations and sometimes needs an old answer again. One button of the assistant page opens the past conversations with a search, and the page keeps its place.
+  Row opens: on the record's own page. A past conversation opens on the page of the assistant, in the place of the open one. The source shows no row, so this is the designer's choice.
+  Related: communication/assistant-page holds the history button. communication/conversation-pane shows the conversations in a list beside the open one, at all times. communication/chat-list is a full screen of chats on a phone.
+  Transition values, from transitions.json:
+  - empty: the frame of the question field goes from its focus look to its rest look, border-color 200 ms, ease-in-out. measured. The focus moves to the search field then.
+  - The list shows at once and goes at once. 0 ms. estimated.
+  New components, for a later kit issue: sketch-icon-button soft, sketch-input-group with sketch-addon. Glyphs: history, arrow-up.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assistant history</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<script>
+  window.sketchGlyphs = {
+    history: 'M4 5v4h4M4.600 9a8 8 0 1 1-0.600 3M12 8v4l3 2',
+    'arrow-up': 'M12 19V5M6 11l6-6 6 6',
+  };
+</script>
+<style>
+  /* New component: sketch-icon-button soft. A small round icon button with a wash. Its target is 44 px. */
+  [data-sketch] .sketch-icon-button.soft { position: relative; width: 32px; height: 32px; border-radius: 50%; background: var(--sketch-wash); }
+  [data-sketch] .sketch-icon-button.soft::after { content: ""; position: absolute; inset: -6px; }
+  [data-sketch] .sketch-icon-button.soft:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+  [data-sketch] .sketch-icon-button.soft .sketch-icon { width: 16px; height: 16px; }
+  /* New component: sketch-input-group. One field frame that holds a value or an input, with a sketch-addon before it or after it. An addon after the value has a line at its left. */
+  [data-sketch] .sketch-input-group { display: flex; align-items: stretch; min-height: 44px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 6px 16px 5px 15px / 15px 5px 17px 6px; color: var(--sketch-ink); }
+  [data-sketch] .sketch-input-group > :is(.sketch-input, output) { flex: 1; min-width: 0; min-height: 40px; padding: 10px 12px; border: 0; }
+  [data-sketch] .sketch-input-group > .sketch-input:focus-visible { outline: 0; }
+  [data-sketch] .sketch-input-group:focus-within { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
+  [data-sketch] .sketch-addon { display: inline-grid; place-items: center; flex: none; padding: 0 0 0 12px; background: none; border: 0; color: var(--sketch-muted); white-space: nowrap; }
+  [data-sketch] .sketch-addon:last-child { min-width: 44px; padding: 0 12px; border-left: 1px solid var(--sketch-muted); border-radius: 0 16px 15px 0; color: var(--sketch-ink); }
+  [data-sketch] button.sketch-addon { cursor: pointer; }
+  [data-sketch] button.sketch-addon:hover { background: var(--sketch-wash); }
+
+  [data-sketch] .history_bar { padding: 8px 16px; }
+  [data-sketch] .history_bar [aria-expanded="true"] { background: var(--sketch-wash); }
+  [data-sketch] .history_main { display: grid; justify-items: center; gap: 20px; width: 100%; max-width: 920px; margin: 0 auto; padding: 120px 16px 96px; box-sizing: border-box; }
+  [data-sketch] .history_main > .sketch-placeholder { width: min(500px, 100%); min-height: 96px; }
+  /* The question field has a muted frame at rest and a dark frame with the focus. The change takes the time of transitions.json. */
+  [data-sketch] .history_field { align-items: center; width: min(500px, 100%); box-sizing: border-box; border-color: var(--sketch-muted); border-radius: 24px 22px 25px 21px / 22px 25px 21px 24px; }
+  [data-sketch] .history_field:focus-within { border-color: var(--sketch-ink); outline: 0; }
+  [data-sketch] .history_field > .sketch-addon { align-self: stretch; padding: 0 4px 0 14px; border-radius: 24px 0 0 24px; }
+  [data-sketch] .history_field > .sketch-icon-button.soft { margin-right: 6px; }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .history_field { transition: border-color 200ms ease-in-out; }
+  }
+  [data-sketch] .history_panel { width: min(320px, calc(100vw - 16px)); padding: 0; gap: 0; }
+  [data-sketch] .history_search { display: flex; align-items: center; gap: 8px; padding: 0 12px; border-bottom: 1px solid var(--sketch-wash); color: var(--sketch-muted); }
+  [data-sketch] .history_search .sketch-icon { flex: none; width: 16px; height: 16px; }
+  [data-sketch] .history_search input { flex: 1; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; color: var(--sketch-ink); font: inherit; font-size: 14px; }
+  [data-sketch] .history_search input:focus-visible { outline: 0; }
+  [data-sketch] .history_search:focus-within { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: -3px; border-radius: var(--sketch-wobble); }
+  [data-sketch] .history_list { display: grid; max-height: 280px; margin: 0; padding: 4px; overflow-y: auto; list-style: none; }
+  [data-sketch] .history_row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 4px 8px; border: 0; border-radius: var(--sketch-wobble); background: none; color: inherit; font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+  [data-sketch] .history_row:hover, [data-sketch] .history_row[aria-current] { background: var(--sketch-wash); }
+  [data-sketch] .history_row > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  [data-sketch] .history_row > time { flex: none; color: var(--sketch-muted); font-size: 13px; }
+  [data-sketch] .history_none { margin: 0; padding: 12px 14px; color: var(--sketch-muted); font-size: 14px; }
+</style>
+<body data-sketch>
+<section data-state="closed"></section>
+<section data-state="empty" data-back="closed"></section>
+<section data-state="list" data-back="closed"></section>
+<section data-state="filtered" data-back="closed" data-search="invoice"></section>
+
+<template id="page">
+  <header class="sketch-row history_bar">
+    <button type="button" class="sketch-icon-button" aria-label="Past conversations" data-sketch-popover="history___state__" data-go="__next__"><i data-glyph="history"></i></button>
+    <div class="sketch-popover history_panel" id="history___state__" aria-label="Past conversations" data-open-in="empty list filtered">
+      <label class="history_search"><i data-icon="search"></i><input type="search" placeholder="Search past conversations" aria-label="Search past conversations" data-search-field></label>
+      <ul class="history_list" data-only="closed list filtered" aria-label="Past conversations">
+        <li><button type="button" class="history_row" aria-current="true" data-sketch-toast="This conversation is open (sample)"><span>Unpaid invoices of May</span><time>Today</time></button></li>
+        <li><button type="button" class="history_row" data-sketch-toast="Opens this conversation on the page (sample)"><span>Orders that came in this week</span><time>Yesterday</time></button></li>
+        <li><button type="button" class="history_row" data-sketch-toast="Opens this conversation on the page (sample)"><span>Add Tom Reyes to the team</span><time>12 May</time></button></li>
+        <li><button type="button" class="history_row" data-sketch-toast="Opens this conversation on the page (sample)"><span>Largest costs of the last quarter</span><time>3 May</time></button></li>
+        <li><button type="button" class="history_row" data-sketch-toast="Opens this conversation on the page (sample)"><span>Invoice for the studio order</span><time>28 April</time></button></li>
+      </ul>
+      <p class="history_none" role="status" data-none><span data-only="empty">No recent conversations</span><span data-only="closed list filtered">No conversation has these words</span></p>
+    </div>
+  </header>
+  <main class="history_main">
+    <form class="sketch-input-group history_field" data-ask>
+      <button type="button" class="sketch-addon" aria-label="Attach a file" data-sketch-toast="Opens the file list (sample)"><i data-icon="plus"></i></button>
+      <input class="sketch-input" type="text" aria-label="Question or command" placeholder="Ask a question or give a command" data-question-field>
+      <button type="submit" class="sketch-icon-button soft" aria-label="Send"><i data-glyph="arrow-up"></i></button>
+    </form>
+    <div class="sketch-placeholder">Example questions. Pattern: communication/starter-prompts</div>
+  </main>
+</template>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+  const state_sections = [...document.querySelectorAll('[data-state]')];
+  const shown_section = () => state_sections.find(section => !section.hidden);
+  // Copy the page into each state. A part with data-only stays only in the states that it names.
+  // The history button of the closed state opens the list. In each other state it closes the list.
+  state_sections.forEach(section => {
+    const state = section.dataset.state;
+    section.innerHTML = document.getElementById('page').innerHTML.replaceAll('__state__', state).replaceAll('__next__', state === 'closed' ? 'list' : state);
+    section.querySelectorAll('[data-only]').forEach(part => { if (!part.dataset.only.split(' ').includes(state)) part.remove(); });
+    section.querySelectorAll('[data-open-in]').forEach(layer => { if (layer.dataset.openIn.split(' ').includes(state)) layer.setAttribute('data-open', ''); });
+    if (section.dataset.search) section.querySelector('[data-search-field]').value = section.dataset.search;
+    filter_rows(section);
+  });
+  // The search keeps each conversation that has the typed words in its title. With no match, one line says so.
+  function filter_rows(section) {
+    const words = section.querySelector('[data-search-field]').value.trim().toLowerCase();
+    const rows = [...section.querySelectorAll('.history_list > li')];
+    rows.forEach(row => { row.hidden = !row.textContent.toLowerCase().includes(words); });
+    section.querySelector('[data-none]').hidden = rows.some(row => !row.hidden);
+  }
+  document.addEventListener('input', event => { if (event.target.matches('[data-search-field]')) filter_rows(shown_section()); });
+  // A control with data-go opens a state. A list that the kit closes in place sends the sketch to the state in data-back.
+  function sync_address() {
+    const section = shown_section(), layer = section.querySelector('[data-open]');
+    if (!layer || !section.dataset.back) return;
+    if (layer.hidden) location.hash = section.dataset.back;
+  }
+  document.addEventListener('click', event => {
+    const opener = event.target.closest('[data-go]');
+    if (opener && opener.dataset.go !== shown_section().dataset.state) location.hash = opener.dataset.go; else sync_address();
+  });
+  document.addEventListener('keydown', sync_address);
+  // The Arrow Down key goes from the search field to the first conversation, and from one conversation to the next one. The Arrow Up key goes back.
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    const panel = event.target.closest('.history_panel');
+    if (!panel) return;
+    const stops = [panel.querySelector('[data-search-field]'), ...panel.querySelectorAll('li:not([hidden]) .history_row')];
+    const next = stops[stops.indexOf(event.target) + (event.key === 'ArrowDown' ? 1 : -1)];
+    if (next) { event.preventDefault(); next.focus(); }
+  });
+  // The closed page has the focus in the question field. An open list has the focus in its search field.
+  function name_state() {
+    const section = shown_section();
+    const open = section.dataset.state !== 'closed';
+    section.querySelector('[data-sketch-popover]').setAttribute('aria-expanded', open);
+    section.querySelector(open ? '[data-search-field]' : '[data-question-field]').focus();
+  }
+  // A sandboxed frame does not send the submit event. So the send button and the Enter key call the same code.
+  function ask(event) { event.preventDefault(); sketchToast('Sends the question. Pattern: communication/assistant-page (sample)'); }
+  document.addEventListener('click', event => { if (event.target.closest('[data-ask] [type="submit"]')) ask(event); });
+  document.addEventListener('keydown', event => { if (event.key === 'Enter' && event.target.matches('[data-ask] input')) ask(event); });
+  addEventListener('hashchange', () => requestAnimationFrame(name_state));
+  initSketch();
+  name_state();
+</script>

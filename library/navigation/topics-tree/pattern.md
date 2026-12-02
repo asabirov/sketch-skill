@@ -3,7 +3,7 @@
 Captured: 2026-11-20, recorded by an agent
 Best for: a chat product that sorts the messages of a channel into topics, where a person goes to one topic of one channel.
 Row opens: on the record's own page
-Related: `navigation/topics-tree-collapsible` hides and shows the topics of a channel. `navigation/topics-tree-side-pane` keeps the tree beside the page of the topic.
+Related: `navigation/topics-tree` hides and shows the topics of a channel. `navigation/topics-tree` keeps the tree beside the page of the topic.
 
 ## States
 
@@ -23,7 +23,7 @@ Related: `navigation/topics-tree-collapsible` hides and shows the topics of a ch
 - Channel with no topics: the row shows with no tree line below it.
 - Last topic: the tree line stops at the last topic of the channel. It does not go on to the next channel.
 - Long name: in the narrow column of the wide layout, a long channel name ends with an ellipsis. The count stays visible.
-- Wide screen: from 736 px, the source keeps the tree in a column beside the page, and the open row keeps the soft fill. `navigation/topics-tree-side-pane` draws this layout.
+- Wide screen: from 736 px, the source keeps the tree in a column beside the page, and the open row keeps the soft fill. `navigation/topics-tree` draws this layout.
 - Reduced motion: the source plays none of these animations.
 - Empty, error and slow network: the source shows no such state. The `empty` state is drawn.
 
@@ -32,5 +32,10 @@ Related: `navigation/topics-tree-collapsible` hides and shows the topics of a ch
 - The tree line shows which channel a topic is part of, with no indent text and no second screen. Keep the line when the look changes.
 - The soft fill marks only where the person is. A count marks where new messages are. Keep these two marks different.
 - A channel row and a topic row open a page in the same way. Thus the person does not learn two rules.
-- The sketch leaves out the Back button of the source tree, which goes to the menu of that app. The marks on an avatar are in `chat/avatar-badges`.
+- The sketch leaves out the Back button of the source tree, which goes to the menu of that app. The marks on an avatar are in `communication/avatar-badges`.
 - The content of the page is not part of this pattern. The sketch draws it as a plain box.
+
+## Variations
+
+- `base`: the states of the variation `base`.
+- `collapsible`: the states of the variation `collapsible`.

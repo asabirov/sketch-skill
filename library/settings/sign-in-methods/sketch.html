@@ -1,0 +1,145 @@
+<!doctype html>
+<!--
+  Best for: a product that holds money or private data, where each person manages the ways that prove who they are: passkeys, second steps, recovery codes and the password.
+  Row opens: no rows. A method has its action at the end of its row, and the row does not open.
+  Related: settings/settings is the settings page with the side list that holds this page. account/oauth-consent is the page where a person gives an outside app access. notices/inline-notice is the pattern of the advice box. settings/recovery-codes is the full flow of the backup codes.
+  Transition values, from transitions.json: the file has no record. Each small window shows and goes at once, 0 ms. estimated.
+  New components, for a later kit issue: sketch-button quiet, sketch-button soft, sketch-badge soft, sketch-tooltip, glyph key.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign-in methods</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<script>window.sketchGlyphs = { key: 'M11.500 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M12.700 10.800L5 18.500v2h2.500M8 15.500l2 2' };</script>
+<style>
+  /* New component: sketch-button quiet. A text button with no outline and no fill. */
+  [data-sketch] .sketch-button.quiet { padding-inline: 10px; background: none; border-color: transparent; color: var(--sketch-ink); }
+  [data-sketch] .sketch-button.quiet:hover:not(:disabled) { background: var(--sketch-wash); }
+  /* New component: sketch-button soft. A lighter button with a wash and no outline, for an action that is not the main one. */
+  [data-sketch] .sketch-button.soft { background: var(--sketch-wash); border-color: transparent; color: var(--sketch-ink); }
+  [data-sketch] .sketch-button.soft:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+  /* New component: sketch-badge soft. A small status word on a wash, with no outline. */
+  [data-sketch] .sketch-badge.soft { border-color: transparent; background: var(--sketch-wash); font-size: 12px; font-weight: 400; }
+  /* New component: sketch-tooltip. One filled line above its control. It shows on hover and on keyboard focus, and it takes no room in the layout. */
+  [data-sketch] .sketch-tooltip-anchor { position: relative; display: inline-flex; }
+  [data-sketch] .sketch-tooltip { position: absolute; z-index: 3; bottom: calc(100% + 8px); left: 50%; translate: -50% 0; width: max-content; max-width: min(260px, calc(100vw - 32px)); padding: 6px 12px; border-radius: var(--sketch-wobble); background: var(--sketch-ink); color: var(--sketch-page); font-size: 13px; font-weight: 400; visibility: hidden; }
+  [data-sketch] .sketch-tooltip::after { content: ""; position: absolute; top: 100%; left: 50%; translate: -50% 0; border: 6px solid transparent; border-top-color: var(--sketch-ink); border-bottom: 0; }
+  [data-sketch] .sketch-tooltip.end { left: auto; right: 0; translate: none; }
+  [data-sketch] .sketch-tooltip.end::after { left: auto; right: 16px; translate: none; }
+  [data-sketch] .sketch-tooltip-anchor:is(:hover, :focus-within) .sketch-tooltip { visibility: visible; }
+
+  [data-sketch] .sign_group { display: grid; gap: 12px; padding-top: 8px; }
+  [data-sketch] .sign_group h2, [data-sketch] .sign_group p { margin: 0; }
+  [data-sketch] .sign_group h2 { font-size: 18px; font-weight: 500; }
+  [data-sketch] .sign_group p a:not(.sketch-button) { display: inline; }
+  [data-sketch] .sign_group .sketch-table th { font-size: 13px; font-weight: 400; border-bottom: 0; }
+  [data-sketch] .sign_group .sketch-table td { height: 52px; padding-block: 4px; font-size: 14px; }
+  [data-sketch] .sign_group .sketch-table :is(td, th):last-child { text-align: right; padding-right: 0; }
+  [data-sketch] .sign_name { display: inline-flex; align-items: center; gap: 8px; }
+  [data-sketch] .sign_name .sketch-icon { width: 16px; height: 16px; }
+  [data-sketch] .sign_info { display: inline-grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; background: none; color: var(--sketch-muted); cursor: help; }
+  [data-sketch] .sign_info .sketch-icon { width: 14px; height: 14px; }
+  [data-sketch] .sign_acts { display: inline-flex; align-items: center; justify-content: end; gap: 2px; white-space: nowrap; }
+  [data-sketch] .sign_group .sketch-button.quiet { font-size: 14px; }
+  [data-sketch] .sign_acts > :last-child { margin-right: -10px; }
+  [data-sketch] .sign_add > :first-child { margin-left: 2px; }
+  /* The add buttons are the last line of the table, with a thin line below them. */
+  [data-sketch] .sign_add { display: flex; flex-wrap: wrap; gap: 4px; margin-top: -12px; border-bottom: 1px solid var(--sketch-wash); }
+  [data-sketch] .sign_advice { display: grid; gap: 12px; justify-items: start; padding: 24px; }
+  [data-sketch] .sign_advice strong { font-weight: 500; }
+  [data-sketch] .sign_pass { flex-wrap: nowrap; align-items: center; }
+  /* The box has the height of 8 codes in 2 columns, so the buttons of the window keep their place. */
+  [data-sketch] .sign_codes { box-sizing: border-box; height: 140px; }
+  @media (max-width: 599px) {
+    [data-sketch] .sign_group .sketch-table td { height: auto; }
+    [data-sketch] .sign_group .sketch-table td:first-child { flex-basis: 100%; font-weight: 600; }
+    [data-sketch] .sign_group .sketch-table td:last-child { flex-basis: 100%; text-align: left; }
+    [data-sketch] .sign_group .sketch-table .sketch-button.quiet { margin-left: -10px; }
+    [data-sketch] .sign_add { margin-top: 0; margin-left: -12px; }
+    [data-sketch] .sign_acts > :last-child { margin-right: 0; }
+    [data-sketch] .sign_pass { flex-wrap: wrap; }
+  }
+</style>
+<body data-sketch>
+<!-- The page script copies the template into each state. -->
+<section data-state="methods" data-template="page"></section>
+<section data-state="remove-confirm" data-template="page" data-back="methods"></section>
+<section data-state="new-codes" data-template="page" data-back="methods"></section>
+
+<template id="page">
+  <main class="sketch-main" style="--width:880px">
+    <h1>Security</h1>
+    <section class="sign_group" aria-label="Passkeys">
+      <h2>Passkeys</h2>
+      <p class="sketch-muted">Sign in with your fingerprint, your face or the lock of your device. A passkey cannot be guessed or sent to a false site. With a passkey, you sign in with one tap.</p>
+      <div class="sketch-table-box"><table class="sketch-table">
+        <thead><tr><th>Name</th><th>Sync status</th><th>Added on</th><th>Most recent activity</th><th>Action</th></tr></thead>
+        <tr><td><span class="sign_name"><i data-glyph="key"></i>Laptop fingerprint</span></td><td><span class="sketch-phone-only sketch-muted">Sync </span>Synced</td><td><span class="sketch-phone-only sketch-muted">Added </span>5 Feb 2025 at 10:12</td><td><span class="sketch-phone-only sketch-muted">Last used </span>Today at 08:38</td><td><span class="sign_acts"><button type="button" class="sketch-button quiet" aria-label="Remove the passkey Laptop fingerprint" data-go="remove-confirm">Remove</button></span></td></tr>
+      </table></div>
+      <div class="sign_add"><button type="button" class="sketch-button quiet" data-sketch-toast="Starts the passkey steps of the device (sample)"><i data-icon="plus"></i>Add passkey</button><button type="button" class="sketch-button quiet" data-sketch-toast="Shows a code for your phone (sample)"><i data-icon="plus"></i>Add passkey from a phone</button></div>
+    </section>
+    <section class="sign_group" aria-label="Two-step sign-in">
+      <h2>Two-step sign-in</h2>
+      <p class="sketch-muted">A second check after the password, such as a code from an app, a security key or a device that you trust. It is harder to steal than a password alone.</p>
+      <div class="sketch-panel sketch-frame sign_advice"><strong>Use passkeys in place of codes</strong><p class="sketch-muted">You have a passkey. Sign in with passkeys only, and you do not need a code after the password. <a href="#__state__" data-sketch-toast="Opens the help page (sample)">Learn more</a></p><button type="button" class="sketch-button soft" data-sketch-toast="Uses passkeys only (sample)">Use passkeys only</button></div>
+      <div class="sketch-table-box"><table class="sketch-table">
+        <thead><tr><th>Methods</th><th>Added on</th><th>Most recent activity</th><th>Action</th></tr></thead>
+        <tr><td>Security key</td><td><span class="sketch-phone-only sketch-muted">Added </span>24 Sep 2025 at 16:05</td><td><span class="sketch-phone-only sketch-muted">Last used </span>24 Sep 2025 at 16:06</td><td><span class="sign_acts"><button type="button" class="sketch-button quiet" aria-label="Remove the security key" data-go="remove-confirm">Remove</button></span></td></tr>
+        <tr><td>Laptop fingerprint</td><td><span class="sketch-phone-only sketch-muted">Added </span>5 Feb 2025 at 10:12</td><td><span class="sketch-phone-only sketch-muted">Last used </span>Today at 08:38</td><td><span class="sign_acts"><button type="button" class="sketch-button quiet" aria-label="Remove the laptop fingerprint" data-go="remove-confirm">Remove</button></span></td></tr>
+        <tr><td><span class="sign_name">Code app of another maker<span class="sketch-tooltip-anchor"><button type="button" class="sign_info" aria-label="About the code app" aria-describedby="tip_app___state__"><i data-icon="info"></i></button><span class="sketch-tooltip" role="tooltip" id="tip_app___state__">An app on your phone gives the codes</span></span></span></td><td><span class="sketch-phone-only sketch-muted">Added </span>18 Aug 2023 at 09:40</td><td><span class="sketch-phone-only sketch-muted">Last used </span>26 Nov at 19:22</td><td><span class="sign_acts"><button type="button" class="sketch-button quiet" aria-label="Reset the code app" data-sketch-toast="Starts the steps for a new code app (sample)">Reset</button><span class="sketch-muted">or</span><button type="button" class="sketch-button quiet" aria-label="Remove the code app" data-go="remove-confirm">Remove</button></span></td></tr>
+      </table></div>
+      <div class="sign_add"><button type="button" class="sketch-button quiet" data-sketch-toast="Starts the steps of a new method (sample)"><i data-icon="plus"></i>Add another method</button></div>
+    </section>
+    <section class="sign_group" aria-label="Account recovery">
+      <h2>Account recovery</h2>
+      <p class="sketch-muted">A backup code works one time when you cannot use your other methods. Keep the codes in a safe place. Our team never asks for a backup code.</p>
+      <div class="sketch-table-box"><table class="sketch-table">
+        <thead><tr><th>Recovery method</th><th>Added on</th><th>Most recent activity</th><th>Action</th></tr></thead>
+        <tr><td><span class="sign_name">Backup codes (8 left)<span class="sketch-badge soft">Required</span></span></td><td><span class="sketch-phone-only sketch-muted">Added </span>18 Aug 2023 at 09:41</td><td><span class="sketch-phone-only sketch-muted">Last used </span>Never</td><td><span class="sign_acts"><button type="button" class="sketch-button quiet" data-go="new-codes">Generate new codes</button></span></td></tr>
+      </table></div>
+    </section>
+    <section class="sign_group" aria-label="Password">
+      <div class="sketch-row sign_pass"><div class="sketch-stack" style="gap:4px"><h2>Password</h2><p class="sketch-muted">The first lock of your account. Use a password that you use on no other site.</p></div><span class="sketch-spacer"></span><button type="button" class="sketch-button soft" data-sketch-toast="Opens the password form (sample)">Change password</button></div>
+    </section>
+  </main>
+  <dialog class="sketch-dialog" aria-labelledby="remove_title___state__" data-open-in="remove-confirm">
+    <h2 id="remove_title___state__" style="margin:0">Remove the security key?</h2>
+    <p style="margin:0">At your next sign-in, you use the code app as the second step.</p>
+    <div class="sketch-row"><span class="sketch-spacer"></span><button type="button" class="sketch-button secondary" data-go="methods">Cancel</button><button type="button" class="sketch-button" data-go="methods" data-sketch-toast="Security key removed (sample)">Remove</button></div>
+  </dialog>
+  <dialog class="sketch-dialog" aria-labelledby="codes_title___state__" data-open-in="new-codes">
+    <h2 id="codes_title___state__" style="margin:0">Your new backup codes</h2>
+    <p style="margin:0">The old codes do not work now. Each code works one time.</p>
+    <div class="sketch-placeholder sign_codes">The 8 new backup codes. Pattern: settings/recovery-codes</div>
+    <div class="sketch-row"><button type="button" class="sketch-button secondary" data-sketch-toast="Codes copied (sample)"><i data-icon="copy"></i>Copy</button><button type="button" class="sketch-button secondary" data-sketch-toast="Saves a text file (sample)"><i data-icon="download"></i>Download</button><span class="sketch-spacer"></span><button type="button" class="sketch-button" data-go="methods">Done</button></div>
+  </dialog>
+</template>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+  const state_sections = [...document.querySelectorAll('[data-state]')];
+  const shown_section = () => state_sections.find(section => !section.hidden);
+  // Copy the template into each state that names one. A part with data-only stays only in the states that it names.
+  state_sections.forEach(section => {
+    const state = section.dataset.state;
+    if (!section.dataset.template) return;
+    section.innerHTML = document.getElementById(section.dataset.template).innerHTML.replaceAll('__state__', state);
+    section.querySelectorAll('[data-only]').forEach(part => { if (!part.dataset.only.split(' ').includes(state)) part.remove(); });
+    section.querySelectorAll('[data-open-in]').forEach(layer => { if (layer.dataset.openIn.split(' ').includes(state)) layer.setAttribute('data-open', ''); else layer.remove(); });
+  });
+  // A control with data-go opens a state. A layer that the kit closes in place sends the sketch to the state in data-back.
+  function sync_address() {
+    const section = shown_section(), layer = section.querySelector('[data-open]');
+    if (!layer || !section.dataset.back) return;
+    if (layer.matches('dialog') ? !layer.open : layer.hidden) location.hash = section.dataset.back;
+  }
+  document.addEventListener('click', event => {
+    const opener = event.target.closest('[data-go]');
+    if (opener && opener.dataset.go !== shown_section().dataset.state) location.hash = opener.dataset.go; else sync_address();
+  });
+  document.addEventListener('keydown', sync_address);
+  document.addEventListener('close', sync_address, true);
+  initSketch();
+</script>

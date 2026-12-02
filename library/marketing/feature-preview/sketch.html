@@ -1,0 +1,167 @@
+<!doctype html>
+<!--
+  Best for: a visitor of a public product page reads 3 to 5 areas of a product one at a time, each with its own preview.
+  Row opens: in place. A title in the list opens its lines of text and changes the preview beside the list.
+  Related: marketing/question-accordion is a list that opens answers with no preview. marketing/feature-preview changes a preview from a row of tabs. marketing/feature-preview shows the steps of one task.
+  The section is split. The text column holds the title at its top and the list at its foot. The preview fills the other column.
+  One item is open at a time. The open item has a dot before its title, a bold title and up to 3 lines of text. A rule is above each item.
+  Transition values, from transitions.json: the text of an item opens and closes, grid-template-rows 300 ms, cubic-bezier(0, 0, 0.2, 1).
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feature preview switcher</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* One section of a public page: a column in the middle, with the same space above and below. */
+  [data-sketch] .band { display: grid; gap: 32px; width: 100%; max-width: 1000px; margin: 0 auto; padding: 48px 16px; }
+  [data-sketch] .band :is(h1, h2, h3, p) { margin: 0; }
+  [data-sketch] .band h2 { font-size: clamp(24px, 3.4vw, 32px); font-weight: 500; line-height: 1.2; text-wrap: balance; }
+  [data-sketch] .band h3 { font-size: 18px; font-weight: 600; line-height: 1.3; }
+  [data-sketch] .band_head { display: grid; gap: 16px; justify-items: center; text-align: center; }
+  [data-sketch] .band_head.start { justify-items: start; text-align: left; padding-top: 24px; border-top: 1px solid var(--sketch-muted); }
+  [data-sketch] .band_head p { max-width: 52ch; }
+  /* A picture of the product or a photo: the crossed box of the kit, with a fixed ratio so that no load moves the page. */
+  [data-sketch] .pic { min-height: 0; aspect-ratio: 16 / 10; padding: 12px; text-align: center; }
+  /* New component: sketch-media-button. A round button on the corner of a film or a moving picture. */
+  [data-sketch] .sketch-media { position: relative; }
+  [data-sketch] .sketch-media-button { position: absolute; left: 12px; bottom: 12px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+  [data-sketch] .sketch-media-button::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: var(--sketch-page); border: var(--sketch-stroke) solid var(--sketch-ink); }
+  [data-sketch] .sketch-media-button .sketch-icon { position: relative; width: 16px; height: 16px; }
+  [data-sketch] .sketch-media-button:hover::before { background: var(--sketch-wash); }
+  /* A button that changes in place holds 2 icons. It shows the icon of its next job. */
+  [data-sketch] :is(.icon_a, .icon_b) { display: grid; position: relative; }
+  [data-sketch] [aria-pressed="true"] > .icon_a, [data-sketch] [aria-pressed="false"] > .icon_b { display: none; }
+  /* New component: sketch-link. A link in a line of text or below a field, with an optional glyph after its words. */
+  [data-sketch] .sketch-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0; border: 0; background: none; text-decoration: underline; text-decoration-color: var(--sketch-muted); text-underline-offset: 3px; cursor: pointer; justify-self: start; }
+  [data-sketch] .sketch-link:hover { text-decoration-color: currentColor; }
+  [data-sketch] .sketch-link .sketch-icon { width: 16px; height: 16px; }
+  [data-sketch] .switcher { gap: 32px 48px; }
+  [data-sketch] .switcher_text { display: grid; gap: 32px; align-content: space-between; }
+  [data-sketch] .switcher_list { display: grid; }
+  [data-sketch] .switcher_item { border-top: 1px solid var(--sketch-muted); }
+  [data-sketch] .switcher_item h3 { font-size: 16px; font-weight: 400; }
+  [data-sketch] .switcher_item button { position: relative; display: block; width: 100%; min-height: 44px; padding: 0; background: none; border: 0; text-align: left; cursor: pointer; }
+  [data-sketch] .switcher_item button:hover { text-decoration: underline; }
+  [data-sketch] .switcher_item[data-open="true"] button { font-weight: 600; }
+  [data-sketch] .switcher_item[data-open="true"] button::before { content: ""; position: absolute; left: -14px; top: 19px; width: 6px; height: 6px; border-radius: 50%; background: var(--sketch-ink); }
+  /* Each text keeps the height of 3 lines, so that the list keeps its height when a different item opens. */
+  [data-sketch] .switcher_more { display: grid; grid-template-rows: 0fr; }
+  [data-sketch] .switcher_item[data-open="true"] .switcher_more { grid-template-rows: 1fr; }
+  [data-sketch] .switcher_more > div { min-height: 0; overflow: hidden; }
+  [data-sketch] .switcher_more p { min-height: calc(6em + 16px); padding-bottom: 16px; color: var(--sketch-muted); }
+  [data-sketch] .switcher .pic { aspect-ratio: 1; height: 100%; width: 100%; }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .switcher_more { transition: grid-template-rows 300ms cubic-bezier(0, 0, 0.2, 1); }
+  }
+  @media (min-width: 800px) {
+    [data-sketch] .switcher { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); padding-left: 32px; }
+    [data-sketch] .switcher_more p { min-height: calc(4.5em + 16px); }
+  }
+</style>
+<body data-sketch>
+<section data-state="default"></section>
+<section data-state="item-open"></section>
+<section data-state="item-open-3"></section>
+<section data-state="item-open-4"></section>
+
+<template id="page">
+  <main class="band switcher">
+    <div class="switcher_text">
+      <h2>Each part of the work. All in one place.</h2>
+      <div class="sketch-stack" style="gap:8px">
+        <div class="switcher_list">
+        <div class="switcher_item" data-part="default" data-on="default">
+          <h3><button type="button" data-go="default" data-key="default">Plans and roadmaps</button></h3>
+          <div class="switcher_more"><div><p>Set goals for the quarter, split them into projects and see what each team ships next. <a href="#default" class="inline_link" data-sketch-toast="See how planning works (sample)">See how planning works</a></p></div></div>
+        </div>
+        <div class="switcher_item" data-part="item-open" data-on="item-open">
+          <h3><button type="button" data-go="item-open" data-key="item-open">Requests and approvals</button></h3>
+          <div class="switcher_more"><div><p>Take requests through one form, approve them in a click and send each one to its team.</p></div></div>
+        </div>
+        <div class="switcher_item" data-part="item-open-3" data-on="item-open-3">
+          <h3><button type="button" data-go="item-open-3" data-key="item-open-3">Time and budgets</button></h3>
+          <div class="switcher_more"><div><p>Log hours on each task and compare the cost of a project with its budget each week.</p></div></div>
+        </div>
+        <div class="switcher_item" data-part="item-open-4" data-on="item-open-4">
+          <h3><button type="button" data-go="item-open-4" data-key="item-open-4">Reports</button></h3>
+          <div class="switcher_more"><div><p>See the state of each project on one page and share it with the people who ask.</p></div></div>
+        </div>
+        </div>
+        <a class="sketch-link" href="#__state__" data-anchor="demo" data-sketch-toast="Demo (sample)">Open the demo</a>
+      </div>
+    </div>
+    <div class="sketch-media" data-anchor="preview">
+      <div class="sketch-placeholder pic">
+        <span data-in="default">Preview of the product: plans and roadmaps</span>
+        <span data-in="item-open">Preview of the product: requests and approvals</span>
+        <span data-in="item-open-3">Preview of the product: time and budgets</span>
+        <span data-in="item-open-4">Preview of the product: reports</span>
+      </div>
+      <button type="button" class="sketch-media-button" data-press aria-pressed="false" aria-label="Pause the preview" data-label="Pause the preview" data-pressed-label="Play the preview"><span class="icon_a"><i data-glyph="pause"></i></span><span class="icon_b"><i data-glyph="play"></i></span></button>
+    </div>
+  </main>
+</template>
+
+<script>
+  // More icons than the kit has. The kit draws <i data-glyph="name"></i> from this list.
+  window.sketchGlyphs = { 'play': 'M8 5.5v13l11-6.5z', 'pause': 'M8 5v14M16 5v14' };
+</script>
+<script src="../../../assets/sketch.js"></script>
+<script>
+  // The page script copies the template into each state. A part with data-in stays only in the states that it names.
+  const sections = [...document.querySelectorAll('[data-state]')];
+  const shown_section = () => sections.find(section => !section.hidden);
+  sections.forEach(section => {
+    const state = section.dataset.state;
+    section.innerHTML = document.getElementById('page').innerHTML.replaceAll('__state__', state);
+    section.querySelectorAll('[data-in]').forEach(part => { if (!part.dataset.in.split(' ').includes(state)) part.remove(); });
+    section.querySelectorAll('[data-on]').forEach(part => { part.dataset.open = String(part.dataset.on.split(' ').includes(state)); });
+  });
+  // A control with data-go opens that state. The focus stays on the control with the same data-key.
+  let focus_key = null;
+  document.addEventListener('click', event => {
+    const control = event.target.closest('[data-go]');
+    if (!control) return;
+    event.preventDefault();
+    focus_key = control.dataset.key || null;
+    location.hash = control.dataset.go;
+  });
+  addEventListener('hashchange', () => {
+    if (focus_key) shown_section().querySelector(`[data-key="${focus_key}"]`)?.focus({ preventScroll: true });
+    focus_key = null;
+  });
+  // A part with data-part plays its change. It starts from its look in the last state.
+  let last_section = shown_section();
+  const play_change = () => {
+    const section = shown_section();
+    if (last_section && last_section !== section) section.querySelectorAll('[data-part]').forEach(part => {
+      const before = last_section.querySelector(`[data-part="${part.dataset.part}"]`);
+      if (!before || before.dataset.open === part.dataset.open) return;
+      const now = part.dataset.open;
+      part.dataset.open = before.dataset.open;
+      part.getBoundingClientRect();
+      part.dataset.open = now;
+    });
+    section.dataset.from = last_section ? last_section.dataset.state : '';
+    last_section = section;
+  };
+  addEventListener('hashchange', play_change);
+  // A button with data-press changes in place. Its 2 labels name its next job.
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-press]');
+    if (!button) return;
+    const pressed = button.getAttribute('aria-pressed') !== 'true';
+    button.setAttribute('aria-pressed', String(pressed));
+    button.setAttribute('aria-label', pressed ? button.dataset.pressedLabel : button.dataset.label);
+  });
+  sections.forEach(section => section.querySelectorAll('.switcher_item').forEach(item => {
+    item.querySelector('button').setAttribute('aria-expanded', item.dataset.open);
+    if (item.dataset.open === 'false') item.querySelector('.switcher_more').inert = true;
+  }));
+  initSketch();
+  shown_section().dataset.from = '';
+</script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!doctype html>
+<!--
+  Best for: a reader of a publication home looks through 6 to 10 stories of one topic in one row.
+  Row opens: a new page. A card opens its story.
+  Related: data/card-strips is a row of cards that scrolls sideways in an app. marketing/feature-preview shows one wide slide at a time. marketing/editorial-index is the page that holds this row.
+  A title of 3 lines in the middle and a small soft button to all stories of the topic.
+  One row of story cards follows. 3 cards are in view, and the start of the fourth card shows at the edge of the page. A card is a picture, a small category, a title, 3 lines of text and the author.
+  A rule is below the row. 2 round arrow buttons are below the rule, at the start. They move the row.
+  Transition values, from transitions.json. The file is empty: the capture measured no transition of the row. The row scrolls.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Article card carousel</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* One section of a public page: a column in the middle, with the same space above and below. */
+  [data-sketch] .band { display: grid; gap: 32px; width: 100%; max-width: 1000px; margin: 0 auto; padding: 48px 16px; }
+  [data-sketch] .band :is(h1, h2, h3, p) { margin: 0; }
+  [data-sketch] .band h2 { font-size: clamp(24px, 3.4vw, 32px); font-weight: 500; line-height: 1.2; text-wrap: balance; }
+  [data-sketch] .band h3 { font-size: 18px; font-weight: 600; line-height: 1.3; }
+  [data-sketch] .band_head { display: grid; gap: 16px; justify-items: center; text-align: center; }
+  [data-sketch] .band_head.start { justify-items: start; text-align: left; padding-top: 24px; border-top: 1px solid var(--sketch-muted); }
+  [data-sketch] .band_head p { max-width: 52ch; }
+  /* A picture of the product or a photo: the crossed box of the kit, with a fixed ratio so that no load moves the page. */
+  [data-sketch] .pic { min-height: 0; aspect-ratio: 16 / 10; padding: 12px; text-align: center; }
+  /* New component: sketch-button soft. A lighter button with a wash and no outline, for an action that is not the main one. */
+  [data-sketch] .sketch-button.soft { background: var(--sketch-wash); color: var(--sketch-ink); border-color: transparent; }
+  [data-sketch] .sketch-button.soft:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+  /* New component: sketch-button pill. A button with round ends. */
+  [data-sketch] .sketch-button.pill { border-radius: 22px 20px 23px 19px / 20px 23px 19px 22px; }
+  /* New component: sketch-icon-button soft. A small round icon button with a wash. Its target is 44 px. */
+  [data-sketch] .sketch-icon-button.soft { position: relative; width: 32px; height: 32px; min-width: 0; min-height: 0; border-radius: 50%; background: var(--sketch-wash); }
+  [data-sketch] .sketch-icon-button.soft::after { content: ""; position: absolute; inset: -6px; }
+  [data-sketch] .sketch-icon-button.soft:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+  [data-sketch] .sketch-icon-button.soft .sketch-icon { width: 16px; height: 16px; }
+  [data-sketch] .sketch-button.small { position: relative; min-height: 32px; padding: 4px 12px; font-size: 14px; }
+  [data-sketch] .sketch-button.small::after { content: ""; position: absolute; inset: -6px 0; }
+  /* One story: a picture, a small category, a title, a short text and the author. */
+  [data-sketch] .story { display: grid; gap: 8px; align-content: start; }
+  [data-sketch] .story :is(h3, p) { margin: 0; }
+  [data-sketch] .story .pic { margin-bottom: 8px; }
+  [data-sketch] .story_cat { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--sketch-muted); }
+  [data-sketch] .story h3 { font-size: 18px; font-weight: 500; line-height: 1.3; text-wrap: balance; }
+  [data-sketch] .story h3 a { display: block; padding-block: 11px; margin-block: -11px; text-decoration: none; }
+  [data-sketch] .story h3 a:hover { text-decoration: underline; }
+  [data-sketch] .story_text { font-size: 14px; color: var(--sketch-muted); }
+  [data-sketch] .story_by { font-size: 14px; }
+  [data-sketch] .row_band { max-width: none; padding-inline: 0; }
+  [data-sketch] .row_band .band_head { padding-inline: 16px; }
+  [data-sketch] .band_head h2 { max-width: 20ch; }
+  /* The row scrolls sideways inside its own box. A card stops at the start of the row. */
+  [data-sketch] .story_row { display: flex; gap: 24px; padding: 0 16px 32px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; scrollbar-width: none; border-bottom: 1px solid var(--sketch-muted); margin-inline: 0; }
+  [data-sketch] .story_row .story { flex: 0 0 min(78%, 360px); scroll-snap-align: start; }
+  [data-sketch] .row_foot { gap: 12px; padding-inline: 16px; }
+  [data-sketch] .sketch-icon-button.soft:disabled { opacity: .4; cursor: not-allowed; }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .story_row[data-smooth] { scroll-behavior: smooth; }
+  }
+  @media (min-width: 760px) {
+    [data-sketch] .story_row, [data-sketch] .row_foot { padding-inline: 32px; }
+    [data-sketch] .story_row { scroll-padding-inline: 32px; }
+  }
+</style>
+<body data-sketch>
+<section data-state="default">
+  <main class="band row_band">
+    <div class="band_head">
+      <h2>Practical lessons and guides that help you plan your work</h2>
+      <a class="sketch-button soft pill small" href="#" data-sample="All guides (sample)">Read more guides</a>
+    </div>
+    <div class="story_row" data-row data-start="0" data-step="0" tabindex="0" role="group" aria-label="Guides"><article class="story"><div class="sketch-placeholder pic">Picture</div><p class="story_cat">Guides</p><h3 class="story_title"><a href="#" data-sample="Article: The best planning tools for a small team in 2026 (sample)">The best planning tools for a small team in 2026</a></h3><p class="story_text">A small team needs different things from a large one. See how 7 tools compare.</p><p class="story_by">By <a href="#" data-sample="Stories by Ana Ruiz (sample)">Ana Ruiz</a></p></article><article class="story"><div class="sketch-placeholder pic">Picture</div><p class="story_cat">Team work</p><h3 class="story_title"><a href="#" data-sample="Article: What is a duplicate task, and how do you prevent it? (sample)">What is a duplicate task, and how do you prevent it?</a></h3><p class="story_text">Learn how the same task starts twice, how to see the signs, and how to stop it.</p><p class="story_by">By <a href="#" data-sample="Stories by Tom Becker (sample)">Tom Becker</a></p></article><article class="story"><div class="sketch-placeholder pic">Picture</div><p class="story_cat">Guides</p><h3 class="story_title"><a href="#" data-sample="Article: A guide to estimates: examples and a way to count (sample)">A guide to estimates: examples and a way to count</a></h3><p class="story_text">Learn how an estimate works, how to record it, and what it tells you about your plan.</p><p class="story_by">By <a href="#" data-sample="Stories by Mia Chen (sample)">Mia Chen</a></p></article><article class="story"><div class="sketch-placeholder pic">Picture</div><p class="story_cat">Hiring</p><h3 class="story_title"><a href="#" data-sample="Article: How to plan the first week of a new person (sample)">How to plan the first week of a new person</a></h3><p class="story_text">A first week sets the pace. Here is a plan that 20 teams use.</p><p class="story_by">By <a href="#" data-sample="Stories by Leo Novak (sample)">Leo Novak</a></p></article><article class="story"><div class="sketch-placeholder pic">Picture</div><p class="story_cat">Roadmaps</p><h3 class="story_title"><a href="#" data-sample="Article: How to say no to a request and keep the trust (sample)">How to say no to a request and keep the trust</a></h3><p class="story_text">A roadmap is a list of the things that you do not do. Say it early.</p><p class="story_by">By <a href="#" data-sample="Stories by Ana Ruiz (sample)">Ana Ruiz</a></p></article><article class="story"><div class="sketch-placeholder pic">Picture</div><p class="story_cat">Team leads</p><h3 class="story_title"><a href="#" data-sample="Article: One meeting each week is enough (sample)">One meeting each week is enough</a></h3><p class="story_text">How one team cut its meetings and still shipped on time.</p><p class="story_by">By <a href="#" data-sample="Stories by Tom Becker (sample)">Tom Becker</a></p></article></div>
+    <div class="sketch-row row_foot">
+      <button type="button" class="sketch-icon-button soft" aria-label="Stories before" data-move="-1"><i data-icon="chevron-left"></i></button>
+      <button type="button" class="sketch-icon-button soft" aria-label="Next stories" data-move="1"><i data-icon="chevron-right"></i></button>
+    </div>
+  </main>
+</section>
+<section data-state="next">
+  <main class="band row_band">
+    <div class="band_head">
+      <h2>Practical lessons and guides that help you plan your work</h2>
+      <a class="sketch-button soft pill small" href="#" data-sample="All guides (sample)">Read more guides</a>
+    </div>
+    <div class="story_row" data-row data-start="1" data-step="1" tabindex="0" role="group" aria-label="Guides"><article class="story"><div class="sketch-placeholder pic">Picture</div><p class="story_cat">Guides</p><h3 class="story_title"><a href="#" data-sample="Article: The best planning tools for a small team in 2026 (sample)">The best planning tools for a small team in 2026</a></h3><p class="story_text">A small team needs different things from a large one. See how 7 tools compare.</p><p class="story_by">By <a href="#" data-sample="Stories by Ana Ruiz (sample)">Ana Ruiz</a></p></article><article class="story"><div class="sketch-placeholder pic">Picture</div><p class="story_cat">Team work</p><h3 class="story_title"><a href="#" data-sample="Article: What is a duplicate task, and how do you prevent it? (sample)">What is a duplicate task, and how do you prevent it?</a></h3><p class="story_text">Learn how the same task starts twice, how to see the signs, and how to stop it.</p><p class="story_by">By <a href="#" data-sample="Stories by Tom Becker (sample)">Tom Becker</a></p></article><article class="story"><div class="sketch-placeholder pic">Picture</div><p class="story_cat">Guides</p><h3 class="story_title"><a href="#" data-sample="Article: A guide to estimates: examples and a way to count (sample)">A guide to estimates: examples and a way to count</a></h3><p class="story_text">Learn how an estimate works, how to record it, and what it tells you about your plan.</p><p class="story_by">By <a href="#" data-sample="Stories by Mia Chen (sample)">Mia Chen</a></p></article><article class="story"><div class="sketch-placeholder pic">Picture</div><p class="story_cat">Hiring</p><h3 class="story_title"><a href="#" data-sample="Article: How to plan the first week of a new person (sample)">How to plan the first week of a new person</a></h3><p class="story_text">A first week sets the pace. Here is a plan that 20 teams use.</p><p class="story_by">By <a href="#" data-sample="Stories by Leo Novak (sample)">Leo Novak</a></p></article><article class="story"><div class="sketch-placeholder pic">Picture</div><p class="story_cat">Roadmaps</p><h3 class="story_title"><a href="#" data-sample="Article: How to say no to a request and keep the trust (sample)">How to say no to a request and keep the trust</a></h3><p class="story_text">A roadmap is a list of the things that you do not do. Say it early.</p><p class="story_by">By <a href="#" data-sample="Stories by Ana Ruiz (sample)">Ana Ruiz</a></p></article><article class="story"><div class="sketch-placeholder pic">Picture</div><p class="story_cat">Team leads</p><h3 class="story_title"><a href="#" data-sample="Article: One meeting each week is enough (sample)">One meeting each week is enough</a></h3><p class="story_text">How one team cut its meetings and still shipped on time.</p><p class="story_by">By <a href="#" data-sample="Stories by Tom Becker (sample)">Tom Becker</a></p></article></div>
+    <div class="sketch-row row_foot">
+      <button type="button" class="sketch-icon-button soft" aria-label="Stories before" data-move="-1"><i data-icon="chevron-left"></i></button>
+      <button type="button" class="sketch-icon-button soft" aria-label="Next stories" data-move="1"><i data-icon="chevron-right"></i></button>
+    </div>
+  </main>
+</section>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+  const sections = [...document.querySelectorAll('[data-state]')];
+  const shown_section = () => sections.find(section => !section.hidden);
+  // A sample link shows where it goes.
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[data-sample]');
+    if (!link) return;
+    event.preventDefault();
+    sketchToast(link.dataset.sample);
+  });
+  // An arrow moves the row by one card. An arrow is off at its end of the row.
+  const step_width = row => row.children[1].offsetLeft - row.children[0].offsetLeft;
+  const last_step = row => Math.max(0, Math.ceil((row.scrollWidth - row.clientWidth - 1) / step_width(row)));
+  const show_step = row => {
+    const step = Number(row.dataset.step);
+    const foot = row.closest('[data-state]').querySelector('.row_foot');
+    foot.querySelector('[data-move="-1"]').disabled = step <= 0;
+    foot.querySelector('[data-move="1"]').disabled = step >= last_step(row);
+  };
+  const place = (row, step, smooth) => {
+    row.dataset.step = String(Math.min(Math.max(step, 0), last_step(row)));
+    row.toggleAttribute('data-smooth', smooth);
+    row.scrollLeft = Number(row.dataset.step) * step_width(row);
+    show_step(row);
+  };
+  const start = () => { const row = shown_section().querySelector('[data-row]'); place(row, Number(row.dataset.start), false); };
+  start();
+  addEventListener('hashchange', start);
+  document.addEventListener('click', event => {
+    const arrow = event.target.closest('[data-move]');
+    if (!arrow) return;
+    const row = arrow.closest('[data-state]').querySelector('[data-row]');
+    place(row, Number(row.dataset.step) + Number(arrow.dataset.move), true);
+    // An arrow that turns off gives the focus to the other arrow.
+    if (arrow.disabled) arrow.parentElement.querySelector('button:not(:disabled)')?.focus({ preventScroll: true });
+  });
+  // After a scroll by hand, the arrows follow the place of the row.
+  document.querySelectorAll('[data-row]').forEach(row => row.addEventListener('scrollend', () => {
+    row.dataset.step = String(Math.round(row.scrollLeft / step_width(row)));
+    show_step(row);
+  }));
+</script>
+</body>
+</html>

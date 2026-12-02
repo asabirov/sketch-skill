@@ -1,0 +1,344 @@
+<!doctype html>
+<!--
+  Best for: a visitor of a public pricing page checks each feature of 3 plans, group by group.
+  Row opens: in place. A group title opens the rows of that group below it.
+  Related: marketing/pricing-plan-columns is the short form above this table. marketing/service-price-list lists one plan. marketing/question-accordion opens answers in the same way. analytics/breakdown-table is a table of numbers in an app.
+  A title in the middle. A head row follows: a small soft button "Expand all" at the start, then the names of the 3 plans. The head row stays at the top of the screen while the visitor scrolls.
+  Each group is one row with an icon and a title at the start and a chevron at the end. A rule is below it. A click opens its rows. More than one group can be open.
+  A row of a group has the feature at the start and one cell for each plan. A cell holds a check or a short text. A feature can have a small info icon that shows a note, and a small muted line below it.
+  Transition values, from transitions.json: the rows of a group open with the animation collapseDown, 300 ms, cubic-bezier(0.16, 0, 0.13, 1).
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pricing feature matrix</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* One section of a public page: a column in the middle, with the same space above and below. */
+  [data-sketch] .band { display: grid; gap: 32px; width: 100%; max-width: 1000px; margin: 0 auto; padding: 48px 16px; }
+  [data-sketch] .band :is(h1, h2, h3, p) { margin: 0; }
+  [data-sketch] .band h2 { font-size: clamp(24px, 3.4vw, 32px); font-weight: 500; line-height: 1.2; text-wrap: balance; }
+  [data-sketch] .band h3 { font-size: 18px; font-weight: 600; line-height: 1.3; }
+  [data-sketch] .band_head { display: grid; gap: 16px; justify-items: center; text-align: center; }
+  [data-sketch] .band_head.start { justify-items: start; text-align: left; padding-top: 24px; border-top: 1px solid var(--sketch-muted); }
+  [data-sketch] .band_head p { max-width: 52ch; }
+  /* New component: sketch-button soft. A lighter button with a wash and no outline, for an action that is not the main one. */
+  [data-sketch] .sketch-button.soft { background: var(--sketch-wash); color: var(--sketch-ink); border-color: transparent; }
+  [data-sketch] .sketch-button.soft:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+  /* New component: sketch-button pill. A button with round ends. */
+  [data-sketch] .sketch-button.pill { border-radius: 22px 20px 23px 19px / 20px 23px 19px 22px; }
+  [data-sketch] .sketch-button.small { position: relative; min-height: 32px; padding: 4px 12px; font-size: 14px; }
+  [data-sketch] .sketch-button.small::after { content: ""; position: absolute; inset: -6px 0; }
+  /* New component: sketch-info-button. A small info icon after a label. Its note is a sketch-tooltip. The icon is 20 px, and its target is 44 px. */
+  [data-sketch] .sketch-info-button { position: relative; display: inline-grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--sketch-muted); cursor: help; }
+  [data-sketch] .sketch-info-button::after { content: ""; position: absolute; inset: -12px; }
+  [data-sketch] .sketch-info-button:is(:hover, :focus-visible) { color: var(--sketch-ink); }
+  [data-sketch] .sketch-info-button .sketch-icon { width: 16px; height: 16px; margin: 0; }
+  /* New component: sketch-tooltip. One filled line above its control. It shows on hover and on keyboard focus, and it takes no room in the layout. */
+  [data-sketch] .sketch-tooltip-anchor { position: relative; display: inline-flex; vertical-align: -4px; }
+  [data-sketch] .sketch-tooltip { position: absolute; z-index: 3; bottom: calc(100% + 8px); left: 50%; translate: -50% 0; width: max-content; max-width: min(260px, calc(100vw - 32px)); padding: 6px 12px; border-radius: var(--sketch-wobble); background: var(--sketch-ink); color: var(--sketch-page); font-size: 13px; font-weight: 400; text-align: left; visibility: hidden; }
+  [data-sketch] .sketch-tooltip::after { content: ""; position: absolute; top: 100%; left: 50%; translate: -50% 0; border: 6px solid transparent; border-top-color: var(--sketch-ink); border-bottom: 0; }
+  [data-sketch] .sketch-tooltip.start { left: -12px; translate: none; }
+  [data-sketch] .sketch-tooltip.start::after { left: 16px; translate: none; }
+  [data-sketch] .sketch-tooltip-anchor:is(:hover, :focus-within) .sketch-tooltip { visibility: visible; }
+  [data-sketch] .visually_hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  [data-sketch] .matrix_band { max-width: 936px; }
+  [data-sketch] .matrix { --first: 34%; display: grid; }
+  [data-sketch] .matrix_head { position: sticky; top: 0; z-index: 1; display: grid; grid-template-columns: var(--first) repeat(3, minmax(0, 1fr)); align-items: center; min-height: 64px; background: var(--sketch-page); border-bottom: 1px solid var(--sketch-muted); }
+  [data-sketch] .matrix_head p { text-align: center; font-weight: 500; }
+  [data-sketch] .matrix_head .sketch-button { min-width: 92px; }
+  [data-sketch] .matrix_toggle { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 52px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--sketch-muted); background: none; font: inherit; font-weight: 500; text-align: left; color: var(--sketch-ink); cursor: pointer; }
+  [data-sketch] .matrix_toggle > span:first-of-type { flex: 1; }
+  [data-sketch] .matrix_toggle:hover > span:first-of-type { text-decoration: underline; }
+  [data-sketch] .matrix_toggle .sketch-icon { flex: none; width: 18px; height: 18px; }
+  [data-sketch] .chevron { display: grid; }
+  [data-sketch] [aria-expanded="true"] > .chevron { rotate: 180deg; }
+  /* The rows of a group open and close in place. The height comes from the grid row. */
+  [data-sketch] .collapse { display: grid; grid-template-rows: 0fr; }
+  [data-sketch] .collapse[data-shown="true"] { grid-template-rows: 1fr; }
+  [data-sketch] .collapse > div { min-height: 0; overflow: hidden; }
+  [data-sketch] .collapse[data-shown="false"] > div { visibility: hidden; }
+  @keyframes collapseDown { from { grid-template-rows: 0fr; } to { grid-template-rows: 1fr; } }
+  @keyframes collapseUp { from { grid-template-rows: 1fr; } to { grid-template-rows: 0fr; } }
+  @keyframes stay_visible { from, to { visibility: visible; } }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .chevron { transition: rotate 300ms cubic-bezier(0.4, 0, 0.2, 1); }
+    [data-sketch] .collapse[data-moved][data-shown="true"] { animation: collapseDown 300ms cubic-bezier(0.16, 0, 0.13, 1); }
+    [data-sketch] .collapse[data-moved][data-shown="false"] { animation: collapseUp 300ms cubic-bezier(0.16, 0, 0.13, 1); }
+    [data-sketch] .collapse[data-moved][data-shown="false"] > div { animation: stay_visible 300ms; }
+  }
+  [data-sketch] .matrix_table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+  [data-sketch] .matrix_table :is(th, td) { padding: 16px 4px 24px; border-bottom: 1px solid var(--sketch-muted); vertical-align: top; }
+  [data-sketch] .matrix_table th { width: var(--first); padding-left: 0; font-weight: 400; text-align: left; }
+  [data-sketch] .matrix_table th small { display: block; font-size: 13px; color: var(--sketch-muted); }
+  [data-sketch] .matrix_table td { text-align: center; text-wrap: balance; }
+  [data-sketch] .matrix_table td .sketch-icon { width: 18px; height: 18px; }
+  @media (min-width: 700px) {
+    [data-sketch] .matrix { --first: 25%; }
+  }
+</style>
+<body data-sketch>
+<section data-state="collapse-all">
+  <main class="band matrix_band">
+    <div class="band_head"><h2>Compare our plans</h2></div>
+    <div class="matrix">
+      <div class="matrix_head">
+        <div><button type="button" class="sketch-button soft pill small" data-all>Expand all</button></div>
+        <p>[Product]</p><p>Team</p><p>Business</p>
+      </div>
+      <div class="matrix_group">
+        <h3><button type="button" class="matrix_toggle" data-toggle data-start="false" aria-expanded="false" aria-controls="group_collapse-all_boards"><i data-icon="home"></i><span>Boards</span><span class="chevron"><i data-icon="chevron-down"></i></span></button></h3>
+        <div class="collapse" id="group_collapse-all_boards" data-shown="false"><div>
+          <table class="matrix_table"><caption class="visually_hidden">Boards</caption>
+            <thead class="visually_hidden"><tr><th scope="col">Feature</th><th scope="col">[Product]</th><th scope="col">Team</th><th scope="col">Business</th></tr></thead>
+            <tbody><tr><th scope="row">Boards and lists</th><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td></tr><tr><th scope="row">Board templates</th><td>5 templates</td><td>50 templates</td><td>No limit</td></tr><tr><th scope="row">Private boards<small>For each person</small></th><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td></tr></tbody>
+          </table>
+        </div></div>
+      </div>
+      <div class="matrix_group">
+        <h3><button type="button" class="matrix_toggle" data-toggle data-start="false" aria-expanded="false" aria-controls="group_collapse-all_requests"><i data-icon="send"></i><span>Requests</span><span class="chevron"><i data-icon="chevron-down"></i></span></button></h3>
+        <div class="collapse" id="group_collapse-all_requests" data-shown="false"><div>
+          <table class="matrix_table"><caption class="visually_hidden">Requests</caption>
+            <thead class="visually_hidden"><tr><th scope="col">Feature</th><th scope="col">[Product]</th><th scope="col">Team</th><th scope="col">Business</th></tr></thead>
+            <tbody><tr><th scope="row">Forms for each kind of request</th><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td></tr><tr><th scope="row">Requests by email <span class="sketch-tooltip-anchor"><button type="button" class="sketch-info-button" data-inert-ok aria-label="About: requests by email" aria-describedby="note_collapse-all_requests1"><i data-icon="info"></i></button><span class="sketch-tooltip start" role="tooltip" id="note_collapse-all_requests1">An email to the address of a board becomes a task on that board.</span></span></th><td>100 each month</td><td>1,000 each month</td><td>No limit</td></tr><tr><th scope="row">Approval steps</th><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td></tr></tbody>
+          </table>
+        </div></div>
+      </div>
+      <div class="matrix_group">
+        <h3><button type="button" class="matrix_toggle" data-toggle data-start="false" aria-expanded="false" aria-controls="group_collapse-all_rules"><i data-icon="sliders"></i><span>Rules</span><span class="chevron"><i data-icon="chevron-down"></i></span></button></h3>
+        <div class="collapse" id="group_collapse-all_rules" data-shown="false"><div>
+          <table class="matrix_table"><caption class="visually_hidden">Rules</caption>
+            <thead class="visually_hidden"><tr><th scope="col">Feature</th><th scope="col">[Product]</th><th scope="col">Team</th><th scope="col">Business</th></tr></thead>
+            <tbody><tr><th scope="row">Rules that move a task</th><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td></tr><tr><th scope="row">Runs of a rule <span class="sketch-tooltip-anchor"><button type="button" class="sketch-info-button" data-inert-ok aria-label="About: runs of a rule" aria-describedby="note_collapse-all_rules1"><i data-icon="info"></i></button><span class="sketch-tooltip start" role="tooltip" id="note_collapse-all_rules1">One run is one change that a rule makes to one task.</span></span></th><td>200 each month</td><td>5,000 each month</td><td>No limit</td></tr><tr><th scope="row">Reminders before a date</th><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td></tr></tbody>
+          </table>
+        </div></div>
+      </div>
+      <div class="matrix_group">
+        <h3><button type="button" class="matrix_toggle" data-toggle data-start="false" aria-expanded="false" aria-controls="group_collapse-all_reports"><i data-icon="box"></i><span>Reports</span><span class="chevron"><i data-icon="chevron-down"></i></span></button></h3>
+        <div class="collapse" id="group_collapse-all_reports" data-shown="false"><div>
+          <table class="matrix_table"><caption class="visually_hidden">Reports</caption>
+            <thead class="visually_hidden"><tr><th scope="col">Feature</th><th scope="col">[Product]</th><th scope="col">Team</th><th scope="col">Business</th></tr></thead>
+            <tbody><tr><th scope="row">A report for each project</th><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td></tr><tr><th scope="row">Export to a file<small>As a table or as a page</small></th><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td></tr></tbody>
+          </table>
+        </div></div>
+      </div>
+      <div class="matrix_group">
+        <h3><button type="button" class="matrix_toggle" data-toggle data-start="false" aria-expanded="false" aria-controls="group_collapse-all_people"><i data-icon="user"></i><span>People and access</span><span class="chevron"><i data-icon="chevron-down"></i></span></button></h3>
+        <div class="collapse" id="group_collapse-all_people" data-shown="false"><div>
+          <table class="matrix_table"><caption class="visually_hidden">People and access</caption>
+            <thead class="visually_hidden"><tr><th scope="col">Feature</th><th scope="col">[Product]</th><th scope="col">Team</th><th scope="col">Business</th></tr></thead>
+            <tbody><tr><th scope="row">Seats</th><td>Up to 10</td><td>Up to 200</td><td>No limit</td></tr><tr><th scope="row">Guests <span class="sketch-tooltip-anchor"><button type="button" class="sketch-info-button" data-inert-ok aria-label="About: guests" aria-describedby="note_collapse-all_people1"><i data-icon="info"></i></button><span class="sketch-tooltip start" role="tooltip" id="note_collapse-all_people1">A guest sees only the boards that a member shares.</span></span></th><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td></tr><tr><th scope="row">Roles for each person</th><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td></tr></tbody>
+          </table>
+        </div></div>
+      </div>
+    </div>
+  </main>
+</section>
+<section data-state="group-open">
+  <main class="band matrix_band">
+    <div class="band_head"><h2>Compare our plans</h2></div>
+    <div class="matrix">
+      <div class="matrix_head">
+        <div><button type="button" class="sketch-button soft pill small" data-all>Expand all</button></div>
+        <p>[Product]</p><p>Team</p><p>Business</p>
+      </div>
+      <div class="matrix_group">
+        <h3><button type="button" class="matrix_toggle" data-toggle data-start="false" aria-expanded="false" aria-controls="group_group-open_boards"><i data-icon="home"></i><span>Boards</span><span class="chevron"><i data-icon="chevron-down"></i></span></button></h3>
+        <div class="collapse" id="group_group-open_boards" data-shown="false"><div>
+          <table class="matrix_table"><caption class="visually_hidden">Boards</caption>
+            <thead class="visually_hidden"><tr><th scope="col">Feature</th><th scope="col">[Product]</th><th scope="col">Team</th><th scope="col">Business</th></tr></thead>
+            <tbody><tr><th scope="row">Boards and lists</th><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td></tr><tr><th scope="row">Board templates</th><td>5 templates</td><td>50 templates</td><td>No limit</td></tr><tr><th scope="row">Private boards<small>For each person</small></th><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td></tr></tbody>
+          </table>
+        </div></div>
+      </div>
+      <div class="matrix_group">
+        <h3><button type="button" class="matrix_toggle" data-toggle data-start="false" aria-expanded="false" aria-controls="group_group-open_requests"><i data-icon="send"></i><span>Requests</span><span class="chevron"><i data-icon="chevron-down"></i></span></button></h3>
+        <div class="collapse" id="group_group-open_requests" data-shown="false"><div>
+          <table class="matrix_table"><caption class="visually_hidden">Requests</caption>
+            <thead class="visually_hidden"><tr><th scope="col">Feature</th><th scope="col">[Product]</th><th scope="col">Team</th><th scope="col">Business</th></tr></thead>
+            <tbody><tr><th scope="row">Forms for each kind of request</th><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td></tr><tr><th scope="row">Requests by email <span class="sketch-tooltip-anchor"><button type="button" class="sketch-info-button" data-inert-ok aria-label="About: requests by email" aria-describedby="note_group-open_requests1"><i data-icon="info"></i></button><span class="sketch-tooltip start" role="tooltip" id="note_group-open_requests1">An email to the address of a board becomes a task on that board.</span></span></th><td>100 each month</td><td>1,000 each month</td><td>No limit</td></tr><tr><th scope="row">Approval steps</th><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td></tr></tbody>
+          </table>
+        </div></div>
+      </div>
+      <div class="matrix_group">
+        <h3><button type="button" class="matrix_toggle" data-toggle data-start="true" aria-expanded="true" aria-controls="group_group-open_rules"><i data-icon="sliders"></i><span>Rules</span><span class="chevron"><i data-icon="chevron-down"></i></span></button></h3>
+        <div class="collapse" id="group_group-open_rules" data-shown="true"><div>
+          <table class="matrix_table"><caption class="visually_hidden">Rules</caption>
+            <thead class="visually_hidden"><tr><th scope="col">Feature</th><th scope="col">[Product]</th><th scope="col">Team</th><th scope="col">Business</th></tr></thead>
+            <tbody><tr><th scope="row">Rules that move a task</th><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td></tr><tr><th scope="row">Runs of a rule <span class="sketch-tooltip-anchor"><button type="button" class="sketch-info-button" data-inert-ok aria-label="About: runs of a rule" aria-describedby="note_group-open_rules1"><i data-icon="info"></i></button><span class="sketch-tooltip start" role="tooltip" id="note_group-open_rules1">One run is one change that a rule makes to one task.</span></span></th><td>200 each month</td><td>5,000 each month</td><td>No limit</td></tr><tr><th scope="row">Reminders before a date</th><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td></tr></tbody>
+          </table>
+        </div></div>
+      </div>
+      <div class="matrix_group">
+        <h3><button type="button" class="matrix_toggle" data-toggle data-start="false" aria-expanded="false" aria-controls="group_group-open_reports"><i data-icon="box"></i><span>Reports</span><span class="chevron"><i data-icon="chevron-down"></i></span></button></h3>
+        <div class="collapse" id="group_group-open_reports" data-shown="false"><div>
+          <table class="matrix_table"><caption class="visually_hidden">Reports</caption>
+            <thead class="visually_hidden"><tr><th scope="col">Feature</th><th scope="col">[Product]</th><th scope="col">Team</th><th scope="col">Business</th></tr></thead>
+            <tbody><tr><th scope="row">A report for each project</th><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td></tr><tr><th scope="row">Export to a file<small>As a table or as a page</small></th><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td></tr></tbody>
+          </table>
+        </div></div>
+      </div>
+      <div class="matrix_group">
+        <h3><button type="button" class="matrix_toggle" data-toggle data-start="false" aria-expanded="false" aria-controls="group_group-open_people"><i data-icon="user"></i><span>People and access</span><span class="chevron"><i data-icon="chevron-down"></i></span></button></h3>
+        <div class="collapse" id="group_group-open_people" data-shown="false"><div>
+          <table class="matrix_table"><caption class="visually_hidden">People and access</caption>
+            <thead class="visually_hidden"><tr><th scope="col">Feature</th><th scope="col">[Product]</th><th scope="col">Team</th><th scope="col">Business</th></tr></thead>
+            <tbody><tr><th scope="row">Seats</th><td>Up to 10</td><td>Up to 200</td><td>No limit</td></tr><tr><th scope="row">Guests <span class="sketch-tooltip-anchor"><button type="button" class="sketch-info-button" data-inert-ok aria-label="About: guests" aria-describedby="note_group-open_people1"><i data-icon="info"></i></button><span class="sketch-tooltip start" role="tooltip" id="note_group-open_people1">A guest sees only the boards that a member shares.</span></span></th><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td></tr><tr><th scope="row">Roles for each person</th><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td></tr></tbody>
+          </table>
+        </div></div>
+      </div>
+    </div>
+  </main>
+</section>
+<section data-state="group-open-2">
+  <main class="band matrix_band">
+    <div class="band_head"><h2>Compare our plans</h2></div>
+    <div class="matrix">
+      <div class="matrix_head">
+        <div><button type="button" class="sketch-button soft pill small" data-all>Expand all</button></div>
+        <p>[Product]</p><p>Team</p><p>Business</p>
+      </div>
+      <div class="matrix_group">
+        <h3><button type="button" class="matrix_toggle" data-toggle data-start="false" aria-expanded="false" aria-controls="group_group-open-2_boards"><i data-icon="home"></i><span>Boards</span><span class="chevron"><i data-icon="chevron-down"></i></span></button></h3>
+        <div class="collapse" id="group_group-open-2_boards" data-shown="false"><div>
+          <table class="matrix_table"><caption class="visually_hidden">Boards</caption>
+            <thead class="visually_hidden"><tr><th scope="col">Feature</th><th scope="col">[Product]</th><th scope="col">Team</th><th scope="col">Business</th></tr></thead>
+            <tbody><tr><th scope="row">Boards and lists</th><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td></tr><tr><th scope="row">Board templates</th><td>5 templates</td><td>50 templates</td><td>No limit</td></tr><tr><th scope="row">Private boards<small>For each person</small></th><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td></tr></tbody>
+          </table>
+        </div></div>
+      </div>
+      <div class="matrix_group">
+        <h3><button type="button" class="matrix_toggle" data-toggle data-start="false" aria-expanded="false" aria-controls="group_group-open-2_requests"><i data-icon="send"></i><span>Requests</span><span class="chevron"><i data-icon="chevron-down"></i></span></button></h3>
+        <div class="collapse" id="group_group-open-2_requests" data-shown="false"><div>
+          <table class="matrix_table"><caption class="visually_hidden">Requests</caption>
+            <thead class="visually_hidden"><tr><th scope="col">Feature</th><th scope="col">[Product]</th><th scope="col">Team</th><th scope="col">Business</th></tr></thead>
+            <tbody><tr><th scope="row">Forms for each kind of request</th><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td></tr><tr><th scope="row">Requests by email <span class="sketch-tooltip-anchor"><button type="button" class="sketch-info-button" data-inert-ok aria-label="About: requests by email" aria-describedby="note_group-open-2_requests1"><i data-icon="info"></i></button><span class="sketch-tooltip start" role="tooltip" id="note_group-open-2_requests1">An email to the address of a board becomes a task on that board.</span></span></th><td>100 each month</td><td>1,000 each month</td><td>No limit</td></tr><tr><th scope="row">Approval steps</th><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td></tr></tbody>
+          </table>
+        </div></div>
+      </div>
+      <div class="matrix_group">
+        <h3><button type="button" class="matrix_toggle" data-toggle data-start="true" aria-expanded="true" aria-controls="group_group-open-2_rules"><i data-icon="sliders"></i><span>Rules</span><span class="chevron"><i data-icon="chevron-down"></i></span></button></h3>
+        <div class="collapse" id="group_group-open-2_rules" data-shown="true"><div>
+          <table class="matrix_table"><caption class="visually_hidden">Rules</caption>
+            <thead class="visually_hidden"><tr><th scope="col">Feature</th><th scope="col">[Product]</th><th scope="col">Team</th><th scope="col">Business</th></tr></thead>
+            <tbody><tr><th scope="row">Rules that move a task</th><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td></tr><tr><th scope="row">Runs of a rule <span class="sketch-tooltip-anchor"><button type="button" class="sketch-info-button" data-inert-ok aria-label="About: runs of a rule" aria-describedby="note_group-open-2_rules1"><i data-icon="info"></i></button><span class="sketch-tooltip start" role="tooltip" id="note_group-open-2_rules1">One run is one change that a rule makes to one task.</span></span></th><td>200 each month</td><td>5,000 each month</td><td>No limit</td></tr><tr><th scope="row">Reminders before a date</th><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td></tr></tbody>
+          </table>
+        </div></div>
+      </div>
+      <div class="matrix_group">
+        <h3><button type="button" class="matrix_toggle" data-toggle data-start="true" aria-expanded="true" aria-controls="group_group-open-2_reports"><i data-icon="box"></i><span>Reports</span><span class="chevron"><i data-icon="chevron-down"></i></span></button></h3>
+        <div class="collapse" id="group_group-open-2_reports" data-shown="true"><div>
+          <table class="matrix_table"><caption class="visually_hidden">Reports</caption>
+            <thead class="visually_hidden"><tr><th scope="col">Feature</th><th scope="col">[Product]</th><th scope="col">Team</th><th scope="col">Business</th></tr></thead>
+            <tbody><tr><th scope="row">A report for each project</th><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td></tr><tr><th scope="row">Export to a file<small>As a table or as a page</small></th><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td></tr></tbody>
+          </table>
+        </div></div>
+      </div>
+      <div class="matrix_group">
+        <h3><button type="button" class="matrix_toggle" data-toggle data-start="false" aria-expanded="false" aria-controls="group_group-open-2_people"><i data-icon="user"></i><span>People and access</span><span class="chevron"><i data-icon="chevron-down"></i></span></button></h3>
+        <div class="collapse" id="group_group-open-2_people" data-shown="false"><div>
+          <table class="matrix_table"><caption class="visually_hidden">People and access</caption>
+            <thead class="visually_hidden"><tr><th scope="col">Feature</th><th scope="col">[Product]</th><th scope="col">Team</th><th scope="col">Business</th></tr></thead>
+            <tbody><tr><th scope="row">Seats</th><td>Up to 10</td><td>Up to 200</td><td>No limit</td></tr><tr><th scope="row">Guests <span class="sketch-tooltip-anchor"><button type="button" class="sketch-info-button" data-inert-ok aria-label="About: guests" aria-describedby="note_group-open-2_people1"><i data-icon="info"></i></button><span class="sketch-tooltip start" role="tooltip" id="note_group-open-2_people1">A guest sees only the boards that a member shares.</span></span></th><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td></tr><tr><th scope="row">Roles for each person</th><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td></tr></tbody>
+          </table>
+        </div></div>
+      </div>
+    </div>
+  </main>
+</section>
+<section data-state="expand-all">
+  <main class="band matrix_band">
+    <div class="band_head"><h2>Compare our plans</h2></div>
+    <div class="matrix">
+      <div class="matrix_head">
+        <div><button type="button" class="sketch-button soft pill small" data-all>Expand all</button></div>
+        <p>[Product]</p><p>Team</p><p>Business</p>
+      </div>
+      <div class="matrix_group">
+        <h3><button type="button" class="matrix_toggle" data-toggle data-start="true" aria-expanded="true" aria-controls="group_expand-all_boards"><i data-icon="home"></i><span>Boards</span><span class="chevron"><i data-icon="chevron-down"></i></span></button></h3>
+        <div class="collapse" id="group_expand-all_boards" data-shown="true"><div>
+          <table class="matrix_table"><caption class="visually_hidden">Boards</caption>
+            <thead class="visually_hidden"><tr><th scope="col">Feature</th><th scope="col">[Product]</th><th scope="col">Team</th><th scope="col">Business</th></tr></thead>
+            <tbody><tr><th scope="row">Boards and lists</th><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td></tr><tr><th scope="row">Board templates</th><td>5 templates</td><td>50 templates</td><td>No limit</td></tr><tr><th scope="row">Private boards<small>For each person</small></th><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td></tr></tbody>
+          </table>
+        </div></div>
+      </div>
+      <div class="matrix_group">
+        <h3><button type="button" class="matrix_toggle" data-toggle data-start="true" aria-expanded="true" aria-controls="group_expand-all_requests"><i data-icon="send"></i><span>Requests</span><span class="chevron"><i data-icon="chevron-down"></i></span></button></h3>
+        <div class="collapse" id="group_expand-all_requests" data-shown="true"><div>
+          <table class="matrix_table"><caption class="visually_hidden">Requests</caption>
+            <thead class="visually_hidden"><tr><th scope="col">Feature</th><th scope="col">[Product]</th><th scope="col">Team</th><th scope="col">Business</th></tr></thead>
+            <tbody><tr><th scope="row">Forms for each kind of request</th><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td></tr><tr><th scope="row">Requests by email <span class="sketch-tooltip-anchor"><button type="button" class="sketch-info-button" data-inert-ok aria-label="About: requests by email" aria-describedby="note_expand-all_requests1"><i data-icon="info"></i></button><span class="sketch-tooltip start" role="tooltip" id="note_expand-all_requests1">An email to the address of a board becomes a task on that board.</span></span></th><td>100 each month</td><td>1,000 each month</td><td>No limit</td></tr><tr><th scope="row">Approval steps</th><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td></tr></tbody>
+          </table>
+        </div></div>
+      </div>
+      <div class="matrix_group">
+        <h3><button type="button" class="matrix_toggle" data-toggle data-start="true" aria-expanded="true" aria-controls="group_expand-all_rules"><i data-icon="sliders"></i><span>Rules</span><span class="chevron"><i data-icon="chevron-down"></i></span></button></h3>
+        <div class="collapse" id="group_expand-all_rules" data-shown="true"><div>
+          <table class="matrix_table"><caption class="visually_hidden">Rules</caption>
+            <thead class="visually_hidden"><tr><th scope="col">Feature</th><th scope="col">[Product]</th><th scope="col">Team</th><th scope="col">Business</th></tr></thead>
+            <tbody><tr><th scope="row">Rules that move a task</th><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td></tr><tr><th scope="row">Runs of a rule <span class="sketch-tooltip-anchor"><button type="button" class="sketch-info-button" data-inert-ok aria-label="About: runs of a rule" aria-describedby="note_expand-all_rules1"><i data-icon="info"></i></button><span class="sketch-tooltip start" role="tooltip" id="note_expand-all_rules1">One run is one change that a rule makes to one task.</span></span></th><td>200 each month</td><td>5,000 each month</td><td>No limit</td></tr><tr><th scope="row">Reminders before a date</th><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td></tr></tbody>
+          </table>
+        </div></div>
+      </div>
+      <div class="matrix_group">
+        <h3><button type="button" class="matrix_toggle" data-toggle data-start="true" aria-expanded="true" aria-controls="group_expand-all_reports"><i data-icon="box"></i><span>Reports</span><span class="chevron"><i data-icon="chevron-down"></i></span></button></h3>
+        <div class="collapse" id="group_expand-all_reports" data-shown="true"><div>
+          <table class="matrix_table"><caption class="visually_hidden">Reports</caption>
+            <thead class="visually_hidden"><tr><th scope="col">Feature</th><th scope="col">[Product]</th><th scope="col">Team</th><th scope="col">Business</th></tr></thead>
+            <tbody><tr><th scope="row">A report for each project</th><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td></tr><tr><th scope="row">Export to a file<small>As a table or as a page</small></th><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td></tr></tbody>
+          </table>
+        </div></div>
+      </div>
+      <div class="matrix_group">
+        <h3><button type="button" class="matrix_toggle" data-toggle data-start="true" aria-expanded="true" aria-controls="group_expand-all_people"><i data-icon="user"></i><span>People and access</span><span class="chevron"><i data-icon="chevron-down"></i></span></button></h3>
+        <div class="collapse" id="group_expand-all_people" data-shown="true"><div>
+          <table class="matrix_table"><caption class="visually_hidden">People and access</caption>
+            <thead class="visually_hidden"><tr><th scope="col">Feature</th><th scope="col">[Product]</th><th scope="col">Team</th><th scope="col">Business</th></tr></thead>
+            <tbody><tr><th scope="row">Seats</th><td>Up to 10</td><td>Up to 200</td><td>No limit</td></tr><tr><th scope="row">Guests <span class="sketch-tooltip-anchor"><button type="button" class="sketch-info-button" data-inert-ok aria-label="About: guests" aria-describedby="note_expand-all_people1"><i data-icon="info"></i></button><span class="sketch-tooltip start" role="tooltip" id="note_expand-all_people1">A guest sees only the boards that a member shares.</span></span></th><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td></tr><tr><th scope="row">Roles for each person</th><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td><td><i data-icon="check" role="img" aria-label="Included"></i></td></tr></tbody>
+          </table>
+        </div></div>
+      </div>
+    </div>
+  </main>
+</section>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+  const sections = [...document.querySelectorAll('[data-state]')];
+  const shown_section = () => sections.find(section => !section.hidden);
+  // A button with data-toggle opens and closes the part that it controls. A closed part takes no focus.
+  const is_open = button => button.getAttribute('aria-expanded') === 'true';
+  const set_open = (button, open, moved) => {
+    button.setAttribute('aria-expanded', String(open));
+    const body = document.getElementById(button.getAttribute('aria-controls'));
+    body.dataset.shown = String(open);
+    body.toggleAttribute('data-moved', moved);
+    body.firstElementChild.inert = !open;
+  };
+  const reset = section => section.querySelectorAll('[data-toggle]').forEach(button => set_open(button, button.dataset.start === 'true', false));
+  sections.forEach(reset);
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-toggle]');
+    if (button) set_open(button, !is_open(button), true);
+  });
+  // A link to a state shows the state as the record names it.
+  addEventListener('hashchange', () => reset(shown_section()));
+  // The button of the head opens all groups. When each group is open, it closes them.
+  const groups = section => [...section.querySelectorAll('[data-toggle]')];
+  const name_all = section => { section.querySelector('[data-all]').textContent = groups(section).every(is_open) ? 'Close all' : 'Expand all'; };
+  sections.forEach(name_all);
+  document.addEventListener('click', event => {
+    const section = event.target.closest('[data-state]');
+    if (!section) return;
+    if (event.target.closest('[data-all]')) {
+      const open = !groups(section).every(is_open);
+      groups(section).forEach(button => { if (is_open(button) !== open) set_open(button, open, true); });
+    }
+    name_all(section);
+  });
+  addEventListener('hashchange', () => name_all(shown_section()));
+</script>
+</body>
+</html>

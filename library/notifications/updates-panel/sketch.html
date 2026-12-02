@@ -1,0 +1,162 @@
+<!doctype html>
+<!--
+  Best for: a product that changes often, where the people who use it each day learn what is new without a visit to a different site. A panel below its own button in the top bar lists the news of the product, the newest first. It is not the list of notifications.
+  Row opens: on the record's own page. The link of a news item opens the page of the new part.
+  Related: data/filterable-list holds the things that a person must do. settings/notification-settings sets which events reach a person. layouts/app-frame holds the button of this panel.
+  Product news has its own button, its own glyph and its own name. The bell stays with the notifications. The news button shows a dot and never a count.
+  Transition values, from transitions.json: the file has no record. The panel, the wash of an item, the dots and a removed item change at once, 0 ms. estimated.
+  New components, for a later kit issue: sketch-icon-button soft, sketch-button quiet, sketch-dot. Glyphs: check-double, megaphone, gear.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Updates panel</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<script>
+  window.sketchGlyphs = {
+    'check-double': 'M5 9l5 4 8-8M5 16l5 4 8-8',
+    megaphone: 'M4 10v4h3l8 4V6l-7 4H4zM18 9.5a4 4 0 0 1 0 5',
+    gear: 'M10.1 5L10.7 2.6L13.3 2.6L13.9 5L15.6 5.8L17.7 4.4L19.6 6.3L18.2 8.4L19 10.1L21.4 10.7L21.4 13.3L19 13.9L18.2 15.6L19.6 17.7L17.7 19.6L15.6 18.2L13.9 19L13.3 21.4L10.7 21.4L10.1 19L8.4 18.2L6.3 19.6L4.4 17.7L5.8 15.6L5 13.9L2.6 13.3L2.6 10.7L5 10.1L5.8 8.4L4.4 6.3L6.3 4.4L8.4 5.8zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0 -6z',
+  };
+</script>
+<style>
+  /* New component: sketch-icon-button soft. A small round icon button with a wash. Its target is 44 px. */
+  [data-sketch] .sketch-icon-button.soft { position: relative; width: 32px; height: 32px; border-radius: 50%; background: var(--sketch-wash); }
+  [data-sketch] .sketch-icon-button.soft::after { content: ""; position: absolute; inset: -6px; }
+  [data-sketch] .sketch-icon-button.soft:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+  [data-sketch] .sketch-icon-button.soft .sketch-icon { width: 16px; height: 16px; }
+  /* New component: sketch-button quiet. A text button with no outline and no fill. */
+  [data-sketch] .sketch-button.quiet { padding-inline: 10px; background: none; border-color: transparent; color: var(--sketch-ink); }
+  [data-sketch] .sketch-button.quiet:hover:not(:disabled) { background: var(--sketch-wash); }
+  /* New component: sketch-dot. A small filled dot at the corner of a toggle button, a tab or an icon button. It says "something new is here". Its words are in the accessible name. */
+  [data-sketch] .sketch-dot { position: absolute; top: 8px; right: 4px; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  /* The page fills the screen, so a click below its content also closes the panel. */
+  body[data-sketch] { min-height: 100dvh; }
+  [data-sketch] .news_bar { gap: 4px; }
+  /* The news button has its own glyph and its own name, so it is not taken for the bell of the notifications. On a narrow screen it shows the glyph only. */
+  [data-sketch] .news_open[aria-expanded="true"] { background: var(--sketch-wash); }
+  [data-sketch] .news_open.is-focus { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
+  [data-sketch] .news_glyph { position: relative; display: inline-grid; }
+  [data-sketch] .news_glyph .sketch-dot { top: -2px; right: -4px; outline: 2px solid var(--sketch-page); }
+  @media (max-width: 599px) { [data-sketch] .news_words { display: none; } }
+  /* The panel is at most as tall as the screen below the bar. The head stays, and the list scrolls. The kit sets a taller limit in the style of the layer, so this limit is important. */
+  [data-sketch] .news_panel { grid-template-rows: auto minmax(0, 1fr); width: min(412px, calc(100vw - 16px)); max-width: none; max-height: calc(100dvh - 76px) !important; padding: 0; gap: 0; }
+  [data-sketch] .news_head { padding: 12px 16px 12px 24px; border-bottom: 1px solid var(--sketch-wash); }
+  [data-sketch] .news_head strong { font-size: 16px; font-weight: 500; }
+  [data-sketch] .news_list { display: grid; margin: 0; padding: 0; list-style: none; overflow-y: auto; }
+  [data-sketch] .news_list li { position: relative; display: grid; gap: 4px; padding: 4px 8px 12px 24px; }
+  [data-sketch] .news_list li + li { border-top: 1px solid var(--sketch-wash); }
+  [data-sketch] .news_list .sketch-dot { top: 23px; left: 11px; right: auto; width: 6px; height: 6px; }
+  [data-sketch] .news_list time { font-size: 13px; }
+  [data-sketch] .news_list p { margin: 0; padding-right: 52px; }
+  [data-sketch] .news_panel .news_list a:not(.sketch-button) { justify-self: start; gap: 4px; text-decoration: none; }
+  [data-sketch] .news_list a .sketch-icon { width: 16px; height: 16px; }
+  /* An item under the pointer has a wash, and its link has a line. An item whose link has the focus has an outline around the full item. */
+  [data-sketch] .news_list li.is-hover { background: var(--sketch-wash); }
+  @media (hover: hover) { [data-sketch] .news_list li:hover { background: var(--sketch-wash); } }
+  [data-sketch] .news_panel .news_list li:is(:hover, .is-hover, .is-focus, :has(> a:focus-visible)) > a { text-decoration: underline; text-underline-offset: 3px; }
+  [data-sketch] .news_panel .news_list a:focus-visible { outline: 0; }
+  [data-sketch] .news_list li:is(.is-focus, :has(> a:focus-visible)) { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: -2px; }
+  [data-sketch] .news_list .sketch-icon-button { border-radius: 50%; }
+  [data-sketch] .news_list .sketch-icon-button:is(:hover, .is-hover) { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+  [data-sketch] .news_none { margin: 0; padding: 24px; }
+  [data-sketch] .news_page { min-height: 240px; padding: 16px; text-align: center; }
+</style>
+<body data-sketch>
+<!-- The page script copies the template into each state. -->
+<section data-state="closed" data-template="page"></section>
+<section data-state="panel-open" data-template="page" data-back="closed" data-key-back="closed-focus"></section>
+<section data-state="item-hover" data-template="page" data-back="closed" data-key-back="closed-focus"></section>
+<section data-state="remove-hover" data-template="page" data-back="closed" data-key-back="closed-focus"></section>
+<section data-state="item-focus" data-template="page" data-back="closed" data-key-back="closed-focus"></section>
+<section data-state="closed-focus" data-template="page"></section>
+<section data-state="link-opens" data-template="page"></section>
+<section data-state="item-removed" data-template="page" data-back="closed" data-key-back="closed-focus"></section>
+<section data-state="all-read" data-template="page" data-back="closed-read"></section>
+<section data-state="closed-read" data-template="page"></section>
+<section data-state="empty" data-template="page" data-back="closed-read"></section>
+<section data-state="new-item" data-template="page" data-back="closed" data-key-back="closed-focus"></section>
+
+<template id="page">
+  <header class="sketch-bar news_bar">
+    <span class="sketch-spacer"></span>
+    <button type="button" class="sketch-icon-button" aria-label="Settings" data-sketch-toast="Opens the settings (sample)"><i data-glyph="gear"></i></button>
+    <button type="button" class="sketch-icon-button" aria-label="Notifications" data-sketch-toast="Opens the notifications of your own work (sample)"><i data-icon="bell"></i></button>
+    <button type="button" class="sketch-button quiet news_open" aria-label="Product news, some unread" data-sketch-popover="panel___state__" data-go="panel-open" data-only="closed panel-open item-hover remove-hover item-focus closed-focus link-opens item-removed new-item"><span class="news_glyph"><i data-glyph="megaphone"></i><span class="sketch-dot" aria-hidden="true"></span></span><span class="news_words">Product news</span></button>
+    <button type="button" class="sketch-button quiet news_open" aria-label="Product news" data-sketch-popover="panel___state__" data-go="all-read" data-only="all-read closed-read empty"><span class="news_glyph"><i data-glyph="megaphone"></i></span><span class="news_words">Product news</span></button>
+    <span class="sketch-avatar" aria-label="Ines Okafor">IO</span>
+  </header>
+  <div class="sketch-popover news_panel" id="panel___state__" aria-label="Product news" data-open-in="panel-open item-hover remove-hover item-focus item-removed all-read empty new-item">
+    <div class="sketch-row news_head">
+      <strong>Product news</strong><span class="sketch-spacer"></span>
+      <button type="button" class="sketch-icon-button soft" aria-label="Mark all as read" data-go="all-read" data-only="closed panel-open item-hover remove-hover item-focus closed-focus link-opens item-removed new-item"><i data-glyph="check-double"></i></button>
+      <button type="button" class="sketch-icon-button soft" aria-label="Mark all as read" disabled data-only="all-read closed-read empty"><i data-glyph="check-double"></i></button>
+    </div>
+    <ol class="news_list" data-only="closed panel-open item-hover remove-hover item-focus closed-focus link-opens item-removed all-read closed-read new-item">
+      <li data-only="new-item"><span class="sketch-dot" role="img" aria-label="Unread"></span><div class="sketch-row"><time class="sketch-muted">20 May</time><span class="sketch-spacer"></span><button type="button" class="sketch-icon-button" aria-label="Remove this news item" data-remove><i data-icon="close"></i></button></div>
+        <p>Send each report to your accountant as a file, once or each month.</p><a href="#link-opens">Open Reports<i data-icon="chevron-right"></i></a></li>
+      <li data-only="closed panel-open item-hover remove-hover item-focus closed-focus link-opens all-read closed-read new-item"><span class="sketch-dot" role="img" aria-label="Unread" data-only="closed panel-open item-hover remove-hover item-focus closed-focus link-opens"></span><div class="sketch-row"><time class="sketch-muted">12 May</time><span class="sketch-spacer"></span><button type="button" class="sketch-icon-button" aria-label="Remove this news item" data-remove><i data-icon="close"></i></button></div>
+        <p>Reports has a new flow chart. See where the money of a month comes from and where it goes.</p><a href="#link-opens">Open Reports<i data-icon="chevron-right"></i></a></li>
+      <li><span class="sketch-dot" role="img" aria-label="Unread" data-only="closed panel-open item-hover remove-hover item-focus closed-focus link-opens item-removed"></span><div class="sketch-row"><time class="sketch-muted">11 May</time><span class="sketch-spacer"></span><button type="button" class="sketch-icon-button" aria-label="Remove this news item" data-remove><i data-icon="close"></i></button></div>
+        <p>Save a view of a report and share it with your team.</p><a href="#link-opens">Open Reports<i data-icon="chevron-right"></i></a></li>
+      <li><span class="sketch-dot" role="img" aria-label="Unread" data-only="closed panel-open item-hover remove-hover item-focus closed-focus link-opens item-removed"></span><div class="sketch-row"><time class="sketch-muted">2 April</time><span class="sketch-spacer"></span><button type="button" class="sketch-icon-button" aria-label="Remove this news item" data-remove><i data-icon="close"></i></button></div>
+        <p>Filter each list of orders by customer group, by tag and by 6 more fields.</p><a href="#link-opens">Open Orders<i data-icon="chevron-right"></i></a></li>
+      <li><span class="sketch-dot" role="img" aria-label="Unread" data-only="closed panel-open item-hover remove-hover item-focus closed-focus link-opens item-removed"></span><div class="sketch-row"><time class="sketch-muted">18 February</time><span class="sketch-spacer"></span><button type="button" class="sketch-icon-button" aria-label="Remove this news item" data-remove><i data-icon="close"></i></button></div>
+        <p>The Clerk role has a new name, Bookkeeper. You can now choose each right of the role.</p><a href="#link-opens">View roles<i data-icon="chevron-right"></i></a></li>
+      <li><span class="sketch-dot" role="img" aria-label="Unread" data-only="closed panel-open item-hover remove-hover item-focus closed-focus link-opens item-removed"></span><div class="sketch-row"><time class="sketch-muted">9 January</time><span class="sketch-spacer"></span><button type="button" class="sketch-icon-button" aria-label="Remove this news item" data-remove><i data-icon="close"></i></button></div>
+        <p>Send invoices from the product. Accept a card or a bank transfer, and keep a list of your items and services.</p><a href="#link-opens">Go to Invoices<i data-icon="chevron-right"></i></a></li>
+      <li><span class="sketch-dot" role="img" aria-label="Unread" data-only="closed panel-open item-hover remove-hover item-focus closed-focus link-opens item-removed"></span><div class="sketch-row"><time class="sketch-muted">3 September 2025</time><span class="sketch-spacer"></span><button type="button" class="sketch-icon-button" aria-label="Remove this news item" data-remove><i data-icon="close"></i></button></div>
+        <p>The limit of an account now follows the balance of each account of the workspace.</p><a href="#link-opens">Open Accounts<i data-icon="chevron-right"></i></a></li>
+    </ol>
+    <p class="sketch-muted news_none" data-only="empty">No news. Changes of the product show here.</p>
+  </div>
+  <main class="sketch-main" data-only="closed panel-open item-hover remove-hover item-focus closed-focus item-removed all-read closed-read empty new-item"><h1>Home</h1><div class="sketch-placeholder news_page">Page of the product</div></main>
+  <main class="sketch-main" data-only="link-opens"><h1>Reports</h1><div class="sketch-placeholder news_page">Page of the part that the news item names. The panel is closed, and the news button keeps its dot.</div></main>
+</template>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+  const state_sections = [...document.querySelectorAll('[data-state]')];
+  const shown_section = () => state_sections.find(section => !section.hidden);
+  // A state that shows the pointer or the focus on one part gives that part a class, so the part looks the same without a pointer.
+  const looks = {
+    'item-hover': [['.news_list li:nth-child(1)', 'is-hover']],
+    'remove-hover': [['.news_list li:nth-child(1)', 'is-hover'], ['.news_list li:nth-child(1) [data-remove]', 'is-hover']],
+    'item-focus': [['.news_list li:nth-child(2)', 'is-focus']],
+    'closed-focus': [['.news_open', 'is-focus']],
+  };
+  // Copy the template into each state. A part with data-only stays only in the states that it names.
+  state_sections.forEach(section => {
+    const state = section.dataset.state;
+    section.innerHTML = document.getElementById(section.dataset.template).innerHTML.replaceAll('__state__', state);
+    section.querySelectorAll('[data-only]').forEach(part => { if (!part.dataset.only.split(' ').includes(state)) part.remove(); });
+    section.querySelectorAll('[data-open-in]').forEach(layer => { if (layer.dataset.openIn.split(' ').includes(state)) layer.setAttribute('data-open', ''); });
+    (looks[state] || []).forEach(([part, name]) => section.querySelector(part).classList.add(name));
+  });
+  // A control with data-go opens a state. A layer that the kit closes in place sends the sketch to the state in data-back. After Escape, the news button keeps the focus.
+  function sync_address(by_key) {
+    const section = shown_section(), layer = section.querySelector('[data-open]');
+    if (!layer || !section.dataset.back || !layer.hidden) return;
+    location.hash = by_key === true && section.dataset.keyBack || section.dataset.back;
+  }
+  document.addEventListener('click', event => {
+    const opener = event.target.closest('[data-go]');
+    if (opener && opener.dataset.go !== shown_section().dataset.state) location.hash = opener.dataset.go; else sync_address();
+  });
+  document.addEventListener('keydown', event => sync_address(event.key === 'Escape'));
+  // The state that shows the focus also gives the real focus to the news button.
+  addEventListener('hashchange', () => {
+    const section = shown_section();
+    if (section.dataset.state === 'closed-focus') section.querySelector('.news_open').focus({preventScroll: true});
+  });
+  // The remove button takes one news item out of the list. The last item removed opens the empty state.
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-remove]');
+    if (!button) return;
+    const list = button.closest('.news_list');
+    button.closest('li').remove();
+    if (!list.children.length) location.hash = 'empty'; else list.querySelector('[data-remove]').focus();
+  });
+  initSketch();
+</script>

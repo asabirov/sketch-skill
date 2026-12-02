@@ -1,0 +1,314 @@
+<!doctype html>
+<!--
+  Best for: a business product where an admin checks who did what and when, for a review or after a problem. A strip of days shows when the account was busy, and the list below gives each action as a sentence.
+  Row opens: on the record's own page. A row about a record opens that record. The designer chose it.
+  Related: settings/settings is the settings page that holds this page.
+  Each bar of the strip is a day. A click on a bar shows only that day, and the 2 round buttons move the strip in time. The arrow keys move between the days.
+  Transition values, from transitions.json: the file has no record. The strip and the list change at once, 0 ms. estimated.
+  New components, for a later kit issue: sketch-segmented light, sketch-disc, sketch-button soft, sketch-badge soft, sketch-tooltip, glyph gear.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit log</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* New component: sketch-segmented light. Separate choices with no shared frame. The chosen one has a fill, a dark frame and dark words. Each other one has a thin outline and muted words. Each frame is 1 px, so a new choice moves no part. Native radios, so the arrow keys work. */
+  [data-sketch] .sketch-segmented.light { gap: 8px; padding: 0; border: 0; }
+  [data-sketch] .sketch-segmented.light label { min-height: 36px; padding: 0 12px; border: 1px solid var(--sketch-muted); color: var(--sketch-muted); }
+  [data-sketch] .sketch-segmented.light label::after { content: ""; position: absolute; inset: -4px 0; }
+  [data-sketch] .sketch-segmented.light label:has(input:checked) { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); border-color: var(--sketch-ink); color: var(--sketch-ink); }
+  /* New component: sketch-disc. An icon in a small round wash. It is a mark, not a control. */
+  [data-sketch] .sketch-disc { display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--sketch-wash); }
+  [data-sketch] .sketch-disc .sketch-icon { width: 16px; height: 16px; }
+  /* New component: sketch-button soft. A lighter button with a wash and no outline, for an action that is not the main one. */
+  [data-sketch] .sketch-button.soft { background: var(--sketch-wash); border-color: transparent; color: var(--sketch-ink); }
+  [data-sketch] .sketch-button.soft:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+  /* New component: sketch-badge soft. A small status word on a wash, with no outline. */
+  [data-sketch] .sketch-badge.soft { border-color: transparent; background: var(--sketch-wash); font-size: 12px; font-weight: 400; }
+  /* New component: sketch-tooltip. One filled line above its control. It shows on hover and on keyboard focus, and it takes no room in the layout. */
+  [data-sketch] .sketch-tooltip-anchor { position: relative; display: inline-flex; }
+  [data-sketch] .sketch-tooltip { position: absolute; z-index: 3; bottom: calc(100% + 8px); left: 50%; translate: -50% 0; width: max-content; max-width: min(260px, calc(100vw - 32px)); padding: 6px 12px; border-radius: var(--sketch-wobble); background: var(--sketch-ink); color: var(--sketch-page); font-size: 13px; font-weight: 400; visibility: hidden; }
+  [data-sketch] .sketch-tooltip::after { content: ""; position: absolute; top: 100%; left: 50%; translate: -50% 0; border: 6px solid transparent; border-top-color: var(--sketch-ink); border-bottom: 0; }
+  [data-sketch] .sketch-tooltip.end { left: auto; right: 0; translate: none; }
+  [data-sketch] .sketch-tooltip.end::after { left: auto; right: 16px; translate: none; }
+  [data-sketch] .sketch-tooltip-anchor:is(:hover, :focus-within) .sketch-tooltip { visibility: visible; }
+  [data-sketch] .log_updated { border: 0; padding: 0; background: none; color: inherit; font: inherit; text-decoration: underline dotted; text-underline-offset: 4px; cursor: help; }
+  /* The row of filters stays one line and scrolls sideways, so a new chip moves no part below it. */
+  [data-sketch] .log_filters { flex-wrap: nowrap; gap: 8px; min-height: 44px; overflow-x: auto; scrollbar-width: none; }
+  [data-sketch] .log_filters > * { flex: none; }
+  [data-sketch] .log_filters > hr { width: 1px; height: 24px; margin: 0 4px; border: 0; background: var(--sketch-wash); }
+  /* The strip: a round button at each end, one button for each day between them, and the month names below. */
+  [data-sketch] .log_strip_box { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 8px; }
+  [data-sketch] .log_strip_box .sketch-icon-button { border-radius: 50%; box-shadow: inset 0 0 0 1px var(--sketch-muted); }
+  /* The tooltip of the first button starts at the start edge of the button, so it stays on a narrow screen. */
+  [data-sketch] .log_strip_box > :first-child .sketch-tooltip { left: 0; translate: none; }
+  [data-sketch] .log_strip_box > :first-child .sketch-tooltip::after { left: 16px; translate: none; }
+  [data-sketch] .log_strip_box .sketch-icon-button[aria-disabled="true"] { opacity: .4; cursor: not-allowed; }
+  [data-sketch] .log_strip_box .sketch-tooltip-anchor[data-off] { visibility: hidden; }
+  [data-sketch] .log_strip { position: relative; display: flex; height: 52px; }
+  /* A day is a column that takes the click. The bar in it shows how busy the day was. Each column has the same width, so a chosen day moves no part. */
+  [data-sketch] .log_day { flex: 1 1 0; display: grid; justify-items: center; min-width: 0; height: 100%; padding: 6px 0; border: 0; border-radius: 2px; background: none; color: inherit; cursor: pointer; }
+  [data-sketch] .log_day::before { content: ""; width: 2px; height: 100%; background: var(--sketch-wash); }
+  [data-sketch] .log_day[data-level="1"]::before { background: color-mix(in srgb, var(--sketch-muted) 55%, transparent); }
+  [data-sketch] .log_day[data-level="2"]::before { background: var(--sketch-muted); }
+  [data-sketch] .log_day[data-level="3"]::before { background: var(--sketch-ink); }
+  [data-sketch] .log_day:hover { background: var(--sketch-wash); }
+  [data-sketch] .log_day:hover:not([data-level])::before { background: var(--sketch-muted); }
+  [data-sketch] .log_day:focus-visible { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 0; }
+  [data-sketch] .log_day[aria-pressed="true"] { outline: 2px solid var(--sketch-ink); outline-offset: -2px; }
+  [data-sketch] .log_day[aria-pressed="true"]::before { width: 4px; background: var(--sketch-ink); }
+  /* The line above the day under the pointer or the keyboard. The page script puts it above that day. */
+  [data-sketch] .log_tip { left: 0; pointer-events: none; }
+  [data-sketch] .log_tip::after { left: calc(50% + var(--log-shift, 0px)); }
+  [data-sketch] .log_tip[data-on] { visibility: visible; }
+  /* Each month name starts below the first day of its month. The page script sets the columns. */
+  [data-sketch] .log_months { grid-column: 2; display: grid; font-size: 13px; color: var(--sketch-muted); }
+  [data-sketch] .log_legend { gap: 8px 16px; font-size: 13px; color: var(--sketch-muted); }
+  [data-sketch] .log_legend i { display: inline-block; width: 2px; height: 14px; margin: 0 2px; vertical-align: middle; background: var(--sketch-wash); }
+  /* A group has a dot and its name. Its rows hang on a thin line below the dot. */
+  [data-sketch] .log_group { display: flex; align-items: center; gap: 20px; margin: 16px 0 0; font-size: 16px; }
+  [data-sketch] .log_group::before { content: ""; flex: none; width: 5px; height: 5px; margin-left: 4px; border-radius: 50%; background: var(--sketch-muted); }
+  [data-sketch] .log_rows { margin-left: 6px; padding-left: 20px; border-left: 1px solid var(--sketch-wash); }
+  [data-sketch] .log_rows > li { flex-wrap: nowrap; align-items: start; gap: 12px; min-height: 44px; padding-block: 8px; border: 0; }
+  [data-sketch] .log_rows > li > * { margin-top: 5px; }
+  [data-sketch] .log_rows > li > .sketch-disc { margin-top: 0; }
+  [data-sketch] .log_rows > li > span:not([class]) { flex: 1; min-width: 0; }
+  [data-sketch] .log_rows > li > time { flex: none; }
+  /* A chip that holds a choice. A click on it clears the choice. */
+  [data-sketch] .sketch-chip[aria-current] { background: var(--sketch-ink); color: var(--sketch-page); }
+</style>
+<body data-sketch>
+<!-- The page script copies the template into each state, and it draws the days of the strip. Each state shows the same choices. -->
+<section data-state="log" data-template="page"></section>
+<section data-state="personal" data-template="page"></section>
+<section data-state="day-chosen" data-template="page"></section>
+<section data-state="empty" data-template="page"></section>
+
+<template id="page">
+  <main class="sketch-main">
+    <div class="sketch-row"><h1>Activity log</h1><span class="sketch-spacer"></span><button type="button" class="sketch-button soft" data-sketch-toast="Saves the log as a file (sample)"><i data-icon="download"></i>Export</button></div>
+    <div class="sketch-row log_filters">
+      <div class="sketch-segmented light" role="radiogroup" aria-label="Whose actions"><label><input type="radio" name="scope___state__" value="company" data-key="scope-company">Whole company</label><label><input type="radio" name="scope___state__" value="personal" data-key="scope-personal">Personal</label></div>
+      <hr aria-hidden="true">
+      <button type="button" class="sketch-chip" data-filters data-key="filters"><i data-icon="filter"></i><span>All filters</span><span data-clear style="display:inline-flex"><i data-icon="close"></i></span></button>
+      <button type="button" class="sketch-chip" aria-current="true" data-day-chip data-key="day-chip" hidden><span></span><i data-icon="close"></i></button>
+    </div>
+    <div class="log_strip_box">
+      <span class="sketch-tooltip-anchor"><button type="button" class="sketch-icon-button" data-move="-1" data-key="earlier"><i data-icon="chevron-left"></i></button><span class="sketch-tooltip" aria-hidden="true"></span></span>
+      <div class="log_strip" role="group" aria-label="Actions on each day. Choose a day."><span class="sketch-tooltip log_tip" aria-hidden="true"></span></div>
+      <span class="sketch-tooltip-anchor"><button type="button" class="sketch-icon-button" data-move="1" data-key="later"><i data-icon="chevron-right"></i></button><span class="sketch-tooltip end" aria-hidden="true"></span></span>
+      <div class="log_months" aria-hidden="true"></div>
+    </div>
+    <div class="sketch-row log_legend"><span>Less activity <i style="background:color-mix(in srgb, var(--sketch-muted) 55%, transparent)"></i><i style="background:var(--sketch-muted)"></i><i style="background:var(--sketch-ink)"></i> More activity</span><span><i></i> No activity</span><span class="sketch-spacer"></span><span class="sketch-tooltip-anchor"><button type="button" class="log_updated">Updated 2 min ago</button><span class="sketch-tooltip end" role="tooltip">The log has each action until 10:40 today</span></span></div>
+    <div aria-live="polite">
+      <h2 class="log_group" data-day-head hidden></h2>
+      <h2 class="log_group" data-group>Last week</h2>
+      <ul class="sketch-list log_rows">
+        <li data-day="2026-05-20"><span class="sketch-disc"><i data-icon="user"></i></span><span><span data-who>Tom Reyes</span> invited a member with the role Bookkeeper</span><time class="sketch-muted" data-date="20 May" data-time="14:05">20 May</time></li>
+        <li data-day="2026-05-18" data-mine><span class="sketch-disc"><i data-icon="edit"></i></span><span><span data-who>Ines Okafor</span> changed the price list of Pine Street Cafe</span><time class="sketch-muted" data-date="18 May" data-time="16:20">18 May</time></li>
+        <li data-day="2026-05-18" data-mine><span class="sketch-disc"><i data-icon="check"></i></span><span><span data-who>Ines Okafor</span> approved the order of Pine Street Cafe</span><time class="sketch-muted" data-date="18 May" data-time="10:42">18 May</time></li>
+        <li data-day="2026-05-18" data-mine><span class="sketch-disc"><i data-icon="plus"></i></span><span><span data-who>Ines Okafor</span> created an invoice for Lakeside Books</span><span class="sketch-badge soft">Sent</span><time class="sketch-muted" data-date="18 May" data-time="09:15">18 May</time></li>
+      </ul>
+      <h2 class="log_group" data-group>May 2026</h2>
+      <ul class="sketch-list log_rows">
+        <li data-day="2026-05-06"><span class="sketch-disc"><i data-icon="check"></i></span><span><span data-who>Tom Reyes</span> approved the order of Oakline Dental</span><time class="sketch-muted" data-date="6 May" data-time="11:30">6 May</time></li>
+      </ul>
+      <h2 class="log_group" data-group>April 2026</h2>
+      <ul class="sketch-list log_rows">
+        <li data-day="2026-04-23"><span class="sketch-disc"><i data-icon="plus"></i></span><span><span data-who>Tom Reyes</span> created an invoice for Oakline Dental</span><span class="sketch-badge soft">Sent</span><time class="sketch-muted" data-date="23 April" data-time="15:10">23 April</time></li>
+        <li data-day="2026-04-22"><span class="sketch-disc"><i data-icon="edit"></i></span><span><span data-who>Tom Reyes</span> changed the address of Oakline Dental</span><time class="sketch-muted" data-date="22 April" data-time="09:48">22 April</time></li>
+        <li data-day="2026-04-22" data-mine><span class="sketch-disc"><i data-icon="check"></i></span><span><span data-who>Ines Okafor</span> approved the order of Oakline Dental</span><time class="sketch-muted" data-date="22 April" data-time="09:02">22 April</time></li>
+        <li data-day="2026-04-09" data-mine><span class="sketch-disc"><i data-glyph="gear"></i></span><span><span data-who>Ines Okafor</span> turned on the review of new payees</span><time class="sketch-muted" data-date="9 April" data-time="13:25">9 April</time></li>
+      </ul>
+      <h2 class="log_group" data-group>March 2026</h2>
+      <ul class="sketch-list log_rows">
+        <li data-day="2026-03-12" data-mine><span class="sketch-disc"><i data-icon="check"></i></span><span><span data-who>Ines Okafor</span> approved the order of Lakeside Books</span><time class="sketch-muted" data-date="12 March" data-time="10:05">12 March</time></li>
+      </ul>
+      <h2 class="log_group" data-group>February 2026</h2>
+      <ul class="sketch-list log_rows">
+        <li data-day="2026-02-03" data-mine><span class="sketch-disc"><i data-icon="user"></i></span><span><span data-who>Ines Okafor</span> added a passkey as a sign-in method</span><time class="sketch-muted" data-date="3 February" data-time="08:40">3 February</time></li>
+      </ul>
+      <h2 class="log_group" data-group>December 2025</h2>
+      <ul class="sketch-list log_rows">
+        <li data-day="2025-12-02" data-mine><span class="sketch-disc"><i data-icon="user"></i></span><span><span data-who>Ines Okafor</span> invited a member with the role Admin</span><time class="sketch-muted" data-date="2 December" data-time="12:00">2 December</time></li>
+      </ul>
+      <p class="sketch-muted" data-none hidden><span></span> <a href="#log" data-reset style="display:inline;min-height:0"></a></p>
+    </div>
+  </main>
+</template>
+
+<script>
+  window.sketchGlyphs = {
+    gear: 'M10.1 5L10.7 2.6L13.3 2.6L13.9 5L15.6 5.8L17.7 4.4L19.6 6.3L18.2 8.4L19 10.1L21.4 10.7L21.4 13.3L19 13.9L18.2 15.6L19.6 17.7L17.7 19.6L15.6 18.2L13.9 19L13.3 21.4L10.7 21.4L10.1 19L8.4 18.2L6.3 19.6L4.4 17.7L5.8 15.6L5 13.9L2.6 13.3L2.6 10.7L5 10.1L5.8 8.4L4.4 6.3L6.3 4.4L8.4 5.8zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0 -6z',
+  };
+</script>
+<script src="../../../assets/sketch.js"></script>
+<script>
+  const state_sections = [...document.querySelectorAll('[data-state]')];
+  const shown_section = () => state_sections.find(section => !section.hidden);
+  state_sections.forEach(section => { section.innerHTML = document.getElementById(section.dataset.template).innerHTML.replaceAll('__state__', section.dataset.state); });
+
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  // The sample log starts in December 2025, and the sample day is 31 May 2026.
+  const FIRST_MONTH = 2025 * 12 + 11, LAST_MONTH = 2026 * 12 + 4, CHOSEN_DAY = '2026-05-18';
+  const wide = matchMedia('(min-width: 900px)');
+  // The choices of the person. Each state of the sketch is one set of choices.
+  const choice = { scope: 'company', day: null, filtered: false, back: 0 };
+  const presets = {
+    log: { scope: 'company', day: null, filtered: false },
+    personal: { scope: 'personal', day: null, filtered: false },
+    'day-chosen': { scope: 'company', day: CHOSEN_DAY, filtered: false, back: 0 },
+    empty: { scope: 'company', day: null, filtered: true },
+  };
+  const state_of_choice = () => choice.filtered ? 'empty' : choice.day ? 'day-chosen' : choice.scope === 'personal' ? 'personal' : 'log';
+  const day_words = day => `${Number(day.slice(8))} ${MONTHS[Number(day.slice(5, 7)) - 1]}`;
+  const count_words = count => count ? `${count} ${count === 1 ? 'action' : 'actions'}` : 'no actions';
+
+  function show_log(section) {
+    const months_shown = wide.matches ? 3 : 1;
+    choice.back = Math.min(Math.floor(choice.back / months_shown) * months_shown, LAST_MONTH - FIRST_MONTH);
+    const last = LAST_MONTH - choice.back, first = Math.max(last - months_shown + 1, FIRST_MONTH);
+
+    // The rows of the list, and the number of actions on each day.
+    const counts = {};
+    let rows_shown = 0;
+    section.querySelectorAll('.log_rows').forEach(list => {
+      let shown = 0;
+      [...list.children].forEach(row => {
+        const in_scope = !choice.filtered && (choice.scope === 'company' || row.hasAttribute('data-mine'));
+        if (in_scope) counts[row.dataset.day] = (counts[row.dataset.day] || 0) + 1;
+        row.hidden = !in_scope || Boolean(choice.day && row.dataset.day !== choice.day);
+        if (!row.hidden) shown++;
+        const who = row.querySelector('[data-who]'), time = row.querySelector('time');
+        who.dataset.name ||= who.textContent;
+        who.textContent = choice.scope === 'personal' && row.hasAttribute('data-mine') ? 'You' : who.dataset.name;
+        time.textContent = choice.day ? time.dataset.time : time.dataset.date;
+      });
+      list.hidden = !shown;
+      list.previousElementSibling.hidden = !shown || Boolean(choice.day);
+      rows_shown += shown;
+    });
+    const day_head = section.querySelector('[data-day-head]'), none = section.querySelector('[data-none]');
+    day_head.hidden = !choice.day || !rows_shown;
+    if (choice.day) day_head.textContent = `${day_words(choice.day)} ${choice.day.slice(0, 4)}`;
+    none.hidden = rows_shown > 0;
+    none.firstElementChild.textContent = choice.filtered ? 'No actions match the filters in this time.' : choice.day ? `No actions on ${day_words(choice.day)}.` : 'No actions yet.';
+    none.lastElementChild.textContent = choice.filtered ? 'Clear the filters' : choice.day ? 'Show all days' : '';
+
+    // The switch and the chips.
+    section.querySelector(`input[value="${choice.scope}"]`).checked = true;
+    const filters = section.querySelector('[data-filters]');
+    filters.toggleAttribute('aria-current', choice.filtered);
+    filters.querySelector('span').textContent = choice.filtered ? 'All filters: 2' : 'All filters';
+    filters.querySelector('[data-clear]').toggleAttribute('hidden', !choice.filtered);
+    filters.setAttribute('aria-label', choice.filtered ? 'All filters: 2 chosen. Clear the filters.' : 'All filters');
+    const day_chip = section.querySelector('[data-day-chip]');
+    day_chip.hidden = !choice.day;
+    if (choice.day) { day_chip.querySelector('span').textContent = day_words(choice.day); day_chip.setAttribute('aria-label', `${day_words(choice.day)}. Show all days.`); }
+
+    // The strip: one button for each day of the shown months. One day takes the Tab key, and the arrow keys move between the days.
+    const strip = section.querySelector('.log_strip'), months = section.querySelector('.log_months');
+    strip.querySelectorAll('.log_day').forEach(day => day.remove());
+    months.textContent = '';
+    const columns = [];
+    for (let month = first; month <= last; month++) {
+      const year = Math.floor(month / 12), index = month % 12, days = new Date(year, index + 1, 0).getDate();
+      columns.push(`${days}fr`);
+      months.append(Object.assign(document.createElement('span'), { textContent: month === first || index === 0 ? `${MONTHS[index]} ${year}` : MONTHS[index] }));
+      for (let date = 1; date <= days; date++) {
+        const day = `${year}-${String(index + 1).padStart(2, '0')}-${String(date).padStart(2, '0')}`, count = counts[day] || 0;
+        const button = Object.assign(document.createElement('button'), { type: 'button', className: 'log_day', tabIndex: -1 });
+        button.dataset.day = day;
+        button.dataset.key = `day-${day}`;
+        button.dataset.tip = `${day_words(day)}: ${count_words(count)}`;
+        if (count) button.dataset.level = Math.min(count, 3);
+        button.setAttribute('aria-pressed', day === choice.day);
+        button.setAttribute('aria-label', `${day_words(day)}, ${count_words(count)}`);
+        strip.append(button);
+      }
+    }
+    months.style.gridTemplateColumns = columns.join(' ');
+    (strip.querySelector('[aria-pressed="true"]') || strip.querySelector('.log_day:last-of-type')).tabIndex = 0;
+    hide_tip(strip);
+
+    // The 2 round buttons. The button that has no more days stays in its place, and its tooltip gives the reason.
+    const span_words = months_shown === 1 ? '1 month' : `${months_shown} months`;
+    const earlier = section.querySelector('[data-move="-1"]'), later = section.querySelector('[data-move="1"]');
+    const at_start = first === FIRST_MONTH;
+    earlier.setAttribute('aria-disabled', at_start);
+    earlier.setAttribute('aria-label', at_start ? 'Earlier days. The log starts in December 2025.' : `${span_words} earlier`);
+    earlier.nextElementSibling.textContent = at_start ? 'The log starts in December 2025' : `${span_words} earlier`;
+    later.setAttribute('aria-label', `${span_words} later`);
+    later.nextElementSibling.textContent = `${span_words} later`;
+    later.parentElement.toggleAttribute('data-off', choice.back === 0);
+  }
+
+  function show_tip(day) {
+    const strip = day.parentElement, tip = strip.querySelector('.log_tip');
+    tip.textContent = day.dataset.tip;
+    const centre = day.offsetLeft + day.offsetWidth / 2, half = tip.offsetWidth / 2;
+    const place = Math.max(half, Math.min(centre, strip.offsetWidth - half));
+    tip.style.left = `${place}px`;
+    tip.style.setProperty('--log-shift', `${centre - place}px`);
+    tip.setAttribute('data-on', '');
+  }
+  function hide_tip(strip) { strip.querySelector('.log_tip').removeAttribute('data-on'); }
+
+  // After a choice, the sketch shows the state of that choice. The keyboard focus goes to the same control in that state.
+  let focus_key = null;
+  function show_all() {
+    state_sections.forEach(show_log);
+    if (focus_key) shown_section().querySelector(`[data-key="${focus_key}"]`)?.focus();
+    focus_key = null;
+  }
+  function apply(key) {
+    focus_key = key || document.activeElement?.dataset?.key || null;
+    const state = state_of_choice(), address = location.hash.slice(1) || 'log';
+    if (state !== address) location.hash = state; else show_all();
+  }
+  addEventListener('hashchange', () => {
+    const address = location.hash.slice(1) || 'log';
+    if (presets[address] && state_of_choice() !== address) Object.assign(choice, presets[address]);
+    show_all();
+  });
+  wide.addEventListener('change', () => show_all());
+
+  document.addEventListener('click', event => {
+    const day = event.target.closest('.log_day'), move = event.target.closest('[data-move]');
+    if (day) { choice.day = choice.day === day.dataset.day ? null : day.dataset.day; apply(day.dataset.key); }
+    else if (move) {
+      if (move.getAttribute('aria-disabled') === 'true') return;
+      choice.back -= Number(move.dataset.move) * (wide.matches ? 3 : 1);
+      apply(choice.back === 0 && move.dataset.move === '1' ? 'earlier' : move.dataset.key);
+    }
+    else if (event.target.closest('[data-day-chip]')) { choice.day = null; apply('filters'); }
+    else if (event.target.closest('[data-filters]')) { choice.filtered = !choice.filtered; apply('filters'); }
+    else if (event.target.closest('[data-reset]')) { event.preventDefault(); choice.filtered = false; choice.day = null; apply('filters'); }
+  });
+  document.addEventListener('change', event => {
+    if (!event.target.matches('.sketch-segmented input')) return;
+    choice.scope = event.target.value;
+    apply(event.target.dataset.key);
+  });
+  document.addEventListener('keydown', event => {
+    const day = event.target.closest?.('.log_day');
+    if (!day) return;
+    const days = [...day.parentElement.querySelectorAll('.log_day')], at = days.indexOf(day);
+    const next = { ArrowLeft: days[at - 1], ArrowRight: days[at + 1], Home: days[0], End: days.at(-1) }[event.key];
+    if (!next) return;
+    event.preventDefault();
+    day.tabIndex = -1;
+    next.tabIndex = 0;
+    next.focus();
+  });
+  document.addEventListener('mouseover', event => { const day = event.target.closest('.log_day'); if (day) show_tip(day); });
+  document.addEventListener('mouseout', event => { const day = event.target.closest('.log_day'); if (day) hide_tip(day.parentElement); });
+  document.addEventListener('focusin', event => { if (event.target.matches('.log_day')) show_tip(event.target); });
+  document.addEventListener('focusout', event => { if (event.target.matches('.log_day')) hide_tip(event.target.parentElement); });
+
+  initSketch();
+  Object.assign(choice, presets[location.hash.slice(1)] || presets.log);
+  show_all();
+</script>

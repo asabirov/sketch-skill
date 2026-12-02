@@ -1,0 +1,176 @@
+<!doctype html>
+<!--
+  Best for: a long table of money records, where a person first wants the totals of the rows on show, and sometimes wants to see them as charts without leaving the table.
+  Row opens: no rows. The table below the summary is data/table-cell-edit.
+  Related: data/filter-bar sets the rows that the totals count. analytics/cashflow-chart is a full chart of money in and money out.
+  One row of 3 totals above a table, with a button that opens 2 charts in place: a step line of the net change, and bars of the money out with a select for their group.
+  Transition values, from transitions.json: the area grows in 150 ms, ease. The loading line slides in 2000 ms, linear, in a loop. The charts fade in over 600 ms, ease.
+  New components, for a later kit issue: sketch-tooltip, sketch-input quiet.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Table summary graphs</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  @keyframes tg_slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+  @keyframes tg_fade { from { opacity: 0; } }
+  /* New component: sketch-tooltip. One short line in a filled label above its control. It shows on the pointer and on the focus, and it lies over the page. The modifier "end" puts its right edge on the control. */
+  [data-sketch] .sketch-tooltip-anchor { position: relative; display: inline-flex; }
+  [data-sketch] .sketch-tooltip { position: absolute; z-index: 3; bottom: calc(100% + 8px); left: 50%; translate: -50% 0; width: max-content; max-width: min(260px, calc(100vw - 32px)); padding: 6px 12px; border-radius: var(--sketch-wobble); background: var(--sketch-ink); color: var(--sketch-page); font-size: 13px; font-weight: 400; visibility: hidden; }
+  [data-sketch] .sketch-tooltip::after { content: ""; position: absolute; top: 100%; left: 50%; translate: -50% 0; border: 6px solid transparent; border-top-color: var(--sketch-ink); border-bottom: 0; }
+  [data-sketch] .sketch-tooltip.end { left: auto; right: 0; translate: none; }
+  [data-sketch] .sketch-tooltip.end::after { left: auto; right: 16px; translate: none; }
+  [data-sketch] .sketch-tooltip-anchor:is(:hover, :focus-within) .sketch-tooltip { visibility: visible; }
+  /* New component: sketch-input quiet. A select with no outline, for a choice that sits on a chart or in a toolbar. */
+  [data-sketch] .sketch-input.quiet { width: auto; border-color: transparent; padding-left: 8px; background-color: transparent; }
+  [data-sketch] .sketch-input.quiet:hover { background-color: var(--sketch-wash); }
+
+  [data-sketch] .tg_area { position: relative; display: grid; padding: 12px 0; border-block: 1px solid var(--sketch-wash); }
+  [data-sketch] .tg_toggle_box { position: absolute; top: 12px; right: 0; }
+  [data-sketch] .tg_figs { display: flex; flex-wrap: wrap; gap: 8px 40px; margin: 0; padding-right: 56px; }
+  [data-sketch] .tg_figs dt { color: var(--sketch-muted); font-size: 13px; }
+  [data-sketch] .tg_figs dd { margin: 0; font-size: 18px; font-variant-numeric: tabular-nums; }
+  [data-sketch] .tg_wrap { height: 0; overflow: hidden; transition: height 150ms ease; }
+  [data-sketch] .tg_open .tg_wrap { height: auto; }
+  [data-sketch] .tg_inner { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 32px; margin-top: 12px; padding-top: 8px; }
+  [data-sketch] .tg_line { position: absolute; top: 0; left: 0; right: 0; height: 2px; overflow: hidden; background: var(--sketch-wash); }
+  [data-sketch] .tg_line::before { content: ""; position: absolute; inset: 0; width: 40%; background: var(--sketch-ink); animation: tg_slide 2000ms linear infinite; }
+  [data-sketch] .tg_inner:not([aria-busy="true"]) .tg_line { display: none; }
+  [data-sketch] .tg_chart { display: grid; gap: 8px; align-content: end; min-width: 0; animation: tg_fade 600ms ease; }
+  [data-sketch] .tg_inner[aria-busy="true"] .tg_chart > :not(select) { visibility: hidden; }
+  [data-sketch] .tg_inner[aria-busy="true"] .tg_chart { animation: none; }
+  [data-sketch] .tg_bars { align-content: space-between; }
+  [data-sketch] .tg_by { justify-self: start; }
+  /* The step line has a pale area below it, a line up from each date, and one dot at its end. */
+  [data-sketch] .tg_trend .sketch-line polygon { fill: var(--sketch-wash); stroke: none; opacity: .6; }
+  [data-sketch] .tg_trend .sketch-plot > div::before { content: ""; position: absolute; inset: 0 auto 0 50%; border-left: 1px solid var(--sketch-wash); }
+  @media (min-width: 900px) {
+    [data-sketch] .tg_open { grid-template-columns: 240px minmax(0, 1fr); gap: 0 24px; }
+    [data-sketch] .tg_open .tg_figs { display: grid; grid-template-rows: 1fr auto auto; gap: 8px; padding-right: 0; }
+    [data-sketch] .tg_open .tg_figs > div:not(:first-child) { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-left: 8px; border-left: 2px solid var(--sketch-ink); }
+    [data-sketch] .tg_open .tg_figs > div:not(:first-child) dd { font-size: 15px; }
+    [data-sketch] .tg_open .tg_inner { grid-template-columns: minmax(0, 1fr) 340px; gap: 0; margin-top: 0; }
+    [data-sketch] .tg_open .tg_bars { padding: 0 56px 0 24px; border-left: 1px solid var(--sketch-wash); }
+    [data-sketch] .tg_open .tg_trend { padding-right: 24px; }
+  }
+  @media (max-width: 599px) { [data-sketch] .tg_inner { grid-template-columns: minmax(0, 1fr); } [data-sketch] .tg_figs { gap: 8px 24px; } }
+  @media (prefers-reduced-motion: reduce) {
+    [data-sketch] .tg_wrap { transition: none; }
+    [data-sketch] .tg_line::before { animation: none; width: 100%; }
+    [data-sketch] .tg_chart { animation: none; }
+  }
+</style>
+<body data-sketch>
+<section data-state="summary"></section>
+<section data-state="graphs-loading" data-show="loading"></section>
+<section data-state="graphs" data-show="graphs"></section>
+
+<script>
+  // The net change adds up through the month. The last date has no value yet.
+  const dates = [['1 Nov', '+$1,200', 62], ['8 Nov', '+$3,800', 88], ['15 Nov', '+$3,400', 84], ['22 Nov', '−$1,540', 34.6], ['29 Nov', 'no value yet', null]];
+  const known = dates.filter(d => d[2] !== null);
+  const steps = known.map((d, k) => `${k ? `${10 * k + 5},${100 - known[k - 1][2]} ` : ''}${10 * k + 5},${100 - d[2]}`).join(' ');
+  const groups = {
+    recipient: ['recipient', [['Northwind', '$3.7k', 100], ['City Tax', '$2.5k', 67], ['Harbor', '$1.0k', 26], ['Cloud', '$0.6k', 16]]],
+    category: ['category', [['Supplies', '$3.7k', 100], ['Taxes', '$2.5k', 67], ['Print', '$1.0k', 26], ['Software', '$0.6k', 16]]],
+    account: ['account', [['Main account', '$6.8k', 100], ['Tax reserve', '$1.0k', 14]]],
+  };
+  const data = (caption, heads, rows) => `<table class="sketch-chart-data"><caption>${caption}</caption><thead><tr>${heads.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</tbody></table>`;
+
+  function fill(section) {
+    const id = section.dataset.state;
+    section.innerHTML = `
+      <main class="sketch-main">
+        <h1>Payments</h1>
+        <div class="sketch-placeholder" style="min-height:44px">Filter bar. Pattern: data/filter-bar</div>
+        <div class="tg_area">
+          <dl class="tg_figs">
+            <div><dt>Net change this month</dt><dd><b>−$1,540.00</b></dd></div>
+            <div><dt>Money in</dt><dd>+$6,200.00</dd></div>
+            <div><dt>Money out</dt><dd>−$7,740.00</dd></div>
+          </dl>
+          <div class="tg_wrap" id="wrap_${id}"><div class="tg_inner" aria-busy="false">
+            <div class="tg_line"></div>
+            <div class="tg_chart tg_trend">
+              <div class="sketch-chart" role="img" aria-label="Net change through the month. ${dates.map(d => `${d[0]}: ${d[1]}`).join(', ')}.">
+                <div class="sketch-plot line" style="--n:${dates.length}; --h:130px">
+                  <span class="sketch-tick" style="--v:100%"><span>+$5k</span></span><span class="sketch-tick" style="--v:50%"><span>$0</span></span>
+                  <svg class="sketch-line" viewBox="0 0 ${dates.length * 10} 100" preserveAspectRatio="none"><polygon points="${steps} ${10 * known.length - 5},50 5,50"/><polyline points="${steps}"/></svg>
+                  ${dates.map((d, k) => `<div>${k === known.length - 1 ? `<i style="--v:${d[2]}%"></i>` : ''}</div>`).join('')}
+                </div>
+                <ol class="sketch-periods" style="--n:${dates.length}">${dates.map(d => `<li>${d[0]}</li>`).join('')}</ol>
+              </div>
+              ${data('Net change through the month', ['Date', 'Net change'], dates)}
+            </div>
+            <div class="tg_chart tg_bars">
+              <select class="sketch-input quiet tg_by" aria-label="Group of the bars" data-by>
+                <option value="recipient">Recipient</option><option value="category">Category</option><option value="account">Account</option>
+              </select>
+              <div data-bars></div>
+            </div>
+          </div></div>
+          <span class="sketch-tooltip-anchor tg_toggle_box">
+            <button class="sketch-icon-button tg_toggle" type="button" aria-expanded="false" aria-controls="wrap_${id}" aria-label="Show graphs"><span data-mark="down"><i data-icon="chevron-down"></i></span><span data-mark="up" hidden><i data-icon="chevron-up"></i></span></button>
+            <span class="sketch-tooltip end" aria-hidden="true">Show graphs</span>
+          </span>
+        </div>
+        <div class="sketch-placeholder" style="min-height:240px">Table of payments. Pattern: data/table-cell-edit</div>
+      </main>`;
+    const $ = sel => section.querySelector(sel);
+    const area = $('.tg_area'), wrap = $('.tg_wrap'), inner = $('.tg_inner'), toggle = $('.tg_toggle');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let timer = null;
+
+    function bars() {
+      const [word, rows] = groups[$('[data-by]').value];
+      $('[data-bars]').innerHTML = `
+        <div class="sketch-chart" role="img" aria-label="Money out by ${word}. ${rows.map(r => `${r[0]}: ${r[1]}`).join(', ')}.">
+          <div class="sketch-plot" style="--n:4; --h:90px">${rows.map(r => `<div><b>${r[1]}</b><i style="--v:${r[2]}%"></i></div>`).join('')}</div>
+          <ol class="sketch-periods" style="--n:4">${rows.map(r => `<li>${r[0]}</li>`).join('')}</ol>
+        </div>${data(`Money out by ${word}`, [word, 'Money out'], rows)}`;
+    }
+    function mark(is_open) {
+      const words = is_open ? 'Hide graphs' : 'Show graphs';
+      toggle.setAttribute('aria-expanded', String(is_open));
+      toggle.setAttribute('aria-label', words);
+      $('.tg_toggle_box .sketch-tooltip').textContent = words;
+      $('[data-mark="down"]').hidden = is_open;
+      $('[data-mark="up"]').hidden = !is_open;
+    }
+    function open() {
+      mark(true);
+      inner.setAttribute('aria-busy', 'true');
+      area.classList.add('tg_open');
+      if (!still) {
+        const height = wrap.scrollHeight;
+        wrap.style.height = '0px';
+        wrap.getBoundingClientRect();
+        wrap.style.height = height + 'px';
+        setTimeout(() => { wrap.style.height = ''; }, 170);
+      }
+      timer = setTimeout(() => inner.setAttribute('aria-busy', 'false'), 900);
+    }
+    function close() {
+      clearTimeout(timer);
+      mark(false);
+      if (still) { area.classList.remove('tg_open'); return; }
+      wrap.style.height = wrap.scrollHeight + 'px';
+      wrap.getBoundingClientRect();
+      wrap.style.height = '0px';
+      setTimeout(() => { area.classList.remove('tg_open'); wrap.style.height = ''; }, 170);
+    }
+    toggle.addEventListener('click', () => (toggle.getAttribute('aria-expanded') === 'true' ? close() : open()));
+    $('[data-by]').addEventListener('change', bars);
+    bars();
+    if (section.dataset.show) {
+      area.classList.add('tg_open');
+      mark(true);
+      inner.setAttribute('aria-busy', String(section.dataset.show === 'loading'));
+    }
+  }
+
+  document.querySelectorAll('[data-state]').forEach(fill);
+</script>
+<script src="../../../assets/sketch.js"></script>

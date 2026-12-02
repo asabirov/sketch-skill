@@ -1,0 +1,109 @@
+<!doctype html>
+<!--
+  Best for: a business tool with an assistant that answers questions about the person's own data and does commands. The assistant has its own page for long work, and the empty page gives the person one clear place to start.
+  Row opens: no rows. The page holds one conversation.
+  Related: communication/assistant-dock is the same assistant as a small window on each other page. communication/starter-prompts are the example questions. communication/assistant-history is the list of past conversations. communication/message-box is the field where the person writes.
+  Transition values, from transitions.json: the file has no record. The 2 states are 2 visits of one page. 0 ms. estimated.
+  New components, for a later kit issue: sketch-chip soft, sketch-badge soft, sketch-icon-button soft, sketch-input-group with sketch-addon. Glyphs: prompt, collapse, history, arrow-up, document, chart.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assistant page</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<script>
+  window.sketchGlyphs = {
+    prompt: 'M5 8l4 4-4 4M12 17h7',
+    collapse: 'M20 4l-6 6M14 5v5h5M4 20l6-6M10 19v-5H5',
+    history: 'M4 5v4h4M4.600 9a8 8 0 1 1-0.600 3M12 8v4l3 2',
+    'arrow-up': 'M12 19V5M6 11l6-6 6 6',
+    document: 'M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5',
+    chart: 'M4 20V5M4 20h16M8 16v-4M12 16V9M16 16v-6',
+  };
+</script>
+<style>
+  /* New component: sketch-badge soft. A small status word on a wash, with no outline. */
+  [data-sketch] .sketch-badge.soft { border-color: transparent; background: var(--sketch-wash); font-size: 12px; font-weight: 400; }
+  /* New component: sketch-icon-button soft. A small round icon button with a wash. Its target is 44 px. */
+  [data-sketch] .sketch-icon-button.soft { position: relative; width: 32px; height: 32px; border-radius: 50%; background: var(--sketch-wash); }
+  [data-sketch] .sketch-icon-button.soft::after { content: ""; position: absolute; inset: -6px; }
+  [data-sketch] .sketch-icon-button.soft:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+  [data-sketch] .sketch-icon-button.soft .sketch-icon { width: 16px; height: 16px; }
+  /* New component: sketch-input-group. One field frame that holds a value or an input, with a sketch-addon before it or after it. An addon after the value has a line at its left. */
+  [data-sketch] .sketch-input-group { display: flex; align-items: stretch; min-height: 44px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 6px 16px 5px 15px / 15px 5px 17px 6px; color: var(--sketch-ink); }
+  [data-sketch] .sketch-input-group > :is(.sketch-input, output) { flex: 1; min-width: 0; min-height: 40px; padding: 10px 12px; border: 0; }
+  [data-sketch] .sketch-input-group > .sketch-input:focus-visible { outline: 0; }
+  [data-sketch] .sketch-input-group:focus-within { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
+  [data-sketch] .sketch-addon { display: inline-grid; place-items: center; flex: none; padding: 0 0 0 12px; background: none; border: 0; color: var(--sketch-muted); white-space: nowrap; }
+  [data-sketch] .sketch-addon:last-child { min-width: 44px; padding: 0 12px; border-left: 1px solid var(--sketch-muted); border-radius: 0 16px 15px 0; color: var(--sketch-ink); }
+  [data-sketch] button.sketch-addon { cursor: pointer; }
+  [data-sketch] button.sketch-addon:hover { background: var(--sketch-wash); }
+  /* New component: sketch-chip soft. A chip with a wash and no outline, for an example question that one click sends. */
+  [data-sketch] .sketch-chip.soft { border-color: transparent; background: var(--sketch-wash); font-size: 14px; text-decoration: none; }
+  [data-sketch] .sketch-chip.soft:hover { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+  [data-sketch] .sketch-chip.soft .sketch-icon { width: 16px; height: 16px; }
+
+  [data-sketch] .apage { display: grid; grid-template-rows: auto 1fr; min-height: 100vh; }
+  [data-sketch] .apage_bar { padding: 8px 16px; }
+  [data-sketch] .apage_main { display: grid; align-content: center; justify-items: center; gap: 20px; width: 100%; max-width: 920px; margin: 0 auto; padding: 24px 16px 96px; box-sizing: border-box; text-align: center; }
+  [data-sketch] .apage_main h1 { margin: 0; font-weight: 500; }
+  [data-sketch] .apage_main p { margin: 0; }
+  /* The field is one input group. The attach button is the addon before the input. The send button is a round wash after it. */
+  [data-sketch] .apage_field { align-items: center; width: min(500px, 100%); box-sizing: border-box; border-radius: 24px 22px 25px 21px / 22px 25px 21px 24px; }
+  [data-sketch] .apage_field > .sketch-addon { align-self: stretch; padding: 0 4px 0 14px; border-radius: 24px 0 0 24px; }
+  [data-sketch] .apage_field > .sketch-icon-button.soft { margin-right: 6px; }
+  [data-sketch] .apage_starts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+</style>
+<body data-sketch>
+<section class="apage" data-state="start" data-heading="Where do you want to start?"></section>
+<section class="apage" data-state="second-visit" data-heading="Ask about your orders and your team"></section>
+
+<template id="page">
+  <header class="sketch-row apage_bar">
+    <button type="button" class="sketch-icon-button" aria-label="Past conversations" data-sketch-toast="Opens the past conversations. Pattern: communication/assistant-history (sample)"><i data-glyph="history"></i></button>
+    <span class="sketch-spacer"></span>
+    <span class="sketch-badge soft">Beta</span>
+    <button type="button" class="sketch-icon-button" aria-label="Make the page a window" data-sketch-toast="Shows the conversation as a small window on the page before. Pattern: communication/assistant-dock (sample)"><i data-glyph="collapse"></i></button>
+  </header>
+  <main class="apage_main">
+    <h1 data-heading></h1>
+    <form class="sketch-input-group apage_field" data-ask>
+      <button type="button" class="sketch-addon" aria-label="Attach a file" data-sketch-toast="Opens the file window of the system (sample)"><i data-icon="plus"></i></button>
+      <input class="sketch-input" type="text" aria-label="Question or command" placeholder="Ask a question or give a command">
+      <button type="submit" class="sketch-icon-button soft" aria-label="Send"><i data-glyph="arrow-up"></i></button>
+    </form>
+    <p class="sketch-muted" id="starts___state__">Try one of these examples:</p>
+    <div class="apage_starts" role="group" aria-labelledby="starts___state__">
+      <button type="button" class="sketch-chip soft" data-send><i data-glyph="prompt"></i>Show what the assistant can do</button>
+      <button type="button" class="sketch-chip soft" data-send data-only="start"><i data-glyph="document"></i>Show unpaid invoices</button>
+      <button type="button" class="sketch-chip soft" data-send data-only="start"><i data-icon="user"></i>Add a team member</button>
+      <button type="button" class="sketch-chip soft" data-send data-only="second-visit"><i data-icon="plus"></i>Open a new project</button>
+      <button type="button" class="sketch-chip soft" data-send data-only="second-visit"><i data-glyph="chart"></i>Compare the orders of 2 months</button>
+      <button type="button" class="sketch-chip soft" data-send><i data-icon="info"></i>Get support</button>
+    </div>
+  </main>
+</template>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+  const state_sections = [...document.querySelectorAll('[data-state]')];
+  const shown_section = () => state_sections.find(section => !section.hidden);
+  // Copy the page into each state. A part with data-only stays only in the states that it names.
+  state_sections.forEach(section => {
+    const state = section.dataset.state;
+    section.innerHTML = document.getElementById('page').innerHTML.replaceAll('__state__', state);
+    section.querySelectorAll('[data-only]').forEach(part => { if (!part.dataset.only.split(' ').includes(state)) part.remove(); });
+    section.querySelector('[data-heading]').textContent = section.dataset.heading;
+  });
+  // The capture sent no question, so this pattern has no state with an answer. A question shows a message.
+  // A sandboxed frame does not send the submit event. So the send button and the Enter key call the same code.
+  function ask(event) { event.preventDefault(); sketchToast('Sends the question. The answer shows on this page, in the place of the heading (sample)'); }
+  document.addEventListener('click', event => { if (event.target.closest('[data-ask] [type="submit"], [data-send]')) ask(event); });
+  document.addEventListener('keydown', event => { if (event.key === 'Enter' && event.target.matches('[data-ask] input')) ask(event); });
+  // The page opens with the focus in the field, so the person can type at once.
+  const focus_field = () => shown_section().querySelector('[data-ask] input').focus();
+  addEventListener('hashchange', () => requestAnimationFrame(focus_field));
+  initSketch();
+  focus_field();
+</script>

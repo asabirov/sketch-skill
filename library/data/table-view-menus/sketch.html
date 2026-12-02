@@ -1,0 +1,137 @@
+<!doctype html>
+<!--
+  Best for: a table of payments that a person reads in a few fixed ways, such as by month for the books or by recipient for a review.
+  Row opens: no rows.
+  Related: data/filter-bar has the filter buttons of the same bar. data/table-cell-edit is the table that these menus change. data/sort-heads sorts by a click on a column head. data/catalog is a panel for the display of a set of records.
+  The bar has Saved views with a bookmark glyph at the left end. At the right end it has 3 icon buttons, Group, Sort and Display settings, and a quiet Export all.
+  The sort popover has 2 selects side by side, and it names the direction in the words of the field. The group popover has one select.
+  Transition values, from transitions.json: the chevron of Saved views turns in 200 ms, cubic-bezier(0.35, 0, 0.25, 1). The group list hides its scroll bar for 150 ms, ease, while it opens. The other layers show at once.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Table view menus</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* New component: sketch-button quiet. A text button with no outline and no fill. */
+  [data-sketch] .sketch-button.quiet { padding-inline: 10px; background: none; border-color: transparent; color: var(--sketch-ink); }
+  [data-sketch] .sketch-button.quiet:hover:not(:disabled) { background: var(--sketch-wash); }
+
+  [data-sketch] .tv_page { max-width: 1120px; }
+  [data-sketch] .tv_bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  [data-sketch] .tv_rule { align-self: stretch; margin: 6px 4px; border-left: 1px solid var(--sketch-muted); }
+  [data-sketch] .tv_part { flex: 0 1 300px; min-height: 44px; display: grid; align-items: center; padding: 0 12px; border: 1px dashed var(--sketch-muted); border-radius: var(--sketch-wobble); color: var(--sketch-muted); font-size: 13px; }
+  [data-sketch] .tv_end { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+  [data-sketch] .tv_turn > :last-child { transition: transform 200ms cubic-bezier(.35, 0, .25, 1); }
+  [data-sketch] .tv_turn[aria-expanded="true"] > :last-child { transform: rotate(180deg); }
+  [data-sketch] .tv_pop { width: min(340px, calc(100vw - 32px)); }
+  [data-sketch] .tv_two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  [data-sketch] .tv_pop select.sketch-input { width: 100%; max-width: none; min-width: 0; }
+  @keyframes tv_hide_scroll { from, to { overflow: hidden; } }
+  /* The kit sets each head cell to the left with 2 classes and 1 type. This rule has 3 classes, so the head of a number column goes to the right. */
+  [data-sketch] .sketch-table :is(th, td).tv_num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  [data-sketch] .tv_table tr.tv_head { background: var(--sketch-wash); }
+  [data-sketch] .tv_table .tv_head td { font-weight: 600; }
+  [data-sketch] .tv_table .tv_head span { font-weight: 400; color: var(--sketch-muted); margin-left: 8px; }
+  @media (max-width: 599px) {
+    [data-sketch] .tv_rule { display: none; }
+    [data-sketch] .tv_part { flex-basis: 100%; }
+    [data-sketch] .tv_table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 8px; }
+    [data-sketch] .tv_table tr:not(.tv_head) td:nth-child(1) { grid-area: 2 / 1; color: var(--sketch-muted); }
+    [data-sketch] .tv_table tr:not(.tv_head) td:nth-child(2) { grid-area: 1 / 1; }
+    [data-sketch] .tv_table tr:not(.tv_head) td:nth-child(3) { grid-area: 2 / 2; text-align: right; color: var(--sketch-muted); }
+    [data-sketch] .tv_table tr:not(.tv_head) td:nth-child(4) { grid-area: 1 / 2; }
+  }
+  @media (prefers-reduced-motion: no-preference) { [data-sketch] .tv_pop[data-group-pop] { animation: tv_hide_scroll 150ms ease; } }
+  @media (prefers-reduced-motion: reduce) { [data-sketch] .tv_turn > :last-child { transition: none; } }
+</style>
+<body data-sketch>
+<section data-state="bar"></section>
+<section data-state="views-open" data-open="views"></section>
+<section data-state="sort-open" data-open="sort"></section>
+<section data-state="group-open" data-open="group"></section>
+<section data-state="grouped" data-group="Category"></section>
+
+<template id="page">
+  <main class="sketch-main tv_page">
+    <h1>Transactions</h1>
+    <div class="tv_bar">
+      <button class="sketch-button secondary tv_turn" type="button" data-sketch-popover="views___s__"><i data-glyph="bookmark"></i>Saved views<i data-icon="chevron-down"></i></button>
+      <div class="sketch-menu" id="views___s__" aria-label="Saved views">
+        <button class="sketch-menu-item" type="button" data-sketch-toast="The view My payments opens (sample)">My payments</button>
+        <button class="sketch-menu-item" type="button" data-sketch-toast="The view Monthly money in opens (sample)">Monthly money in</button>
+        <button class="sketch-menu-item" type="button" data-sketch-toast="The view Monthly money out opens (sample)">Monthly money out</button>
+        <button class="sketch-menu-item" type="button" data-sketch-toast="A name field for the new view opens (sample)"><i data-icon="plus"></i>Create view</button>
+      </div>
+      <span class="tv_rule" aria-hidden="true"></span>
+      <span class="tv_part">The filter buttons. See data/filter-bar.</span>
+      <span class="tv_end">
+        <button class="sketch-icon-button" type="button" aria-label="Group" data-sketch-popover="group___s__"><i data-glyph="group"></i></button>
+        <div class="sketch-popover tv_pop" id="group___s__" role="dialog" aria-label="Group" data-group-pop>
+          <label class="sketch-field">Group by <select class="sketch-input" data-groups></select></label>
+        </div>
+        <button class="sketch-icon-button" type="button" aria-label="Sort" data-sketch-popover="sort___s__"><i data-glyph="sort"></i></button>
+        <div class="sketch-popover tv_pop" id="sort___s__" role="dialog" aria-label="Sort">
+          <div class="sketch-field"><span>Sort by</span>
+            <span class="tv_two"><select class="sketch-input" aria-label="Sort by" data-field><option>Date</option><option>Amount</option><option>Name</option></select><select class="sketch-input" aria-label="Direction" data-direction></select></span></div>
+        </div>
+        <button class="sketch-icon-button" type="button" aria-label="Display settings" data-sketch-toast="The display settings open (sample)"><i data-icon="sliders"></i></button>
+        <button class="sketch-button quiet" type="button" data-sketch-toast="A file with these rows downloads (sample)"><i data-icon="download"></i>Export all</button>
+      </span>
+    </div>
+    <div class="sketch-table-box"><table class="sketch-table tv_table">
+      <thead><tr><th>Date</th><th>To or from</th><th>Category</th><th class="tv_num">Amount</th></tr></thead>
+      <tbody data-rows></tbody>
+    </table></div>
+  </main>
+</template>
+
+<script>
+  /* More glyphs for the kit: each is one path on the 24 px grid of the kit icons. */
+  window.sketchGlyphs = {
+    bookmark: 'M7 4h10v16l-5-4-5 4z',
+    group: 'M4 4h16v4H4zM4 12h16v8H4zM4 16h16M9.500 12v8M14.500 12v8',
+    sort: 'M8 20V4M4 8l4-4 4 4M16 4v16M12 16l4 4 4-4',
+  };
+  const payments = [
+    {date: '28 Nov', who: 'Northwind Supply', category: 'Supplies', method: 'Bank transfer', kind: 'Wholesale', code: '5010 Materials', amount: -1240},
+    {date: '27 Nov', who: 'Cloud Hosting', category: 'Software', method: 'Card', kind: 'Online service', code: '6020 Software', amount: -80},
+    {date: '25 Nov', who: 'Corner Bakery', category: 'Supplies', method: 'Card', kind: 'Food', code: '5010 Materials', amount: 86.5},
+    {date: '24 Nov', who: 'City Tax Office', category: 'Taxes', method: 'Direct debit', kind: 'Government', code: '7000 Taxes', amount: -2480},
+    {date: '21 Nov', who: 'Design Tools', category: 'Software', method: 'Card', kind: 'Online service', code: '6020 Software', amount: -36},
+  ];
+  const directions = {Date: ['New to old', 'Old to new'], Amount: ['High to low', 'Low to high'], Name: ['A to Z', 'Z to A']};
+  const group_fields = ['None', 'Month', 'Recipient', 'Method', 'Merchant type', 'Category', 'Ledger code', 'Direction (in or out)'];
+  const money = n => `${n < 0 ? '−' : '+'}$${Math.abs(n).toLocaleString('en-US', {minimumFractionDigits: 2})}`;
+
+  function fill(section) {
+    const id = section.dataset.state, ds = section.dataset;
+    section.innerHTML = document.getElementById('page').innerHTML.replaceAll('__s__', id);
+    const $ = sel => section.querySelector(sel);
+    const st = {field: 'Date', way: 0, group: ds.group || 'None'};
+    $('[data-groups]').innerHTML = group_fields.map(g => `<option ${g === st.group ? 'selected' : ''}>${g}</option>`).join('');
+
+    function draw() {
+      $('[data-direction]').innerHTML = directions[st.field].map((d, i) => `<option ${i === st.way ? 'selected' : ''}>${d}</option>`).join('');
+      const sign = st.way ? -1 : 1;
+      const list = [...payments].sort((a, b) => sign * (st.field === 'Amount' ? Math.abs(b.amount) - Math.abs(a.amount) : st.field === 'Name' ? a.who.localeCompare(b.who) : payments.indexOf(a) - payments.indexOf(b)));
+      const row = p => `<tr><td>${p.date}</td><td>${p.who}</td><td>${p.category}</td><td class="tv_num">${money(p.amount)}</td></tr>`;
+      const key = {Category: p => p.category, Method: p => p.method, 'Direction (in or out)': p => p.amount < 0 ? 'Money out' : 'Money in', Month: () => 'November', Recipient: p => p.who, 'Merchant type': p => p.kind, 'Ledger code': p => p.code}[st.group];
+      const names = key ? [...new Set(list.map(key))] : [];
+      $('[data-rows]').innerHTML = key ? names.map(name => {
+        const part = list.filter(p => key(p) === name);
+        return `<tr class="tv_head"><td colspan="3">${name}<span>${part.length} ${part.length === 1 ? 'payment' : 'payments'}</span></td><td class="tv_num">${money(part.reduce((sum, p) => sum + p.amount, 0))}</td></tr>${part.map(row).join('')}`;
+      }).join('') : list.map(row).join('');
+    }
+
+    $('[data-field]').addEventListener('change', e => { st.field = e.target.value; st.way = 0; draw(); });
+    $('[data-direction]').addEventListener('change', e => { st.way = e.target.selectedIndex; draw(); });
+    $('[data-groups]').addEventListener('change', e => { st.group = e.target.value; draw(); });
+    draw();
+    if (ds.open) $(`#${ds.open}_${id}`).setAttribute('data-open', '');
+  }
+
+  document.querySelectorAll('[data-state]').forEach(fill);
+</script>
+<script src="../../../assets/sketch.js"></script>

@@ -1,0 +1,100 @@
+<!doctype html>
+<!--
+  Best for: a product with a few safety rules for the whole account, where an admin sees for each rule if it is on, what it does now, and changes it with care.
+  Row opens: no rows.
+  Related: settings/settings is the settings page with the side list that holds this page. settings/notification-settings is a page of many small switches.
+  Transition values, from transitions.json: the file has no record. The 2 small windows show and go at once, 0 ms. estimated.
+  New components, for a later kit issue: sketch-button soft, sketch-badge soft.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Account rule</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* New component: sketch-button soft. A lighter button with a wash and no outline, for an action that is not the main one. */
+  [data-sketch] .sketch-button.soft { background: var(--sketch-wash); border-color: transparent; color: var(--sketch-ink); }
+  [data-sketch] .sketch-button.soft:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+  /* New component: sketch-badge soft. A small status word on a wash, with no outline. */
+  [data-sketch] .sketch-badge.soft { border-color: transparent; background: var(--sketch-wash); font-size: 12px; font-weight: 400; }
+
+  [data-sketch] .rule_block { display: grid; gap: 16px; }
+  [data-sketch] .rule_block h2, [data-sketch] .rule_block p { margin: 0; }
+  [data-sketch] .rule_block h2 { font-size: 18px; font-weight: 400; }
+  [data-sketch] .rule_name { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  /* "Disable" and "Enable" have the same width, so the link after them does not move. */
+  [data-sketch] .rule_turn { min-width: 96px; }
+  [data-sketch] .rule_more { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 8px; }
+  [data-sketch] .rule_window fieldset { margin: 0; padding: 0; border: 0; display: grid; gap: 4px; }
+</style>
+<body data-sketch>
+<!-- The page script copies the template into each state. -->
+<section data-state="active" data-template="page"></section>
+<section data-state="edit" data-template="page" data-back="active"></section>
+<section data-state="disable-confirm" data-template="page" data-back="active"></section>
+<section data-state="disabled" data-template="page"></section>
+
+<template id="page">
+  <main class="sketch-main" style="--width:720px">
+    <h1>Controls</h1>
+    <section class="rule_block" aria-label="Review of new payees">
+      <div class="rule_name"><h2>Review of new payees</h2><span class="sketch-badge soft" data-only="active edit disable-confirm">Active</span><span class="sketch-badge soft" data-only="disabled">Off</span></div>
+      <p class="sketch-muted">With this safety rule, a payment to a payee that is not on your list waits for a review by an admin. Payments to the payees on your list go out at once.</p>
+      <p data-only="active edit disable-confirm"><span class="sketch-muted">If the review time ends for a payment that waits:</span> <span data-rule_choice>approve it automatically</span></p>
+      <p class="sketch-muted" id="off_reason" data-only="disabled">The rule is off, so each payment goes out at once. Enable the rule to edit it.</p>
+      <div class="sketch-row">
+        <button type="button" class="sketch-button soft" data-go="edit" data-only="active edit disable-confirm">Edit</button>
+        <button type="button" class="sketch-button soft" disabled aria-describedby="off_reason" data-only="disabled">Edit</button>
+        <button type="button" class="sketch-button soft rule_turn" data-go="disable-confirm" data-only="active edit disable-confirm">Disable</button>
+        <button type="button" class="sketch-button soft rule_turn" data-go="active" data-sketch-toast="The rule is on (sample)" data-only="disabled">Enable</button>
+        <a class="rule_more" href="#__state__" data-sketch-toast="Opens the help page (sample)">Learn more<i data-icon="chevron-right"></i></a>
+      </div>
+    </section>
+  </main>
+  <dialog class="sketch-dialog rule_window" aria-labelledby="edit_title___state__" data-open-in="edit">
+    <h2 id="edit_title___state__" style="margin:0">Review of new payees</h2>
+    <fieldset><legend class="sketch-muted">If the review time ends for a payment that waits</legend>
+      <label class="sketch-choice"><input type="radio" name="end___state__" value="approve it automatically" checked>Approve it automatically</label>
+      <label class="sketch-choice"><input type="radio" name="end___state__" value="refuse it automatically">Refuse it automatically</label>
+    </fieldset>
+    <div class="sketch-row"><span class="sketch-spacer"></span><button type="button" class="sketch-button secondary" data-go="active">Cancel</button><button type="button" class="sketch-button" data-save_rule data-go="active">Save</button></div>
+  </dialog>
+  <dialog class="sketch-dialog rule_window" aria-labelledby="off_title___state__" data-open-in="disable-confirm">
+    <h2 id="off_title___state__" style="margin:0">Disable the review of new payees?</h2>
+    <p style="margin:0">Each payment goes out at once, also to a payee that is not on your list.</p>
+    <div class="sketch-row"><span class="sketch-spacer"></span><button type="button" class="sketch-button secondary" data-go="active">Cancel</button><button type="button" class="sketch-button" data-go="disabled">Disable</button></div>
+  </dialog>
+</template>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+  const state_sections = [...document.querySelectorAll('[data-state]')];
+  const shown_section = () => state_sections.find(section => !section.hidden);
+  // Copy the template into each state that names one. A part with data-only stays only in the states that it names.
+  state_sections.forEach(section => {
+    const state = section.dataset.state;
+    section.innerHTML = document.getElementById(section.dataset.template).innerHTML.replaceAll('__state__', state);
+    section.querySelectorAll('[data-only]').forEach(part => { if (!part.dataset.only.split(' ').includes(state)) part.remove(); });
+    section.querySelectorAll('[data-open-in]').forEach(layer => { if (layer.dataset.openIn.split(' ').includes(state)) layer.setAttribute('data-open', ''); else layer.remove(); });
+  });
+  // A control with data-go opens a state. A layer that the kit closes in place sends the sketch to the state in data-back.
+  function sync_address() {
+    const section = shown_section(), layer = section.querySelector('[data-open]');
+    if (!layer || !section.dataset.back) return;
+    if (layer.matches('dialog') ? !layer.open : layer.hidden) location.hash = section.dataset.back;
+  }
+  document.addEventListener('click', event => {
+    // "Save" writes the choice into the sentence of each state.
+    if (event.target.closest('[data-save_rule]')) {
+      const choice = shown_section().querySelector('.rule_window input:checked').value;
+      document.querySelectorAll('[data-rule_choice]').forEach(part => { part.textContent = choice; });
+      sketchToast('Saved (sample)', event.target);
+    }
+    const opener = event.target.closest('[data-go]');
+    if (opener && opener.dataset.go !== shown_section().dataset.state) location.hash = opener.dataset.go; else sync_address();
+  });
+  document.addEventListener('keydown', sync_address);
+  document.addEventListener('close', sync_address, true);
+  initSketch();
+</script>
