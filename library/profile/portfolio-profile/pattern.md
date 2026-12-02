@@ -7,7 +7,7 @@ Related: `profile/member-profile` is a public page with the posts of a member un
 
 ## States
 
-- `profile`: a bar with the product name, and two columns under it. The side column has the avatar, the name and the pronouns, a short bio, the counts of followers and following as links, a follow button and a row of link buttons. The main column has 2 pill tabs, a control for the kind of work, and the work as a grid of cards. Each card has a picture, a title and a count of uses. Opens on: a click on a name or an avatar.
+- `profile`: two columns. The side column has the avatar, the name and the pronouns, a short bio, the counts of followers and following as links, a follow button and a row of link buttons. The main column has 2 pill tabs, a control for the kind of work, and the work as a grid of cards. Each card has a picture, a title and a count of uses. Opens on: a click on a name or an avatar.
 - `scrolled`: the grid moved up, and the tabs are out of view. The side column stays in view, so the visitor always sees whose work this is. Opens on: a scroll down the grid.
 - `work`: the page of one work in the main column. A back link to the grid, the title, a large picture, one sentence, the count of uses, a like button with a count and one main button. The side column does not change. Opens on: a click on a card.
 - `empty`: the profile of an owner with no content. The second tab is selected. Each box of the tab has a heading and a prompt button, such as "Add your work". A prompt button for the bio stands in the side column. A visitor does not see an empty box. Opens on: the owner's own profile before the first entry.
