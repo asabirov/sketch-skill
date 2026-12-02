@@ -12,7 +12,7 @@ The bar of the publication has a "Topics" button and a search button. Each butto
 - `closed`: the bar of the publication is below the site header. It has the name of the publication at the start, 3 links in the middle, and the "Topics" button with a chevron and the search button at the end. Opens on: page load, the open button while its panel is open, the Escape key, or a click on the dimmed page.
 - `topics-open`: a panel at the full width of the page is below the bar and above the page. The page below it is dimmed. The "Topics" button has a wash, and its chevron points up. The panel has a small title, 13 topic links in 2 columns and a small soft button to all stories. After a vertical rule, 2 cards show 2 topics, each with a picture, a bold name and 2 lines of text. Opens on: the "Topics" button.
 - `search-open`: a panel at the full width of the page is below the bar and above the page. The page below it is dimmed, and the search button of the bar has a wash. The panel holds one large field with a line below it. The placeholder is "Search". A search button is at the end of the field. The focus is in the field. Opens on: the search button of the bar, or the clear button.
-- `typed`: the field holds the text of the reader. A clear button shows before the search button. Opens on: text in the field.
+- `search-typed`: the field holds the text of the reader. A clear button shows before the search button. Opens on: text in the field.
 
 ## Transitions
 
