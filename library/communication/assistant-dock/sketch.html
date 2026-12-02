@@ -6,8 +6,10 @@
   Transition values, from transitions.json. Each duration and each easing is measured. The start place of each movement is estimated.
   - dock-open: the window goes from clear to solid, opacity 200 ms, ease. It goes from hidden to visible, visibility 200 ms, ease-out. It moves to its place, transform 200 ms, ease.
     The assistant button gets smaller until it is gone, transform 400 ms, cubic-bezier(0.5, 0, 0.3, 1).
-  - launcher and asked: 0 ms. The screen changes at once. estimated.
-  New components, for a later kit issue: sketch-chip soft, sketch-badge soft, sketch-icon-button soft, sketch-input-group with sketch-addon. Glyphs: prompt, expand, arrow-up, document.
+  - launcher, prompt-clicked, answered and page-open: 0 ms. The screen changes at once. estimated.
+  The window owns the states from the click on an example question to the answer. A click sends the question at once.
+  Opens: communication/assistant-page. The button in the head of the window opens the same conversation as a full page. The state page-open draws that page as a plain box.
+  New components, for a later kit issue: sketch-chip soft, sketch-badge soft, sketch-icon-button soft, sketch-input-group with sketch-addon. Glyphs: prompt, expand, collapse, arrow-up, document.
   No value in this file is a design-system token.
 -->
 <html lang="en">
@@ -19,6 +21,7 @@
   window.sketchGlyphs = {
     prompt: 'M5 8l4 4-4 4M12 17h7',
     expand: 'M14 5h5v5M19 5l-6 6M10 19H5v-5M5 19l6-6',
+    collapse: 'M20 4l-6 6M14 5v5h5M4 20l6-6M10 19v-5H5',
     'arrow-up': 'M12 19V5M6 11l6-6 6 6',
     document: 'M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5',
   };
@@ -54,6 +57,7 @@
   [data-sketch] .dock_body p { margin: 0; }
   [data-sketch] .dock_starts { display: grid; gap: 8px; justify-items: start; }
   [data-sketch] .dock_starts .sketch-chip { max-width: 100%; height: auto; text-align: left; white-space: normal; }
+  [data-sketch] .dock_page { display: grid; gap: 16px; padding: 8px 16px 24px; }
   [data-sketch] .dock_asked { justify-self: end; max-width: 85%; padding: 8px 12px; border-radius: var(--sketch-wobble); background: var(--sketch-wash); }
   /* The field is one input group. The attach button is the addon before the input. The send button is a round wash after it. */
   [data-sketch] .dock_field { align-items: center; margin: 0 10px 10px; border-radius: 24px 22px 25px 21px / 22px 25px 21px 24px; }
@@ -73,33 +77,41 @@
 <!-- The page script copies the template into each state. -->
 <section data-state="launcher" data-template="shell"></section>
 <section data-state="dock-open" data-template="shell"></section>
-<section data-state="asked" data-template="shell"></section>
+<section data-state="prompt-clicked" data-template="shell"></section>
+<section data-state="answered" data-template="shell"></section>
+<section data-state="page-open" data-template="shell"></section>
 
 <template id="shell">
-  <main class="sketch-main"><h1>Orders</h1><div class="sketch-placeholder" style="min-height:320px">Page of the product</div></main>
-  <button type="button" class="sketch-icon-button dock_launcher" aria-label="Open the assistant" data-go="dock-open"><i data-glyph="prompt"></i></button>
-  <section class="sketch-frame dock_window" aria-label="Assistant" data-only="dock-open asked">
+  <main class="sketch-main" data-only="launcher dock-open prompt-clicked answered"><h1>Orders</h1><div class="sketch-placeholder" style="min-height:320px">Page of the product</div></main>
+  <button type="button" class="sketch-icon-button dock_launcher" aria-label="Open the assistant" data-go="dock-open" data-only="launcher dock-open prompt-clicked answered"><i data-glyph="prompt"></i></button>
+  <section class="sketch-frame dock_window" aria-label="Assistant" data-only="dock-open prompt-clicked answered">
     <div class="sketch-row dock_head">
       <strong>New conversation</strong><span class="sketch-spacer"></span><span class="sketch-badge soft">Beta</span>
-      <button type="button" class="sketch-icon-button" aria-label="Open as a page" data-sketch-toast="Opens the same conversation as a full page. Pattern: communication/assistant-page (sample)"><i data-glyph="expand"></i></button>
+      <button type="button" class="sketch-icon-button" aria-label="Open as a page" data-page><i data-glyph="expand"></i></button>
       <a class="sketch-icon-button" href="#launcher" aria-label="Minimise"><i data-icon="minus"></i></a>
     </div>
     <div class="dock_body" data-only="dock-open">
       <p>Hello, Ines. How can I help?</p>
-      <div class="dock_starts"><a class="sketch-chip soft" href="#asked"><i data-glyph="prompt"></i>Show what the assistant can do</a><a class="sketch-chip soft" href="#asked"><i data-glyph="document"></i>Show unpaid invoices</a><a class="sketch-chip soft" href="#asked"><i data-icon="user"></i>Add a team member</a><a class="sketch-chip soft" href="#asked"><i data-icon="info"></i>Get support</a><a class="sketch-chip soft" href="#asked"><i data-icon="arrow-right"></i>Follow incoming orders</a></div>
+      <!-- The real example questions of communication/starter-prompts. A click sends one at once. -->
+      <div class="dock_starts"><button type="button" class="sketch-chip soft" data-send data-answer="The assistant answers questions about your orders, your invoices and your team."><i data-glyph="prompt"></i>Show what the assistant can do</button><button type="button" class="sketch-chip soft" data-send data-answer="2 invoices are unpaid. The total is 1,840.00."><i data-glyph="document"></i>Show unpaid invoices</button><button type="button" class="sketch-chip soft" data-send data-answer="Give the name and the role of the new member."><i data-icon="user"></i>Add a team member</button><button type="button" class="sketch-chip soft" data-send data-answer="Say what does not work, and the assistant finds a help page or opens a ticket."><i data-icon="info"></i>Get support</button><button type="button" class="sketch-chip soft" data-send data-answer="3 orders came in today. The newest is from Pine Street Cafe."><i data-icon="arrow-right"></i>Follow incoming orders</button></div>
     </div>
-    <div class="dock_body" data-only="asked" style="align-content:start">
-      <p class="dock_asked">Show unpaid invoices</p>
-      <p>2 invoices are unpaid. The total is 1,840.00.</p>
-      <div class="sketch-placeholder" style="min-height:112px">Rows of the 2 invoices</div>
-      <p><a href="#asked" data-sketch-toast="Opens the list of unpaid invoices (sample)">Open the list in Invoices</a></p>
+    <div class="dock_body" data-only="prompt-clicked answered" style="align-content:start" aria-live="polite">
+      <p class="dock_asked" data-question_text>Show unpaid invoices</p>
+      <p class="sketch-muted" data-only="prompt-clicked">The assistant writes an answer.</p>
+      <p data-only="answered" data-answer_text>2 invoices are unpaid. The total is 1,840.00.</p>
+      <div class="sketch-placeholder" style="min-height:112px" data-only="answered">The data of the person for this answer</div>
     </div>
-    <form class="sketch-input-group dock_field" data-ask="asked">
+    <form class="sketch-input-group dock_field" data-ask>
       <button type="button" class="sketch-addon" aria-label="Attach a file" data-sketch-toast="Opens the file list (sample)"><i data-icon="plus"></i></button>
       <input class="sketch-input" type="text" aria-label="Question or command" placeholder="Ask a question or give a command">
       <button type="submit" class="sketch-icon-button soft" aria-label="Send"><i data-glyph="arrow-up"></i></button>
     </form>
   </section>
+  <!-- The place that the button "Open as a page" opens. A plain box stands for the pattern of the full page. -->
+  <div class="dock_page" data-only="page-open">
+    <header class="sketch-row"><span class="sketch-spacer"></span><button type="button" class="sketch-icon-button" aria-label="Make the page a window" data-window><i data-glyph="collapse"></i></button></header>
+    <main class="sketch-placeholder" style="min-height:360px;text-align:center">The same conversation as a full page. Pattern: communication/assistant-page</main>
+  </div>
 </template>
 
 <script src="../../../assets/sketch.js"></script>
@@ -128,24 +140,48 @@
   document.addEventListener('close', sync_address, true);
   // While the window shows, the assistant button is off the screen and takes no focus.
   state_sections.forEach(section => { if (section.querySelector('.dock_window')) section.querySelector('.dock_launcher').inert = true; });
+  // The state page-open starts from the window with an answer.
+  if (location.hash === '#page-open') window_state = 'answered';
   // The window plays its entry only when the state before was the launcher. The kit shows a state before this script names it.
   // So read the window first, while data-from still names the state before. Then name the state.
   function name_state() {
     const section = shown_section();
     section.querySelector('.dock_window')?.getBoundingClientRect();
     document.documentElement.dataset.from = section.dataset.state;
-    section.querySelector('.dock_window input')?.focus();
+    (section.querySelector('.dock_window input') || section.querySelector('[data-window]'))?.focus();
   }
-  // A question in the window opens the answer.
+  // A question goes at once: the state prompt-clicked shows it as a message. The answer comes after a load time, in the state answered.
+  // The load time is a value of the sketch, and it is no motion value. A state that opens from its address shows the sample question.
+  const load_ms = 600, typed_answer = 'This is a sample answer. A real answer uses the data of the person.';
+  let load_timer = 0;
+  function send(question, answer) {
+    if (!question.trim()) return;
+    document.querySelectorAll('[data-question_text]').forEach(part => { part.textContent = question.trim(); });
+    document.querySelectorAll('[data-answer_text]').forEach(part => { part.textContent = answer; });
+    document.querySelectorAll('[data-ask] input').forEach(field => { field.value = ''; });
+    clearTimeout(load_timer);
+    location.hash = 'prompt-clicked';
+    load_timer = setTimeout(() => { if (location.hash === '#prompt-clicked') location.hash = 'answered'; }, load_ms);
+  }
   // A sandboxed frame does not send the submit event. So the send button and the Enter key call the same code.
   function ask(form, event) {
     event.preventDefault();
-    location.hash = form.dataset.ask;
+    send(form.querySelector('input').value, typed_answer);
   }
-  document.addEventListener('click', event => { const button = event.target.closest('[data-ask] [type="submit"]'); if (button) ask(button.form, event); });
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-ask] [type="submit"]'), chip = event.target.closest('[data-send]');
+    if (button) ask(button.form, event);
+    if (chip) send(chip.textContent, chip.dataset.answer);
+  });
   document.addEventListener('keydown', event => { if (event.key === 'Enter' && event.target.matches('[data-ask] input')) ask(event.target.form, event); });
+  // The button in the head opens the same conversation as a full page. The button of the page gives the window back, in the state before.
+  let window_state = 'dock-open';
+  document.addEventListener('click', event => {
+    if (event.target.closest('[data-page]')) { window_state = shown_section().dataset.state; location.hash = 'page-open'; }
+    if (event.target.closest('[data-window]')) location.hash = window_state;
+  });
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && ['dock-open', 'asked'].includes(shown_section().dataset.state)) location.hash = 'launcher';
+    if (event.key === 'Escape' && ['dock-open', 'prompt-clicked', 'answered'].includes(shown_section().dataset.state)) location.hash = 'launcher';
   });
   addEventListener('hashchange', name_state);
   initSketch();

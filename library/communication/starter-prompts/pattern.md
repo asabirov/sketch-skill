@@ -3,17 +3,17 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: an assistant in a business tool, where a new person does not know what to ask. An empty conversation shows some example questions about the person's own data, and one click asks one of them.
 Row opens: no rows. A click on an example question sends it in place. This is the designer's choice, because the capture did not click a question.
-Related: `communication/assistant-page` and `communication/assistant-dock` are the 2 places of these questions. `communication/message-box` is the field where the person writes, and this sketch draws it as a plain box.
+Related: `communication/assistant-page` and `communication/assistant-dock` are the 2 places of these questions. Each of the 2 owns the states from the click on a question to the answer, and draws the real questions. `communication/message-box` is the field where the person writes, and this sketch draws it as a plain box.
 
 ## States
 
 - `row`: a wide page with the field in the middle. Below the field, one muted line says "Try one of these examples:". Below the line, 4 example questions stand in one centred row. Each question is a pale chip with an icon before its words. Opens on: the full page of the assistant with an empty conversation.
 - `column`: a small window. One greeting line with the name of the person is at the bottom of the body. Below it, 5 example questions stand in a column at the left edge, directly above the field. Opens on: the small window of the assistant with an empty conversation.
-- `sent`: the example questions and the line above them are gone. The question shows as the message of the person at the right, and the answer comes below it at the left. The field stays. The source shows no such state, because the capture sent no question. The sketch draws this state, and the answer is a plain box. Opens on: a click on an example question.
+- `prompt-clicked`: the example questions and the line above them are gone. The question shows as the message of the person at the right, and the answer comes below it at the left. The field stays. The source shows no such state, because the capture sent no question. The sketch draws this state, and the answer is a plain box. Opens on: a click on an example question.
 
 ## Transitions
 
-- `row` or `column` to `sent`. Trigger: a click on an example question, or Enter on it. Moves: the questions go, and the message of the person shows at once. 0 ms, none. estimated. The capture did not click a question.
+- `row` or `column` to `prompt-clicked`. Trigger: a click on an example question, or Enter on it. Moves: the questions go, and the message of the person shows at once. 0 ms, none. estimated. The capture did not click a question.
 
 ## Hard cases
 
