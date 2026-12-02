@@ -21,6 +21,9 @@ REQUIRED = os.environ.get("REQUIRE_BROWSER_TESTS") == "1"
 STATES = ("newest", "oldest", "focused", "short", "hover")
 SIZES = ((390, 844), (844, 390), (820, 1180), (1280, 800), (1920, 1080),
          (360, 800), (466, 678), (984, 1016), (1536, 864), (2560, 1440))
+# The Playwright devices of the keyboard checks, and the two screens of an iPhone Duo.
+DEVICES = ("Galaxy Z Fold 7", "Galaxy Z Fold 7 Cover", "Galaxy Z Flip 7", "Galaxy Z Flip 7 Cover")
+DUO = {"device_scale_factor": 3, "is_mobile": True, "has_touch": True}
 # The time a condition can take before the check fails. It is a limit, not a sleep.
 WAIT_MS = 3000
 
@@ -48,8 +51,9 @@ class DayGridScrollerBrowserTest(unittest.TestCase):
         cls.browser.close()
         cls.playwright.stop()
 
-    def open(self, state, width=390, height=844):
-        context = self.browser.new_context(viewport={"width": width, "height": height}, timezone_id="UTC")
+    def open(self, state, width=390, height=844, **options):
+        options.setdefault("viewport", {"width": width, "height": height})
+        context = self.browser.new_context(**options, timezone_id="UTC")
         self.addCleanup(context.close)
         page = context.new_page()
         page.goto(f"{SKETCH}#{state}")
@@ -219,6 +223,43 @@ class DayGridScrollerBrowserTest(unittest.TestCase):
             expect(tip).to_have_text(self.hint_of(day))
             page.evaluate("() => scrollTo(0, document.documentElement.scrollHeight)")
             self.wait_until(page, inside, "After the page scroll, the hint is outside the screen.", tip.element_handle())
+
+    def test_keyboard_focus_and_its_hint_stay_on_the_screen(self):
+        # Finding 1 of the review of fc99d2d: at 844x390, ArrowDown took the focus below the screen.
+        screens = [{"viewport": {"width": w, "height": h}} for w, h in SIZES]
+        screens += [{k: v for k, v in self.playwright.devices[name].items() if k != "default_browser_type"} for name in DEVICES]
+        screens += [{"viewport": {"width": w, "height": h}, **DUO} for w, h in ((466, 678), (890, 626))]
+        # A layout shift counts as the onCLS score of web-vitals counts it, without the input exclusion window.
+        watch = "() => { window.shift = 0; new PerformanceObserver(list => list.getEntries().forEach(e => { if (!e.hadRecentInput) window.shift += e.value; })).observe({ type: 'layout-shift', buffered: true }); }"
+        measure = """() => {
+            const rect = node => { const r = node.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; };
+            const tip = document.activeElement.closest('[data-state]').querySelector('.day_tip');
+            const fixed = [...document.querySelectorAll('*')].filter(node => getComputedStyle(node).position === 'fixed').map(rect);
+            return { day: rect(document.activeElement), tip: tip.hidden ? null : rect(tip), fixed, shift: window.shift,
+                     width: innerWidth, height: innerHeight, page: document.documentElement.scrollWidth };
+        }"""
+        for options in screens:
+            with self.subTest(screen=f"{options['viewport']['width']}x{options['viewport']['height']}"):
+                page, section = self.open("newest", **options)
+                page.evaluate(watch)
+                fixed = None
+                for key in ("Tab", "ArrowLeft", "ArrowDown", "ArrowDown", "ArrowDown", "ArrowDown"):
+                    page.keyboard.press(key)
+                    seen = page.evaluate(measure)
+                    for name in ("day", "tip"):
+                        left, top, right, bottom = seen[name]
+                        self.assertTrue(left >= 0 and top >= 0 and right <= seen["width"] and bottom <= seen["height"],
+                                        f"After {key}, the focused {name} is outside the screen: {seen[name]}")
+                    if fixed is not None:
+                        for before, after in zip(fixed, seen["fixed"]):
+                            self.assertLessEqual(max(abs(a - b) for a, b in zip(before, after)), 1, f"A fixed element moved after {key}.")
+                    fixed = seen["fixed"]
+                    self.assertLess(seen["shift"], 0.1, f"The layout shift after {key} is {seen['shift']}.")
+                    self.assertLessEqual(seen["page"], seen["width"], f"The page scrolls sideways after {key}.")
+                expect(section.get_by_role("img", name=re.compile("^Sun 29 Nov 2026, "))).to_be_focused()
+                page.keyboard.press("Escape")
+                expect(section.locator(".day_tip")).to_be_hidden()
+                expect(section.get_by_role("img", name=re.compile("^Sun 29 Nov 2026, "))).to_be_focused()
 
     def test_the_page_never_scrolls_sideways(self):
         for width, height in ((390, 844), (820, 1180), (1280, 800), (1920, 1080)):

@@ -203,7 +203,7 @@
       thumb.style.width = `${bar.thumb}px`;
       thumb.style.transform = `translateX(${bar.offset}px)`;
     };
-    // Only the box scrolls, never the page. The scroll padding keeps the day clear of the labels.
+    // The box scrolls sideways to the day. The scroll padding keeps the day clear of the labels.
     const reveal = cell => {
       const style = getComputedStyle(box);
       const start = cell.offsetLeft - parseFloat(style.scrollPaddingLeft);
@@ -216,6 +216,13 @@
       // The box scrolls first, so the hint of the focused day finds its day in view.
       reveal(cell);
       cell.focus({ preventScroll: true });
+      // The focus placed the hint. On a short screen, the page scrolls only as far as the day and its hint need.
+      const day = cell.getBoundingClientRect();
+      const hint = tip.hidden ? day : tip.getBoundingClientRect();
+      const top = Math.min(day.top, hint.top);
+      const bottom = Math.max(day.bottom, hint.bottom);
+      if (bottom > innerHeight) window.scrollBy({ top: bottom - innerHeight, behavior: 'instant' });
+      else if (top < 0) window.scrollBy({ top, behavior: 'instant' });
     };
 
     // A hidden state has no width. Each time the state shows, it opens as its data-opens says.
