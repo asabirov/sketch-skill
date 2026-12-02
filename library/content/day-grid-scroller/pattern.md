@@ -1,0 +1,61 @@
+# Day grid scroller
+
+Captured: 2026-12-02, recorded by an agent
+Best for: a grid of days, such as a year of activity, that is wider than the screen. The reader cares most about the newest days, and goes back in time by scrolling sideways.
+Row opens: nowhere. A day cell shows its date and its count in the line under the grid. The cells open no page.
+Related: `content/table-pager` pages a long list, but this grid scrolls. `analytics/range-brush` sets a range of a chart with a drag. This grid has no range.
+
+The grid opens scrolled to the newest end, at the right. Its own scrollbar under the grid always shows. A vertical mouse wheel scrolls the grid sideways.
+
+## Origin
+
+The owner asked for this pattern in the result round of `asabirov/github-board#76`. The owner approved the design in the decision round of that issue. Its prototype is `design/prototypes/issue-76-day-grid-scroll.html` on the branch `design/76-day-grid-scroll` of `asabirov/github-board`.
+
+The code is in `asabirov/github-board` pull request #79, on the branch `fix/76-day-grid-scroll`:
+
+- `board-frontend/src/flow-strip/DayScrollbar.tsx`: the track and the thumb.
+- `board-frontend/src/ui/sideways-wheel.ts`: the wheel rule.
+- `board-frontend/src/flow-strip/useNewestWeek.ts`: the open at the newest week.
+
+Pull request #79 was open on 2026-12-02. This record keeps no web address, because the library gate refuses one.
+
+## States
+
+- `newest`: the title "Issues closed", the total of 52 weeks, the day grid, the bar under the grid, the line with the newest day and its count, and a list of the issues closed this week. The grid has 7 rows, Monday first, and one column for each week. Month names are above the first week of each month. The labels Mon, Wed, Fri and Sun stay at the left. The fill of a cell is the ink at one of 5 steps, from no fill with a dashed edge for 0 to full ink. The grid shows the newest week at the right edge. The thumb is at the right end of the track. Opens on: page load.
+- `oldest`: the same grid, scrolled to the oldest week. The thumb is at the left end of the track. Opens on: a drag of the thumb to the left end, presses on the track, or a wheel up over the grid until the grid stops.
+- `focused`: a day cell 21 weeks before the newest week has keyboard focus. The focus ring is a thick ink outline around the cell. The line under the grid names that day and its count. Opens on: Tab into the grid, then the arrow keys.
+- `short`: a grid of 6 weeks that fits the box. No bar shows, and nothing scrolls. Opens on: a grid that is not wider than its box, such as a new account.
+
+## Transitions
+
+The code has no transition, so the sketch has none, and `transitions.json` is empty.
+
+- Each scroll is at once: a drag, a press on the track, a wheel and a key.
+- The thumb changes its fill at once on hover and during a drag.
+- Reduced motion: nothing moves, so reduced motion changes nothing. The sketch has no smooth scroll.
+
+## Behaviour
+
+- Open at the newest end: the box scrolls to its right end when the state shows. While the box is at the right end, a change of width keeps it there. After the reader scrolls away from the end, a change of width keeps the place. The `open` function and the `ResizeObserver` in [sketch.html](sketch.html) set this behaviour.
+- Drag: a drag of the thumb moves the grid. One pixel of thumb travel moves the grid by the scroll range divided by the free track. The pointer is captured, so the drag continues outside the track.
+- Track press: a press on the track left of the thumb moves the grid one box width back. A press right of the thumb moves it one box width forward.
+- Wheel: a wheel over the grid or over the bar scrolls the grid sideways while the grid has room in that direction. At an end, the page takes the wheel and scrolls. Ctrl + wheel stays a zoom. A wheel that is not cancelable stays with the page. A wheel in lines counts 16 px for each line. The `take_sideways_wheel` function in [sketch.html](sketch.html) sets this rule.
+- The native scrollbar is hidden, because an overlay scrollbar can fade and leave nothing to grab. The track and the thumb take its place.
+
+## Hard cases
+
+- Phone, 390 px: the grid shows about 8 weeks. The labels and the bar keep their places. The page does not scroll sideways.
+- 768 px: the grid shows about 18 weeks.
+- 1280 px and wider: the grid shows about 25 weeks in the 1080 px reading column. A grid of 52 weeks still overflows, so the bar shows.
+- Short grid: a grid that fits its box shows no bar and no thumb. The `short` state shows it.
+- Keyboard: the grid is one tab stop. The arrow keys move one day or one week, and Home and End go to the oldest and the newest day. The box scrolls so that the focused day stops one cell clear of the labels and of the right edge. Only the box scrolls, never the page. The bar is hidden from assistive technology, because the arrow keys already move through the weeks. The `focus_cell` and `reveal` functions in [sketch.html](sketch.html) set this behaviour.
+- Reduced motion: no change, because nothing moves.
+- Touch: a swipe scrolls the box as a native scroller. The bar is 44 px high, so a finger can take the thumb.
+- Each cell has an accessible name with its date and its count, such as "Wed 2 Dec 2026, 1 issue closed".
+
+## Notes
+
+- The label column is 40 px, and a cell is 36 to 48 px wide. A short grid does not stretch its cells to fill the box.
+- The drawn bar is 10 px high in a hit area of 44 px.
+- Keep these parts when the look changes: the open at the newest end, the bar that always shows, the sticky labels, and the wheel rule that gives the page the wheel at an end.
+- The dates, counts and issue titles are sample content.

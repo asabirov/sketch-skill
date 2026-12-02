@@ -1,0 +1,249 @@
+<!doctype html>
+<!--
+  Best for: a grid of days, such as a year of activity, that is wider than the screen. The reader cares most about the newest days, and goes back in time by scrolling sideways.
+  Row opens: nowhere. A day cell shows its date and its count in the line under the grid. The cells of the sketch open no page.
+  The grid opens scrolled to the newest end, at the right. It stays at that end when the width changes, until the reader scrolls away.
+  The weekday labels stay at the left while the grid scrolls under them.
+  The grid has its own scrollbar under it, which always shows: a track and a thumb. A drag of the thumb scrolls the grid. A press on the track moves the grid by one width of the box, toward the pointer.
+  A vertical wheel over the grid or over the bar scrolls the grid sideways while the grid has room. At an end, the wheel scrolls the page. Ctrl + wheel stays a zoom.
+  A grid that fits the box shows no bar.
+  Transition values: none. Each scroll is at once, and the thumb changes its fill at once.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day grid scroller</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* The scroll box hides the native bar, because an overlay bar can fade and leave nothing to grab.
+     The scroll padding is the label column plus one cell, so a focused day stops clear of the labels. */
+  [data-sketch] .day_scroll { position: relative; --label: 40px; --cell: 36px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-padding-left: calc(var(--label) + var(--cell)); scroll-padding-right: var(--cell); scrollbar-width: none; }
+  [data-sketch] .day_scroll::-webkit-scrollbar { display: none; }
+  [data-sketch] .day_grid { display: grid; grid-template-columns: var(--label) repeat(var(--cols), minmax(var(--cell), 48px)); grid-template-rows: 20px repeat(7, 30px); gap: 3px; min-width: calc(var(--label) + var(--cols) * (var(--cell) + 3px)); padding: 3px 0; }
+  [data-sketch] .day_month { font-size: 12px; line-height: 20px; color: var(--sketch-muted); white-space: nowrap; }
+  /* The labels stay at the left. They fill with the page, so a cell under them does not show through. */
+  [data-sketch] .day_label { position: sticky; left: 0; z-index: 1; padding-right: 6px; background: var(--sketch-page); font-size: 12px; line-height: 30px; color: var(--sketch-muted); }
+  [data-sketch] .day_cell { display: block; min-width: 0; margin: 0; padding: 0; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 5px 3px 6px 4px; background: color-mix(in srgb, var(--sketch-ink) var(--level), transparent); cursor: pointer; }
+  [data-sketch] .day_cell[data-level="0"] { border-color: var(--sketch-wash); border-style: dashed; }
+  [data-sketch] .day_cell:focus-visible { outline-width: 3px; outline-offset: 2px; }
+
+  /* The bar: a track and a thumb under the grid. The drawn line is 10 px. The hit area is 44 px high. */
+  [data-sketch] .day_bar { position: relative; height: 44px; touch-action: none; cursor: pointer; }
+  [data-sketch] .day_bar[hidden] { display: none; }
+  [data-sketch] .day_bar::before { content: ""; position: absolute; inset: 17px 0; border-radius: 999px; background: var(--sketch-wash); }
+  [data-sketch] .day_thumb { position: absolute; inset-block: 0; left: 0; cursor: grab; }
+  [data-sketch] .day_thumb::before { content: ""; position: absolute; inset: 17px 0; border-radius: 999px; background: var(--sketch-muted); }
+  [data-sketch] .day_thumb:is(:hover, .dragging)::before { background: var(--sketch-ink); }
+  [data-sketch] .day_thumb.dragging { cursor: grabbing; }
+
+  [data-sketch] .day_readout { margin: 0; font-variant-numeric: tabular-nums; }
+  [data-sketch] .closed_list > li { min-height: 44px; }
+</style>
+<body data-sketch>
+<header class="sketch-bar"><strong>Board</strong></header>
+<main class="sketch-main">
+  <section data-state="newest" data-weeks="52" data-opens="newest"></section>
+  <section data-state="oldest" data-weeks="52" data-opens="oldest"></section>
+  <section data-state="focused" data-weeks="52" data-opens="focus"></section>
+  <section data-state="short" data-weeks="6" data-opens="newest"></section>
+</main>
+<script>
+  // The newest day is Wednesday 2 December 2026. Each column is one week, Monday first.
+  // The counts are sample counts.
+  const newest = Date.UTC(2026, 11, 2);
+  const day_ms = 86400000;
+  const line_px = 16;
+  const min_thumb = 24;
+  const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const newest_row = (new Date(newest).getUTCDay() + 6) % 7;
+  const day_at = (weeks, c, r) => newest + ((c - (weeks - 1)) * 7 + (r - newest_row)) * day_ms;
+  const count_at = time => {
+    const n = Math.floor(time / day_ms);
+    const weekend = (new Date(time).getUTCDay() % 6) === 0;
+    return weekend ? (n % 5 === 0 ? 1 : 0) : (n * 7 + Math.floor(n / 3)) % 9;
+  };
+  const level_of = count => count === 0 ? 0 : count < 3 ? 1 : count < 5 ? 2 : count < 7 ? 3 : 4;
+  const level_ink = ['0%', '18%', '42%', '68%', '100%'];
+  const date_text = time => {
+    const day = new Date(time);
+    return `${weekdays[(day.getUTCDay() + 6) % 7]} ${day.getUTCDate()} ${months[day.getUTCMonth()]} ${day.getUTCFullYear()}`;
+  };
+  const count_text = count => `${count} ${count === 1 ? 'issue' : 'issues'} closed`;
+
+  // A vertical wheel moves the box sideways while it has room in that direction. At an end, the
+  // page takes the wheel. Ctrl + wheel is a zoom, and a wheel that is not cancelable belongs to the page.
+  const take_sideways_wheel = (box, event) => {
+    if (event.ctrlKey || !event.cancelable) return false;
+    const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+    const by = delta * (event.deltaMode === 1 ? line_px : event.deltaMode === 2 ? box.clientWidth : 1);
+    const room = by < 0 ? box.scrollLeft : box.scrollWidth - box.clientWidth - box.scrollLeft;
+    if (by === 0 || room <= 0) return false;
+    event.preventDefault();
+    box.scrollLeft += by;
+    return true;
+  };
+
+  // Where the thumb sits, or null when the grid fits the box.
+  const measure = (box, track) => {
+    const range = box.scrollWidth - box.clientWidth;
+    if (range <= 0) return null;
+    const width = track.clientWidth;
+    const thumb = Math.max(min_thumb, Math.round(box.clientWidth / box.scrollWidth * width));
+    return { thumb, offset: Math.round(box.scrollLeft / range * (width - thumb)) };
+  };
+
+  const build_section = section => {
+    const weeks = Number(section.dataset.weeks);
+    let total = 0;
+    let cells = '';
+    let heads = '<span class="day_label" aria-hidden="true"></span>';
+    for (let c = 0; c < weeks; c += 1) {
+      const first = new Date(day_at(weeks, c, 0));
+      heads += `<span class="day_month" aria-hidden="true">${c === 0 || first.getUTCDate() <= 7 ? months[first.getUTCMonth()] : ''}</span>`;
+    }
+    for (let r = 0; r < 7; r += 1) {
+      cells += `<span class="day_label" aria-hidden="true">${r % 2 === 0 ? weekdays[r] : ''}</span>`;
+      for (let c = 0; c < weeks; c += 1) {
+        const time = day_at(weeks, c, r);
+        if (time > newest) { cells += '<span></span>'; continue; }
+        const count = count_at(time);
+        total += count;
+        cells += `<button type="button" class="day_cell" tabindex="-1" data-c="${c}" data-r="${r}" data-level="${level_of(count)}" style="--level:${level_ink[level_of(count)]}" aria-label="${date_text(time)}, ${count_text(count)}"></button>`;
+      }
+    }
+    section.className = 'sketch-stack';
+    section.style.gap = '16px';
+    section.innerHTML = `<div class="sketch-stack" style="gap:4px"><h1>Issues closed</h1><p class="sketch-muted" style="margin:0">${total.toLocaleString('en-US')} in the last ${weeks} weeks</p></div>
+      <div class="sketch-stack" style="gap:4px">
+        <div class="day_scroll"><div class="day_grid" role="group" aria-label="Issues closed each day, oldest week first" style="--cols:${weeks}">${heads}${cells}</div></div>
+        <div class="day_bar" aria-hidden="true" hidden><div class="day_thumb"></div></div>
+        <p class="day_readout" aria-live="polite"></p>
+      </div>
+      <h2>Closed this week</h2>
+      <ul class="sketch-list closed_list">
+        <li>Day grid has no scrollbar in Firefox<span class="sketch-spacer"></span><span class="sketch-muted">Wed</span></li>
+        <li>Weekday labels scroll out of view<span class="sketch-spacer"></span><span class="sketch-muted">Wed</span></li>
+        <li>Wheel over the grid scrolls the page<span class="sketch-spacer"></span><span class="sketch-muted">Tue</span></li>
+        <li>Column copy cuts long titles<span class="sketch-spacer"></span><span class="sketch-muted">Tue</span></li>
+        <li>Goal flame shows on an empty day<span class="sketch-spacer"></span><span class="sketch-muted">Mon</span></li>
+        <li>Chip covers the newest week<span class="sketch-spacer"></span><span class="sketch-muted">Mon</span></li>
+        <li>Queue rail jumps after a resize<span class="sketch-spacer"></span><span class="sketch-muted">Mon</span></li>
+      </ul>`;
+    wire(section);
+  };
+
+  const wire = section => {
+    const box = section.querySelector('.day_scroll');
+    const track = section.querySelector('.day_bar');
+    const thumb = section.querySelector('.day_thumb');
+    const readout = section.querySelector('.day_readout');
+    const cells = [...section.querySelectorAll('.day_cell')].sort((a, b) => (a.dataset.c * 7 + Number(a.dataset.r)) - (b.dataset.c * 7 + Number(b.dataset.r)));
+    const cell_at = (c, r) => section.querySelector(`.day_cell[data-c="${c}"][data-r="${r}"]`);
+    let bar = null;
+    let drag = null;
+    // The grid keeps the newest end in view while it is there, also when the width changes.
+    let pinned = section.dataset.opens === 'newest';
+    let shown = false;
+
+    const show_day = cell => { readout.textContent = cell.getAttribute('aria-label').replace(', ', ': '); };
+    const update = () => {
+      bar = measure(box, track);
+      track.hidden = !bar;
+      if (!bar) return;
+      thumb.style.width = `${bar.thumb}px`;
+      thumb.style.transform = `translateX(${bar.offset}px)`;
+    };
+    // Only the box scrolls, never the page. The scroll padding keeps the day clear of the labels.
+    const reveal = cell => {
+      const style = getComputedStyle(box);
+      const start = cell.offsetLeft - parseFloat(style.scrollPaddingLeft);
+      const end = cell.offsetLeft + cell.offsetWidth + parseFloat(style.scrollPaddingRight) - box.clientWidth;
+      if (box.scrollLeft > start) box.scrollLeft = start;
+      else if (box.scrollLeft < end) box.scrollLeft = end;
+    };
+    const focus_cell = cell => {
+      cells.forEach(other => { other.tabIndex = other === cell ? 0 : -1; });
+      cell.focus({ preventScroll: true });
+      reveal(cell);
+      show_day(cell);
+    };
+
+    // A hidden state has no width. Each time the state shows, it opens as its data-opens says.
+    const open = () => {
+      if (section.dataset.opens === 'oldest') box.scrollLeft = 0;
+      else box.scrollLeft = box.scrollWidth;
+      pinned = section.dataset.opens === 'newest';
+      const last = cells[cells.length - 1];
+      cells.forEach(other => { other.tabIndex = other === last ? 0 : -1; });
+      show_day(last);
+      if (section.dataset.opens === 'focus') focus_cell(cell_at(Number(section.dataset.weeks) - 21, 2));
+      update();
+    };
+    // The build runs before the kit hides the other states, so each state opens once here. Then the
+    // first paint already holds the bar and the line under the grid, and the page does not move.
+    if (box.clientWidth > 0) { shown = true; open(); }
+    new ResizeObserver(() => {
+      if (box.clientWidth === 0) { shown = false; return; }
+      if (!shown) { shown = true; open(); return; }
+      if (pinned) box.scrollLeft = box.scrollWidth;
+      update();
+    }).observe(box);
+
+    box.addEventListener('scroll', () => {
+      pinned = box.scrollLeft + box.clientWidth >= box.scrollWidth - 1;
+      update();
+    }, { passive: true });
+    box.addEventListener('wheel', event => take_sideways_wheel(box, event), { passive: false });
+    track.addEventListener('wheel', event => take_sideways_wheel(box, event), { passive: false });
+
+    // A drag of the thumb moves the grid. One px of thumb travel is range / free track px of grid.
+    thumb.addEventListener('pointerdown', event => {
+      if (event.button !== 0 || !bar) return;
+      event.preventDefault();
+      event.stopPropagation();
+      thumb.setPointerCapture(event.pointerId);
+      thumb.classList.add('dragging');
+      drag = { x: event.clientX, left: box.scrollLeft, ratio: (box.scrollWidth - box.clientWidth) / Math.max(1, track.clientWidth - bar.thumb) };
+    });
+    thumb.addEventListener('pointermove', event => {
+      if (drag) box.scrollLeft = drag.left + (event.clientX - drag.x) * drag.ratio;
+    });
+    const end_drag = () => { drag = null; thumb.classList.remove('dragging'); };
+    thumb.addEventListener('pointerup', end_drag);
+    thumb.addEventListener('pointercancel', end_drag);
+    // A press on the track moves the grid one box width toward the pointer.
+    track.addEventListener('pointerdown', event => {
+      if (event.button !== 0 || !bar) return;
+      const x = event.clientX - track.getBoundingClientRect().left;
+      box.scrollLeft += x < bar.offset ? -box.clientWidth : box.clientWidth;
+    });
+
+    // The grid is one tab stop. The arrow keys move one day or one week, and Home and End go to
+    // the oldest and the newest day. A focused day stops clear of the labels by the scroll padding.
+    const weeks = Number(section.dataset.weeks);
+    section.querySelector('.day_grid').addEventListener('keydown', event => {
+      const cell = event.target.closest('.day_cell');
+      if (!cell) return;
+      const c = Number(cell.dataset.c);
+      const r = Number(cell.dataset.r);
+      const moves = { ArrowLeft: [c - 1, r], ArrowRight: [c + 1, r], ArrowUp: [c, r - 1], ArrowDown: [c, r + 1] };
+      let next = null;
+      if (moves[event.key]) next = cell_at(...moves[event.key]);
+      else if (event.key === 'Home') next = cells[0];
+      else if (event.key === 'End') next = cells[cells.length - 1];
+      else return;
+      event.preventDefault();
+      if (next) focus_cell(next);
+    });
+    cells.forEach(cell => {
+      cell.addEventListener('click', () => focus_cell(cell));
+      cell.addEventListener('pointerenter', () => show_day(cell));
+      cell.addEventListener('focus', () => show_day(cell));
+    });
+  };
+
+  document.querySelectorAll('[data-state]').forEach(build_section);
+</script>
+<script src="../../../assets/sketch.js"></script>

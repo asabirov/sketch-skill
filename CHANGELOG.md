@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- The pattern [`content/day-grid-scroller`](library/content/day-grid-scroller/sketch.html) covers a day grid that scrolls sideways and opens at the newest end, with its own scrollbar that always shows, sticky weekday labels, and a wheel that scrolls the grid sideways until an end.
+
 ## 0.26.0 — 2026-11-29
 
 ### Added
