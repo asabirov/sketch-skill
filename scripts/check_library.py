@@ -16,11 +16,10 @@ URL = re.compile(r"\b(?:https?|ftp)://\S+|\bwww\.\S+", re.IGNORECASE)
 SOURCE = re.compile(r"(?<![a-z])source\s*:", re.IGNORECASE)
 TAG = re.compile(r"<[^>]*>")
 MARKUP = str.maketrans("", "", "*_~")
-# A library name: category/pattern, or a template name. A name stands alone:
-# not inside a path such as library/account/email-code-signup/sketch.html.
-NAME = re.compile(r"(?<![\w/-])([a-z][a-z-]*)/([a-z][a-z-]*)(?![\w/-])")
-# A name in a Related line is wrapped in backticks.
-RELATED = re.compile(r"`([a-z][a-z-]*/[a-z][a-z-]*)`")
+# A name is category/pattern, and a name stands alone: not inside a path such
+# as library/account/email-code-signup/sketch.html. The pattern part may hold
+# a digit, which marks a malformed name such as data/catalog2.
+NAME = re.compile(r"(?<![\w/-])([a-z][a-z-]*)/([a-z0-9][a-z0-9-]*)(?![\w/-])")
 # A Patterns entry names the patterns that a template or a part box uses.
 PATTERNS = re.compile(r"Patterns:\s*([^\n<]+)")
 
@@ -59,15 +58,26 @@ def check_tree(root):
     return findings
 
 
-def load_map():
+def load_map(root):
+    """Read the name map from the repository that root selects."""
     try:
-        data = json.loads((ROOT / "scripts" / "name_map.json").read_text(encoding="utf-8"))
+        data = json.loads((root.parent / "scripts" / "name_map.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        return {}
+        data = {}
     return {
-        "library": set(data.get("library", {})) | {""},
-        "templates": set(data.get("templates", {})) | {""},
+        "library": set(data.get("library", {})),
+        "templates": set(data.get("templates", {})),
     }
+
+
+def categories_of(root, name_map):
+    """Return the known categories: the library folders and the map keys."""
+    categories = {path.name for path in root.iterdir() if path.is_dir()}
+    for names in (name_map["library"], name_map["templates"]):
+        for full in names:
+            if "/" in full:
+                categories.add(full.split("/", 1)[0])
+    return categories
 
 
 def known_name(full, name_map, root):
@@ -78,23 +88,33 @@ def known_name(full, name_map, root):
     return full in name_map["library"] or full in name_map["templates"]
 
 
-def check_names(root):
-    """Fail on a library name that has no folder and no map entry.
+def names_in_text(text, categories):
+    """Yield each name whose category is known. A slash pair whose first part
+    is not a category, such as a date or a unit, is not a name."""
+    for match in NAME.finditer(text):
+        if match.group(1) in categories:
+            yield f"{match.group(1)}/{match.group(2)}"
 
-    root is the library directory to check. Template and index files are read
-    from the repository that holds root. The name map comes from the checker's
-    repository.
+
+def check_names(root):
+    """Fail on a name that has no folder and no map entry.
+
+    root is the library directory to check. Template, reference and index files
+    are read from the repository that holds root. The name map comes from the
+    same repository.
     """
-    name_map = load_map()
+    name_map = load_map(root)
     repo = root.parent
+    categories = categories_of(root, name_map)
     findings = []
     seen = {}
     for path in sorted(root.rglob("*")):
         if path.is_file() and path.suffix in (".md", ".html", ".json", ".py"):
             seen[str(path.relative_to(root))] = path
-    for path in sorted((repo / "templates").rglob("*")):
-        if path.is_file() and path.suffix in (".md", ".html", ".json", ".py"):
-            seen["templates/" + str(path.relative_to(repo / "templates"))] = path
+    for folder in ("templates", "references"):
+        for path in sorted((repo / folder).rglob("*")):
+            if path.is_file() and path.suffix in (".md", ".html", ".json", ".py"):
+                seen[folder + "/" + str(path.relative_to(repo / folder))] = path
     path = repo / "docs" / "library.md"
     if path.is_file():
         seen["docs/library.md"] = path
@@ -106,14 +126,9 @@ def check_names(root):
         except UnicodeDecodeError:
             continue
         names = set()
-        for match in PATTERNS.finditer(text):
-            names.update(name.group(0) for name in NAME.finditer(match.group(1)))
-        if rel == "docs/library.md":
-            names.update(RELATED.findall(text))
-        else:
-            for line in text.splitlines():
-                if "Related:" in line:
-                    names.update(RELATED.findall(line))
+        for value in PATTERNS.findall(text):
+            names.update(match.group(1) + "/" + match.group(2) for match in NAME.finditer(value))
+        names.update(names_in_text(text, categories))
         for full in sorted(names):
             if not known_name(full, name_map, root):
                 findings.append(f"{rel}: unknown name {full}")

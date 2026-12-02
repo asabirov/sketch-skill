@@ -1,4 +1,5 @@
 import importlib.util
+import json
 import pathlib
 import tempfile
 import unittest
@@ -98,3 +99,58 @@ class LibraryCheckTests(unittest.TestCase):
                 "Related: `data/missing-pattern` shows a count.\n", encoding="utf-8")
             result = self.module.main(["--root", str(root)])
         self.assertEqual(1, result)
+
+    def test_rejects_a_malformed_patterns_entry(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo = pathlib.Path(directory)
+            (repo / "library" / "data").mkdir(parents=True)
+            (repo / "templates").mkdir()
+            (repo / "templates" / "sample.html").write_text(
+                "<!-- Patterns: data/catalog2 -->", encoding="utf-8")
+            findings = self.module.check_names(repo / "library")
+        self.assertTrue(any("unknown name data/catalog2" in finding for finding in findings))
+
+    def test_rejects_an_unknown_name_in_a_library_sketch(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            (root / "data" / "sample").mkdir(parents=True)
+            (root / "data" / "sample" / "sketch.html").write_text(
+                "<span>data/missing-pattern</span>", encoding="utf-8")
+            result = self.module.main(["--root", str(root)])
+        self.assertEqual(1, result)
+
+    def test_rejects_an_unknown_name_in_references(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo = pathlib.Path(directory)
+            (repo / "library" / "data").mkdir(parents=True)
+            (repo / "references").mkdir()
+            (repo / "references" / "sample.md").write_text(
+                "<!-- Patterns: data/missing-pattern -->", encoding="utf-8")
+            findings = self.module.check_names(repo / "library")
+        self.assertTrue(any("unknown name data/missing-pattern" in finding for finding in findings))
+
+    def test_allows_a_slash_pair_with_an_unknown_category(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            (root / "data" / "sample").mkdir(parents=True)
+            (root / "data" / "sample" / "pattern.md").write_text(
+                "The ratio is 44/100 and the date is 2026/11.\n", encoding="utf-8")
+            result = self.module.main(["--root", str(root)])
+        self.assertEqual(0, result)
+
+    def test_name_check_reads_the_target_map(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo = pathlib.Path(directory)
+            (repo / "scripts").mkdir()
+            (repo / "scripts" / "name_map.json").write_text(
+                json.dumps({"library": {"old/sample": "data/sample"}, "templates": {}}),
+                encoding="utf-8")
+            (repo / "library" / "data" / "sample").mkdir(parents=True)
+            (repo / "library" / "data" / "sample" / "pattern.md").write_text(
+                "Related: `old/sample` shows a count.\n", encoding="utf-8")
+            mapped = self.module.check_names(repo / "library")
+            self.assertFalse(any("old/sample" in finding for finding in mapped))
+            (repo / "library" / "data" / "sample" / "pattern.md").write_text(
+                "Related: `data/nothing` shows a count.\n", encoding="utf-8")
+            unmapped = self.module.check_names(repo / "library")
+            self.assertTrue(any("unknown name data/nothing" in finding for finding in unmapped))

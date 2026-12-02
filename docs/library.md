@@ -152,7 +152,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`navigation/action-menu`](../library/navigation/action-menu/) | a money product with a few ways to move money, where a person starts any of them from each page. |
 | [`navigation/action-row`](../library/navigation/action-row/) | the top of an overview page, where a person starts the most common jobs of the product without a menu. |
 | [`navigation/bottom-sheet`](../library/navigation/bottom-sheet/) | a phone app shows a short set of choices over the screen, and the person goes back to the screen with one move. |
-| [`navigation/editorial-header`](../library/navigation/editorial-header/) | a reader of a publication with 10 to 15 topics goes to one topic from each page. |
+| [`navigation/editorial-header`](../library/navigation/editorial-header/) | a reader of a publication with 10 to 15 topics goes to one topic, or searches all stories, from each page. |
 | [`navigation/global-search`](../library/navigation/global-search/) | a business tool with many kinds of record, where a person goes from any screen to a page or a record by its name, without the menus. |
 | [`navigation/product-switcher`](../library/navigation/product-switcher/) | a suite of 2 to 4 products under one sign-in, where a person changes the product many times a day and the frame stays the same. |
 | [`navigation/side-list`](../library/navigation/side-list/) | a signed-in product where a person moves between sections, child pages and groups from a list at the side of the frame. |
