@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- The pattern [`content/day-grid-scroller`](library/content/day-grid-scroller/sketch.html) covers a day grid that scrolls sideways and opens at the newest end, with its own scrollbar that always shows, sticky weekday labels, a wheel that scrolls the grid sideways until an end, and a hint with the date and the count of a day that shows on hover and on keyboard focus. A click on a day does nothing.
+- A browser test in headless Chromium checks the day grid scroller, and the library check in CI runs it. The `focused` state takes its focus only after the kit hides the other states, so the first Tab in another state goes to the grid.
+
 ## 0.26.0 — 2026-11-29
 
 ### Added
