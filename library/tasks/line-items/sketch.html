@@ -1,0 +1,101 @@
+<!doctype html>
+<!--
+  Best for: rows that a person adds and removes in a form, with a total below them.
+  Row opens: no rows. Each row is a set of fields, and it opens nothing.
+  Related: tasks/form-with-live-preview holds these rows in its form, and it shows them in a preview. tasks/task-form is a form with fixed fields.
+  Each row has an item, a quantity, a unit price and a remove button. An add button stands below the rows, and the total stands below a thin line.
+  Transition values, from transitions.json: the file has no record. A row shows and goes at once, and the total changes at once, 0 ms. estimated.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Line items</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* One row: the item, the quantity, the unit price and the remove button. On a phone, the item takes the first line of the row. */
+  [data-sketch] .items_row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) 44px; gap: 8px 6px; align-items: center; margin-bottom: 8px; }
+  [data-sketch] .items_row > [data-field="item"] { grid-column: 1 / 3; }
+  [data-sketch] .items_row > [data-remove] { grid-area: 1 / 3; }
+  [data-sketch] .items_row > .sketch-input { width: 100%; min-width: 0; }
+  [data-sketch] .items_row > :is([data-field="quantity"], [data-field="price"]) { text-align: right; font-variant-numeric: tabular-nums; }
+  [data-sketch] .items_heads { display: none; }
+  [data-sketch] .items_total { display: flex; justify-content: space-between; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--sketch-muted); font-size: 18px; font-variant-numeric: tabular-nums; }
+  @media (min-width: 600px) {
+    [data-sketch] .items_row { grid-template-columns: minmax(0, 1fr) 72px 124px 44px; }
+    [data-sketch] .items_row > [data-field="item"], [data-sketch] .items_row > [data-remove] { grid-area: auto; }
+    [data-sketch] .items_heads { display: grid; margin-bottom: 4px; color: var(--sketch-muted); font-size: 13px; }
+    [data-sketch] .items_heads > :is(:nth-child(2), :nth-child(3)) { text-align: right; padding-right: 12px; }
+  }
+</style>
+<body data-sketch>
+<!-- The page script draws the rows of each state. data-rows is the count of rows, and data-filled is the count of rows with values. -->
+<section data-state="rows" data-rows="2" data-filled="2"></section>
+<section data-state="row-added" data-rows="3" data-filled="2" data-focus></section>
+<section data-state="one-row" data-rows="1" data-filled="0"></section>
+
+<template id="page">
+  <main class="sketch-narrow" style="--width:520px">
+    <div role="group" aria-label="Line items">
+      <div class="items_row items_heads" aria-hidden="true"><span>Item</span><span>Quantity</span><span>Unit price, $</span><span></span></div>
+      <div data-rows_box></div>
+      <button class="sketch-button secondary" type="button" data-add><i data-icon="plus"></i>Add line item</button>
+      <div class="items_total"><span class="sketch-muted">Total</span><output data-total aria-live="polite">$0.00</output></div>
+    </div>
+  </main>
+</template>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+  const samples = [{ item: 'Logo design', quantity: '1', price: '480' }, { item: 'Printed cards', quantity: '250', price: '0.40' }];
+  const number_of = text => Number(String(text).replace(/[^0-9.]/g, '')) || 0;
+  const money = amount => '$' + amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const safe = text => text.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  document.querySelectorAll('[data-state]').forEach(section => {
+    section.innerHTML = document.getElementById('page').innerHTML;
+    const box = section.querySelector('[data-rows_box]'), add = section.querySelector('[data-add]');
+    const rows = Array.from({ length: Number(section.dataset.rows) }, (_, i) => i < Number(section.dataset.filled) ? { ...samples[i] } : { item: '', quantity: '1', price: '' });
+
+    function show_total() {
+      section.querySelector('[data-total]').textContent = money(rows.reduce((sum, row) => sum + number_of(row.quantity) * number_of(row.price), 0));
+    }
+    // The last row cannot go, so its remove button is off.
+    function show_rows() {
+      box.innerHTML = rows.map((row, i) => `<div class="items_row" data-row="${i}">
+        <input class="sketch-input" data-field="item" placeholder="Line item" aria-label="Item ${i + 1}" value="${safe(row.item)}">
+        <input class="sketch-input" data-field="quantity" inputmode="numeric" aria-label="Quantity of item ${i + 1}" value="${safe(row.quantity)}">
+        <input class="sketch-input" data-field="price" inputmode="decimal" placeholder="0.00" aria-label="Unit price of item ${i + 1}, in dollars" value="${safe(row.price)}">
+        <button class="sketch-icon-button" type="button" aria-label="Remove item ${i + 1}" data-remove ${rows.length === 1 ? 'disabled' : ''}><i data-icon="close"></i></button>
+      </div>`).join('');
+      initSketch();
+      show_total();
+    }
+    box.addEventListener('input', event => {
+      rows[Number(event.target.closest('[data-row]').dataset.row)][event.target.dataset.field] = event.target.value;
+      show_total();
+    });
+    // A new row gets the focus in its item field. After a removal, the focus goes to the add button.
+    add.addEventListener('click', () => {
+      rows.push({ item: '', quantity: '1', price: '' });
+      show_rows();
+      box.querySelector(`[data-row="${rows.length - 1}"] [data-field="item"]`).focus();
+    });
+    box.addEventListener('click', event => {
+      const remove = event.target.closest('[data-remove]');
+      if (!remove) return;
+      rows.splice(Number(remove.closest('[data-row]').dataset.row), 1);
+      show_rows();
+      add.focus();
+    });
+    show_rows();
+  });
+
+  // The state row-added shows the focus in the new row.
+  function focus_new_row() {
+    const section = document.querySelector('[data-state][data-focus]:not([hidden])');
+    section?.querySelector('[data-rows_box] > :last-child [data-field="item"]')?.focus();
+  }
+  addEventListener('hashchange', focus_new_row);
+  focus_new_row();
+</script>

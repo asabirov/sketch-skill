@@ -1,0 +1,68 @@
+<!doctype html>
+<!--
+  Best for: a signed-in product where a person reaches the search, the main action, the news and the account from a bar at the top of the frame.
+  Row opens: no rows. Each button of the bar opens a panel below it.
+  Related: layouts/app-frame holds this bar in its top slot. navigation/side-list is the list beside the page.
+  The bar has the search at the left. At the right it has the main action, the news and the account. One panel is open at a time.
+  Slots: search is navigation/global-search, action is navigation/action-menu, news is notifications/updates-panel, account is navigation/account-menu. Each panel is a plain box.
+  Transition values, from transitions.json: the file has no record. A panel shows and goes at once, 0 ms. estimated.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Top bar</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  [data-sketch] .top_bar { gap: 4px 8px; }
+  [data-sketch] .top_bar .sketch-avatar { width: 32px; height: 32px; font-size: 11px; }
+  [data-sketch] .top_sections { column-gap: 4px; }
+  [data-sketch] .top_sections a { padding: 0 12px; border-radius: var(--sketch-wobble); text-decoration: none; }
+  [data-sketch] .top_sections a:hover, [data-sketch] .top_sections a[aria-current] { background: var(--sketch-wash); }
+  [data-sketch] .top_sections a[aria-current] { font-weight: 600; }
+  [data-sketch] .top_panel { width: min(320px, calc(100vw - 16px)); }
+  [data-sketch] .top_panel .sketch-placeholder { min-height: 160px; padding: 8px; text-align: center; overflow-wrap: anywhere; }
+  /* Below 600 px, the search and the main action show only their icons. */
+  @media (max-width: 599px) {
+    [data-sketch] .top_words { display: none; }
+    [data-sketch] .top_bar .sketch-button { min-width: 44px; padding-inline: 10px; }
+  }
+  @media (max-width: 999px) { [data-sketch] .top_sections a { justify-content: start; } }
+</style>
+<body data-sketch>
+<!-- The page script copies the template into each state. A part with data-only stays only in the states that it names. -->
+<section data-state="panel-closed" data-template="bar"></section>
+<section data-state="panel-open" data-template="bar"></section>
+<section data-state="with-sections" data-template="bar"></section>
+
+<template id="bar">
+  <header class="sketch-bar top_bar">
+    <button type="button" class="sketch-icon-button sketch-until-desktop" aria-label="Open the side list" data-only="panel-closed panel-open" data-sketch-toast="Opens the side list. Pattern: navigation/side-list (sample)"><i data-icon="menu"></i></button>
+    <strong data-only="with-sections">[Product]</strong>
+    <span class="sketch-spacer sketch-until-desktop" data-only="with-sections"></span>
+    <button type="button" class="sketch-button secondary sketch-menu-button" aria-expanded="false" aria-controls="sections___state__" data-only="with-sections">Menu</button>
+    <nav class="sketch-collapse top_sections" id="sections___state__" aria-label="Sections" data-only="with-sections">
+      <a href="#with-sections" aria-current="page">Overview</a><a href="#with-sections">Orders</a><a href="#with-sections">Customers</a><a href="#with-sections">Reports</a>
+    </nav>
+    <button type="button" class="sketch-button secondary" aria-label="Search for anything" data-sketch-popover="search___state__"><i data-icon="search"></i><span class="top_words">Search for anything</span></button>
+    <span class="sketch-spacer"></span>
+    <button type="button" class="sketch-button secondary" aria-label="New order" data-sketch-popover="action___state__"><i data-icon="plus"></i><span class="top_words">New order</span></button>
+    <button type="button" class="sketch-icon-button" aria-label="Product news" data-sketch-popover="news___state__"><i data-icon="bell"></i></button>
+    <button type="button" class="sketch-icon-button" aria-label="Your account" data-sketch-popover="account___state__"><span class="sketch-avatar" aria-hidden="true">IO</span></button>
+  </header>
+  <div class="sketch-popover top_panel" id="search___state__" aria-label="Search"><div class="sketch-placeholder">navigation/global-search</div></div>
+  <div class="sketch-popover top_panel" id="action___state__" aria-label="Main action"><div class="sketch-placeholder">navigation/action-menu</div></div>
+  <div class="sketch-popover top_panel" id="news___state__" aria-label="Product news" data-open-in="panel-open"><div class="sketch-placeholder">notifications/updates-panel</div></div>
+  <div class="sketch-popover top_panel" id="account___state__" aria-label="Your account"><div class="sketch-placeholder">navigation/account-menu</div></div>
+</template>
+
+<script>
+  // Copy the template into each state before the kit starts, so the kit opens the panel of the state panel-open.
+  document.querySelectorAll('[data-state][data-template]').forEach(section => {
+    const state = section.dataset.state;
+    section.innerHTML = document.getElementById(section.dataset.template).innerHTML.replaceAll('__state__', state);
+    section.querySelectorAll('[data-only]').forEach(part => { if (!part.dataset.only.split(' ').includes(state)) part.remove(); });
+    section.querySelectorAll('[data-open-in]').forEach(layer => { if (layer.dataset.openIn.split(' ').includes(state)) layer.setAttribute('data-open', ''); });
+  });
+</script>
+<script src="../../../assets/sketch.js"></script>

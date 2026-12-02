@@ -1,0 +1,86 @@
+<!doctype html>
+<!--
+  Best for: the full page of one task, where a person works from a top line through a body to a foot with Back and Next.
+  Row opens: no rows.
+  Related: layouts/app-frame is the frame that this page leaves. tasks/task-form, tasks/task-steps, pickers/method-choice, tasks/form-with-live-preview and pickers/record-picker fill the body.
+  Slots: top is the name of the product and a close button. body is one region, drawn as a plain box. foot has Back and Next, and it shows only when the body has steps.
+  In the state invalid, the body is a real field, because the field turns Next off.
+  Transition values, from transitions.json: the file has no record. The foot and the step change at once, 0 ms. estimated.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Task page</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* The page has 3 rows: the top line, the body and the foot. The foot stays at the bottom edge of the window. */
+  [data-sketch] .task_page { display: grid; grid-template-rows: auto 1fr auto; min-height: 100vh; }
+  [data-sketch] .task_page[hidden] { display: none; }
+  [data-sketch] .task_top { display: flex; align-items: center; padding: 8px 16px; }
+  [data-sketch] .task_body { padding-block: 24px 48px; }
+  [data-sketch] .task_body .sketch-placeholder { min-height: 320px; padding: 16px; text-align: center; }
+  [data-sketch] .task_foot { position: sticky; bottom: 0; padding: 12px 16px; background: var(--sketch-page); border-top: 1px solid var(--sketch-muted); }
+  /* Back and Next start at the left edge of the body column. */
+  [data-sketch] .task_foot > div { display: flex; gap: 8px; max-width: 520px; margin: 0 auto; }
+</style>
+<body data-sketch>
+<!-- The page script copies the template into each state. A part with data-only stays only in the states that it names. -->
+<section class="task_page" data-state="body" data-template="page"></section>
+<section class="task_page" data-state="steps" data-template="page"></section>
+<section class="task_page" data-state="invalid" data-template="page"></section>
+
+<template id="page">
+  <header class="task_top"><strong>[Product]</strong><span class="sketch-spacer"></span><button class="sketch-icon-button" type="button" aria-label="Close the task" data-sketch-toast="The task closes, and the page before it returns (sample)"><i data-icon="close"></i></button></header>
+  <main class="sketch-narrow task_body" style="--width:520px">
+    <h1>Title of the task</h1>
+    <div class="sketch-placeholder" data-only="body">body: one region, such as tasks/task-form</div>
+    <div class="sketch-placeholder" data-only="steps" data-step_box aria-live="polite">body: tasks/task-steps, step 1 of 3</div>
+    <label class="sketch-field" data-only="invalid">Name of the customer
+      <input class="sketch-input" type="text" value="" aria-invalid="true" aria-describedby="name_error___state__" data-required>
+      <span class="sketch-error" id="name_error___state__">Give the name of the customer.</span>
+    </label>
+    <div class="sketch-placeholder" data-only="invalid" style="min-height:200px">The other fields of the step</div>
+  </main>
+  <footer class="task_foot" data-only="steps invalid"><div>
+    <button class="sketch-button secondary" type="button" data-back><i data-icon="chevron-left"></i>Back</button>
+    <button class="sketch-button" type="button" data-next>Next<i data-icon="chevron-right"></i></button>
+  </div></footer>
+</template>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+  document.querySelectorAll('[data-state][data-template]').forEach(section => {
+    const state = section.dataset.state;
+    section.innerHTML = document.getElementById(section.dataset.template).innerHTML.replaceAll('__state__', state);
+    section.querySelectorAll('[data-only]').forEach(part => { if (!part.dataset.only.split(' ').includes(state)) part.remove(); });
+    const back = section.querySelector('[data-back]'), next = section.querySelector('[data-next]');
+    if (!next) return;
+
+    // In the state steps, Back and Next change the step of the body. The last step names its action.
+    const step_box = section.querySelector('[data-step_box]');
+    let step = 1;
+    function show_step() {
+      step_box.textContent = `body: tasks/task-steps, step ${step} of 3`;
+      next.innerHTML = step === 3 ? 'Send' : 'Next<i data-icon="chevron-right"></i>';
+      initSketch();
+    }
+    // In the state invalid, an empty field turns Next off. The field says what is missing.
+    const field = section.querySelector('[data-required]');
+    function check_field() {
+      const empty = !field.value.trim();
+      next.disabled = empty;
+      field.setAttribute('aria-invalid', String(empty));
+      section.querySelector('.sketch-error').hidden = !empty;
+    }
+    if (field) { field.addEventListener('input', check_field); check_field(); }
+
+    back.addEventListener('click', () => {
+      if (step_box && step > 1) { step -= 1; show_step(); } else sketchToast('The page before the task returns (sample)', back);
+    });
+    next.addEventListener('click', () => {
+      if (step_box && step < 3) { step += 1; show_step(); } else sketchToast(step_box ? 'The task is sent (sample)' : 'The next step opens (sample)', next);
+    });
+  });
+  initSketch();
+</script>
