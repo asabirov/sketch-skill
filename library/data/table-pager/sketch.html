@@ -2,6 +2,7 @@
 <!--
   Best for: a money product where a person reads a long list of records, such as transactions or an audit log, pages forward and back, and must know how many records the list has and where it ends.
   Row opens: in a pane. The sketch draws no pane, because this pattern is only the pager. The rows of the sketch are not links.
+  The sketch draws only the pager, below a short table: the first 5 rows of a page of 100 records.
   The pager is under the table, on the left. It shows the total, such as "1,176 transactions", then two quiet chevron buttons.
   Previous and Next keep their places. Previous is disabled on page 1. Next is disabled on the last page.
   One page shows only the count and no buttons. An empty list shows no pager.
@@ -52,7 +53,6 @@
   }
 </style>
 <body data-sketch>
-<header class="sketch-bar"><strong>Ledger</strong></header>
 <main class="sketch-main">
   <section data-state="first-page" data-total="1176" data-page="1"></section>
   <section data-state="middle-page" data-total="1176" data-page="2"></section>
@@ -62,8 +62,10 @@
   <section data-state="loading-next" data-total="1176" data-page="2" data-loading></section>
 </main>
 <script>
-  // One page holds 100 records. The rows are sample records, newest first.
+  // One page holds 100 records. The sketch draws the first 5 rows of a page, because the pattern is only the pager.
+  // The rows are sample records, newest first.
   const page_size = 100;
+  const drawn_rows = 5;
   const load_ms = 600;
   const payees = [
     ['Harbor Coffee', 'Card', -14.2], ['Client payment, Orbit Labs', 'Operating', 4820], ['City Power', 'Operating', -312.45],
@@ -93,7 +95,7 @@
   const head_html = '<thead><tr><th>Date</th><th>Payee</th><th>Account</th><th class="ledger_amount">Amount</th></tr></thead>';
   const rows_html = (total, page) => {
     const first = (page - 1) * page_size;
-    const last = Math.min(total, first + page_size);
+    const last = Math.min(total, first + drawn_rows);
     let html = '';
     for (let at = first; at < last; at += 1) {
       const row = row_of(at);
@@ -131,7 +133,7 @@
     section.dataset.shown = page;
     const box = section.querySelector('.sketch-table-box');
     box.setAttribute('aria-busy', String(loading));
-    section.querySelector('tbody').innerHTML = loading ? skeleton_html().repeat(12) : rows_html(total, page);
+    section.querySelector('tbody').innerHTML = loading ? skeleton_html().repeat(drawn_rows) : rows_html(total, page);
     const count = section.querySelector('.pager_count');
     count.innerHTML = `<strong>${number_text(total)}</strong> transactions`;
     section.querySelector('.pager_buttons').hidden = pages === 1;
