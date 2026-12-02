@@ -53,6 +53,44 @@
     /* The menu enters only from the closed state. A change between two open states shows at once. */
     @starting-style { [data-from="closed"] [data-sketch] .user_layer { opacity: 0; transform: scale(0.98); } }
   }
+
+  /* The menu opens up from the foot of the side list. */
+  [data-sketch] .foot_trigger { width: auto; max-width: 100%; min-width: 0; }
+  [data-sketch] .foot_trigger > .sketch-avatar { width: 28px; height: 28px; font-size: 11px; }
+  [data-sketch] .foot_name { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  [data-sketch] .foot_menu { min-width: 240px; transform-origin: bottom left; }
+  [data-sketch] .foot_group { margin-top: 8px; }
+  [data-sketch] .foot_menu a.sketch-menu-item { display: flex; flex-direction: row; justify-content: flex-start; gap: 10px; padding: 8px 12px; font-size: inherit; }
+  [data-sketch] .foot_identity { display: grid; margin: 4px 12px; overflow-wrap: anywhere; }
+  [data-sketch] .foot_sub_anchor { position: relative; display: grid; }
+  [data-sketch] .foot_submenu { position: absolute; bottom: -8px; left: calc(100% + 4px); min-width: 180px; }
+  [data-sketch] .foot_submenu [aria-checked="false"] .sketch-icon { visibility: hidden; }
+  [data-sketch] .foot_rule { width: 100%; margin: 4px 0; border: 0; border-top: 1px solid var(--sketch-ink); }
+  [data-sketch] .foot_part { min-height: min(280px, calc(100dvh - 32px)); place-items: center; text-align: center; overflow-wrap: anywhere; }
+  [data-sketch] .foot_part > p { margin: 0; text-wrap: balance; }
+  [data-sketch] .foot_part:focus-visible { outline: none; }
+  [data-sketch] h1.foot_page_part { display: grid; place-items: center; min-height: 160px; margin: 0; padding: 16px; font: inherit; letter-spacing: normal; text-align: center; overflow-wrap: anywhere; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); }
+  @media (max-width: 599px) {
+    [data-sketch] .foot_submenu { left: 24px; right: -4px; min-width: 0; }
+  }
+  @media (min-width: 600px) and (max-width: 999px) {
+    [data-sketch] .foot_submenu { left: auto; right: calc(100% + 4px); }
+  }
+  @media (max-width: 999px) {
+    [data-sketch] .sketch-nav .foot_trigger { flex-direction: column; justify-content: center; gap: 2px; padding: 4px; font-size: 12px; }
+    [data-sketch] .sketch-nav .foot_trigger > .sketch-avatar { width: 24px; height: 24px; font-size: 10px; }
+  }
+  @media (min-width: 1000px) {
+    [data-sketch] .foot_shell > .foot_head { grid-column: 1; grid-row: 1; padding: 16px 8px 4px; border-bottom: 0; border-right: var(--sketch-stroke) solid var(--sketch-ink); }
+    [data-sketch] .foot_shell > .sketch-nav { grid-column: 1; grid-row: 2; padding-top: 8px; }
+    [data-sketch] .foot_shell > .sketch-main { grid-column: 2; grid-row: 1 / 3; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .foot_layer { transition: var(--foot-enter); }
+    [data-sketch] .foot_layer[hidden] { opacity: 0; transform: scale(0.98); transition: var(--foot-leave); }
+    @starting-style { [data-from="member-at-foot-closed"] [data-sketch] .foot_layer { opacity: 0; transform: scale(0.98); } }
+  }
+
 </style>
 <body data-sketch>
 <!-- The page script copies the template into each of the first 4 states. -->
@@ -65,6 +103,16 @@
     <h1>You are signed out</h1>
     <p>Sign in again to open the portal.</p>
     <a class="sketch-button" href="#closed">Sign in</a>
+  </main>
+</section>
+
+<section class="sketch-shell foot_shell" data-state="member-at-foot-closed"></section>
+<section class="sketch-shell foot_shell" data-state="member-at-foot-menu-open"></section>
+<section class="sketch-shell foot_shell" data-state="member-at-foot-theme-open"></section>
+<section class="sketch-shell foot_shell" data-state="member-at-foot-settings-open"></section>
+<section data-state="member-at-foot-signed-out">
+  <main class="sketch-narrow">
+    <h1 class="foot_page_part">Signed-out page. Pattern: navigation/account-menu</h1>
   </main>
 </section>
 
@@ -96,31 +144,76 @@
   </div>
 </template>
 
+
+<!-- The trigger is at the foot of the side list. The menu opens up, and its head says who is signed in. Each row has an icon. -->
+<template id="shell_foot">
+  <header class="sketch-bar foot_head" role="banner"><strong>[Product]</strong></header>
+  <nav class="sketch-nav" aria-label="Main">
+    <a href="#" aria-current="page"><i data-icon="home"></i>Home</a><a href="#"><i data-icon="comment"></i>Feed</a><a href="#"><i data-icon="box"></i>Catalog</a><a href="#"><i data-icon="user"></i>Members</a>
+    <span class="sketch-spacer sketch-from-desktop"></span>
+    <button type="button" class="sketch-menu-item foot_trigger" data-sketch-popover="menu___state__" data-opens="member-at-foot-menu-open"><span class="sketch-avatar" aria-hidden="true">ML</span><span class="foot_name">Mara<span class="sketch-from-desktop"> Lindqvist</span></span></button>
+    <div class="sketch-menu foot_menu foot_layer" id="menu___state__" aria-label="Account">
+      <p class="foot_identity"><b>Mara Lindqvist</b><span>mara@portal.example</span></p>
+      <button type="button" class="sketch-menu-item foot_group" data-opens-part><i data-icon="settings"></i>Settings</button>
+      <button type="button" class="sketch-menu-item" data-sketch-toast="Help page (sample)"><i data-icon="info"></i>Help</button>
+      <div class="foot_sub_anchor">
+        <button type="button" class="sketch-menu-item" data-submenu-row aria-haspopup="menu"><i data-icon="eye"></i>Theme<span class="sketch-spacer"></span><i data-icon="chevron-right"></i></button>
+        <!--submenu-->
+      </div>
+      <hr class="foot_rule">
+      <a class="sketch-menu-item" href="#member-at-foot-signed-out"><i data-icon="arrow-right"></i>Sign out</a>
+    </div>
+  </nav>
+  <main class="sketch-main"><h1>Home</h1><div class="sketch-placeholder" style="min-height:240px">Portal page</div></main>
+  <dialog class="sketch-dialog foot_part" id="part___state__" aria-label="Settings window"><p>Settings window. Pattern: settings/settings</p></dialog>
+</template>
+
+<template id="part_submenu_foot">
+  <div class="sketch-menu foot_submenu" aria-label="Theme">
+    <button type="button" class="sketch-menu-item" data-theme-choice="Light">Light<span class="sketch-spacer"></span><i data-icon="check"></i></button>
+    <button type="button" class="sketch-menu-item" data-theme-choice="Dark">Dark<span class="sketch-spacer"></span><i data-icon="check"></i></button>
+    <button type="button" class="sketch-menu-item" data-theme-choice="System">System<span class="sketch-spacer"></span><i data-icon="check"></i></button>
+  </div>
+</template>
+
 <script src="../../../assets/sketch.js"></script>
 <script>
   // The values of transitions.json. The sketch plays each with the same duration, delay and easing.
-  // `measurement` is for the duration and the delay. `easing_measurement` is for the easing.
   const transition_records = [
     { label: 'menu-open', trigger: 'click the trigger of the menu', element: 'menu', property: 'opacity', animation: null, duration: 35, delay: 0, easing: 'ease-out', measurement: 'measured', easing_measurement: 'estimated' },
     { label: 'menu-open', trigger: 'click the trigger of the menu', element: 'menu', property: 'transform', animation: null, duration: 160, delay: 0, easing: 'cubic-bezier(0, 0, 0.2, 1)', measurement: 'measured', easing_measurement: 'estimated' },
     { label: 'closed', trigger: 'press Escape, press outside the menu or click the trigger', element: 'menu', property: 'transform', animation: null, duration: 20, delay: 0, easing: 'linear', measurement: 'measured', easing_measurement: 'estimated' },
-    { label: 'closed', trigger: 'press Escape, press outside the menu or click the trigger', element: 'menu', property: 'opacity', animation: null, duration: 110, delay: 20, easing: 'cubic-bezier(0, 0, 0.2, 1)', measurement: 'measured', easing_measurement: 'estimated' }
+    { label: 'closed', trigger: 'press Escape, press outside the menu or click the trigger', element: 'menu', property: 'opacity', animation: null, duration: 110, delay: 20, easing: 'cubic-bezier(0, 0, 0.2, 1)', measurement: 'measured', easing_measurement: 'estimated' },
+    { label: 'member-at-foot-menu-open', trigger: 'click the trigger of the menu', element: 'menu', property: 'opacity', animation: null, duration: 35, delay: 0, easing: 'ease-out', measurement: 'estimated' },
+    { label: 'member-at-foot-menu-open', trigger: 'click the trigger of the menu', element: 'menu', property: 'transform', animation: null, duration: 160, delay: 0, easing: 'cubic-bezier(0, 0, 0.2, 1)', measurement: 'estimated' },
+    { label: 'member-at-foot-closed', trigger: 'press Escape, press outside the menu or click the trigger', element: 'menu', property: 'transform', animation: null, duration: 20, delay: 0, easing: 'linear', measurement: 'estimated' },
+    { label: 'member-at-foot-closed', trigger: 'press Escape, press outside the menu or click the trigger', element: 'menu', property: 'opacity', animation: null, duration: 110, delay: 20, easing: 'cubic-bezier(0, 0, 0.2, 1)', measurement: 'estimated' }
   ];
   window.__sketchTransitions = transition_records;
 
   const root = document.documentElement;
   const state_sections = [...document.querySelectorAll('[data-state]')];
-  const open_states = ['menu-open', 'theme-open', 'settings-open'];
   const reduced_motion = matchMedia('(prefers-reduced-motion: reduce)');
   const template_html = id => document.getElementById(id).innerHTML;
   const shown_section = () => state_sections.find(section => !section.hidden);
+
+  // The foot variation opens up from the foot of the side list. Its states carry the member-at-foot- prefix.
+  const FOOT = 'member-at-foot-';
+  const base_state = state => state.startsWith(FOOT) ? state.slice(FOOT.length) : state;
+  const closed_state = state => (state.startsWith(FOOT) ? FOOT : '') + 'closed';
+  const OPEN = ['menu-open', 'theme-open', 'settings-open'];
+  const is_open = state => OPEN.includes(base_state(state));
+  const shell_of = section => section.matches('.foot_shell') ? 'foot' : 'user';
   const transition_css = label => transition_records
     .filter(record => record.label === label)
     .map(record => `${record.property} ${record.duration}ms ${record.easing} ${record.delay}ms`).join(', ');
+
   // The menu stays on the screen until the last step of the close ends.
-  const leave_ms = Math.max(...transition_records.filter(record => record.label === 'closed').map(record => record.delay + record.duration));
+  const leave_ms = Math.max(...transition_records.filter(record => record.label.endsWith('closed')).map(record => record.delay + record.duration));
   root.style.setProperty('--user-enter', transition_css('menu-open'));
   root.style.setProperty('--user-leave', `${transition_css('closed')}, display ${leave_ms}ms allow-discrete`);
+  root.style.setProperty('--foot-enter', transition_css('member-at-foot-menu-open'));
+  root.style.setProperty('--foot-leave', `${transition_css('member-at-foot-closed')}, display ${leave_ms}ms allow-discrete`);
 
   // The theme choice is a sample. It moves the mark, and it does not change the theme of the sketch.
   let chosen_theme = 'System';
@@ -132,29 +225,30 @@
   }
 
   // The layer that a state shows: the plain box in settings-open, and the menu in each other state.
-  const state_layer = section => section.querySelector(section.dataset.state === 'settings-open' ? '.user_part' : '.user_menu');
+  const state_layer = section => section.querySelector(base_state(section.dataset.state) === 'settings-open' ? `.${shell_of(section)}_part` : `.${shell_of(section)}_menu`);
 
   // Copy the template into one state. The layer of an open state opens with the state.
   function render_state(section) {
     const state = section.dataset.state;
-    if (!section.matches('.user_shell')) return;
-    section.innerHTML = template_html('shell')
-      .replace('<!--submenu-->', state === 'theme-open' ? template_html('part_submenu') : '')
+    const shell = shell_of(section);
+    if (!section.matches(`.${shell}_shell`)) return;
+    section.innerHTML = template_html(shell === 'user' ? 'shell' : 'shell_foot')
+      .replace('<!--submenu-->', base_state(state) === 'theme-open' ? template_html(shell === 'user' ? 'part_submenu' : 'part_submenu_foot') : '')
       .replaceAll('__state__', state);
-    if (open_states.includes(state)) state_layer(section).setAttribute('data-open', '');
-    section.querySelector('.user_part').addEventListener('close', sync_address);
-    section.querySelectorAll('[data-submenu-row]').forEach(row => row.setAttribute('aria-expanded', String(state === 'theme-open')));
+    if (is_open(state)) state_layer(section).setAttribute('data-open', '');
+    section.querySelector(`.${shell}_part`).addEventListener('close', sync_address);
+    section.querySelectorAll('[data-submenu-row]').forEach(row => row.setAttribute('aria-expanded', String(base_state(state) === 'theme-open')));
   }
 
   // The kit hides each menu that it did not open, and it scrolls a menu when the submenu hangs outside it.
   function show_submenus() {
-    document.querySelectorAll('.user_submenu').forEach(submenu => { submenu.hidden = false; });
-    document.querySelectorAll('.user_menu').forEach(menu => { menu.style.overflowY = ''; });
+    document.querySelectorAll('.user_submenu, .foot_submenu').forEach(submenu => { submenu.hidden = false; });
+    document.querySelectorAll('.user_menu, .foot_menu').forEach(menu => { menu.style.overflowY = ''; });
   }
 
   // Each state has its own copy of the screen. So a change of state puts the focus on the same control of the new copy.
   let focus_target = null;
-  const menu_rows = section => [...section.querySelectorAll('.user_menu > .sketch-menu-item, .user_sub_anchor > .sketch-menu-item')];
+  const menu_rows = section => [...section.querySelectorAll(`.${shell_of(section)}_menu > .sketch-menu-item, .${shell_of(section)}_sub_anchor > .sketch-menu-item`)];
   const focus_trigger = section => section.querySelector('[data-opens]');
   const focus_first_row = section => menu_rows(section)[0];
   const focus_submenu_row = section => section.querySelector('[data-submenu-row]');
@@ -164,7 +258,7 @@
   // So the entry starts while data-from still names the state before. Read the menu first, then name the state.
   function name_state() {
     const section = shown_section();
-    section.querySelector('.user_layer')?.getBoundingClientRect();
+    section.querySelector(`.${shell_of(section)}_layer`)?.getBoundingClientRect();
     root.dataset.from = section.dataset.state;
   }
 
@@ -175,9 +269,9 @@
 
   // The state that the layer of a section shows. The kit closes a layer in place.
   function wanted_state(section) {
-    const layer = open_states.includes(section.dataset.state) && state_layer(section);
+    const layer = is_open(section.dataset.state) && state_layer(section);
     if (!layer) return section.dataset.state;
-    return (layer.matches('dialog') ? layer.open : !layer.hidden) ? section.dataset.state : 'closed';
+    return (layer.matches('dialog') ? layer.open : !layer.hidden) ? section.dataset.state : closed_state(section.dataset.state);
   }
 
   // Keep the address the same as the screen. A closed menu plays its close before the state changes. The plain box goes at once.
@@ -189,7 +283,7 @@
     leave_timer = setTimeout(() => {
       leave_timer = 0;
       // A row that is a link changes the address before the kit shows the new state. Then the address wins.
-      if (shown_section() === section && location.hash === `#${section.dataset.state}`) go('closed', focus_trigger);
+      if (shown_section() === section && location.hash === `#${section.dataset.state}`) go(closed_state(section.dataset.state), focus_trigger);
     }, wait_ms);
   }
 
@@ -197,13 +291,15 @@
   document.addEventListener('click', event => {
     const section = event.target.closest('[data-state]');
     if (!section) return;
-    const opener = section.dataset.state === 'closed' && event.target.closest('[data-opens]');
+    const base = base_state(section.dataset.state);
+    const prefix = section.dataset.state.startsWith(FOOT) ? FOOT : '';
+    const opener = base === 'closed' && event.target.closest('[data-opens]');
     const submenu_row = event.target.closest('[data-submenu-row]');
     if (opener) go(opener.dataset.opens, focus_first_row);
     else if (submenu_row) {
-      const open = section.dataset.state === 'theme-open';
-      go(open ? 'menu-open' : 'theme-open', open ? focus_submenu_row : focus_theme_choice);
-    } else if (event.target.closest('[data-opens-part]')) go('settings-open');
+      const open = base === 'theme-open';
+      go(prefix + (open ? 'menu-open' : 'theme-open'), open ? focus_submenu_row : focus_theme_choice);
+    } else if (event.target.closest('[data-opens-part]')) go(prefix + 'settings-open');
     else return;
     event.preventDefault();
     event.stopPropagation();
@@ -211,8 +307,10 @@
   document.addEventListener('keydown', event => {
     const section = event.target.closest?.('[data-state]');
     if (!section) return;
-    if (event.key === 'ArrowRight' && event.target.matches('[data-submenu-row]') && section.dataset.state === 'menu-open') go('theme-open', focus_theme_choice);
-    else if (event.key === 'ArrowLeft' && event.target.closest('.user_submenu')) go('menu-open', focus_submenu_row);
+    const base = base_state(section.dataset.state);
+    const prefix = section.dataset.state.startsWith(FOOT) ? FOOT : '';
+    if (event.key === 'ArrowRight' && event.target.matches('[data-submenu-row]') && base === 'menu-open') go(prefix + 'theme-open', focus_theme_choice);
+    else if (event.key === 'ArrowLeft' && event.target.closest(`.${shell_of(section)}_submenu`)) go(prefix + 'menu-open', focus_submenu_row);
     else return;
     event.preventDefault();
     event.stopPropagation();
@@ -220,9 +318,12 @@
   // The submenu opens when the pointer is over its row, and it closes when the pointer is over a different row.
   document.addEventListener('mouseover', event => {
     const section = event.target.closest('[data-state]');
-    const row = event.target.closest('.user_menu > .sketch-menu-item, .user_sub_anchor > .sketch-menu-item');
-    if (!row || !['menu-open', 'theme-open'].includes(section.dataset.state) || leave_timer) return;
-    const state = row.matches('[data-submenu-row]') ? 'theme-open' : 'menu-open';
+    if (!section) return;
+    const shell = shell_of(section);
+    const row = event.target.closest(`.${shell}_menu > .sketch-menu-item, .${shell}_sub_anchor > .sketch-menu-item`);
+    if (!row || !['menu-open', 'theme-open'].includes(base_state(section.dataset.state)) || leave_timer) return;
+    const prefix = section.dataset.state.startsWith(FOOT) ? FOOT : '';
+    const state = row.matches('[data-submenu-row]') ? prefix + 'theme-open' : prefix + 'menu-open';
     const at = menu_rows(section).indexOf(row);
     if (state !== section.dataset.state) go(state, shown => menu_rows(shown)[at], true);
   });

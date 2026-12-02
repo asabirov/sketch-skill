@@ -42,6 +42,24 @@
   [data-sketch] .sheet_content { min-height: 200px; }
   /* The state "dragging" draws the sheet under the finger, 96px down. */
   [data-sketch] [data-show~="held"] .phone_sheet { transform: translateY(96px); }
+
+  /* Variation peek */
+    [data-sketch] { --phone_spring: linear(0 0%, 0.009 1.05%, 0.035 2.1%, 0.141 4.4%, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017 18.6%, 1.077 20.5%, 1.121 22.4%, 1.149 24.3%, 1.159 25.7%, 1.163 27.1%, 1.161 28.5%, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991 47.05%, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1 100%); }
+    /* A sheet covers the lower part of the screen. */
+    /* The closed sheet leaves its handle and its title at the bottom of the screen. */
+    [data-sketch] .sheet_peek { position: absolute; inset: auto 0 0; z-index: 3; display: grid; justify-items: center; gap: 4px; width: 100%; min-height: 64px; padding: 0 16px 12px; background: var(--sketch-page); border: var(--sketch-stroke) solid var(--sketch-ink); border-bottom: 0; border-radius: 24px 20px 0 0 / 20px 24px 0 0; font-weight: 600; cursor: pointer; }
+    [data-sketch] .sheet_peek:hover { background: color-mix(in srgb, var(--sketch-ink) 10%, var(--sketch-page)); }
+    [data-sketch] .sheet_under_peek { padding-bottom: 80px; }
+  /* Variation two-heights */
+    [data-sketch] .part_box.long { height: 720px; align-content: start; }
+    /* The sheet opens at half of the screen height. The height button and a drag up make it tall. */
+    [data-sketch] .phone_sheet.half { height: 50%; }
+    [data-sketch] .phone_sheet.half.tall { height: calc(100% - 48px); }
+    [data-sketch] .phone_sheet.half .phone_sheet_head { grid-template-columns: minmax(0, 1fr) auto auto; }
+    @media (prefers-reduced-motion: no-preference) {
+      [data-sketch] .phone_sheet.half { transition: height 520ms var(--phone_spring); }
+      [data-sketch] .phone_sheet.half.settle { transition: transform 520ms var(--phone_spring), height 520ms var(--phone_spring); }
+    }
 </style>
 <body data-sketch>
 
@@ -75,6 +93,64 @@
   </section>
 </div>
 </template>
+
+
+<template id="peek_sheet_peek">
+<div class="phone">
+  <main class="phone_screen">
+    <div class="phone_body sheet_under_peek"><div class="part_box fill"><strong>Screen</strong><span>The screen works while the sheet is open.</span></div></div>
+  </main>
+  <button class="sheet_peek" type="button" data-part="!sheet" data-go="peek-open" data-move="sheet" data-focus="!sheet"><span class="phone_grab"></span>Places</button>
+  <section class="phone_sheet" role="region" aria-labelledby="sheet_title" data-part="sheet" data-closed="peek-closed" data-rest="peek-open">
+    <header class="phone_sheet_head" data-sheet-drag>
+      <span class="phone_grab"></span>
+      <h2 id="sheet_title">Places</h2>
+      <button class="sketch-icon-button" type="button" aria-label="Make the sheet small" data-go="peek-closed" data-move="close" data-escape data-focus="sheet"><i data-icon="chevron-down"></i></button>
+    </header>
+    <div class="phone_sheet_body"><div class="part_box sheet_content"><strong>Content of the sheet</strong></div></div>
+  </section>
+</div>
+</template>
+<template id="tall_sheet_two-heights">
+<div class="phone">
+  <main class="phone_screen" data-inert-in="sheet">
+    <div class="phone_body"><div class="part_box fill"><strong>Screen</strong></div></div>
+    <footer class="phone_foot">
+      <button class="sketch-icon-button phone_round" type="button" aria-label="People" data-go="two-heights-open" data-move="sheet" data-focus="!sheet"><i data-icon="user"></i></button>
+    </footer>
+  </main>
+  <div class="phone_scrim" data-part="sheet" data-go="two-heights-closed" data-move="close"></div>
+  <section class="phone_sheet half" role="dialog" aria-modal="true" aria-labelledby="sheet_title" data-part="sheet" data-closed="two-heights-closed" data-rest="two-heights-open">
+    <header class="phone_sheet_head" data-sheet-drag>
+      <span class="phone_grab"></span>
+      <h2 id="sheet_title">People</h2>
+      <button class="sketch-icon-button" type="button" aria-label="Make the sheet taller" data-sheet-height><i data-icon="chevron-up"></i></button>
+      <button class="sketch-icon-button" type="button" aria-label="Close" data-go="two-heights-closed" data-move="close" data-escape data-focus="sheet"><i data-icon="close"></i></button>
+    </header>
+    <div class="phone_sheet_body" tabindex="0" role="group" aria-label="Long list"><div class="part_box long"><strong>Long list</strong><span>The list scrolls in the sheet.</span></div></div>
+  </section>
+</div>
+</template>
+
+
+<section data-state="peek-closed">
+<div data-screen="peek_sheet"></div>
+</section>
+<section data-state="peek-open">
+<div data-screen="peek_sheet" data-show="sheet"></div>
+</section>
+<section data-state="peek-dragging">
+<div data-screen="peek_sheet" data-show="sheet held"></div>
+</section>
+<section data-state="two-heights-closed">
+<div data-screen="tall_sheet"></div>
+</section>
+<section data-state="two-heights-open">
+<div data-screen="tall_sheet" data-show="sheet"></div>
+</section>
+<section data-state="two-heights-dragging">
+<div data-screen="tall_sheet" data-show="sheet held"></div>
+</section>
 
 <script>
 /* The screens of a pattern sketch. This script runs before the kit script.
@@ -204,4 +280,91 @@
   document.addEventListener('pointercancel', release);
 })();
 </script>
+
+/* sheet: the sheet rises and the scrim shows. close: the sheet leaves at once, and a copy of the scrim fades out.
+   A drag on the head of a sheet moves the sheet with the pointer. A release after a third of the height, or after a fast flick,
+   closes the sheet. A shorter drag returns it. data-closed on the sheet names the state that a long drag opens. data-rest names the state that
+   a short drag opens from a block with the part "held". */
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  pattern_moves.sheet = (from, to) => {
+    to.querySelectorAll('.phone_sheet:not([hidden])').forEach(sheet => pattern_play(sheet, 'enter_sheet'));
+    to.querySelectorAll('.phone_scrim:not([hidden])').forEach(scrim => pattern_play(scrim, 'enter_scrim'));
+  };
+  pattern_moves.close = (from, to) => {
+    if (!from.querySelector('.phone_scrim:not([hidden])')) return;
+    const ghost = document.createElement('div');
+    ghost.className = 'phone_scrim';
+    to.querySelector('.phone').append(ghost);
+    pattern_play(ghost, 'exit_scrim', () => ghost.remove());
+  };
+  const offset = sheet => new DOMMatrix(getComputedStyle(sheet).transform).m42;
+  let drag = null;
+  document.addEventListener('pointerdown', event => {
+    const head = event.target.closest('[data-sheet-drag]');
+    if (!head || event.button !== 0 || event.target.closest('button, a, input')) return;
+    const sheet = head.closest('.phone_sheet'), held = offset(sheet);
+    sheet.classList.remove('enter_sheet', 'settle');
+    sheet.style.transform = `translateY(${held}px)`;
+    head.setPointerCapture(event.pointerId);
+    drag = {sheet, start: event.clientY - held, last: event.clientY, time: event.timeStamp, velocity: 0, distance: held};
+  });
+  document.addEventListener('pointermove', event => {
+    if (!drag) return;
+    const elapsed = event.timeStamp - drag.time;
+    if (elapsed > 0) drag.velocity = (event.clientY - drag.last) / elapsed;
+    drag.last = event.clientY;
+    drag.time = event.timeStamp;
+    drag.distance = Math.max(0, event.clientY - drag.start);
+    drag.sheet.style.transform = `translateY(${drag.distance}px)`;
+  });
+  const release = event => {
+    if (!drag) return;
+    const {sheet, distance, velocity, time} = drag, block = sheet.closest('[data-screen]');
+    drag = null;
+    const closes = event.type !== 'pointercancel' && (distance >= sheet.offsetHeight / 3 || distance > 24 && velocity > .5 && event.timeStamp - time < 120);
+    const finish = () => {
+      sheet.classList.remove('settle');
+      if (closes) pattern_go(sheet.dataset.closed, 'close', block);
+      else if ((block.dataset.show || '').split(' ').includes('held')) pattern_go(sheet.dataset.rest, null, block);
+      sheet.style.transform = '';
+    };
+    if (reduced.matches || !closes && distance < 1) { finish(); return; }
+    const done = ended => {
+      if (ended.target !== sheet) return;
+      sheet.removeEventListener('transitionend', done);
+      finish();
+    };
+    sheet.addEventListener('transitionend', done);
+    sheet.classList.add('settle');
+    sheet.style.transform = closes ? 'translateY(100%)' : 'translateY(0px)';
+  };
+  document.addEventListener('pointerup', release);
+  document.addEventListener('pointercancel', release);
+})();
+/* The height button changes the sheet between half of the screen and the full height. A drag up of more than 24px on the head makes
+   the sheet tall. */
+(() => {
+  const set_tall = (sheet, tall) => {
+    const button = sheet.querySelector('[data-sheet-height]');
+    sheet.classList.toggle('tall', tall);
+    button.setAttribute('aria-label', tall ? 'Make the sheet shorter' : 'Make the sheet taller');
+    button.replaceChildren(document.createElement('i'));
+    button.firstChild.dataset.icon = tall ? 'chevron-down' : 'chevron-up';
+    initSketch();
+  };
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-sheet-height]');
+    if (button) set_tall(button.closest('.phone_sheet'), !button.closest('.phone_sheet').classList.contains('tall'));
+  });
+  let start = null;
+  document.addEventListener('pointerdown', event => { start = event.target.closest('.phone_sheet.half [data-sheet-drag]') ? event.clientY : null; });
+  document.addEventListener('pointerup', event => {
+    const sheet = start !== null && event.target.closest('.phone_sheet.half');
+    if (sheet && start - event.clientY > 24) set_tall(sheet, true);
+    start = null;
+  });
+  addEventListener('hashchange', () => document.querySelectorAll('.phone_sheet.tall').forEach(sheet => set_tall(sheet, false)));
+})();
+
 <script src="../../../assets/sketch.js"></script>

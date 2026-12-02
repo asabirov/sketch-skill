@@ -42,8 +42,3 @@ Related: `data/list-with-pane` is the list that opens this pane. `tasks/form-wit
 - An earlier sketch of this pattern had a line of text beside the disabled Save limit button. It came from a rule for sketches that asks for the reason of a disabled control. No capture shows the line, and it is removed. The dialog has only Cancel and Save limit, as in the source.
 - Drawn by the agent, with the reason: the solid, hatched and empty marks of the meter replace the 3 colours of the source, because a sketch has one ink. The second limit type "Monthly" is a sample, because the capture did not open the list. The amounts, the names and the address are samples.
 - Left out, because only the source has them: the mark of the card network, the art of the card, a mailing state for a physical card, and the part of the More menu below its line, which the capture cuts.
-
-## Variations
-
-- `pane-pushes`: the states of the variation `pane-pushes`.
-- `pane-floats`: the states of the variation `pane-floats`.

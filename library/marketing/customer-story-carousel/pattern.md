@@ -33,8 +33,3 @@ One wide photo card holds a tag, a quote, a name and a role. One line for each s
 - Each line is 72 px wide in the sketch, and its target is 44 px tall.
 - The sketch has one part that the kit lacks: `sketch-step-lines`.
 - The words, the names and the numbers are sample content. The pictures and the logos of the source are not in the sketch.
-
-## Variations
-
-- `with-photo`: the states of the variation `with-photo`.
-- `words`: the states of the variation `words`.

@@ -89,6 +89,46 @@
     [data-sketch] :is(.feed_tabs [role="tab"], .feed_new_tab, .feed_count, .sketch-menu, .sketch-popover, .sketch-dialog, .sketch-toast), [data-sketch] .sketch-dialog::backdrop { animation: none !important; }
     [data-sketch] :is(.sketch-menu, .sketch-popover, .sketch-dialog), [data-sketch] .sketch-dialog::backdrop { transition: none !important; }
   }
+
+  /* Variation full-posts */
+    /* A reaction is an emoji with no word. The sketch has one ink, so each emoji is drawn in grey, with more contrast. Its name is the label of its button. */
+    [data-sketch] .emoji { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; font-style: normal; line-height: 1; filter: grayscale(1) contrast(1.8) brightness(0.72); }
+    /* A plain box stands for a picture. A plain box with a play button stands for a video. */
+    [data-sketch] .feed_media { position: relative; min-height: 180px; }
+    [data-sketch] .feed_media > span { padding: 0 8px; background: var(--sketch-page); }
+    [data-sketch] .feed_media .feed_play { position: absolute; inset: 50% auto auto 50%; translate: -50% -50%; width: 56px; height: 56px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 50%; background: var(--sketch-page); color: var(--sketch-ink); }
+    [data-sketch] .feed_media .feed_play:hover { background: var(--sketch-wash); }
+    [data-sketch] .feed_media .feed_play .sketch-icon { fill: currentColor; margin-left: 3px; }
+    [data-sketch] .feed_media .feed_length { position: absolute; right: 8px; bottom: 8px; font-size: 14px; color: var(--sketch-ink); }
+    /* A long text shows its first lines. The Show more button opens the rest in place. */
+    [data-sketch] .feed_cut { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+    [data-sketch] .feed_more { justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-left: -12px; padding: 0 12px; border: 0; border-radius: var(--sketch-wobble); background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+    [data-sketch] .feed_more:hover { background: var(--sketch-wash); }
+    [data-sketch] .feed_more:active { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+    /* A reply field starts as one line and grows with its text. Its buttons stand next to it, at the level of its last line. */
+    [data-sketch] .reply_row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: flex-end; gap: 8px; }
+    [data-sketch] .reply_row textarea.sketch-input { flex: 1 1 120px; width: auto; min-width: 0; min-height: 44px; max-height: 196px; resize: none; }
+    [data-sketch] .reply_row > .sketch-avatar { align-self: flex-start; width: 32px; height: 32px; margin-top: 6px; font-size: 12px; }
+    @media (max-width: 599px) { [data-sketch] .reply_row > .sketch-avatar { display: none; } }
+    [data-sketch] .feed_reactions { display: grid; grid-template-columns: repeat(4, 44px); gap: 4px; }
+    [data-sketch] .feed_reactions button { width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--sketch-wobble); background: none; font-size: 22px; cursor: pointer; }
+    [data-sketch] .feed_reactions button:hover { background: var(--sketch-wash); }
+    [data-sketch] .feed_reaction .emoji { font-size: 16px; }
+    /* The pinned update stands first, under a mark with a pin. */
+    [data-sketch] .feed_post .feed_pin { display: flex; align-items: center; gap: 6px; margin-bottom: -18px; font-size: 14px; color: var(--sketch-muted); }
+    [data-sketch] .feed_pin .sketch-icon { width: 16px; height: 16px; }
+    /* The row menu has an icon on each item and 2 groups. Space parts the groups. */
+    [data-sketch] .feed_menu .sketch-menu-item { display: flex; align-items: center; gap: 10px; }
+    [data-sketch] .feed_menu .feed_group { margin-top: 12px; }
+    /* The composer: the group at the top, the text with no frame, and the actions at the foot. */
+    [data-sketch] dialog.feed_composer { width: min(720px, calc(100vw - 32px)); }
+    [data-sketch] .feed_composer select.sketch-input { width: auto; max-width: 100%; min-height: 36px; }
+    [data-sketch] .feed_composer textarea.sketch-input { min-height: 132px; padding: 4px 0; border-color: transparent; font-size: 17px; resize: none; }
+    /* One column. The title with the new update button, and the full posts. The sketch draws no side nav and no bar. */
+    [data-sketch] .feed_title { display: flex; align-items: center; gap: 4px; margin-bottom: 16px; }
+    [data-sketch] .feed_post { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 0; }
+    [data-sketch] .feed_post > .feed_more { margin-block: -12px; }
+      [data-sketch] :is(.feed_count, .sketch-menu, .sketch-popover, .sketch-dialog), [data-sketch] .sketch-dialog::backdrop { animation: none !important; }
 </style>
 <body data-sketch>
 
@@ -238,6 +278,138 @@
 </dialog>
 </template>
 
+
+<template id="base_feed_full-posts">
+<main class="sketch-main feed_column">
+  <div class="feed_title" data-part="!post"><h1>Updates</h1>
+    <button class="sketch-button secondary" type="button" data-sketch-open="full-posts-compose" data-part="!empty">New update</button>
+  </div>
+
+  <div class="sketch-stack" style="justify-items:center;text-align:center;padding:48px 0" data-part="full-posts-empty">
+    <div class="sketch-placeholder" style="width:160px">Drawing</div>
+    <h2>No updates yet</h2>
+    <p style="margin:0;max-width:44ch">Updates from the groups that you follow show here, the newest first.</p>
+    <div class="sketch-row"><button class="sketch-button" type="button" data-sketch-open="full-posts-compose">New update</button><a href="#">How updates work</a></div>
+  </div>
+
+  <div class="feed_posts" data-part="!empty !post">
+    <article class="feed_post">
+      <p class="feed_pin"><i data-glyph="pin"></i>Pinned</p>
+      <div class="feed_head"><h2>Route change on 1 December</h2><button class="sketch-icon-button" type="button" aria-label="Update actions"><i data-icon="more"></i></button></div>
+      <p class="feed_meta"><span><span class="sketch-avatar">ML</span>Mara Lind</span><span class="sketch-muted">2 weeks ago</span></p>
+      <p>From 1 December, lines 7 and 12 use the new stops on the east side. The map shows each new stop. Read this before you plan a trip.</p>
+      <div class="sketch-placeholder feed_media" role="img" aria-label="Picture"><span>Picture</span></div>
+      <div class="sketch-row feed_actions"><button class="sketch-chip feed_comments" type="button" aria-label="14 comments" data-sketch-toast="The update Stop signs refresh shows the comment field (sample)"><i data-icon="comment"></i><span class="feed_faces" aria-hidden="true"><span class="sketch-avatar">AP</span><span class="sketch-avatar">LO</span><span class="sketch-avatar">SK</span></span><span>14<span class="feed_word"> comments</span></span></button><button class="sketch-chip feed_reaction" type="button" aria-pressed="false" aria-label="Thumbs up, 21 members" title="21 members reacted with thumbs up"><span class="emoji" aria-hidden="true">👍</span>21</button><button class="sketch-icon-button" type="button" aria-label="Add a reaction"><i data-icon="smile"></i></button></div>
+    </article>
+    <p class="feed_day">Today</p>
+    <article class="feed_post">
+      <div class="feed_head"><h2>Stop signs refresh</h2><button class="sketch-icon-button" type="button" aria-label="Update actions" data-sketch-popover="row_menu"><i data-icon="more"></i></button></div>
+      <p class="feed_meta"><span><span class="sketch-avatar">SK</span>Sam Kim</span><span class="sketch-muted">4 minutes ago</span></p>
+      <p>The printer moved our slot by two weeks, so the new signs for the east line do not arrive before the route change.</p>
+      <p>We keep the old signs and add a paper notice at each of the 31 stops. The new date for the signs is the first week of next month.</p>
+      <div class="sketch-row feed_actions">
+        <button class="sketch-chip feed_comments" type="button" aria-label="Comments" aria-expanded="false" data-go="full-posts-comments-open" data-part="!comments !sent"><i data-icon="comment"></i></button>
+        <button class="sketch-chip feed_comments" type="button" aria-label="Comments" aria-expanded="true" data-go="full-posts-feed" data-part="comments sent"><i data-icon="comment"></i><span class="feed_faces" aria-hidden="true" data-part="sent"><span class="sketch-avatar">YO</span></span><span class="feed_count" data-part="sent">1<span class="feed_word"> comment</span></span></button>
+        <button class="sketch-chip feed_reaction" type="button" aria-pressed="true" aria-label="Thumbs up, 1 member" data-go="full-posts-feed" data-part="reacted" data-reaction-chip="full-posts-reaction-added"><span class="emoji" aria-hidden="true">👍</span>1</button>
+        <button class="sketch-icon-button" type="button" aria-label="Add a reaction" data-sketch-popover="picker"><i data-icon="smile"></i></button>
+      </div>
+      <div class="sketch-popover" id="picker" data-part="picker" role="group" aria-label="Reactions">
+        <div class="feed_reactions"><button type="button" aria-label="Thumbs up" data-reaction="full-posts-reaction-added" data-sketch-close><span class="emoji" aria-hidden="true">👍</span></button><button type="button" aria-label="Heart" data-reaction="full-posts-reaction-added" data-sketch-close><span class="emoji" aria-hidden="true">❤️</span></button><button type="button" aria-label="Laugh" data-reaction="full-posts-reaction-added" data-sketch-close><span class="emoji" aria-hidden="true">😄</span></button><button type="button" aria-label="Party" data-reaction="full-posts-reaction-added" data-sketch-close><span class="emoji" aria-hidden="true">🎉</span></button><button type="button" aria-label="Eyes" data-reaction="full-posts-reaction-added" data-sketch-close><span class="emoji" aria-hidden="true">👀</span></button><button type="button" aria-label="Thanks" data-reaction="full-posts-reaction-added" data-sketch-close><span class="emoji" aria-hidden="true">🙏</span></button><button type="button" aria-label="Not sure" data-reaction="full-posts-reaction-added" data-sketch-close><span class="emoji" aria-hidden="true">😕</span></button><button type="button" aria-label="Thumbs down" data-reaction="full-posts-reaction-added" data-sketch-close><span class="emoji" aria-hidden="true">👎</span></button></div>
+      </div>
+      <div class="sketch-placeholder pattern_part" data-part="sent"><b>Comment thread</b><span>Pattern: communication/comment-thread</span></div>
+      <div class="reply_row" data-part="comments sent" data-reply-form data-focus>
+        <span class="sketch-avatar">YO</span>
+        <textarea class="sketch-input" rows="1" aria-label="Comment on Stop signs refresh" placeholder="Leave a comment"></textarea>
+        <button class="sketch-button secondary" type="button" data-go="full-posts-feed">Cancel</button>
+        <button class="sketch-button" type="button" disabled data-reply-send="full-posts-comment-sent">Comment</button>
+      </div>
+    </article>
+    <article class="feed_post">
+      <div class="feed_head"><h2>Rider alerts</h2><button class="sketch-icon-button" type="button" aria-label="Update actions"><i data-icon="more"></i></button></div>
+      <p class="feed_meta"><span><span class="sketch-avatar">AP</span>Ada Park</span><span class="sketch-muted">3 hours ago</span></p>
+      <p class="feed_cut" data-part="!long">The text alert test reached 3 of 5 phone networks. Two networks hold each message for about ten minutes, which is too late for a missed bus. We sent 40 test messages from the depot on Monday and on Tuesday, at the morning peak and at midnight, and we wrote down the time of each one on 5 phones. The 3 good networks delivered each message in less than 20 seconds. The 2 slow networks put our messages in a queue for bulk senders, and that queue is long at the peak.</p>
+      <button class="feed_more" type="button" aria-expanded="false" data-go="full-posts-text-open" data-part="!long">Show more<i data-icon="chevron-down"></i></button>
+      <p data-part="long">The text alert test reached 3 of 5 phone networks. Two networks hold each message for about ten minutes, which is too late for a missed bus. We sent 40 test messages from the depot on Monday and on Tuesday, at the morning peak and at midnight, and we wrote down the time of each one on 5 phones. The 3 good networks delivered each message in less than 20 seconds. The 2 slow networks put our messages in a queue for bulk senders, and that queue is long at the peak.</p>
+      <p data-part="long">What we do now:</p>
+      <ul data-part="long"><li>Ask both networks for a priority route.</li><li>Test the app message as a second way.</li><li>Decide on Thursday if the launch date moves.</li></ul>
+      <button class="feed_more" type="button" aria-expanded="true" data-go="full-posts-feed" data-part="long">Show less<i data-icon="chevron-up"></i></button>
+      <div class="sketch-row feed_actions"><button class="sketch-chip feed_comments" type="button" aria-label="2 comments" data-sketch-toast="The update Stop signs refresh shows the comment field (sample)"><i data-icon="comment"></i><span class="feed_faces" aria-hidden="true"><span class="sketch-avatar">LO</span><span class="sketch-avatar">SK</span></span><span>2<span class="feed_word"> comments</span></span></button><button class="sketch-chip feed_reaction" type="button" aria-pressed="false" aria-label="Thumbs up, 3 members" title="3 members reacted with thumbs up"><span class="emoji" aria-hidden="true">👍</span>3</button><button class="sketch-chip feed_reaction" type="button" aria-pressed="false" aria-label="Eyes, 1 member" title="1 member reacted with eyes"><span class="emoji" aria-hidden="true">👀</span>1</button><button class="sketch-icon-button" type="button" aria-label="Add a reaction"><i data-icon="smile"></i></button></div>
+    </article>
+    <article class="feed_post">
+      <div class="feed_head"><h2>Night bus timetable</h2><button class="sketch-icon-button" type="button" aria-label="Update actions"><i data-icon="more"></i></button></div>
+      <p class="feed_meta"><span><span class="sketch-avatar">LO</span>Lee Ortiz</span><span class="sketch-muted">5 hours ago</span></p>
+      <p>The printer has the new timetable. All 14 night lines keep their first and last trip. The video shows how to read the new board.</p>
+      <div class="sketch-placeholder feed_media" role="group" aria-label="Video, 48 seconds"><button class="sketch-icon-button feed_play" type="button" aria-label="Play the video" data-sketch-toast="The video plays in place (sample)"><i data-glyph="play"></i></button><span class="feed_length">0:48</span></div>
+      <div class="sketch-row feed_actions"><button class="sketch-chip feed_comments" type="button" aria-label="6 comments" data-sketch-toast="The update Stop signs refresh shows the comment field (sample)"><i data-icon="comment"></i><span class="feed_faces" aria-hidden="true"><span class="sketch-avatar">AP</span><span class="sketch-avatar">SK</span><span class="sketch-avatar">ML</span></span><span>6<span class="feed_word"> comments</span></span></button><button class="sketch-chip feed_reaction" type="button" aria-pressed="false" aria-label="Thumbs up, 9 members" title="9 members reacted with thumbs up"><span class="emoji" aria-hidden="true">👍</span>9</button><button class="sketch-icon-button" type="button" aria-label="Add a reaction"><i data-icon="smile"></i></button></div>
+    </article>
+  </div>
+
+  <div class="feed_page" data-part="full-posts-post">
+    <a class="feed_back" href="#full-posts-feed"><i data-icon="chevron-left"></i>Updates</a>
+    <article class="feed_post">
+      <div class="feed_head"><h1>Stop signs refresh</h1><button class="sketch-icon-button" type="button" aria-label="Update actions"><i data-icon="more"></i></button></div>
+      <p class="feed_meta"><span><span class="sketch-avatar">SK</span>Sam Kim</span><span class="sketch-muted">4 minutes ago</span></p>
+      <p>The printer moved our slot by two weeks, so the new signs for the east line do not arrive before the route change.</p>
+      <p>We keep the old signs and add a paper notice at each of the 31 stops. The new date for the signs is the first week of next month.</p>
+      <div class="sketch-row feed_actions"><button class="sketch-chip feed_reaction" type="button" aria-pressed="false" aria-label="Thumbs up, 3 members" title="3 members reacted with thumbs up"><span class="emoji" aria-hidden="true">👍</span>3</button><button class="sketch-icon-button" type="button" aria-label="Add a reaction"><i data-icon="smile"></i></button></div>
+    </article>
+    <div class="sketch-placeholder pattern_part"><b>Comment thread with its comment field</b><span>Pattern: communication/comment-thread</span></div>
+  </div>
+<div class="sketch-menu feed_menu" id="row_menu" data-part="menu">
+  <button class="sketch-menu-item" type="button" data-go="full-posts-post"><i data-icon="arrow-right"></i>Open the post</button>
+  <button class="sketch-menu-item" type="button"><i data-icon="box"></i>Open in its group</button>
+  <button class="sketch-menu-item" type="button" data-sketch-toast="Link copied"><i data-icon="link"></i>Copy link</button>
+  <button class="sketch-menu-item" type="button" data-sketch-toast="Text copied"><i data-icon="copy"></i>Copy as text</button>
+  <button class="sketch-menu-item feed_group" type="button" data-sketch-toast="Pinned to the top (sample)"><i data-glyph="pin"></i>Pin to top</button>
+  <button class="sketch-menu-item" type="button" data-sketch-toast="You get no more updates from this group (sample)"><i data-glyph="bell-off"></i>Unfollow this group</button>
+  <button class="sketch-menu-item" type="button" data-sketch-toast="You follow the group Stop signs refresh"><i data-icon="info"></i>Why do I see this?</button>
+</div>
+</main>
+<dialog class="sketch-dialog feed_composer" id="full-posts-compose" data-part="full-posts-compose" aria-label="New update">
+  <div class="sketch-row"><select class="sketch-input" aria-label="Group"><option>Choose a group</option><option>Night bus timetable</option><option>Rider alerts</option><option>Stop signs refresh</option></select><span class="sketch-spacer"></span><button class="sketch-icon-button" type="button" aria-label="Close" data-sketch-close><i data-icon="close"></i></button></div>
+  <textarea class="sketch-input" aria-label="Update" placeholder="Write an update"></textarea>
+  <div class="sketch-row"><button class="sketch-icon-button" type="button" aria-label="Attach a file"><i data-glyph="paperclip"></i></button><span class="sketch-spacer"></span><button class="sketch-button" type="button" data-sketch-close data-sketch-toast="Update posted">Post</button></div>
+</dialog>
+</template>
+
+
+<section data-state="full-posts-feed">
+<div data-screen="base_feed_full-posts"></div>
+</section>
+<section data-state="full-posts-feed-number">
+<div data-screen="base_feed_full-posts" data-count="number"></div>
+</section>
+<section data-state="full-posts-feed-faces">
+<div data-screen="base_feed_full-posts" data-count="faces"></div>
+</section>
+<section data-state="full-posts-text-open">
+<div data-screen="base_feed_full-posts" data-show="long"></div>
+</section>
+<section data-state="full-posts-comments-open">
+<div data-screen="base_feed_full-posts" data-show="comments"></div>
+</section>
+<section data-state="full-posts-comment-sent">
+<div data-screen="base_feed_full-posts" data-show="sent"></div>
+</section>
+<section data-state="full-posts-reaction-picker">
+<div data-screen="base_feed_full-posts" data-show="picker"></div>
+</section>
+<section data-state="full-posts-reaction-added">
+<div data-screen="base_feed_full-posts" data-show="reacted"></div>
+</section>
+<section data-state="full-posts-post">
+<div data-screen="base_feed_full-posts" data-show="post"></div>
+</section>
+<section data-state="full-posts-row-menu">
+<div data-screen="base_feed_full-posts" data-show="menu"></div>
+</section>
+<section data-state="full-posts-compose">
+<div data-screen="base_feed_full-posts" data-show="compose"></div>
+</section>
+<section data-state="full-posts-empty">
+<div data-screen="base_feed_full-posts" data-show="empty"></div>
+</section>
+
 <script>
 /* Screens of a pattern sketch. This script runs before the kit script.
    A block with data-screen takes a copy of the <template> with that id. Its data-show names the parts that the state shows.
@@ -297,7 +469,7 @@
 /* A choice in the reaction picker opens the state that shows the reaction. The chip of that state takes the chosen word. */
 document.addEventListener('click', event => {
   const to = event.target.closest('[data-reaction]')?.dataset.reaction;
-  if (!to) return;
+  if (!to || to.startsWith('full-posts-')) return;
   document.querySelector(`[data-state="${to}"] [data-reaction-chip]`).textContent = `${event.target.closest('[data-reaction]').textContent} 1`;
   location.hash = to;
 });
@@ -306,5 +478,61 @@ document.addEventListener('click', event => {
   const asked = new URLSearchParams(location.search).get('count');
   if (['words', 'number', 'faces'].includes(asked)) document.querySelectorAll('[data-screen]:not([data-count])').forEach(block => { block.dataset.count = asked; });
 })();
+
+/* Line icons that the kit does not have. The kit draws <i data-glyph="name"></i> with the paths in window.sketchGlyphs. */
+window.sketchGlyphs = {
+    pin: 'M9 4h6l-1 6 3 3H7l3-3zM12 13v7', heart: 'M12 20c-4-3-7-6-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 4-3 7-7 10z',
+    repost: 'M7 7h9a2 2 0 0 1 2 2v6M15 12l3 3 3-3M17 17H8a2 2 0 0 1-2-2V9M9 12L6 9l-3 3', views: 'M6 20v-6M12 20V4M18 20v-9',
+    'bell-off': 'M4 17h16c-1.3-1-2-2.5-2-4.5V10a6 6 0 0 0-12 0v2.5c0 2-.7 3.5-2 4.5zM10 20a2.3 2.3 0 0 0 4 0M4 4l16 16', 'bell-ring': 'M4 17h16c-1.3-1-2-2.5-2-4.5V10a6 6 0 0 0-12 0v2.5c0 2-.7 3.5-2 4.5zM10 20a2.3 2.3 0 0 0 4 0M3 8c0-2 1-3.5 2.5-4.5M21 8c0-2-1-3.5-2.5-4.5',
+    mail: 'M4 6h16v12H4zM4 7l8 6 8-6', phone: 'M8 3h8v18H8zM11 18h2', rss: 'M5 19v.5M5 12a7 7 0 0 1 7 7M5 5a14 14 0 0 1 14 14',
+    'arrow-up': 'M12 19V5M6 11l6-6 6 6', 'arrow-down': 'M12 5v14M6 13l6 6 6-6', reply: 'M10 8l-5 4 5 4M5 12h9a5 5 0 0 1 5 5v1',
+    code: 'M9 7l-5 5 5 5M15 7l5 5-5 5', tag: 'M4 4h8l8 8-8 8-8-8zM8.5 8.5v.5', play: 'M8 5l11 7-11 7z', paperclip: 'M19 11l-7 7a4 4 0 0 1-6-6l8-8a3 3 0 0 1 4 4l-8 8a1.5 1.5 0 0 1-2-2l7-7',
+  };
+/* A reply field grows with its text. Its send button stays off until the field has text. The send button opens the state in
+   data-reply-send, and an element with data-reply-text in that state takes the typed text. A form with data-focus takes the focus
+   when its state opens. */
+(() => {
+  const fit = field => { field.style.height = 'auto'; field.style.height = `${field.scrollHeight + field.offsetHeight - field.clientHeight}px`; };
+  document.addEventListener('input', event => {
+    const field = event.target.closest('[data-reply-form] textarea');
+    if (!field) return;
+    fit(field);
+    field.closest('[data-reply-form]').querySelector('.sketch-button:not(.secondary)').disabled = !field.value.trim();
+  });
+  document.addEventListener('click', event => {
+    const send = event.target.closest('[data-reply-send]');
+    if (!send) return;
+    const field = send.closest('[data-reply-form]').querySelector('textarea'), to = send.dataset.replySend;
+    const text = to && document.querySelector(`[data-state="${to}"] [data-reply-text]`);
+    if (text) text.textContent = field.value.trim();
+    field.value = '';
+    field.style.height = '';
+    setTimeout(() => { send.disabled = true; });
+    if (to) location.hash = to;
+  });
+  ['load', 'hashchange'].forEach(name => addEventListener(name, () =>
+    document.querySelector(`[data-state="${location.hash.slice(1)}"] [data-reply-form][data-focus]:not([hidden]) textarea`)?.focus({ preventScroll: true })));
+})();
+/* A choice in the reaction picker opens the state that shows the reaction. The chip of that state takes the chosen emoji. */
+document.addEventListener('click', event => {
+  const choice = event.target.closest('[data-reaction]');
+  if (!choice) return;
+  const to = choice.dataset.reaction;
+  if (!to.startsWith('full-posts-')) return;
+  const chip = document.querySelector(`[data-state="${to}"] [data-reaction-chip]`);
+  chip.firstElementChild.textContent = choice.textContent;
+  chip.setAttribute('aria-label', `${choice.getAttribute('aria-label')}, 1 member`);
+  /* The picker closes with its fade, and the state changes after the fade. A change of the state at once hides the picker and stops the fade. */
+  const picker = choice.closest('.sketch-popover');
+  let gone = false;
+  const go = () => { if (!gone) { gone = true; location.hash = to; } };
+  if (!picker || matchMedia('(prefers-reduced-motion: reduce)').matches) return go();
+  /* In some states the browser reports the end of the fade as a cancel after the full 150 ms. */
+  const faded = end => { if (end.target === picker && end.propertyName === 'opacity') go(); };
+  picker.addEventListener('transitionend', faded);
+  picker.addEventListener('transitioncancel', faded);
+  setTimeout(go, 400); /* The fade did not run, such as in a picker that another script closed. */
+});
+
 </script>
 <script src="../../../assets/sketch.js"></script>

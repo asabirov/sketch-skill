@@ -34,7 +34,3 @@ The bar of the publication has a "Topics" button. It opens a wide panel with the
 - Use the 2 cards for the 2 topics that most readers want.
 - The sketch has 2 parts that the kit lacks: `sketch-nav-trigger`, and `sketch-button soft` with `pill` and a small size.
 - The words, the names and the numbers are sample content. The pictures of the source are not in the sketch.
-
-## Variations
-
-

@@ -1,0 +1,35 @@
+import json
+import pathlib
+import re
+import unittest
+
+
+ROOT = pathlib.Path(__file__).parents[1]
+LIBRARY = ROOT / "library"
+
+
+class TransitionsStatesTests(unittest.TestCase):
+    """Each label of a transitions.json file must name a state of its sketch.
+
+    The sketch shows a state with data-state="<label>". A label that names no
+    state means that the sketch lost a variation, or that a variation keeps a
+    label that the restructure did not draw.
+    """
+
+    def test_every_transition_label_names_a_sketch_state(self):
+        missing = []
+        for transitions in sorted(LIBRARY.glob("*/*/transitions.json")):
+            pattern = transitions.parent
+            sketch = pattern / "sketch.html"
+            labels = {record["label"] for record in json.loads(transitions.read_text(encoding="utf-8"))}
+            if not labels:
+                continue
+            self.assertTrue(sketch.exists(), f"{pattern.relative_to(ROOT)} has no sketch.html")
+            states = set(re.findall(r'data-state="([^"]+)"', sketch.read_text(encoding="utf-8")))
+            for label in sorted(labels - states):
+                missing.append(f"{pattern.relative_to(LIBRARY)}: {label}")
+        self.assertEqual(missing, [])
+
+
+if __name__ == "__main__":
+    unittest.main()
