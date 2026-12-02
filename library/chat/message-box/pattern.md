@@ -10,7 +10,7 @@ Related: `chat/conversation-pane` covers reading a conversation. This pattern co
 Each state is drawn for general use. The pictures do not establish every state or control arrangement below.
 The attachment tiles follow an approved reference photo. The photo gives the layout. It gives no sizes or motion values.
 
-- `empty`: the box shows “Write a reply…” with Attach and disabled Send. Beside Send, “Add text or a file” gives the reason. Opens on: a new draft.
+- `empty`: the box shows “Write a reply…” with Attach and disabled Send. No visible text gives the reason. Send names the hidden text “Add text or a file” in `aria-describedby`. Opens on: a new draft.
 - `typed`: the box holds a short draft with enabled Send. Opens on: typing text.
 - `multiline`: the field grows above the controls. Opens on: wrapped text or a newline.
 - `max-height`: the field stops growing and scrolls inside the box. Opens on: a long draft. Drawn. The pictures show no such state.

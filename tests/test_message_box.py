@@ -38,6 +38,14 @@ class MessageBoxTest(unittest.TestCase):
             self.assertIn(declaration, rule)
         self.assertIn("text.dir = 'ltr';", self.sketch)
 
+    def test_send_reason_is_for_assistive_technology_only(self):
+        # The owner removed the visible reason in rev_236f12d9bd90/d1. Send still names it.
+        rules = re.findall(r"^(\[data-sketch\][^{]*\.send-reason\b[^{]*)\{([^}]*)\}", self.sketch, re.MULTILINE)
+        self.assertEqual(len(rules), 1)
+        self.assertIn("clip-path: inset(50%)", rules[0][1])
+        self.assertIn("send.setAttribute('aria-describedby', send_reason.id);", self.sketch)
+        self.assertNotIn("Beside Send", self.record)
+
     def test_failed_send_keeps_the_tiles(self):
         self.assertIn("if (['mixed-attached', 'sending', 'send-error'].includes(state)) attachments =", self.sketch)
 
