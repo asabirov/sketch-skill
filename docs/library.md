@@ -1,6 +1,6 @@
 # Pattern library
 
-The library has 85 patterns in 9 categories. A category is a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`.
+The library has 86 patterns in 9 categories. A category is a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`.
 
 Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits the screen. A pattern value is a proposal to the designer, not a design-system token.
 
@@ -64,6 +64,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`content/comment-thread`](../library/content/comment-thread/) | A product where members discuss one post. A reader follows each line of talk, answers in the right place and reacts without a new comment. |
 | [`content/comment-tree`](../library/content/comment-tree/) | A product where many members answer one post, and an answer gets its own answers. A reader follows one branch and closes a branch that does not help. |
 | [`content/compact-feed`](../library/content/compact-feed/) | A product where groups post updates, and a member keeps up with them in one stream. The member reads each post in full and answers without leaving the stream. |
+| [`content/day-grid-scroller`](../library/content/day-grid-scroller/) | A daily count over many weeks, such as activity, contributions or sales, in a grid that is wider than the screen. The reader cares most about the newest days, and goes back in time by scrolling sideways. |
 | [`content/document-match`](../library/content/document-match/) | A finance product where a person matches a bank transaction with an invoice, and checks the data read from the invoice against the document, one decision at a time. |
 | [`content/fact-cards`](../library/content/fact-cards/) | A team product where a member scans many records by their main numbers, and then opens one record. |
 | [`content/feed-full-posts`](../library/content/feed-full-posts/) | A product where groups post updates, and a member keeps up with them in one stream. The member reads each post in full and answers without leaving the stream. |

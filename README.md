@@ -81,14 +81,14 @@ An early mockup that looks finished gets feedback about colours and fonts. A ske
 
 ## Pattern library
 
-The library has 85 patterns in 9 categories. Each pattern holds a record, its transitions and a sketch. See each pattern and its "Best for" line in [`docs/library.md`](docs/library.md).
+The library has 86 patterns in 9 categories. Each pattern holds a record, its transitions and a sketch. See each pattern and its "Best for" line in [`docs/library.md`](docs/library.md).
 
 | Category | Patterns | Holds |
 | --- | ---: | --- |
 | Account | 5 | Sign-up, waitlist, OAuth consent, connected apps |
 | Analytics | 11 | Account list, action row, balance card, breakdown table, cash flow chart, dashboard grid, filter bar, flow chart, range brush, summary card, written insights |
 | Chat | 16 | Chat list, conversation pane, message or reply box with attachments, channel thread panel, create a chat, voice message, avatar badges, app in a chat |
-| Content | 24 | Feeds, catalog views, comment threads, document match, fact cards, forum list, kanban, timeline, product page, leaderboard, marketplace, bulk action bar, table pager |
+| Content | 25 | Feeds, catalog views, comment threads, document match, fact cards, forum list, kanban, timeline, product page, leaderboard, marketplace, bulk action bar, table pager, day grid scroller |
 | Navigation | 8 | User menu, foot menu, topics tree, swipe back |
 | Notifications | 5 | Notification inbox, inbox popover, activity feed, follow menu, subscribe popover |
 | Profile | 4 | Member profile, portfolio profile, profile card, character builder |
@@ -98,6 +98,8 @@ The library has 85 patterns in 9 categories. Each pattern holds a record, its tr
 ## Run and verify
 
 Open `assets/sketch-pages.html` in a browser to see the template gallery. See a picture of each template in [`docs/templates.md`](docs/templates.md).
+
+Run the tests with `python3 -m unittest discover -s tests`. The browser tests skip until you install Playwright and its Chromium: `pip install -r requirements-dev.txt` and `python3 -m playwright install chromium`. CI sets `REQUIRE_BROWSER_TESTS=1`, so there a missing Playwright fails the tests.
 
 A pull request gate checks each file under `library/` for a Source note or a web address. A name check runs in a private flow before a pattern reaches this repository. The repository keeps no name or hash list.
 
