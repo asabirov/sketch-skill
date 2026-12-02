@@ -30,6 +30,16 @@ class DayGridScrollerTest(unittest.TestCase):
         self.assertIn("repeat(7, var(--cell))", grid)
         self.assertNotIn("gap:", grid)
 
+    def test_the_legend_shows_each_fill_step_and_no_list_follows_the_grid(self):
+        sketch = (SCROLLER / "sketch.html").read_text(encoding="utf-8")
+        legend = re.search(r'<div class="day_legend" aria-hidden="true">Less(.*?)More</div>', sketch)
+        self.assertIsNotNone(legend)
+        self.assertIn("level_ink.map((ink, level) =>", legend[1])
+        self.assertIn('data-level="${level}" style="--level:${ink}"', legend[1])
+        self.assertIn("[data-sketch] .day_cell::before, [data-sketch] .day_key {", sketch)
+        self.assertNotIn("<h2>", sketch)
+        self.assertNotIn("sketch-list", sketch)
+
     def test_no_transition_is_recorded(self):
         self.assertEqual(json.loads((SCROLLER / "transitions.json").read_text(encoding="utf-8")), [])
         self.assertNotIn("transition:", (SCROLLER / "sketch.html").read_text(encoding="utf-8"))

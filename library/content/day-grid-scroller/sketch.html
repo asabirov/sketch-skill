@@ -7,6 +7,7 @@
   The grid has its own scrollbar under it, which always shows: a track and a thumb. A drag of the thumb scrolls the grid. A press on the track moves the grid by one width of the box, toward the pointer.
   A vertical wheel over the grid or over the bar scrolls the grid sideways while the grid has room. At an end, the wheel scrolls the page. Ctrl + wheel stays a zoom.
   A grid that fits the box shows no bar.
+  A legend under the grid, at the right, shows the fill of each step from Less to More. It is not interactive.
   Transition values: none. Each scroll is at once, and the thumb changes its fill at once.
   Each value in this file is a sketch value, not a value of a design system.
 -->
@@ -27,8 +28,10 @@
   /* The labels stay at the left. They fill with the page, so a cell under them does not show through. */
   [data-sketch] .day_label { position: sticky; left: 0; z-index: 1; padding-right: 6px; background: var(--sketch-page); font-size: 12px; line-height: var(--cell); color: var(--sketch-muted); }
   [data-sketch] .day_cell { position: relative; display: block; min-width: 0; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; }
-  [data-sketch] .day_cell::before { content: ""; position: absolute; inset: 4px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 5px 3px 6px 4px; background: color-mix(in srgb, var(--sketch-ink) var(--level), transparent); }
-  [data-sketch] .day_cell[data-level="0"]::before { border-color: var(--sketch-wash); border-style: dashed; }
+  [data-sketch] .day_cell::before { content: ""; position: absolute; inset: 4px; }
+  /* A legend square has the shape and the fill of a day square, at a smaller size. */
+  [data-sketch] .day_cell::before, [data-sketch] .day_key { box-sizing: border-box; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 5px 3px 6px 4px; background: color-mix(in srgb, var(--sketch-ink) var(--level), transparent); }
+  [data-sketch] .day_cell[data-level="0"]::before, [data-sketch] .day_key[data-level="0"] { border-color: var(--sketch-wash); border-style: dashed; }
   [data-sketch] .day_cell:focus-visible { outline-width: 3px; outline-offset: -1px; }
 
   /* The bar: a track and a thumb under the grid. The drawn line is 10 px. The hit area is 44 px high. */
@@ -40,8 +43,16 @@
   [data-sketch] .day_thumb:is(:hover, .dragging)::before { background: var(--sketch-ink); }
   [data-sketch] .day_thumb.dragging { cursor: grabbing; }
 
-  [data-sketch] .day_readout { margin: 0; font-variant-numeric: tabular-nums; }
-  [data-sketch] .closed_list > li { min-height: 44px; }
+  /* The block is as wide as the grid, up to the column, so the legend ends at the right edge of a short grid. */
+  [data-sketch] .day_frame { width: fit-content; max-width: 100%; }
+  /* The line under the grid holds the selected day and the legend. The basis of the day text, not
+     its length, decides when the legend goes to its own line, so a new day does not move the legend.
+     The basis holds the longest day text, such as "Wed 13 May 2026: 7 issues closed". The line takes
+     the width of the block and does not widen it. */
+  [data-sketch] .day_foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; width: 0; min-width: 100%; }
+  [data-sketch] .day_readout { flex: 1 1 16em; margin: 0; font-variant-numeric: tabular-nums; }
+  [data-sketch] .day_legend { display: flex; align-items: center; gap: 4px; margin-left: auto; font-size: 12px; color: var(--sketch-muted); }
+  [data-sketch] .day_key { width: 14px; height: 14px; }
 </style>
 <body data-sketch>
 <header class="sketch-bar"><strong>Board</strong></header>
@@ -119,21 +130,14 @@
     section.className = 'sketch-stack';
     section.style.gap = '16px';
     section.innerHTML = `<div class="sketch-stack" style="gap:4px"><h1>Issues closed</h1><p class="sketch-muted" style="margin:0">${total.toLocaleString('en-US')} in the last ${weeks} weeks</p></div>
-      <div class="sketch-stack" style="gap:4px">
+      <div class="sketch-stack day_frame" style="gap:4px">
         <div class="day_scroll"><div class="day_grid" role="group" aria-label="Issues closed each day, oldest week first" style="--cols:${weeks}">${heads}${cells}</div></div>
         <div class="day_bar" aria-hidden="true" hidden><div class="day_thumb"></div></div>
-        <p class="day_readout" aria-live="polite"></p>
-      </div>
-      <h2>Closed this week</h2>
-      <ul class="sketch-list closed_list">
-        <li>Day grid has no scrollbar in Firefox<span class="sketch-spacer"></span><span class="sketch-muted">Wed</span></li>
-        <li>Weekday labels scroll out of view<span class="sketch-spacer"></span><span class="sketch-muted">Wed</span></li>
-        <li>Wheel over the grid scrolls the page<span class="sketch-spacer"></span><span class="sketch-muted">Tue</span></li>
-        <li>Column copy cuts long titles<span class="sketch-spacer"></span><span class="sketch-muted">Tue</span></li>
-        <li>Goal flame shows on an empty day<span class="sketch-spacer"></span><span class="sketch-muted">Mon</span></li>
-        <li>Chip covers the newest week<span class="sketch-spacer"></span><span class="sketch-muted">Mon</span></li>
-        <li>Queue rail jumps after a resize<span class="sketch-spacer"></span><span class="sketch-muted">Mon</span></li>
-      </ul>`;
+        <div class="day_foot">
+          <p class="day_readout" aria-live="polite"></p>
+          <div class="day_legend" aria-hidden="true">Less${level_ink.map((ink, level) => `<span class="day_key" data-level="${level}" style="--level:${ink}"></span>`).join('')}More</div>
+        </div>
+      </div>`;
     wire(section);
   };
 

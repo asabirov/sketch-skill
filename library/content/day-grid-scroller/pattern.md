@@ -21,7 +21,7 @@ Pull request #79 was open on 2026-12-02. This record keeps no web address, becau
 
 ## States
 
-- `newest`: the title "Issues closed", the total of 52 weeks, the day grid, the bar under the grid, the line with the newest day and its count, and a list of the issues closed this week. The grid has 7 rows, Monday first, and one column for each week. Month names are above the first week of each month. The labels Mon, Wed, Fri and Sun stay at the left. The fill of a cell is the ink at one of 5 steps, from no fill with a dashed edge for 0 to full ink. The grid shows the newest week at the right edge. The thumb is at the right end of the track. Opens on: page load.
+- `newest`: the title "Issues closed", the total of 52 weeks, the day grid, the bar under the grid, the line with the newest day and its count, and the legend. The grid has 7 rows, Monday first, and one column for each week. Month names are above the first week of each month. The labels Mon, Wed, Fri and Sun stay at the left. The fill of a cell is the ink at one of 5 steps, from no fill with a dashed edge for 0 to full ink. The grid shows the newest week at the right edge. The thumb is at the right end of the track. Opens on: page load.
 - `oldest`: the same grid, scrolled to the oldest week. The thumb is at the left end of the track. Opens on: a drag of the thumb to the left end, presses on the track, or a wheel up over the grid until the grid stops.
 - `focused`: a day cell 21 weeks before the newest week has keyboard focus. The focus ring is a thick ink outline around the cell. The line under the grid names that day and its count. Opens on: Tab into the grid, then the arrow keys.
 - `short`: a grid of 6 weeks that fits the box. No bar shows, and nothing scrolls. Opens on: a grid that is not wider than its box, such as a new account.
@@ -41,13 +41,15 @@ The code has no transition, so the sketch has none, and `transitions.json` is em
 - Track press: a press on the track left of the thumb moves the grid one box width back. A press right of the thumb moves it one box width forward.
 - Wheel: a wheel over the grid or over the bar scrolls the grid sideways while the grid has room in that direction. At an end, the page takes the wheel and scrolls. Ctrl + wheel stays a zoom. A wheel that is not cancelable stays with the page. A wheel in lines counts 16 px for each line. The `take_sideways_wheel` function in [sketch.html](sketch.html) sets this rule.
 - The native scrollbar is hidden, because an overlay scrollbar can fade and leave nothing to grab. The track and the thumb take its place.
+- Legend: as under the contribution graph of a GitHub profile, the word "Less", one square for each of the 5 fill steps from empty to full ink, and the word "More". A square has the shape and the fill of a day square at 14 px. The legend is not interactive. It is hidden from assistive technology, because the name of each cell already gives its count.
+- Legend place: the legend is at the right end of the line under the grid. It shares the line with the selected-day text when both fit. The day text keeps a basis of 16em, the width of the longest day text, so a new day does not move the legend to another line. The block under the grid is as wide as the grid, up to the column, so the legend ends at the right edge of a short grid. The `.day_frame` and `.day_foot` rules in [sketch.html](sketch.html) set this place.
 
 ## Hard cases
 
-- Phone, 390 px: the grid shows about 7 weeks. The labels and the bar keep their places. The page does not scroll sideways.
-- 768 px: the grid shows about 15 weeks.
-- 1280 px and wider: the grid shows about 22 weeks in the 1080 px reading column. A grid of 52 weeks still overflows, so the bar shows.
-- Short grid: a grid that fits its box shows no bar and no thumb. The `short` state shows it.
+- Phone, 390 px: the grid shows about 7 weeks. The labels and the bar keep their places. The legend is on its own line under the selected-day text, at the right. The page does not scroll sideways.
+- 768 px: the grid shows about 15 weeks. The legend is on the line of the selected-day text, at the right end.
+- 1280 px and wider: the grid shows about 22 weeks in the 1080 px reading column. A grid of 52 weeks still overflows, so the bar shows. The legend is on the line of the selected-day text, at the right end of the column.
+- Short grid: a grid that fits its box shows no bar and no thumb. The legend goes to its own line and ends at the right edge of the grid. The `short` state shows it.
 - Keyboard: the grid is one tab stop. The arrow keys move one day or one week, and Home and End go to the oldest and the newest day. The box scrolls so that the focused day stops one cell clear of the labels and of the right edge. Only the box scrolls, never the page. The bar is hidden from assistive technology, because the arrow keys already move through the weeks. The `focus_cell` and `reveal` functions in [sketch.html](sketch.html) set this behaviour.
 - Reduced motion: no change, because nothing moves.
 - Touch: a swipe scrolls the box as a native scroller. Each day button is a target of at least 44 × 44 px. The buttons touch, and no button covers another. The bar is 44 px high, so a finger can take the thumb.
@@ -58,4 +60,4 @@ The code has no transition, so the sketch has none, and `transitions.json` is em
 - The label column is 40 px. A cell is 44 to 48 px wide and 44 px high. The drawn square is 4 px inside the cell, so two squares have a gap of 8 px. A short grid does not stretch its cells to fill the box.
 - The drawn bar is 10 px high in a hit area of 44 px.
 - Keep these parts when the look changes: the open at the newest end, the bar that always shows, the sticky labels, and the wheel rule that gives the page the wheel at an end.
-- The dates, counts and issue titles are sample content.
+- The dates and counts are sample content.
