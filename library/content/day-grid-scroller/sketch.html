@@ -8,7 +8,7 @@
   A vertical wheel over the grid or over the bar scrolls the grid sideways while the grid has room. At an end, the wheel scrolls the page. Ctrl + wheel stays a zoom.
   A grid that fits the box shows no bar.
   A hint with the date and the count shows while the pointer is on a day, or while a day has keyboard focus. Escape hides it. On a touch screen, no hint shows.
-  The hint points at its day and stays inside the grid area.
+  The hint points at its day and stays inside the grid area and on the screen.
   A legend under the grid, at the right, shows the fill of each step from Less to More. It is not interactive.
   Transition values: none. Each scroll is at once, the thumb changes its fill at once, and the hint shows and moves at once.
   Each value in this file is a sketch value, not a value of a design system.
@@ -52,7 +52,7 @@
   [data-sketch] .day_legend { display: flex; justify-content: flex-end; align-items: center; gap: 4px; width: 0; min-width: 100%; font-size: 12px; color: var(--sketch-muted); }
   [data-sketch] .day_key { width: 14px; height: 14px; }
 
-  /* The hint is above its day, or below it when the room above is less than the hint.
+  /* The hint is above its day, or below it when the room above, in the block and on the screen, is less than the hint.
      The script sets its place inside the block and the place of the arrow under the day. */
   [data-sketch] .day_tip { position: absolute; z-index: 2; top: 0; left: 0; max-width: 100%; box-sizing: border-box; padding: 6px 10px; border-radius: 6px; background: var(--sketch-ink); color: var(--sketch-page); font-size: 13px; line-height: 18px; white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none; }
   [data-sketch] .day_tip::after { content: ""; position: absolute; left: var(--arrow, 50%); top: 100%; margin-left: -6px; border: 6px solid transparent; border-top-color: var(--sketch-ink); }
@@ -165,7 +165,8 @@
     let tip_cell = null;
 
     // The hint points at the middle of its day. It stays inside the block, which is never wider
-    // than the screen. A day that scrolls out of view hides its hint.
+    // than the screen. It goes below the day when the block or the top of the screen cuts the room
+    // above. A day that scrolls out of view hides its hint.
     const place_tip = () => {
       if (!tip_cell) return;
       const area = frame.getBoundingClientRect();
@@ -175,7 +176,7 @@
       if (middle < view.left + parseFloat(getComputedStyle(box).getPropertyValue('--label')) || middle > view.right) { close_tip(); return; }
       const arrow = 12;
       const left = Math.min(area.width - tip.offsetWidth, Math.max(0, middle - area.left - tip.offsetWidth / 2));
-      const below = day.top + 4 - area.top < tip.offsetHeight + arrow / 2;
+      const below = day.top + 4 - Math.max(area.top, 0) < tip.offsetHeight + arrow / 2;
       tip.classList.toggle('below', below);
       tip.style.left = `${left}px`;
       tip.style.top = `${below ? day.bottom - 4 - area.top + arrow / 2 : day.top + 4 - area.top - tip.offsetHeight - arrow / 2}px`;
@@ -193,6 +194,8 @@
       focused = null;
       show_tip();
     };
+    // A page scroll moves the day on the screen, so the hint finds its place again.
+    window.addEventListener('scroll', place_tip, { passive: true });
     const update = () => {
       bar = measure(box, track);
       track.hidden = !bar;
