@@ -276,16 +276,21 @@
       if (next) focus_cell(next);
     });
     // A mouse or a pen on a day shows its hint, and the hint hides when the pointer leaves the day.
+    // Only a real move changes the day. A scroll under a still pointer fires a pointerover but no
+    // pointermove, so a key that scrolls the grid keeps the hint on the focused day.
     // A touch has no hover, so a tap shows no hint. A press does not take focus, so a click does nothing.
-    grid.addEventListener('pointerover', event => {
+    grid.addEventListener('pointermove', event => {
       if (event.pointerType === 'touch') return;
-      hovered = event.target.closest('.day_cell');
+      const cell = event.target.closest('.day_cell');
+      if (cell === hovered) return;
+      hovered = cell;
       show_tip();
     });
     grid.addEventListener('pointerleave', () => { hovered = null; show_tip(); });
     grid.addEventListener('mousedown', event => { if (event.target.closest('.day_cell')) event.preventDefault(); });
     // A day with keyboard focus shows the same hint, so a reader without a mouse also gets it.
-    grid.addEventListener('focusin', event => { focused = event.target.closest('.day_cell'); show_tip(); });
+    // A new focus takes the hint from the day under the pointer, until the pointer moves again.
+    grid.addEventListener('focusin', event => { focused = event.target.closest('.day_cell'); hovered = null; show_tip(); });
     grid.addEventListener('focusout', () => { focused = null; show_tip(); });
     // Escape hides the hint until the pointer or the focus goes to another day.
     document.addEventListener('keydown', event => {
