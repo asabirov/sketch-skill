@@ -48,3 +48,4 @@ The agent read each transition in the signed-in browser. It started a recorder o
 - Measured motions of the parts that are left out, as a proposal for a product that keeps them: a group opens in 200 ms, cubic-bezier(0.165, 0.84, 0.44, 1), and its arrow turns in 60 ms, cubic-bezier(0.4, 0, 0.2, 1). The chosen mark of the kind filter slides in 200 ms, cubic-bezier(0.32, 0.72, 0, 1).
 - The sketch keeps no brand, no colour and no picture of the source. All words are sample content.
 - The pictures of the source are not committed.
+- The sketch draws the page alone. `layouts/app-frame` draws the frame around a page.
