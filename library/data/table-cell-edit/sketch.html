@@ -5,7 +5,8 @@
   Related: data/filter-bar and data/table-view-menus show the bar above this table. data/bulk-action-bar is the bar for the checked rows. data/sort-heads is a table head that sorts. analytics/table-summary-graphs shows the totals above the table.
   Each row has a check box, the date, the other party with a status word, the amount, the account, the method with a glyph, the category and the attachment.
   The category is an edit in place: a click opens a list below the field, and the first choice is the suggested one. A cell with no attachment holds a small round plus button.
-  Transition values, from transitions.json: the border and the fill of the category field change in 80 ms, linear. The list shows at once.
+  A suggested category shows as a dashed chip with 2 buttons: accept and change. Accept makes it a normal value. Change opens the list.
+  Transition values, from transitions.json: the border and the fill of the category field change in 80 ms, linear. The list shows at once. A suggested value becomes a normal value at once, 0 ms. estimated.
   No value in this file is a design-system token.
 -->
 <html lang="en">
@@ -43,11 +44,15 @@
   [data-sketch] .tt_cat > button:first-child { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 0 0 10px; background: none; border: 0; cursor: pointer; text-align: left; }
   [data-sketch] .tt_cat [data-value] { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   [data-sketch] .tt_cat .sketch-icon { flex: none; width: 16px; height: 16px; }
-  [data-sketch] .tt_cat :is([data-chevron], [data-auto-mark]) { display: inline-flex; flex: none; }
+  [data-sketch] .tt_cat [data-chevron] { display: inline-flex; flex: none; }
   [data-sketch] .tt_cat [data-chevron] { padding: 0 10px 0 4px; }
-  [data-sketch] .tt_cat [data-clear] { flex: none; width: 36px; height: 36px; }
-  [data-sketch] .tt_cat[data-set] [data-chevron], [data-sketch] .tt_cat:not([data-set]) [data-clear], [data-sketch] .tt_cat:not([data-auto]) [data-auto-mark] { display: none; }
-  [data-sketch] .tt_cat[data-set]:has([aria-expanded="true"]) [data-chevron] { display: inline-flex; }
+  [data-sketch] .tt_cat :is([data-clear], [data-accept], [data-change]) { flex: none; width: 36px; height: 36px; }
+  [data-sketch] .tt_cat[data-set] [data-chevron], [data-sketch] .tt_cat:not([data-set]) [data-clear] { display: none; }
+  /* A suggested value: a dashed chip with the value, an accept button and a change button. The chip is as wide as its content. */
+  [data-sketch] .tt_cat[data-auto] { width: auto; max-width: 200px; border-style: dashed; }
+  [data-sketch] .tt_cat [data-chip] { flex: 1; min-width: 0; padding: 0 4px 0 10px; overflow: hidden; text-overflow: ellipsis; }
+  [data-sketch] .tt_cat[data-auto] > :is(button:first-child, [data-clear]), [data-sketch] .tt_cat:not([data-auto]) > :is([data-chip], [data-accept], [data-change]) { display: none; }
+  [data-sketch] .tt_cat[data-set]:not([data-auto]):has([aria-expanded="true"]) [data-chevron] { display: inline-flex; }
   [data-sketch] .tt_cat[data-set]:has([aria-expanded="true"]) [data-clear] { display: none; }
   [data-sketch] .tt_cat [aria-expanded="true"] [data-chevron] .sketch-icon { transform: rotate(180deg); }
   [data-sketch] .tt_options { width: 200px; max-height: 300px; overflow-y: auto; }
@@ -73,6 +78,7 @@
 <section data-state="table"></section>
 <section data-state="row-hover" data-hover="1"></section>
 <section data-state="category-open" data-open="0"></section>
+<section data-state="suggestion-accepted" data-accepted="0"></section>
 <section data-state="empty" data-empty></section>
 
 <script>
@@ -84,19 +90,21 @@
     receipt: 'M7 3h7l4 4v14H7zM14 3v4h4M14.200 12.200c-.3-.7-1-1.100-1.900-1.100-1 0-1.700.5-1.700 1.300 0 1.800 3.700.9 3.700 2.700 0 .8-.8 1.400-1.900 1.400-1 0-1.800-.4-2.100-1.100M12.500 10v8',
   };
   const payments = [
-    {date: '28 Nov', who: 'City Tax Office', initials: 'CT', amount: '−$2,480', cents: '00', account: 'Checking ••4821', method: ['arrow-left', 'Direct debit'], category: 'Taxes', auto: true},
-    {date: '27 Nov', who: 'Harbor Print', initials: 'HP', amount: '−$310', cents: '00', status: 'Failed', account: 'Checking ••4821', method: ['g:card', 'Card of Lena'], category: ''},
-    {date: '25 Nov', who: 'Corner Bakery', initials: 'CB', amount: '$86', cents: '50', account: 'Checking ••4821', method: ['arrow-right', 'Card refund'], category: ''},
-    {date: '24 Nov', who: 'Northwind Supply', initials: 'NS', amount: '−$1,240', cents: '00', account: 'Checking ••4821', method: ['send', 'Bank transfer'], category: 'Supplies', auto: true, receipt: true},
-    {date: '21 Nov', who: 'Lena Ortiz Design Studio and Partners', initials: 'LO', amount: '−$900', cents: '00', account: 'Savings ••7730', method: ['send', 'Wire'], category: ''},
-    {date: '20 Nov', who: 'Cloud Hosting', initials: 'CH', amount: '−$80', cents: '00', status: 'Blocked', account: 'Checking ••4821', method: ['arrow-left', 'Direct debit'], category: 'Software', receipt: true},
+    {date: '28 Nov', who: 'City Tax Office', initials: 'CT', amount: '−$2,480', cents: '00', account: 'Checking ••4821', method: ['arrow-left', 'Direct debit'], category: 'Taxes', suggested: 'Taxes', auto: true},
+    {date: '27 Nov', who: 'Harbor Print', initials: 'HP', amount: '−$310', cents: '00', status: 'Failed', account: 'Checking ••4821', method: ['g:card', 'Card of Lena'], category: '', suggested: 'Supplies'},
+    {date: '25 Nov', who: 'Corner Bakery', initials: 'CB', amount: '$86', cents: '50', account: 'Checking ••4821', method: ['arrow-right', 'Card refund'], category: '', suggested: 'Meals'},
+    {date: '24 Nov', who: 'Northwind Supply', initials: 'NS', amount: '−$1,240', cents: '00', account: 'Checking ••4821', method: ['send', 'Bank transfer'], category: 'Supplies', suggested: 'Supplies', auto: true, receipt: true},
+    {date: '21 Nov', who: 'Lena Ortiz Design Studio and Partners', initials: 'LO', amount: '−$900', cents: '00', account: 'Savings ••7730', method: ['send', 'Wire'], category: '', suggested: 'Software'},
+    {date: '20 Nov', who: 'Cloud Hosting', initials: 'CH', amount: '−$80', cents: '00', status: 'Blocked', account: 'Checking ••4821', method: ['arrow-left', 'Direct debit'], category: 'Software', suggested: 'Software', receipt: true},
   ];
   const categories = ['Taxes', 'Bank fees', 'Meals', 'Software', 'Supplies', 'Travel', 'Rent'];
 
   function fill(section) {
     const id = section.dataset.state, ds = section.dataset;
     const mark = name => name.startsWith('g:') ? `<i data-glyph="${name.slice(2)}"></i>` : `<i data-icon="${name}"></i>`;
-    const rows = payments.map((p, i) => `
+    // The list of each row starts with the category that the product suggests for this payment.
+    const choices = p => [p.suggested, ...categories.filter(c => c !== p.suggested)];
+    const rows = payments.map((p, i) => ({...p, auto: p.auto && ds.accepted !== String(i)})).map((p, i) => `
       <tr class="${ds.hover === String(i) ? 'tt_hover' : ''}">
         <td><input type="checkbox" aria-label="Select the payment of ${p.who}"></td>
         <td>${p.date}</td>
@@ -104,9 +112,9 @@
         <td class="tt_num">${p.status ? `<s>${p.amount}<sup>.${p.cents}</sup></s>` : `${p.amount}<sup>.${p.cents}</sup>`}</td>
         <td class="sketch-from-tablet">${p.account}</td>
         <td><span class="tt_method">${mark(p.method[0])}${p.method[1]}</span></td>
-        <td><span class="tt_cat" ${p.category ? 'data-set' : ''} ${p.auto ? 'data-auto' : ''}><button type="button" aria-label="Category of ${p.who}" data-sketch-popover="cat_${id}_${i}"><span data-auto-mark><i data-glyph="sparkle"></i></span><span data-value>${p.category}</span><span data-chevron><i data-icon="chevron-down"></i></span></button><button class="sketch-icon-button" type="button" aria-label="Clear the category of ${p.who}" data-clear><i data-icon="close"></i></button></span>
+        <td><span class="tt_cat" data-list="cat_${id}_${i}" ${p.category ? 'data-set' : ''} ${p.auto ? 'data-auto' : ''}><button type="button" aria-label="Category of ${p.who}" ${p.auto ? '' : `data-sketch-popover="cat_${id}_${i}"`}><span data-value>${p.category}</span><span data-chevron><i data-icon="chevron-down"></i></span></button><span data-chip data-value>${p.category}</span><button class="sketch-icon-button" type="button" aria-label="Accept the suggested category of ${p.who}" data-accept><i data-icon="check"></i></button><button class="sketch-icon-button" type="button" aria-label="Change the suggested category of ${p.who}" data-change ${p.auto ? `data-sketch-popover="cat_${id}_${i}"` : ''}><i data-icon="edit"></i></button><button class="sketch-icon-button" type="button" aria-label="Clear the category of ${p.who}" data-clear><i data-icon="close"></i></button></span>
           <div class="sketch-menu tt_options" id="cat_${id}_${i}" aria-label="Category" ${ds.open === String(i) ? 'data-open' : ''}>
-            ${categories.map((c, k) => `<button class="sketch-menu-item" type="button" data-category="${c}">${c}${k === 0 ? '<small><i data-glyph="sparkle"></i>Suggested by [Product]</small>' : ''}</button>`).join('')}
+            ${choices(p).map((c, k) => `<button class="sketch-menu-item" type="button" data-category="${c}">${c}${k === 0 ? '<small><i data-glyph="sparkle"></i>Suggested by [Product]</small>' : ''}</button>`).join('')}
           </div></td>
         <td>${p.receipt
           ? `<button class="sketch-icon-button" type="button" aria-label="Open the attachment of ${p.who}" data-sketch-toast="The attachment opens (sample)"><i data-glyph="receipt"></i></button>`
@@ -124,13 +132,18 @@
         ${'empty' in ds ? '<div class="sketch-stack tt_empty"><p>No payment matches these filters.</p><button class="sketch-button secondary" type="button" data-sketch-toast="The filters clear (sample)">Clear filters</button></div>' : ''}
       </main>`;
     section.addEventListener('click', e => {
-      const choice = e.target.closest('[data-category]'), clear = e.target.closest('[data-clear]');
-      const field = choice ? section.querySelector(`[data-sketch-popover="${choice.closest('.sketch-menu').id}"]`).parentElement : clear?.parentElement;
+      const choice = e.target.closest('[data-category]'), clear = e.target.closest('[data-clear]'), accept = e.target.closest('[data-accept]');
+      const field = choice ? section.querySelector(`[data-list="${choice.closest('.sketch-menu').id}"]`) : (clear || accept)?.parentElement;
       if (!field) return;
-      field.querySelector('[data-value]').textContent = choice ? choice.dataset.category : '';
-      field.toggleAttribute('data-set', Boolean(choice));
-      field.toggleAttribute('data-auto', Boolean(choice) && choice.matches(':first-of-type'));
-      if (clear) field.firstElementChild.focus();
+      // Accept keeps the value. A choice from the list sets a value, and the clear button removes it. Each of them ends the suggestion.
+      if (!accept) field.querySelectorAll('[data-value]').forEach(part => { part.textContent = choice ? choice.dataset.category : ''; });
+      field.toggleAttribute('data-set', !clear);
+      field.removeAttribute('data-auto');
+      // One button opens the list: the change button of a suggestion, and the value button after it.
+      field.querySelector('[data-change]').removeAttribute('data-sketch-popover');
+      field.firstElementChild.setAttribute('data-sketch-popover', field.dataset.list);
+      // The button with the focus can go, so the focus moves to the value. The kit closes the list first.
+      requestAnimationFrame(() => field.firstElementChild.focus());
     });
   }
 
