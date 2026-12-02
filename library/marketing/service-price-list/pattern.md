@@ -33,4 +33,33 @@ One row for each service, with a rule below it. The source has 2 forms of the li
 
 ## Variations
 
-- `included-word`: the states of the variation `included-word`.
+### `included-word` — Product comparison table
+
+Best for: a visitor of a public product page reads all that one plan includes, row by row, before the visitor pays.
+
+Row opens: no rows. A row holds one feature and one word, and it opens nothing.
+
+Related: `marketing/service-price-list` has a price or a check at the end of each row. `marketing/pricing-feature-matrix` compares the same rows across 3 plans. `marketing/pricing-plan-columns` shows the plans side by side.
+
+#### States
+
+- `included-word-default`: a title of 3 lines and one line of lead in the middle. 10 rows follow. A rule is above each row and below the last row. A row has the feature at the start in muted ink, and the bold word "Included" at the end. Opens on: scroll to the section.
+
+#### Transitions
+
+- The table has no transition. `transitions.json` is empty.
+
+#### Hard Cases
+
+- One value column: the source shows one column of values, and each value is "Included". The earlier sketch showed 3 products side by side. The source shows no such table, so this sketch does not draw it.
+- Narrow screen: the feature wraps, and the word stays on one line at the end of the row. The agent drew this, because the capture has no phone picture of this section.
+- Note marks: a feature that needs a legal note has a small note mark in the source. The note is at the end of the page.
+- Different values: when a row has a different value, such as a number, keep it bold and at the end of the row.
+- Slow network and errors: the section loads with the page. The source shows no loading state and no error state.
+
+#### Notes
+
+- Keep the feature muted and the value bold. The eye reads down the column of values.
+- Put the price in the title, so that the visitor reads the cost before the list.
+- For 2 or more plans, use `marketing/pricing-feature-matrix`.
+- The words, the names and the numbers are sample content. The pictures of the source are not in the sketch.

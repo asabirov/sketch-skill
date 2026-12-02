@@ -32,5 +32,34 @@ The last section before the footer repeats the main action of the page. The sour
 
 ## Variations
 
-- `start-or-talk`: the states of the variation `start-or-talk`.
-- `route-cards`: the states of the variation `route-cards`.
+- `start-or-talk`: the states `default` and `single-action` above.
+
+### `route-cards` — Contact route cards
+
+Best for: a visitor of a company page chooses the right team for a question and writes to it.
+
+Row opens: no rows. Each card holds one action, and the section holds no records.
+
+Related: `marketing/closing-call-to-action` ends a product page with the main action. `communication/message-box` is the box in which a member writes a message in an app.
+
+#### States
+
+- `route-cards-default`: a title and one line of lead in the middle. 2 filled cards follow side by side. A card is a title, one line of text and a small soft button at its lower left corner. The 2 buttons have the same words. Opens on: scroll to the section.
+
+#### Transitions
+
+- The section has no transition. `transitions.json` is empty.
+
+#### Hard Cases
+
+- Narrow screen: the 2 cards stack. The agent drew this, because the capture has no phone picture of this section.
+- Same words on 2 buttons: the title of the card tells the 2 buttons apart. For a screen reader, give each button a name with its team.
+- The button opens the mail program of the visitor. The source shows no form and no sent state.
+- Slow network and errors: the section loads with the page. The source shows no loading state and no error state.
+
+#### Notes
+
+- Keep to 2 or 3 cards. With more teams, use a form with a subject field.
+- No button is solid, because no route is the main one.
+- The sketch has one part that the kit lacks: `sketch-button soft` with `pill` and a small size.
+- The words are sample content.

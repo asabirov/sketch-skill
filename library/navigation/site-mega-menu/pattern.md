@@ -24,7 +24,7 @@ The header holds the logo, the groups in the middle and the account actions at t
 
 ## Hard cases
 
-- Narrow screen: below 1000 px, the source changes to `navigation/site-mega-menu`. The sketch draws no phone form of its own. It keeps the groups in one row that scrolls sideways and puts the columns of a panel in one column. The agent drew this, so that each state can be read at 390 px.
+- Narrow screen: below 1000 px, the menu changes to the `drilldown` form below. The wide states keep the groups in one row that scrolls sideways and put the columns of a panel in one column, so that each state can be read at 390 px.
 - Tall panel: the panel is never taller than the window below the header. Its content scrolls inside it.
 - Keyboard: Escape closes the panel, and the focus goes back to the group that opened it. A click on a different group keeps the focus on that group.
 - Long text: a line of words below a large link wraps at 36 characters. A link in a list wraps inside its column.
@@ -42,4 +42,39 @@ The header holds the logo, the groups in the middle and the account actions at t
 
 ## Variations
 
+### `drilldown` — Menu on a phone
+
+Best for: a visitor of a large public site on a phone finds a product, a use case, a resource or a company page.
+
+Row opens: on the record's own page. A row with a chevron opens the screen of its group. A row with no chevron opens its page.
+
+Related: `navigation/site-mega-menu` is the wide form of the same menu. `navigation/swipe-back` is the way back in a phone app.
+
+The menu fills the screen of the phone. A row with a chevron changes the content of the screen to its group. The account actions stay at the foot of the screen in each level.
+
+#### States
+
+- `drilldown-closed`: the header holds the logo and a menu button. Opens on: page load, Close, or Escape.
+- `drilldown-menu-open`: the bar holds only Close at its end. 6 rows at the full width follow, each with a rule below it. 4 rows end with a chevron right, and 2 rows are links. The foot holds one soft button at the full width, then the main action and a soft button side by side. Opens on: the menu button, or Back in a group.
+- `drilldown-group-open`: the bar holds a Back link with the word "Menu" and Close. The content scrolls between the bar and the foot. A lead block holds a large link with one line of words and 2 link rows between rules, each with an arrow right. Then one block follows for each part of the group: a large link, one line of words, a small label in capitals and a list of links. The foot holds the same 3 buttons. Opens on: the first row with a chevron.
+
+#### Transitions
+
+- The capture of this menu is still pictures, so it read no transition. Each change shows at once in the sketch.
+
+#### Hard cases
+
+- Wide screen: from 1000 px, the menu changes to the wide states above. The sketch keeps the phone width at each window width.
+- Long group: the content of a group scrolls. The bar and the foot buttons stay in view.
+- Other groups: the capture shows one group. In the sketch, each other row with a chevron shows a toast.
+- Keyboard: Escape closes the menu from each level. The focus goes to the menu button. Back puts the focus on the row of the group.
+- Long text: a line of words below a large link wraps.
+- Slow network and errors: the menu loads with the page. The source shows no loading state and no error state.
+
+#### Notes
+
+- Keep one level on the screen at a time. Do not open a group as an accordion in the list.
+- Keep Close at the same place in each level. Keep Back at the start of the bar, with the name of the level above.
+- Keep the 3 account buttons at the foot in each level. The main action is the only solid button.
+- The sketch has 2 parts that the kit lacks: `sketch-nav-rows` and `sketch-button soft` with `pill`.
 

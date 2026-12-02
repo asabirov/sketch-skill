@@ -31,5 +31,39 @@ Related: `navigation/action-row` shows the same actions as a row of buttons on a
 
 ## Variations
 
-- `in-top-bar`: the states of the variation `in-top-bar`.
-- `in-list-head`: the states of the variation `in-list-head`.
+- `in-top-bar`: the states `closed` and `menu-open` above.
+
+### `in-list-head` — New ticket menu
+
+Best for: a customer portal of a support team with more than one kind of request, where a customer starts a ticket from the list and chooses the form first.
+
+Row opens: no rows. A row of the menu opens the page of its form.
+
+Related: `tasks/task-form` is the page that a row opens. `data/filterable-list` is the list with this button in its tool line. `navigation/action-menu` is a button in a top bar with a menu of money actions.
+
+#### States
+
+- `in-list-head-closed`: a filled button with the words "New ticket" and a chevron stands at the right end of the tool line, after the search button. Opens on: the address of the portal.
+- `in-list-head-one-form`: a small menu stands below the right edge of the button. It has one row, with the name of the one form of the team. Opens on: a click on the button, for a team with one form.
+- `in-list-head-menu-open`: the same menu with 3 rows, one for each form. Opens on: a click on the button, for a team with 3 forms.
+
+#### Transitions
+
+- `in-list-head-closed` to `in-list-head-one-form`. Trigger: a click on the button. Moves: nothing. The menu shows in 1 or 2 video frames, with no slide. estimated from the video.
+- `in-list-head-one-form` to the form page. Trigger: a click on the row. Moves: nothing. The page of the form shows at once. estimated from the video.
+`transitions.json` is empty, because the sketch plays no motion. Each value of this record comes from frames of a 1920 by 1080 video at 30 frames in a second. One frame is 33 ms.
+
+#### Hard Cases
+
+- One form: the source keeps the menu with one row. A customer makes 2 clicks to reach the form.
+- Many forms: the capture does not show it. The menu of the sketch grows down and keeps its right edge.
+- Narrow screen: the video is 1920 px wide, so the source is not known. Below 600 px the sketch keeps the button at the right end of its own line.
+
+#### Notes
+
+- The button is the one filled button of the list page. Its chevron says that a menu opens.
+- A row has the name of a form, as the team wrote it. The source row is a phrase that starts with a verb.
+- Drawn by the agent, because the source has only one form: the state `in-list-head-menu-open` with 3 rows. It shows why the button opens a menu.
+- The menu is the menu of the sketch kit. Escape, a click on a row, and a click out of the menu close it.
+- Parts of other patterns are plain boxes: the filters (`data/filter-bar`) and the list (`data/filterable-list`).
+- Local components: none.

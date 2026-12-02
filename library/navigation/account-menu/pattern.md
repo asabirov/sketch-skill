@@ -109,3 +109,38 @@ The picture of the source is 1280 px wide. So each case below 1000 px is the des
 - Keep these parts when the look changes: the head of the menu names the member, one press of Escape closes all layers, the focus goes back to the trigger, and the sign-out row stays apart from the other rows.
 - The sketch keeps no brand and no picture of the source. The member and all words are sample content.
 - The picture of the source is not committed.
+
+### `workspace` — Workspace menu
+
+Best for: a business tool where one person can work for more than one business. The menu says which business is open, leads to its settings, adds or links a different business, and signs the person out.
+
+Row opens: no rows. The menu holds links and actions, and it holds no records.
+
+Related: `navigation/account-menu` is the menu of the member: the profile, the theme and the way out. This record is the menu of the business. `layouts/app-frame` holds the head of the side list that opens this menu. `onboarding/referral-page` is the page that the link with the reward badge opens.
+
+#### States
+
+- `workspace-closed`: the head of the side list shows a square picture with the first letter of the business and its name. A chevron shows at the right end on hover and on keyboard focus. The chevron has its own room, so the name does not move. Opens on: the address of the product, Escape, or a click outside the menu.
+- `workspace-menu-open`: a menu below the head, over the side list and the page. The head has a wash and a chevron that points up. The first block of the menu is on a pale ground. It repeats the picture at a larger size and the full name, with the plan of the business below the name. Then come 5 links to the settings of the business. The last of the 5 is the referral page, with a badge after its name. The badge has a gift glyph and the reward. Then come a group with "Add a business" and "Link a business", and the last group with Help and Sign out. A thin line is between two groups. Opens on: a click on the head.
+- `workspace-signed-out`: the page after Sign out. It is a part of `navigation/account-menu`, so the sketch draws it as a plain box with that name. Opens on: Sign out.
+
+#### Transitions
+
+- `workspace-closed` to `workspace-menu-open`, and back. Trigger: a click on the head, Escape, or a click outside the menu. Moves: the menu shows and goes at once. 0 ms, none. estimated. The recorder read no transition on the menu at this step. It can miss a transition that is shorter than its interval.
+- `workspace-menu-open` to `workspace-signed-out`. Trigger: a click on Sign out. Moves: the page changes at once. 0 ms, none. estimated.
+
+#### Hard Cases
+
+- Long name: the head cuts the name with 3 dots. The menu shows the full name on up to 2 lines.
+- One business only: the group with "Add a business" and "Link a business" stays, because it is the only way to a second business.
+- Narrow screen: the menu is as wide as the screen allows, and it scrolls when it is taller than the screen.
+- Member without rights: a link to a part of the settings that the member cannot open does not show.
+
+#### Notes
+
+- The first block answers "where am I" before each action: the name and the plan of the open business.
+- The settings links are the short way to the 4 parts of the settings that people open most. The fifth link sells the referral reward at the place where a person looks at the business. The first link opens the full settings.
+- Sign out is the last row, after Help, with a line above the group. So a person does not hit it by mistake.
+- Local components: the glyph `gift` in the reward badge.
+- Drawn by the agent: the `workspace-signed-out` state. The capture did not sign out, because that ends the session.
+- Parts of the source that the sketch leaves out: the names of the source's own settings pages.

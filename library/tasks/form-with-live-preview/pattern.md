@@ -50,5 +50,42 @@ Related: `account/live-preview-signup` shows a live preview beside a sign-up for
 
 ## Variations
 
-- `steps`: the states of the variation `steps`.
-- `one-form`: the states of the variation `one-form`.
+- `steps`: the invoice states `start`, `option-picked`, `editor`, `customer-menu`, `price-typed`, `preview-payer-page` and `preview-email` above.
+
+### `one-form` — Create a card
+
+Best for: a product that gives payment cards to the people of a business, where an admin makes a card for a person and sets its type and its spend limit before the card exists.
+
+Row opens: no rows
+
+Related: `account/live-preview-signup` shows a live preview beside a sign-up form. `tasks/form-with-live-preview` uses the same split window for an invoice. `data/list-with-pane` is the list that this form returns to. `data/list-with-pane` shows the card after it exists.
+
+#### States
+
+- `one-form-form`: the flow takes the full window in 2 halves. The left half has the mark and the name of the company, the title, and 4 named groups: basics, type, spend controls and expiration. The name of each group stands in its own column on the left. Create card stays at the foot of the left half. The right half is a quiet ground with a close button at the top right. It shows the face of the card above a box with 4 facts, the label on the left and the value on the right. Opens on: Create card in the card list.
+- `one-form-choices-changed`: the fields have other answers, and the preview shows them: the name on the face, the type with the usage, the nickname and the limit with its period. The source has this state, but the capture did not change a field. The sketch draws it. Opens on: each change of a field.
+- `one-form-custom-expiry`: the check box is on, a date field shows below it, and the preview shows the date. The source shows only the check box. The sketch draws this state. Opens on: the check box "Set a custom card expiration date".
+
+#### Transitions
+
+- The capture read no transition in this form. Each change shows at once.
+
+#### Hard Cases
+
+- Long nickname: the preview shows it on 2 lines. The face of the card shows only the name of the person and the company.
+- Two usages at the same time: the sketch lets a person check both. Decide in the product if one excludes the other.
+- Narrow screen: the preview goes below the form, the close button stays at the top right, and the action stays at the foot of the window.
+- Limit of zero or no limit: the sketch does not draw it. Refuse an empty limit with a sentence below the field.
+- Date field: its space is kept while the field is hidden, so the preview on a narrow screen does not move.
+
+#### Notes
+
+- The preview shows the result of each choice at once. The admin sees the card before it exists, so a wrong type or limit shows before Create card.
+- Each pair of types is 2 choice cards with a radio mark, side by side. The full card is the target, and the chosen card has a thick border.
+- Each optional usage is a choice card with a check mark, at full width, with a help button after its name. The help button opens a small box and does not change the check mark.
+- The limit field has the currency sign inside the field, before the value. The name of the field follows the limit type, and the preview uses the same words.
+- The expiration has a good default. One check box opens the date field only for the person who needs it.
+- The groups have names in their own column, so a long form scans as 4 short ones.
+- An earlier sketch of this pattern had one sentence below each type, one check box in place of the 2 usage cards, the currency sign outside the field, and an error state for an empty cardholder. No capture shows these parts, and the cardholder field of the source always has a value. They are removed.
+- Drawn by the agent, with the reason: the words of the 2 help boxes, because the capture did not open them. The usage in the Type fact of the preview, so that each check box has a result that shows. The options of the 3 lists below their first value, because the capture did not open the lists. The names, the amounts and the dates are samples.
+- Left out, because only the source has them: the art of the card in the preview and the mark of the card network.

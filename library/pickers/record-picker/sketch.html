@@ -4,6 +4,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Catalogue sheet sketch</title>
 <link rel="stylesheet" href="../../../assets/sketch.css">
+<script>
+  /* More glyphs for the kit: each is one path on the 24 px grid of the kit icons. */
+  window.sketchGlyphs = { mail: 'M3 6h18v12H3zM3 7l9 6 9-6', };
+</script>
 <style>
   /* A phone screen. The frame keeps the width of a phone in a wide window, so each part acts as it does on a phone. */
   html { height: 100%; }
@@ -66,6 +70,26 @@
     [data-sketch] label.catalogue_pick { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; flex: 1; min-height: 44px; cursor: pointer; }
   /* Variation sheet-search-first */
     [data-sketch] .catalogue_search_top { display: flex; margin-top: 4px; }
+
+  /* Variation page */
+    [data-sketch] .rp_top { display: flex; align-items: center; padding: 8px 16px; }
+    [data-sketch] .rp_drop { display: grid; justify-items: center; gap: 4px; width: 100%; padding: 28px 16px; background: none; cursor: pointer;
+      border: var(--sketch-stroke) dashed var(--sketch-muted); border-radius: var(--sketch-wobble); }
+    [data-sketch] .rp_drop small { color: var(--sketch-muted); font-size: 13px; }
+    [data-sketch] .rp_or { display: flex; align-items: center; gap: 12px; color: var(--sketch-muted); }
+    [data-sketch] .rp_or::before, [data-sketch] .rp_or::after { content: ""; flex: 1; border-top: 1px solid var(--sketch-muted); }
+    [data-sketch] .rp_box { position: relative; }
+    [data-sketch] .rp_list { position: absolute; z-index: 10; left: 0; right: 0; top: calc(100% + 8px); max-height: 300px; overflow-y: auto; padding: 8px; display: grid;
+      background: var(--sketch-page); border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 12px 8px 14px 9px; }
+    [data-sketch] .rp_list .sketch-avatar { width: 28px; height: 28px; font-size: 11px; }
+    [data-sketch] .rp_dots { display: flex; justify-content: center; gap: 6px; padding: 16px; }
+    [data-sketch] .rp_dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--sketch-ink); }
+    @keyframes rp_wave { 0%, 40%, 100% { transform: none; } 20% { transform: translateY(-8px); } }
+      [data-sketch] .rp_dots i { animation: rp_wave 1500ms cubic-bezier(.05, .2, .35, 1) infinite; }
+      [data-sketch] .rp_dots i:nth-child(2) { animation-delay: 100ms; }
+      [data-sketch] .rp_dots i:nth-child(3) { animation-delay: 200ms; }
+    [data-sketch] .rp_actions > * { flex: 1 1 0; }
+    @media (max-width: 599px) { [data-sketch] .rp_actions > * { flex: 1 1 100%; } }
 </style>
 <body data-sketch>
 
@@ -260,6 +284,12 @@
 <section data-state="sheet-search-first-no-match">
 <div data-screen="catalogue_top" data-show="sheet none"></div>
 </section>
+
+<section data-state="page-start"></section>
+<section data-state="page-loading" data-show="loading"></section>
+<section data-state="page-search-open" data-show="list"></section>
+<section data-state="page-results" data-show="list" data-typed="no"></section>
+<section data-state="page-no-match" data-show="list" data-typed="Quay Films"></section>
 
 <script>
 /* The screens of a pattern sketch. This script runs before the kit script.
@@ -521,4 +551,78 @@
   document.addEventListener('change', event => { if (event.target.matches('input[name$="person"]')) count(event.target.closest('.phone_sheet')); });
 })();
 
+<script>
+/* More glyphs for the kit: each is one path on the 24 px grid of the kit icons. */
+  window.sketchGlyphs = {
+    mail: 'M3 6h18v12H3zM3 7l9 6 9-6',
+  };
+  const recipients = ['Northwind Supply', 'Harbor Print', 'Lena Ortiz', 'Nordic Paper', 'City Tax Office', 'Cloud Hosting'];
+  const initials = name => name.split(' ').map(w => w[0]).join('').slice(0, 2);
+
+  function fill(section) {
+    const id = section.dataset.state, ds = section.dataset;
+    section.innerHTML = `
+      <header class="rp_top"><strong>[Product]</strong><span class="sketch-spacer"></span><button class="sketch-icon-button" type="button" aria-label="Close and go back" data-sketch-toast="The payment closes, and the page before it returns (sample)"><i data-icon="close"></i></button></header>
+      <main class="sketch-narrow" style="--width:520px">
+        <h1>Who do you want to pay?</h1>
+        <button class="rp_drop" type="button" data-sketch-toast="A file choice for the bill opens (sample)"><i data-icon="upload"></i><b>Upload a bill</b><small>Drop a file here. The recipient and the amount are read from it.</small></button>
+        <div class="rp_or">or</div>
+        <div class="rp_box">
+          <label class="sketch-field">Recipient <input class="sketch-input" type="search" role="combobox" aria-expanded="false" aria-controls="list_${id}" autocomplete="off" placeholder="Search by name" data-search></label>
+          <div class="rp_list" id="list_${id}" role="listbox" aria-label="Recipients" hidden></div>
+        </div>
+        <div class="sketch-row rp_actions"><button class="sketch-button secondary" type="button" data-sketch-toast="The form for a new recipient opens (sample)"><i data-icon="plus"></i>Create recipient</button><button class="sketch-button secondary" type="button" data-sketch-toast="The form for an invite opens (sample)"><i data-glyph="mail"></i>Invite recipient</button></div>
+      </main>`;
+    const $ = sel => section.querySelector(sel), search = $('[data-search]'), list = $('.rp_list');
+    let loaded = ds.show === 'list', timer = null;
+
+    function rows() {
+      const typed = search.value.trim(), lower = typed.toLowerCase();
+      const mark = name => { const at = name.toLowerCase().indexOf(lower); return typed && at >= 0 ? `${name.slice(0, at)}<u>${name.slice(at, at + typed.length)}</u>${name.slice(at + typed.length)}` : name; };
+      const found = recipients.filter(r => r.toLowerCase().includes(lower));
+      list.innerHTML = found.map(r => `<button class="sketch-menu-item" type="button" role="option" data-pick="${r}"><span class="sketch-avatar" aria-hidden="true">${initials(r)}</span><span>${mark(r)}</span></button>`).join('')
+        + (typed ? `<button class="sketch-menu-item" type="button" role="option" data-sketch-toast="The form for a new recipient opens with this name (sample)"><i data-icon="plus"></i>Create recipient: ${typed}</button><button class="sketch-menu-item" type="button" role="option" data-sketch-toast="The form for an invite opens with this name (sample)"><i data-glyph="mail"></i>Invite recipient: ${typed}</button>` : '');
+      window.initSketch?.();
+    }
+    function open(move) {
+      if (!list.hidden && !list.querySelector('.rp_dots')) { rows(); return; }
+      list.hidden = false;
+      search.setAttribute('aria-expanded', 'true');
+      if (!loaded) {
+        list.innerHTML = '<div class="rp_dots" role="status" aria-label="The recipients load"><i></i><i></i><i></i></div>';
+        if (id === 'page-loading') return;
+        timer = setTimeout(() => { loaded = true; rows(); slide(); }, 400);
+        return;
+      }
+      rows();
+      if (move) slide();
+    }
+    function slide() {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      list.animate([{transform: 'translateY(-8px)'}, {transform: 'none'}], {duration: 500, easing: 'cubic-bezier(0.32, 0.72, 0, 1)'});
+    }
+    function close() { clearTimeout(timer); list.hidden = true; search.setAttribute('aria-expanded', 'false'); }
+
+    search.addEventListener('focus', () => open(true));
+    search.addEventListener('click', () => open(true));
+    search.addEventListener('input', () => open(false));
+    section.addEventListener('keydown', e => { if (e.key === 'Escape' && !list.hidden) { close(); e.preventDefault(); } });
+    section.addEventListener('pointerdown', e => { if (!e.target.closest('.rp_box')) close(); });
+    list.addEventListener('click', e => {
+      const pick = e.target.closest('[data-pick]');
+      if (pick) { search.value = pick.dataset.pick; close(); sketchToast(`The payment steps open for ${pick.dataset.pick} (sample)`, search); }
+    });
+    section.rp_start = () => {
+      if (ds.typed) search.value = ds.typed;
+      if (ds.show === 'loading') open(false);
+      if (ds.show === 'list') { list.hidden = false; rows(); }
+    };
+  }
+
+  document.querySelectorAll('[data-state]').filter(section => ['page-start','page-loading','page-search-open','page-results','page-no-match'].includes(section.dataset.state)).forEach(fill);
+</script>
 <script src="../../../assets/sketch.js"></script>
+
+<script>
+document.querySelectorAll('[data-state]').filter(section => ['page-start','page-loading','page-search-open','page-results','page-no-match'].includes(section.dataset.state)).forEach(section => section.rp_start());
+</script>

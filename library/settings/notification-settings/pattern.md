@@ -106,3 +106,54 @@ The source is a picture, and a picture shows no motion. So the sketch plays no t
 - No fact of this pattern was checked in a real app.
 - Keep these parts when the look changes: the status line on each row, one page for each kind, and the save at once.
 - The sketch keeps no brand, colour, text or picture of the source. The sample events are fabricated.
+
+### `by-group` — Notification settings by group
+
+Best for: a product that sends many kinds of event, more than a person wants to read in one list, on 2 channels. The page shows a few groups of events, and a person opens one group to choose its events for each channel.
+
+Row opens: in place. A row opens a dialog over the page, and the page stays behind it. The record format has no value for a dialog, so this is the nearest value.
+
+Related: `settings/notification-settings` has one page for each kind of event, with one switch for each channel. `settings/notification-settings` has one page for each channel. This page has one dialog for each group of events, with the channels as headings. `settings/fact-rows` is a page of facts that a person edits in a dialog. `notifications/updates-panel` and `data/filterable-list` show what the product sends.
+
+#### States
+
+- `by-group-overview`: the title, then 3 blocks. The first block is one framed line that says where the e-mails go, with the button "Edit e-mail". The second block has 3 cards side by side. The third block is one framed list of rows. Each card and each row shows a badge for each channel that is on. A row has an arrow at its right end. Opens on: the link of the settings.
+- `by-group-group-edit`: a dialog over the page, which stays behind it. The dialog has the name and the line of the group, then one heading for each channel. Below a heading stands one switch for each event, with the switch before the name. An event with a limit has a small amount field below its name, with the currency sign before the amount. One button "Done" closes the dialog. Opens on: "Edit" on a card.
+- `by-group-group-some-off`: the dialog of a group where 2 switches of one channel are off. Opens on: "Edit" on a card.
+- `by-group-group-long`: the dialog of a group with 9 switches for one channel and 5 for the other. Some switches have one help line below the name. Opens on: "Edit" on a card.
+- `by-group-group-one-channel`: the dialog of a group that has only one channel. It has one heading and 2 switches. Opens on: a click on a row.
+- `by-group-address-edit`: a small dialog with the title "Notification e-mail". One line says who can see the address, with a link to the list of the person's addresses. A field with a list holds the address, and a hint stands below it. "Cancel" and "Save" are at the right end, and "Save" is off. Opens on: "Edit e-mail".
+- `by-group-address-saved`: the dialog is closed, the framed line shows the new address, and a short message says that the address is saved. Drawn by the agent, because a saved address changes the data of the account. The source shows no such state. Opens on: "Save".
+- `by-group-address-error`: the dialog stays, and one line below the field says that the address was not saved. The line takes the place of the hint, so no part moves. Drawn by the agent, because the capture saved nothing. The source shows no such state. Opens on: "Save", when the save fails.
+
+#### Transitions
+
+- `by-group-overview` to `by-group-group-edit`, `by-group-group-some-off`, `by-group-group-long`, `by-group-group-one-channel` or `by-group-address-edit`, and back. Trigger: a click on "Edit" or on a row, then "Done", "Cancel", Escape or a click outside the dialog. Moves: the dialog shows and goes at once. 0 ms, none. estimated. The recorder read no transition on a dialog in the 5 steps that open one. It can miss a transition that is shorter than its interval.
+- A switch. Trigger: a click on the switch. Moves: the knob of the kit switch. 160 ms, ease. estimated. The capture pressed no switch, so the source value is not known.
+- `by-group-address-edit` to `by-group-address-saved` and to `by-group-address-error`. Moves: the dialog goes, or the error line shows, at once. 0 ms, none. estimated. Drawn by the agent.
+
+#### Hard Cases
+
+- A channel that is off for a group: the card or the row shows no badge for it. The source shows rows with one badge and rows with 2.
+- A channel that a group does not have: the dialog has no heading for it. The source shows a group with "Email" only.
+- Some events of a channel off: the badge of the channel stays, because one event or more is on. The source shows this for the group of `by-group-group-some-off`.
+- Each event of a group off: not known. The sketch shows the muted word "Off" in the place of the badges, so the row is not empty.
+- An amount with its switch off: not known. The capture shows each amount with its switch on. In the sketch the field stays.
+- Many events: the head and the button of the dialog stay, and the switches scroll. Drawn by the agent. The source picture is 1309 px high, and the dialog with 14 switches fits in it.
+- One address only: not known. The capture did not open the list of the field.
+- Narrow screen: the capture has no narrow picture. Drawn by the agent: the cards go one below the other, and the badges of a row go below its text.
+
+#### Notes
+
+- The page answers 2 questions in one look: where the messages go, and which groups reach the person on which channel. The events are one step away.
+- A change of a switch has no "Save". The button of the dialog is "Done", and it only closes the dialog. The address is a different case: it has "Cancel" and "Save", and "Save" is off until the address changes.
+- The channels are headings in the dialog, not columns. So a channel can have events that the other channel does not have, and an event can have its own limit for each channel.
+- The 3 groups that a person must not miss are cards, and the other groups are rows. The cards cost more room, so the page keeps them for a few groups.
+- The line about the address names the workspace, because a person can have a different address for each workspace.
+- What moves: a badge that goes moves no part, because the place of the badges keeps its width. The error line takes the place of the hint.
+- In the sketch the third address of the list fails, so that the error state has a way in. A product shows the error when its server refuses the save.
+- The capture changed no value. So these parts are drawn by the agent: the switches that change the badges of the page behind the dialog, the word "Off", the scroll of a long dialog, and "Save" that turns on after a change. The source shows "Save" off before a change.
+- The badge of the source has a small icon before its word, and a green colour. The sketch has the badge of the kit with the word only.
+- The sketch draws no side list of the settings. `settings/fact-rows` and `layouts/app-frame` hold it.
+- Local components: `sketch-button quiet` is the button "Edit e-mail". `sketch-input-group` with `sketch-addon` is the amount field with the currency sign.
+- Parts of the source that the sketch leaves out: the names of the source's groups and events. The sketch has 7 rows, and the source has more than 12.

@@ -12,6 +12,47 @@ Each variation is for the owner to confirm.
 - `flat`: the states `list`, `row-hover` and the 5 menu states. One list in the order of the sort button, with no heading. It is better when a person has fewer than about 10 tasks, because the person sees the most urgent task first.
 - `grouped`: the state `grouped`. One heading for each kind or each area. It is better when a person has many tasks and does the tasks of one kind in one sitting, such as all receipts.
 
+### `fixed-groups` — Ticket list by turn
+
+Best for: a customer portal of a support team, where a customer sees each ticket of the account in groups by who must act next.
+
+Row opens: in a pane. The pane pushes the list to the left. `data/list-with-pane` draws the pane.
+
+Related: `data/list-with-pane` is the pane that a row opens. `navigation/action-menu` is the button at the right end of the tool line. `data/filter-bar` draws a line of filter buttons. `data/kanban` shows groups of records as columns of cards. `data/table-view-menus` groups a table by a field that the person chooses. `data/table-pager` draws the foot of a long table. `data/empty-state` is the page before the first record.
+
+#### States
+
+- `fixed-groups-list`: the list with its 3 groups open. A top line has the logo and the avatar of the customer. 3 tabs follow: the tickets, the tasks and the members. A tool line has the filters at the left, and a search button and the new-ticket button at the right. One table follows. Each group starts with a group row: a glyph, the name of the group, the count in brackets, and a chevron at the right end. The groups are "On the team", "On you" and "Closed". A ticket row has the number, the requester with an avatar, the title, 2 tags and the age. Opens on: the address of the portal.
+- `fixed-groups-group-folded`: the rows of the first group are hidden. Its group row stays, with the count. Opens on: a click on a group row.
+- `fixed-groups-row-open`: one row has an outline. The pane has the right 74% of the window. The list keeps the left 26%, and the window cuts its right part. Opens on: a click on a ticket row.
+
+#### Transitions
+
+- `fixed-groups-list` to `fixed-groups-row-open`. Trigger: a click on a ticket row. Moves: the outline of the row shows at once, in the same video frame as the click. estimated from the video. The motion of the pane is a part of `data/list-with-pane`.
+- `fixed-groups-row-open` to `fixed-groups-list`. Trigger: the close button of the pane, or Escape. Moves: nothing. The list is back at once, in 2 video frames or less. estimated from the video.
+- `fixed-groups-list` to `fixed-groups-group-folded`. Trigger: a click on a group row. Moves: nothing in the sketch. The capture did not fold a group, so the source value is not known.
+- `transitions.json` is empty, because the sketch plays no motion.
+
+#### Hard cases
+
+- A group with no ticket: the group row stays and shows the count 0. The source shows "Closed (0)" this way.
+- No ticket in each group: the capture does not show it. Use `data/empty-state`.
+- Many closed tickets: the capture does not show it. A fold of the group "Closed" keeps the 2 other groups near the top. `data/table-pager` draws a foot for a long table.
+- Long title: the title cell wraps. The other cells keep their place.
+- Tickets of other people of the same account: the column of the requester tells them apart.
+- Narrow screen: the video is 1920 px wide, so the source is not known. Below 600 px the sketch shows each ticket as a small block, with no head row. Below 1000 px the pane takes the place of the list.
+
+#### Notes
+
+- The groups say whose turn it is, in the words of the customer. They do not show the status names of the team. A customer sees at once which tickets wait for an answer of the customer.
+- The order of the groups is fixed: the team, the customer, closed. The order is the same when a group is empty.
+- Drawn by the agent, because one ink cannot show 2 colours. The 2 open groups of the source have the same glyph in 2 colours. The sketch gives each group its own glyph: a clock, a reply arrow and a check in a circle.
+- Drawn by the agent, because the capture did not press these controls: the fold of a group, the change of the order at the head "Created", and the layout below 1000 px. The source shows a chevron on each group row and an arrow in the head "Created".
+- The capture did not press the avatar and the search button. In the sketch, each shows a short message.
+- Parts of other patterns are plain boxes: the filters (`data/filter-bar`), the new-ticket button (`navigation/action-menu`) and the pane (`data/list-with-pane`).
+- Left out, because only the source has it: the foot line with the logo of the vendor.
+- Local components: none. Glyphs: `arrow-down`, `clock`, `reply`, `check-circle`.
+
 ## States
 
 - `list`: the title, then one line of 5 buttons. The status, the area and the kind are at the left. The group button and the sort button are at the right, each with an icon before its value. Each button shows its value and an arrow down. Each row has a small icon for the kind, the action, what the task is about, and the due date at the right end. A row can have a small badge before the date, such as "Expires in 12 days". Opens on: the Tasks link of the side list.

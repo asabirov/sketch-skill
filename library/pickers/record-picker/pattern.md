@@ -140,3 +140,42 @@ Related: `pickers/record-picker` keeps the search field at the bottom of the she
 - The sketch draws people as sample records. The source lists the assistants of that app, with their pictures and marks. The marks are in `communication/avatar-badges`.
 - The screen behind the sheet is not part of this pattern. The sketch draws it as a plain box.
 - The designer drew this pattern from `pickers/record-picker`. The source keeps the search field at the bottom of the sheet.
+
+### `page` — Recipient picker
+
+Best for: the first screen of a payment, where a person names who gets the money, or gives a bill that names them.
+
+Row opens: on the record's own page. A choice in the list opens the next step of the payment for that recipient.
+
+Related: `tasks/task-steps` shows the steps after this screen. `tasks/task-form` is the form behind Create recipient. `data/record-table` is the full list of recipients. `data/document-match` matches an uploaded document to a record.
+
+#### States
+
+- `page-start`: a full page with a close button and no navigation. It has a question as the title, a drop zone for a bill, the word "or", a search field for a recipient, and 2 buttons: Create recipient and Invite recipient. Opens on: Send in the menu of the top bar.
+- `page-loading`: 3 dots move in a wave below the search field while the recipients load. The recorder read the animation. No source picture shows it, so its place is drawn. Opens on: the first focus in the search field.
+- `page-search-open`: a list of the recipients opens below the search field. Opens on: focus in the search field, after the recipients load.
+- `page-results`: the list shows only the recipients that match the typed letters, with the matched letters underlined. The last 2 rows create or invite a recipient with the typed name. Opens on: typed letters.
+- `page-no-match`: the list has only the 2 rows that create or invite a recipient with the typed name. The source shows no such state, so it is drawn. Opens on: typed letters that match no recipient.
+
+#### Transitions
+
+- `page-start` to `page-loading`. Trigger: focus in the search field. Moves: 3 dots move up and down, each 100 ms after the dot before it (animation rp_wave). 1500 ms for one cycle, cubic-bezier(0.05, 0.2, 0.35, 1), delays of 0, 100 and 200 ms. measured.
+- `page-loading` to `page-search-open`. Trigger: the recipients arrive. Moves: a container moves (transform). 500 ms, cubic-bezier(0.32, 0.72, 0, 1). measured duration and easing. The recorder does not say which part moves. The sketch moves the list down by 8 px to its place: estimated.
+- `page-search-open` to `page-results`. Trigger: a typed letter. Moves: nothing. The list changes at once. estimated.
+
+#### Hard Cases
+
+- A new recipient: the typed name stays, and the last rows of the list offer to create or to invite that name. The person does not type it again.
+- Many recipients: the list scrolls in its own box.
+- Two recipients with the same name: the source does not show it. A product can add the bank or the last payment to each row.
+- A bill in place of a name: the drop zone reads the recipient and the amount from the file. See `data/document-match`.
+- Slow network: the dots show below the field until the recipients arrive.
+- Narrow screen: at 390 px the 2 buttons stack, and the list takes the width of the field.
+
+#### Notes
+
+- The page has no navigation. A payment is one task, and the close button is the only way out.
+- The search field is a search and a create in one. A person who types a new name is already one click from the create form.
+- Create makes the recipient now. Invite asks the recipient to enter their own bank details. Both stay visible below the field.
+- Invite has an envelope glyph, because the invite goes by e-mail. New glyph in this sketch: `mail`.
+- Left out, because only the source has it: the product mark with the company name at the top left.

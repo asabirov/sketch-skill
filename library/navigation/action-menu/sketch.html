@@ -15,10 +15,36 @@
 <style>
   [data-sketch] .mm_line { height: 0; margin: 4px 0; border-top: 1px solid var(--sketch-muted); }
   [data-sketch] .mm_part { padding: 16px; border: 1px dashed var(--sketch-muted); border-radius: var(--sketch-wobble); color: var(--sketch-muted); }
+
+  /* Variation in-list-head */
+  /* A box with the class pattern_part stands for a part that another pattern draws. It names the part and that pattern. */
+    [data-sketch] .pattern_part { display: grid; gap: 2px; place-content: center; justify-items: center; min-width: 200px; padding: 16px; text-align: center; }
+    [data-sketch] .pattern_part > * { padding: 0 8px; background: var(--sketch-page); }
+    [data-sketch] .pattern_part b { color: var(--sketch-ink); }
+    /* A small box of the same kind, for a part in a line. */
+    [data-sketch] .pattern_part.small { display: inline-grid; min-width: 0; min-height: 32px; padding: 2px 4px; font-size: 13px; }
+    [data-sketch] .nm_page { max-width: 1280px; gap: 16px; }
+    [data-sketch] .nm_list { min-height: 320px; }
+    [data-sketch] .nm_button .sketch-icon { width: 16px; height: 16px; }
+    @media (max-width: 599px) {
+      [data-sketch] .nm_tools .sketch-spacer { display: none; }
+      [data-sketch] .nm_tools > :first-child { flex: 1 1 100%; }
+      [data-sketch] .nm_tools > .nm_button { margin-left: auto; }
+    }
 </style>
 <body data-sketch>
 <section data-state="closed"></section>
 <section data-state="menu-open" data-open></section>
+
+<section data-state="in-list-head-closed">
+  <div data-screen="part" data-show="closed"></div>
+</section>
+<section data-state="in-list-head-menu-open">
+  <div data-screen="part" data-show="menu-open"></div>
+</section>
+<section data-state="in-list-head-one-form">
+  <div data-screen="part" data-show="one-form"></div>
+</section>
 
 <template id="page">
   <header class="sketch-bar">
@@ -42,6 +68,24 @@
   </main>
 </template>
 
+<template id="part">
+<main class="sketch-main nm_page">
+  <h1 class="sketch-chart-data">Tickets</h1>
+  <div class="sketch-row nm_tools">
+    <span class="sketch-placeholder pattern_part small"><span>Filters. Pattern: data/filter-bar</span></span>
+    <span class="sketch-spacer"></span>
+    <button class="sketch-icon-button" type="button" aria-label="Search the tickets" data-sketch-toast="A search field opens (sample)"><i data-icon="search"></i></button>
+    <button class="sketch-button nm_button" type="button" data-sketch-popover="forms">New ticket<i data-icon="chevron-down"></i></button>
+    <div class="sketch-menu" id="forms" aria-label="New ticket" data-part="menu-open one-form">
+      <button class="sketch-menu-item" type="button" data-sketch-toast="The page of the form opens. Pattern: tasks/task-form (sample)">Report a problem</button>
+      <button class="sketch-menu-item" type="button" data-part="!one-form" data-sketch-toast="The page of the form opens. Pattern: tasks/task-form (sample)">Ask a question</button>
+      <button class="sketch-menu-item" type="button" data-part="!one-form" data-sketch-toast="The page of the form opens. Pattern: tasks/task-form (sample)">Ask for a feature</button>
+    </div>
+  </div>
+  <div class="sketch-placeholder pattern_part nm_list"><b>Ticket list</b><span>Pattern: data/filterable-list</span></div>
+</main>
+</template>
+
 <script>
   /* More glyphs for the kit: each is one path on the 24 px grid of the kit icons. */
   window.sketchGlyphs = {
@@ -49,10 +93,80 @@
     swap: 'M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4',
     request: 'M5 5v14M20 12H9M13 8l-4 4 4 4',
   };
-  document.querySelectorAll('[data-state]').forEach(section => {
+  document.querySelectorAll('[data-state]').filter(section => ['closed','menu-open'].includes(section.dataset.state)).forEach(section => {
     const id = section.dataset.state;
     section.innerHTML = document.getElementById('page').innerHTML.replaceAll('__s__', id);
     if ('open' in section.dataset) section.querySelector(`#move_${id}`).setAttribute('data-open', '');
   });
+</script>
+<script>
+/* Screens of a pattern sketch. This script runs before the kit script.
+   A block with data-screen takes a copy of the <template> with that id. Its data-show names the parts that the state shows.
+   In a template, data-part="name" shows an element only with that part, and "!name" only without it. On a menu, a popover or a
+   dialog, the part opens it. data-select-in="name" selects a tab or an option, data-current-in="name" marks the open row, and
+   data-off-in="name" clears a checkbox, and data-check-in="name" chooses a radio. A tab that is a link, and a button or an option with data-go, change the state.
+   A block with data-toast shows that toast when its state opens. */
+(() => {
+  const has_part = (shown, names) => {
+    const list = names.split(' '), wanted = list.filter(name => name[0] !== '!');
+    return list.every(name => name[0] !== '!' || !shown.includes(name.slice(1))) && (!wanted.length || wanted.some(name => shown.includes(name)));
+  };
+  document.querySelectorAll('[data-screen]').forEach((block, index) => {
+    const copy = document.getElementById(block.dataset.screen).content.cloneNode(true);
+    const shown = (block.dataset.show || '').split(' ');
+    ['id', 'name', 'aria-controls', 'aria-labelledby', 'data-sketch-popover', 'data-sketch-open'].forEach(name =>
+      copy.querySelectorAll(`[${name}]`).forEach(node => node.setAttribute(name, `s${index}_${node.getAttribute(name)}`)));
+    copy.querySelectorAll('[data-part]').forEach(part => {
+      const on = has_part(shown, part.dataset.part);
+      if (part.matches('.sketch-menu, .sketch-popover, dialog')) part.toggleAttribute('data-open', on);
+      else part.hidden = !on;
+    });
+    copy.querySelectorAll('[data-select-in]').forEach(node => {
+      if (!has_part(shown, node.dataset.selectIn)) return;
+      if (node.matches('option')) { node.setAttribute('selected', ''); return; }
+      node.parentElement.querySelectorAll('[aria-selected]').forEach(other => other.setAttribute('aria-selected', 'false'));
+      node.setAttribute('aria-selected', 'true');
+    });
+    copy.querySelectorAll('[data-current-in]').forEach(node => { if (has_part(shown, node.dataset.currentIn)) node.setAttribute('aria-current', 'true'); });
+    copy.querySelectorAll('[data-off-in]').forEach(box => { if (has_part(shown, box.dataset.offIn)) box.checked = false; });
+    copy.querySelectorAll('[data-check-in]').forEach(box => { if (has_part(shown, box.dataset.checkIn)) box.setAttribute('checked', ''); });
+    block.append(copy);
+  });
+  /* The kit selects a clicked tab in the state that the reader leaves. Each state gets its own tab and option back. */
+  const link_tabs = [...document.querySelectorAll('a[role="tab"]')].map(tab => [tab, tab.getAttribute('aria-selected') === 'true']);
+  addEventListener('hashchange', () => {
+    link_tabs.forEach(([tab, chosen]) => tab.setAttribute('aria-selected', String(chosen)));
+    const block = document.querySelector(`[data-state="${location.hash.slice(1)}"] [data-screen][data-toast]`);
+    const toast = document.querySelector('.sketch-toast');
+    if (block) sketchToast(block.dataset.toast); else if (toast) toast.hidden = true;
+  });
+  /* The capture phase keeps the kit from pressing a chip in the state that the reader leaves.
+     A sample link with the address "#" leads nowhere, so it keeps the state. Without this, it opens the first state. */
+  document.addEventListener('click', event => {
+    if (event.target.closest('a[href="#"]')) event.preventDefault();
+    const button = event.target.closest('button[data-go]');
+    if (!button) return;
+    event.stopPropagation();
+    location.hash = button.dataset.go;
+  }, true);
+  document.addEventListener('change', event => {
+    const to = event.target.selectedOptions?.[0].dataset.go;
+    if (!to) return;
+    event.target.selectedIndex = Math.max(0, [...event.target.options].findIndex(option => option.defaultSelected));
+    location.hash = to;
+  });
+})();
+/* A choice in the sort control fills in 80 ms. Then its state opens, and each control gets the choice of its own state back. */
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  document.addEventListener('change', event => {
+    const radio = event.target.closest('[data-sort]');
+    if (!radio) return;
+    setTimeout(() => {
+      location.hash = radio.dataset.sort;
+      document.querySelectorAll('[data-sort]').forEach(other => { other.checked = other.defaultChecked; });
+    }, reduce.matches ? 0 : 120);
+  });
+})();
 </script>
 <script src="../../../assets/sketch.js"></script>

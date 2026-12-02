@@ -36,3 +36,112 @@ The section is split. The text column holds the title at its top and the list at
 - The dot, the bold title and the open text mark the same item. The source uses all 3.
 - The sketch has one part that the kit lacks: `sketch-media-button`. It adds the glyphs `play` and `pause`.
 - The words and the names of the areas are sample content. The product pictures of the source are not in the sketch.
+
+## Variations
+
+### `tabs` — Feature preview tabs
+
+Best for: a visitor of a public product page compares 4 or 5 areas of a product in one place, each with a wide preview.
+
+Row opens: in place. A tab shows its preview and its caption below the row of tabs.
+
+Related: `data/catalog` is a row of tabs over records in an app. `marketing/feature-preview` changes a preview from a list at its side. `marketing/feature-preview` shows steps with a counter.
+
+#### States
+
+- `tabs-default`: a title of 2 lines in the middle. A row of 4 text tabs follows in the middle, and the first tab has a line below it. One wide preview is below the tabs. A caption is below the preview in the middle: a bold title and 2 lines of muted text. Opens on: page load, or the first tab.
+- `tabs-people`: the second tab has the line. The preview and the caption show the second area. The source shows no such state: the capture has only the first tab. The agent drew it from the first tab. Opens on: the second tab.
+- `tabs-reports`: the third tab has the line. The source shows no such state. Opens on: the third tab.
+- `tabs-rules`: the fourth tab has the line. The source shows no such state. The agent drew it, so that each tab works. Opens on: the fourth tab.
+
+#### Transitions
+
+- The capture measured no transition between the tabs. `transitions.json` is empty. Each change shows at once in the sketch.
+
+#### Hard Cases
+
+- No layout shift: the preview has a fixed ratio, and the caption keeps the height of the longest caption. The tabs do not move.
+- Narrow screen: the row of tabs scrolls sideways inside its own box when it does not fit. The preview is less wide and taller. The agent drew this, because the capture has no phone picture of this section.
+- 5 tabs: one page of the source has 5 tabs in the row. The layout is the same.
+- Keyboard: the row is a tab list. The arrow keys move between the tabs, and the focus stays on the tab.
+- Slow network and errors: the section loads with the page. The source shows no loading state and no error state.
+
+#### Notes
+
+- Keep a tab to one or 2 words. The caption holds the sentence.
+- Keep the caption below the preview and in the middle. The source has no text beside the preview.
+- The tabs are the tabs of the kit, in the middle of the row.
+- The words, the names and the numbers are sample content. The pictures of the source are not in the sketch.
+
+### `steps-carousel` — Product tour carousel
+
+Best for: a visitor of a public product page follows the 3 steps of one task, with one large preview for each step.
+
+Row opens: in place. A step, or an arrow button, shows the preview of that step in the same place.
+
+Related: `marketing/feature-preview` moves a row of wide slides. `marketing/feature-preview` changes a preview from a row of tabs. `data/card-strips` is a row of cards that scrolls sideways.
+
+#### States
+
+- `steps-carousel-default`: a title in the middle, then the preview of the first step with a round play button on its lower left corner. The 3 steps are below, each with a title and 2 or 3 lines of text. The first step has dark text, and the other steps are muted. The counter shows "01 / 03". The arrow before is off. Opens on: page load, the first step, or the arrow before on the second step.
+- `steps-carousel-slide-next`: the preview of the second step. The second step has dark text. The counter shows "02 / 03", and the 2 arrows are on. Opens on: the next arrow on the first step, or the second step.
+- `steps-carousel-slide-pick`: the preview of the third step. The third step has dark text. The counter shows "03 / 03". Opens on: the third step, or the next arrow on the second step.
+
+#### Transitions
+
+- One step to a different step. Trigger: click on a step or on an arrow. Moves: the new number of the counter comes in from below, with the animation `P9cRfq_in-from-below`. 500 ms, cubic-bezier(0.33, 1, 0.68, 1). measured.
+- The capture did not measure the change of the preview. The sketch changes it at once.
+- The text of the steps changes its ink at once.
+
+#### Hard Cases
+
+- No layout shift: the preview has a fixed ratio, and the 3 steps are always in view. Only the ink of the steps, the number and the preview change.
+- Ends: the arrow before is off on the first step. A picture of the source shows this. The sketch also turns the next arrow off on the last step. The capture has no picture that proves this.
+- Narrow screen: the 3 steps stack below the preview. The agent drew this, because the capture has no phone picture of this section.
+- Play: the round button starts the motion of the preview and changes to a pause button. The sketch changes only the button.
+- Keyboard: each step and each arrow is a button. The focus stays on the control after the change. When an arrow turns off, the focus goes to the other arrow.
+- Reduced motion: the new number shows at once.
+- Slow network and errors: the section loads with the page. The source shows no loading state and no error state.
+
+#### Notes
+
+- Keep the 3 steps in view at each time. The visitor reads all 3 titles before the first click.
+- Keep the counter with 2 digits, such as "01 / 03", so that its width does not change.
+- The name `P9cRfq_in-from-below` is the name of the animation in the source. Keep it, because the comparison of the durations uses it.
+- The sketch has 2 parts that the kit lacks: `sketch-media-button` and `sketch-icon-button soft`. It adds the glyphs `play` and `pause`.
+- The words, the names and the numbers are sample content. The pictures of the source are not in the sketch.
+
+### `wide-slides` — Wide feature carousel
+
+Best for: a visitor of a public product page reads 2 to 4 benefits in turn, each on one wide slide with a large claim and a preview.
+
+Row opens: in place. An arrow button moves the row of slides by one slide.
+
+Related: `marketing/feature-preview` keeps all steps in view below one preview. `data/card-strips` is a row of small cards that scrolls sideways. `marketing/customer-story-carousel` changes one card in place.
+
+#### States
+
+- `wide-slides-default`: a title and one line of lead in the middle. The first slide follows, at the width of the text column. The start of the second slide shows at the edge of the page. A slide is a filled card with a claim of 3 or 4 lines in large text at its start and a preview at its end. A preview that moves has a round play button on its lower left corner. The counter shows "01 / 03". The arrow before is off. Opens on: page load, or the arrow before on the second slide.
+- `wide-slides-next`: the second slide is in view. The end of the first slide and the start of the third slide show at the 2 edges. The counter shows "02 / 03". The source shows no such state: its picture of this step shows a different section. The agent drew it from the first slide. Opens on: the next arrow.
+- `wide-slides-last`: the third slide is in view, and the next arrow is off. The source shows no such state. The agent drew it, so that each arrow works. Opens on: the next arrow on the second slide.
+
+#### Transitions
+
+- The capture measured no motion of the slides. `transitions.json` is empty. The sketch moves the row at once.
+
+#### Hard Cases
+
+- No layout shift: each slide has the same width and height. The counter and the arrows do not move.
+- Ends: the arrow before is off on the first slide. A picture of the source shows this. The sketch also turns the next arrow off on the last slide. The capture has no picture that proves this.
+- Narrow screen: the claim is above the preview in the slide. The next slide still shows at the edge. The agent drew this, because the capture has no phone picture of this section.
+- Slides out of view: a slide that is not the shown slide takes no focus and no click.
+- Extra button: one page of the source puts a main button to the demo at the end of the row of the counter.
+- Title at the start: one page of the source puts the title and the lead at the start, not in the middle.
+- Slow network and errors: the section loads with the page. The source shows no loading state and no error state.
+
+#### Notes
+
+- Keep the next slide in view at the edge. It tells the visitor that the row moves.
+- Keep the counter with 2 digits, such as "01 / 03", so that its width does not change.
+- The sketch has 2 parts that the kit lacks: `sketch-media-button` and `sketch-icon-button soft`. It adds the glyphs `play` and `pause`.
+- The words, the names and the numbers are sample content. The pictures of the source are not in the sketch.

@@ -76,6 +76,24 @@
     [data-sketch] .topic_panel { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; padding: 32px; }
     [data-sketch] .topic_cards { padding: 0 0 0 32px; border-top: 0; border-left: 1px solid var(--sketch-muted); }
   }
+
+  /* Search states */
+    /* New component: sketch-input-group. One field frame that holds an input, with a sketch-addon before it or after it. */
+    [data-sketch] .sketch-input-group { display: flex; align-items: stretch; min-height: 44px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 6px 16px 5px 15px / 15px 5px 17px 6px; color: var(--sketch-ink); }
+    [data-sketch] .sketch-input-group > .sketch-input { flex: 1; min-width: 0; min-height: 40px; border: 0; }
+    [data-sketch] .sketch-input-group > .sketch-input:focus-visible { outline: 0; }
+    [data-sketch] .sketch-input-group:focus-within { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
+    [data-sketch] .sketch-addon { display: inline-grid; place-items: center; flex: none; padding: 0 0 0 12px; color: var(--sketch-muted); white-space: nowrap; }
+    [data-sketch] .sketch-addon + .sketch-input { padding-left: 6px; }
+    /* New component: sketch-input-group line. One large field with only a line below it. Its addons are icon buttons after the value. */
+    [data-sketch] .sketch-input-group.line { align-items: center; gap: 4px; border-width: 0 0 var(--sketch-stroke); border-radius: 0; }
+    [data-sketch] .sketch-input-group.line > .sketch-input { min-height: 56px; padding: 8px 0; border-radius: 0; font-size: clamp(20px, 3vw, 28px); }
+    [data-sketch] .sketch-input-group.line:focus-within { outline: 0; border-bottom-width: 3px; margin-bottom: -1px; }
+    [data-sketch] .sketch-input-group.line > button.sketch-addon { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--sketch-ink); cursor: pointer; }
+    [data-sketch] .sketch-input-group.line > button.sketch-addon:hover { background: var(--sketch-wash); }
+    [data-sketch] .search_panel { padding: 32px 16px 24px; }
+    [data-sketch] .sketch-input-group.line > .sketch-input::-webkit-search-cancel-button { display: none; }
+      [data-sketch] .search_panel { padding: 48px 32px 32px; }
 </style>
 <body data-sketch>
 <section data-state="closed">
@@ -86,7 +104,7 @@
       <div class="pub_links"><a href="#" data-sample="Library (sample)">Library</a><a href="#" data-sample="Magazine (sample)">Magazine</a><a href="#" data-sample="Company news (sample)">Inside [Product]</a></div>
       <div class="pub_tools">
         <button type="button" class="sketch-nav-trigger" aria-expanded="false" data-go="topics-open" data-key="opener">Topics <i data-icon="chevron-down"></i></button>
-        <button type="button" class="sketch-icon-button" aria-label="Search" aria-expanded="false" data-sketch-toast="Opens the search panel. Pattern: navigation/editorial-header."><i data-icon="search"></i></button>
+        <button type="button" class="sketch-icon-button" aria-label="Search" aria-expanded="false" data-go="search-open" data-key="opener"><i data-icon="search"></i></button>
       </div>
     </nav>
     <div class="pub_panel topic_panel" data-part="panel" data-open="false" inert>
@@ -114,7 +132,7 @@
       <div class="pub_links"><a href="#" data-sample="Library (sample)">Library</a><a href="#" data-sample="Magazine (sample)">Magazine</a><a href="#" data-sample="Company news (sample)">Inside [Product]</a></div>
       <div class="pub_tools">
         <button type="button" class="sketch-nav-trigger" aria-expanded="true" data-go="closed" data-key="opener">Topics <i data-icon="chevron-down"></i></button>
-        <button type="button" class="sketch-icon-button" aria-label="Search" aria-expanded="false" data-sketch-toast="Opens the search panel. Pattern: navigation/editorial-header."><i data-icon="search"></i></button>
+        <button type="button" class="sketch-icon-button" aria-label="Search" aria-expanded="false" data-go="search-open" data-key="opener"><i data-icon="search"></i></button>
       </div>
     </nav>
     <div class="pub_panel topic_panel" data-part="panel" data-open="true">
@@ -181,9 +199,87 @@
     focus_key = 'opener';
     location.hash = 'closed';
   });
-  // A closed panel takes no focus.
-  addEventListener('hashchange', () => sections.forEach(section => { const panel = section.querySelector('.pub_panel'); panel.inert = panel.dataset.open !== 'true'; }));
+  // A closed panel takes no focus. The search field keeps its text and focus across the search states.
+  addEventListener('hashchange', () => {
+    const state = shown_section().dataset.state;
+    sections.forEach(section => { const panel = section.querySelector('.pub_panel'); panel.inert = panel.dataset.open !== 'true'; });
+    if (state === 'closed') { sections.forEach(section => { const input = section.querySelector('.search_panel .sketch-input'); if (input) input.value = input.dataset.start; }); return; }
+    const input = field(state);
+    if (input) { input.focus({ preventScroll: true }); input.setSelectionRange(input.value.length, input.value.length); }
+  });
+
+  const field = state => document.querySelector(`[data-state="${state}"] .search_panel .sketch-input`);
+  // Text in the field shows the clear button. An empty field hides it. The text and the focus stay.
+  document.addEventListener('input', event => {
+    if (!event.target.matches('.search_panel .sketch-input')) return;
+    const text = event.target.value;
+    const next = text ? 'typed' : 'search-open';
+    if (next === shown_section().dataset.state) return;
+    field(next).value = text;
+    location.hash = next;
+  });
+  document.addEventListener('click', event => {
+    if (!event.target.closest('[data-clear]')) return;
+    field('search-open').value = '';
+    location.hash = 'search-open';
+  });
+  // The capture did not send a search. The sketch names the page that follows.
+  // A sandboxed frame does not send the submit event. So the send button and the Enter key call the same code.
+  const send = () => sketchToast('Page of the results (sample)');
+  document.addEventListener('click', event => { if (event.target.closest('[data-send]')) send(); });
+  document.addEventListener('keydown', event => { if (event.key === 'Enter' && event.target.matches('form input:not([type="checkbox"])')) { event.preventDefault(); send(); } });
+
   shown_section().dataset.from = '';
 </script>
 </body>
 </html>
+
+<section data-state="search-open">
+  <p class="page_part site_part">The site header. Pattern: navigation/site-mega-menu.</p>
+  <div class="pub">
+    <nav class="pub_bar" aria-label="Publication">
+      <a href="#" data-sample="Home of the publication (sample)">Stories</a>
+      <div class="pub_links"><a href="#" data-sample="Library (sample)">Library</a><a href="#" data-sample="Magazine (sample)">Magazine</a><a href="#" data-sample="Company news (sample)">Inside [Product]</a></div>
+      <div class="pub_tools">
+        <button type="button" class="sketch-nav-trigger" aria-expanded="false" data-go="topics-open">Topics <i data-icon="chevron-down"></i></button>
+        <button type="button" class="sketch-icon-button" aria-label="Search" aria-expanded="true" data-go="closed" data-key="opener"><i data-icon="search"></i></button>
+      </div>
+    </nav>
+    <div class="pub_panel search_panel" data-part="panel" data-open="true">
+      <form class="sketch-input-group line" role="search" novalidate>
+        <input class="sketch-input" type="search" aria-label="Search the stories" placeholder="Search" autocomplete="off" value="" data-start="">
+        <button type="button" class="sketch-addon" aria-label="Clear the search" data-clear hidden><i data-icon="close"></i></button>
+        <button type="button" class="sketch-addon" aria-label="Search" data-send><i data-icon="search"></i></button>
+      </form>
+    </div>
+  </div>
+  <div class="pub_page">
+    <p class="page_part">The page of the publication. Pattern: marketing/editorial-index.</p>
+    <div class="pub_dim" data-part="dim" data-open="true" data-go="closed"></div>
+  </div>
+</section>
+
+<section data-state="typed">
+  <p class="page_part site_part">The site header. Pattern: navigation/site-mega-menu.</p>
+  <div class="pub">
+    <nav class="pub_bar" aria-label="Publication">
+      <a href="#" data-sample="Home of the publication (sample)">Stories</a>
+      <div class="pub_links"><a href="#" data-sample="Library (sample)">Library</a><a href="#" data-sample="Magazine (sample)">Magazine</a><a href="#" data-sample="Company news (sample)">Inside [Product]</a></div>
+      <div class="pub_tools">
+        <button type="button" class="sketch-nav-trigger" aria-expanded="false" data-go="topics-open">Topics <i data-icon="chevron-down"></i></button>
+        <button type="button" class="sketch-icon-button" aria-label="Search" aria-expanded="true" data-go="closed" data-key="opener"><i data-icon="search"></i></button>
+      </div>
+    </nav>
+    <div class="pub_panel search_panel" data-part="panel" data-open="true">
+      <form class="sketch-input-group line" role="search" novalidate>
+        <input class="sketch-input" type="search" aria-label="Search the stories" placeholder="Search" autocomplete="off" value="roadmap" data-start="roadmap">
+        <button type="button" class="sketch-addon" aria-label="Clear the search" data-clear><i data-icon="close"></i></button>
+        <button type="button" class="sketch-addon" aria-label="Search" data-send><i data-icon="search"></i></button>
+      </form>
+    </div>
+  </div>
+  <div class="pub_page">
+    <p class="page_part">The page of the publication. Pattern: marketing/editorial-index.</p>
+    <div class="pub_dim" data-part="dim" data-open="true" data-go="closed"></div>
+  </div>
+</section>

@@ -47,6 +47,74 @@ The capture script read each measured value from the live form at 1280 by 900 px
 
 ## Variations
 
-- `with-help`: the states of the variation `with-help`.
-- `groups`: the states of the variation `groups`.
-- `short`: the states of the variation `short`.
+- `with-help`: the states `empty`, `articles-loading`, `field-focus`, `description-focus`, `select-open` and `ready` above.
+
+### `groups` — Create recipient form
+
+Best for: a money product where a person adds a party to pay, and the product needs the legal name and the legal address of that party before the first payment.
+
+Row opens: no rows.
+
+Related: `pickers/record-picker` has the button that opens this form. `tasks/task-steps` asks for the method and the bank details after this form. `data/record-table` lists the recipients. The template `form/single-column` is a general form.
+
+#### States
+
+- `groups-form`: a full page with a close button and no navigation. The form has 2 named groups. The profile group has a choice between a person and a business, the legal name, an optional e-mail with its use below it, an optional short name with its use below it, and a switch that asks the recipient for tax documents, with an information button beside it. The address group has the country, the street, an optional second line, the city, the state and the postal code. The foot stays at the bottom with Go back and Create recipient. Opens on: Create recipient in the recipient picker or in the list of recipients.
+- `groups-errors`: each required field with no answer has a thick border and one sentence below it. A line above the foot gives the count of fields that need an answer. The source shows no error state, so the sketch draws this state. Opens on: Create recipient with empty fields.
+
+#### Transitions
+
+- `groups-form` to `groups-errors`. Trigger: Create recipient. Moves: nothing. The sentences show at once. estimated. The capture has no record for this change.
+
+#### Hard Cases
+
+- A recipient in another country: the country field changes the address fields below it. The state field shows only for a country that has states.
+- A recipient with a trade name: the legal name goes to the bank. The short name is only for the person's own lists, and the line below the field says so.
+- No e-mail: the recipient gets no receipt. The line below the field says what the e-mail is for.
+- A name that already exists: the source does not show it. A product names the recipient that has the same name and offers to open it.
+- Narrow screen: at 390 px the 2 choices of the profile stay side by side, and the foot stays at the bottom.
+
+#### Notes
+
+- The form asks only who the recipient is and where they are. It has no bank fields. The payment steps ask for the bank details with the method.
+- Each optional field has the word optional in its label and one line that says what it is for.
+- The choice between a person and a business is the first question, because it decides the meaning of the legal name.
+- The foot stays in view, so the person can save from any place in a long form.
+- Drawn by the agent, because the capture did not open it: the text behind the information button.
+- Left out, because only the source has them: the product mark with the company name and the assistant button.
+
+### `short` — Transfer form
+
+Best for: a money product where a person moves an amount between 2 of their own accounts, and needs no recipient, method or purpose.
+
+Row opens: no rows.
+
+Related: `tasks/task-steps` pays another party in steps. `pickers/rule-start-dialog` makes the rule behind the last row of this form. `data/record-table` has the button that opens this form. `pickers/option-row-cards` is the row card below the form. The template `form/single-column` is a general form.
+
+#### States
+
+- `short-form`: a full page with a close button and no navigation. One card has a heading, an amount field, an account field for the start, an account field for the end, a switch for more details, and the buttons Back and Next. The amount field has the currency sign inside its frame, before the digits. Next has a chevron after its word. Below the card, one row card leads to a transfer rule: a glyph in a round wash, the words and a chevron. Opens on: Transfer in the menu of the top bar, or Transfer funds on the accounts page.
+- `short-errors`: each empty field has a thick border and one sentence below it, after a warning mark. Each sentence moves the parts below it down by one line. The source does the same. The focus is in the first field with an error. Opens on: Next with empty fields.
+- `short-more-details`: the switch is on, and 2 optional fields show below it: the date and a note. The buttons and the row card move down by the height of the 2 fields. The source has the switch, but the capture did not turn it on. The sketch draws this state, and the 2 fields are the choice of the agent. Opens on: the switch.
+
+#### Transitions
+
+- `short-form` to `short-errors`. Trigger: Next. Moves: the sentences show at once, and the parts below each sentence move down. measured. The recorder read no transition on the form.
+- `short-form` to `short-more-details`. Trigger: the switch. Moves: the fields show at once, and the parts below them move down. estimated.
+
+#### Hard Cases
+
+- The same account in both fields: the source does not show it. The sketch removes the chosen start account from the list of the end account.
+- An amount above the balance of the start account: the source does not show it. Each row of the account list shows the balance, so the person sees the limit before the error.
+- One account only: a transfer needs 2 accounts. A product offers to open or to link a second account.
+- A wrong amount format: the sentence below the field says which format the field needs.
+- Narrow screen: at 390 px the card takes the width of the screen.
+
+#### Notes
+
+- A transfer between own accounts is one short form, not the steps of a payment. The person gives 3 answers.
+- The optional facts stay behind a switch, so the common transfer shows 3 fields.
+- The row below the card offers the rule at the moment when a person does the same transfer by hand.
+- Each error sits below its own field and says what to do.
+- New components in this sketch: `sketch-input-group` with `sketch-addon`, `sketch-row-card` and `sketch-disc`. New glyph: `repeat`.
+- Left out, because only the source has them: the product mark with the company name and the assistant button.
