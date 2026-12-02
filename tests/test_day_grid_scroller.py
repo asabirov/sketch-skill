@@ -11,7 +11,7 @@ class DayGridScrollerTest(unittest.TestCase):
     def test_record_lists_each_state_of_the_sketch(self):
         sketch = (SCROLLER / "sketch.html").read_text(encoding="utf-8")
         record = (SCROLLER / "pattern.md").read_text(encoding="utf-8")
-        for state in ("newest", "oldest", "focused", "short", "tooltip"):
+        for state in ("newest", "oldest", "focused", "short", "hover"):
             with self.subTest(state=state):
                 self.assertIn(f'data-state="{state}"', sketch)
                 self.assertIn(f"- `{state}`:", record)
@@ -23,18 +23,30 @@ class DayGridScrollerTest(unittest.TestCase):
         self.assertIn("events in the last ${weeks} weeks", sketch)
         self.assertNotIn("issue", sketch.lower())
 
-    def test_a_click_opens_the_tooltip_and_escape_or_a_press_outside_closes_it(self):
+    def test_a_hover_or_keyboard_focus_shows_the_hint_and_a_click_does_nothing(self):
         sketch = (SCROLLER / "sketch.html").read_text(encoding="utf-8")
-        self.assertIn('data-state="tooltip" data-weeks="52" data-opens="tooltip"', sketch)
-        self.assertIn("if (section.dataset.opens === 'tooltip') open_tip(last);", sketch)
-        # A button gets a click from a tap, Enter and Space, and focus stays on the day.
-        self.assertIn("cell.addEventListener('click', () => { focus_cell(cell); open_tip(cell); });", sketch)
-        self.assertIn("if (tip_cell && !event.target.closest?.('.day_cell')) close_tip();", sketch)
+        record = (SCROLLER / "pattern.md").read_text(encoding="utf-8")
+        self.assertIn('data-state="hover" data-weeks="52" data-opens="hover"', sketch)
+        self.assertIn("if (section.dataset.opens === 'hover') { hovered = last; show_tip(); }", sketch)
+        # A mouse or a pen shows the hint. A touch has no hover, so a tap shows nothing.
+        self.assertIn("if (event.pointerType === 'touch') return;", sketch)
+        self.assertIn("hovered = event.target.closest('.day_cell');", sketch)
+        self.assertIn("grid.addEventListener('pointerleave', () => { hovered = null; show_tip(); });", sketch)
+        self.assertIn("- Touch screen with no hover: no hint shows.", record)
+        # Keyboard focus shows the same hint, and Escape or a blur hides it.
+        self.assertIn("grid.addEventListener('focusin', event => { focused = event.target.closest('.day_cell'); show_tip(); });", sketch)
+        self.assertIn("grid.addEventListener('focusout', () => { focused = null; show_tip(); });", sketch)
         self.assertIn("if (tip_cell && event.key === 'Escape') close_tip();", sketch)
-        # The live region says the text once, and the drawn tooltip is not read again.
+        self.assertIn("This keeps the hint reachable without a mouse.", record)
+        # A click, a tap, Enter or Space does nothing: a day is not a button and a press takes no focus.
+        self.assertNotIn("addEventListener('click'", sketch)
+        self.assertNotIn("<button", sketch)
+        self.assertIn('<span class="day_cell" role="img" tabindex="-1"', sketch)
+        self.assertIn("grid.addEventListener('mousedown', event => { if (event.target.closest('.day_cell')) event.preventDefault(); });", sketch)
+        self.assertIn("else if (event.key !== 'Enter' && event.key !== ' ') return;", sketch)
+        # The name of the day gives the text to assistive technology, so the drawn hint is hidden.
         self.assertIn('<div class="day_tip" aria-hidden="true" hidden></div>', sketch)
-        self.assertIn('<p class="day_said" aria-live="polite"></p>', sketch)
-        self.assertIn("said.textContent = tip.textContent;", sketch)
+        self.assertNotIn("aria-live", sketch)
 
     def test_the_tooltip_stays_inside_the_block_and_points_at_its_day(self):
         sketch = (SCROLLER / "sketch.html").read_text(encoding="utf-8")
@@ -45,7 +57,7 @@ class DayGridScrollerTest(unittest.TestCase):
         self.assertIn("const below = day.top + 4 - area.top < tip.offsetHeight + arrow / 2;", sketch)
         self.assertIn("Math.min(tip.offsetWidth - arrow, Math.max(arrow, middle - area.left - left))", sketch)
 
-    def test_each_day_button_is_a_44_px_target_without_overlap(self):
+    def test_each_day_is_a_44_px_target_without_overlap(self):
         sketch = (SCROLLER / "sketch.html").read_text(encoding="utf-8")
         self.assertGreaterEqual(int(re.search(r"--cell: (\d+)px", sketch)[1]), 44)
         grid = re.search(r"\.day_grid \{([^}]*)\}", sketch)[1]

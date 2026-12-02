@@ -4,7 +4,7 @@
 
 ### Added
 
-- The pattern [`content/day-grid-scroller`](library/content/day-grid-scroller/sketch.html) covers a day grid that scrolls sideways and opens at the newest end, with its own scrollbar that always shows, sticky weekday labels, a wheel that scrolls the grid sideways until an end, and a tooltip with the date and the count of a day that a click, a tap, Enter or Space opens.
+- The pattern [`content/day-grid-scroller`](library/content/day-grid-scroller/sketch.html) covers a day grid that scrolls sideways and opens at the newest end, with its own scrollbar that always shows, sticky weekday labels, a wheel that scrolls the grid sideways until an end, and a hint with the date and the count of a day that shows on hover and on keyboard focus. A click on a day does nothing.
 
 ## 0.26.0 — 2026-11-29
 
