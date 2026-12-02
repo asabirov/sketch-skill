@@ -3,8 +3,11 @@
   Best for: a business tool with an assistant that answers questions about the person's own data and does commands. The assistant has its own page for long work, and the empty page gives the person one clear place to start.
   Row opens: no rows. The page holds one conversation.
   Related: communication/assistant-dock is the same assistant as a small window on each other page. communication/starter-prompts are the example questions. communication/assistant-history is the list of past conversations. communication/message-box is the field where the person writes.
-  Transition values, from transitions.json: the file has no record. The 2 states are 2 visits of one page. 0 ms. estimated.
-  New components, for a later kit issue: sketch-chip soft, sketch-badge soft, sketch-icon-button soft, sketch-input-group with sketch-addon. Glyphs: prompt, collapse, history, arrow-up, document, chart.
+  Transition values, from transitions.json: the file has no record. Each change shows at once. 0 ms. estimated.
+  The page owns the states from the click on an example question to the answer. A click sends the question at once.
+  Opens: communication/assistant-history. The history button opens the past conversations. The state history-open draws that list as a plain box.
+  Opens: communication/assistant-dock. The button at the top right shows the same conversation as a small window. The state window-open draws that window as a plain box.
+  New components, for a later kit issue: sketch-chip soft, sketch-badge soft, sketch-icon-button soft, sketch-input-group with sketch-addon. Glyphs: prompt, collapse, expand, history, arrow-up, document, chart.
   No value in this file is a design-system token.
 -->
 <html lang="en">
@@ -16,6 +19,7 @@
   window.sketchGlyphs = {
     prompt: 'M5 8l4 4-4 4M12 17h7',
     collapse: 'M20 4l-6 6M14 5v5h5M4 20l6-6M10 19v-5H5',
+    expand: 'M14 5h5v5M19 5l-6 6M10 19H5v-5M5 19l6-6',
     history: 'M4 5v4h4M4.600 9a8 8 0 1 1-0.600 3M12 8v4l3 2',
     'arrow-up': 'M12 19V5M6 11l6-6 6 6',
     document: 'M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5',
@@ -54,33 +58,63 @@
   [data-sketch] .apage_field > .sketch-addon { align-self: stretch; padding: 0 4px 0 14px; border-radius: 24px 0 0 24px; }
   [data-sketch] .apage_field > .sketch-icon-button.soft { margin-right: 6px; }
   [data-sketch] .apage_starts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  [data-sketch] .apage_bar [aria-expanded="true"] { background: var(--sketch-wash); }
+  /* A conversation with a message reads from the top, and the field goes to the foot of the page. */
+  [data-sketch] .apage_main.talk { grid-template-rows: 1fr auto; align-content: stretch; justify-items: stretch; max-width: 720px; padding-bottom: 24px; text-align: left; }
+  [data-sketch] .apage_talk { display: grid; align-content: start; gap: 12px; }
+  [data-sketch] .apage_asked { justify-self: end; max-width: 85%; padding: 8px 12px; border-radius: var(--sketch-wobble); background: var(--sketch-wash); }
+  [data-sketch] .apage_main.talk .apage_field { width: 100%; }
+  [data-sketch] .apage_history { width: min(320px, calc(100vw - 16px)); }
+  [data-sketch] .apage_window { position: fixed; right: 16px; bottom: 16px; display: grid; gap: 8px; width: min(384px, calc(100vw - 32px)); padding: 8px; background: var(--sketch-page); }
 </style>
 <body data-sketch>
 <section class="apage" data-state="start" data-heading="Where do you want to start?"></section>
 <section class="apage" data-state="second-visit" data-heading="Ask about your orders and your team"></section>
+<section class="apage" data-state="prompt-clicked"></section>
+<section class="apage" data-state="answered"></section>
+<section class="apage" data-state="history-open" data-heading="Where do you want to start?"></section>
+<section data-state="window-open">
+  <!-- The place that the button "Make the page a window" opens. A plain box stands for the pattern of the small window. -->
+  <main class="sketch-main"><h1>Orders</h1><div class="sketch-placeholder" style="min-height:320px">Page of the product</div></main>
+  <aside class="sketch-frame apage_window" aria-label="Assistant">
+    <div class="sketch-row"><span class="sketch-spacer"></span><button type="button" class="sketch-icon-button" aria-label="Open as a page" data-page><i data-glyph="expand"></i></button></div>
+    <div class="sketch-placeholder" style="min-height:200px;text-align:center">The same conversation as a small window. Pattern: communication/assistant-dock</div>
+  </aside>
+</section>
 
 <template id="page">
   <header class="sketch-row apage_bar">
-    <button type="button" class="sketch-icon-button" aria-label="Past conversations" data-sketch-toast="Opens the past conversations. Pattern: communication/assistant-history (sample)"><i data-glyph="history"></i></button>
+    <button type="button" class="sketch-icon-button" aria-label="Past conversations" aria-expanded="false" data-history><i data-glyph="history"></i></button>
+    <!-- The place that the history button opens. A plain box stands for the pattern of the list. -->
+    <div class="sketch-popover apage_history" id="history___state__" aria-label="Past conversations" data-only="history-open" data-open>
+      <div class="sketch-placeholder" style="min-height:160px;text-align:center">Past conversations with a search. Pattern: communication/assistant-history</div>
+    </div>
     <span class="sketch-spacer"></span>
     <span class="sketch-badge soft">Beta</span>
-    <button type="button" class="sketch-icon-button" aria-label="Make the page a window" data-sketch-toast="Shows the conversation as a small window on the page before. Pattern: communication/assistant-dock (sample)"><i data-glyph="collapse"></i></button>
+    <button type="button" class="sketch-icon-button" aria-label="Make the page a window" data-window><i data-glyph="collapse"></i></button>
   </header>
   <main class="apage_main">
-    <h1 data-heading></h1>
+    <h1 data-heading data-only="start second-visit history-open"></h1>
+    <div class="apage_talk" data-only="prompt-clicked answered" aria-live="polite">
+      <p class="apage_asked" data-question_text>Show unpaid invoices</p>
+      <p class="sketch-muted" data-only="prompt-clicked">The assistant writes an answer.</p>
+      <p data-only="answered" data-answer_text>2 invoices are unpaid. The total is 1,840.00.</p>
+      <div class="sketch-placeholder" style="min-height:160px" data-only="answered">The data of the person for this answer, at the full width</div>
+    </div>
     <form class="sketch-input-group apage_field" data-ask>
       <button type="button" class="sketch-addon" aria-label="Attach a file" data-sketch-toast="Opens the file window of the system (sample)"><i data-icon="plus"></i></button>
       <input class="sketch-input" type="text" aria-label="Question or command" placeholder="Ask a question or give a command">
       <button type="submit" class="sketch-icon-button soft" aria-label="Send"><i data-glyph="arrow-up"></i></button>
     </form>
-    <p class="sketch-muted" id="starts___state__">Try one of these examples:</p>
-    <div class="apage_starts" role="group" aria-labelledby="starts___state__">
-      <button type="button" class="sketch-chip soft" data-send><i data-glyph="prompt"></i>Show what the assistant can do</button>
-      <button type="button" class="sketch-chip soft" data-send data-only="start"><i data-glyph="document"></i>Show unpaid invoices</button>
-      <button type="button" class="sketch-chip soft" data-send data-only="start"><i data-icon="user"></i>Add a team member</button>
-      <button type="button" class="sketch-chip soft" data-send data-only="second-visit"><i data-icon="plus"></i>Open a new project</button>
-      <button type="button" class="sketch-chip soft" data-send data-only="second-visit"><i data-glyph="chart"></i>Compare the orders of 2 months</button>
-      <button type="button" class="sketch-chip soft" data-send><i data-icon="info"></i>Get support</button>
+    <p class="sketch-muted" id="starts___state__" data-only="start second-visit history-open">Try one of these examples:</p>
+    <!-- The real example questions of communication/starter-prompts. A click sends one at once. -->
+    <div class="apage_starts" role="group" aria-labelledby="starts___state__" data-only="start second-visit history-open">
+      <button type="button" class="sketch-chip soft" data-send data-answer="The assistant answers questions about your orders, your invoices and your team."><i data-glyph="prompt"></i>Show what the assistant can do</button>
+      <button type="button" class="sketch-chip soft" data-send data-answer="2 invoices are unpaid. The total is 1,840.00." data-only="start history-open"><i data-glyph="document"></i>Show unpaid invoices</button>
+      <button type="button" class="sketch-chip soft" data-send data-answer="Give the name and the role of the new member." data-only="start history-open"><i data-icon="user"></i>Add a team member</button>
+      <button type="button" class="sketch-chip soft" data-send data-answer="Give the name of the new project." data-only="second-visit"><i data-icon="plus"></i>Open a new project</button>
+      <button type="button" class="sketch-chip soft" data-send data-answer="May has 212 orders, and April has 187 orders." data-only="second-visit"><i data-glyph="chart"></i>Compare the orders of 2 months</button>
+      <button type="button" class="sketch-chip soft" data-send data-answer="Say what does not work, and the assistant finds a help page or opens a ticket."><i data-icon="info"></i>Get support</button>
     </div>
   </main>
 </template>
@@ -89,21 +123,57 @@
 <script>
   const state_sections = [...document.querySelectorAll('[data-state]')];
   const shown_section = () => state_sections.find(section => !section.hidden);
-  // Copy the page into each state. A part with data-only stays only in the states that it names.
-  state_sections.forEach(section => {
+  const state_now = () => shown_section().dataset.state;
+  // Copy the page into each state that has no content of its own. A part with data-only stays only in the states that it names.
+  state_sections.filter(section => section.matches('.apage')).forEach(section => {
     const state = section.dataset.state;
     section.innerHTML = document.getElementById('page').innerHTML.replaceAll('__state__', state);
     section.querySelectorAll('[data-only]').forEach(part => { if (!part.dataset.only.split(' ').includes(state)) part.remove(); });
-    section.querySelector('[data-heading]').textContent = section.dataset.heading;
+    const heading = section.querySelector('[data-heading]');
+    if (heading) heading.textContent = section.dataset.heading;
+    section.querySelector('.apage_main').classList.toggle('talk', !heading);
+    // In the state history-open, the history button is the trigger of the list, so the kit puts the list below it.
+    if (state === 'history-open') section.querySelector('[data-history]').dataset.sketchPopover = 'history_' + state;
   });
-  // The capture sent no question, so this pattern has no state with an answer. A question shows a message.
+  // A question goes at once: the state prompt-clicked shows it as a message. The answer comes after a load time, in the state answered.
+  // The load time is a value of the sketch, and it is no motion value. A state that opens from its address shows the sample question.
+  const load_ms = 600, typed_answer = 'This is a sample answer. A real answer uses the data of the person.';
+  let load_timer = 0;
+  function send(question, answer) {
+    if (!question.trim()) return;
+    document.querySelectorAll('[data-question_text]').forEach(part => { part.textContent = question.trim(); });
+    document.querySelectorAll('[data-answer_text]').forEach(part => { part.textContent = answer; });
+    document.querySelectorAll('[data-ask] input').forEach(field => { field.value = ''; });
+    clearTimeout(load_timer);
+    location.hash = 'prompt-clicked';
+    load_timer = setTimeout(() => { if (location.hash === '#prompt-clicked') location.hash = 'answered'; }, load_ms);
+  }
   // A sandboxed frame does not send the submit event. So the send button and the Enter key call the same code.
-  function ask(event) { event.preventDefault(); sketchToast('Sends the question. The answer shows on this page, in the place of the heading (sample)'); }
-  document.addEventListener('click', event => { if (event.target.closest('[data-ask] [type="submit"], [data-send]')) ask(event); });
-  document.addEventListener('keydown', event => { if (event.key === 'Enter' && event.target.matches('[data-ask] input')) ask(event); });
-  // The page opens with the focus in the field, so the person can type at once.
-  const focus_field = () => shown_section().querySelector('[data-ask] input').focus();
-  addEventListener('hashchange', () => requestAnimationFrame(focus_field));
+  function ask(form, event) { event.preventDefault(); send(form.querySelector('input').value, typed_answer); }
+  document.addEventListener('keydown', event => { if (event.key === 'Enter' && event.target.matches('[data-ask] input')) ask(event.target.form, event); });
+  // The history button and the window button open their places. Each place gives the page back in the state before.
+  let page_state = location.hash === '#window-open' ? 'answered' : 'start';
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-ask] [type="submit"]'), chip = event.target.closest('[data-send]');
+    if (button) ask(button.form, event);
+    else if (chip) send(chip.textContent, chip.dataset.answer);
+    else if (event.target.closest('[data-page]')) location.hash = page_state;
+    else if (event.target.closest('[data-window]')) { if (state_now() !== 'history-open') page_state = state_now(); location.hash = 'window-open'; }
+    else if (event.target.closest('[data-history]') && state_now() !== 'history-open') { page_state = state_now(); location.hash = 'history-open'; }
+    else close_history();
+  });
+  // The kit closes the list in place on the Escape key, on a click outside and on a second click on the button. Then the page goes back.
+  function close_history() {
+    if (state_now() === 'history-open' && shown_section().querySelector('.apage_history').hidden) location.hash = page_state;
+  }
+  document.addEventListener('keydown', close_history);
+  // The page opens with the focus in the field, so the person can type at once. An open place has the focus on its button.
+  function name_state() {
+    const section = shown_section();
+    section.querySelector('[data-history]')?.setAttribute('aria-expanded', section.dataset.state === 'history-open');
+    section.querySelector(section.dataset.state === 'history-open' ? '[data-history]' : '[data-ask] input, [data-page]').focus();
+  }
+  addEventListener('hashchange', () => requestAnimationFrame(name_state));
   initSketch();
-  focus_field();
+  name_state();
 </script>
