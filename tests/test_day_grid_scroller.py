@@ -38,6 +38,8 @@ class DayGridScrollerTest(unittest.TestCase):
         self.assertIn("grid.addEventListener('focusout', () => { focused = null; show_tip(); });", sketch)
         self.assertIn("if (tip_cell && event.key === 'Escape') close_tip();", sketch)
         self.assertIn("This keeps the hint reachable without a mouse.", record)
+        # A state opens after its focus listener exists, so the state `focused` opens with its hint.
+        self.assertLess(sketch.index("grid.addEventListener('focusin'"), sketch.index("if (box.clientWidth > 0) { shown = true; open(); }"))
         # A click, a tap, Enter or Space does nothing: a day is not a button and a press takes no focus.
         self.assertNotIn("addEventListener('click'", sketch)
         self.assertNotIn("<button", sketch)

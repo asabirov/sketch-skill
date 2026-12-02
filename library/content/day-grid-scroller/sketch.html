@@ -227,17 +227,6 @@
       update();
       if (section.dataset.opens === 'hover') { hovered = last; show_tip(); }
     };
-    // The build runs before the kit hides the other states, so each state opens once here. Then the
-    // first paint already holds the bar and the hint, and the page does not move.
-    if (box.clientWidth > 0) { shown = true; open(); }
-    new ResizeObserver(() => {
-      if (box.clientWidth === 0) { shown = false; return; }
-      if (!shown) { shown = true; open(); return; }
-      if (pinned) box.scrollLeft = box.scrollWidth;
-      update();
-      place_tip();
-    }).observe(box);
-
     box.addEventListener('scroll', () => {
       pinned = box.scrollLeft + box.clientWidth >= box.scrollWidth - 1;
       update();
@@ -302,6 +291,17 @@
     document.addEventListener('keydown', event => {
       if (tip_cell && event.key === 'Escape') close_tip();
     });
+
+    // The build runs before the kit hides the other states, so each state opens once here, after its
+    // listeners exist. Then the first paint already holds the bar and the hint, and the page does not move.
+    if (box.clientWidth > 0) { shown = true; open(); }
+    new ResizeObserver(() => {
+      if (box.clientWidth === 0) { shown = false; return; }
+      if (!shown) { shown = true; open(); return; }
+      if (pinned) box.scrollLeft = box.scrollWidth;
+      update();
+      place_tip();
+    }).observe(box);
   };
 
   document.querySelectorAll('[data-state]').forEach(build_section);
