@@ -31,6 +31,7 @@ The section is split. The text column holds the title at its top and the list at
 
 ## Notes
 
+- The switcher rows are the kit class `sketch-disclosure`: one row per feature, its text opens in place.
 - Keep at most 5 items. Keep each text to 3 lines, so that the list keeps its height.
 - Keep one item open at each time. A click on the open title does not close it.
 - The dot, the bold title and the open text mark the same item. The source uses all 3.

@@ -40,24 +40,30 @@
   [data-sketch] .switcher { gap: 32px 48px; }
   [data-sketch] .switcher_text { display: grid; gap: 32px; align-content: space-between; }
   [data-sketch] .switcher_list { display: grid; }
-  [data-sketch] .switcher_item { border-top: 1px solid var(--sketch-muted); }
-  [data-sketch] .switcher_item h3 { font-size: 16px; font-weight: 400; }
-  [data-sketch] .switcher_item button { position: relative; display: block; width: 100%; min-height: 44px; padding: 0; background: none; border: 0; text-align: left; cursor: pointer; }
-  [data-sketch] .switcher_item button:hover { text-decoration: underline; }
-  [data-sketch] .switcher_item[data-open="true"] button { font-weight: 600; }
-  [data-sketch] .switcher_item[data-open="true"] button::before { content: ""; position: absolute; left: -14px; top: 19px; width: 6px; height: 6px; border-radius: 50%; background: var(--sketch-ink); }
+  /* The switcher rows are the kit class sketch-disclosure: one row per feature, its text opens in place.
+     One item opens at a time; the data-open flag on the row is the open state. */
+  [data-sketch] .sketch-disclosure { --open-time:300ms; --open-ease:cubic-bezier(0, 0, 0.2, 1); --turn-time:300ms; --turn-ease:cubic-bezier(0.4, 0, 0.2, 1); border-top: 1px solid var(--sketch-muted); }
+  [data-sketch] .sketch-disclosure h3 { font-size: 16px; font-weight: 400; }
+  [data-sketch] .sketch-disclosure h3 button { position: relative; display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 0; background: none; border: 0; text-align: left; cursor: pointer; }
+  [data-sketch] .sketch-disclosure h3 button > span { flex: 1; min-width: 0; }
+  [data-sketch] .sketch-disclosure h3 button:hover > span { text-decoration: underline; }
+  [data-sketch] .sketch-disclosure h3 button > .sketch-icon { flex: none; width: 18px; height: 18px; }
+  [data-sketch] .sketch-disclosure[data-open="true"] h3 button { font-weight: 600; }
+  [data-sketch] .sketch-disclosure[data-open="true"] h3 button::before { content: ""; position: absolute; left: -14px; top: 19px; width: 6px; height: 6px; border-radius: 50%; background: var(--sketch-ink); }
+  [data-sketch] .sketch-disclosure[data-open="true"] h3 button > .sketch-icon:last-child { rotate: 180deg; }
   /* Each text keeps the height of 3 lines, so that the list keeps its height when a different item opens. */
-  [data-sketch] .switcher_more { display: grid; grid-template-rows: 0fr; }
-  [data-sketch] .switcher_item[data-open="true"] .switcher_more { grid-template-rows: 1fr; }
-  [data-sketch] .switcher_more > div { min-height: 0; overflow: hidden; }
-  [data-sketch] .switcher_more p { min-height: calc(6em + 16px); padding-bottom: 16px; color: var(--sketch-muted); }
+  [data-sketch] .collapse { display: grid; grid-template-rows: 0fr; }
+  [data-sketch] .sketch-disclosure[data-open="true"] .collapse { grid-template-rows: 1fr; }
+  [data-sketch] .collapse > div { min-height: 0; overflow: hidden; }
+  [data-sketch] .collapse p { min-height: calc(6em + 16px); padding-bottom: 16px; color: var(--sketch-muted); }
   [data-sketch] .switcher .pic { aspect-ratio: 1; height: 100%; width: 100%; }
   @media (prefers-reduced-motion: no-preference) {
-    [data-sketch] .switcher_more { transition: grid-template-rows 300ms cubic-bezier(0, 0, 0.2, 1); }
+    [data-sketch] .sketch-disclosure-body { transition: grid-template-rows var(--open-time) var(--open-ease); }
+    [data-sketch] .sketch-disclosure h3 button > .sketch-icon:last-child { transition: rotate var(--turn-time) var(--turn-ease); }
   }
   @media (min-width: 800px) {
     [data-sketch] .switcher { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); padding-left: 32px; }
-    [data-sketch] .switcher_more p { min-height: calc(4.5em + 16px); }
+    [data-sketch] .collapse p { min-height: calc(4.5em + 16px); }
   }
 
   /* Variation tabs */
@@ -124,21 +130,21 @@
       <h2>Each part of the work. All in one place.</h2>
       <div class="sketch-stack" style="gap:8px">
         <div class="switcher_list">
-        <div class="switcher_item" data-part="default" data-on="default">
-          <h3><button type="button" data-go="default" data-key="default">Plans and roadmaps</button></h3>
-          <div class="switcher_more"><div><p>Set goals for the quarter, split them into projects and see what each team ships next. <a href="#default" class="inline_link" data-sketch-toast="See how planning works (sample)">See how planning works</a></p></div></div>
+        <div class="sketch-disclosure" data-part="default" data-on="default">
+          <h3><button type="button" data-go="default" data-key="default"><span>Plans and roadmaps</span><i data-icon="chevron-down"></i></button></h3>
+          <div class="collapse sketch-disclosure-body"><div><p>Set goals for the quarter, split them into projects and see what each team ships next. <a href="#default" class="inline_link" data-sketch-toast="See how planning works (sample)">See how planning works</a></p></div></div>
         </div>
-        <div class="switcher_item" data-part="item-open" data-on="item-open">
-          <h3><button type="button" data-go="item-open" data-key="item-open">Requests and approvals</button></h3>
-          <div class="switcher_more"><div><p>Take requests through one form, approve them in a click and send each one to its team.</p></div></div>
+        <div class="sketch-disclosure" data-part="item-open" data-on="item-open">
+          <h3><button type="button" data-go="item-open" data-key="item-open"><span>Requests and approvals</span><i data-icon="chevron-down"></i></button></h3>
+          <div class="collapse sketch-disclosure-body"><div><p>Take requests through one form, approve them in a click and send each one to its team.</p></div></div>
         </div>
-        <div class="switcher_item" data-part="item-open-3" data-on="item-open-3">
-          <h3><button type="button" data-go="item-open-3" data-key="item-open-3">Time and budgets</button></h3>
-          <div class="switcher_more"><div><p>Log hours on each task and compare the cost of a project with its budget each week.</p></div></div>
+        <div class="sketch-disclosure" data-part="item-open-3" data-on="item-open-3">
+          <h3><button type="button" data-go="item-open-3" data-key="item-open-3"><span>Time and budgets</span><i data-icon="chevron-down"></i></button></h3>
+          <div class="collapse sketch-disclosure-body"><div><p>Log hours on each task and compare the cost of a project with its budget each week.</p></div></div>
         </div>
-        <div class="switcher_item" data-part="item-open-4" data-on="item-open-4">
-          <h3><button type="button" data-go="item-open-4" data-key="item-open-4">Reports</button></h3>
-          <div class="switcher_more"><div><p>See the state of each project on one page and share it with the people who ask.</p></div></div>
+        <div class="sketch-disclosure" data-part="item-open-4" data-on="item-open-4">
+          <h3><button type="button" data-go="item-open-4" data-key="item-open-4"><span>Reports</span><i data-icon="chevron-down"></i></button></h3>
+          <div class="collapse sketch-disclosure-body"><div><p>See the state of each project on one page and share it with the people who ask.</p></div></div>
         </div>
         </div>
         <a class="sketch-link" href="#__state__" data-anchor="demo" data-sketch-toast="Demo (sample)">Open the demo</a>
@@ -320,9 +326,9 @@
     button.setAttribute('aria-pressed', String(pressed));
     button.setAttribute('aria-label', pressed ? button.dataset.pressedLabel : button.dataset.label);
   });
-  sections.filter(section => base_states.includes(section.dataset.state)).forEach(section => section.querySelectorAll('.switcher_item').forEach(item => {
+  sections.filter(section => base_states.includes(section.dataset.state)).forEach(section => section.querySelectorAll('.sketch-disclosure').forEach(item => {
     item.querySelector('button').setAttribute('aria-expanded', item.dataset.open);
-    if (item.dataset.open === 'false') item.querySelector('.switcher_more').inert = true;
+    if (item.dataset.open === 'false') item.querySelector('.collapse').inert = true;
   }));
   // The arrow keys move between the tabs of the tabs variation, as in a tab list.
   document.addEventListener('keydown', event => {
