@@ -16,8 +16,8 @@ The attachment tiles follow an approved reference photo. The photo gives the lay
 - `max-height`: the field stops growing and scrolls inside the box. Opens on: a long draft. Drawn. The pictures show no such state.
 - `attach-menu`: a menu offers files and images. Opens on: Add attachments. Drawn. The pictures show no such state.
 - `file-attached`: a file tile sits above the draft. The tile shows a file icon and the name. Opens on: selecting or dropping a file.
-- `image-attached`: a square image thumbnail sits above the draft. Opens on: selecting, pasting, or dropping an image.
-- `mixed-attached`: an image thumbnail and a file tile sit side by side above the draft. Opens on: adding an image and a file.
+- `image-attached`: a square image tile sits above the draft. The tile shows a real photo, cropped to the square. Opens on: selecting, pasting, or dropping an image.
+- `mixed-attached`: an image tile and a file tile sit side by side above the draft. Opens on: adding an image and a file.
 - `long-name`: a file tile shows a long name shortened to its end, such as “...13508.pdf”. Opens on: adding a file with a name of more than 12 characters.
 - `paste-attached`: a text tile with the name “Pasted text” sits above the draft. Opens on: a long paste. Drawn. The pictures show no such state.
 - `drag-over`: a dashed drop target covers the box. Opens on: dragging files over the box. Drawn. The pictures show no such state.
@@ -58,7 +58,9 @@ The sketch uses immediate changes, estimated at 0 ms, with no delay or easing. N
 - Long paste: 1,000 characters is an unmeasured sketch threshold. The sketch keeps a tile name, without retaining the pasted text.
 - Attachment tiles: the tiles sit above the text, inside the outline. The controls stay below the text. An image tile is a 56 px square. A file tile and a text tile are 88 px wide and 56 px high. These sizes are unmeasured sketch choices.
 - Attachment names: a name of more than 12 characters shows “...” and its last 9 characters. The tile title shows the full name on hover. A label that is still wider than its tile loses characters at its start and shows “…”, so the end of the name and the extension stay. A hidden text gives the full name to assistive technology.
-- Image thumbnail: the sketch draws a placeholder with an image icon. It reads no image data.
+- Image tile: the tile shows a real photo, cropped to the square, with no icon. This is the one place where a sketch shows a photo. The owner accepted this exception to the one-ink rule in round `rev_32efe038a783`.
+- Image tile photo: the sketch shows the same sample photo for each image. It reads no image data from the selected file. The photo is a JPEG of 112 by 112 px, embedded in the sketch, so the sketch loads nothing from the network.
+- Photo license: the photo is “Living room (Unsplash).jpg” by Jarosław Ceborski, from Wikimedia Commons. Its license is CC0 1.0, a public domain dedication.
 - Remove: each tile has a round remove button at its top-right corner. The button is 24 px and its target is 44 px. The tiles are 20 px apart, so the targets do not cover the next tile. Keyboard focus shows a dashed outline. Remove deletes one tile.
 - Many attachments: the tiles wrap to more rows.
 - File selection: the sketch keeps file names only. It reads no file contents and uploads nothing.

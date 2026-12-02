@@ -1,3 +1,4 @@
+import base64
 import pathlib
 import re
 import unittest
@@ -22,6 +23,17 @@ class MessageBoxTest(unittest.TestCase):
         self.assertRegex(self.sketch, r"\.attachment-remove \{ position: absolute; top: -8px; right: -8px;")
         self.assertIn(".attachment-remove:focus-visible { outline:", self.sketch)
         self.assertNotIn("attachment-picture", self.sketch)
+
+    def test_image_tile_shows_an_embedded_photo(self):
+        # The owner chose a real photo in place of the image icon in rev_32efe038a783/d1.
+        rule = re.search(r"\[data-sketch\] \.attachment-image \{([^}]*)\}", self.sketch).group(1)
+        self.assertIn("cover", rule)
+        photo = base64.b64decode(re.search(r'url\("data:image/jpeg;base64,([A-Za-z0-9+/=]+)"\)', rule).group(1))
+        self.assertTrue(photo.startswith(b"\xff\xd8"))
+        self.assertLessEqual(len(photo), 25_000)
+        self.assertNotIn('data-tile-icon="image"', self.sketch)
+        self.assertIn("if (file.kind !== 'image') tile.append(tile_icon(file.kind));", self.sketch)
+        self.assertIn("CC0", self.record)
 
     def test_short_name_keeps_the_full_name(self):
         self.assertIn("name.length > 12 ? `...${name.slice(-9)}` : name", self.sketch)

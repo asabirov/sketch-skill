@@ -4,6 +4,8 @@ Use these rules for disposable layout and interaction reviews. Keep the hierarch
 
 A sketch is drawn with one marker. It has one ink and the bare page, and nothing else. It has no palette and no fill behind a drawn border, so the border sits on the page and not around a card. In the dark theme, the marker is the light stroke, and the page is the part that went dark. The purpose is that a sketch cannot be mistaken for the built thing. Also, every line on the sketch is a decision about layout, not about colour.
 
+One exception applies. An image attachment tile can show a real photo, cropped to the square, as `library/chat/message-box` does. Use a photo with a CC0 or public domain license, and embed it in the page.
+
 ## One marker
 
 Set up the sketch in this sequence from the project folder:

@@ -6,6 +6,7 @@
 
 - The pattern [`chat/message-box`](library/chat/message-box/sketch.html) shows attachments as small tiles above the text: a square image thumbnail, and a file tile with a file icon and a shortened name, such as "...13508.pdf". Each tile has a round remove button at its top-right corner. The new states `mixed-attached` and `long-name` show an image with a file, and a long file name.
 - In the pattern [`chat/message-box`](library/chat/message-box/sketch.html), Enter adds a line and never sends. Cmd+Enter on a Mac and Ctrl+Enter on Windows and Linux send. The Send title names the shortcut.
+- In the pattern [`chat/message-box`](library/chat/message-box/sketch.html), the image tile shows a real photo, cropped to the square, in place of the image icon. The photo has the CC0 license and is embedded in the sketch. This is the one place where a sketch shows a photo.
 
 ### Added
 
