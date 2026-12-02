@@ -29,6 +29,15 @@ class MessageBoxTest(unittest.TestCase):
         self.assertIn("full.className = 'attachment-full';", self.sketch)
         self.assertIn("tile.title = file.name;", self.sketch)
 
+    def test_labels_stay_inside_their_tiles(self):
+        # A text tile is as wide as a file tile, so "Pasted text" fits.
+        self.assertIn("[data-sketch] .attachment-file, [data-sketch] .attachment-text { width: 88px; }", self.sketch)
+        # A long label clips at its start, so the end of the name and the extension stay.
+        rule = re.search(r"\[data-sketch\] \.attachment-name \{([^}]*)\}", self.sketch).group(1)
+        for declaration in ("max-width: 100%", "overflow: hidden", "text-overflow: ellipsis", "direction: rtl"):
+            self.assertIn(declaration, rule)
+        self.assertIn("text.dir = 'ltr';", self.sketch)
+
     def test_failed_send_keeps_the_tiles(self):
         self.assertIn("if (['mixed-attached', 'sending', 'send-error'].includes(state)) attachments =", self.sketch)
 

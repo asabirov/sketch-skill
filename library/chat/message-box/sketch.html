@@ -523,9 +523,10 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 /* Attachment tiles: estimated sizes from the photo, not measured. The gap keeps each 44 px remove target off the next tile. */
 [data-sketch] .attachment-list { display: flex; gap: 20px; flex-wrap: wrap; margin: 0; padding: 8px 8px 0 0; list-style: none; }
 [data-sketch] .attachment { position: relative; display: grid; place-items: center; align-content: center; gap: 2px; width: 56px; height: 56px; border: 1px solid var(--sketch-ink); border-radius: 8px; }
-[data-sketch] .attachment-file { width: 88px; }
+[data-sketch] .attachment-file, [data-sketch] .attachment-text { width: 88px; }
 [data-sketch] .attachment-image { background: var(--sketch-wash); }
-[data-sketch] .attachment-name { font-size: 12px; line-height: 1.2; white-space: nowrap; }
+/* A label wider than its tile loses characters at the start, so the end of the name and the extension stay. */
+[data-sketch] .attachment-name { box-sizing: border-box; max-width: 100%; padding: 0 6px; font-size: 12px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; direction: rtl; }
 [data-sketch] .attachment-full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 [data-sketch] .attachment-remove { position: absolute; top: -8px; right: -8px; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; color: var(--sketch-page); background: var(--sketch-ink); cursor: pointer; }
 [data-sketch] .attachment-remove::before { content: ""; position: absolute; inset: -10px; }
@@ -1309,7 +1310,10 @@ function render() {
       const label = document.createElement('span');
       label.className = 'attachment-name';
       label.setAttribute('aria-hidden', 'true');
-      label.textContent = short_name(file.name);
+      const text = document.createElement('bdi');
+      text.dir = 'ltr';
+      text.textContent = short_name(file.name);
+      label.append(text);
       tile.append(label);
     }
     const remove = document.createElement('button');

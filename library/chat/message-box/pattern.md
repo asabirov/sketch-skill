@@ -56,8 +56,8 @@ The sketch uses immediate changes, estimated at 0 ms, with no delay or easing. N
 - Empty draft: Send stays disabled until text or a tile exists. Spaces alone do not enable Send.
 - Long draft: the field grows from 80 px to 240 px, then scrolls. These limits are unmeasured sketch choices.
 - Long paste: 1,000 characters is an unmeasured sketch threshold. The sketch keeps a tile name, without retaining the pasted text.
-- Attachment tiles: the tiles sit above the text, inside the outline. The controls stay below the text. An image tile is a 56 px square. A file tile is 88 px wide and 56 px high. These sizes are unmeasured sketch choices.
-- Attachment names: a name of more than 12 characters shows “...” and its last 9 characters. The tile title shows the full name on hover. A hidden text gives the full name to assistive technology.
+- Attachment tiles: the tiles sit above the text, inside the outline. The controls stay below the text. An image tile is a 56 px square. A file tile and a text tile are 88 px wide and 56 px high. These sizes are unmeasured sketch choices.
+- Attachment names: a name of more than 12 characters shows “...” and its last 9 characters. The tile title shows the full name on hover. A label that is still wider than its tile loses characters at its start and shows “…”, so the end of the name and the extension stay. A hidden text gives the full name to assistive technology.
 - Image thumbnail: the sketch draws a placeholder with an image icon. It reads no image data.
 - Remove: each tile has a round remove button at its top-right corner. The button is 24 px and its target is 44 px. The tiles are 20 px apart, so the targets do not cover the next tile. Keyboard focus shows a dashed outline. Remove deletes one tile.
 - Many attachments: the tiles wrap to more rows.
