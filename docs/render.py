@@ -23,11 +23,10 @@ import subprocess
 import sys
 import tempfile
 import threading
-import urllib.request
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 AGENT_BROWSER = shutil.which("agent-browser")
-FONT_URL = "https://cdn.jsdelivr.net/npm/geist@1.3.1/dist/fonts/geist-sans/Geist-Variable.woff2"
+FONT_PATH = REPO / "assets" / "fonts" / "Geist-Variable.woff2"
 FONT_SHA256 = "28258d0621216948416a859d32487ab6ad1c9effa0d08795698e70be3c917630"
 
 # The order of the categories in the README "Template categories" table.
@@ -49,29 +48,20 @@ def run(*args):
 
 
 def get_font():
-    """Return the Geist font bytes, or None when it cannot be fetched.
+    """Return the Geist font bytes, or None when the file is missing or wrong.
 
     The kit names Geist first in its font stack. A host without Geist draws the
-    fallback font, so the pictures would differ between hosts. Cache the file
-    under ~/.cache/sketch-skill/ so a later run works offline.
+    fallback font, so the pictures would differ between hosts. The file lives
+    in the repository next to its license, and its hash must match.
     """
-    cache = pathlib.Path.home() / ".cache" / "sketch-skill"
-    cache.mkdir(parents=True, exist_ok=True)
-    target = cache / "Geist-Variable.woff2"
-    if target.exists() and hashlib.sha256(target.read_bytes()).hexdigest() == FONT_SHA256:
-        return target.read_bytes()
     try:
-        with urllib.request.urlopen(FONT_URL, timeout=30) as response:
-            data = response.read()
-    except Exception as exc:
-        print(f"render: cannot fetch the Geist font ({exc}); the pictures use the fallback font", file=sys.stderr)
+        data = FONT_PATH.read_bytes()
+    except OSError as exc:
+        print(f"render: cannot read the Geist font ({exc}); the pictures use the fallback font", file=sys.stderr)
         return None
     if hashlib.sha256(data).hexdigest() != FONT_SHA256:
-        print("render: the fetched Geist font has the wrong hash; the pictures use the fallback font", file=sys.stderr)
+        print("render: the Geist font has the wrong hash; the pictures use the fallback font", file=sys.stderr)
         return None
-    tmp = target.with_suffix(".tmp")
-    tmp.write_bytes(data)
-    tmp.replace(target)
     return data
 
 
