@@ -1,14 +1,15 @@
 <!doctype html>
 <!--
-  Best for: a grid of days, such as a year of activity, that is wider than the screen. The reader cares most about the newest days, and goes back in time by scrolling sideways.
-  Row opens: nowhere. A day cell shows its date and its count in the line under the grid. The cells of the sketch open no page.
+  Best for: a daily count over many weeks, such as activity, contributions or sales, in a grid that is wider than the screen. The reader cares most about the newest days, and goes back in time by scrolling sideways.
+  Row opens: nowhere. A click, a tap, Enter or Space on a day opens a tooltip next to the day with its date and its count. The cells of the sketch open no page.
   The grid opens scrolled to the newest end, at the right. It stays at that end when the width changes, until the reader scrolls away.
   The weekday labels stay at the left while the grid scrolls under them.
   The grid has its own scrollbar under it, which always shows: a track and a thumb. A drag of the thumb scrolls the grid. A press on the track moves the grid by one width of the box, toward the pointer.
   A vertical wheel over the grid or over the bar scrolls the grid sideways while the grid has room. At an end, the wheel scrolls the page. Ctrl + wheel stays a zoom.
   A grid that fits the box shows no bar.
+  The tooltip points at its day and stays inside the grid area. A click on another day moves it. A click outside the grid, or Escape, closes it.
   A legend under the grid, at the right, shows the fill of each step from Less to More. It is not interactive.
-  Transition values: none. Each scroll is at once, and the thumb changes its fill at once.
+  Transition values: none. Each scroll is at once, the thumb changes its fill at once, and the tooltip shows and moves at once.
   Each value in this file is a sketch value, not a value of a design system.
 -->
 <html lang="en">
@@ -43,24 +44,28 @@
   [data-sketch] .day_thumb:is(:hover, .dragging)::before { background: var(--sketch-ink); }
   [data-sketch] .day_thumb.dragging { cursor: grabbing; }
 
-  /* The block is as wide as the grid, up to the column, so the legend ends at the right edge of a short grid. */
-  [data-sketch] .day_frame { width: fit-content; max-width: 100%; }
-  /* The line under the grid holds the selected day and the legend. The basis of the day text, not
-     its length, decides when the legend goes to its own line, so a new day does not move the legend.
-     The basis holds the longest day text, such as "Wed 13 May 2026: 7 issues closed". The line takes
-     the width of the block and does not widen it. */
-  [data-sketch] .day_foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; width: 0; min-width: 100%; }
-  [data-sketch] .day_readout { flex: 1 1 16em; margin: 0; font-variant-numeric: tabular-nums; }
-  [data-sketch] .day_legend { display: flex; align-items: center; gap: 4px; margin-left: auto; font-size: 12px; color: var(--sketch-muted); }
+  /* The block is as wide as the grid, up to the column, so the legend ends at the right edge of a short grid.
+     The block is the grid area of the tooltip. */
+  [data-sketch] .day_frame { position: relative; width: fit-content; max-width: 100%; }
+  /* The legend takes the width of the block and does not widen it. */
+  [data-sketch] .day_legend { display: flex; justify-content: flex-end; align-items: center; gap: 4px; width: 0; min-width: 100%; font-size: 12px; color: var(--sketch-muted); }
   [data-sketch] .day_key { width: 14px; height: 14px; }
+
+  /* The tooltip is above its day, or below it when the room above is less than the tooltip.
+     The script sets its place inside the block and the place of the arrow under the day. */
+  [data-sketch] .day_tip { position: absolute; z-index: 2; top: 0; left: 0; max-width: 100%; box-sizing: border-box; padding: 6px 10px; border-radius: 6px; background: var(--sketch-ink); color: var(--sketch-page); font-size: 13px; line-height: 18px; white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none; }
+  [data-sketch] .day_tip::after { content: ""; position: absolute; left: var(--arrow, 50%); top: 100%; margin-left: -6px; border: 6px solid transparent; border-top-color: var(--sketch-ink); }
+  [data-sketch] .day_tip.below::after { top: auto; bottom: 100%; border-color: transparent; border-bottom-color: var(--sketch-ink); }
+  [data-sketch] .day_said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>
 <body data-sketch>
-<header class="sketch-bar"><strong>Board</strong></header>
+<header class="sketch-bar"><strong>App</strong></header>
 <main class="sketch-main">
   <section data-state="newest" data-weeks="52" data-opens="newest"></section>
   <section data-state="oldest" data-weeks="52" data-opens="oldest"></section>
   <section data-state="focused" data-weeks="52" data-opens="focus"></section>
   <section data-state="short" data-weeks="6" data-opens="newest"></section>
+  <section data-state="tooltip" data-weeks="52" data-opens="tooltip"></section>
 </main>
 <script>
   // The newest day is Wednesday 2 December 2026. Each column is one week, Monday first.
@@ -84,7 +89,7 @@
     const day = new Date(time);
     return `${weekdays[(day.getUTCDay() + 6) % 7]} ${day.getUTCDate()} ${months[day.getUTCMonth()]} ${day.getUTCFullYear()}`;
   };
-  const count_text = count => `${count} ${count === 1 ? 'issue' : 'issues'} closed`;
+  const count_text = count => `${count} ${count === 1 ? 'event' : 'events'}`;
 
   // A vertical wheel moves the box sideways while it has room in that direction. At an end, the
   // page takes the wheel. Ctrl + wheel is a zoom, and a wheel that is not cancelable belongs to the page.
@@ -129,14 +134,13 @@
     }
     section.className = 'sketch-stack';
     section.style.gap = '16px';
-    section.innerHTML = `<div class="sketch-stack" style="gap:4px"><h1>Issues closed</h1><p class="sketch-muted" style="margin:0">${total.toLocaleString('en-US')} in the last ${weeks} weeks</p></div>
+    section.innerHTML = `<div class="sketch-stack" style="gap:4px"><h1>Activity</h1><p class="sketch-muted" style="margin:0">${total.toLocaleString('en-US')} events in the last ${weeks} weeks</p></div>
       <div class="sketch-stack day_frame" style="gap:4px">
-        <div class="day_scroll"><div class="day_grid" role="group" aria-label="Issues closed each day, oldest week first" style="--cols:${weeks}">${heads}${cells}</div></div>
+        <div class="day_scroll"><div class="day_grid" role="group" aria-label="Events each day, oldest week first" style="--cols:${weeks}">${heads}${cells}</div></div>
         <div class="day_bar" aria-hidden="true" hidden><div class="day_thumb"></div></div>
-        <div class="day_foot">
-          <p class="day_readout" aria-live="polite"></p>
-          <div class="day_legend" aria-hidden="true">Less${level_ink.map((ink, level) => `<span class="day_key" data-level="${level}" style="--level:${ink}"></span>`).join('')}More</div>
-        </div>
+        <div class="day_legend" aria-hidden="true">Less${level_ink.map((ink, level) => `<span class="day_key" data-level="${level}" style="--level:${ink}"></span>`).join('')}More</div>
+        <div class="day_tip" aria-hidden="true" hidden></div>
+        <p class="day_said" aria-live="polite"></p>
       </div>`;
     wire(section);
   };
@@ -145,7 +149,9 @@
     const box = section.querySelector('.day_scroll');
     const track = section.querySelector('.day_bar');
     const thumb = section.querySelector('.day_thumb');
-    const readout = section.querySelector('.day_readout');
+    const frame = section.querySelector('.day_frame');
+    const tip = section.querySelector('.day_tip');
+    const said = section.querySelector('.day_said');
     const cells = [...section.querySelectorAll('.day_cell')].sort((a, b) => (a.dataset.c * 7 + Number(a.dataset.r)) - (b.dataset.c * 7 + Number(b.dataset.r)));
     const cell_at = (c, r) => section.querySelector(`.day_cell[data-c="${c}"][data-r="${r}"]`);
     let bar = null;
@@ -153,8 +159,38 @@
     // The grid keeps the newest end in view while it is there, also when the width changes.
     let pinned = section.dataset.opens === 'newest';
     let shown = false;
+    // The day of the open tooltip, or null when the tooltip is closed.
+    let tip_cell = null;
 
-    const show_day = cell => { readout.textContent = cell.getAttribute('aria-label').replace(', ', ': '); };
+    // The tooltip points at the middle of its day. It stays inside the block, which is never wider
+    // than the screen. A day that scrolls out of view closes its tooltip.
+    const place_tip = () => {
+      if (!tip_cell) return;
+      const area = frame.getBoundingClientRect();
+      const view = box.getBoundingClientRect();
+      const day = tip_cell.getBoundingClientRect();
+      const middle = day.left + day.width / 2;
+      if (middle < view.left + parseFloat(getComputedStyle(box).getPropertyValue('--label')) || middle > view.right) { close_tip(); return; }
+      const arrow = 12;
+      const left = Math.min(area.width - tip.offsetWidth, Math.max(0, middle - area.left - tip.offsetWidth / 2));
+      const below = day.top + 4 - area.top < tip.offsetHeight + arrow / 2;
+      tip.classList.toggle('below', below);
+      tip.style.left = `${left}px`;
+      tip.style.top = `${below ? day.bottom - 4 - area.top + arrow / 2 : day.top + 4 - area.top - tip.offsetHeight - arrow / 2}px`;
+      tip.style.setProperty('--arrow', `${Math.min(tip.offsetWidth - arrow, Math.max(arrow, middle - area.left - left))}px`);
+    };
+    const open_tip = cell => {
+      tip_cell = cell;
+      tip.textContent = cell.getAttribute('aria-label').replace(', ', ': ');
+      tip.hidden = false;
+      said.textContent = tip.textContent;
+      place_tip();
+    };
+    const close_tip = () => {
+      tip_cell = null;
+      tip.hidden = true;
+      said.textContent = '';
+    };
     const update = () => {
       bar = measure(box, track);
       track.hidden = !bar;
@@ -174,7 +210,7 @@
       cells.forEach(other => { other.tabIndex = other === cell ? 0 : -1; });
       cell.focus({ preventScroll: true });
       reveal(cell);
-      show_day(cell);
+      if (tip_cell) open_tip(cell);
     };
 
     // A hidden state has no width. Each time the state shows, it opens as its data-opens says.
@@ -184,9 +220,10 @@
       pinned = section.dataset.opens === 'newest';
       const last = cells[cells.length - 1];
       cells.forEach(other => { other.tabIndex = other === last ? 0 : -1; });
-      show_day(last);
+      close_tip();
       if (section.dataset.opens === 'focus') focus_cell(cell_at(Number(section.dataset.weeks) - 21, 2));
       update();
+      if (section.dataset.opens === 'tooltip') open_tip(last);
     };
     // The build runs before the kit hides the other states, so each state opens once here. Then the
     // first paint already holds the bar and the line under the grid, and the page does not move.
@@ -196,11 +233,13 @@
       if (!shown) { shown = true; open(); return; }
       if (pinned) box.scrollLeft = box.scrollWidth;
       update();
+      place_tip();
     }).observe(box);
 
     box.addEventListener('scroll', () => {
       pinned = box.scrollLeft + box.clientWidth >= box.scrollWidth - 1;
       update();
+      place_tip();
     }, { passive: true });
     box.addEventListener('wheel', event => take_sideways_wheel(box, event), { passive: false });
     track.addEventListener('wheel', event => take_sideways_wheel(box, event), { passive: false });
@@ -244,19 +283,17 @@
       event.preventDefault();
       if (next) focus_cell(next);
     });
+    // A click, a tap, Enter or Space on a day opens its tooltip, and focus stays on the day.
+    // While the tooltip is open, the arrow keys move it with the focus.
     cells.forEach(cell => {
-      cell.addEventListener('click', () => focus_cell(cell));
-      cell.addEventListener('focus', () => show_day(cell));
+      cell.addEventListener('click', () => { focus_cell(cell); open_tip(cell); });
     });
-    // The line under the grid follows the pointer only when the pointer moves. A key scrolls the
-    // grid under a still pointer, and the line then keeps the focused day.
-    let pointer = '';
-    section.querySelector('.day_grid').addEventListener('pointermove', event => {
-      const at = `${event.clientX},${event.clientY}`;
-      if (at === pointer) return;
-      pointer = at;
-      const cell = event.target.closest('.day_cell');
-      if (cell) show_day(cell);
+    // A press outside the days, or Escape, closes the tooltip.
+    document.addEventListener('pointerdown', event => {
+      if (tip_cell && !event.target.closest?.('.day_cell')) close_tip();
+    });
+    document.addEventListener('keydown', event => {
+      if (tip_cell && event.key === 'Escape') close_tip();
     });
   };
 
