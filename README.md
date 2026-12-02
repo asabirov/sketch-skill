@@ -99,6 +99,8 @@ The library has 86 patterns in 9 categories. Each pattern holds a record, its tr
 
 Open `assets/sketch-pages.html` in a browser to see the template gallery. See a picture of each template in [`docs/templates.md`](docs/templates.md).
 
+Run the tests with `python3 -m unittest discover -s tests`. The browser tests skip until you install Playwright and its Chromium: `pip install -r requirements-dev.txt` and `python3 -m playwright install chromium`. CI sets `REQUIRE_BROWSER_TESTS=1`, so there a missing Playwright fails the tests.
+
 A pull request gate checks each file under `library/` for a Source note or a web address. A name check runs in a private flow before a pattern reaches this repository. The repository keeps no name or hash list.
 
 ## Licence

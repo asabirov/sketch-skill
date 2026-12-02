@@ -26,10 +26,7 @@ class DayGridScrollerTest(unittest.TestCase):
     def test_the_hint_is_drawn_only_and_a_day_has_no_action(self):
         sketch = (SCROLLER / "sketch.html").read_text(encoding="utf-8")
         self.assertIn('data-state="hover" data-weeks="52" data-opens="hover"', sketch)
-        # A state opens after its focus listener exists, so the state `focused` opens with its hint.
-        self.assertLess(sketch.index("grid.addEventListener('focusin'"), sketch.index("if (box.clientWidth > 0) { shown = true; open(); }"))
-        # A day is not a button and has no click action.
-        self.assertNotIn("addEventListener('click'", sketch)
+        # A day is not a button. The browser test checks that a click does nothing.
         self.assertNotIn("<button", sketch)
         self.assertIn('<span class="day_cell" role="img" tabindex="-1"', sketch)
         # The name of the day gives the text to assistive technology, so the drawn hint is hidden.

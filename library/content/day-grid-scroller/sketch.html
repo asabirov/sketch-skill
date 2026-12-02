@@ -226,7 +226,13 @@
       const last = cells[cells.length - 1];
       cells.forEach(other => { other.tabIndex = other === last ? 0 : -1; });
       close_tip();
-      if (section.dataset.opens === 'focus') focus_cell(cell_at(Number(section.dataset.weeks) - 21, 2));
+      // The focus waits until the kit hides the other states. A focus in a state that the kit then
+      // hides would make Tab start in that hidden state.
+      if (section.dataset.opens === 'focus') {
+        const take_focus = () => { if (!section.hidden) focus_cell(cell_at(Number(section.dataset.weeks) - 21, 2)); };
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', take_focus, { once: true });
+        else take_focus();
+      }
       update();
       if (section.dataset.opens === 'hover') { hovered = last; show_tip(); }
     };
