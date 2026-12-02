@@ -1251,6 +1251,8 @@ let dictation_enabled = new URLSearchParams(location.search).get('dictation') ==
 const current_section = () => sections.find(section => !section.hidden);
 const current_state = () => current_section().dataset.state;
 const current_input = () => current_section().querySelector('.message-input');
+// The Send title names the shortcut of the platform.
+const send_shortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘↵' : 'Ctrl+Enter';
 
 const attachment_states = ['file-attached', 'image-attached', 'paste-attached', 'mixed-attached', 'long-name'];
 const kind_states = {file: 'file-attached', image: 'image-attached', text: 'paste-attached'};
@@ -1330,6 +1332,8 @@ function render() {
   section.querySelectorAll('.composer-controls button').forEach(button => { button.disabled = busy; });
   const send = section.querySelector('.send-button');
   send.disabled = busy || (!draft.trim() && !attachments.length);
+  send.title = busy ? '' : `${send.textContent} (${send_shortcut})`;
+  send.setAttribute('aria-keyshortcuts', 'Meta+Enter Control+Enter');
   let send_reason = section.querySelector('.send-reason');
   if (!send_reason) {
     send_reason = document.createElement('span');
@@ -1436,7 +1440,8 @@ document.addEventListener('keydown', event => {
     if (current_state() === 'attach-menu') { event.preventDefault(); close_panel(); }
     else if (current_state() === 'drag-over') navigate(text_state(), '.message-input');
   }
-  if (event.target.matches('.message-input') && event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); start_send(); }
+  // Enter and Shift+Enter add a line. Cmd+Enter or Ctrl+Enter sends on every platform.
+  if (event.target.matches('.message-input') && event.key === 'Enter' && (event.metaKey || event.ctrlKey)) { event.preventDefault(); start_send(); }
   const panel = event.target.closest('.composer-panel');
   if (!panel) return;
   if (event.key === 'Tab') { event.preventDefault(); close_panel(); return; }

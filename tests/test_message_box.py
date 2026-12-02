@@ -33,5 +33,14 @@ class MessageBoxTest(unittest.TestCase):
         self.assertIn("if (['mixed-attached', 'sending', 'send-error'].includes(state)) attachments =", self.sketch)
 
 
+    def test_only_cmd_or_ctrl_enter_sends(self):
+        self.assertIn("event.key === 'Enter' && (event.metaKey || event.ctrlKey)) { event.preventDefault(); start_send(); }", self.sketch)
+        self.assertNotIn("!event.shiftKey", self.sketch)
+        self.assertIn("if (event.isComposing) return;", self.sketch)
+        self.assertIn("'⌘↵' : 'Ctrl+Enter'", self.sketch)
+        self.assertIn("Enter never sends.", self.record)
+        self.assertNotIn("Enter sends", self.record)
+
+
 if __name__ == "__main__":
     unittest.main()

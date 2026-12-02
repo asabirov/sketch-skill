@@ -34,7 +34,7 @@ All durations, delays, and easing values are unmeasured. The pictures do not est
 The sketch uses immediate changes, estimated at 0 ms, with no delay or easing. No value is a design-system token.
 
 - `empty` to `typed`: typing replaces the hint and enables Send.
-- `typed` to `multiline` to `max-height`: typing or Shift+Enter grows the field, then scrolls its content.
+- `typed` to `multiline` to `max-height`: typing, Enter, or Shift+Enter grows the field, then scrolls its content.
 - An editing state to `empty`: deleting all text and tiles disables Send.
 - An editing state to `attach-menu`: Add attachments opens a menu beside the button.
 - `attach-menu` to the previous editing state: Escape, Tab, an outside click, or file-picker cancellation closes the menu and returns focus.
@@ -44,7 +44,7 @@ The sketch uses immediate changes, estimated at 0 ms, with no delay or easing. N
 - `drag-over` to an attachment state: dropping files adds tiles and keeps the draft.
 - `drag-over` to an editing state: leaving the box, pressing Escape, or selecting Cancel removes the drop target.
 - An attachment state to an editing state: Remove deletes one tile and keeps the draft and the other tiles. Focus moves to the field.
-- An editing state to `sending`: Send or Enter starts delivery and disables the controls.
+- An editing state to `sending`: Send, Cmd+Enter, or Ctrl+Enter starts delivery and disables the controls.
 - `sending` to `sent`: successful delivery clears the draft and tiles, then restores editing.
 - `sending` to `send-error`: failed delivery keeps the draft and tiles, then enables Retry.
 - `send-error` to `sending`: Retry starts delivery of the retained draft and tiles.
@@ -67,7 +67,7 @@ The sketch uses immediate changes, estimated at 0 ms, with no delay or easing. N
 - Narrow screen: the box uses the available width. Tiles and controls wrap when needed, and Send remains visible.
 - Dictation: the default box omits Dictate. Add `?dictation=1` to show it, or open `#dictating` to review its state.
 - Dictation preview: Stop inserts sample text. The sketch does not record audio or request microphone access.
-- Keyboard: Enter sends, Shift+Enter adds a line, and Enter during text composition does not send.
+- Keyboard: Enter and Shift+Enter add a line. Enter never sends. Cmd+Enter on a Mac and Ctrl+Enter on Windows and Linux send. The sketch accepts both on every platform. Enter during text composition does nothing special. The Send title names the shortcut, such as "Send (⌘↵)" on a Mac and "Send (Ctrl+Enter)" on other platforms.
 - Attach menu: arrow keys move focus. Home and End reach the first and last item. Escape returns focus to Add attachments.
 - Reduced motion: each state changes immediately, including when reduced motion is requested.
 
