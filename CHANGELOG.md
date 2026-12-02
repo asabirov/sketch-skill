@@ -6,13 +6,14 @@
 
 - The pattern [`content/day-grid-scroller`](library/content/day-grid-scroller/sketch.html) covers a day grid that scrolls sideways and opens at the newest end, with its own scrollbar that always shows, sticky weekday labels, a wheel that scrolls the grid sideways until an end, and a hint with the date and the count of a day that shows on hover and on keyboard focus. A click on a day does nothing.
 - A browser test in headless Chromium checks the day grid scroller, and the library check in CI runs it. The `focused` state takes its focus only after the kit hides the other states, so the first Tab in another state goes to the grid.
-
-## 0.26.0 — 2026-11-29
-
-### Added
-
 - The pattern [`content/bulk-action-bar`](library/content/bulk-action-bar/sketch.html) covers a bar for the selected rows of a list, with one picker for each field, Duplicate, Archive, Delete and More.
 - The pattern [`content/table-pager`](library/content/table-pager/sketch.html) covers a pager under a table, with the total, and Previous page and Next page.
+
+### Changed
+
+- The pattern [`chat/message-box`](library/chat/message-box/sketch.html) shows attachments as small tiles above the text: a square image thumbnail, and a file tile with a file icon and a shortened name, such as "...13508.pdf". Each tile has a round remove button at its top-right corner. The new states `mixed-attached` and `long-name` show an image with a file, and a long file name.
+- In the pattern [`chat/message-box`](library/chat/message-box/sketch.html), Enter adds a line and never sends. Cmd+Enter on a Mac and Ctrl+Enter on Windows and Linux send. The Send title names the shortcut.
+- In the pattern [`chat/message-box`](library/chat/message-box/sketch.html), the image tile shows a real photo, cropped to the square, in place of the image icon. The photo has the CC0 license and is embedded in the sketch. This is the one place where a sketch shows a photo.
 
 ## 0.26.0 — 2026-11-29
 
