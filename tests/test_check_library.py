@@ -69,3 +69,32 @@ class LibraryCheckTests(unittest.TestCase):
             path.write_text("Source: example\n", encoding="utf-8")
             result = self.module.main(["--root", directory])
         self.assertEqual(1, result)
+
+    def test_rejects_an_unknown_category_in_a_patterns_entry(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo = pathlib.Path(directory)
+            (repo / "library" / "data").mkdir(parents=True)
+            (repo / "templates").mkdir()
+            (repo / "templates" / "sample.html").write_text(
+                "<!-- Patterns: dtaa/catalog -->", encoding="utf-8")
+            findings = self.module.check_names(repo / "library")
+        self.assertTrue(any("unknown name dtaa/catalog" in finding for finding in findings))
+
+    def test_rejects_an_unknown_pattern_in_a_patterns_entry(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo = pathlib.Path(directory)
+            (repo / "library" / "data").mkdir(parents=True)
+            (repo / "templates").mkdir()
+            (repo / "templates" / "sample.html").write_text(
+                "<!-- Patterns: content/not-a-pattern -->", encoding="utf-8")
+            findings = self.module.check_names(repo / "library")
+        self.assertTrue(any("unknown name content/not-a-pattern" in finding for finding in findings))
+
+    def test_name_check_uses_the_supplied_root(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            (root / "data" / "sample").mkdir(parents=True)
+            (root / "data" / "sample" / "pattern.md").write_text(
+                "Related: `data/missing-pattern` shows a count.\n", encoding="utf-8")
+            result = self.module.main(["--root", str(root)])
+        self.assertEqual(1, result)
