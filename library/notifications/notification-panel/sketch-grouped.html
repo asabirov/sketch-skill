@@ -85,11 +85,11 @@
     <div class="panel_scroll">
       <ol class="panel_list">
         <li class="panel_row" data-id="comments">
-          <span class="sketch-avatar" aria-hidden="true" data-arrived="no">ML</span><span class="sketch-avatar" aria-hidden="true" data-arrived="yes">AN</span>
+          <span class="sketch-avatar" aria-hidden="true">ML</span>
           <div>
-            <span class="panel_title" data-arrived="no">3 comments on the plan for June</span><span class="panel_title" data-arrived="yes">4 comments on the plan for June</span>
-            <p class="sketch-muted" data-arrived="no">Mara Lindqvist, Tomas Vidal and Jonas Berg</p><p class="sketch-muted" data-arrived="yes">Ada Novak, Mara Lindqvist and 2 others</p>
-            <time class="sketch-muted" data-arrived="no">12 min</time><time class="sketch-muted" data-arrived="yes">Now</time>
+            <span class="panel_title">3 comments on the plan for June</span>
+            <p class="sketch-muted panel_who">Mara Lindqvist, Tomas Vidal and Jonas Berg</p>
+            <time class="sketch-muted">12 min</time>
             <button type="button" class="sketch-button quiet panel_toggle" aria-expanded="false" aria-controls="fold___state__">Show all<i data-icon="chevron-down"></i></button>
             <ol class="panel_inner" id="fold___state__" hidden>
               <li data-id="ada"><span class="sketch-avatar" aria-hidden="true">AN</span><div><a href="#row-opens"><b>Ada Novak</b> commented</a><p class="sketch-muted panel_quote">"Week 3 is better for the team."</p><time class="sketch-muted">Now</time></div></li>
@@ -162,11 +162,19 @@
     section.querySelectorAll('.panel_box .panel_list').forEach(list => {
       list.rows ??= [...list.children];
       list.rows.forEach(row => {
-        row.querySelectorAll('[data-arrived]').forEach(part => { part.hidden = (part.dataset.arrived === 'yes') !== records.ada.present; });
         const inner = row.querySelector('.panel_inner');
         if (!inner) return;
         inner.rows ??= [...inner.children];
-        inner.replaceChildren(...inner.rows.filter(note => on(note.dataset.id)));
+        const notes = inner.rows.filter(note => on(note.dataset.id));
+        inner.replaceChildren(...notes);
+        if (!notes.length) return;
+        // The words of a folded row come from its records: the count, the names, and the avatar and time of the newest one.
+        const names = notes.map(note => note.querySelector('b').textContent);
+        const who = names.length < 3 ? names.join(' and ') : `${names[0]}, ${names[1]} and ${names.length === 3 ? names[2] : `${names.length - 2} others`}`;
+        row.querySelector('.panel_title').textContent = `${notes.length} ${notes.length === 1 ? 'comment' : 'comments'} on the plan for June`;
+        row.querySelector('.panel_who').textContent = who;
+        row.querySelector(':scope > .sketch-avatar').textContent = notes[0].querySelector('.sketch-avatar').textContent;
+        row.querySelector(':scope > div > time').textContent = notes[0].querySelector('time').textContent;
       });
       list.replaceChildren(...list.rows.filter(rows_on));
     });
