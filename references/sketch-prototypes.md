@@ -152,6 +152,8 @@ A sketch that starts from an empty page becomes a stack of text. The human canno
 4. Copy the templates. Then change the words and the rows. Keep their layout classes.
 5. If no template fits a screen, name the closest template and the reason in the review.
 
+Each library pattern holds one `sketch.html`. A pattern with variations holds `sketch.html` for the base states and `sketch-<variation>.html` for each other variation. Offer every variation to the person and let them choose. Read the `## Variations` section of the pattern's `pattern.md` to list the variations and find the file of each one. Open the file of the variation that you copy.
+
 ## Draw the product, not the task
 
 - Use the real content of the product: names, amounts, dates and statuses. A heading names the thing on the screen, such as "Alex". It does not name the task, such as "See your money".

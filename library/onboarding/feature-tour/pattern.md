@@ -3,7 +3,7 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a product with a feature that has several sub pages, where a new customer must see what each sub page is for and start the first record from the page itself.
 Row opens: no rows
-Related: `data/empty-state` has the forms of one empty list page, and this pattern joins the empty sub pages of one feature with a list of topics. `onboarding/feature-intro-steps` and `onboarding/feature-intro-benefits` are one intro for one feature. `navigation/sidebar-bookmarks` is the list that the bookmark button beside a title fills. The template `list/empty-with-suggestions` is an empty list with suggested first records. `tasks/form-with-live-preview` is the flow that the first topic starts.
+Related: `data/empty-state` has the forms of one empty list page, and this pattern joins the empty sub pages of one feature with a list of topics. `onboarding/feature-intro-steps` and `onboarding/feature-intro-benefits` are one intro for one feature. `navigation/sidebar-bookmarks` is the list that the bookmark button beside a title fills. The template `list/empty-with-suggestions` is an empty list with suggested first records. `data/new-item` is the flow that the first topic starts, in its variation live-preview.
 
 ## States
 

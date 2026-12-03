@@ -1,0 +1,222 @@
+<!--
+  Best for: a product with one set of records that people scan by picture, compare by field and follow by status. The variation with-sets is a large public catalog of offers or items, with ready sets above the table of all items.
+  Row opens: in a pane. The source opens the record in a dialog over the list, and this sketch draws that dialog.
+  Transition values, from transitions.json:
+  - card-view, table-view, board-view and filtered: the mark of the current view pulses while the view loads.
+    Animation skeleton-pulse, 1200 ms, ease-in-out, measured. The sketch plays one pulse.
+  - view-list, filter-open, sort-open, record-open and no-match: 0 ms. The capture script read no transition.
+  Variation with-sets: a public catalog with ready sets above the table of all items. Its states start with with-sets-. Its rows change at once, 0 ms. estimated.
+  New components of with-sets, for a later kit issue: sketch-button soft, sketch-badge soft, sketch-input-group with a sketch-addon icon, glyph star-four.
+  No value in this file is a design-system token.
+-->
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catalog views</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+[data-sketch] .catalog_variations { padding: 8px 16px; }
+  [data-sketch] .catalog_open { justify-self: start; min-height: 44px; padding: 0; background: none; border: 0; text-align: left; text-decoration: underline; text-decoration-color: var(--sketch-muted); overflow-wrap: anywhere; cursor: pointer; }
+  [data-sketch] .catalog_card { gap: 8px; min-width: 0; }
+  [data-sketch] .catalog_board_card { display: grid; gap: 0; padding: 4px 16px 12px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); }
+  [data-sketch] .catalog_group legend { margin-bottom: 6px; }
+  /* New component: sketch-count. The number of the records of a group, on a pale ground, after the name of the group. */
+  [data-sketch] .sketch-count { min-width: 24px; padding: 1px 6px; background: var(--sketch-wash); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: center; }
+  /* The kit centres each link of the main column. A menu row starts at the left. */
+  [data-sketch] .sketch-main a.sketch-menu-item { display: flex; justify-content: flex-start; }
+  [data-sketch] .sketch-menu-item[aria-current] { font-weight: 600; }
+  [data-sketch] .catalog_tab_row { display: flex; align-items: center; gap: 4px; }
+  [data-sketch] .catalog_tab_row > .sketch-nav { min-width: 0; padding: 0; }
+  [data-sketch] .catalog_side { display: grid; gap: 8px; align-content: start; justify-items: start; }
+  [data-sketch] .catalog_side > .sketch-nav { padding: 0; justify-self: stretch; }
+  [data-sketch] .catalog_side > .sketch-nav a { justify-content: start; }
+  [data-sketch] .catalog_side_layout { display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr); }
+  @media (max-width: 599px) {
+    /* A phone shows the current tab only. The All views button lists the other views. */
+    [data-sketch] .catalog_tab_row > .sketch-nav a:not([aria-current]) { display: none; }
+  }
+  @media (min-width: 1000px) {
+    [data-sketch] .catalog_side_layout { grid-template-columns: 200px minmax(0, 1fr); gap: 32px; }
+  }
+  /* The name skeleton-pulse is the animation name in transitions.json, so that capture.py compare can match it. */
+  [data-sketch] [data-state][data-loads]:not([hidden]) [data-view-mark] { animation: skeleton-pulse var(--state-duration) ease-in-out both; }
+  @keyframes skeleton-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+  @media (prefers-reduced-motion: reduce) { [data-sketch] [data-state][data-loads]:not([hidden]) [data-view-mark] { animation: none; } }
+/* Variation with-sets. Its states stand after the main column of the base states, so that column goes when it shows no state. */
+  body[data-sketch] > main:not(:has(> [data-state]:not([hidden]))) { display: none; }
+  /* New component: sketch-button soft. A lighter button with a wash and no outline, for an action that is not the main one. */
+  [data-sketch] .sketch-button.soft { background: var(--sketch-wash); border-color: transparent; color: var(--sketch-ink); }
+  [data-sketch] .sketch-button.soft:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+  /* New component: sketch-badge soft. A small status word on a wash, with no outline. */
+  [data-sketch] .sketch-badge.soft { border-color: transparent; background: var(--sketch-wash); font-size: 12px; font-weight: 400; }
+  /* New component: sketch-input-group. One field frame that holds a value or an input, with a sketch-addon before it or after it. An addon after the value has a line at its left. */
+  [data-sketch] .sketch-input-group { display: flex; align-items: stretch; min-height: 44px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 6px 16px 5px 15px / 15px 5px 17px 6px; color: var(--sketch-ink); }
+  [data-sketch] .sketch-input-group > :is(.sketch-input, output) { flex: 1; min-width: 0; min-height: 40px; padding: 10px 12px; border: 0; }
+  [data-sketch] .sketch-input-group > .sketch-input:focus-visible { outline: 0; }
+  [data-sketch] .sketch-input-group:focus-within { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
+  [data-sketch] .sketch-addon { display: inline-grid; place-items: center; flex: none; padding: 0 0 0 12px; background: none; border: 0; color: var(--sketch-muted); white-space: nowrap; }
+  [data-sketch] .sketch-addon:last-child { min-width: 44px; padding: 0 12px; border-left: 1px solid var(--sketch-muted); border-radius: 0 16px 15px 0; color: var(--sketch-ink); }
+  [data-sketch] button.sketch-addon { cursor: pointer; }
+  [data-sketch] button.sketch-addon:hover { background: var(--sketch-wash); }
+  [data-sketch] .sets_hero { display: grid; gap: 12px; max-width: 640px; padding: 24px 0 32px; }
+  [data-sketch] .sets_hero h1, [data-sketch] .sets_hero p { margin: 0; }
+  [data-sketch] .sets_hero h1 { font-size: clamp(28px, 5vw, 44px); line-height: 1.1; }
+  [data-sketch] .sets_part { padding-top: 24px; border-top: 1px solid var(--sketch-muted); }
+  [data-sketch] .sets_part h2 { margin: 0; font-size: 24px; font-weight: 500; }
+  [data-sketch] .sets_card { display: grid; gap: 4px; align-content: start; }
+  /* The picture of a set: a pale tile with the icon of the set at the top and the marks of 3 of its items at the bottom. */
+  [data-sketch] .sets_art { display: grid; align-content: space-between; justify-items: start; min-height: 168px; margin-bottom: 8px; padding: 16px; border-radius: var(--sketch-wobble); background: var(--sketch-wash); }
+  [data-sketch] .sets_kind { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--sketch-wobble); background: var(--sketch-ink); color: var(--sketch-page); }
+  [data-sketch] .sets_marks { display: flex; gap: 6px; }
+  [data-sketch] .sets_marks .sketch-avatar { background: var(--sketch-page); }
+  [data-sketch] .sketch-main .sets_card a { justify-self: start; min-height: 0; padding-block: 8px; }
+  [data-sketch] .sets_tools { flex-wrap: nowrap; min-height: 44px; }
+  [data-sketch] .sets_tools hr { align-self: center; width: 1px; height: 24px; margin: 0; border: 0; background: var(--sketch-muted); }
+  [data-sketch] .sets_filters { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  [data-sketch] .sets_filters > span { white-space: nowrap; }
+  [data-sketch] .sets_search { flex: 0 1 320px; min-width: 0; }
+  /* The search icon is a part of the field, so its addon has no line. */
+  [data-sketch] .sets_search .sketch-addon:last-child { border-left: 0; color: var(--sketch-muted); }
+  [data-sketch] .sets_size { width: auto; min-height: 36px; padding-block: 4px; }
+  [data-sketch] .sets_item { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  [data-sketch] .sets_name { display: grid; min-width: 0; }
+  [data-sketch] .sets_name > span:first-child { display: inline-flex; align-items: center; gap: 6px; }
+  [data-sketch] .sets_name .sketch-icon { width: 14px; height: 14px; }
+  [data-sketch] .sketch-main .sets_name a { justify-content: start; min-height: 0; font-weight: 500; text-decoration: none; }
+  [data-sketch] .sketch-main .sets_name a:hover { text-decoration: underline; }
+  [data-sketch] .sets_table th { font-weight: 500; color: var(--sketch-ink); border-bottom: 1px solid var(--sketch-muted); border-top: 1px solid var(--sketch-muted); }
+  [data-sketch] .sets_table :is(th, td):first-child { padding-left: 0; }
+  [data-sketch] .sets_table td:last-child { width: 1%; padding-right: 0; }
+  [data-sketch] .sets_table tr[hidden] { display: none; }
+  [data-sketch] .sets_none { margin: 0; padding: 20px 0; border-bottom: 1px solid var(--sketch-wash); }
+  [data-sketch] .sets_none a:not(.sketch-button) { display: inline; }
+  [data-sketch] .sets_pages { gap: 8px; }
+  @media (max-width: 599px) {
+    [data-sketch] .sets_tools { flex-wrap: wrap; }
+    [data-sketch] .sets_search { flex-basis: 100%; }
+    [data-sketch] .sets_table td:first-child { flex-basis: 100%; }
+    [data-sketch] .sets_table td:nth-child(2) { padding-left: 52px; }
+    [data-sketch] .sets_table td:last-child { display: none; }
+  }
+</style>
+<body data-sketch>
+<!-- Variation with-sets: a public catalog with ready sets above the table of all items. Its script copies the template with_sets_page into each state. -->
+<section data-state="with-sets-catalog" data-template="with_sets_page"></section>
+<section data-state="with-sets-filter-open" data-template="with_sets_page" data-back="with-sets-catalog"></section>
+<section data-state="with-sets-filtered" data-template="with_sets_page"></section>
+<section data-state="with-sets-no-results" data-template="with_sets_page"></section>
+
+<template id="with_sets_page">
+  <main class="sketch-main">
+    <div class="sets_hero"><h1>Browse the catalog</h1><p class="sketch-muted">Take a ready set, or find one item in the full list.</p></div>
+    <section class="sketch-stack sets_part" aria-label="Sets">
+      <div class="sketch-row"><h2>Sets</h2><span class="sketch-spacer"></span><button type="button" class="sketch-button soft" data-sketch-toast="Opens the list of the sets (sample)">View all sets</button></div>
+      <div class="sketch-grid" style="--tablet:3;--wide:3">
+        <article class="sets_card"><div class="sets_art" aria-hidden="true"><span class="sets_kind"><i data-icon="home"></i></span><span class="sets_marks"><span class="sketch-avatar square">S</span><span class="sketch-avatar square">K</span><span class="sketch-avatar square">P</span></span></div><strong>Starter set</strong><span class="sketch-muted">The items that most people take first.</span><a href="#__state__" data-sketch-toast="Opens the set (sample)">View set</a></article>
+        <article class="sets_card"><div class="sets_art" aria-hidden="true"><span class="sets_kind"><i data-icon="smile"></i></span><span class="sets_marks"><span class="sketch-avatar square">P</span><span class="sketch-avatar square">L</span><span class="sketch-avatar square">T</span></span></div><strong>Most popular</strong><span class="sketch-muted">The items that people opened most this month.</span><a href="#__state__" data-sketch-toast="Opens the set (sample)">View set</a></article>
+        <article class="sets_card"><div class="sets_art" aria-hidden="true"><span class="sets_kind"><i data-icon="user"></i></span><span class="sets_marks"><span class="sketch-avatar square">P</span><span class="sketch-avatar square">Y</span><span class="sketch-avatar square">S</span></span></div><strong>For one person</strong><span class="sketch-muted">Items for a person who works alone.</span><a href="#__state__" data-sketch-toast="Opens the set (sample)">View set</a></article>
+        <article class="sets_card"><div class="sets_art" aria-hidden="true"><span class="sets_kind"><i data-icon="comment"></i></span><span class="sets_marks"><span class="sketch-avatar square">T</span><span class="sketch-avatar square">O</span><span class="sketch-avatar square">A</span></span></div><strong>For a team</strong><span class="sketch-muted">Items that many people use together.</span><a href="#__state__" data-sketch-toast="Opens the set (sample)">View set</a></article>
+        <article class="sets_card"><div class="sets_art" aria-hidden="true"><span class="sets_kind"><i data-glyph="star-four"></i></span><span class="sets_marks"><span class="sketch-avatar square">S</span><span class="sketch-avatar square">T</span><span class="sketch-avatar square">Y</span></span></div><strong>New this month</strong><span class="sketch-muted">Items that came to the catalog in the last 30 days.</span><a href="#__state__" data-sketch-toast="Opens the set (sample)">View set</a></article>
+        <article class="sets_card"><div class="sets_art" aria-hidden="true"><span class="sets_kind"><i data-icon="calendar"></i></span><span class="sets_marks"><span class="sketch-avatar square">T</span><span class="sketch-avatar square">A</span><span class="sketch-avatar square">M</span></span></div><strong>For the end of the year</strong><span class="sketch-muted">Items that help with the yearly close and the plan.</span><a href="#__state__" data-sketch-toast="Opens the set (sample)">View set</a></article>
+      </div>
+    </section>
+    <section class="sketch-stack sets_part" aria-label="All items">
+      <h2>Browse all items</h2>
+      <div class="sketch-row sets_tools">
+        <div class="sets_filters"><button type="button" class="sketch-button soft" data-sketch-popover="kinds___state__"><i data-icon="filter"></i>Add filters</button><hr>
+          <span class="sketch-muted" data-no_filter>No filters applied</span>
+          <button type="button" class="sketch-chip" aria-label="Remove the filter" data-clear_filter hidden><span data-filter_name></span><i data-icon="close"></i></button></div>
+        <div class="sketch-menu" id="kinds___state__" role="menu" hidden data-open-in="with-sets-filter-open"><button type="button" class="sketch-menu-item" role="menuitem" data-category="Events">Events</button><button type="button" class="sketch-menu-item" role="menuitem" data-category="Guides">Guides</button><button type="button" class="sketch-menu-item" role="menuitem" data-category="Hardware">Hardware</button><button type="button" class="sketch-menu-item" role="menuitem" data-category="Services">Services</button><button type="button" class="sketch-menu-item" role="menuitem" data-category="Templates">Templates</button><button type="button" class="sketch-menu-item" role="menuitem" data-category="Tools">Tools</button><button type="button" class="sketch-menu-item" role="menuitem" data-category="Training">Training</button></div>
+        <span class="sketch-spacer"></span>
+        <span class="sketch-input-group sets_search"><input class="sketch-input" type="search" aria-label="Search the items" placeholder="Search" data-search><span class="sketch-addon"><i data-icon="search"></i></span></span>
+      </div>
+      <div class="sketch-row"><select class="sketch-input sets_size" aria-label="Items per page" id="size___state__"><option>10</option><option>25</option><option>50</option></select><label for="size___state__">Items per page</label><span class="sketch-spacer"></span><span data-range>1 to 10 of 48</span></div>
+      <div class="sketch-table-box"><table class="sketch-table sets_table">
+        <thead><tr><th>Item</th><th>Categories</th><th><span class="sketch-muted" style="font-weight:400" hidden>Open</span></th></tr></thead>
+        <tr data-category="Hardware" data-name="starter kit"><td><span class="sets_item"><span class="sketch-avatar square" aria-hidden="true">S</span><span class="sets_name"><span><a href="#__state__" data-sketch-toast="Opens the page of the item (sample)">Starter kit</a><i data-glyph="star-four" role="img" aria-label="New"></i></span><span class="sketch-muted">12 parts in one box</span></span></span></td><td><span class="sketch-badge soft">Hardware</span></td><td><i data-icon="chevron-right"></i></td></tr>
+        <tr data-category="Training" data-name="onboarding course"><td><span class="sets_item"><span class="sketch-avatar square" aria-hidden="true">O</span><span class="sets_name"><span><a href="#__state__" data-sketch-toast="Opens the page of the item (sample)">Onboarding course</a></span><span class="sketch-muted">6 lessons, 3 hours</span></span></span></td><td><span class="sketch-badge soft">Training</span></td><td><i data-icon="chevron-right"></i></td></tr>
+        <tr data-category="Templates" data-name="monthly report template"><td><span class="sets_item"><span class="sketch-avatar square" aria-hidden="true">M</span><span class="sets_name"><span><a href="#__state__" data-sketch-toast="Opens the page of the item (sample)">Monthly report template</a></span><span class="sketch-muted">Spreadsheet with 4 tabs</span></span></span></td><td><span class="sketch-badge soft">Templates</span></td><td><i data-icon="chevron-right"></i></td></tr>
+        <tr data-category="Events" data-name="team workshop"><td><span class="sets_item"><span class="sketch-avatar square" aria-hidden="true">T</span><span class="sets_name"><span><a href="#__state__" data-sketch-toast="Opens the page of the item (sample)">Team workshop</a><i data-glyph="star-four" role="img" aria-label="New"></i></span><span class="sketch-muted">20% off until 30 June</span></span></span></td><td><span class="sketch-badge soft">Events</span></td><td><i data-icon="chevron-right"></i></td></tr>
+        <tr data-category="Hardware" data-name="label printer"><td><span class="sets_item"><span class="sketch-avatar square" aria-hidden="true">L</span><span class="sets_name"><span><a href="#__state__" data-sketch-toast="Opens the page of the item (sample)">Label printer</a><i data-glyph="star-four" role="img" aria-label="New"></i></span><span class="sketch-muted">60 labels a minute</span></span></span></td><td><span class="sketch-badge soft">Hardware</span></td><td><i data-icon="chevron-right"></i></td></tr>
+        <tr data-category="Services" data-name="setup service"><td><span class="sets_item"><span class="sketch-avatar square" aria-hidden="true">S</span><span class="sets_name"><span><a href="#__state__" data-sketch-toast="Opens the page of the item (sample)">Setup service</a></span><span class="sketch-muted">Ready in 2 days</span></span></span></td><td><span class="sketch-badge soft">Services</span></td><td><i data-icon="chevron-right"></i></td></tr>
+        <tr data-category="Tools" data-name="planning tool"><td><span class="sets_item"><span class="sketch-avatar square" aria-hidden="true">P</span><span class="sets_name"><span><a href="#__state__" data-sketch-toast="Opens the page of the item (sample)">Planning tool</a><i data-glyph="star-four" role="img" aria-label="New"></i></span><span class="sketch-muted">Free for 10 people</span></span></span></td><td><span class="sketch-badge soft">Tools</span></td><td><i data-icon="chevron-right"></i></td></tr>
+        <tr data-category="Guides" data-name="style guide"><td><span class="sets_item"><span class="sketch-avatar square" aria-hidden="true">S</span><span class="sets_name"><span><a href="#__state__" data-sketch-toast="Opens the page of the item (sample)">Style guide</a></span><span class="sketch-muted">48 pages</span></span></span></td><td><span class="sketch-badge soft">Guides</span></td><td><i data-icon="chevron-right"></i></td></tr>
+        <tr data-category="Training" data-name="advanced course"><td><span class="sets_item"><span class="sketch-avatar square" aria-hidden="true">A</span><span class="sets_name"><span><a href="#__state__" data-sketch-toast="Opens the page of the item (sample)">Advanced course</a></span><span class="sketch-muted">10 lessons, 6 hours</span></span></span></td><td><span class="sketch-badge soft">Training</span></td><td><i data-icon="chevron-right"></i></td></tr>
+        <tr data-category="Templates" data-name="yearly review template"><td><span class="sets_item"><span class="sketch-avatar square" aria-hidden="true">Y</span><span class="sets_name"><span><a href="#__state__" data-sketch-toast="Opens the page of the item (sample)">Yearly review template</a></span><span class="sketch-muted">Document with 6 pages</span></span></span></td><td><span class="sketch-badge soft">Templates</span></td><td><i data-icon="chevron-right"></i></td></tr>
+      </table></div>
+      <p class="sketch-muted sets_none" data-none hidden>No item matches. <a href="#with-sets-catalog" data-clear_all>Clear the search and the filter</a></p>
+      <div class="sketch-row sets_pages"><label for="page___state__">Page</label><select class="sketch-input sets_size" id="page___state__" data-page><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select><span data-pages>of 5</span><button type="button" class="sketch-icon-button" aria-label="Next page" data-sketch-toast="Shows the next 10 items (sample)"><i data-icon="chevron-right"></i></button><span class="sketch-spacer"></span><span data-range>1 to 10 of 48</span></div>
+    </section>
+  </main>
+</template>
+
+<!-- One template for each variation. The page script copies the template of the active variation into each state. -->
+<script>
+window.sketchGlyphs = { 'star-four': 'M12 4l2 6 6 2-6 2-2 6-2-6-6-2 6-2z' };
+</script>
+<script>
+// Variation with-sets. Its script has its own names, and it works only on its own states.
+  {
+    const state_sections = [...document.querySelectorAll('[data-state^="with-sets-"]')];
+    const shown_section = () => state_sections.find(section => !section.hidden);
+    // Copy the template into each state that names one. A part with data-only stays only in the states that it names.
+    state_sections.forEach(section => {
+      const state = section.dataset.state;
+      if (!section.dataset.template) return;
+      section.innerHTML = document.getElementById(section.dataset.template).innerHTML.replaceAll('__state__', state);
+      section.querySelectorAll('[data-only]').forEach(part => { if (!part.dataset.only.split(' ').includes(state)) part.remove(); });
+      section.querySelectorAll('[data-open-in]').forEach(layer => { if (layer.dataset.openIn.split(' ').includes(state)) layer.setAttribute('data-open', ''); });
+    });
+    // A control with data-go opens a state. A layer that the kit closes in place sends the sketch to the state in data-back.
+    function sync_address() {
+      const section = shown_section(), layer = section?.querySelector('[data-open]');
+      if (!layer || !section.dataset.back) return;
+      if (layer.matches('dialog') ? !layer.open : layer.hidden) location.hash = section.dataset.back;
+    }
+    document.addEventListener('click', event => {
+      const opener = event.target.closest('[data-go]');
+      if (!shown_section()) return;
+      if (opener && opener.dataset.go !== shown_section().dataset.state) location.hash = opener.dataset.go; else sync_address();
+    });
+    document.addEventListener('keydown', sync_address);
+    document.addEventListener('close', sync_address, true);
+    // The filter and the search work in place in each state. The rows, the range and the pager follow them.
+    const chosen = new Map();
+    function show_items(section) {
+      const category = chosen.get(section) || '', words = section.querySelector('[data-search]').value.trim().toLowerCase();
+      let count = 0;
+      section.querySelectorAll('.sets_table tr[data-category]').forEach(row => {
+        row.hidden = (category && row.dataset.category !== category) || !row.dataset.name.includes(words);
+        if (!row.hidden) count += 1;
+      });
+      const all = !category && !words;
+      section.querySelector('[data-no_filter]').hidden = Boolean(category);
+      section.querySelector('[data-clear_filter]').hidden = !category;
+      section.querySelector('[data-filter_name]').textContent = 'Category: ' + category;
+      section.querySelector('[data-none]').hidden = count > 0;
+      section.querySelector('.sketch-table-box').hidden = count === 0;
+      section.querySelectorAll('[data-range]').forEach(range => { range.textContent = all ? '1 to 10 of 48' : count ? `1 to ${count} of ${count}` : '0 of 0'; });
+      section.querySelector('[data-pages]').textContent = all ? 'of 5' : 'of 1';
+      section.querySelector('[data-page]').disabled = !all;
+      section.querySelector('.sets_pages .sketch-icon-button').disabled = !all;
+    }
+    state_sections.forEach(section => {
+      const state = section.dataset.state;
+      if (state === 'with-sets-filtered') chosen.set(section, 'Training');
+      if (state === 'with-sets-no-results') section.querySelector('[data-search]').value = 'zzz';
+      show_items(section);
+    });
+    document.addEventListener('click', event => {
+      const section = event.target.closest('[data-state]');
+      if (!state_sections.includes(section)) return;
+      const item = event.target.closest('.sketch-menu [data-category]');
+      if (item) { chosen.set(section, item.dataset.category); item.closest('.sketch-menu').hidden = true; show_items(section); sync_address(); }
+      if (event.target.closest('[data-clear_filter]')) { chosen.delete(section); show_items(section); }
+      if (event.target.closest('[data-clear_all]')) { event.preventDefault(); chosen.delete(section); section.querySelector('[data-search]').value = ''; show_items(section); }
+    });
+    document.addEventListener('input', event => { if (event.target.matches('.sets_search [data-search]')) show_items(event.target.closest('[data-state]')); });
+    document.addEventListener('change', event => { if (event.target.matches('.sets_pages [data-page]')) sketchToast(`Shows page ${event.target.value} (sample)`); });
+  }
+</script>
+<script src="../../../assets/sketch.js"></script>

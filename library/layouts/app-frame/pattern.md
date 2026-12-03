@@ -1,35 +1,64 @@
 # App frame
 
-Captured: 2026-12-01, recorded by an agent
-Best for: a business suite with many sections, where a person moves between sections all day and reaches the search, the main job, the news and their account from each page.
+Captured: 2026-12-01, recorded by an agent.
+Best for: a signed-in product with sections, where a person moves between the sections all day and each page keeps the same frame.
 Row opens: no rows. The frame holds links to pages, and it holds no records.
-Related: these parts sit inside this frame, and the sketch draws each in its closed form. `navigation/action-menu` is the menu of the main action. `navigation/account-menu` is the menu of the head of the side list. `navigation/product-switcher` changes the product. `navigation/sidebar-bookmarks` is the last group of the side list. `navigation/global-search` opens from the search button. `notifications/updates-panel` opens from the button of the product news. `navigation/account-menu` opens from the picture of the member. `communication/assistant-dock` opens from the round button, and `communication/assistant-page` opens from the link of the assistant in the side list. `settings/settings` draws the side list of the settings.
+Related: `navigation/side-list` fills the side slot, and `navigation/top-bar` fills the top slot. `communication/assistant-dock` can fill the panel slot. `layouts/focus-page` is the page of one task, which leaves this frame. `settings/settings` is the page that the frame opens for the settings.
+
+## Slots
+
+- `main`: one region of the product. Each frame has it.
+- `side`: `navigation/side-list`. From 1000 px it is a column of 248 px at the left. Below 1000 px it is not on the page, and a menu button shows it over the page.
+- `top`: `navigation/top-bar`. One line above the page.
+- `panel` (optional): a panel at the right edge, such as an assistant or the details of a record. `communication/assistant-dock` or one region fills it. From 1000 px it is a column of 320 px beside the page. Below 1000 px it lies over the page.
+- `foot` (optional): a line at the foot of the window, such as a status. No source, so the sketch draws a plain box. It scrolls with the page.
+- `tabs` (optional): a tab bar at the bottom edge of a phone screen, for 3 to 5 sections. It takes the place of the side list below 600 px. The menu button stays for a product with more than 5 sections.
+
+The sketch draws a slot as a plain box with its name. In a state that goes across 2 slots, the sketch draws the real parts. The function `set_slots` of the sketch turns each optional slot on or off, and the address can name the slots, such as `?slots=foot,tabs`. With no such value, the 3 slots are on.
 
 ## States
 
-- `home`: a side list at the left and a top bar above the page. The side list is on a pale ground with a thin line at its right edge. From the top it has the head with the workspace, the product switcher with 3 toggle buttons on a pale track, 3 links for each day, a thin line, the links of the sections, a thin line, and the bookmarks. One link has a plain count at its right end. 2 toggle buttons of the switcher and the button of the product news have a small dot that says "new". The top bar has no line below it. At its left end is a search button with no outline. At its right end, in this order, are the main action with an icon and no fill, the toggle that hides the amounts, the settings button, the button of the product news and the picture of the member. A button with rounded corners for the assistant floats at the bottom right. The page is one column in the middle. Opens on: the address of the product.
-- `section-open`: a section with child pages is open in the side list. Its child links show below it on a vertical line. The open child page has a short thick mark on that line, and the section has no fill. Opens on: a click on a section that has child pages.
-- `settings`: the top bar and the head of the side list stay. The rest of the side list changes to a back link and the sections of the settings, in groups with a small label each. Opens on: the settings button of the top bar.
-- `menu-open`: below 1000 px, the side list is not on the page. A menu button in the top bar shows it over the page, with a close button. The source pictures show no narrow screen, so the agent drew this state. The search and the main action show only their icons there, and the settings link goes into the side list. Opens on: the menu button.
+- `side-list-and-top-bar-panel-closed`: the frame at rest. The side list, the top bar and the page are plain boxes with their names. The foot is at the end of the page. A button of the page opens the panel. Below 1000 px, the side list is not on the page, and a menu button stands before the box of the top bar. On a phone, the tab bar is at the bottom edge. Opens on: the address of the product, or the close button of the panel.
+- `side-list-and-top-bar-panel-open`: the panel is a column at the right, from the top of the window to its bottom. It has a title, a close button and a plain box. The page is narrower. Below 1000 px, the panel lies over the page, and on a phone it takes the full width. Opens on: the button of the page.
+- `side-list-and-top-bar-section-selected`: the side list is real. One link has the mark, and the title of the page names the same section. A child page has a short thick mark on the vertical line of its section, and the tab of its section has the mark too. The page below the title is a plain box. Opens on: a click on a link of the side list or on a tab.
+- `side-list-and-top-bar-menu-open`: below 1000 px, the side list lies over the page with a close button in its head. On a phone it takes the full width. From 1000 px, this state is the same as `side-list-and-top-bar-section-selected`. The source pictures show no narrow screen, so the agent drew this state. Opens on: the menu button.
+- `side-list-panel-closed`: the same frame with no top bar. The page starts at the top of the window. Below 1000 px, a short line with the menu button and the name of the product stands above the page. Opens on: the address of the product, or the close button of the panel.
+- `side-list-panel-open`: the panel beside the page, as in `side-list-and-top-bar-panel-open`. Opens on: the button of the page.
+- `side-list-section-selected`: the real side list with the mark, and the title of the page. Opens on: a click on a link of the side list or on a tab.
+- `side-list-menu-open`: below 1000 px, the side list lies over the page. Opens on: the menu button of the short line.
+- `top-bar-panel-closed`: the frame with no side list. The top bar is a plain box, and the page takes the full width of the window. Opens on: the address of the product, or the close button of the panel.
+- `top-bar-panel-open`: the panel beside the page, as in `side-list-and-top-bar-panel-open`. Opens on: the button of the page.
+- `top-bar-section-selected`: the top bar is real at its left end. It has the name of the product and 4 sections as links, and one link has the mark. The other parts of the bar are a plain box. The title of the page names the section. Opens on: a click on a section of the bar or on a tab.
+- `top-bar-menu-open`: below 1000 px, a Menu button of the bar shows the 4 sections as a list below the bar, and the page goes down. From 1000 px, this state is the same as `top-bar-section-selected`. Opens on: the Menu button.
 
 ## Transitions
 
-- `home` to `section-open`, and back. Trigger: a click on the section. Moves: the child links show at once, and the links below them go down. No other part moves. 0 ms, none. estimated. The capture has no record for this change.
-- `home` to `settings`, and back. Trigger: the settings button, or the back link. Moves: the side list and the page change at once. 0 ms, none. estimated. The capture has no record for this change.
-- `home` to `menu-open`, and back. Trigger: the menu button, or the close button. Moves: the side list shows at once. 0 ms, none. estimated.
+- `panel-closed` to `panel-open` of each variation, and back. Trigger: the button of the page, or the close button of the panel. Moves: the panel shows at once, and the page gets narrower at once. The focus goes to the close button, and back to the button of the page. 0 ms, none. estimated. No source has this panel. A motion for it needs a round of its own.
+- `section-selected` of each variation. Trigger: a click on a link of the side list, of the top bar or of the tab bar. Moves: the mark and the title of the page change at once. 0 ms, none. estimated. The capture has no record for this change.
+- `section-selected` to `menu-open` of each variation, and back. Trigger: the menu button, the close button, or a click on a link of the open list. Moves: the side list shows at once. 0 ms, none. estimated.
 
 ## Hard cases
 
-- Many sections: the side list has 2 groups. The first group has the links for each day. The second group has the sections, and a section with child pages opens in place.
-- Long workspace name: the head cuts the name with 3 dots. The menu of the head shows the full name.
-- Narrow screen: the page takes the full width. The top bar keeps the search and the main action, and it goes to 2 lines when they do not fit.
-- Settings: the side list of the product goes, so the person sees only the sections of the settings. The back link is at the same place as the head.
+- Many sections: `navigation/side-list` has groups, and a section with child pages opens in place. The tab bar shows only 3 to 5 sections, and the menu button shows the other sections.
+- Narrow screen: the page takes the full width. The side list and the panel lie over the page, one at a time.
+- Panel: the button of the page goes when the panel is open, so it does not lie on the panel.
+- Foot and a short page: the foot stays at the bottom edge of the window, because the page takes the free height.
+- No optional slot: the frame is only the side list, the top bar and the page.
+- Keyboard: the menu button, the button of the page and each close button are links to a state, so Enter works on each. After a change, the focus is on the control that reverses it.
+
+## Variations
+
+- `side-list-and-top-bar`: a list beside the page and a bar above it. Use it when a suite has many sections, and the search and the main action must be on each page. States: `side-list-and-top-bar-panel-closed`, `side-list-and-top-bar-panel-open`, `side-list-and-top-bar-section-selected`, `side-list-and-top-bar-menu-open`. File: sketch.html.
+- `side-list`: only the list. Use it when a tool has up to 10 sections and no action that each page needs. States: `side-list-panel-closed`, `side-list-panel-open`, `side-list-section-selected`, `side-list-menu-open`. File: sketch-side-list.html.
+- `top-bar`: only the bar, with the sections in it. Use it when a product has up to 5 sections, and each page needs the full width. States: `top-bar-panel-closed`, `top-bar-panel-open`, `top-bar-section-selected`, `top-bar-menu-open`. File: sketch-top-bar.html.
+
+The 3 scenario sentences are for the owner to confirm.
 
 ## Notes
 
-- The main action of the product is in the top bar of each page. A person starts the most common job without a search for it.
-- The side list keeps one order on each page. Only the open section and the mark change.
-- The settings use the same frame and change only the side list. So the settings feel like a part of the product, and the back link returns to the work.
-- Local components: `sketch-button quiet` is the search button and the main action. `sketch-dot` is the mark on 2 toggle buttons and on the button of the product news. The glyphs `prompt`, `bookmark`, `eye-off`, `transfer`, `gear` and `megaphone` are icons of the frame. The `megaphone` is the button of the product news. The source opens the product news from a bell. The sketch keeps the bell for notifications, as `notifications/updates-panel` says. The `gear` is the wheel of the settings, because the settings icon of the kit looks like a sun.
-- Drawn by the agent: the state `menu-open`, and the 4 groups of the settings in the sketch's own words.
-- Parts of the source that the sketch leaves out: the tip that points at the product switcher. The tip is `onboarding/coachmark-tip`.
+- The frame keeps one order on each page. Only the mark, the title and the page change.
+- The slot contract: a part in `main` and in `side` has the state `section-selected`. A part in `side` also has `narrow`. A part in `top` and in `panel` has `panel-open` and `panel-closed`.
+- The settings leave the frame. The frame opens `settings/settings`, which has its own side list.
+- The tab bar is a kit `sketch-nav` with the layout of the phone tab bar of the kit shell.
+- Drawn by the agent: the states `menu-open`, the panel with its title and close button, and the button "Open the panel".
+- The parts of the first sketch of this frame are now in `navigation/side-list` and `navigation/top-bar`.

@@ -1,10 +1,10 @@
 # Templates
 
-The skill has 40 page templates in 19 categories. Copy the file at the path of an entry to start a sketch. A click on a picture opens it at its full size.
+The skill has 37 page templates in 18 categories. Copy the file at the path of an entry to start a sketch. A click on a picture opens it at its full size.
 
 Run `python3 docs/render.py` from the repository root to refresh these pictures after a template changes. It needs Python 3 with Pillow and the `agent-browser` CLI.
 
-[Board](#board), [Chart](#chart), [Checkout](#checkout), [Conversation](#conversation), [Dashboard](#dashboard), [Empty](#empty), [Form](#form), [Home](#home), [List](#list), [Marketing](#marketing), [Menu](#menu), [Mobile](#mobile), [Notes](#notes), [Onboarding](#onboarding), [Project](#project), [Projects](#projects), [Settings](#settings), [Sign in](#sign-in), [Support](#support)
+[Board](#board), [Chart](#chart), [Checkout](#checkout), [Conversation](#conversation), [Dashboard](#dashboard), [Empty](#empty), [Form](#form), [Home](#home), [List](#list), [Marketing](#marketing), [Menu](#menu), [Mobile](#mobile), [Notes](#notes), [Onboarding](#onboarding), [Project](#project), [Projects](#projects), [Settings](#settings), [Sign in](#sign-in)
 
 ## Board
 
@@ -122,10 +122,6 @@ Run `python3 docs/render.py` from the repository root to refresh these pictures 
 <td><b>Card grid</b><br>Items that people find by their picture, such as designs, files or templates.<br><a href="../templates/list/card-grid.html"><code>templates/list/card-grid.html</code></a></td>
 </tr>
 <tr>
-<td width="460"><a href="templates/list/rows-with-tabs.png"><img src="templates/list/rows-with-tabs.png" width="440" alt="List: Rows with tabs"></a></td>
-<td><b>Rows with tabs</b><br>A long list of items with a title and a date, such as chats, notes or orders.<br><a href="../templates/list/rows-with-tabs.html"><code>templates/list/rows-with-tabs.html</code></a></td>
-</tr>
-<tr>
 <td width="460"><a href="templates/list/search-results.png"><img src="templates/list/search-results.png" width="440" alt="List: Search results"></a></td>
 <td><b>Search results</b><br>A search over many items, with filters at the left and a list of results.<br><a href="../templates/list/search-results.html"><code>templates/list/search-results.html</code></a></td>
 </tr>
@@ -147,10 +143,6 @@ Run `python3 docs/render.py` from the repository root to refresh these pictures 
 ## Menu
 
 <table>
-<tr>
-<td width="460"><a href="templates/menu/account.png"><img src="templates/menu/account.png" width="440" alt="Menu: Account"></a></td>
-<td><b>Account</b><br>The account, plan and sign-out actions that open from the user's name.<br><a href="../templates/menu/account.html"><code>templates/menu/account.html</code></a></td>
-</tr>
 <tr>
 <td width="460"><a href="templates/menu/command-palette.png"><img src="templates/menu/command-palette.png" width="440" alt="Menu: Command palette"></a></td>
 <td><b>Command palette</b><br>A search over the whole product that opens from a key shortcut.<br><a href="../templates/menu/command-palette.html"><code>templates/menu/command-palette.html</code></a></td>
@@ -249,14 +241,5 @@ Run `python3 docs/render.py` from the repository root to refresh these pictures 
 <tr>
 <td width="460"><a href="templates/sign-in/email.png"><img src="templates/sign-in/email.png" width="440" alt="Sign in: Email"></a></td>
 <td><b>Email</b><br>A sign-in with an email address and a password.<br><a href="../templates/sign-in/email.html"><code>templates/sign-in/email.html</code></a></td>
-</tr>
-</table>
-
-## Support
-
-<table>
-<tr>
-<td width="460"><a href="templates/support/portal.png"><img src="templates/support/portal.png" width="440" alt="Support: Portal"></a></td>
-<td><b>Portal</b><br>A support portal where a person works through one group of tickets at a time and answers one ticket in a pane.<br><a href="../templates/support/portal.html"><code>templates/support/portal.html</code></a></td>
 </tr>
 </table>

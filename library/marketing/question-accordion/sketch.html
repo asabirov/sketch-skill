@@ -2,10 +2,10 @@
 <!--
   Best for: a visitor reads a list of 6 to 15 questions and opens only the answers that the visitor needs.
   Row opens: in place. A question opens its answer below it.
-  Related: marketing/pricing-feature-matrix opens groups of table rows in the same way. navigation/topics-tree opens levels of a tree. data/fact-cards shows short facts with no control.
+  Related: marketing/pricing-feature-matrix opens groups of table rows in the same way. navigation/channel-threads opens levels of a tree. data/fact-cards shows short facts with no control.
   A title in the middle, then one narrow column of questions. A rule is above each question and below the last question.
   A question is one row at the full width of the column: the text at the start and a chevron at the end. The whole row is the control.
-  An open question has its chevron up, a darker rule above it, and its answer below it in muted text. More than one answer can be open.
+  An open question has its chevron up and its answer below it in muted text. More than one answer can be open.
   Transition values, from transitions.json: the answer opens with grid-template-rows over 300 ms, cubic-bezier(0, 0, 0.2, 1).
   No value in this file is a design-system token.
 -->
@@ -25,20 +25,23 @@
   [data-sketch] .band_head p { max-width: 52ch; }
   [data-sketch] .faq_band { max-width: 624px; }
   [data-sketch] .faq { display: grid; border-bottom: 1px solid var(--sketch-muted); }
-  [data-sketch] .faq_row { border-top: 1px solid var(--sketch-muted); }
-  [data-sketch] .faq_row:has([aria-expanded="true"]) { border-top-color: var(--sketch-ink); }
-  [data-sketch] .faq_toggle { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 64px; padding: 12px 0; border: 0; background: none; font: inherit; font-weight: 500; text-align: left; color: var(--sketch-ink); cursor: pointer; }
-  [data-sketch] .faq_toggle:hover > span:first-child { text-decoration: underline; }
-  [data-sketch] .chevron { display: grid; flex: none; }
-  [data-sketch] [aria-expanded="true"] > .chevron { rotate: 180deg; }
-  /* The answer opens and closes in place. The height comes from the grid row. */
+  /* A part opens and closes in place. The height comes from the grid row. A closed part takes no focus. */
   [data-sketch] .collapse { display: grid; grid-template-rows: 0fr; }
-  [data-sketch] .collapse[data-shown="true"] { grid-template-rows: 1fr; }
   [data-sketch] .collapse > div { min-height: 0; overflow: hidden; }
+  [data-sketch] h3:has([aria-expanded="true"]) + .collapse { grid-template-rows: 1fr; }
+  [data-sketch] h3:has([aria-expanded="false"]) + .collapse > div { visibility: hidden; }
   [data-sketch] .collapse p { padding-bottom: 24px; color: var(--sketch-muted); }
+  /* Proposed kit class: sketch-disclosure. One row that opens the part below it in place.
+     The row is one button: the label, and a chevron down at the end. The chevron points up while the row is open. A rule is above the row. */
+  [data-sketch] .sketch-disclosure { --open-time:300ms; --open-ease:cubic-bezier(0, 0, 0.2, 1); --turn-time:300ms; --turn-ease:cubic-bezier(0.4, 0, 0.2, 1); border-top: 1px solid var(--sketch-muted); }
+  [data-sketch] .sketch-disclosure > h3 > button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 64px; padding: 12px 0; border: 0; background: none; font: inherit; font-weight: 500; text-align: left; color: var(--sketch-ink); cursor: pointer; }
+  [data-sketch] .sketch-disclosure > h3 > button > span { flex: 1; min-width: 0; }
+  [data-sketch] .sketch-disclosure > h3 > button:hover > span { text-decoration: underline; }
+  [data-sketch] .sketch-disclosure > h3 > button > .sketch-icon { flex: none; width: 18px; height: 18px; }
+  [data-sketch] .sketch-disclosure > h3 > [aria-expanded="true"] > .sketch-icon:last-child { rotate: 180deg; }
   @media (prefers-reduced-motion: no-preference) {
-    [data-sketch] .chevron { transition: rotate 300ms cubic-bezier(0.4, 0, 0.2, 1); }
-    [data-sketch] .collapse[data-moved] { transition: grid-template-rows 300ms cubic-bezier(0, 0, 0.2, 1); }
+    [data-sketch] .sketch-disclosure-body { transition: grid-template-rows var(--open-time) var(--open-ease); }
+    [data-sketch] .sketch-disclosure > h3 > button > .sketch-icon:last-child { transition: rotate var(--turn-time) var(--turn-ease); }
   }
 </style>
 <body data-sketch>
@@ -46,29 +49,29 @@
   <main class="band faq_band">
     <div class="band_head"><h2>Questions about prices</h2></div>
     <div class="faq">
-      <div class="faq_row">
-        <h3><button type="button" class="faq_toggle" data-toggle data-start="false" aria-expanded="false" aria-controls="answer_closed_1"><span>What does [Product] cost for a team?</span><span class="chevron"><i data-icon="chevron-down"></i></span></button></h3>
-        <div class="collapse" id="answer_closed_1" data-shown="false"><div><p>Boards and reports are free for each team. A paid plan adds rules, requests and help by chat. You pay for each seat in a month.</p></div></div>
+      <div class="sketch-disclosure">
+        <h3><button type="button" data-toggle data-start="false" aria-expanded="false" aria-controls="answer_closed_1"><span>What does [Product] cost for a team?</span><i data-icon="chevron-down"></i></button></h3>
+        <div class="collapse sketch-disclosure-body" id="answer_closed_1"><div><p>Boards and reports are free for each team. A paid plan adds rules, requests and help by chat. You pay for each seat in a month.</p></div></div>
       </div>
-      <div class="faq_row">
-        <h3><button type="button" class="faq_toggle" data-toggle data-start="false" aria-expanded="false" aria-controls="answer_closed_2"><span>How does [Product] make money?</span><span class="chevron"><i data-icon="chevron-down"></i></span></button></h3>
-        <div class="collapse" id="answer_closed_2" data-shown="false"><div><p>We sell the Team plan and the Business plan, and 2 add-ons. We do not sell adverts, and we do not sell your data.</p></div></div>
+      <div class="sketch-disclosure">
+        <h3><button type="button" data-toggle data-start="false" aria-expanded="false" aria-controls="answer_closed_2"><span>How does [Product] make money?</span><i data-icon="chevron-down"></i></button></h3>
+        <div class="collapse sketch-disclosure-body" id="answer_closed_2"><div><p>We sell the Team plan and the Business plan, and 2 add-ons. We do not sell adverts, and we do not sell your data.</p></div></div>
       </div>
-      <div class="faq_row">
-        <h3><button type="button" class="faq_toggle" data-toggle data-start="false" aria-expanded="false" aria-controls="answer_closed_3"><span>Can a guest use a board with no cost?</span><span class="chevron"><i data-icon="chevron-down"></i></span></button></h3>
-        <div class="collapse" id="answer_closed_3" data-shown="false"><div><p>Yes. A guest sees the boards that a member shares, and a guest has no seat.</p></div></div>
+      <div class="sketch-disclosure">
+        <h3><button type="button" data-toggle data-start="false" aria-expanded="false" aria-controls="answer_closed_3"><span>Can a guest use a board with no cost?</span><i data-icon="chevron-down"></i></button></h3>
+        <div class="collapse sketch-disclosure-body" id="answer_closed_3"><div><p>Yes. A guest sees the boards that a member shares, and a guest has no seat.</p></div></div>
       </div>
-      <div class="faq_row">
-        <h3><button type="button" class="faq_toggle" data-toggle data-start="false" aria-expanded="false" aria-controls="answer_closed_4"><span>Can we change the plan in the middle of a month?</span><span class="chevron"><i data-icon="chevron-down"></i></span></button></h3>
-        <div class="collapse" id="answer_closed_4" data-shown="false"><div><p>Yes. The new price starts on the day of the change, and we count only the days that are left.</p></div></div>
+      <div class="sketch-disclosure">
+        <h3><button type="button" data-toggle data-start="false" aria-expanded="false" aria-controls="answer_closed_4"><span>Can we change the plan in the middle of a month?</span><i data-icon="chevron-down"></i></button></h3>
+        <div class="collapse sketch-disclosure-body" id="answer_closed_4"><div><p>Yes. The new price starts on the day of the change, and we count only the days that are left.</p></div></div>
       </div>
-      <div class="faq_row">
-        <h3><button type="button" class="faq_toggle" data-toggle data-start="false" aria-expanded="false" aria-controls="answer_closed_5"><span>Is there a lower price for a school?</span><span class="chevron"><i data-icon="chevron-down"></i></span></button></h3>
-        <div class="collapse" id="answer_closed_5" data-shown="false"><div><p>Yes. A school gets the Team plan at half of the price. Send us a message from the address of the school.</p></div></div>
+      <div class="sketch-disclosure">
+        <h3><button type="button" data-toggle data-start="false" aria-expanded="false" aria-controls="answer_closed_5"><span>Is there a lower price for a school?</span><i data-icon="chevron-down"></i></button></h3>
+        <div class="collapse sketch-disclosure-body" id="answer_closed_5"><div><p>Yes. A school gets the Team plan at half of the price. Send us a message from the address of the school.</p></div></div>
       </div>
-      <div class="faq_row">
-        <h3><button type="button" class="faq_toggle" data-toggle data-start="false" aria-expanded="false" aria-controls="answer_closed_6"><span>What happens to our data when we stop?</span><span class="chevron"><i data-icon="chevron-down"></i></span></button></h3>
-        <div class="collapse" id="answer_closed_6" data-shown="false"><div><p>You can export each board as a file for 90 days after the last day of the plan.</p></div></div>
+      <div class="sketch-disclosure">
+        <h3><button type="button" data-toggle data-start="false" aria-expanded="false" aria-controls="answer_closed_6"><span>What happens to our data when we stop?</span><i data-icon="chevron-down"></i></button></h3>
+        <div class="collapse sketch-disclosure-body" id="answer_closed_6"><div><p>You can export each board as a file for 90 days after the last day of the plan.</p></div></div>
       </div>
     </div>
   </main>
@@ -77,29 +80,29 @@
   <main class="band faq_band">
     <div class="band_head"><h2>Questions about prices</h2></div>
     <div class="faq">
-      <div class="faq_row">
-        <h3><button type="button" class="faq_toggle" data-toggle data-start="true" aria-expanded="true" aria-controls="answer_faq-open_1"><span>What does [Product] cost for a team?</span><span class="chevron"><i data-icon="chevron-down"></i></span></button></h3>
-        <div class="collapse" id="answer_faq-open_1" data-shown="true"><div><p>Boards and reports are free for each team. A paid plan adds rules, requests and help by chat. You pay for each seat in a month.</p></div></div>
+      <div class="sketch-disclosure">
+        <h3><button type="button" data-toggle data-start="true" aria-expanded="true" aria-controls="answer_faq-open_1"><span>What does [Product] cost for a team?</span><i data-icon="chevron-down"></i></button></h3>
+        <div class="collapse sketch-disclosure-body" id="answer_faq-open_1"><div><p>Boards and reports are free for each team. A paid plan adds rules, requests and help by chat. You pay for each seat in a month.</p></div></div>
       </div>
-      <div class="faq_row">
-        <h3><button type="button" class="faq_toggle" data-toggle data-start="false" aria-expanded="false" aria-controls="answer_faq-open_2"><span>How does [Product] make money?</span><span class="chevron"><i data-icon="chevron-down"></i></span></button></h3>
-        <div class="collapse" id="answer_faq-open_2" data-shown="false"><div><p>We sell the Team plan and the Business plan, and 2 add-ons. We do not sell adverts, and we do not sell your data.</p></div></div>
+      <div class="sketch-disclosure">
+        <h3><button type="button" data-toggle data-start="false" aria-expanded="false" aria-controls="answer_faq-open_2"><span>How does [Product] make money?</span><i data-icon="chevron-down"></i></button></h3>
+        <div class="collapse sketch-disclosure-body" id="answer_faq-open_2"><div><p>We sell the Team plan and the Business plan, and 2 add-ons. We do not sell adverts, and we do not sell your data.</p></div></div>
       </div>
-      <div class="faq_row">
-        <h3><button type="button" class="faq_toggle" data-toggle data-start="false" aria-expanded="false" aria-controls="answer_faq-open_3"><span>Can a guest use a board with no cost?</span><span class="chevron"><i data-icon="chevron-down"></i></span></button></h3>
-        <div class="collapse" id="answer_faq-open_3" data-shown="false"><div><p>Yes. A guest sees the boards that a member shares, and a guest has no seat.</p></div></div>
+      <div class="sketch-disclosure">
+        <h3><button type="button" data-toggle data-start="false" aria-expanded="false" aria-controls="answer_faq-open_3"><span>Can a guest use a board with no cost?</span><i data-icon="chevron-down"></i></button></h3>
+        <div class="collapse sketch-disclosure-body" id="answer_faq-open_3"><div><p>Yes. A guest sees the boards that a member shares, and a guest has no seat.</p></div></div>
       </div>
-      <div class="faq_row">
-        <h3><button type="button" class="faq_toggle" data-toggle data-start="false" aria-expanded="false" aria-controls="answer_faq-open_4"><span>Can we change the plan in the middle of a month?</span><span class="chevron"><i data-icon="chevron-down"></i></span></button></h3>
-        <div class="collapse" id="answer_faq-open_4" data-shown="false"><div><p>Yes. The new price starts on the day of the change, and we count only the days that are left.</p></div></div>
+      <div class="sketch-disclosure">
+        <h3><button type="button" data-toggle data-start="false" aria-expanded="false" aria-controls="answer_faq-open_4"><span>Can we change the plan in the middle of a month?</span><i data-icon="chevron-down"></i></button></h3>
+        <div class="collapse sketch-disclosure-body" id="answer_faq-open_4"><div><p>Yes. The new price starts on the day of the change, and we count only the days that are left.</p></div></div>
       </div>
-      <div class="faq_row">
-        <h3><button type="button" class="faq_toggle" data-toggle data-start="false" aria-expanded="false" aria-controls="answer_faq-open_5"><span>Is there a lower price for a school?</span><span class="chevron"><i data-icon="chevron-down"></i></span></button></h3>
-        <div class="collapse" id="answer_faq-open_5" data-shown="false"><div><p>Yes. A school gets the Team plan at half of the price. Send us a message from the address of the school.</p></div></div>
+      <div class="sketch-disclosure">
+        <h3><button type="button" data-toggle data-start="false" aria-expanded="false" aria-controls="answer_faq-open_5"><span>Is there a lower price for a school?</span><i data-icon="chevron-down"></i></button></h3>
+        <div class="collapse sketch-disclosure-body" id="answer_faq-open_5"><div><p>Yes. A school gets the Team plan at half of the price. Send us a message from the address of the school.</p></div></div>
       </div>
-      <div class="faq_row">
-        <h3><button type="button" class="faq_toggle" data-toggle data-start="false" aria-expanded="false" aria-controls="answer_faq-open_6"><span>What happens to our data when we stop?</span><span class="chevron"><i data-icon="chevron-down"></i></span></button></h3>
-        <div class="collapse" id="answer_faq-open_6" data-shown="false"><div><p>You can export each board as a file for 90 days after the last day of the plan.</p></div></div>
+      <div class="sketch-disclosure">
+        <h3><button type="button" data-toggle data-start="false" aria-expanded="false" aria-controls="answer_faq-open_6"><span>What happens to our data when we stop?</span><i data-icon="chevron-down"></i></button></h3>
+        <div class="collapse sketch-disclosure-body" id="answer_faq-open_6"><div><p>You can export each board as a file for 90 days after the last day of the plan.</p></div></div>
       </div>
     </div>
   </main>
@@ -108,29 +111,29 @@
   <main class="band faq_band">
     <div class="band_head"><h2>Questions about prices</h2></div>
     <div class="faq">
-      <div class="faq_row">
-        <h3><button type="button" class="faq_toggle" data-toggle data-start="true" aria-expanded="true" aria-controls="answer_faq-open-2_1"><span>What does [Product] cost for a team?</span><span class="chevron"><i data-icon="chevron-down"></i></span></button></h3>
-        <div class="collapse" id="answer_faq-open-2_1" data-shown="true"><div><p>Boards and reports are free for each team. A paid plan adds rules, requests and help by chat. You pay for each seat in a month.</p></div></div>
+      <div class="sketch-disclosure">
+        <h3><button type="button" data-toggle data-start="true" aria-expanded="true" aria-controls="answer_faq-open-2_1"><span>What does [Product] cost for a team?</span><i data-icon="chevron-down"></i></button></h3>
+        <div class="collapse sketch-disclosure-body" id="answer_faq-open-2_1"><div><p>Boards and reports are free for each team. A paid plan adds rules, requests and help by chat. You pay for each seat in a month.</p></div></div>
       </div>
-      <div class="faq_row">
-        <h3><button type="button" class="faq_toggle" data-toggle data-start="true" aria-expanded="true" aria-controls="answer_faq-open-2_2"><span>How does [Product] make money?</span><span class="chevron"><i data-icon="chevron-down"></i></span></button></h3>
-        <div class="collapse" id="answer_faq-open-2_2" data-shown="true"><div><p>We sell the Team plan and the Business plan, and 2 add-ons. We do not sell adverts, and we do not sell your data.</p></div></div>
+      <div class="sketch-disclosure">
+        <h3><button type="button" data-toggle data-start="true" aria-expanded="true" aria-controls="answer_faq-open-2_2"><span>How does [Product] make money?</span><i data-icon="chevron-down"></i></button></h3>
+        <div class="collapse sketch-disclosure-body" id="answer_faq-open-2_2"><div><p>We sell the Team plan and the Business plan, and 2 add-ons. We do not sell adverts, and we do not sell your data.</p></div></div>
       </div>
-      <div class="faq_row">
-        <h3><button type="button" class="faq_toggle" data-toggle data-start="false" aria-expanded="false" aria-controls="answer_faq-open-2_3"><span>Can a guest use a board with no cost?</span><span class="chevron"><i data-icon="chevron-down"></i></span></button></h3>
-        <div class="collapse" id="answer_faq-open-2_3" data-shown="false"><div><p>Yes. A guest sees the boards that a member shares, and a guest has no seat.</p></div></div>
+      <div class="sketch-disclosure">
+        <h3><button type="button" data-toggle data-start="false" aria-expanded="false" aria-controls="answer_faq-open-2_3"><span>Can a guest use a board with no cost?</span><i data-icon="chevron-down"></i></button></h3>
+        <div class="collapse sketch-disclosure-body" id="answer_faq-open-2_3"><div><p>Yes. A guest sees the boards that a member shares, and a guest has no seat.</p></div></div>
       </div>
-      <div class="faq_row">
-        <h3><button type="button" class="faq_toggle" data-toggle data-start="false" aria-expanded="false" aria-controls="answer_faq-open-2_4"><span>Can we change the plan in the middle of a month?</span><span class="chevron"><i data-icon="chevron-down"></i></span></button></h3>
-        <div class="collapse" id="answer_faq-open-2_4" data-shown="false"><div><p>Yes. The new price starts on the day of the change, and we count only the days that are left.</p></div></div>
+      <div class="sketch-disclosure">
+        <h3><button type="button" data-toggle data-start="false" aria-expanded="false" aria-controls="answer_faq-open-2_4"><span>Can we change the plan in the middle of a month?</span><i data-icon="chevron-down"></i></button></h3>
+        <div class="collapse sketch-disclosure-body" id="answer_faq-open-2_4"><div><p>Yes. The new price starts on the day of the change, and we count only the days that are left.</p></div></div>
       </div>
-      <div class="faq_row">
-        <h3><button type="button" class="faq_toggle" data-toggle data-start="false" aria-expanded="false" aria-controls="answer_faq-open-2_5"><span>Is there a lower price for a school?</span><span class="chevron"><i data-icon="chevron-down"></i></span></button></h3>
-        <div class="collapse" id="answer_faq-open-2_5" data-shown="false"><div><p>Yes. A school gets the Team plan at half of the price. Send us a message from the address of the school.</p></div></div>
+      <div class="sketch-disclosure">
+        <h3><button type="button" data-toggle data-start="false" aria-expanded="false" aria-controls="answer_faq-open-2_5"><span>Is there a lower price for a school?</span><i data-icon="chevron-down"></i></button></h3>
+        <div class="collapse sketch-disclosure-body" id="answer_faq-open-2_5"><div><p>Yes. A school gets the Team plan at half of the price. Send us a message from the address of the school.</p></div></div>
       </div>
-      <div class="faq_row">
-        <h3><button type="button" class="faq_toggle" data-toggle data-start="false" aria-expanded="false" aria-controls="answer_faq-open-2_6"><span>What happens to our data when we stop?</span><span class="chevron"><i data-icon="chevron-down"></i></span></button></h3>
-        <div class="collapse" id="answer_faq-open-2_6" data-shown="false"><div><p>You can export each board as a file for 90 days after the last day of the plan.</p></div></div>
+      <div class="sketch-disclosure">
+        <h3><button type="button" data-toggle data-start="false" aria-expanded="false" aria-controls="answer_faq-open-2_6"><span>What happens to our data when we stop?</span><i data-icon="chevron-down"></i></button></h3>
+        <div class="collapse sketch-disclosure-body" id="answer_faq-open-2_6"><div><p>You can export each board as a file for 90 days after the last day of the plan.</p></div></div>
       </div>
     </div>
   </main>
@@ -139,29 +142,29 @@
   <main class="band faq_band">
     <div class="band_head"><h2>Questions about prices</h2></div>
     <div class="faq">
-      <div class="faq_row">
-        <h3><button type="button" class="faq_toggle" data-toggle data-start="false" aria-expanded="false" aria-controls="answer_second-open_1"><span>What does [Product] cost for a team?</span><span class="chevron"><i data-icon="chevron-down"></i></span></button></h3>
-        <div class="collapse" id="answer_second-open_1" data-shown="false"><div><p>Boards and reports are free for each team. A paid plan adds rules, requests and help by chat. You pay for each seat in a month.</p></div></div>
+      <div class="sketch-disclosure">
+        <h3><button type="button" data-toggle data-start="false" aria-expanded="false" aria-controls="answer_second-open_1"><span>What does [Product] cost for a team?</span><i data-icon="chevron-down"></i></button></h3>
+        <div class="collapse sketch-disclosure-body" id="answer_second-open_1"><div><p>Boards and reports are free for each team. A paid plan adds rules, requests and help by chat. You pay for each seat in a month.</p></div></div>
       </div>
-      <div class="faq_row">
-        <h3><button type="button" class="faq_toggle" data-toggle data-start="true" aria-expanded="true" aria-controls="answer_second-open_2"><span>How does [Product] make money?</span><span class="chevron"><i data-icon="chevron-down"></i></span></button></h3>
-        <div class="collapse" id="answer_second-open_2" data-shown="true"><div><p>We sell the Team plan and the Business plan, and 2 add-ons. We do not sell adverts, and we do not sell your data.</p></div></div>
+      <div class="sketch-disclosure">
+        <h3><button type="button" data-toggle data-start="true" aria-expanded="true" aria-controls="answer_second-open_2"><span>How does [Product] make money?</span><i data-icon="chevron-down"></i></button></h3>
+        <div class="collapse sketch-disclosure-body" id="answer_second-open_2"><div><p>We sell the Team plan and the Business plan, and 2 add-ons. We do not sell adverts, and we do not sell your data.</p></div></div>
       </div>
-      <div class="faq_row">
-        <h3><button type="button" class="faq_toggle" data-toggle data-start="false" aria-expanded="false" aria-controls="answer_second-open_3"><span>Can a guest use a board with no cost?</span><span class="chevron"><i data-icon="chevron-down"></i></span></button></h3>
-        <div class="collapse" id="answer_second-open_3" data-shown="false"><div><p>Yes. A guest sees the boards that a member shares, and a guest has no seat.</p></div></div>
+      <div class="sketch-disclosure">
+        <h3><button type="button" data-toggle data-start="false" aria-expanded="false" aria-controls="answer_second-open_3"><span>Can a guest use a board with no cost?</span><i data-icon="chevron-down"></i></button></h3>
+        <div class="collapse sketch-disclosure-body" id="answer_second-open_3"><div><p>Yes. A guest sees the boards that a member shares, and a guest has no seat.</p></div></div>
       </div>
-      <div class="faq_row">
-        <h3><button type="button" class="faq_toggle" data-toggle data-start="false" aria-expanded="false" aria-controls="answer_second-open_4"><span>Can we change the plan in the middle of a month?</span><span class="chevron"><i data-icon="chevron-down"></i></span></button></h3>
-        <div class="collapse" id="answer_second-open_4" data-shown="false"><div><p>Yes. The new price starts on the day of the change, and we count only the days that are left.</p></div></div>
+      <div class="sketch-disclosure">
+        <h3><button type="button" data-toggle data-start="false" aria-expanded="false" aria-controls="answer_second-open_4"><span>Can we change the plan in the middle of a month?</span><i data-icon="chevron-down"></i></button></h3>
+        <div class="collapse sketch-disclosure-body" id="answer_second-open_4"><div><p>Yes. The new price starts on the day of the change, and we count only the days that are left.</p></div></div>
       </div>
-      <div class="faq_row">
-        <h3><button type="button" class="faq_toggle" data-toggle data-start="false" aria-expanded="false" aria-controls="answer_second-open_5"><span>Is there a lower price for a school?</span><span class="chevron"><i data-icon="chevron-down"></i></span></button></h3>
-        <div class="collapse" id="answer_second-open_5" data-shown="false"><div><p>Yes. A school gets the Team plan at half of the price. Send us a message from the address of the school.</p></div></div>
+      <div class="sketch-disclosure">
+        <h3><button type="button" data-toggle data-start="false" aria-expanded="false" aria-controls="answer_second-open_5"><span>Is there a lower price for a school?</span><i data-icon="chevron-down"></i></button></h3>
+        <div class="collapse sketch-disclosure-body" id="answer_second-open_5"><div><p>Yes. A school gets the Team plan at half of the price. Send us a message from the address of the school.</p></div></div>
       </div>
-      <div class="faq_row">
-        <h3><button type="button" class="faq_toggle" data-toggle data-start="false" aria-expanded="false" aria-controls="answer_second-open_6"><span>What happens to our data when we stop?</span><span class="chevron"><i data-icon="chevron-down"></i></span></button></h3>
-        <div class="collapse" id="answer_second-open_6" data-shown="false"><div><p>You can export each board as a file for 90 days after the last day of the plan.</p></div></div>
+      <div class="sketch-disclosure">
+        <h3><button type="button" data-toggle data-start="false" aria-expanded="false" aria-controls="answer_second-open_6"><span>What happens to our data when we stop?</span><i data-icon="chevron-down"></i></button></h3>
+        <div class="collapse sketch-disclosure-body" id="answer_second-open_6"><div><p>You can export each board as a file for 90 days after the last day of the plan.</p></div></div>
       </div>
     </div>
   </main>
@@ -173,18 +176,15 @@
   const shown_section = () => sections.find(section => !section.hidden);
   // A button with data-toggle opens and closes the part that it controls. A closed part takes no focus.
   const is_open = button => button.getAttribute('aria-expanded') === 'true';
-  const set_open = (button, open, moved) => {
+  const set_open = (button, open) => {
     button.setAttribute('aria-expanded', String(open));
-    const body = document.getElementById(button.getAttribute('aria-controls'));
-    body.dataset.shown = String(open);
-    body.toggleAttribute('data-moved', moved);
-    body.firstElementChild.inert = !open;
+    document.getElementById(button.getAttribute('aria-controls')).inert = !open;
   };
-  const reset = section => section.querySelectorAll('[data-toggle]').forEach(button => set_open(button, button.dataset.start === 'true', false));
+  const reset = section => section.querySelectorAll('[data-toggle]').forEach(button => set_open(button, button.dataset.start === 'true'));
   sections.forEach(reset);
   document.addEventListener('click', event => {
     const button = event.target.closest('[data-toggle]');
-    if (button) set_open(button, !is_open(button), true);
+    if (button) set_open(button, !is_open(button));
   });
   // A link to a state shows the state as the record names it.
   addEventListener('hashchange', () => reset(shown_section()));

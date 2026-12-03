@@ -46,7 +46,7 @@ The agent did not read a value on a small card of the first page. The agent read
 - The source has a "View all" link at the end of each row. A column shows each card of its group, so the board has no such link and no state for one group.
 - A card has no picture, no words about the product and no review date. A column is 136 px wide at 768 px and at 1024 px, and these parts do not fit. The card of `data/fact-cards` has them.
 - The avatar and the name of the lead on a card are the owner's choice. The capture did not record a person on a small card of the source. The owner asked for a smaller lead. So the avatar is 24 px, and the name is in smaller and quieter text than the name of the product.
-- The count of a column is the number of its cards, after the search and the filters. It is not a sum of the metric. `data/ranked-groups` shows the sum of a metric for each group.
+- The count of a column is the number of its cards, after the search and the filters. The local component `sketch-count` draws it on a pale ground, as in `data/catalog`. It is not a sum of the metric. `data/ranked-groups` shows the sum of a metric for each group.
 - On a wide screen, the page is wider than the page of `data/fact-cards`. The board is 1136 px wide at most, and the cards of that pattern are 811 px wide at most. A column is then 218 px wide, and not 153 px.
 - Keep these parts when the look changes: one column for each group with its name and its count, the order of the chosen metric in each column, the snap below 768 px with a part of the next column in view, and the focus goes back to the card after the page of the record.
 - The sketch keeps no brand, colour, logo, text or picture of the source. The products, the leads and the numbers are sample content.

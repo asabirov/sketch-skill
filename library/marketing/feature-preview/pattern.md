@@ -9,37 +9,48 @@ The section is split. The text column holds the title at its top and the list at
 
 ## States
 
-- `default`: the first item is open. It has a dot before its title, a bold title, 3 lines of text and a text link. The other 3 items show only their titles. A rule is above each item. An underlined link to the demo is below the list. A round pause button is on the lower left corner of the preview. Opens on: page load, or the first title.
-- `item-open`: the second item is open, and the first is closed. The preview shows the second area. Opens on: the second title.
-- `item-open-3`: the third item is open. Opens on: the third title.
-- `item-open-4`: the fourth item is open. The capture has no picture of this item. It works as the other items. Opens on: the fourth title.
+- `default`: the first item is open. It has a dot before its title, a bold title, 3 lines of text and a text link. The other 3 items show only their titles. A rule is above each item. An underlined link to the demo is below the list. A round pause button is on the lower left corner of the preview. A dark line grows above the open item. It shows the time until the next item opens. Opens on: page load, the first title, or the run after the fourth item.
+- `item-open`: the second item is open, and the first is closed. The preview shows the second area. Opens on: the second title, or the run after the first item.
+- `item-open-3`: the third item is open. Opens on: the third title, or the run after the second item.
+- `item-open-4`: the fourth item is open. The capture has no picture of this item. It works as the other items. Opens on: the fourth title, or the run after the third item.
 
 ## Transitions
 
 - One item to a different item. Trigger: click on a title. Moves: the text of the new item opens, and the text of the old item closes. grid-template-rows, 300 ms, cubic-bezier(0, 0, 0.2, 1). measured.
-- The preview changes at once in the sketch. The capture did not measure the change of the preview.
+- The run. Trigger: time. The next item opens 6 s after the last change, and the first item follows the fourth. A line above the open item grows from the start to the end in that time: `run_line`, 6000 ms, linear. estimated. The capture did not measure the run, so the time is the designer's choice.
+- The preview changes with the item. The new preview comes in over the last preview: `preview_in`, 500 ms, cubic-bezier(0.22, 1, 0.36, 1). The last preview gets small and fades below it: `preview_out`, the same values. estimated. The capture did not measure the change of the preview.
+- The new preview comes in from below when the new item is below the last item, or when the run opened it. If not, it comes in from above.
 
 ## Hard cases
 
 - No layout shift: each text keeps the height of 3 lines. One text opens while one closes, so the list keeps its height. The link to the demo and the preview do not move.
 - Narrow screen: the columns stack. The title and the list come first, and the preview follows. The agent drew this from the phone width of the kit, because the capture has no phone picture of this section.
-- Pause: the round button stops the motion of the preview and changes to a play button. The sketch changes only the button, because its preview is a still box.
+- Pause: the round button stops the run and changes to a play button. The line goes. The play button starts the time of the open item again.
+- A person reads an item: the pointer in the list holds the time, and the line stops where it is. The time goes on when the pointer leaves the list. The keyboard focus in the list holds the time in the same way.
+- A click on a title: the item opens, and its time starts again. The run goes on.
+- Touch screen: a touch does not hold the time. The pause button stops the run.
+- The focus in a run: when the run changes the item, the focus stays on the same control, such as the pause button.
 - Mirrored form: a second section of the source puts the preview at the start and the text at the end. The sketch draws one form.
-- Keyboard: each title is a button. The focus stays on the title after the change.
-- Reduced motion: the text opens at once.
+- Keyboard: each title is a button. The focus stays on the title after the change. The keyboard focus shows the focus outline. A pointer click on a title shows no outline, because the dot and the bold title mark the item.
+- Reduced motion: the text opens at once, and the preview changes at once. The run is off, and the round button is a play button. The person can start the run. Then the items change with no motion and no line.
 - Slow network and errors: the source shows no loading state of the preview.
 
 ## Notes
 
+- The switcher rows are the kit class `sketch-disclosure`: one row per feature, its text opens in place.
 - Keep at most 5 items. Keep each text to 3 lines, so that the list keeps its height.
 - Keep one item open at each time. A click on the open title does not close it.
 - The dot, the bold title and the open text mark the same item. The source uses all 3.
 - The sketch has one part that the kit lacks: `sketch-media-button`. It adds the glyphs `play` and `pause`.
+- The owner asked for a run that works and for a stronger motion of the preview. The run and its pause button are one feature. A list that moves with no pause button fails a person who reads slowly.
+- Keep the time of an item long enough to read its 3 lines. The line is the only sign of the time, so keep it on the open item.
+- In the sketch, the run changes the address of the page, because each item is a state. It adds no step to the history of the browser.
 - The words and the names of the areas are sample content. The product pictures of the source are not in the sketch.
 
 ## Variations
 
 ### `tabs` — Feature preview tabs
+File: sketch-tabs.html
 
 Best for: a visitor of a public product page compares 4 or 5 areas of a product in one place, each with a wide preview.
 
@@ -74,6 +85,7 @@ Related: `data/catalog` is a row of tabs over records in an app. `marketing/feat
 - The words, the names and the numbers are sample content. The pictures of the source are not in the sketch.
 
 ### `steps-carousel` — Product tour carousel
+File: sketch-steps-carousel.html
 
 Best for: a visitor of a public product page follows the 3 steps of one task, with one large preview for each step.
 
@@ -112,6 +124,7 @@ Related: `marketing/feature-preview` moves a row of wide slides. `marketing/feat
 - The words, the names and the numbers are sample content. The pictures of the source are not in the sketch.
 
 ### `wide-slides` — Wide feature carousel
+File: sketch-wide-slides.html
 
 Best for: a visitor of a public product page reads 2 to 4 benefits in turn, each on one wide slide with a large claim and a preview.
 

@@ -9,15 +9,15 @@ A head row with the names of 3 plans is above a list of groups. Each group opens
 
 ## States
 
-- `collapse-all`: a title in the middle. The head row has a small soft button "Expand all" at the start and the names of the 3 plans. 5 groups follow. A group is one row with an icon and a title at the start and a chevron at the end, with a rule below it. No group is open. Opens on: page load, or the button "Close all".
+- `collapse-all`: a title in the middle. The head row has a small soft button "Expand all" at the start and the names of the 3 plans. 5 groups follow. A group is one row with an icon and a title at the start and a chevron at the end, with a rule above it. No group is open. Opens on: page load, or the button "Close all".
 - `group-open`: the third group is open, and its chevron points up. 3 rows are below its title. A row has the feature at the start and one cell for each plan. A cell holds a check or a short text. One feature has a small info icon. Opens on: the title of the group.
 - `group-open-2`: the third and the fourth group are open together. One feature of the fourth group has a small muted line below it. Opens on: the title of the fourth group while the third group is open.
 - `expand-all`: each group is open. The button of the head row reads "Close all". Opens on: the button "Expand all".
 
 ## Transitions
 
-- Group closed to open. Trigger: click on the title of a group, or on "Expand all". Moves: the rows of the group grow down from the title, with the animation `collapseDown`. 300 ms, cubic-bezier(0.16, 0, 0.13, 1). measured.
-- Group open to closed. Trigger: click on the title of an open group, or on "Close all". Moves: the rows close up to the title, with the animation `collapseUp`. 300 ms, cubic-bezier(0.16, 0, 0.13, 1). measured.
+- Group closed to open. Trigger: click on the title of a group, or on "Expand all". Moves: the rows of the group grow down from the title with `grid-template-rows`. 300 ms, cubic-bezier(0.16, 0, 0.13, 1). measured.
+- Group open to closed. Trigger: click on the title of an open group, or on "Close all". Moves: the rows close up to the title with `grid-template-rows`. 300 ms, cubic-bezier(0.16, 0, 0.13, 1). measured.
 - The chevron turns over 300 ms, cubic-bezier(0.4, 0, 0.2, 1). measured. In the source the 2 lines of the chevron turn. In the sketch the icon turns.
 - "Expand all" and "Close all" play the same animation on each group at the same time. measured.
 
@@ -35,9 +35,9 @@ A head row with the names of 3 plans is above a list of groups. Each group opens
 
 ## Notes
 
-- Keep the names of the animations `collapseDown` and `collapseUp`. The comparison of the durations uses them.
+- Keep the group rows as the kit class `sketch-disclosure`. One row opens the part below it in place.
 - Start with each group closed. The visitor then reads the list of groups as a table of contents.
 - A text cell says the limit in a few words, such as "No limit".
-- In the source, a group title has a darker rule above it when the group is open. The sketch does not draw it.
+- A rule is above each group row, and a rule is below the last row. The source does not draw the rule above when the group is open.
 - The sketch has 2 parts that the kit lacks: `sketch-button soft` with `pill` and a small size, and `sketch-info-button` with `sketch-tooltip`.
 - The words, the names and the numbers are sample content. The pictures of the source are not in the sketch.

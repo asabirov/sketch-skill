@@ -1,0 +1,303 @@
+<!doctype html>
+<!--
+  Best for: a list of records where a person checks one record after the other in a pane, and keeps the place in the list.
+  Row opens: in a pane.
+  Related: data/filterable-list has a list of tickets whose row opens this pane. data/table-cell-edit is a full table with an edit in the row. settings/fact-rows changes a fact in its row. data/filter-bar is the menu that Add filter opens. communication/channel-thread-panel opens a pane beside a list of messages. data/catalog opens one record in a dialog over the list.
+  The pane is plain. Its head has 2 sides: the name and the number of the record on the left, and the status and the date of the last change on the right.
+  3 text buttons stand in one row: Edit, Copy link and More. The facts have the label on the left and the value on the right.
+  Variations: pane-pushes makes the table narrower and closes 3 columns, and the pane stands beside the table. pane-floats puts the pane over the right side of the list, and the list does not move.
+  Transition values, from transitions.json: in pane-pushes the pane, the width of the table and the 3 columns that close change in 350 ms, ease, measured.
+  In pane-floats the pane fades in and moves to its place in 150 ms, cubic-bezier(0.16, 1, 0.3, 1), measured. Its top follows the scroll with the same value.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>List with pane</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<script>
+  /* More glyphs for the kit: each is one path on the 24 px grid of the kit icons. */
+  window.sketchGlyphs = {
+    caret: 'M9 6l8 6-8 6z',
+    flag: 'M5 21V4M5 4h12l-2 4 2 4H5',
+    archive: 'M4 4h16v5H4zM6 9v11h12V9M10 13h4',
+  };
+</script>
+<style>
+/* New component: sketch-button quiet. A text button with no outline and no fill. */
+  [data-sketch] .sketch-button.quiet { padding-inline: 10px; background: none; border-color: transparent; color: var(--sketch-ink); }
+[data-sketch] .sketch-button.quiet:hover:not(:disabled) { background: var(--sketch-wash); }
+[data-sketch] .sketch-button.quiet[aria-expanded="true"] { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+/* The plain pane: a square box with a head, a row of actions and the facts of one record. */
+  [data-sketch] .cp_pane { position: relative; box-sizing: border-box; padding: 24px; background: var(--sketch-page); border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 0; }
+[data-sketch] .sketch-main > .cp_pane { width: min(400px, 100%); margin-inline: auto; }
+[data-sketch] .cp_head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 16px; }
+[data-sketch] .cp_head :is(h1, h2) { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: 0; line-height: 1.5; overflow-wrap: anywhere; }
+[data-sketch] .cp_head b { text-align: right; font-size: 16px; font-weight: 400; white-space: nowrap; }
+[data-sketch] .cp_head span { font-size: 13px; color: var(--sketch-muted); }
+[data-sketch] .cp_head span:last-child { text-align: right; white-space: nowrap; }
+[data-sketch] .cp_actions { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 4px; margin: 12px -8px 0; }
+[data-sketch] .cp_actions .sketch-button { padding-inline: 8px; white-space: nowrap; }
+[data-sketch] .cp_rule { margin: 12px -24px; border: 0; border-top: 1px solid var(--sketch-muted); }
+[data-sketch] .cp_facts { display: grid; margin: 0; }
+[data-sketch] .cp_facts > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+[data-sketch] .cp_facts dt { flex: none; color: var(--sketch-muted); }
+[data-sketch] .cp_facts dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+[data-sketch] .cp_note { margin: 0; }
+[data-sketch] .cp_note_head { font-size: 13px; color: var(--sketch-muted); }
+/* Variation pane-pushes */
+  [data-sketch] .cl_bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+[data-sketch] .cl_bar > .sketch-muted { padding-left: 12px; border-left: 1px solid var(--sketch-muted); }
+/* The table and the pane share one grid cell. The table keeps the left edge, and the pane keeps the right edge. */
+  [data-sketch] .cl_body { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+[data-sketch] .cl_body > * { grid-area: 1 / 1; }
+[data-sketch] .cl_table { justify-self: start; width: 100%; }
+[data-sketch] .cl_table th { font-weight: 400; font-size: 13px; }
+[data-sketch] .cl_name { display: flex; align-items: center; gap: 4px 8px; }
+[data-sketch] .cl_name > button { min-height: 44px; padding: 0 4px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+[data-sketch] .cl_name > button:focus-visible { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 2px; }
+[data-sketch] tr[data-record] { cursor: pointer; }
+[data-sketch] tr[data-record]:hover > td, [data-sketch] tr[aria-selected="true"] > td { background: var(--sketch-wash); }
+/* The arrow stands in the gap before the pane. Its place does not depend on the width of the table, so it does not move while the table gets narrower. */
+  [data-sketch] .cl_arrow { position: absolute; right: calc(min(380px, 42%) + 2px); display: none; }
+[data-sketch] .cl_arrow path { fill: currentColor; }
+[data-sketch] .cl_fold { box-sizing: border-box; overflow: hidden; white-space: nowrap; }
+[data-sketch] .cl_pane { display: none; justify-self: end; width: min(380px, 42%); padding-top: 8px; }
+[data-sketch] .cl_close { display: flex; justify-content: flex-end; margin: 0 -16px 0 0; }
+[data-sketch] .cl_open .cl_pane { display: block; }
+@media (min-width: 600px) {
+    /* The first column has one width, and the second column takes the free room. So the 2 columns keep their place when the table changes its width. */
+    [data-sketch] .cl_body :is(th, td):first-child { box-sizing: border-box; width: 88px; min-width: 88px; max-width: 88px; }
+    [data-sketch] .cl_body th:nth-child(2) { width: 100%; }
+    [data-sketch] .cl_name { white-space: nowrap; }
+    /* Each column that closes has one width. So the 3 columns close at the rate of the table, and the name column is not pressed. */
+    [data-sketch] .cl_body :is(th, td):nth-child(3) { width: 140px; max-width: 140px; }
+    [data-sketch] .cl_body :is(th, td):nth-child(4) { width: 130px; max-width: 130px; }
+    [data-sketch] .cl_body :is(th, td):nth-child(5) { width: 110px; max-width: 110px; }
+    [data-sketch] .cl_table td { height: 56px; }
+  }
+@media (min-width: 800px) {
+    [data-sketch] .cl_open .cl_table { width: calc(100% - min(380px, 42%) - 24px); }
+    [data-sketch] .cl_open .cl_table .cl_fold { max-width: 0; padding-left: 0; padding-right: 0; opacity: 0; }
+    [data-sketch] tr[aria-selected="true"] .cl_arrow { display: inline-flex; }
+  }
+/* A screen that has no room for the table beside the pane shows the pane in the place of the table. */
+  @media (max-width: 799px) {
+    [data-sketch] .cl_open .cl_table { display: none; }
+    [data-sketch] .cl_open .cl_pane { width: 100%; }
+  }
+@media (min-width: 600px) and (max-width: 899px) { [data-sketch] .cl_body :is(th, td):nth-child(5) { display: none; } }
+@media (min-width: 600px) and (max-width: 699px) { [data-sketch] .cl_body :is(th, td):nth-child(4) { display: none; } }
+@media (max-width: 599px) {
+    [data-sketch] .cl_table td:first-child { min-width: 38px; color: var(--sketch-muted); }
+    [data-sketch] .cl_table td:nth-child(2) { flex: 1; min-width: 0; }
+    [data-sketch] .cl_table :is(th, td):nth-child(n+4) { display: none; }
+    [data-sketch] .cl_table td:nth-child(3) { flex-basis: 100%; padding-left: 54px; color: var(--sketch-muted); font-size: 13px; }
+  }
+/* Each motion value below comes from transitions.json. */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .cl_table { transition: width 350ms ease; }
+    [data-sketch] .cl_fold { transition: max-width 350ms ease, opacity 350ms ease, padding 350ms ease, background-color 350ms ease; }
+    [data-sketch] .cl_pane { transition: opacity 350ms ease, transform 350ms ease; }
+    @starting-style { [data-sketch] .cl_open .cl_pane { opacity: 0; } }
+    /* On a narrow screen the pane takes the place of the table, so it only fades in. A move to the side would make the page scroll sideways. */
+    @media (min-width: 800px) { @starting-style { [data-sketch] .cl_open .cl_pane { transform: translateX(24px); } } }
+  }
+/* Variation pane-floats */
+  /* New component: sketch-drawer. A panel that floats over the right side of the page and does not push the page. sketch-drawer-head has a title and a close button. sketch-drawer-body scrolls on its own. sketch-drawer-foot stays at the bottom edge. The class "open" shows the drawer. */
+  [data-sketch] .sketch-drawer { position: fixed; z-index: 20; right: 16px; top: var(--sketch-drawer-top, 112px); width: min(380px, calc(100vw - 32px)); max-height: calc(100vh - var(--sketch-drawer-top, 112px) - 16px);
+    display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--sketch-page); border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 0;
+    opacity: 0; transform: translateX(16px); visibility: hidden; }
+[data-sketch] .sketch-drawer.open { opacity: 1; transform: none; visibility: visible; }
+[data-sketch] .sketch-drawer-head { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 20px; }
+[data-sketch] .sketch-drawer-head > :first-child { flex: 1; min-width: 0; margin: 0; font-size: 16px; overflow-wrap: anywhere; }
+[data-sketch] .sketch-drawer-body { display: grid; align-content: start; gap: 16px; padding: 4px 20px 16px; overflow-y: auto; }
+[data-sketch] .sketch-drawer-foot { display: grid; gap: 4px; padding: 12px 20px 8px; border-top: 1px solid var(--sketch-muted); }
+@media (max-width: 599px) { [data-sketch] .sketch-drawer { right: 8px; width: calc(100vw - 16px); } }
+@media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .sketch-drawer { transition: opacity 150ms cubic-bezier(.16, 1, .3, 1), transform 150ms cubic-bezier(.16, 1, .3, 1), top 150ms cubic-bezier(.16, 1, .3, 1), visibility 0s 150ms; }
+    [data-sketch] .sketch-drawer.open { transition-delay: 0s; }
+  }
+[data-sketch] .dp_page { max-width: 1120px; }
+[data-sketch] .dp_table tr[aria-current="true"], [data-sketch] .dp_table tbody tr:hover { background: var(--sketch-wash); }
+[data-sketch] .dp_table tbody tr { cursor: pointer; }
+[data-sketch] .dp_table button { min-height: 44px; padding: 0; background: none; border: 0; cursor: pointer; text-align: left; text-decoration: underline; text-decoration-color: var(--sketch-muted); }
+[data-sketch] .dp_table :is(th, td):first-child { width: 88px; color: var(--sketch-muted); }
+[data-sketch] .dp_table :is(th, td):last-child { text-align: right; white-space: nowrap; }
+[data-sketch] .dp_hint { color: var(--sketch-muted); font-size: 13px; }
+[data-sketch] .dp_drop { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 8px 12px; background: none; cursor: pointer; text-align: left;
+    border: var(--sketch-stroke) dashed var(--sketch-muted); border-radius: 0; }
+[data-sketch] .dp_drop small { display: block; color: var(--sketch-muted); font-size: 13px; }
+@media (max-width: 599px) {
+    [data-sketch] .dp_table td:nth-child(2) { flex: 1; min-width: 0; }
+  }
+</style>
+<body data-sketch>
+<section data-state="pane-floats-list"></section>
+<section data-state="pane-floats-detail-open" data-row="0"></section>
+<section data-state="pane-floats-detail-second" data-row="2"></section>
+<template id="pane">
+  <div class="cp_head">
+    <h2 data-f="name"></h2><b data-f="status"></b>
+    <span data-f="no"></span><span>Updated <span data-f="updated"></span></span>
+  </div>
+  <div class="cp_actions">
+    <button class="sketch-button quiet" type="button" data-sketch-toast="The edit form of the record opens (sample)"><i data-icon="edit"></i>Edit</button>
+    <button class="sketch-button quiet" type="button" data-sketch-toast="The link is copied (sample)"><i data-icon="link"></i>Copy link</button>
+    <button class="sketch-button quiet" type="button" data-sketch-popover="more-__s__">More<i data-icon="chevron-down"></i></button>
+  </div>
+  <div class="sketch-menu" id="more-__s__" __menu_open__>
+    <button class="sketch-menu-item" type="button" data-sketch-toast="The name field opens (sample)"><i data-icon="edit"></i>Rename</button>
+    <button class="sketch-menu-item" type="button" data-sketch-toast="A copy of the record opens (sample)"><i data-icon="copy"></i>Duplicate</button>
+    <button class="sketch-menu-item" type="button" data-sketch-toast="The record goes to the archive (sample)"><i data-glyph="archive"></i>Archive</button>
+  </div>
+  <hr class="cp_rule">
+  <dl class="cp_facts">
+    <div><dt>Owner</dt><dd data-f="owner"></dd></div>
+    <div><dt>Area</dt><dd data-f="area"></dd></div>
+    <div><dt>Created</dt><dd data-f="created"></dd></div>
+  </dl>
+  <hr class="cp_rule">
+  <div class="cp_note_head">Note</div>
+  <p class="cp_note" data-f="note"></p>
+</template>
+<template id="page_pane_pushes">
+  <main class="sketch-main sketch-stack">
+    <h1>Projects</h1>
+    <div class="cl_bar">
+      <button class="sketch-button secondary" type="button" data-sketch-toast="The filter menu opens (sample)"><i data-icon="filter"></i>Add filter</button>
+      <span class="sketch-muted">No filters applied</span>
+    </div>
+    <div class="cl_body">
+      <div class="cl_table">
+        <table class="sketch-table">
+          <thead><tr><th>No.</th><th>Project</th><th class="cl_fold">Owner</th><th class="cl_fold">Status</th><th class="cl_fold">Updated</th></tr></thead>
+          <tbody data-rows></tbody>
+        </table>
+      </div>
+      <aside class="cp_pane cl_pane" aria-label="Project">
+        <div class="cl_close"><button class="sketch-icon-button" type="button" aria-label="Close the pane" data-close><i data-icon="close"></i></button></div>
+        <div data-pane></div>
+      </aside>
+    </div>
+  </main>
+</template>
+<script>
+const records = [
+    {no: '#104', name: 'Website refresh', owner: 'Mira Lane', area: 'Design', status: 'In progress', updated: '2 Dec', created: '4 Nov', note: 'The new pages go live after the review.'},
+    {no: '#103', name: 'Yearly report', owner: 'Theo Park', area: 'Finance', status: 'In review', updated: '1 Dec', created: '12 Nov', note: 'The numbers of the last quarter are not in yet.'},
+    {no: '#102', name: 'Office move to the second floor', owner: 'Mira Lane', area: 'Operations', status: 'Planned', updated: '28 Nov', created: '20 Oct', note: ''},
+    {no: '#101', name: 'Customer survey', owner: 'Ines Duarte', area: 'Support', status: 'Done', updated: '21 Nov', created: '2 Oct', note: 'The answers are in the shared folder.'},
+  ];
+</script>
+<script>
+function pane_html(state, menu_open) {
+    return document.getElementById('pane').innerHTML.replaceAll('__s__', state).replace('__menu_open__', menu_open ? 'data-open' : '');
+  }
+  function show_record(root, record) {
+    root.querySelectorAll('[data-f]').forEach(node => { node.textContent = record[node.dataset.f] || (node.dataset.f === 'note' ? 'No note.' : ''); });
+  }
+
+  /* The pane alone. */
+  [...document.querySelectorAll('[data-state]')].filter(section => ['pane', 'more-menu'].includes(section.dataset.state)).forEach(section => {
+    section.innerHTML = `<main class="sketch-main"><aside class="cp_pane" aria-label="Project">${pane_html(section.dataset.state, section.dataset.preset === 'menu').replace('<h2 data-f="name"></h2>', '<h1 data-f="name"></h1>')}</aside></main>`;
+    show_record(section, records[0]);
+  });
+</script>
+<script>
+[...document.querySelectorAll('[data-state^="pane-pushes-"]')].forEach(section => {
+    const state = section.dataset.state;
+    section.innerHTML = document.getElementById('page_pane_pushes').innerHTML;
+    section.querySelector('[data-rows]').innerHTML = records.map((record, at) => `<tr data-record="${at}"><td>${record.no}</td><td><span class="cl_name"><button type="button" aria-expanded="false">${record.name}</button><span class="cl_arrow" aria-hidden="true"><i data-glyph="caret"></i></span></span></td><td class="cl_fold">${record.owner}</td><td class="cl_fold">${record.status}</td><td class="cl_fold">${record.updated}</td></tr>`).join('');
+    section.querySelector('[data-pane]').innerHTML = pane_html(state, false);
+    const body = section.querySelector('.cl_body');
+    const rows = [...section.querySelectorAll('tr[data-record]')];
+    let last_trigger = null;
+
+    function open_row(row) {
+      rows.forEach(other => {
+        const on = other === row;
+        other.setAttribute('aria-selected', on);
+        other.querySelector('button').setAttribute('aria-expanded', on);
+      });
+      show_record(section.querySelector('[data-pane]'), records[Number(row.dataset.record)]);
+      body.classList.add('cl_open');
+    }
+    function close_pane() {
+      rows.forEach(row => { row.removeAttribute('aria-selected'); row.querySelector('button').setAttribute('aria-expanded', false); });
+      body.classList.remove('cl_open');
+      if (last_trigger) last_trigger.focus();
+    }
+
+    rows.forEach(row => row.addEventListener('click', () => {
+      last_trigger = row.querySelector('button');
+      if (row.getAttribute('aria-selected') === 'true') close_pane(); else open_row(row);
+    }));
+    section.querySelector('[data-close]').addEventListener('click', close_pane);
+    section.addEventListener('keydown', event => { if (event.key === 'Escape' && body.classList.contains('cl_open') && !section.querySelector('.sketch-menu:not([hidden])')) close_pane(); });
+    if (section.dataset.openRecord) open_row(rows[Number(section.dataset.openRecord)]);
+  });
+</script>
+<script>
+const long_list = [...records, ...records, ...records, ...records].map((record, at) => ({...record, no: `#${120 - at}`}));
+</script>
+<script>
+[...document.querySelectorAll('[data-state^="pane-floats-"]')].forEach(section => {
+    const state = section.dataset.state;
+    section.innerHTML = `
+      <main class="sketch-main dp_page">
+        <h1>Projects</h1>
+        <div class="sketch-table-box"><table class="sketch-table dp_table">
+          <thead><tr><th>No.</th><th>Project</th><th>Updated</th></tr></thead>
+          <tbody>${long_list.map((record, at) => `<tr data-row="${at}"><td>${record.no}</td><td><button type="button" aria-haspopup="dialog">${record.name}</button></td><td>${record.updated}</td></tr>`).join('')}</tbody>
+        </table></div>
+      </main>
+      <aside class="sketch-drawer dp_drawer" aria-label="Project" inert>
+        <div class="sketch-drawer-head"><h2 data-f="name"></h2><button class="sketch-icon-button" type="button" aria-label="Close" data-close><i data-icon="close"></i></button></div>
+        <div class="sketch-drawer-body">
+          <dl class="cp_facts">
+            <div><dt>Number</dt><dd data-f="no"></dd></div>
+            <div><dt>Status</dt><dd data-f="status"></dd></div>
+            <div><dt>Owner</dt><dd data-f="owner"></dd></div>
+            <div><dt>Area</dt><dd data-f="area"></dd></div>
+            <div><dt>Updated</dt><dd data-f="updated"></dd></div>
+          </dl>
+          <label class="sketch-field">Notes <textarea class="sketch-input" style="min-height:64px" data-note></textarea></label>
+          <div class="sketch-field">Attachments <button class="dp_drop" type="button" data-sketch-toast="A file choice opens (sample)"><i data-icon="upload"></i><span>Drop a file here, or click to choose<small>PDF, PNG or JPEG</small></span></button></div>
+        </div>
+        <div class="sketch-drawer-foot">
+          <input class="sketch-input" aria-label="Comment" aria-describedby="hint_${state}" placeholder="Add a comment">
+          <span class="dp_hint" id="hint_${state}">Mention a team member with @. Press Enter to send.</span>
+          <div class="sketch-row" style="gap:0"><button class="sketch-icon-button" type="button" aria-label="Copy the link to this record" data-sketch-toast="The link is copied (sample)"><i data-icon="link"></i></button><button class="sketch-icon-button" type="button" aria-label="Flag this record" data-sketch-toast="The record has a flag for a review (sample)"><i data-glyph="flag"></i></button><button class="sketch-icon-button" type="button" aria-label="More actions" data-sketch-toast="A menu with more actions opens (sample)"><i data-icon="more"></i></button></div>
+        </div>
+      </aside>`;
+    const pane = section.querySelector('.sketch-drawer');
+    let opener = null;
+
+    function place() { pane.style.setProperty('--sketch-drawer-top', `${Math.max(16, 112 - scrollY)}px`); }
+    function show(at) {
+      show_record(pane, long_list[at]);
+      pane.querySelector('[data-note]').value = long_list[at].note;
+      section.querySelectorAll('tr[data-row]').forEach(row => row.setAttribute('aria-current', String(row.dataset.row === String(at))));
+      place();
+      pane.inert = false;
+      pane.classList.add('open');
+    }
+    function close() {
+      pane.classList.remove('open');
+      pane.inert = true;
+      section.querySelectorAll('tr[data-row]').forEach(row => row.setAttribute('aria-current', 'false'));
+      opener?.focus();
+    }
+
+    section.addEventListener('click', event => {
+      const row = event.target.closest('tr[data-row]');
+      if (row) { opener = row.querySelector('button'); show(Number(row.dataset.row)); }
+      if (event.target.closest('[data-close]')) close();
+    });
+    section.addEventListener('keydown', event => { if (event.key === 'Escape' && pane.classList.contains('open') && !event.defaultPrevented) close(); });
+    addEventListener('scroll', () => { if (!section.hidden) place(); }, {passive: true});
+    if (section.dataset.row) show(Number(section.dataset.row));
+  });
+</script>
+<script src="../../../assets/sketch.js"></script>

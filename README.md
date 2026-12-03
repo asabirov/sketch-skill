@@ -37,7 +37,7 @@ An early mockup that looks finished gets feedback about colours and fonts. A ske
 
 ## How it works
 
-1. The agent chooses a category and starts from one of its 40 templates.
+1. The agent chooses a category and starts from one of its 37 templates.
 2. The kit in `assets/` gives the marks, controls, themes and focus states.
 3. The agent changes the template words and rows for the screen.
 
@@ -63,9 +63,9 @@ An early mockup that looks finished gets feedback about colours and fonts. A ske
 | Empty | 2 | Showing no data |
 | Form | 1 | Completing one form |
 | Home | 3 | Starting a task |
-| List | 4 | Browsing items |
+| List | 3 | Browsing items |
 | Marketing | 1 | A public product page |
-| Menu | 2 | Account actions and search |
+| Menu | 1 | Account actions and search |
 | Mobile | 1 | Phone navigation |
 | Notes | 1 | Writing and reading items |
 | Onboarding | 3 | Setting up a product |
@@ -73,29 +73,27 @@ An early mockup that looks finished gets feedback about colours and fonts. A ske
 | Projects | 1 | Opening workspaces |
 | Settings | 7 | Product preferences |
 | Sign in | 1 | Signing in |
-| Support | 1 | Working through tickets |
 
 ## Pattern library
 
-The library has 168 patterns in 15 categories. Each pattern holds a record, its transitions and a sketch. See each pattern and its "Best for" line in [`docs/library.md`](docs/library.md).
+The library has 160 patterns in 14 categories. Each pattern holds a record, its transitions and a sketch. See each pattern and its "Best for" line in [`docs/library.md`](docs/library.md).
 
 | Category | Patterns | Holds |
 | --- | ---: | --- |
 | Account | 7 | Sign-up, waitlist, OAuth consent |
 | Analytics | 15 | Reports, dashboards, totals and charts |
-| Communication | 29 | Chats, feeds, threads, replies and reactions |
-| Data | 24 | Lists, catalogs, tables, panes and their parts |
+| Communication | 26 | Chats, feeds, threads, replies and reactions |
+| Data | 25 | Lists, catalogs, tables, panes, forms and their parts |
 | Docs | 5 | Help centre and API references |
-| Layouts | 2 | App frame and task page |
+| Layouts | 2 | App frame and focus page |
 | Marketing | 23 | Public pages, previews and price tables |
 | Navigation | 14 | Menus, search, the side list and the top bar |
 | Notices | 3 | Full-page notice, inline notice and cookie bar |
 | Notifications | 3 | Follow menu, subscribe popover and updates panel |
 | Onboarding | 11 | Feature intro, tours, referrals and setup |
 | Pickers | 4 | Method choice and record picker |
-| Profile | 4 | Member, portfolio and character pages |
+| Profile | 3 | Member page, profile card and character builder |
 | Settings | 19 | Settings page and its sections |
-| Tasks | 5 | Task form, task steps and their parts |
 
 ## Run and verify
 

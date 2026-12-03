@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notification settings by channel sketch</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+/* A box with the class pattern_part stands for a part that another pattern draws. It names the part and that pattern. */
+  [data-sketch] .pattern_part { display: grid; gap: 2px; place-content: center; justify-items: center; min-width: 200px; padding: 16px; text-align: center; }
+[data-sketch] .pattern_part > * { padding: 0 8px; background: var(--sketch-page); }
+[data-sketch] .pattern_part b { color: var(--sketch-ink); }
+/* A title with the class pattern_plain_title is the main heading of the page for a screen reader. It looks like the text around it. */
+[data-sketch] .pattern_plain_title { margin: 0; font: inherit; letter-spacing: inherit; }
+/* A title with the class pattern_hidden_title names a page whose drawn title is out of view. Only a screen reader reads it. */
+[data-sketch] .pattern_hidden_title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[data-sketch] .sketch-list > .settings_row { flex-wrap: nowrap; gap: 16px; padding: 12px 8px; }
+[data-sketch] .settings_row > div { flex: 1; min-width: 0; }
+[data-sketch] .settings_row p { margin: 0; }
+[data-sketch] .sketch-main :is(a, button).settings_channel { display: flex; flex: 1; align-items: center; gap: 16px; min-height: 44px; padding: 0; background: none; border: 0; text-align: left; text-decoration: none; cursor: pointer; }
+[data-sketch] .settings_channel > span { display: grid; flex: 1; min-width: 0; }
+[data-sketch] .sketch-main a.settings_back { justify-self: start; margin-left: 4px; }
+/* No app shell. The list has a search field, a card of channels and a card of news switches.
+     The page of a channel has a card for the channel, a card for its hours and one card for each group of events.
+     Below 900 px there is one column: the list, or the page of one channel with a back link above its name.
+     From 900 px the list and the page are side by side, as the list of sections and the open section of settings/settings. */
+  [data-sketch] .sketch-main.settings_split { gap: 12px 40px; max-width: 640px; padding-block: 24px 64px; }
+[data-sketch] .settings_split > h1 { margin: 0 16px 4px; font-size: 26px; }
+[data-sketch] .settings_groups { display: grid; gap: 12px; align-content: start; min-width: 0; }
+[data-sketch] .settings_head h2 { margin: 0 16px 4px; font-size: 26px; }
+@media (max-width: 899px) {
+    [data-sketch] [data-screen][data-show~="list"] .settings_page, [data-sketch] [data-screen]:not([data-show~="list"]) .settings_list { display: none; }
+    /* On the page of a channel, the name of the channel is the title in view. The title of the settings stays for a screen reader. */
+    [data-sketch] [data-screen]:not([data-show~="list"]) .settings_split > h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  }
+@media (min-width: 900px) {
+    [data-sketch] .sketch-main.settings_split { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); align-items: start; max-width: 1120px; }
+    [data-sketch] .settings_split > h1 { grid-column: 1 / -1; }
+    /* The list is in view, so the page needs no back link. The name of the channel is smaller than the title of the settings. */
+    [data-sketch] .sketch-main a.settings_back { display: none; }
+    [data-sketch] .settings_head h2 { font-size: 20px; }
+    /* The row of the open channel has a fill, as the open section of settings/settings. */
+    [data-sketch] .settings_card .sketch-list > .settings_row:has([aria-current]) { background: var(--sketch-wash); box-shadow: -12px 0 0 var(--sketch-wash), 12px 0 0 var(--sketch-wash); }
+  }
+/* The shorter side stays in view while the longer side scrolls. */
+  @media (min-width: 900px) and (min-height: 700px) {
+    [data-sketch] .settings_split > .settings_groups { position: sticky; top: 24px; }
+  }
+[data-sketch] .settings_group_head { display: grid; gap: 4px; padding: 20px 16px 0; }
+[data-sketch] .settings_group_head :is(h2, h3, p) { margin: 0; }
+[data-sketch] .settings_group_head :is(h2, h3) { font-size: 17px; }
+[data-sketch] .settings_card .settings_row p { font-size: 14px; color: var(--sketch-muted); }
+[data-sketch] .settings_status, [data-sketch] .settings_saved { font-size: 14px; }
+[data-sketch] .settings_saved { flex: none; }
+[data-sketch] .settings_card { padding: 4px 16px; }
+[data-sketch] .settings_card .sketch-list > .settings_row { margin: 0; padding: 8px 0; border-radius: 0; }
+[data-sketch] .settings_card .sketch-list > .settings_row:not([hidden]) ~ .settings_row { border-top: var(--sketch-stroke) solid var(--sketch-wash); }
+[data-sketch] .settings_head { display: grid; gap: 4px; }
+[data-sketch] .settings_find { margin: 0 0 4px; }
+[data-sketch] .settings_none { margin: 12px 16px 0; }
+/* The hours of a channel: a switch frees the days and the 2 times. */
+  [data-sketch] .settings_hours { display: grid; gap: 12px; padding: 12px 0; border-top: var(--sketch-stroke) solid var(--sketch-wash); }
+[data-sketch] .settings_hours legend { margin-bottom: 6px; font-size: 14px; }
+[data-sketch] .settings_hours .sketch-row { gap: 6px; }
+[data-sketch] .settings_hours .sketch-chip { min-width: 52px; min-height: 44px; justify-content: center; }
+[data-sketch] .settings_hours .sketch-field { font-size: 14px; }
+[data-sketch] .settings_hours .sketch-input { width: 96px; }
+[data-sketch] .settings_hours .sketch-row:last-child { gap: 16px; }
+[data-sketch] .settings_hours :disabled { opacity: .4; cursor: not-allowed; }
+@media (max-width: 599px) {
+    [data-sketch] .sketch-list > .settings_row:has(> .sketch-button) { flex-wrap: wrap; gap: 8px; }
+    [data-sketch] .settings_row:has(> .sketch-button) > div { flex-basis: 100%; }
+    [data-sketch] .settings_row > .sketch-button { flex: 1; justify-content: space-between; }
+  }
+/* Each value below comes from transitions.json. */
+  [data-sketch] [data-state="channel"] .settings_head { animation: settings_fade_in 300ms cubic-bezier(0.25, 0.1, 0.35, 1); }
+[data-sketch] [data-state="event-off"] .settings_event, [data-sketch] [data-state="channel-off"] .settings_master { animation: settings_switch_off 150ms ease-out; }
+[data-sketch] [data-state="event-off"] .settings_event::before, [data-sketch] [data-state="channel-off"] .settings_master::before { animation: settings_thumb_off 150ms ease-out; }
+[data-sketch] [data-state="channel-off"] .settings_locked :disabled { animation: settings_dim 150ms ease-out; }
+[data-sketch] .sketch-menu:not([hidden]) { animation: settings_fade_in 50ms linear, settings_grow 230ms ease-out; }
+/* A click on a switch plays the values of the state that shows the same change. */
+  [data-sketch] .sketch-switch input[type="checkbox"] { transition: background-color 150ms ease-out, opacity 150ms ease-out; }
+[data-sketch] .sketch-switch input[type="checkbox"]::before { transition: left 150ms ease-out, background-color 150ms ease-out; }
+[data-sketch] .sketch-switch input[type="checkbox"]:checked::before { left: 19px; transform: none; }
+[data-sketch] [data-locked-in] :is(button, .sketch-input) { transition: opacity 150ms ease-out; }
+@keyframes settings_fade_in { from { opacity: 0; } }
+@keyframes settings_grow { from { transform: scale(0.98); } }
+@keyframes settings_switch_off { from { background-color: var(--sketch-ink); } }
+@keyframes settings_thumb_off { from { left: 19px; } }
+@keyframes settings_dim { from { opacity: 1; } }
+/* The by-event record lists no motion, so a switch changes at once. */
+  [data-sketch] [data-screen="by_event_settings"] .sketch-switch input[type="checkbox"],
+  [data-sketch] [data-screen="by_event_settings"] .sketch-switch input[type="checkbox"]::before { transition: none; }
+[data-sketch] .settings_lead { margin: 0 16px 8px; }
+[data-sketch] .settings_about { font-size: 14px; color: var(--sketch-muted); }
+[data-sketch] .settings_from legend { padding: 20px 16px 12px; }
+[data-sketch] .settings_from h3 { margin: 0; font-size: 17px; }
+[data-sketch] .settings_from .sketch-choice { margin: 0 -12px; }
+[data-sketch] .settings_from .settings_saved { margin-left: auto; }
+/* New component: sketch-button quiet. A text button with no outline and no fill. */
+  [data-sketch] .sketch-button.quiet { padding-inline: 10px; background: none; border-color: transparent; color: var(--sketch-ink); }
+[data-sketch] .sketch-button.quiet:hover:not(:disabled) { background: var(--sketch-wash); }
+/* New component: sketch-input-group. One field frame that holds an input, with a sketch-addon before it or after it. */
+  [data-sketch] .sketch-input-group { display: flex; align-items: stretch; min-height: 44px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 6px 16px 5px 15px / 15px 5px 17px 6px; color: var(--sketch-ink); }
+[data-sketch] .sketch-input-group > .sketch-input { flex: 1; min-width: 0; min-height: 40px; border: 0; }
+[data-sketch] .sketch-input-group > .sketch-input:focus-visible { outline: 0; }
+[data-sketch] .sketch-input-group:focus-within { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
+[data-sketch] .sketch-addon { display: inline-grid; place-items: center; flex: none; padding: 0 0 0 12px; color: var(--sketch-muted); white-space: nowrap; }
+[data-sketch] .sketch-addon + .sketch-input { padding-left: 6px; }
+[data-sketch] .ns_main { max-width: 968px; }
+[data-sketch] .ns_main h2 { margin: 0; font-size: 18px; font-weight: 500; }
+[data-sketch] .ns_part { display: grid; gap: 12px; }
+[data-sketch] .ns_address { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; padding: 8px 12px 8px 20px; }
+[data-sketch] .ns_address p { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+[data-sketch] .ns_address .sketch-icon, [data-sketch] .ns_card .sketch-button .sketch-icon { width: 16px; height: 16px; }
+/* A group as a card: its name, one line, the Edit button and the channels that are on. */
+  [data-sketch] .ns_cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+[data-sketch] .ns_card { display: grid; gap: 4px; align-content: start; padding: 20px; border-radius: var(--sketch-wobble); }
+[data-sketch] .ns_card h3, [data-sketch] .ns_card p { margin: 0; }
+[data-sketch] .ns_card h3 { font-size: 16px; font-weight: 500; }
+[data-sketch] .ns_card .sketch-row { margin-top: 12px; }
+[data-sketch] .ns_card .sketch-button { min-height: 36px; padding: 4px 12px; gap: 4px; }
+[data-sketch] .ns_card .sketch-button::after { content: ""; position: absolute; inset: -4px 0; }
+[data-sketch] .ns_card .sketch-button { position: relative; }
+/* A group as a row: the full row is one button. The place of the badges keeps its width, so a channel that goes moves no part. */
+  [data-sketch] .ns_list { padding: 8px; }
+[data-sketch] .ns_rows { margin: 0; padding: 0; list-style: none; }
+[data-sketch] .ns_row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 12px; border: 0; border-radius: var(--sketch-wobble); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+[data-sketch] .ns_row:hover { background: var(--sketch-wash); }
+[data-sketch] .ns_text { display: grid; gap: 2px; flex: 1; min-width: 0; }
+[data-sketch] .ns_text strong { font-weight: 500; }
+[data-sketch] .ns_row > .sketch-icon { flex: none; width: 16px; height: 16px; }
+[data-sketch] .ns_badges { display: inline-flex; flex: none; gap: 6px; }
+[data-sketch] .ns_row .ns_badges { justify-content: flex-end; min-width: 112px; }
+[data-sketch] .ns_badges .sketch-badge { font-weight: 400; }
+[data-sketch] .ns_badges .sketch-muted { font-size: 13px; }
+/* The dialog of one group. Its head and its button stay, and the switches scroll when the dialog is taller than the screen. */
+  [data-sketch] .ns_dialog { width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); grid-template-rows: auto auto minmax(0, 1fr) auto; padding: 32px; }
+[data-sketch] .ns_dialog.small { width: min(440px, calc(100vw - 32px)); grid-template-rows: none; }
+[data-sketch] .ns_dialog :is(h2, h3, p) { margin: 0; }
+[data-sketch] .ns_dialog h2 { font-size: 18px; font-weight: 500; }
+[data-sketch] .ns_dialog h3 { margin-top: 8px; font-size: 16px; font-weight: 500; }
+[data-sketch] .ns_body { display: grid; align-content: start; min-height: 0; margin: 0 -8px; padding: 0 8px; overflow-y: auto; }
+[data-sketch] .ns_item { display: grid; justify-items: start; }
+[data-sketch] .ns_item .sketch-switch { padding: 4px 0; }
+[data-sketch] .ns_dialog .ns_help { margin: -6px 0 6px 50px; font-size: 13px; }
+[data-sketch] .ns_amount { width: 132px; margin: -2px 0 8px 50px; }
+[data-sketch] .ns_end { justify-content: end; }
+[data-sketch] .ns_dialog select.sketch-input { width: 100%; max-width: none; }
+/* The hint and the error lie in one cell, so the error moves no part. */
+  [data-sketch] .ns_note { display: grid; font-size: 13px; }
+[data-sketch] .ns_note > * { grid-area: 1 / 1; }
+@media (max-width: 599px) {
+    [data-sketch] .ns_dialog { padding: 24px; }
+    [data-sketch] .ns_row { flex-wrap: wrap; }
+    [data-sketch] .ns_text { flex-basis: calc(100% - 28px); }
+    [data-sketch] .ns_row .ns_badges { justify-content: flex-start; min-width: 0; order: 3; flex-basis: 100%; min-height: 24px; }
+  }
+@media (prefers-reduced-motion: reduce) {
+    [data-sketch] :is(.settings_head, .sketch-menu, .sketch-switch input, .settings_locked :disabled), [data-sketch] .sketch-switch input::before { animation: none !important; }
+    [data-sketch] .sketch-switch input, [data-sketch] .sketch-switch input::before, [data-sketch] [data-locked-in] :is(button, .sketch-input) { transition: none !important; }
+  }
+</style>
+<body data-sketch>
+<section data-state="by-event-overview">
+  <div data-screen="by_event_settings" data-show="list"></div>
+</section>
+<section data-state="by-event-event">
+  <div data-screen="by_event_settings"></div>
+</section>
+<section data-state="by-event-channel-off">
+  <div data-screen="by_event_settings" data-show="eventoff"></div>
+</section>
+<section data-state="by-event-all-off">
+  <div data-screen="by_event_settings" data-show="eventoff off"></div>
+</section>
+<section data-state="by-event-from-choice">
+  <div data-screen="by_event_settings" data-show="follows"></div>
+</section>
+<section data-state="by-event-channel-unavailable">
+  <div data-screen="by_event_settings" data-show="blocked"></div>
+</section>
+<section data-state="by-event-save-error">
+  <div data-screen="by_event_settings" data-show="error"></div>
+</section>
+<template id="base_settings">
+<main class="sketch-main settings_split">
+  <h1>Notifications</h1>
+  <div class="settings_groups settings_list" data-overview>
+    <input class="sketch-input settings_find" type="search" aria-label="Find a setting" placeholder="Find a setting" data-find>
+    <div class="settings_groups" data-find-group>
+      <div class="settings_group_head"><h2>Channels</h2><p>Each event still shows in the app.</p></div>
+      <div class="sketch-frame settings_card"><ul class="sketch-list">
+        <li class="settings_row"><a class="settings_channel" href="#channel" data-summary-row><span><b>Email</b><span class="settings_status" data-summary>On for each event</span></span><i data-icon="chevron-right"></i></a></li>
+        <li class="settings_row"><button class="settings_channel" type="button" data-sketch-toast="This sample opens the page of Email only"><span><b>Phone push</b><span class="settings_status">On for each event</span></span><i data-icon="chevron-right"></i></button></li>
+        <li class="settings_row"><a class="settings_channel" href="#channel-unavailable" data-blocked-row><span><b>Desktop push</b><span class="settings_status">Needs the desktop app</span></span><i data-icon="chevron-right"></i></a></li>
+        <li class="settings_row"><button class="settings_channel" type="button" data-sketch-toast="This sample opens the page of Email only"><span><b>Chat app</b><span class="settings_status">Off</span></span><i data-icon="chevron-right"></i></button></li>
+      </ul></div>
+    </div>
+    <div class="settings_groups" data-find-group>
+      <div class="settings_group_head"><h2>News from [Product]</h2></div>
+      <div class="sketch-frame settings_card"><ul class="sketch-list">
+        <li class="settings_row"><div><b>Product news</b><p>An email about new features, 2 times each month.</p></div><label class="sketch-switch"><input type="checkbox" role="switch" aria-label="Product news" checked></label></li>
+        <li class="settings_row"><div><b>Tips</b><p>A short guide to a feature that you did not use yet.</p></div><label class="sketch-switch"><input type="checkbox" role="switch" aria-label="Tips"></label></li>
+        <li class="settings_row"><div><b>Terms and privacy</b><p>An email when the terms or the privacy policy change.</p></div><label class="sketch-switch"><input type="checkbox" role="switch" aria-label="Terms and privacy" checked></label></li>
+      </ul></div>
+    </div>
+    <div class="settings_groups" data-results hidden>
+      <div class="settings_group_head"><h2>Events</h2></div>
+      <div class="sketch-frame settings_card"><ul class="sketch-list"></ul></div>
+    </div>
+    <p class="settings_none" role="status" data-none hidden></p>
+  </div>
+  <div class="settings_groups settings_page" data-channel>
+    <div class="settings_head">
+      <a class="settings_back" href="#overview"><i data-icon="chevron-left"></i>Notifications</a>
+      <h2 data-part="page">Email</h2>
+      <h2 data-part="blocked">Desktop push</h2>
+    </div>
+    <div class="sketch-frame settings_card" data-part="blocked"><ul class="sketch-list">
+      <li class="settings_row"><div><p>Desktop push needs the desktop app.</p></div><button class="sketch-button secondary" type="button">Get the app</button></li>
+    </ul></div>
+    <div class="settings_groups" data-locked-in="blocked">
+      <div class="sketch-frame settings_card" data-part="page"><ul class="sketch-list">
+        <li class="settings_row"><div><b>Send email</b><p>To [your address]</p></div><span class="settings_saved" role="status" data-part="off">Saved</span><label class="sketch-switch"><input class="settings_master" type="checkbox" role="switch" aria-label="Send email" checked data-locks data-off-in="off"></label></li>
+        <li class="settings_row"><div><b>Format</b><p>One digest for several events, or one email for each event.</p></div><button class="sketch-button secondary" type="button" data-sketch-popover="format">Digest<i data-icon="chevron-down"></i></button></li>
+      </ul></div>
+      <div class="settings_group_head" data-part="page"><h3>Hours</h3></div>
+      <div class="sketch-frame settings_card" data-part="page">
+        <ul class="sketch-list">
+          <li class="settings_row"><div><b>Send only in set hours</b><p>An email outside these hours waits for the next start time.</p></div><label class="sketch-switch"><input type="checkbox" role="switch" aria-label="Send only in set hours" checked data-frees="hours"></label></li>
+        </ul>
+        <div class="settings_hours" data-needs="hours">
+          <fieldset><legend>Days</legend><div class="sketch-row"><button class="sketch-chip" type="button" aria-pressed="true">Mon</button><button class="sketch-chip" type="button" aria-pressed="true">Tue</button><button class="sketch-chip" type="button" aria-pressed="true">Wed</button><button class="sketch-chip" type="button" aria-pressed="true">Thu</button><button class="sketch-chip" type="button" aria-pressed="true">Fri</button><button class="sketch-chip" type="button" aria-pressed="false">Sat</button><button class="sketch-chip" type="button" aria-pressed="false">Sun</button></div></fieldset>
+          <div class="sketch-row"><label class="sketch-field">From<input class="sketch-input" value="08:00" inputmode="numeric"></label><label class="sketch-field">To<input class="sketch-input" value="18:00" inputmode="numeric"></label></div>
+        </div>
+      </div>
+      <p class="sketch-error" role="alert" data-part="error" style="margin:0">The change to "Mentions" was not saved. The switch shows the saved value. <button class="sketch-button secondary" type="button" data-go="channel">Try again</button></p>
+      <div class="settings_group_head"><h3>Conversations</h3></div>
+      <div class="sketch-frame settings_card"><ul class="sketch-list" data-events>
+        <li class="settings_row"><div><b>Mentions</b><p>A member names you in a post or a comment.</p></div><label class="sketch-switch"><input type="checkbox" role="switch" aria-label="Mentions" checked></label></li>
+        <li class="settings_row"><div><b>Replies</b><p>A member answers your post or your comment.</p></div><label class="sketch-switch"><input type="checkbox" role="switch" aria-label="Replies" checked></label></li>
+        <li class="settings_row"><div><b>Direct messages</b><p>A member writes to you.</p></div><label class="sketch-switch"><input type="checkbox" role="switch" aria-label="Direct messages" checked></label></li>
+        <li class="settings_row"><div><b>Reactions</b><p>A member reacts to your post or your comment.</p></div><label class="sketch-switch"><input type="checkbox" role="switch" aria-label="Reactions" checked></label></li>
+      </ul></div>
+      <div class="settings_group_head"><h3>Groups and events</h3></div>
+      <div class="sketch-frame settings_card"><ul class="sketch-list" data-events>
+        <li class="settings_row"><div><b>New posts in your groups</b><p>A group that you joined gets a post.</p></div><span class="settings_saved" role="status" data-part="eventoff !off">Saved</span><label class="sketch-switch"><input type="checkbox" role="switch" aria-label="New posts in your groups" class="settings_event" checked data-off-in="eventoff"></label></li>
+        <li class="settings_row"><div><b>Invitations</b><p>A member invites you to a group or an event.</p></div><label class="sketch-switch"><input type="checkbox" role="switch" aria-label="Invitations" checked></label></li>
+        <li class="settings_row"><div><b>Event reminders</b><p>An event that you joined starts soon.</p></div><label class="sketch-switch"><input type="checkbox" role="switch" aria-label="Event reminders" checked></label></li>
+        <li class="settings_row"><div><b>New followers</b><p>A member starts to follow you.</p></div><label class="sketch-switch"><input type="checkbox" role="switch" aria-label="New followers" checked></label></li>
+      </ul></div>
+      <div class="settings_group_head"><h3>Account</h3></div>
+      <div class="sketch-frame settings_card"><ul class="sketch-list" data-events>
+        <li class="settings_row"><div><b>Sign-in alerts</b><p>A new device signs in to your account.</p></div><label class="sketch-switch"><input type="checkbox" role="switch" aria-label="Sign-in alerts" checked></label></li>
+        <li class="settings_row"><div><b>Billing</b><p>A payment succeeds or fails.</p></div><label class="sketch-switch"><input type="checkbox" role="switch" aria-label="Billing" checked></label></li>
+      </ul></div>
+    </div>
+  </div>
+<div class="sketch-menu" id="format" data-part="menu">
+  <button class="sketch-menu-item" type="button"><i data-icon="check"></i>Digest</button>
+  <button class="sketch-menu-item" type="button" style="padding-left:42px">At once</button>
+</div>
+</main>
+</template>
+<template id="by_event_settings">
+<main class="sketch-main settings_split">
+  <h1>Notifications</h1>
+  <div class="settings_groups settings_list">
+    <div class="settings_group_head"><h2>Conversations</h2></div>
+    <div class="sketch-frame settings_card"><ul class="sketch-list">
+      <li class="settings_row"><a class="settings_channel" href="#by-event-event" data-summary-row><span><b>Mentions</b><span class="settings_about">A member names you in a post or a comment.</span><span class="settings_status" data-summary>Push, in the app, email, from everyone</span></span><i data-icon="chevron-right"></i></a></li>
+      <li class="settings_row"><button class="settings_channel" type="button" data-sketch-toast="This sample opens the page of Mentions only"><span><b>Replies</b><span class="settings_about">A member answers your post or your comment.</span><span class="settings_status">Push, in the app, email, from everyone</span></span><i data-icon="chevron-right"></i></button></li>
+      <li class="settings_row"><button class="settings_channel" type="button" data-sketch-toast="This sample opens the page of Mentions only"><span><b>Direct messages</b><span class="settings_about">A member writes to you.</span><span class="settings_status">Push, in the app, from members that you follow</span></span><i data-icon="chevron-right"></i></button></li>
+      <li class="settings_row"><button class="settings_channel" type="button" data-sketch-toast="This sample opens the page of Mentions only"><span><b>Reactions</b><span class="settings_about">A member reacts to your post or your comment.</span><span class="settings_status">In the app, from everyone</span></span><i data-icon="chevron-right"></i></button></li>
+    </ul></div>
+    <div class="settings_group_head"><h2>Groups and events</h2></div>
+    <div class="sketch-frame settings_card"><ul class="sketch-list">
+      <li class="settings_row"><button class="settings_channel" type="button" data-sketch-toast="This sample opens the page of Mentions only"><span><b>New posts in your groups</b><span class="settings_about">A group that you joined gets a post.</span><span class="settings_status">Off</span></span><i data-icon="chevron-right"></i></button></li>
+      <li class="settings_row"><button class="settings_channel" type="button" data-sketch-toast="This sample opens the page of Mentions only"><span><b>Invitations</b><span class="settings_about">A member invites you to a group or an event.</span><span class="settings_status">Push, in the app, email</span></span><i data-icon="chevron-right"></i></button></li>
+      <li class="settings_row"><button class="settings_channel" type="button" data-sketch-toast="This sample opens the page of Mentions only"><span><b>Event reminders</b><span class="settings_about">An event that you joined starts soon.</span><span class="settings_status">Push, in the app</span></span><i data-icon="chevron-right"></i></button></li>
+      <li class="settings_row"><button class="settings_channel" type="button" data-sketch-toast="This sample opens the page of Mentions only"><span><b>New followers</b><span class="settings_about">A member starts to follow you.</span><span class="settings_status">In the app</span></span><i data-icon="chevron-right"></i></button></li>
+    </ul></div>
+    <div class="settings_group_head"><h2>Account</h2></div>
+    <div class="sketch-frame settings_card"><ul class="sketch-list">
+      <li class="settings_row"><button class="settings_channel" type="button" data-sketch-toast="This sample opens the page of Mentions only"><span><b>Sign-in alerts</b><span class="settings_about">A new device signs in to your account.</span><span class="settings_status">Push, in the app, email</span></span><i data-icon="chevron-right"></i></button></li>
+      <li class="settings_row"><button class="settings_channel" type="button" data-sketch-toast="This sample opens the page of Mentions only"><span><b>Billing</b><span class="settings_about">A payment succeeds or fails.</span><span class="settings_status">In the app, email</span></span><i data-icon="chevron-right"></i></button></li>
+    </ul></div>
+  </div>
+  <div class="settings_groups settings_page" data-channel>
+    <div class="settings_head">
+      <a class="settings_back" href="#by-event-overview"><i data-icon="chevron-left"></i>Notifications</a>
+      <h2>Mentions</h2>
+      <p class="settings_lead">A member names you in a post or a comment.</p>
+    </div>
+    <p class="sketch-error" role="alert" data-part="error" style="margin:0 16px">The change to "Push" was not saved. The switch shows the saved value. <button class="sketch-button secondary" type="button" data-go="by-event-event">Try again</button></p>
+    <div class="settings_group_head"><h3>Channels</h3></div>
+    <div class="sketch-frame settings_card"><ul class="sketch-list">
+      <li class="settings_row" data-part="!blocked"><div><b>Push</b><p>On your phone and your desktop.</p></div><span class="settings_saved" role="status" data-part="eventoff !off">Saved</span><label class="sketch-switch"><input type="checkbox" role="switch" aria-label="Push" checked data-locks data-off-in="eventoff"></label></li>
+      <li class="settings_row" data-part="blocked"><div><b>Push</b><p>Push needs the phone app. <a href="#">Get the app</a></p></div><label class="sketch-switch"><input type="checkbox" role="switch" aria-label="Push" disabled></label></li>
+      <li class="settings_row"><div><b>In the app</b><p>In the notification list of the app.</p></div><label class="sketch-switch"><input type="checkbox" role="switch" aria-label="In the app" checked data-locks data-off-in="off"></label></li>
+      <li class="settings_row"><div><b>Email</b><p>To [your address]</p></div><span class="settings_saved" role="status" data-part="off">Saved</span><label class="sketch-switch"><input type="checkbox" role="switch" aria-label="Email" checked data-locks data-off-in="off"></label></li>
+    </ul></div>
+    <fieldset class="settings_from" data-locked-in="">
+      <legend><h3>From</h3></legend>
+      <div class="sketch-frame settings_card">
+        <label class="sketch-choice"><input type="radio" name="from" checked>Everyone</label>
+        <label class="sketch-choice"><input type="radio" name="from" data-on-in="follows">Members that you follow<span class="settings_saved" role="status" data-part="follows">Saved</span></label>
+      </div>
+    </fieldset>
+  </div>
+</main>
+</template>
+<template id="by_group_settings">
+
+  <main class="sketch-main ns_main">
+    <h1>Notifications</h1>
+    <div class="ns_part">
+      <h2>Notification e-mail</h2>
+      <div class="sketch-frame ns_address">
+        <p>E-mails for Pine Street Cafe go to <strong data-address-text>ines@pinestreet.example</strong></p>
+        <button type="button" class="sketch-button quiet" data-go="by-group-address-edit">Edit e-mail<i data-icon="chevron-right"></i></button>
+      </div>
+    </div>
+    <div class="ns_part">
+      <h2>Important updates</h2>
+      <div class="ns_cards">
+        <div class="sketch-ground ns_card" data-row="money"><h3>Money in and out</h3><p class="sketch-muted">Tells you when money comes in or goes out</p><div class="sketch-row"><button type="button" class="sketch-button secondary" aria-label="Edit Money in and out" data-go="by-group-group-edit">Edit<i data-icon="chevron-right"></i></button><span class="ns_badges" data-badges></span></div></div>
+        <div class="sketch-ground ns_card" data-row="risk"><h3>Unusual activity</h3><p class="sketch-muted">Warns you about anything that is not regular</p><div class="sketch-row"><button type="button" class="sketch-button secondary" aria-label="Edit Unusual activity" data-go="by-group-group-some-off">Edit<i data-icon="chevron-right"></i></button><span class="ns_badges" data-badges></span></div></div>
+        <div class="sketch-ground ns_card" data-row="tasks"><h3>Tasks and approvals</h3><p class="sketch-muted">Tells you about requests and things to do</p><div class="sketch-row"><button type="button" class="sketch-button secondary" aria-label="Edit Tasks and approvals" data-go="by-group-group-long">Edit<i data-icon="chevron-right"></i></button><span class="ns_badges" data-badges></span></div></div>
+      </div>
+    </div>
+    <div class="ns_part">
+      <h2>General updates</h2>
+      <div class="sketch-frame ns_list">
+        <ul class="ns_rows">
+          <li data-row="spend"><button type="button" class="ns_row" data-sketch-open="group___state__"><span class="ns_text"><strong>Your spending</strong><span class="sketch-muted">Follows your expenses, card limits and payments</span></span><span class="ns_badges" data-badges></span><i data-icon="chevron-right"></i></button></li>
+          <li data-row="balance"><button type="button" class="ns_row" data-sketch-open="group___state__"><span class="ns_text"><strong>Account balances</strong><span class="sketch-muted">Warns you when a balance is lower than your limit</span></span><span class="ns_badges" data-badges></span><i data-icon="chevron-right"></i></button></li>
+          <li data-row="bills"><button type="button" class="ns_row" data-sketch-open="group___state__"><span class="ns_text"><strong>Bills</strong><span class="sketch-muted">Follows the status of a bill</span></span><span class="ns_badges" data-badges></span><i data-icon="chevron-right"></i></button></li>
+          <li data-row="invoices"><button type="button" class="ns_row" data-sketch-open="group___state__"><span class="ns_text"><strong>Invoices</strong><span class="sketch-muted">Tells you when a customer pays an invoice</span></span><span class="ns_badges" data-badges></span><i data-icon="chevron-right"></i></button></li>
+          <li data-row="comments"><button type="button" class="ns_row" data-go="by-group-group-one-channel"><span class="ns_text"><strong>Comments</strong><span class="sketch-muted">Follows comments and replies on your records</span></span><span class="ns_badges" data-badges></span><i data-icon="chevron-right"></i></button></li>
+          <li data-row="plan"><button type="button" class="ns_row" data-sketch-open="group___state__"><span class="ns_text"><strong>Your plan</strong><span class="sketch-muted">Tells you about renewals and failed payments of the plan</span></span><span class="ns_badges" data-badges></span><i data-icon="chevron-right"></i></button></li>
+          <li data-row="apps"><button type="button" class="ns_row" data-sketch-open="group___state__"><span class="ns_text"><strong>Connected apps</strong><span class="sketch-muted">Tells you when an app gets access to the workspace</span></span><span class="ns_badges" data-badges></span><i data-icon="chevron-right"></i></button></li>
+        </ul>
+      </div>
+    </div>
+  </main>
+  <dialog class="sketch-dialog ns_dialog" id="group___state__" aria-labelledby="group_title___state__" data-group-dialog data-open-in="by-group-group-edit by-group-group-some-off by-group-group-long by-group-group-one-channel">
+    <h2 id="group_title___state__" data-title></h2>
+    <p class="sketch-muted" data-line></p>
+    <div class="ns_body" data-body></div>
+    <div class="sketch-row ns_end"><button type="button" class="sketch-button secondary" data-sketch-close>Done</button></div>
+  </dialog>
+  <dialog class="sketch-dialog ns_dialog small" id="address___state__" aria-labelledby="address_title___state__" data-open-in="by-group-address-edit by-group-address-error" data-only="by-group-address-edit by-group-address-error">
+    <h2 id="address_title___state__">Notification e-mail</h2>
+    <p class="sketch-muted">Admins of Pine Street Cafe can see this address. <a href="#__state__" data-sketch-toast="Opens the list of your addresses (sample)">Manage your e-mails</a></p>
+    <select class="sketch-input" aria-labelledby="address_title___state__" data-address autofocus>
+      <option>ines@pinestreet.example</option>
+      <option>ines.okafor@mailbox.example</option>
+      <option>office@pinestreet.example</option>
+    </select>
+    <div class="ns_note">
+      <p class="sketch-muted" data-only="by-group-address-edit">Only a checked address can be chosen.</p>
+      <p class="sketch-muted" aria-hidden="true" style="visibility:hidden" data-only="by-group-address-error">Only a checked address can be chosen.</p>
+      <p class="sketch-error" role="alert" data-only="by-group-address-error">The address was not saved. Try again.</p>
+    </div>
+    <div class="sketch-row ns_end"><button type="button" class="sketch-button secondary" data-sketch-close>Cancel</button><button type="button" class="sketch-button" data-save disabled>Save</button></div>
+  </dialog>
+</template>
+<script>
+(() => {
+  const has_part = (shown, names) => {
+    const list = names.split(' '), wanted = list.filter(name => name[0] !== '!');
+    return list.every(name => name[0] !== '!' || !shown.includes(name.slice(1))) && (!wanted.length || wanted.some(name => shown.includes(name)));
+  };
+  document.querySelectorAll('[data-screen]').forEach((block, index) => {
+    const copy = document.getElementById(block.dataset.screen).content.cloneNode(true);
+    const shown = (block.dataset.show || '').split(' ');
+    ['id', 'name', 'aria-controls', 'aria-labelledby', 'data-sketch-popover', 'data-sketch-open'].forEach(name =>
+      copy.querySelectorAll(`[${name}]`).forEach(node => node.setAttribute(name, `s${index}_${node.getAttribute(name)}`)));
+    copy.querySelectorAll('[data-part]').forEach(part => {
+      const on = has_part(shown, part.dataset.part);
+      if (part.matches('.sketch-menu, .sketch-popover, dialog')) part.toggleAttribute('data-open', on);
+      else part.hidden = !on;
+    });
+    copy.querySelectorAll('[data-select-in]').forEach(node => {
+      if (!has_part(shown, node.dataset.selectIn)) return;
+      if (node.matches('option')) { node.setAttribute('selected', ''); return; }
+      node.parentElement.querySelectorAll('[aria-selected]').forEach(other => other.setAttribute('aria-selected', 'false'));
+      node.setAttribute('aria-selected', 'true');
+    });
+    copy.querySelectorAll('[data-current-in]').forEach(node => { if (has_part(shown, node.dataset.currentIn)) node.setAttribute('aria-current', 'true'); });
+    copy.querySelectorAll('[data-off-in]').forEach(box => { if (has_part(shown, box.dataset.offIn)) box.checked = false; });
+    block.append(copy);
+  });
+  /* The kit selects a clicked tab in the state that the reader leaves. Each state gets its own tab and option back. */
+  const link_tabs = [...document.querySelectorAll('a[role="tab"]')].map(tab => [tab, tab.getAttribute('aria-selected') === 'true']);
+  addEventListener('hashchange', () => {
+    link_tabs.forEach(([tab, chosen]) => tab.setAttribute('aria-selected', String(chosen)));
+    const block = document.querySelector(`[data-state="${location.hash.slice(1)}"] [data-screen][data-toast]`);
+    const toast = document.querySelector('.sketch-toast');
+    if (block) sketchToast(block.dataset.toast); else if (toast) toast.hidden = true;
+  });
+  /* The capture phase keeps the kit from pressing a chip in the state that the reader leaves.
+     A sample link with the address "#" leads nowhere, so it keeps the state. Without this, it opens the first state. */
+  document.addEventListener('click', event => {
+    if (event.target.closest('a[href="#"]')) event.preventDefault();
+    const button = event.target.closest('button[data-go]');
+    if (!button) return;
+    event.stopPropagation();
+    location.hash = button.dataset.go;
+  }, true);
+  document.addEventListener('change', event => {
+    const to = event.target.selectedOptions?.[0].dataset.go;
+    if (!to) return;
+    event.target.selectedIndex = Math.max(0, [...event.target.options].findIndex(option => option.defaultSelected));
+    location.hash = to;
+  });
+})();
+</script>
+<script>
+(() => {
+  const page_kind = page => page.closest('[data-screen]').dataset.screen === 'by_event_settings' ? 'event' : 'channel';
+  const shown_locks = page => [...page.querySelectorAll('[data-locks]')].filter(box => !box.closest('[data-part][hidden]'));
+  const parts = block => (block.dataset.show || '').split(' ').filter(Boolean);
+  const refresh = page => {
+    const group = page.querySelector('[data-locked-in]');
+    if (!group) return;
+    const locks = shown_locks(page);
+    const off = group.dataset.lockedIn.split(' ').some(name => parts(page.closest('[data-screen]')).includes(name)) || (locks.length > 0 && !locks.some(box => box.checked));
+    group.classList.toggle('settings_locked', off);
+    if (page_kind(page) === 'event') {
+      group.querySelectorAll('input').forEach(control => { control.disabled = off; });
+    } else {
+      group.querySelectorAll('input:not([data-locks]), button').forEach(control => {
+        const needs = control.closest('[data-needs]');
+        control.disabled = off || Boolean(needs && !page.querySelector(`[data-frees="${needs.dataset.needs}"]`).checked);
+      });
+    }
+  };
+  document.querySelectorAll('[data-screen]').forEach(block => {
+    block.querySelectorAll('[data-on-in]').forEach(box => { if (parts(block).includes(box.dataset.onIn)) box.checked = true; });
+    block.querySelectorAll('[data-channel]').forEach(refresh);
+  });
+  /* Each change saves at once. The word "Saved" shows on the row of the last change of a page. */
+  document.addEventListener('change', event => {
+    const page = event.target.closest('[data-channel], [data-overview]'), row = event.target.closest('.settings_row, .sketch-choice');
+    if (!page || !row) return;
+    refresh(page);
+    page.querySelectorAll('.settings_saved').forEach(mark => { mark.hidden = true; });
+    let mark = row.querySelector('.settings_saved');
+    if (!mark) {
+      mark = Object.assign(document.createElement('span'), { className: 'settings_saved', textContent: 'Saved' });
+      mark.setAttribute('role', 'status');
+      if (row.matches('.sketch-choice')) row.append(mark); else row.lastElementChild.before(mark);
+    }
+    mark.hidden = false;
+  });
+  /* The status line of the row with data-summary-row says what the page of that row sends. It follows the page that the reader saw
+     last, and the row opens that page again. A state with the list holds a page too. From 900 px that page is in view, so the status
+     line follows it. Below 900 px it is out of view, so the status line follows it only after a change of its own switches. */
+  const wide = matchMedia('(min-width: 900px)');
+  const summary = page => {
+    const on = shown_locks(page).filter(box => box.checked).map(box => box.getAttribute('aria-label'));
+    if (!on.length) return 'Off';
+    if (page_kind(page) === 'event') {
+      const from = page.querySelector('input[type="radio"]:checked');
+      return [on[0], ...[...on.slice(1), `from ${from.parentElement.firstChild.nextSibling.textContent}`].map(text => text.toLowerCase())].join(', ');
+    }
+    const boxes = [...page.querySelectorAll('[data-events] input')];
+    const sent = boxes.filter(box => box.checked).map(box => box.getAttribute('aria-label').toLowerCase());
+    if (sent.length === boxes.length) return 'On for each event';
+    if (!sent.length) return 'On for no event';
+    return `On for ${sent.length > 3 ? `${sent.slice(0, 2).join(', ')}, ${sent.length - 2} others` : sent.join(', ')}`;
+  };
+  const write_summary = event => {
+    const state = location.hash.slice(1), page = document.querySelector(`[data-state="${state}"] [data-channel]`);
+    if (!page || !shown_locks(page).length) return;
+    const kind = page_kind(page), with_list = parts(page.closest('[data-screen]')).includes('list');
+    if (with_list && !wide.matches && event?.type !== 'change') return;
+    document.querySelectorAll('[data-summary-row]').forEach(row => {
+      if (page_kind(row.closest('[data-screen]')) !== kind) return;
+      if (!with_list) row.setAttribute('href', `#${state}`);
+      row.querySelector('[data-summary]').textContent = summary(page);
+    });
+  };
+  /* From 900 px the row of the open page is the current row. Below 900 px the list shows without a page, so no row is current. */
+  const mark_open_rows = () => document.querySelectorAll('[data-screen]').forEach(block => {
+    const row = (parts(block).includes('blocked') && block.querySelector('.settings_list [data-blocked-row]')) || block.querySelector('.settings_list [data-summary-row]');
+    if (row) row.toggleAttribute('aria-current', wide.matches);
+  });
+  wide.addEventListener('change', mark_open_rows);
+  mark_open_rows();
+  /* The page of the current row is open, so a click on that row changes nothing. */
+  document.addEventListener('click', event => { if (event.target.closest('.settings_list [aria-current]')) event.preventDefault(); });
+  document.addEventListener('change', write_summary);
+  addEventListener('hashchange', write_summary);
+  write_summary();
+  /* The search field finds a setting by its name. The rows of the overview that match stay. A kind of event that matches shows
+     one time for each channel, and its row opens the page of that channel. A block with data-typed starts with that text. */
+  const kinds = [...document.getElementById('base_settings').content.querySelectorAll('[data-events] b')].map(name => name.textContent);
+  const find = field => {
+    const page = field.closest('[data-overview]'), results = page.querySelector('[data-results]'), none = page.querySelector('[data-none]');
+    const text = field.value.trim().toLowerCase(), hit = name => name.toLowerCase().includes(text);
+    let found = 0;
+    page.querySelectorAll('[data-find-group]').forEach(group => {
+      const rows = [...group.querySelectorAll('.settings_row')];
+      rows.forEach(row => { row.hidden = !hit(row.querySelector('b').textContent); });
+      group.hidden = rows.every(row => row.hidden);
+      found += rows.filter(row => !row.hidden).length;
+    });
+    const rows = !text ? [] : [...page.querySelectorAll('[data-find-group] .settings_channel')].flatMap(opener => kinds.filter(hit).map(name => {
+      const row = opener.parentElement.cloneNode(true), channel = opener.querySelector('b').textContent;
+      row.hidden = false;
+      row.querySelector('b').textContent = name;
+      row.querySelector('.settings_status').textContent = channel;
+      row.querySelectorAll('[data-summary-row], [data-summary], [data-blocked-row]').forEach(node => ['data-summary-row', 'data-summary', 'data-blocked-row', 'aria-current'].forEach(key => node.removeAttribute(key)));
+      return row;
+    }));
+    results.querySelector('ul').replaceChildren(...rows);
+    results.hidden = !rows.length;
+    none.hidden = found + rows.length > 0;
+    none.textContent = `No setting matches "${field.value.trim()}".`;
+  };
+  document.querySelectorAll('[data-find]').forEach(field => {
+    field.value = field.closest('[data-screen]').dataset.typed || '';
+    field.addEventListener('input', () => find(field));
+    find(field);
+  });
+})();
+</script>
+<script src="../../../assets/sketch.js"></script>
+<script>
+const groups = {
+    money: {state: 'by-group-group-edit', name: 'Money in and out', line: 'Tells you when money comes in or goes out',
+      email: [{name: 'Incoming payments of more than', amount: '500', on: true}, {name: 'Outgoing payments of more than', amount: '100', on: true}, {name: 'Summary at the end of each month', on: true}, {name: 'Tips about your cash flow', on: true}],
+      push: [{name: 'Incoming payments of more than', amount: '500', on: true}, {name: 'Outgoing payments of more than', amount: '100', on: true}]},
+    risk: {state: 'by-group-group-some-off', name: 'Unusual activity', line: 'Warns you about anything that is not regular',
+      email: [{name: 'Card payments in a different country', on: false}, {name: 'Card payments on the web', on: false}, {name: 'Failed card payments', on: true}, {name: 'Failed payments', on: true}],
+      push: [{name: 'Failed card payments', on: true}, {name: 'Failed payments', on: true}]},
+    tasks: {state: 'by-group-group-long', name: 'Tasks and approvals', line: 'Tells you about requests and things to do',
+      email: [{name: 'Requests to reset a sign-in', on: true}, {name: 'Requests for a payment', on: true}, {name: 'Requests for a new card', help: 'When a member asks for a new card.', on: true}, {name: 'Requests for a card limit', help: 'When a member asks for a higher card limit.', on: true}, {name: 'New invitations', on: true}, {name: 'Requests to remove a member', help: 'When a member asks to remove a person.', on: true}, {name: 'Requests to change a right', help: 'When a member asks to change the rights of a person.', on: true}, {name: 'Requests to change a role', help: 'When a member asks for a change to a role.', on: true}, {name: 'Requests to restore a member', help: 'When a member asks to bring a removed person back.', on: true}],
+      push: [{name: 'Payments that need an approval', on: true}, {name: 'Requests for an exception to a rule', help: 'When a member asks for an exception to a spend rule.', on: true}, {name: 'Requests to unlock a card', help: 'When a member asks to unlock a card for a short time.', on: true}, {name: 'Requests for a payment', on: true}, {name: 'New invitations', on: true}]},
+    comments: {state: 'by-group-group-one-channel', name: 'Comments', line: 'Follows comments and replies on your records',
+      email: [{name: 'Comments on records that you made or checked', on: true}, {name: 'Replies on records that you commented on', on: true}]},
+    spend: {name: 'Your spending', line: 'Follows your expenses, card limits and payments', email: [{name: 'Card payments', on: true}, {name: 'Changes of a card limit', on: true}], push: [{name: 'Card payments', on: true}]},
+    balance: {name: 'Account balances', line: 'Warns you when a balance is lower than your limit', push: [{name: 'A balance is lower than your limit', on: true}]},
+    bills: {name: 'Bills', line: 'Follows the status of a bill', email: [{name: 'A bill is paid', on: true}, {name: 'A bill is late', on: true}]},
+    invoices: {name: 'Invoices', line: 'Tells you when a customer pays an invoice', email: [{name: 'An invoice is paid', on: true}], push: [{name: 'An invoice is paid', on: true}]},
+    plan: {name: 'Your plan', line: 'Tells you about renewals and failed payments of the plan', email: [{name: 'Renewals', on: true}, {name: 'Failed payments of the plan', on: true}]},
+    apps: {name: 'Connected apps', line: 'Tells you when an app gets access to the workspace', email: [{name: 'A new app has access', on: true}]},
+  };
+</script>
+<script>
+const channels = {email: 'E-mail', push: 'Push'};
+</script>
+<script>
+const addresses = ['ines@pinestreet.example', 'ines.okafor@mailbox.example', 'office@pinestreet.example'];
+</script>
+<script>
+let address = addresses[0];
+</script>
+<script>
+const state_sections = [...document.querySelectorAll('[data-state^="by-group-"]')];
+</script>
+<script>
+const shown_section = () => state_sections.find(section => !section.hidden);
+</script>
+<script>
+function fill(dialog, id) {
+    const group = groups[id], first = (group.email || group.push)[0];
+    dialog.dataset.group = id;
+    dialog.querySelector('[data-title]').textContent = group.name;
+    dialog.querySelector('[data-line]').textContent = group.line;
+    dialog.querySelector('[data-body]').innerHTML = Object.keys(channels).filter(channel => group[channel]).map(channel => `<h3>${channels[channel]}</h3>` + group[channel].map((item, index) => `<div class="ns_item"><label class="sketch-switch"><input type="checkbox" data-channel="${channel}" data-index="${index}"${item.on ? ' checked' : ''}${item === first ? ' autofocus' : ''}><span>${item.name}</span></label>${item.help ? `<p class="sketch-muted ns_help">${item.help}</p>` : ''}${item.amount ? `<label class="sketch-input-group ns_amount"><span class="sketch-addon">$</span><input class="sketch-input" inputmode="numeric" aria-label="${item.name}, amount in dollars" data-channel="${channel}" data-index="${index}" value="${item.amount}"></label>` : ''}</div>`).join('')).join('');
+  }
+  // Show the address and the channels that are on in the page of one state. A channel is on when one switch or more of it is on.
+  function show_page(section) {
+    section.querySelector('[data-address-text]').textContent = address;
+    section.querySelectorAll('[data-row]').forEach(row => {
+      const group = groups[row.dataset.row];
+      const on = Object.keys(channels).filter(channel => group[channel] && group[channel].some(item => item.on));
+      row.querySelector('[data-badges]').innerHTML = on.map(channel => `<span class="sketch-badge">${channels[channel]}</span>`).join('') || '<span class="sketch-muted">Off</span>';
+    });
+  }
+  // Copy the template into each state. A part with data-only stays only in the states that it names.
+  state_sections.forEach(section => {
+    const state = section.dataset.state;
+    section.innerHTML = document.getElementById(section.dataset.template).innerHTML.replaceAll('__state__', state);
+    section.querySelectorAll('[data-only]').forEach(part => { if (!part.dataset.only.split(' ').includes(state)) part.remove(); });
+    section.querySelectorAll('[data-open-in]').forEach(layer => { if (layer.dataset.openIn.split(' ').includes(state)) layer.setAttribute('data-open', ''); });
+    // The dialog of a state has the switches of its group before it opens, so the first switch gets the focus.
+    const own = Object.keys(groups).find(id => groups[id].state === state);
+    if (own) fill(section.querySelector('[data-group-dialog]'), own);
+  });
+</script>
+<script>
+function settle() {
+    const section = shown_section();
+    if (!section) return;
+    const state = section.dataset.state;
+    // The address of a direct link to the saved state is the second address, so the page shows a change.
+    if (state === 'by-group-address-saved' && address === addresses[0]) address = addresses[1];
+    show_page(section);
+    const select = section.querySelector('[data-address]');
+    if (select) {
+      // The state with the error shows an address that the sketch does not save.
+      select.value = state === 'by-group-address-error' ? addresses[2] : address;
+      section.querySelector('[data-save]').disabled = select.value === address;
+    }
+    if (state === 'by-group-address-saved') sketchToast('Notification e-mail saved');
+  }
+  // A dialog that the kit closes in place sends the sketch to the state in data-back.
+  function sync_address() {
+    const section = shown_section();
+    if (!section) return;
+    if (section.dataset.back && [...section.querySelectorAll('[data-open]')].some(layer => !layer.open)) location.hash = section.dataset.back;
+  }
+  document.addEventListener('click', event => {
+    const row = event.target.closest('[data-sketch-open]'), save = event.target.closest('[data-save]');
+    if (row) {
+      // A group with no state of its own opens in this state.
+      fill(document.getElementById(row.dataset.sketchOpen), row.closest('[data-row]').dataset.row);
+    } else if (save) {
+      // The third address fails in this sketch, so the error state has a way in.
+      const value = save.closest('dialog').querySelector('[data-address]').value;
+      if (value !== addresses[2]) address = value;
+      location.hash = value === addresses[2] ? 'by-group-address-error' : 'by-group-address-saved';
+    } else sync_address();
+  });
+</script>
+<script>
+document.addEventListener('close', sync_address, true);
+</script>
+<script>
+document.addEventListener('keydown', sync_address);
+</script>
+<script>
+document.addEventListener('change', event => {
+    const control = event.target, dialog = control.closest('dialog');
+    if (control.matches('[data-address]')) dialog.querySelector('[data-save]').disabled = control.value === address;
+    if (!control.matches('[data-channel]')) return;
+    const item = groups[dialog.dataset.group][control.dataset.channel][control.dataset.index];
+    if (control.type === 'checkbox') item.on = control.checked; else item.amount = control.value;
+    show_page(shown_section());
+  });
+</script>
+<script>
+addEventListener('hashchange', settle);
+</script>
+<script>
+initSketch();
+</script>
+<script>
+settle();
+</script>

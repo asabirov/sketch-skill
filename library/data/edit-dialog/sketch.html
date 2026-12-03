@@ -1,0 +1,98 @@
+<!doctype html>
+<!--
+  Best for: a small window that changes one value, with one field, Cancel, Save and one error line.
+  Row opens: no rows. The Edit button of one value opens the window over the page.
+  Related: settings/fact-rows and settings/rule-list open this window from a row.
+  The window has the name of the value as its title, one field, one error line, Cancel and Save. The error line has its room in each state, so the buttons do not move.
+  Transition values, from transitions.json: the focus line of the field changes in 80 ms, linear. measured, in an earlier record of data/list-with-pane. The window opens and closes at once, 0 ms. estimated.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edit dialog</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  [data-sketch] .edit_row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding-block: 8px; border-bottom: 1px solid var(--sketch-wash); }
+  [data-sketch] .edit_row > span:first-child { flex: 0 0 140px; color: var(--sketch-muted); }
+  [data-sketch] .edit_row > b { flex: 1 1 160px; min-width: 0; font-weight: 400; overflow-wrap: anywhere; }
+  [data-sketch] .edit_window { width: min(400px, calc(100vw - 32px)); }
+  [data-sketch] .edit_window h2 { margin: 0; }
+  [data-sketch] .edit_window form { display: grid; gap: 12px; }
+  /* The error line keeps the height of one line when it is empty, so Cancel and Save do not move. */
+  [data-sketch] .edit_window .sketch-error { min-height: 1.5em; }
+  @media (prefers-reduced-motion: no-preference) {
+    /* From transitions.json: the focus line of the field, 80 ms, linear. */
+    [data-sketch] .edit_window .sketch-input { transition: outline-color 80ms linear; }
+  }
+</style>
+<body data-sketch>
+<!-- The page script copies the template into each state. -->
+<section data-state="open" data-template="page"></section>
+<section data-state="error" data-template="page"></section>
+<section data-state="saved" data-template="page"></section>
+
+<template id="page">
+  <main class="sketch-narrow" style="--width:560px">
+    <div class="edit_row"><span>Display name</span><b data-value>Harbor Studio</b><button type="button" class="sketch-button secondary" aria-label="Edit the display name" data-sketch-open="edit___state__"><i data-icon="edit"></i>Edit</button></div>
+  </main>
+  <dialog class="sketch-dialog edit_window" id="edit___state__" aria-labelledby="edit_title___state__" data-open-in="open error">
+    <h2 id="edit_title___state__">Display name</h2>
+    <form novalidate>
+      <label class="sketch-field">Display name
+        <input class="sketch-input" type="text" value="Harbor Studio" aria-describedby="edit_error___state__" data-field>
+        <span class="sketch-error" id="edit_error___state__" role="alert"></span>
+      </label>
+      <div class="sketch-row"><span class="sketch-spacer"></span><button type="button" class="sketch-button secondary" data-sketch-close>Cancel</button><button type="button" class="sketch-button" data-save>Save</button></div>
+    </form>
+  </dialog>
+</template>
+
+<script>
+  // The value that Save keeps. Each state shows it in its row.
+  let saved_value = 'Harbor Studio';
+  const state_sections = [...document.querySelectorAll('[data-state]')];
+  state_sections.forEach(section => {
+    const state = section.dataset.state;
+    section.innerHTML = document.getElementById(section.dataset.template).innerHTML.replaceAll('__state__', state);
+    section.querySelectorAll('[data-open-in]').forEach(layer => { if (layer.dataset.openIn.split(' ').includes(state)) layer.setAttribute('data-open', ''); });
+  });
+
+  function show_error(section, text) {
+    const field = section.querySelector('[data-field]');
+    section.querySelector('.sketch-error').textContent = text;
+    field.setAttribute('aria-invalid', String(Boolean(text)));
+  }
+  function show_value() { document.querySelectorAll('[data-value]').forEach(part => { part.textContent = saved_value; }); }
+
+  // Save with a value closes the window and shows the value in the row. Save with no value shows the error line.
+  function save(section) {
+    const field = section.querySelector('[data-field]'), value = field.value.trim();
+    if (!value) { show_error(section, 'Enter a display name.'); if (location.hash !== '#error') location.hash = 'error'; else field.focus(); return; }
+    saved_value = value;
+    show_value();
+    if (location.hash === '#saved') { section.querySelector('dialog').close(); start_state(); } else location.hash = 'saved';
+  }
+  document.addEventListener('click', event => { const button = event.target.closest('[data-save]'); if (button) save(button.closest('[data-state]')); });
+  // A sandboxed frame sends no submit event, so the Enter key calls the same code as the Save button.
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' || !event.target.matches('[data-field]')) return;
+    event.preventDefault();
+    save(event.target.closest('[data-state]'));
+  });
+  // A corrected field loses its error line at once.
+  document.addEventListener('input', event => { if (event.target.matches('[data-field]') && event.target.value.trim()) show_error(event.target.closest('[data-state]'), ''); });
+
+  // Each state starts from its own picture: the error state has an empty field and its line, and the saved state has a short message.
+  function start_state() {
+    const state = location.hash.slice(1) || 'open', section = state_sections.find(item => item.dataset.state === state);
+    if (!section) return;
+    const field = section.querySelector('[data-field]');
+    if (state === 'error') { field.value = ''; show_error(section, 'Enter a display name.'); }
+    else { field.value = saved_value; show_error(section, ''); }
+    if (state === 'saved' && window.sketchToast) sketchToast('Saved', section.querySelector('[data-sketch-open]'));
+  }
+  addEventListener('hashchange', start_state);
+  addEventListener('DOMContentLoaded', start_state);
+</script>
+<script src="../../../assets/sketch.js"></script>

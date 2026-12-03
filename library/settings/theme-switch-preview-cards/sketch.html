@@ -6,8 +6,10 @@
   Related: navigation/account-menu is the menu whose Preferences row opens this page, with a theme submenu of its own.
   The theme control is 3 cards in one row: Light, Match system and Dark, in this order. Each card is a small picture of a page in that look, with its name below it.
   The Match system card shows the light look in its left half and the dark look in its right half.
-  Transition values, from transitions.json. The file is empty: the capture is still pictures, so it read no transition.
-  - system, light and dark: the ring moves to the chosen card at once, and the page changes its look at once. 0 ms, estimated.
+  One click on a card chooses it. Each state starts with its own card chosen, also after the reader left the state with a click on a different card.
+  Transition values, from transitions.json. The capture is still pictures, so each value is the designer's choice.
+  - light and dark: the new look grows as a circle from the chosen card over the page, 400 ms, cubic-bezier(0.23, 1, 0.32, 1). estimated.
+  - The ring moves to the chosen card at once. A choice that keeps the look of the page has no motion. With reduced motion, the look changes at once.
   No value in this file is a design-system token.
 -->
 <html lang="en">
@@ -16,13 +18,13 @@
 <title>Theme switch with preview cards</title>
 <link rel="stylesheet" href="../../../assets/sketch.css">
 <style>
-  /* 3 cards share the width at each size. Each card is a picture with its name below it. */
+  /* 3 cards share the width at each size. Each card is a picture with its name below it. Each card is a square block. */
   [data-sketch] .mode_cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; border: 0; min-width: 0; }
   [data-sketch] .mode_cards legend { margin-bottom: 12px; padding: 0; font-weight: 700; font-size: 1.15em; }
   [data-sketch] .mode_card { position: relative; display: grid; gap: 8px; justify-items: center; min-width: 0; cursor: pointer; text-align: center; overflow-wrap: anywhere; }
   /* The input covers its card, so a click on the picture or on the name chooses it. */
   [data-sketch] .mode_card > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-  [data-sketch] .mode_picture { display: grid; place-items: center; width: 100%; aspect-ratio: 2 / 1.1; padding: 10%; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); overflow: hidden; }
+  [data-sketch] .mode_picture { display: grid; place-items: center; width: 100%; aspect-ratio: 2 / 1.1; padding: 10%; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 0; overflow: hidden; }
   /* The chosen card has a thick ring. The focus has a second ring outside it. */
   [data-sketch] .mode_card:has(input:checked) .mode_picture { box-shadow: 0 0 0 3px var(--sketch-ink); }
   [data-sketch] .mode_card:has(input:focus-visible) .mode_picture { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 6px; }
@@ -31,7 +33,7 @@
   html[data-theme="dark"] [data-sketch] .mode_cards { --mode-light: var(--sketch-ink); --mode-dark: var(--sketch-page); }
   [data-sketch] .mode_picture { --mode-fill: var(--mode-light); --mode-line: var(--mode-dark); background: var(--mode-fill); }
   [data-sketch] .mode_picture.dark { --mode-fill: var(--mode-dark); --mode-line: var(--mode-light); }
-  [data-sketch] .mode_box { display: grid; gap: 8%; align-content: center; width: 100%; height: 100%; padding: 8%; border: 1px solid var(--mode-line); border-radius: var(--sketch-wobble); }
+  [data-sketch] .mode_box { display: grid; gap: 8%; align-content: center; width: 100%; height: 100%; padding: 8%; border: 1px solid var(--mode-line); border-radius: 0; }
   [data-sketch] .mode_box > i { display: block; height: 4px; border-radius: 2px; background: var(--mode-line); }
   [data-sketch] .mode_box > i:last-child { width: 55%; opacity: .5; }
   /* The Match system picture is light in its left half and dark in its right half. */
@@ -41,7 +43,13 @@
   [data-sketch] .mode_picture.split .mode_box > i { background: linear-gradient(90deg, var(--mode-dark) 50%, var(--mode-light) 50%); }
   [data-sketch] .mode_picture.split .mode_box > i:last-child { background: linear-gradient(90deg, var(--mode-dark) 91%, var(--mode-light) 91%); }
   /* A part of a different pattern is a plain box with the name of that pattern. */
-  [data-sketch] .mode_part { display: grid; place-items: center; min-height: 96px; margin: 0; padding: 16px; text-align: center; overflow-wrap: anywhere; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); }
+  [data-sketch] .mode_part { display: grid; place-items: center; min-height: 96px; margin: 0; padding: 16px; text-align: center; overflow-wrap: anywhere; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 0; }
+  /* The change of the look: the new look grows as a circle from the chosen card. The page script sets the centre and the radius. */
+  @media (prefers-reduced-motion: no-preference) {
+    html.mode_change::view-transition-old(root) { animation: none; }
+    html.mode_change::view-transition-new(root) { animation: mode_reveal 400ms cubic-bezier(0.23, 1, 0.32, 1); }
+  }
+  @keyframes mode_reveal { from { clip-path: circle(0 at var(--mode-x) var(--mode-y)); } to { clip-path: circle(var(--mode-r) at var(--mode-x) var(--mode-y)); } }
   @media (max-width: 359px) {
     /* On a very narrow screen, the cards are in one column. */
     [data-sketch] .mode_cards { grid-template-columns: minmax(0, 1fr); }
@@ -49,17 +57,11 @@
 </style>
 <body data-sketch>
 <!-- The page script copies the template into each state. The states differ only in the chosen theme. -->
-<section class="sketch-shell" data-state="system"></section>
-<section class="sketch-shell" data-state="light"></section>
-<section class="sketch-shell" data-state="dark"></section>
+<section data-state="system"></section>
+<section data-state="light"></section>
+<section data-state="dark"></section>
 
 <template id="page">
-  <header class="sketch-bar" role="banner"><strong>[Product]</strong><span class="sketch-spacer"></span>
-    <button type="button" class="sketch-icon-button" aria-label="Account menu" data-sketch-toast="Account menu. Pattern: navigation/account-menu"><i data-icon="user"></i></button>
-  </header>
-  <nav class="sketch-nav" aria-label="Main">
-    <a href="#"><i data-icon="home"></i>Home</a><a href="#"><i data-icon="comment"></i>Feed</a><a href="#"><i data-icon="box"></i>Catalog</a><a href="#"><i data-icon="user"></i>Members</a>
-  </nav>
   <main class="sketch-main sketch-stack" style="max-width:720px">
     <h1>Preferences</h1>
     <h2>Appearance</h2>
@@ -75,43 +77,65 @@
 
 <script src="../../../assets/sketch.js"></script>
 <script>
-  // The values of transitions.json. The file is empty, so each change shows at once.
-  const transition_records = [];
+  // The values of transitions.json: the new look grows from the chosen card.
+  const reveal = { animation: 'mode_reveal', duration: 400, delay: 0, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', measurement: 'estimated' };
+  const transition_records = ['light', 'dark'].map(label => ({ label, element: 'page', ...reveal }));
   window.__sketchTransitions = transition_records;
 
   const root = document.documentElement;
   const sections = [...document.querySelectorAll('[data-state]')];
   const device_dark = matchMedia('(prefers-color-scheme: dark)');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
   const shown_section = () => sections.find(section => !section.hidden);
 
   sections.forEach(section => {
     section.innerHTML = document.getElementById('page').innerHTML.replaceAll('__state__', section.dataset.state);
-    section.querySelector(`input[value="${section.dataset.state}"]`).checked = true;
   });
+  // Each state has its own card chosen. A click in a state checks a different card of that copy, so each change of the state sets the cards again.
+  // Without this, the reader comes back to a state whose copy shows the wrong card, and the first click on that card does nothing.
+  const check_cards = () => sections.forEach(section => { section.querySelector(`input[value="${section.dataset.state}"]`).checked = true; });
 
   // The chosen theme applies at once. Match system follows the device. A frame that sets the theme keeps its theme for Match system.
   const frame_theme = root.dataset.theme;
-  function apply_theme() {
-    const state = shown_section().dataset.state;
-    if (state === 'system') { root.dataset.theme = frame_theme || (device_dark.matches ? 'dark' : 'light'); return; }
-    root.dataset.theme = state;
-  }
+  const theme_of = state => state === 'system' ? frame_theme || (device_dark.matches ? 'dark' : 'light') : state;
+  const apply_theme = () => { root.dataset.theme = theme_of(shown_section().dataset.state); };
   device_dark.addEventListener('change', apply_theme);
 
   // A click or an arrow key on a card opens the state of that theme. The focus stays on the same card in the new copy.
+  // When the look changes, the new look grows as a circle from the middle of the chosen card to the farthest corner of the window.
   let focus_value = null;
+  const open_state = () => new Promise(done => {
+    addEventListener('hashchange', () => {
+      check_cards();
+      apply_theme();
+      if (focus_value) shown_section().querySelector(`input[value="${focus_value}"]`)?.focus();
+      focus_value = null;
+      done();
+    }, { once: true });
+  });
   document.addEventListener('change', event => {
     const choice = event.target.closest('.mode_card input');
     if (!choice) return;
     focus_value = choice.value;
+    const moves = document.startViewTransition && !still.matches && theme_of(choice.value) !== root.dataset.theme;
+    if (moves) {
+      const box = choice.closest('.mode_card').querySelector('.mode_picture').getBoundingClientRect();
+      const x = box.left + box.width / 2, y = box.top + box.height / 2;
+      root.style.setProperty('--mode-x', `${x}px`);
+      root.style.setProperty('--mode-y', `${y}px`);
+      root.style.setProperty('--mode-r', `${Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))}px`);
+      root.classList.add('mode_change');
+      const change = document.startViewTransition(() => { const opened = open_state(); location.hash = choice.value; return opened; });
+      change.finished.finally(() => root.classList.remove('mode_change'));
+      return;
+    }
+    open_state();
     location.hash = choice.value;
   });
-  addEventListener('hashchange', () => {
-    apply_theme();
-    if (focus_value) shown_section().querySelector(`input[value="${focus_value}"]`)?.focus();
-    focus_value = null;
-  });
+  // A state that opens from its address has no motion.
+  addEventListener('hashchange', () => { check_cards(); apply_theme(); });
 
+  check_cards();
   initSketch();
   apply_theme();
 </script>

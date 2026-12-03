@@ -3,7 +3,7 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a customer looks for the help article of one task, by search or by the section of the product.
 Row opens: a new page. A card opens its article.
-Related: `marketing/question-accordion` gives the answer in place, for 10 questions or less. `docs/api-navigation` is a filter above a long side list. `navigation/topics-tree` is a side list of topics in a chat product.
+Related: `marketing/question-accordion` gives the answer in place, for 10 questions or less. `docs/api-navigation` is a filter above a long side list. `navigation/channel-threads` is a side list of topics in a chat product.
 
 The home of a help center. One search field is above a list of sections and the article cards of the open section.
 

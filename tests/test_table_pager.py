@@ -23,8 +23,9 @@ class TablePagerTest(unittest.TestCase):
         self.assertIn("total", line)
         self.assertIn("Previous page", line)
         self.assertIn("Next page", line)
+        self.assertIn("First page", line)
+        self.assertIn("Last page", line)
         self.assertNotIn("range", line)
-        self.assertNotIn("First page", line)
         self.assertNotIn("end line", line)
 
 

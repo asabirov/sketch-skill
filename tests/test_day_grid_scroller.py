@@ -18,7 +18,8 @@ class DayGridScrollerTest(unittest.TestCase):
 
     def test_the_sample_content_fits_any_product_with_a_daily_count(self):
         sketch = (SCROLLER / "sketch.html").read_text(encoding="utf-8")
-        self.assertIn('<header class="sketch-bar"><strong>App</strong></header>', sketch)
+        # The sketch has no top bar, so no product name shows.
+        self.assertNotIn('class="sketch-bar"', sketch)
         self.assertIn("<h1>Activity</h1>", sketch)
         self.assertIn("events in the last ${weeks} weeks", sketch)
         self.assertNotIn("issue", sketch.lower())

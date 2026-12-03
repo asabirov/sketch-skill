@@ -3,7 +3,7 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: an assistant where a person starts many short conversations and sometimes needs an old answer again. One button of the assistant page opens the past conversations with a search, and the page keeps its place.
 Row opens: on the record's own page. A past conversation opens on the page of the assistant, in the place of the open one. The source shows no row, so this is the designer's choice.
-Related: `communication/assistant-page` holds the history button. `communication/conversation-pane` shows the conversations in a list beside the open one, at all times. `communication/chat-list` is a full screen of chats on a phone. `communication/starter-prompts` are the example questions of the page, and this sketch draws them as a plain box.
+Related: `communication/assistant-page` holds the history button, and its Opens line names this pattern. Its state history-open shows where this list opens. `communication/conversation-pane` shows the conversations in a list beside the open one, at all times. `communication/chat-list` is a full screen of chats on a phone. `communication/assistant-page` holds the example questions of the page, and this sketch draws them as a plain box.
 
 ## States
 

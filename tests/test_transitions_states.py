@@ -20,12 +20,14 @@ class TransitionsStatesTests(unittest.TestCase):
         missing = []
         for transitions in sorted(LIBRARY.glob("*/*/transitions.json")):
             pattern = transitions.parent
-            sketch = pattern / "sketch.html"
             labels = {record["label"] for record in json.loads(transitions.read_text(encoding="utf-8"))}
             if not labels:
                 continue
-            self.assertTrue(sketch.exists(), f"{pattern.relative_to(ROOT)} has no sketch.html")
-            states = set(re.findall(r'data-state="([^"]+)"', sketch.read_text(encoding="utf-8")))
+            sketch_files = sorted(pattern.glob("sketch*.html"))
+            self.assertTrue(sketch_files, f"{pattern.relative_to(ROOT)} has no sketch.html")
+            states = set()
+            for sketch in sketch_files:
+                states |= set(re.findall(r'data-state="([^"]+)"', sketch.read_text(encoding="utf-8")))
             for label in sorted(labels - states):
                 missing.append(f"{pattern.relative_to(LIBRARY)}: {label}")
         self.assertEqual(missing, [])

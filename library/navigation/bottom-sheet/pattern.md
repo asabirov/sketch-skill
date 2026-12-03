@@ -3,12 +3,12 @@
 Captured: 2026-11-20, recorded by an agent
 Best for: a phone app shows a short set of choices over the screen, and the person goes back to the screen with one move.
 Row opens: no rows. The content of the sheet is not part of this pattern.
-Related: `navigation/bottom-sheet` opens at half of the screen height and can become tall. `navigation/bottom-sheet` has no scrim, and its closed sheet shows a handle. `pickers/record-picker` and `communication/create-a-chat` put content in this sheet.
+Related: `navigation/bottom-sheet` opens at half of the screen height and can become tall. `navigation/bottom-sheet` has no scrim, and its closed sheet shows a handle. `pickers/record-picker` and `communication/create-an-agent` put content in this sheet.
 
 ## States
 
 - `closed`: the screen with a Menu button at the bottom. No sheet shows. A plain box stands for the screen. Opens on: Close, a press outside the sheet, Escape, or the release of a long drag.
-- `open`: a sheet covers the lower part of the screen. It has a grab handle, a title and a Close button. A plain box stands for its content. The screen behind is dimmed and takes no input. Opens on: tap on the Menu button.
+- `open`: a sheet covers the whole screen. It has a grab handle, a title and a Close button. A list of choices stands for its content. The screen behind is dimmed and takes no input. Opens on: tap on the Menu button.
 - `dragging`: the sheet is under the finger, lower than its open position. The dimmed screen does not change. Opens on: a drag down that starts on the head of the sheet.
 
 ## Transitions
@@ -22,7 +22,7 @@ Related: `navigation/bottom-sheet` opens at half of the screen height and can be
 
 ## Hard cases
 
-- Tall content: the sheet stops 48 px below the top of the screen. Its content scrolls inside the sheet.
+- Tall content: the sheet covers the whole screen. Its content scrolls inside the sheet.
 - Drag on the content: only the head of the sheet starts the drag. Thus a drag on the content scrolls the content.
 - Keyboard: Escape closes the sheet, and Tab stays in the sheet.
 - Wide screen: from 736 px, the source shows the sheet as a dialog in the centre, with no grab handle.
@@ -31,16 +31,17 @@ Related: `navigation/bottom-sheet` opens at half of the screen height and can be
 
 ## Notes
 
-- The sheet is a holder. Put a menu, a list or a form in it. `pickers/record-picker` and `communication/create-a-chat` use it.
+- The sheet is a holder. Put a menu, a list or a form in it. `pickers/record-picker` and `communication/create-an-agent` use it.
 - Keep the three ways to close: the Close button, the press outside and the drag. Each one fits a different grip of the phone.
 - Keep the drag under the finger with no delay. The person can then stop and let the sheet go back.
 - The spring moves the sheet 16% past its end position and then back. Keep one such curve for the sheet and for each screen change.
 - The sketch leaves out the rows of the source menu, their count badge and the account button of the screen behind. Only that app needs them.
-- The content of the sheet and the screen behind are not part of this pattern. The sketch draws each as a plain box.
+- The content of the sheet is not part of this pattern. The sketch draws an example list of choices, and the screen behind as a plain box. The owner asked in round `rev_0461b7890abe` that the sheet open on the whole screen and show example content.
 
 ## Variations
 
 ### `peek` — Bottom sheet that peeks
+File: sketch-peek.html
 
 Best for: a phone app where a person works with the screen and a sheet together, such as a map with a list of places.
 
@@ -81,6 +82,7 @@ Related: `navigation/bottom-sheet` dims the screen behind it, and its closed she
 - The designer drew this pattern from `navigation/bottom-sheet`. The source shows a sheet with a scrim, and its closed sheet does not show.
 
 ### `two-heights` — Bottom sheet with two heights
+File: sketch-two-heights.html
 
 Best for: a phone app shows a long list over the screen, and the person must still see the screen behind it.
 
@@ -123,3 +125,64 @@ Related: `navigation/bottom-sheet` has one height. `navigation/bottom-sheet` has
 - The spring moves the sheet 16% past its end position and then back. Keep one such curve for the sheet and for each screen change.
 - The content of the sheet and the screen behind are not part of this pattern. The sketch draws each as a plain box.
 - The designer drew this pattern from `navigation/bottom-sheet`. The source shows a sheet with one height.
+
+### `browse` — Sheet that browses records
+File: sketch-browse.html
+
+Scenario: a person on a phone looks through the people of a workspace, makes the set smaller, and starts a chat with one person. This sentence is for the owner to confirm.
+
+Best for: a phone app where a person looks through a set of records, makes the set smaller, and does one action on a record.
+
+Row opens: on the record's own page. The action button of the row closes the sheet first.
+
+Related: `pickers/record-picker` is a sheet with a checkbox on each row and one button for the checked rows.
+
+#### States
+
+- `browse-closed`: the screen with the button that opens the catalogue. No sheet shows. A plain box stands for the screen. Opens on: Close, a press outside the sheet, Escape, the action of a row, or the release of a long drag.
+- `browse-catalogue`: a sheet of the full height. It has a grab handle, a title, a count of the rows, a Close button, filter chips and sections with a title. Each row has an avatar, a name, one line and an action button. A search field stays at the bottom of the sheet. Opens on: tap on the button of the screen.
+- `browse-filtered`: the chip of one filter is filled. Only the rows of that filter show, and the count is smaller. Opens on: tap on a chip.
+- `browse-search`: the search field has text. Only the rows with that text show. A section with no such row does not show. Opens on: a key in the search field.
+- `browse-no-match`: one sentence that says no row matches, and a Clear filters button. Opens on: a filter and a text that no row has together.
+
+The 5 states below are the same sheet with the search field below the title. Use them when a person starts each visit with a search.
+
+- `browse-search-first-closed`: the screen with the button that opens the catalogue. No sheet shows. A plain box stands for the screen. Opens on: Close, a press outside the sheet, Escape, the action of a row, or the release of a long drag.
+- `browse-search-first-catalogue`: a sheet of the full height. It has a grab handle, a title, a count of the rows and a Close button. A search field is below the title, above the filter chips. Sections with a title follow. Each row has an avatar, a name, one line and an action button. Opens on: tap on the button of the screen. The source keeps the search field at the bottom.
+- `browse-search-first-filtered`: the chip of one filter is filled. Only the rows of that filter show, and the count is smaller. Opens on: tap on a chip.
+- `browse-search-first-search`: the search field has text. Only the rows with that text show. A section with no such row does not show. Opens on: a key in the search field.
+- `browse-search-first-no-match`: one sentence that says no row matches, and a Clear filters button. Opens on: a filter and a text that no row has together.
+
+#### Transitions
+
+- `browse-closed` to `browse-catalogue`. Trigger: tap on the button of the screen. Moves: the sheet rises from below the screen, with the animation `directory-enter`. 520 ms, linear(0 0%, 0.009 1.05%, 0.035 2.1%, 0.141 4.4%, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017 18.6%, 1.077 20.5%, 1.121 22.4%, 1.149 24.3%, 1.159 25.7%, 1.163 27.1%, 1.161 28.5%, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991 47.05%, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1 100%). measured.
+- `browse-closed` to `browse-catalogue`. Trigger: the same tap. Moves: the scrim shows, with the animation `scrim-enter`. 120 ms, cubic-bezier(0.23, 1, 0.32, 1). measured.
+- `browse-catalogue` to `browse-filtered`. Trigger: tap on a chip. Moves: while the finger is down, the chip shrinks to `scale(0.96)` and its `background-color` changes. 120 ms, cubic-bezier(0.23, 1, 0.32, 1). measured. The rows change at once.
+- `browse-catalogue` to `browse-search`, and `browse-search` to `browse-no-match`. Trigger: a key. Moves: the rows change at once. This move has no duration.
+- `browse-no-match` to `browse-catalogue`. Trigger: tap on Clear filters. Moves: the rows show at once. The button has the same 120 ms press as a chip.
+- An open sheet to `browse-closed`. Trigger: tap on Close, a press outside the sheet, Escape, or the action of a row. Moves: the sheet leaves at once, and the scrim fades out with the animation `scrim-exit`. 120 ms, cubic-bezier(0.23, 1, 0.32, 1). measured.
+- An open sheet to `browse-closed`. Trigger: the release of a drag down on the head, after one third of the sheet height. Moves: the `transform` of the sheet, to below the screen. 520 ms, the same `linear()` spring. measured.
+- The 5 states with the search field below the title have the same transitions, with the same values. Their records in `transitions.json` have the labels `browse-search-first-catalogue`, `browse-search-first-filtered` and `browse-search-first-closed`.
+
+#### Hard Cases
+
+- Long list: the sheet stops 48 px below the top of the screen. The rows scroll inside the sheet. The head and the search field do not move.
+- Section with no match: its title does not show.
+- Filter and text together: the rows must match the two. Clear filters takes the two away.
+- Count: the source shows no count beside the title. The count of the sketch is drawn.
+- Keyboard of the phone: the source does not show the search field above an open keyboard.
+- Wide screen: from 736 px, the source shows the sheet as a dialog in the centre, with no grab handle.
+- Reduced motion: the source plays none of these animations.
+- Error and slow network: the source shows no such state.
+- Search field below the title: the head does not move. The search field and the chips scroll with the rows.
+
+#### Notes
+
+- The sheet is the sheet of this pattern, 48 px below the top of the screen. The three ways to close and the drag are the same.
+- The search field is at the bottom, where the thumb reaches it. It stays in view while the rows scroll.
+- One action button on each row is the shortest way to the result. The person does not open the record first.
+- The chips are one choice. "All" takes the filter away. Use the same sheet with other content for other records.
+- The sketch draws people as sample records. The source lists the assistants of that app, with their pictures and marks. The marks are in `communication/chat-list`.
+- The screen behind the sheet is not part of this pattern. The sketch draws it as a plain box.
+- The search field is the first control below the title. Use this layout when the sheet is a dialog on a wide screen, where no thumb must reach the field.
+- The designer drew the 5 states with the search field below the title. The source keeps the search field at the bottom of the sheet.

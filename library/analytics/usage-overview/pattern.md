@@ -3,12 +3,12 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a product that gives a business a credit line for its cards, where an admin checks how much of the limit is in use, when the next repayment leaves, and what changed the balance each month.
 Row opens: in a pane. The capture opened no row, so this value is the designer's choice.
-Related: `onboarding/explainer-dialog` is the dialog behind How limits work. `data/list-with-pane` has the same meter with Show details. `analytics/balance-card` shows one balance with its change. `data/table-cell-edit` lists single payments, and this page lists one row for each day. `data/empty-state` is a full page for a product with no data. `data/list-with-pane` lists the cards that spend from this credit line.
+Related: `onboarding/explainer-dialog` is the dialog behind How limits work. `analytics/usage-meter` is the same meter with Show details. `analytics/balance-card` shows one balance with its change. `data/table-cell-edit` lists single payments, and this page lists one row for each day. `data/empty-state` is a full page for a product with no data.
 
 ## States
 
 - `account`: the title has a bookmark button. 3 actions stand on the right: the text buttons How limits work and Request a limit increase, and the soft button Pay. A notice line with a link and a close button stands below the title. The top has 2 parts. The left part has the balance as a large amount, a meter, its legend with the available amount, Show details, and the next automatic repayment in a pale box. The right part is the spend chart. The account has no recent spend, so the chart has a heading, 2 lines and one button in its centre. Below them, each month is one group: the month, its totals as links, and a table with the date, the description, the amount, the balance after it and the cash back. Opens on: the credit item of the main menu.
-- `details-shown`: a pale box with the limit, the balance, the pending amount and the available amount. The control says "Hide details". The source has this state, but the capture did not open it. The sketch draws it after the same box of `data/list-with-pane`, which a capture shows. Opens on: Show details.
+- `details-shown`: a pale box with the limit, the balance, the pending amount and the available amount. The control says "Hide details". The source has this state, but the capture did not open it. The sketch draws it after the same box of an earlier record of `data/list-with-pane`, which a capture shows. Opens on: Show details.
 - `limit-explained`: a dialog with 2 halves over the page. The left half has a title, 2 lines, 4 facts in 2 columns and one button. The right half is a picture, with a round close button at its top right. Opens on: How limits work.
 
 ## Transitions

@@ -59,6 +59,7 @@ The source moves the menu with a script that writes the style in each frame, and
 ## Variations
 
 ### `member-at-foot` — Foot menu
+File: sketch-member-at-foot.html
 
 Best for: a team product where a signed-in member checks which account is signed in, then reaches their settings and the way out.
 
@@ -111,6 +112,7 @@ The picture of the source is 1280 px wide. So each case below 1000 px is the des
 - The picture of the source is not committed.
 
 ### `workspace` — Workspace menu
+File: sketch-workspace.html
 
 Best for: a business tool where one person can work for more than one business. The menu says which business is open, leads to its settings, adds or links a different business, and signs the person out.
 
@@ -144,3 +146,48 @@ Related: `navigation/account-menu` is the menu of the member: the profile, the t
 - Local components: the glyph `gift` in the reward badge.
 - Drawn by the agent: the `workspace-signed-out` state. The capture did not sign out, because that ends the session.
 - Parts of the source that the sketch leaves out: the names of the source's own settings pages.
+
+### `in-top-bar` — Account menu in a top bar
+File: sketch-in-top-bar.html
+
+Best for: a signed-in product whose frame has no side list. A bare avatar button at the right end of the top bar opens the menu of the member. For the owner to confirm.
+
+Row opens: no rows. The menu holds actions, and it holds no records.
+
+Related: `navigation/account-menu` is the same menu at the head of the side list, with a name and a chevron on the trigger. `settings/settings` is the window that the settings row opens.
+
+#### States
+
+- `in-top-bar-closed`: the page with a top bar. At the right end of the bar, a bare avatar button shows the picture of the member, with no name and no chevron. Opens on: the page load, Escape, a press outside the menu, or a click on the trigger while the menu shows.
+- `in-top-bar-menu-open`: the menu, open below the trigger and over the page. It has one row for each action. The first row opens the settings. One row has an arrow, and it opens a submenu. The sign-out row is apart from the other rows. Opens on: a click on the trigger.
+- `in-top-bar-theme-open`: the menu, with the submenu open beside its row. The submenu lists the choices, and the current choice has a check. Opens on: the pointer over the row that has the arrow.
+- `in-top-bar-settings-open`: the page with the settings window over it. The window is a part of `settings/settings`, so the sketch draws it as a plain box with that name. Opens on: the settings row.
+- `in-top-bar-signed-out`: the page that says the member is signed out, with one button to sign in again. Opens on: the sign-out row. The source shows no such state, because the capture did not sign out.
+
+#### Transitions
+
+The top bar of the source shows a bare avatar button, but the capture read no transition for it. Each value is an estimate: the sketch plays the values of `navigation/account-menu`.
+- `in-top-bar-closed` to `in-top-bar-menu-open`. Trigger: click the trigger. Moves: the menu goes from clear to solid. 35 ms, ease-out. estimated.
+- `in-top-bar-closed` to `in-top-bar-menu-open`. Trigger: the same click. Moves: the menu grows from 98% of its size to its full size, from the corner next to the trigger. 160 ms, cubic-bezier(0, 0, 0.2, 1). estimated.
+- `in-top-bar-menu-open` or `in-top-bar-theme-open` to `in-top-bar-closed`. Trigger: press Escape, press outside the menu or click the trigger. Moves: the menu goes to 98% of its size. 20 ms, linear. estimated.
+- `in-top-bar-menu-open` or `in-top-bar-theme-open` to `in-top-bar-closed`. Trigger: the same action. Moves: after a delay of 20 ms, the menu goes from solid to clear. 110 ms, cubic-bezier(0, 0, 0.2, 1). estimated.
+- `in-top-bar-menu-open` to `in-top-bar-theme-open`. Trigger: the pointer goes over the row that has the arrow. Moves: the submenu shows at once beside its row. 0 ms, none. estimated.
+- `in-top-bar-theme-open` to `in-top-bar-menu-open`. Trigger: the pointer goes over a different row. Moves: the submenu goes at once. 0 ms, none. estimated.
+- `in-top-bar-menu-open` to `in-top-bar-settings-open`. Trigger: click the settings row. Moves: the menu goes and the box shows at once. 0 ms, none. estimated. The motion of the window belongs to `settings/settings`.
+- `in-top-bar-settings-open` to `in-top-bar-closed`. Trigger: press Escape or press outside the box. Moves: the box goes at once. 0 ms, none. estimated.
+- `in-top-bar-menu-open` to `in-top-bar-signed-out`. Trigger: click the sign-out row. Moves: the page changes at once. 0 ms, none. estimated.
+
+#### Hard Cases
+
+- 390 px screen: the bare avatar button stays at the right end of the bar. The menu is as wide as the screen allows, and it scrolls when it is taller than the screen.
+- Submenu on a 390 px screen: the submenu has no room beside its row. It shows over the rows of the menu.
+- Long name: the trigger shows no name, so a long name is not cut. The menu does not name the member. Only the submenu shows the email of the account.
+- Keyboard: one press of Escape closes the submenu and the menu together. The focus goes back to the trigger.
+- Sign out: not seen. The capture did not sign out.
+
+#### Notes
+
+- The trigger is a bare avatar, because the top bar has no room for a name and a chevron. The menu below it is the same menu as in `navigation/account-menu`.
+- Keep these parts when the look changes: one press of Escape closes all layers, the focus goes back to the trigger, and the sign-out row stays apart from the other rows.
+- The sketch keeps no brand and no picture of the source. The member and all words are sample content.
+- This variation takes the rows of the menu from the base. It changes only the trigger and its place.

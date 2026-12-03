@@ -1,7 +1,7 @@
-# Task list
+# Filterable list
 
 Captured: 2026-12-01, recorded by an agent
-Best for: a business tool that asks its people for small actions, such as an approval, a missing receipt or a document to sign. One page lists each action that waits for this person, with its due date.
+Best for: a business tool that asks its people for small actions, such as an approval, a missing receipt or a document to sign. One page lists each action that waits for this person, with its due date. The variation fixed-groups is a list of tickets in groups by who must act next. The variation stage-tabs is an inbox with one tab for each stage of a record, such as a bill.
 Row opens: on the record's own page. The row opens the list page of the records that the task is about, with a filter for these records.
 Related: `notifications/updates-panel` lists the news of the product, and no item of it asks for an action. Each row of this list is an action with a due date, and it stays until the action is done. `layouts/app-frame` holds the link of this page and its count. `data/table-cell-edit` with `data/filter-bar` is a page that a row opens. `analytics/report-controls` is the bar of filters above a report, with a date range.
 
@@ -9,10 +9,11 @@ Related: `notifications/updates-panel` lists the news of the product, and no ite
 
 Each variation is for the owner to confirm.
 
-- `flat`: the states `list`, `row-hover` and the 5 menu states. One list in the order of the sort button, with no heading. It is better when a person has fewer than about 10 tasks, because the person sees the most urgent task first.
-- `grouped`: the state `grouped`. One heading for each kind or each area. It is better when a person has many tasks and does the tasks of one kind in one sitting, such as all receipts.
+- `flat`: the states `list`, `row-hover` and the 5 menu states. One list in the order of the sort button, with no heading. It is better when a person has fewer than about 10 tasks, because the person sees the most urgent task first. File: sketch.html.
+- `grouped`: the state `grouped`. One heading for each kind or each area. It is better when a person has many tasks and does the tasks of one kind in one sitting, such as all receipts. File: sketch-grouped.html.
 
 ### `fixed-groups` — Ticket list by turn
+File: sketch-fixed-groups.html
 
 Best for: a customer portal of a support team, where a customer sees each ticket of the account in groups by who must act next.
 
@@ -52,6 +53,50 @@ Related: `data/list-with-pane` is the pane that a row opens. `navigation/action-
 - Parts of other patterns are plain boxes: the filters (`data/filter-bar`), the new-ticket button (`navigation/action-menu`) and the pane (`data/list-with-pane`).
 - Left out, because only the source has it: the foot line with the logo of the vendor.
 - Local components: none. Glyphs: `arrow-down`, `clock`, `reply`, `check-circle`.
+
+### `stage-tabs` — Bill inbox with stage tabs
+File: sketch-stage-tabs.html
+
+Scenario: a person collects the bills of the business in one inbox, and each tab shows the bills of one stage. This sentence is for the owner to confirm.
+
+Best for: a business that gets bills from suppliers, where a person collects the bills in one place and moves each bill from received to approved, scheduled and paid.
+
+Row opens: on the record's own page. The source shows no bill, so this value is the designer's choice.
+
+Related: `data/document-match` puts an uploaded document beside the record that it becomes. `pickers/record-picker` starts a payment with no bill. `data/table-cell-edit` lists the payments after they leave.
+
+#### States
+
+- `stage-tabs-inbox-empty`: the title with 2 buttons: a quiet Send money and Upload bill with an outline. 4 tabs name the stages of a bill: inbox, needs approval, scheduled and paid. At the right end of the tabs, a chip with an envelope glyph shows the e-mail address of the inbox, and an icon button with a gear opens the settings of the inbox. The pointer or the keyboard focus on the gear shows its name in a tooltip below the gear. The table shows its head and a message in the middle: the inbox is empty, and a bill arrives by a drop on the page or by e-mail to the address of the inbox. Opens on: the payments item of the main menu.
+- `stage-tabs-upload-open`: a popover below Upload bill with 2 parts. The first part gives the e-mail address of the inbox with a copy button. The second part is a drop zone that names the file types. Opens on: a click on Upload bill.
+- `stage-tabs-bills`: the inbox has 3 bills. Each row has a check box, the due date, a status, the recipient, the amount, the invoice number and the date of the last change. One bill is overdue, and one bill is still read by the product. The source shows no bill, so the sketch draws this state. Opens on: an upload or a forwarded e-mail.
+
+#### Transitions
+
+- `stage-tabs-inbox-empty` to `stage-tabs-upload-open`. Trigger: a click on Upload bill. Moves: nothing. The popover shows at once. measured. The recorder read no transition on the popover.
+- `stage-tabs-inbox-empty` to `stage-tabs-bills`. Trigger: an upload. Moves: the row shows at once. estimated.
+- `transitions.json` has no record for this variation, because the sketch plays no motion.
+
+#### Hard cases
+
+- A bill that the product cannot read: the row keeps the file name in place of the recipient, with a status that asks for a check by a person.
+- An overdue bill: the status says Overdue, and the due date stays in the first column.
+- A file of a wrong type: the drop zone names the allowed types before the person chooses.
+- Many bills: the check boxes select bills for one action, as `data/bulk-action-bar` shows.
+- Narrow screen: at 390 px each bill is 2 lines, and the tabs scroll sideways.
+
+#### Notes
+
+- The kit makes the chosen tab bold, and then the next tabs move. This sketch keeps one weight for each tab and makes the other tabs muted, so no tab moves.
+- The tabs are the stages of a bill in order. A bill moves from left to right, and a person sees where the work waits.
+- The empty table says how a bill arrives, in the place where the bills will show.
+- An e-mail address for the inbox lets a supplier or a colleague send a bill with no sign-in.
+- The upload and the address sit in one popover, so one button answers "how do I add a bill".
+- The page has no filled button. Upload bill has an outline, and Send money is quiet, because it starts a different task.
+- New components in this sketch: `sketch-button quiet` and `sketch-tooltip`. New glyphs: `mail` and `gear`.
+- The settings icon of the kit looks like a sun. The gear glyph and the tooltip make the settings button clear. The capture did not point at the button, so the words of the tooltip are drawn.
+- The capture did not click the address chip or the settings button. Each shows only a message in the sketch.
+- Left out, because only the source has them: the placeholder rows with a blur behind the empty message, and the New badge of the first tab.
 
 ## States
 

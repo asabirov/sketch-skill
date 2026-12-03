@@ -2,8 +2,10 @@
 <!--
   Best for: a money product where a person reads a long list of records, such as transactions or an audit log, pages forward and back, and must know how many records the list has and where it ends.
   Row opens: in a pane. The sketch draws no pane, because this pattern is only the pager. The rows of the sketch are not links.
-  The pager is under the table, on the left. It shows the total, such as "1,176 transactions", then two quiet chevron buttons.
-  Previous and Next keep their places. Previous is disabled on page 1. Next is disabled on the last page.
+  The sketch draws only the pager, below a short table: the first 5 rows of a page of 100 records.
+  The pager is under the table, on the left. It shows the total, such as "1,176 transactions", then 4 quiet buttons: First page, Previous page, Next page and Last page.
+  First page and Last page have a double chevron. The 4 buttons keep their places. First and Previous are disabled on page 1. Next and Last are disabled on the last page.
+  A page change scrolls to the top of the table only when that top is above the view. So the screen does not jump when the person already sees the table from its top.
   One page shows only the count and no buttons. An empty list shows no pager.
   Each page has its own address. The sketch keeps the state id and the page number in the address.
   Transition values: loading-next pulses the skeleton rows in 1000 ms, ease. A pager button changes its color and its background color in 100 ms, cubic-bezier(0.4, 0, 0.2, 1). All other changes are at once.
@@ -52,7 +54,6 @@
   }
 </style>
 <body data-sketch>
-<header class="sketch-bar"><strong>Ledger</strong></header>
 <main class="sketch-main">
   <section data-state="first-page" data-total="1176" data-page="1"></section>
   <section data-state="middle-page" data-total="1176" data-page="2"></section>
@@ -62,8 +63,12 @@
   <section data-state="loading-next" data-total="1176" data-page="2" data-loading></section>
 </main>
 <script>
-  // One page holds 100 records. The rows are sample records, newest first.
+  /* More glyphs for the kit: a double chevron for the first page and the last page, on the 24 px grid of the kit icons. */
+  window.sketchGlyphs = { 'chevrons-left': 'M11 6l-6 6 6 6M18 6l-6 6 6 6', 'chevrons-right': 'M13 6l6 6-6 6M6 6l6 6-6 6' };
+  // One page holds 100 records. The sketch draws the first 5 rows of a page, because the pattern is only the pager.
+  // The rows are sample records, newest first.
   const page_size = 100;
+  const drawn_rows = 5;
   const load_ms = 600;
   const payees = [
     ['Harbor Coffee', 'Card', -14.2], ['Client payment, Orbit Labs', 'Operating', 4820], ['City Power', 'Operating', -312.45],
@@ -93,7 +98,7 @@
   const head_html = '<thead><tr><th>Date</th><th>Payee</th><th>Account</th><th class="ledger_amount">Amount</th></tr></thead>';
   const rows_html = (total, page) => {
     const first = (page - 1) * page_size;
-    const last = Math.min(total, first + page_size);
+    const last = Math.min(total, first + drawn_rows);
     let html = '';
     for (let at = first; at < last; at += 1) {
       const row = row_of(at);
@@ -117,8 +122,10 @@
       <nav class="pager" aria-label="Pages of transactions">
         <p class="pager_count" aria-live="polite"></p>
         <span class="pager_buttons">
+          <button type="button" class="sketch-icon-button" data-go="first" aria-label="First page"><i data-glyph="chevrons-left"></i></button>
           <button type="button" class="sketch-icon-button" data-go="previous" aria-label="Previous page"><i data-icon="chevron-left"></i></button>
           <button type="button" class="sketch-icon-button" data-go="next" aria-label="Next page"><i data-icon="chevron-right"></i></button>
+          <button type="button" class="sketch-icon-button" data-go="last" aria-label="Last page"><i data-glyph="chevrons-right"></i></button>
         </span>
       </nav>`;
     section.querySelectorAll('[data-go]').forEach(button => button.addEventListener('click', () => go(section, button.dataset.go)));
@@ -131,12 +138,12 @@
     section.dataset.shown = page;
     const box = section.querySelector('.sketch-table-box');
     box.setAttribute('aria-busy', String(loading));
-    section.querySelector('tbody').innerHTML = loading ? skeleton_html().repeat(12) : rows_html(total, page);
+    section.querySelector('tbody').innerHTML = loading ? skeleton_html().repeat(drawn_rows) : rows_html(total, page);
     const count = section.querySelector('.pager_count');
     count.innerHTML = `<strong>${number_text(total)}</strong> transactions`;
     section.querySelector('.pager_buttons').hidden = pages === 1;
-    section.querySelector('[data-go="previous"]').disabled = loading || page === 1;
-    section.querySelector('[data-go="next"]').disabled = loading || page === pages;
+    section.querySelectorAll('[data-go="first"], [data-go="previous"]').forEach(button => { button.disabled = loading || page === 1; });
+    section.querySelectorAll('[data-go="next"], [data-go="last"]').forEach(button => { button.disabled = loading || page === pages; });
   };
 
   // The address keeps the state id in the hash and the page number in the query, so a reload
@@ -160,24 +167,31 @@
     return button && !button.disabled && button.checkVisibility() ? button : null;
   };
 
-  // A page change shows the skeleton rows, then the new rows, and scrolls back to the top of the table.
+  // A page change shows the skeleton rows, then the new rows. It scrolls back to the top of the table only when
+  // that top is above the view. A person who sees the table from its top gets no jump of the screen.
+  const scroll_to_table = section => {
+    const top = section.getBoundingClientRect().top;
+    if (section.querySelector('.sketch-table-box').getBoundingClientRect().top < 0) scrollBy({ top, behavior: 'instant' });
+  };
+  const page_after = { first: () => 1, previous: now => now - 1, next: now => now + 1, last: (now, pages) => pages };
+  const other_way = { first: 'next', previous: 'next', next: 'previous', last: 'previous' };
   // The address changes to the state and the page of the shown page, so a person can share the page.
   let load_timer = 0;
   const go = (section, where) => {
     const total = Number(section.dataset.total);
     const now = Number(section.dataset.shown);
-    const page = where === 'previous' ? now - 1 : now + 1;
+    const page = page_after[where](now, page_count(total));
     clearTimeout(load_timer);
     draw(section, page, true);
     history.replaceState(null, '', address_of(state_of(total, page, true), page));
-    section.scrollIntoView({ block: 'start' });
+    scroll_to_table(section);
     load_timer = setTimeout(() => {
       draw(section, page, false);
       history.replaceState(null, '', address_of(state_of(total, page, false), page));
       // Focus stays on the pressed button. A disabled pressed button moves focus to the
       // button that goes the other way: Previous on the last page, Next back on page 1.
       const target = focus_button(section, where);
-      const fallback = focus_button(section, where === 'next' ? 'previous' : 'next');
+      const fallback = focus_button(section, other_way[where]);
       (target || fallback)?.focus({ preventScroll: true });
     }, load_ms);
   };

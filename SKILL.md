@@ -1,6 +1,6 @@
 ---
 name: sketch
-description: "Use when drawing a disposable one-ink UI sketch for a layout or interaction review, or when choosing a sketch template category. Covers the sketch kit, the 40 categorized templates, the chart rules, the template gallery and drawing rules. Not for the final look of a product, its UI kit or its design system and not for the tool that shows the sketch to a reviewer."
+description: "Use when drawing a disposable one-ink UI sketch for a layout or interaction review, or when choosing a sketch template category. Covers the sketch kit, the 37 categorized templates, the chart rules, the template gallery and drawing rules. Not for the final look of a product, its UI kit or its design system and not for the tool that shows the sketch to a reviewer."
 metadata:
   version: "0.26.0"
 ---
@@ -29,7 +29,7 @@ Never give a sketch value to a builder as a value to build.
 
 ## Start from a category
 
-Before you draw a sketch, look in `library/` for a pattern that fits the screen. [docs/library.md](docs/library.md) lists each pattern with its "Best for" line. A name check runs in a private flow before a pattern reaches this repository.
+Before you draw a sketch, look in `library/` for a pattern that fits the screen. [docs/library.md](docs/library.md) lists each pattern with its "Best for" line. When a pattern has variations, offer every variation to the person and let them choose. Read the `## Variations` section of the pattern's `pattern.md` to list the variations. Each variation names its file there: `sketch.html` for the base states, and `sketch-<variation>.html` for each other variation. A name check runs in a private flow before a pattern reaches this repository.
 
 Before you draw a sketch, choose the category that fits the screen. Then copy one template whose "Best for" line fits it. Read "Start from a template" in [references/sketch-prototypes.md](references/sketch-prototypes.md). Never start a sketch from an empty page.
 

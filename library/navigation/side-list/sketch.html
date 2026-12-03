@@ -1,0 +1,88 @@
+<!doctype html>
+<!--
+  Best for: a signed-in product where a person moves between sections, child pages and groups from a list at the side of the frame.
+  Row opens: on the record's own page. A link of the list opens its page in the main slot of the frame.
+  Related: layouts/app-frame holds this list in its side slot. navigation/top-bar is the bar above the page.
+  The list has the head, the product switcher, the links for each day, the sections and the bookmarks. A section with child pages opens in place.
+  Slots: head is navigation/account-menu, switcher is navigation/product-switcher, bookmarks is navigation/sidebar-bookmarks. Each is a plain box.
+  Transition values, from transitions.json: the file has no record. The child links show at once, 0 ms. estimated.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Side list</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* The list is a column of 248 px on a pale ground, with a thin line at its right edge. */
+  [data-sketch] .side_list { display: grid; align-content: start; gap: 12px; width: min(248px, 100%); min-height: 100vh; padding: 8px 12px 16px; box-sizing: border-box; border-right: 1px solid var(--sketch-wash); background: color-mix(in srgb, var(--sketch-wash) 35%, var(--sketch-page)); }
+  [data-sketch] .side_list .sketch-placeholder { min-height: 44px; padding: 4px 8px; font-size: 13px; }
+  [data-sketch] .side_top { display: flex; align-items: center; gap: 8px; }
+  [data-sketch] .side_top > .sketch-placeholder { flex: 1; min-width: 0; }
+  [data-sketch] .side_links { display: grid; gap: 2px; }
+  [data-sketch] .side_links a { position: relative; display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: var(--sketch-wobble); color: inherit; text-decoration: none; }
+  [data-sketch] .side_links a:hover { background: var(--sketch-wash); }
+  [data-sketch] .side_links > a[aria-current] { font-weight: 600; background: var(--sketch-wash); }
+  [data-sketch] .side_chevron { display: inline-flex; margin-left: auto; }
+  [data-sketch] .side_chevron .sketch-icon { width: 16px; height: 16px; }
+  [data-sketch] .side_count { margin-left: auto; color: var(--sketch-muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  /* The child pages of a section hang on a vertical line. The open child page has a short mark on that line. */
+  [data-sketch] .side_children { display: grid; gap: 2px; margin-left: 21px; padding-left: 4px; border-left: 1px solid var(--sketch-muted); }
+  [data-sketch] .side_children a { color: var(--sketch-muted); }
+  [data-sketch] .side_children a[aria-current] { color: var(--sketch-ink); font-weight: 600; }
+  [data-sketch] .side_children a[aria-current]::before { content: ""; position: absolute; left: -6px; top: 8px; bottom: 8px; width: 3px; background: var(--sketch-ink); }
+  [data-sketch] .side_rule { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--sketch-wash); }
+  /* The narrow form: the list lies over the page, takes the full width and has a close button. */
+  [data-sketch] [data-state="narrow"] .side_list { width: min(390px, 100%); margin-inline: auto; border-right: 0; background: var(--sketch-page); }
+  [data-sketch] section:not([data-state="narrow"]) .side_close { display: none; }
+</style>
+<body data-sketch>
+<!-- The page script copies the template into each state. A part with data-only stays only in the states that it names. -->
+<section data-state="sections" data-template="list"></section>
+<section data-state="section-selected" data-template="list"></section>
+<section data-state="narrow" data-template="list"></section>
+
+<template id="list">
+  <aside class="side_list" aria-label="Side list">
+    <div class="side_top">
+      <div class="sketch-placeholder">navigation/account-menu</div>
+      <a class="sketch-icon-button side_close" href="#sections" aria-label="Close the list"><i data-icon="close"></i></a>
+    </div>
+    <div class="sketch-placeholder">navigation/product-switcher</div>
+    <nav class="side_links" aria-label="Each day">
+      <a href="#__state__" data-current="sections narrow"><i data-icon="home"></i>Home</a>
+      <a href="#__state__"><i data-icon="check"></i>Tasks<span class="side_count" aria-label="3 open">3</span></a>
+      <a href="#__state__"><i data-icon="comment"></i>Assistant</a>
+    </nav>
+    <hr class="side_rule">
+    <nav class="side_links" aria-label="Sections">
+      <a href="#__state__"><i data-icon="box"></i>Orders</a>
+      <a href="#section-selected" aria-expanded="false" data-only="sections narrow"><i data-icon="user"></i>Customers<span class="side_chevron"><i data-icon="chevron-down"></i></span></a>
+      <a href="#sections" aria-expanded="true" data-only="section-selected"><i data-icon="user"></i>Customers<span class="side_chevron"><i data-icon="chevron-up"></i></span></a>
+      <div class="side_children" data-only="section-selected"><a href="#section-selected" aria-current="page">All customers</a><a href="#section-selected">Groups</a></div>
+      <a href="#__state__"><i data-icon="copy"></i>Invoices</a>
+      <a href="#__state__"><i data-icon="calendar"></i>Reports</a>
+      <a href="#__state__"><i data-icon="smile"></i>Team</a>
+    </nav>
+    <hr class="side_rule">
+    <div class="sketch-placeholder">navigation/sidebar-bookmarks</div>
+  </aside>
+</template>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+  document.querySelectorAll('[data-state][data-template]').forEach(section => {
+    const state = section.dataset.state;
+    section.innerHTML = document.getElementById(section.dataset.template).innerHTML.replaceAll('__state__', state);
+    section.querySelectorAll('[data-only]').forEach(part => { if (!part.dataset.only.split(' ').includes(state)) part.remove(); });
+    section.querySelectorAll('[data-current]').forEach(link => { if (link.dataset.current.split(' ').includes(state)) link.setAttribute('aria-current', 'page'); });
+  });
+  // A click on a link moves the mark to that link at once. A section with child pages opens its own state.
+  document.addEventListener('click', event => {
+    const link = event.target.closest('.side_links a:not([aria-expanded])');
+    if (!link) return;
+    link.closest('.side_list').querySelectorAll('[aria-current]').forEach(marked => marked.removeAttribute('aria-current'));
+    link.setAttribute('aria-current', 'page');
+  });
+  initSketch();
+</script>

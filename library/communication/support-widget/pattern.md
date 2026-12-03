@@ -3,7 +3,7 @@
 Captured: 2026-12-01, from public pictures. The pictures are frames of a public video of 1920 by 1080 px at 30 frames in a second.
 Best for: a product whose support team answers its customers inside the product. A customer starts a chat, opens an earlier conversation or sends a ticket form, and stays on the page of the product.
 Row opens: in place. A row changes the content of the window, and a back arrow returns to the first screen.
-Related: `communication/assistant-dock` is a small window of an assistant on each page. `communication/conversation-pane` draws the messages of a conversation. `communication/message-box` is the field for a message. `tasks/task-form` is the form that the window shows in one column. `data/filterable-list` lists the same conversations as tickets on a full page. `docs/help-center-home` is a full page of help.
+Related: `communication/assistant-dock` is a small window of an assistant on each page. `communication/conversation-pane` draws the messages of a conversation. `communication/message-box` is the field for a message. `data/new-item` is the form that the window shows in one column. `data/filterable-list` lists the same conversations as tickets on a full page. `docs/help-center-home` is a full page of help.
 
 ## States
 
@@ -38,7 +38,7 @@ Each value of this record comes from frames of a 1920 by 1080 video at 30 frames
 - In the source, the help button of the product opens the window. The round button shows only while the window is open, and it closes the window. The corner of the window is the choice of the product: the source uses the bottom left, next to its rail.
 - The row "Start a new chat" of the source shows the avatars of the team with a small dot for "a person is here now". The sketch leaves this dot out, because one ink does not show its colour.
 - Drawn by the agent, because the source is not known: Escape closes the window, the pressed look of the help button of the rail, and the layout below 600 px. The capture did not press "See all", and the sketch shows a short message there.
-- Parts of other patterns are plain boxes: the messages (`communication/conversation-pane`), the message box (`communication/message-box`) and the form (`tasks/task-form`). The message box of the source has a row of format tools. `communication/message-box` does not draw them, and the owner decided that the patterns keep only attach.
+- Parts of other patterns are plain boxes: the messages (`communication/conversation-pane`), the message box (`communication/message-box`) and the form (`data/new-item`). The message box of the source has a row of format tools. `communication/message-box` does not draw them, and the owner decided that the patterns keep only attach.
 - Left out, because only the source has it: the foot line with the logo of the vendor, and the small help mark on each avatar.
 - The head and the unread mark have kit parts only. The pale block of the head lies inside the frame of the window, and "[Logo]" stands for the mark of the team. The source marks an unread answer with a red dot on the avatar. The sketch shows the count of the kit, because one ink does not show a red dot.
 - Local components: none. Glyph: `help`, for the help button of the rail. New glyph: `ticket`.

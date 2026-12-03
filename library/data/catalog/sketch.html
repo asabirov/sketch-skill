@@ -1,10 +1,12 @@
 <!--
-  Best for: a product with one set of records that people scan by picture, compare by field and follow by status.
+  Best for: a product with one set of records that people scan by picture, compare by field and follow by status. The variation with-sets is a large public catalog of offers or items, with ready sets above the table of all items.
   Row opens: in a pane. The source opens the record in a dialog over the list, and this sketch draws that dialog.
   Transition values, from transitions.json:
   - card-view, table-view, board-view and filtered: the mark of the current view pulses while the view loads.
     Animation skeleton-pulse, 1200 ms, ease-in-out, measured. The sketch plays one pulse.
   - view-list, filter-open, sort-open, record-open and no-match: 0 ms. The capture script read no transition.
+  Variation with-sets: a public catalog with ready sets above the table of all items. Its states start with with-sets-. Its rows change at once, 0 ms. estimated.
+  New components of with-sets, for a later kit issue: sketch-button soft, sketch-badge soft, sketch-input-group with a sketch-addon icon, glyph star-four.
   No value in this file is a design-system token.
 -->
 <!doctype html>
@@ -14,11 +16,13 @@
 <title>Catalog views</title>
 <link rel="stylesheet" href="../../../assets/sketch.css">
 <style>
-  [data-sketch] .catalog_variations { padding: 8px 16px; }
+[data-sketch] .catalog_variations { padding: 8px 16px; }
   [data-sketch] .catalog_open { justify-self: start; min-height: 44px; padding: 0; background: none; border: 0; text-align: left; text-decoration: underline; text-decoration-color: var(--sketch-muted); overflow-wrap: anywhere; cursor: pointer; }
   [data-sketch] .catalog_card { gap: 8px; min-width: 0; }
   [data-sketch] .catalog_board_card { display: grid; gap: 0; padding: 4px 16px 12px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); }
   [data-sketch] .catalog_group legend { margin-bottom: 6px; }
+  /* New component: sketch-count. The number of the records of a group, on a pale ground, after the name of the group. */
+  [data-sketch] .sketch-count { min-width: 24px; padding: 1px 6px; background: var(--sketch-wash); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: center; }
   /* The kit centres each link of the main column. A menu row starts at the left. */
   [data-sketch] .sketch-main a.sketch-menu-item { display: flex; justify-content: flex-start; }
   [data-sketch] .sketch-menu-item[aria-current] { font-weight: 600; }
@@ -41,8 +45,6 @@
   @media (prefers-reduced-motion: reduce) { [data-sketch] [data-state][data-loads]:not([hidden]) [data-view-mark] { animation: none; } }
 </style>
 <body data-sketch>
-
-<header class="sketch-bar"><strong>[Product]</strong></header>
 <main class="sketch-main">
   <section class="sketch-stack" data-state="card-view" data-view="cards" data-loads style="--state-duration:1200ms" aria-label="Card view"></section>
   <section class="sketch-stack" data-state="table-view" data-view="table" data-loads style="--state-duration:1200ms" aria-label="Table view"></section>
@@ -55,7 +57,6 @@
   <section class="sketch-stack" data-state="no-match" data-view="cards" data-filter="Retired" aria-label="No match"></section>
 </main>
 
-<!-- One template for each variation. The page script copies the template of the active variation into each state. -->
 <template id="chrome_base">
   <h1>Products</h1>
   <div class="sketch-row">
@@ -68,72 +69,8 @@
   <!--record-->
 </template>
 
-<template id="chrome_view-tabs">
-  <h1>Products</h1>
-  <div class="catalog_tab_row">
-    <nav class="sketch-nav" aria-label="Views">
-      <a href="#card-view" data-view-link="cards"><i data-own-icon="cards"></i>Cards</a>
-      <a href="#table-view" data-view-link="table"><i data-own-icon="table"></i>Table</a>
-      <a href="#board-view" data-view-link="board"><i data-own-icon="board"></i>Board</a>
-    </nav>
-    <button type="button" class="sketch-icon-button" aria-label="All views" data-sketch-popover="views___state__"><i data-icon="more"></i></button>
-    <span class="sketch-spacer"></span>
-    <button type="button" class="sketch-icon-button" data-sketch-popover="filter___state__" data-filter-trigger><i data-icon="filter"></i></button>
-    <button type="button" class="sketch-icon-button" aria-label="Sort" data-sketch-popover="sort___state__"><i data-own-icon="sort"></i></button>
-  </div>
-  <div class="sketch-row" data-filter-chips hidden>
-    <button type="button" class="sketch-chip" data-clear-filter><span>Status: <span data-filter-chip-value></span></span><i data-icon="close"></i></button>
-  </div>
-  <!--views--><!--filter--><!--sort-->
-  <div class="sketch-stack" data-slot="records"></div>
-  <!--record-->
-</template>
 
-<template id="chrome_display-panel">
-  <h1>Products</h1>
-  <div class="sketch-row">
-    <button type="button" class="sketch-button secondary" data-sketch-popover="filter___state__" data-filter-trigger><i data-icon="filter"></i><span class="sketch-from-tablet">Filter</span><span class="sketch-badge" data-filter-count hidden>1</span></button>
-    <span class="sketch-spacer"></span>
-    <button type="button" class="sketch-button secondary" data-sketch-popover="display___state__" aria-label="Display"><i data-icon="sliders"></i><span class="sketch-from-tablet" data-view-mark>Display</span></button>
-  </div>
-  <div class="sketch-popover" id="display___state__" aria-label="Display" data-layer="views sort">
-    <fieldset class="catalog_group">
-      <legend>View</legend>
-      <div class="sketch-segmented">
-        <label><input type="radio" name="kind___state__" value="card-view" data-kind="cards"><i data-own-icon="cards"></i>Cards</label>
-        <label><input type="radio" name="kind___state__" value="table-view" data-kind="table"><i data-own-icon="table"></i>Table</label>
-        <label><input type="radio" name="kind___state__" value="board-view" data-kind="board"><i data-own-icon="board"></i>Board</label>
-      </div>
-    </fieldset>
-    <!--order-->
-  </div>
-  <!--filter-->
-  <div class="sketch-stack" data-slot="records"></div>
-  <!--record-->
-</template>
 
-<template id="chrome_side-list">
-  <h1>Products</h1>
-  <div class="catalog_side_layout">
-    <div class="catalog_side">
-      <button type="button" class="sketch-button secondary sketch-menu-button" aria-expanded="false" data-views-button><i data-icon="menu"></i>Views</button>
-      <nav class="sketch-collapse sketch-nav" aria-label="Views">
-        <a href="#card-view" data-view-link="cards"><i data-own-icon="cards"></i>Cards</a>
-        <a href="#table-view" data-view-link="table"><i data-own-icon="table"></i>Table</a>
-        <a href="#board-view" data-view-link="board"><i data-own-icon="board"></i>Board</a>
-      </nav>
-    </div>
-    <div class="sketch-stack">
-      <div class="sketch-row">
-        <button type="button" class="sketch-button secondary" data-sketch-popover="filter___state__" data-filter-trigger><i data-icon="filter"></i><span class="sketch-from-tablet">Filter</span><span class="sketch-badge" data-filter-count hidden>1</span></button>
-        <button type="button" class="sketch-button secondary" data-sketch-popover="sort___state__" aria-label="Sort"><i data-own-icon="sort"></i><span class="sketch-from-tablet">Sort</span></button>
-      </div>
-      <!--filter--><!--sort-->
-      <div class="sketch-stack" data-slot="records"></div>
-    </div>
-  </div>
-  <!--record-->
-</template>
 
 <!-- The layers that the variations share. -->
 <template id="layer_views">
@@ -196,6 +133,7 @@
   </dialog>
 </template>
 
+<script>window.sketchGlyphs = { 'star-four': 'M12 4l2 6 6 2-6 2-2 6-2-6-6-2 6-2z' };</script>
 <script src="../../../assets/sketch.js"></script>
 <script>
   // The values of transitions.json. The sketch plays each with the same duration and easing.
@@ -226,7 +164,7 @@
     board: 'M4 4h4.5v16H4zM9.75 4h4.5v10h-4.5zM15.5 4H20v13h-4.5z',
     sort: 'M7 5v14M4 16l3 3 3-3M17 19V5M14 8l3-3 3 3'
   };
-  const state_sections = [...document.querySelectorAll('[data-state]')];
+  const state_sections = [...document.querySelectorAll('body > main > [data-state]')];
   const template_html = id => document.getElementById(id).innerHTML;
   const own_icon = name => `<svg class="sketch-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${own_icons[name]}"/></svg>`;
 
@@ -265,7 +203,7 @@
       body = `<div class="sketch-board">${board_columns.map(status => {
         const column = records.filter(record => record.status === status);
         return `<div class="sketch-stack" role="group" aria-label="${status}">
-          <div class="sketch-row"><h2 style="margin:0">${status}</h2><span>${column.length}</span></div>
+          <div class="sketch-row"><h2 style="margin:0">${status}</h2><span class="sketch-count">${column.length}</span></div>
           ${column.map(record => `<article class="catalog_board_card">${open_button(section, record)}<span class="sketch-muted">${record.category}</span></article>`).join('')}
         </div>`;
       }).join('')}</div>`;
@@ -386,5 +324,8 @@
     used_control = '';
   });
 
+  
+
   set_variation(document.documentElement.dataset.variation);
 </script>
+<script src="../../../assets/sketch.js"></script>
