@@ -258,6 +258,28 @@ class LibraryCheckTests(unittest.TestCase):
             findings = self.module.check_names(root)
         self.assertTrue(any("unknown name communication/chat-list/extra" in finding for finding in findings))
 
+    def test_rejects_a_component_label_with_a_plus_suffix(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            (root / "communication" / "chat-list").mkdir(parents=True)
+            (root / "communication" / "avatar-badges").mkdir()
+            (root / "communication" / "avatar-badges" / "sketch.html").write_text(
+                "<span class=\"sketch-muted\">communication/chat-list+typo</span>",
+                encoding="utf-8")
+            findings = self.module.check_names(root)
+        self.assertTrue(any("unknown name communication/chat-list+typo" in finding for finding in findings))
+
+    def test_rejects_a_component_label_with_a_trailing_slash(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            (root / "communication" / "chat-list").mkdir(parents=True)
+            (root / "communication" / "avatar-badges").mkdir()
+            (root / "communication" / "avatar-badges" / "sketch.html").write_text(
+                "<span class=\"sketch-muted\">communication/chat-list/</span>",
+                encoding="utf-8")
+            findings = self.module.check_names(root)
+        self.assertTrue(any("unknown name communication/chat-list/" in finding for finding in findings))
+
     def test_rejects_a_pattern_label_with_an_unknown_category_in_inline_markup(self):
         with tempfile.TemporaryDirectory() as directory:
             root = pathlib.Path(directory)

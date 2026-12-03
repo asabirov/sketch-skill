@@ -23,9 +23,11 @@ RELATED_LABEL = re.compile(r"Related:")
 # A valid name: one category segment and one pattern segment, each of lowercase
 # letters and digits joined by single hyphens.
 NAME_GRAMMAR = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*/[a-z0-9]+(-[a-z0-9]+)*$")
-# One path segment of a name in the loose token rule: letters, digits,
-# underscore, hyphen, dot.
-SEGMENT = r"[A-Za-z0-9_.-]+"
+# A token in the loose token rule ends only at whitespace, a tag edge, a
+# quote, a backtick, or a bracket, so a token never stops at a valid prefix.
+TOKEN_CHAR = r"[^\s<>'\"`()\[\]]"
+# One final punctuation mark dropped from the end of a token.
+FINAL_PUNCT = ".,;:!?"
 # The characters that continue a name token. The hyphen sits last so it stays
 # literal inside the class.
 NAME_CHAR = r"A-Za-z0-9_./-"
@@ -121,14 +123,22 @@ def known_name(full, name_map, root):
 def name_regex(categories):
     """Return a regex that matches a token that starts with a known category.
 
-    A token is a run of name segments joined by slashes. The token must not
-    continue an earlier segment, so a path such as library/data/table-pager
-    does not yield data/table-pager.
+    A token runs until whitespace, a tag edge, a quote, a backtick or a
+    bracket, so it never stops at a valid prefix. The token must not continue
+    an earlier segment, so a path such as library/data/table-pager does not
+    yield data/table-pager.
     """
     if not categories:
         return re.compile(r"(?!)")
     alts = "|".join(re.escape(c) for c in sorted(categories, key=len, reverse=True))
-    return re.compile(r"(?<![" + NAME_CHAR + r"])(?:" + alts + r")(?:/" + SEGMENT + r")+")
+    return re.compile(r"(?<![" + NAME_CHAR + r"])(?:" + alts + r")/" + TOKEN_CHAR + r"*")
+
+
+def strip_final_punct(token):
+    """Drop one final punctuation mark from the end of a token."""
+    if token and token[-1] in FINAL_PUNCT:
+        return token[:-1]
+    return token
 
 
 def clean_part(part):
@@ -242,9 +252,11 @@ def check_names(root):
         except UnicodeDecodeError:
             continue
         plain = strip_markup(text)
-        # A token that starts with a known category must name a pattern.
+        # A token that starts with a known category must name a pattern. A
+        # state selector such as #base sits after the name and is not part
+        # of it, so the name before the hash is what is checked.
         for match in regex.finditer(plain):
-            token = match.group(0).rstrip(".,")
+            token = strip_final_punct(match.group(0)).split("#", 1)[0]
             if not known_name(token, name_map, root):
                 findings.add(f"{rel}: unknown name {token}")
         findings.update(related_findings(rel, text, name_map, root))
