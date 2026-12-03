@@ -255,6 +255,8 @@
   }
   function draw_page() {
     const post = open_post(), thread = thread_of(post);
+    reply_text.value = post.draft || '';
+    fit(reply_text);
     part('page_title').textContent = `Post of ${post.author}`;
     part('page_post').innerHTML = `
       <div class="sketch-row">${avatar(post)}<b>${safe(post.author)}</b><span class="sketch-muted">${age(post.age)}</span><span class="sketch-spacer"></span>${more_button(post)}</div>
@@ -286,8 +288,6 @@
   // The steps of the flow.
   function go_to_post(id, to_reply) {
     view = { page: 'post', post: id, note: '', top: scrollY };
-    reply_text.value = '';
-    fit(reply_text);
     draw_page();
     show();
     scrollTo(0, 0);
@@ -324,6 +324,7 @@
     thread_of(post).unshift({ author: me, age: 0, text, likes: 0 });
     post.replies += 1;
     view.note = 'reply';
+    post.draft = '';
     reply_text.value = '';
     fit(reply_text);
     draw_page();
@@ -433,7 +434,7 @@
   });
   app.addEventListener('input', event => {
     if (event.target === new_text) { fit(new_text); app.querySelector('[data-send-post]').disabled = !new_text.value.trim(); }
-    if (event.target === reply_text) { fit(reply_text); app.querySelector('[data-send-reply]').disabled = !reply_text.value.trim(); }
+    if (event.target === reply_text) { fit(reply_text); const post = open_post(); if (post) post.draft = reply_text.value; app.querySelector('[data-send-reply]').disabled = !reply_text.value.trim(); }
   });
   // A sandboxed frame does not send the submit event. So each button and each key calls its code direct.
   app.addEventListener('submit', event => event.preventDefault());

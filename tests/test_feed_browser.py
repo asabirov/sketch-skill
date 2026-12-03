@@ -85,5 +85,19 @@ class FeedBrowserTest(unittest.TestCase):
         expect(row.get_by_role("button", name="Reply, 5 replies")).to_be_visible()
         self.assertEqual(self.errors, [])
 
+    def test_an_unsent_reply_stays_with_its_post(self):
+        page = self.open_feed()
+        row = page.locator('#feed [data-row="alerts"]')
+        row.get_by_role("button", name="Reply, 4 replies").click()
+        expect(page).to_have_url(f"{SKETCH}#post")
+        field = page.get_by_role("textbox", name="Reply to Ada Park")
+        field.fill("A draft reply that stays.")
+        page.get_by_role("link", name="Feed").click()
+        expect(page).to_have_url(f"{SKETCH}#feed")
+        row.get_by_role("button", name="Reply, 4 replies").click()
+        expect(page).to_have_url(f"{SKETCH}#post")
+        expect(page.get_by_role("textbox", name="Reply to Ada Park")).to_have_value("A draft reply that stays.")
+        self.assertEqual(self.errors, [])
+
 if __name__ == "__main__":
     unittest.main()
