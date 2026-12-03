@@ -328,6 +328,7 @@
     button.setAttribute('aria-label', name);
     button.dataset.tip = name;
   };
+  const unread_in = name => Object.values(records).filter(record => record.arrived && record.view === name && !record.read).length;
   // Draw one section from the records: the fields of each row, the filter of the view, the count on the first tab, the dot on the inbox button and the empty list.
   const sync = (section, moves = true) => {
     const view = view_of(section.dataset.state), rows = [...section.querySelectorAll('.inbox_row')];
@@ -342,7 +343,6 @@
       if (time) time.hidden = record.view === 'snoozed';
       row.hidden = !record.arrived || record.view !== view || (Boolean(filters.kind) && row.dataset.kind !== filters.kind) || (filters.unread_only && record.read);
     });
-    const unread_in = name => Object.values(records).filter(record => record.arrived && record.view === name && !record.read).length;
     const unread = unread_in(view);
     const count = section.querySelector('.inbox_count'), digit = count.firstElementChild;
     // Without motion the count takes its final look at once. With motion it rolls or leaves.
@@ -516,7 +516,12 @@
         later(() => { count.hidden = true; }, 120);
       }
     }
-    if (state === 'view-archived') { count.hidden = false; count.firstElementChild.textContent = '3'; leave(count); later(() => { count.hidden = true; }, 120); }
+    // The count of a view comes from the records, as in Snoozed. A view with no unread record shows the count of the inbox leaving.
+    if (state === 'view-archived') {
+      const inbox_unread = unread_in('inbox');
+      if (count.dataset.unread !== '0') come(count.firstElementChild);
+      else if (inbox_unread) { count.firstElementChild.textContent = inbox_unread; count.hidden = false; leave(count); later(() => { count.hidden = true; }, 120); }
+    }
     if (state === 'preferences') {
       const [list, prefs] = section.querySelectorAll('.inbox_page');
       list.hidden = false;

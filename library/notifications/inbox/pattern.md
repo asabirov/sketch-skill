@@ -19,7 +19,7 @@ Related: `notifications/notification-panel` is for a person who only reads the n
 - `row-snoozed`: the row is gone from the list, and the count is one less. Opens on: a click on a time in the snooze menu.
 - `view-menu`: a menu under the name of the view, with 4 views: unread and read, unread only, snoozed, and archived. The view that shows has a check. Opens on: a click on the name of the view.
 - `view-snoozed`: the head has the name "Snoozed" and no button for more actions. The tabs stay. Each row says how long it stays snoozed, with a clock. Its one button is "Unsnooze". Opens on: a click on "Snoozed" in the view menu.
-- `view-archived`: the head has the name "Archived" and no button for more actions. The first tab has no count. The one button of a row is "Unarchive". Opens on: a click on "Archived" in the view menu.
+- `view-archived`: the head has the name "Archived" and no button for more actions. The first tab has the count of the unread archived rows, and no count when none is unread. The one button of a row is "Unarchive". Opens on: a click on "Archived" in the view menu.
 - `tab-chosen`: the list shows only the rows of one kind. Opens on: a click on a tab.
 - `more-menu`: a menu with 3 actions for many rows: mark all as read, archive all, and archive read. Opens on: a click on the button for more actions.
 - `all-read`: no row has a dot, the first tab has no count, and the inbox button has no dot. The rows stay, because this view shows the unread and the read rows. Opens on: a click on "Mark all as read".
@@ -39,7 +39,7 @@ Related: `notifications/notification-panel` is for a person who only reads the n
 - `snooze-menu` to `snooze-custom`. Trigger: a click on "Custom time". Moves: the menu leaves (120 ms), and the box comes (160 ms), with the values of a menu. measured.
 - `snooze-menu` to `row-snoozed`. Trigger: a click on a time. Moves: the count rolls (top 220 ms, cubic-bezier(0.2, 0, 0, 1)). measured. The capture read no motion for the row. In the sketch the row goes at once.
 - `view-menu` to `view-snoozed`. Trigger: a click on "Snoozed". Moves: the count rolls to the count of that view (top 220 ms, cubic-bezier(0.2, 0, 0, 1)). measured.
-- `view-menu` to `view-archived`. Trigger: a click on "Archived". Moves: the count leaves (opacity and transform 120 ms, cubic-bezier(0.4, 0, 1, 1)). measured.
+- `view-menu` to `view-archived`. Trigger: a click on "Archived". Moves: with no unread archived row, the count of the inbox leaves (opacity and transform 120 ms, cubic-bezier(0.4, 0, 1, 1)). With an unread archived row, the count rolls to its number, as in `view-snoozed`. measured.
 - `panel-open` to `tab-chosen`. Trigger: a click on a tab. Moves: the list leaves (opacity and transform 120 ms, cubic-bezier(0.4, 0, 1, 1)). Then the list of the new tab comes (160 ms, cubic-bezier(0.16, 1, 0.3, 1), after a delay of 120 ms). measured. The ink of the tab names changes (color 160 ms). measured, and not drawn.
 - `more-menu` to `all-read`. Trigger: a click on "Mark all as read". Moves: each dot and the count leave (opacity and transform 120 ms, cubic-bezier(0.4, 0, 1, 1)). measured.
 - `panel-open` to `preferences`, and back. Trigger: a click on the cog, or on the back arrow. Moves: the page that shows leaves (opacity and transform 120 ms, cubic-bezier(0.4, 0, 1, 1)). Then the new page comes (160 ms, cubic-bezier(0.16, 1, 0.3, 1), after a delay of 120 ms). measured.
