@@ -1,6 +1,6 @@
 """Browser checks of the notification patterns, in the headless Chromium of Playwright.
 
-These cover the six findings of the first review of PR 93, the nine findings of the second review, and the two findings of the third review.
+These cover the six findings of the first review of PR 93, the nine findings of the second review, the two findings of the third review, and the finding of the fourth review.
 Each sketch keeps one list of records, and each state draws itself from that list. The tests of the second
 review change a record in one state and read the result in another state.
 
@@ -372,6 +372,37 @@ class NotificationPatternsBrowserTest(unittest.TestCase):
         page.clock.run_for(11000)
         expect(undo.locator(".toast_note")).to_be_hidden()
         self.assert_stack_without_the_archived_toast(page, undo)
+
+    # The fourth review of PR 93.
+    def test_fourth_review_the_archived_view_counts_its_unread_records(self):
+        page = self.open(INBOX, "panel-open")
+        section = page.locator('section[data-state="panel-open"]')
+        self.act_on_row(section, "plan", "Archive")
+        self.choose_view(page, "panel-open", "archived")
+        archived = page.locator('section[data-state="view-archived"]')
+        expect(archived).to_be_visible()
+        expect(archived.locator('.inbox_row[data-id="plan"] .inbox_dot')).to_be_attached()
+        expect(archived.locator(".inbox_count")).to_be_visible()
+        expect(archived.locator(".inbox_count")).to_have_text("1")
+        self.assertEqual(self.errors, [])
+
+    def test_fourth_review_the_archived_view_has_no_count_without_unread_records(self):
+        page = self.open(INBOX, "view-archived")
+        archived = page.locator('section[data-state="view-archived"]')
+        expect(archived.locator(".inbox_count")).to_be_hidden()
+        self.assertEqual(self.errors, [])
+
+    def test_fourth_review_a_folded_row_draws_its_words_from_its_records(self):
+        page = self.open(PANEL_GROUPED, "grouped-arrival")
+        row = page.locator('section[data-state="grouped-arrival"] .panel_row[data-id="comments"]')
+        expect(row.locator(".panel_title")).to_have_text("4 comments on the plan for June")
+        expect(row.locator(".panel_who")).to_have_text("Ada Novak, Mara Lindqvist and 2 others")
+        page.evaluate("records.ada.archived = true; records.tomas.archived = true; render_all()")
+        expect(row.locator(".panel_title")).to_have_text("2 comments on the plan for June")
+        expect(row.locator(".panel_who")).to_have_text("Mara Lindqvist and Jonas Berg")
+        expect(row.locator(".panel_inner > li")).to_have_count(2)
+        expect(page.locator('section[data-state="grouped-arrival"] .panel_bell')).to_have_attribute("aria-label", "Notifications, 4")
+        self.assertEqual(self.errors, [])
 
     def test_a_paused_off_channel_keeps_its_off_status(self):
         page = self.open(SETTINGS, "overview")
