@@ -1,6 +1,8 @@
 """Browser checks of the notification patterns, in the headless Chromium of Playwright.
 
-These cover the six findings of the first review of PR 93.
+These cover the six findings of the first review of PR 93, and the nine findings of the second review.
+Each sketch keeps one list of records, and each state draws itself from that list. The tests of the second
+review change a record in one state and read the result in another state.
 
 Install: pip install -r requirements-dev.txt && python3 -m playwright install chromium
 Without Playwright or its browser, these tests skip. With REQUIRE_BROWSER_TESTS=1, they fail instead.
@@ -19,6 +21,7 @@ ROOT = pathlib.Path(__file__).parents[1]
 TOAST = (ROOT / "library" / "notices" / "toast" / "sketch.html").as_uri()
 INBOX = (ROOT / "library" / "notifications" / "inbox" / "sketch.html").as_uri()
 PANEL = (ROOT / "library" / "notifications" / "notification-panel" / "sketch.html").as_uri()
+PANEL_BY_DAY = (ROOT / "library" / "notifications" / "notification-panel" / "sketch-by-day.html").as_uri()
 PANEL_GROUPED = (ROOT / "library" / "notifications" / "notification-panel" / "sketch-grouped.html").as_uri()
 SETTINGS = (ROOT / "library" / "settings" / "notification-settings" / "sketch.html").as_uri()
 REQUIRED = os.environ.get("REQUIRE_BROWSER_TESTS") == "1"
@@ -161,6 +164,160 @@ class NotificationPatternsBrowserTest(unittest.TestCase):
         expect(opened).to_be_visible()
         expect(opened.locator('.panel_row[data-id="domain"]')).to_have_count(0)
         expect(opened.locator(".panel_bell")).to_have_attribute("aria-label", "Notifications, 4")
+        self.assertEqual(self.errors, [])
+
+    # The second review of PR 93.
+    def choose_view(self, page, state, view):
+        section = page.locator(f'section[data-state="{state}"]')
+        section.locator('.inbox_view[data-menu="view"]').click()
+        section.locator(f'.inbox_menu[data-name="view"] [data-view="{view}"]').click()
+
+    def act_on_row(self, section, record, name):
+        row = section.locator(f'.inbox_row[data-id="{record}"]')
+        row.hover()
+        row.get_by_role("button", name=name).click()
+
+    def test_finding_1_an_unarchived_row_reaches_the_inbox(self):
+        page = self.open(INBOX, "view-archived")
+        archived = page.locator('section[data-state="view-archived"]')
+        self.act_on_row(archived, "domain", "Unarchive")
+        expect(archived.locator('.inbox_row[data-id="domain"]')).to_be_hidden()
+        self.choose_view(page, "view-archived", "inbox")
+        inbox = page.locator('section[data-state="panel-open"]')
+        expect(inbox).to_be_visible()
+        expect(inbox.locator('.inbox_row[data-id="domain"]')).to_be_visible()
+        self.assertEqual(self.errors, [])
+
+    def test_finding_1_an_unsnoozed_row_reaches_the_inbox(self):
+        page = self.open(INBOX, "view-snoozed")
+        snoozed = page.locator('section[data-state="view-snoozed"]')
+        self.act_on_row(snoozed, "plan", "Unsnooze")
+        expect(snoozed.locator('.inbox_row[data-id="plan"]')).to_be_hidden()
+        self.choose_view(page, "view-snoozed", "inbox")
+        inbox = page.locator('section[data-state="panel-open"]')
+        expect(inbox).to_be_visible()
+        expect(inbox.locator('.inbox_row[data-id="plan"]')).to_be_visible()
+        expect(inbox.locator('.inbox_row[data-id="plan"] [data-until]')).to_be_hidden()
+        self.assertEqual(self.errors, [])
+
+    def test_finding_2_archive_read_moves_the_read_rows(self):
+        page = self.open(INBOX, "panel-open")
+        section = page.locator('section[data-state="panel-open"]')
+        section.locator('[data-menu="more"]').click()
+        section.locator('.inbox_menu[data-name="more"] [data-act="archive-read"]').click()
+        expect(section.locator('.inbox_row[data-id="days"]')).to_be_hidden()
+        expect(section.locator('.inbox_row[data-id="plan"]')).to_be_visible()
+        self.choose_view(page, "panel-open", "archived")
+        archived = page.locator('section[data-state="view-archived"]')
+        expect(archived.locator('.inbox_row[data-id="days"]')).to_be_visible()
+        expect(archived.locator('.inbox_row[data-id="domain"]')).to_be_visible()
+        self.assertEqual(self.errors, [])
+
+    def test_finding_3_archive_all_keeps_each_record_in_archived(self):
+        page = self.open(INBOX, "panel-open")
+        section = page.locator('section[data-state="panel-open"]')
+        section.locator('[data-menu="more"]').click()
+        section.locator('.inbox_menu[data-name="more"] [data-act="archive-all"]').click()
+        empty = page.locator('section[data-state="empty"]')
+        expect(empty).to_be_visible()
+        self.choose_view(page, "empty", "archived")
+        archived = page.locator('section[data-state="view-archived"]')
+        expect(archived.locator(".inbox_row:not([hidden])")).to_have_count(5)
+        self.choose_view(page, "view-archived", "inbox")
+        inbox = page.locator('section[data-state="panel-open"]')
+        expect(inbox.locator(".inbox_row:not([hidden])")).to_have_count(0)
+        expect(inbox.locator(".inbox_none")).to_be_visible()
+        self.assertEqual(self.errors, [])
+
+    def test_finding_4_unread_only_from_archived_opens_the_inbox(self):
+        page = self.open(INBOX, "view-archived")
+        self.choose_view(page, "view-archived", "unread")
+        inbox = page.locator('section[data-state="panel-open"]')
+        expect(inbox).to_be_visible()
+        expect(inbox.locator(".inbox_view")).to_contain_text("Inbox")
+        for record in ("plan", "nord", "may"):
+            expect(inbox.locator(f'.inbox_row[data-id="{record}"]')).to_be_visible()
+        expect(inbox.locator('.inbox_row[data-id="days"]')).to_be_hidden()
+        expect(inbox.locator('.inbox_menu[data-name="view"] [data-view="unread"]')).to_have_attribute("aria-checked", "true")
+        self.assertEqual(self.errors, [])
+
+    def test_finding_5_mark_all_as_read_survives_the_preferences_page(self):
+        page = self.open(INBOX, "panel-open")
+        section = page.locator('section[data-state="panel-open"]')
+        section.locator('[data-menu="more"]').click()
+        section.locator('.inbox_menu[data-name="more"] [data-act="read-all"]').click()
+        expect(page.locator('section[data-state="all-read"]')).to_be_visible()
+        page.locator('section[data-state="all-read"] [data-go="preferences"]').click()
+        expect(page.locator('section[data-state="preferences"]')).to_be_visible()
+        page.locator('section[data-state="preferences"]').get_by_role("button", name="Back to the list").click()
+        inbox = page.locator('section[data-state="panel-open"]')
+        expect(inbox).to_be_visible()
+        expect(inbox.locator(".inbox_row:not([hidden]):not(.is-read)")).to_have_count(0)
+        expect(inbox.locator(".inbox_count")).to_be_hidden()
+        expect(inbox.locator(".inbox_button")).to_have_attribute("aria-label", "Inbox")
+        self.assertEqual(self.errors, [])
+
+    def test_finding_6_archive_all_keeps_the_bell_empty_in_the_grouped_panel(self):
+        page = self.open(PANEL_GROUPED, "grouped-panel-open")
+        page.locator('section[data-state="grouped-panel-open"]').get_by_role("button", name="Archive all").click()
+        expect(page.locator('section[data-state="archive-all-done"]')).to_be_visible()
+        page.keyboard.press("Escape")
+        closed = page.locator('section[data-state="grouped-closed"]')
+        expect(closed).to_be_visible()
+        expect(closed.locator(".panel_bell")).to_have_attribute("aria-label", "Notifications")
+        closed.locator(".panel_bell").click()
+        opened = page.locator('section[data-state="grouped-panel-open"]')
+        expect(opened).to_be_visible()
+        expect(opened.locator(".panel_list > li")).to_have_count(0)
+        expect(opened.locator(".panel_none")).to_be_visible()
+        expect(opened.locator(".panel_bell")).to_have_attribute("aria-label", "Notifications")
+        self.assertEqual(self.errors, [])
+
+    def test_finding_7_a_dismissed_notification_keeps_the_closed_bell_count(self):
+        page = self.open(PANEL_BY_DAY, "by-day-panel-open")
+        section = page.locator('section[data-state="by-day-panel-open"]')
+        section.get_by_role("button", name="Dismiss this notification").first.click()
+        expect(section.locator(".panel_bell")).to_have_attribute("aria-label", "Notifications, 2")
+        page.keyboard.press("Escape")
+        closed = page.locator('section[data-state="by-day-closed"]')
+        expect(closed).to_be_visible()
+        expect(closed.locator(".panel_bell")).to_have_attribute("aria-label", "Notifications, 2")
+        closed.locator(".panel_bell").click()
+        opened = page.locator('section[data-state="by-day-panel-open"]')
+        expect(opened.locator(".panel_row")).to_have_count(2)
+        expect(opened.locator(".panel_bell")).to_have_attribute("aria-label", "Notifications, 2")
+        self.assertEqual(self.errors, [])
+
+    def test_finding_8_a_closed_toast_stays_closed_when_the_stack_closes(self):
+        page = self.open(TOAST, "stack-open")
+        section = page.locator('section[data-state="stack-open"]')
+        section.locator(".toast_was_front").get_by_role("button", name="Close").click()
+        expect(section.locator(".toast_was_front")).to_be_hidden()
+        page.mouse.move(10, 10)
+        closed = page.locator('section[data-state="stack"]')
+        expect(closed).to_be_visible()
+        expect(closed.locator(".toast_was_front")).to_be_hidden()
+        expect(closed.locator(".toast_row_back")).to_be_hidden()
+        self.assertEqual(self.errors, [])
+
+    def test_finding_9_the_count_follows_the_toasts_that_remain(self):
+        page = self.open(TOAST, "stack-open")
+        section = page.locator('section[data-state="stack-open"]')
+        section.get_by_role("button", name="Undo").click()
+        page.mouse.move(10, 10)
+        closed = page.locator('section[data-state="stack"]')
+        expect(closed).to_be_visible()
+        expect(closed.locator(".toast_count")).to_have_text("+1")
+        expect(closed.locator(".toast_count")).to_have_attribute("aria-label", "1 more notice")
+        self.assertEqual(self.errors, [])
+
+    def test_archive_all_keeps_the_bell_empty_in_the_base_panel(self):
+        page = self.open(PANEL, "panel-open")
+        page.locator('section[data-state="panel-open"]').get_by_role("button", name="Archive all").click()
+        done = page.locator('section[data-state="archive-all-done"]')
+        expect(done).to_be_visible()
+        expect(done.locator(".panel_list > li")).to_have_count(0)
+        expect(done.locator(".panel_bell")).to_have_attribute("aria-label", "Notifications")
         self.assertEqual(self.errors, [])
 
     def test_a_paused_off_channel_keeps_its_off_status(self):
