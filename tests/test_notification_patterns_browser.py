@@ -66,6 +66,18 @@ class NotificationPatternsBrowserTest(unittest.TestCase):
         expect(toast).to_be_visible()
         self.assertEqual(self.errors, [])
 
+    def test_undo_keeps_the_restored_row_when_the_stack_closes(self):
+        page = self.open(TOAST, "stack-open")
+        section = page.locator('section[data-state="stack-open"]')
+        section.get_by_role("button", name="Undo").click()
+        expect(section.locator(".toast_row_back")).to_be_visible()
+        page.mouse.move(10, 10)
+        closed = page.locator('section[data-state="stack"]')
+        expect(closed).to_be_visible()
+        expect(closed.locator(".toast_row_back")).to_be_visible()
+        expect(closed.locator(".toast_was_front")).to_be_hidden()
+        self.assertEqual(self.errors, [])
+
 
 if __name__ == "__main__":
     unittest.main()

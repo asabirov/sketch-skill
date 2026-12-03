@@ -190,10 +190,13 @@
   // A control with data-go opens a state. A control with data-leave makes its toast leave first.
   // In a stack, each button acts on its own toast, and the other toasts stay. Undo puts its own row back.
   let result_timer = 0;
+  // While the pointer is in the stack, Undo restores the row and dismisses the archived toast in place.
+  // The stack opens and closes as states, so this flag keeps those changes across the two states.
+  let undone = false;
   document.addEventListener('click', event => {
     const closer = event.target.closest('[data-leave]');
     if (closer && in_stack(shown_section().dataset.state)) {
-      if (closer.matches('.toast_action')) shown_section().querySelector('.toast_row_back').hidden = false;
+      if (closer.matches('.toast_action')) { shown_section().querySelector('.toast_row_back').hidden = false; undone = true; }
       return leave(closer.closest('.toast_note'));
     }
     if (closer) return leave(closer.closest('.toast_note'), closer.dataset.leave);
@@ -267,9 +270,13 @@
     const section = shown_section(), state = section.dataset.state;
     clock_stop();
     clock_stop = () => {};
+    // A fresh archive opens the toast of the archived invoice, so it clears an earlier Undo.
+    if (state === 'undo') undone = false;
     section.querySelectorAll('.toast_note').forEach(note => { note.hidden = false; });
+    // An Undo in the stack stays done when the stack opens or closes.
+    if (undone && in_stack(state)) section.querySelector('.toast_was_front').hidden = true;
     // In a stack, the row of the archived invoice is away until its Undo.
-    if (in_stack(state)) section.querySelector('.toast_row_back').hidden = true;
+    if (in_stack(state)) section.querySelector('.toast_row_back').hidden = !undone;
     measure_stack();
     const parts = [...section.querySelectorAll('[data-enter]')].filter(part => !part.dataset.enter || part.dataset.enter.split(' ').includes(state) || in_stack(state));
     parts.forEach(part => part.classList.add('is-before'));
