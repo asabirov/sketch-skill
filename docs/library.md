@@ -1,6 +1,6 @@
 # Pattern library
 
-The library has 164 patterns in 15 categories. A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`.
+The library has 163 patterns in 15 categories. A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`.
 
 Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits the screen. A pattern value is a proposal to the designer, not a design-system token.
 
@@ -73,8 +73,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | --- | --- |
 | [`data/bulk-action-bar`](../library/data/bulk-action-bar/) | a work tool where a person gives many records of a list the same change, such as a status, an owner or a date, in one step, and then goes on with the same records. |
 | [`data/card-strips`](../library/data/card-strips/) | a team product where a member wants a look at each group of records before a choice. |
-| [`data/catalog`](../library/data/catalog/) | a product with one set of records that people scan by picture, compare by field and follow by status. |
-| [`data/catalog-with-sets`](../library/data/catalog-with-sets/) | a product with a large catalog of offers or items, such as partner offers, courses, templates or goods. A person looks for one item by name or by category, or takes a ready set of items for a common need. |
+| [`data/catalog`](../library/data/catalog/) | a product with one set of records that people scan by picture, compare by field and follow by status. The variation with-sets is a large public catalog of offers or items, with ready sets above the table of all items. |
 | [`data/date-range-picker`](../library/data/date-range-picker/) | a popover or a strip that sets a start date and an end date. |
 | [`data/document-inbox`](../library/data/document-inbox/) | a business that gets bills from suppliers, where a person collects the bills in one place and moves each bill from received to approved, scheduled and paid. |
 | [`data/document-library`](../library/data/document-library/) | a business product that makes many documents for a customer over the years, such as statements, tax forms, agreements and letters. The customer comes a few times a year to get one file fast. |
