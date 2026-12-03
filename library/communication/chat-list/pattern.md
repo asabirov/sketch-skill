@@ -43,6 +43,7 @@ Related: `communication/chat-list` has a tab bar in place of the Menu button. `c
 ## Variations
 
 ### `filter-in-place` — Phone chat list with a filter in place
+File: sketch-filter-in-place.html
 
 Best for: a phone app with a short list of chats, where a search finds only chats.
 
@@ -86,6 +87,7 @@ Related: `communication/chat-list` opens a search screen. `communication/chat-li
 - The designer drew this pattern from `communication/chat-list`. The source opens a search screen.
 
 ### `in-tab-bar` — Phone chat list with a tab bar
+File: sketch-in-tab-bar.html
 
 Best for: a phone app with 3 to 5 sections that a person changes between many times a day. One section is the list of chats.
 
@@ -130,6 +132,7 @@ Related: `communication/chat-list` has a Menu button, and its Search field is at
 - The designer drew this pattern from `communication/chat-list`. The source shows a Menu button in place of the tab bar, and its Search field is at the bottom.
 
 ### `avatar-rail` — Chat list with a rail of avatars
+File: sketch-avatar-rail.html
 
 Best for: a wide chat screen where a person knows each chat or bot by its avatar, and a narrow rail of avatars leaves the full width for the open chat. Each mark says which chat is the main one and which chats have new messages. For the owner to confirm.
 

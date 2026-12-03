@@ -49,6 +49,7 @@ Related: `navigation/swipe-back` starts the drag at each point of the page. `nav
 ## Variations
 
 ### `full-width` — Swipe back from the full width
+File: sketch-full-width.html
 
 Best for: a phone app where a person comes back from a record with one thumb, and the page has no part that takes a sideways swipe.
 
@@ -91,6 +92,7 @@ Related: `navigation/swipe-back` starts the drag only at the left edge. `navigat
 - The designer drew this pattern from `navigation/swipe-back`. The source starts the drag only at the left edge. The stack has the same three levels as the base: a list, the page of a row, and a deeper page.
 
 ### `labelled` — Swipe back with a labelled Back button
+File: sketch-labelled.html
 
 Best for: a phone app where a page opens from more than one screen, and the person must know where Back goes.
 

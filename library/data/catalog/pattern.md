@@ -44,13 +44,14 @@ Related: these patterns are near the variation with-sets. `data/table-pager` is 
 
 ## Variations
 
-- `base`: the layout of the source.
-- `view-tabs`: each view is a tab in a row over the records, so one click changes the view. Filter and Sort are icon buttons at the right. A More button opens the list of all views. A filter shows as a chip under the tabs. Use it when the product has few views, and people change the view often.
-- `display-panel`: one Display button at the right opens a panel with the choice of view and the sort. `view-list` and `sort-open` show this panel. Filter stays a button at the left. Use it when people set the view one time and seldom change it.
-- `side-list`: the views are a list beside the records, and the toolbar has only Filter and Sort. Below 1000 px, a Views button shows the list, and `view-list` shows it open. Use it when each view is a place that people name and go back to.
+- `base`: the layout of the source. File: sketch.html.
+- `view-tabs`: each view is a tab in a row over the records, so one click changes the view. Filter and Sort are icon buttons at the right. A More button opens the list of all views. A filter shows as a chip under the tabs. Use it when the product has few views, and people change the view often. File: sketch.html.
+- `display-panel`: one Display button at the right opens a panel with the choice of view and the sort. `view-list` and `sort-open` show this panel. Filter stays a button at the left. Use it when people set the view one time and seldom change it. File: sketch.html.
+- `side-list`: the views are a list beside the records, and the toolbar has only Filter and Sort. Below 1000 px, a Views button shows the list, and `view-list` shows it open. Use it when each view is a place that people name and go back to. File: sketch.html.
 - `with-sets`: a public catalog with ready sets of items above the table of all items. It has its own states, and the text below describes them.
 
 ### `with-sets` — Catalog with ready sets
+File: sketch-with-sets.html
 
 Scenario: a person looks in a large public catalog for one item, or takes a ready set of items for a common need. This sentence is for the owner to confirm.
 

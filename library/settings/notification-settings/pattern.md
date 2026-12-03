@@ -67,6 +67,7 @@ The layout follows the width. Below 900 px the sketch is one column: the list, o
 ## Variations
 
 ### `by-event` — Notification settings by event
+File: sketch-by-event.html
 
 Best for: a product that sends fewer than 13 kinds of event on 2 or 3 channels. A member chooses how each kind of event reaches them, and from whom.
 
@@ -118,6 +119,7 @@ The source is a picture, and a picture shows no motion. So the sketch plays no t
 - The sketch keeps no brand, colour, text or picture of the source. The sample events are fabricated.
 
 ### `by-group` — Notification settings by group
+File: sketch-by-group.html
 
 Best for: a product that sends many kinds of event, more than a person wants to read in one list, on 2 channels. The page shows a few groups of events, and a person opens one group to choose its events for each channel.
 

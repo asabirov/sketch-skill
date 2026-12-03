@@ -48,6 +48,7 @@ Related: `analytics/report-controls` sets the range and the direction. `analytic
 ## Variations
 
 ### `projected-line` — Net line with projected months
+File: sketch-projected-line.html
 
 Scenario: a person plans the next 3 months, and needs to see where the net cash flow goes after today. This sentence is for the owner to confirm.
 

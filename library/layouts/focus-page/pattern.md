@@ -38,9 +38,9 @@ The sketch draws the body slot as a plain box with its name. The top line and th
 
 ## Variations
 
-- `with-foot`: a person does a task of 2 or more steps, and goes between the steps with Back and Next. States: `with-foot-step`, `with-foot-last-step`.
-- `no-foot`: a person does a task that has one screen, such as the choice of a method or of a record. States: `no-foot-page`.
-- `split-preview`: a person fills a form and sees the result change beside it, such as a document for a customer. States: `split-preview-step`, `split-preview-last-step`.
+- `with-foot`: a person does a task of 2 or more steps, and goes between the steps with Back and Next. States: `with-foot-step`, `with-foot-last-step`. File: sketch.html.
+- `no-foot`: a person does a task that has one screen, such as the choice of a method or of a record. States: `no-foot-page`. File: sketch-no-foot.html.
+- `split-preview`: a person fills a form and sees the result change beside it, such as a document for a customer. States: `split-preview-step`, `split-preview-last-step`. File: sketch-split-preview.html.
 
 The 3 scenario sentences are for the owner to confirm.
 

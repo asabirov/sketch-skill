@@ -41,6 +41,7 @@ Related: `navigation/bottom-sheet` opens at half of the screen height and can be
 ## Variations
 
 ### `peek` — Bottom sheet that peeks
+File: sketch-peek.html
 
 Best for: a phone app where a person works with the screen and a sheet together, such as a map with a list of places.
 
@@ -81,6 +82,7 @@ Related: `navigation/bottom-sheet` dims the screen behind it, and its closed she
 - The designer drew this pattern from `navigation/bottom-sheet`. The source shows a sheet with a scrim, and its closed sheet does not show.
 
 ### `two-heights` — Bottom sheet with two heights
+File: sketch-two-heights.html
 
 Best for: a phone app shows a long list over the screen, and the person must still see the screen behind it.
 
@@ -125,6 +127,7 @@ Related: `navigation/bottom-sheet` has one height. `navigation/bottom-sheet` has
 - The designer drew this pattern from `navigation/bottom-sheet`. The source shows a sheet with one height.
 
 ### `browse` — Sheet that browses records
+File: sketch-browse.html
 
 Scenario: a person on a phone looks through the people of a workspace, makes the set smaller, and starts a chat with one person. This sentence is for the owner to confirm.
 

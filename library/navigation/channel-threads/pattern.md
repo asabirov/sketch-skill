@@ -39,6 +39,7 @@ Related: `navigation/channel-threads` hides and shows the threads of a channel. 
 ## Variations
 
 ### `collapsible` — Channel threads that folds
+File: sketch-collapsible.html
 
 Best for: a chat product where a person is in many channels, or a channel has many threads, and goes to one thread of one channel.
 
@@ -80,6 +81,7 @@ Related: `navigation/channel-threads` shows each thread at all times. `navigatio
 - The designer drew this pattern from `navigation/channel-threads`. The source shows each thread at all times.
 
 ### `side-pane` — Channel threads with a side pane
+File: sketch-side-pane.html
 
 Best for: a chat product on a screen from 600 px wide, where a person changes between threads and keeps the tree in view.
 

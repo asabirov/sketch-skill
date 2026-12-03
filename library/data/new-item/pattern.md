@@ -14,6 +14,7 @@ The pattern is the 3 variations below. It has no other states. The name of each 
 - `live-preview`: the form in one half of the window, and the result in the other half. Use it when another person gets the result.
 
 ### `form` — One form on one page
+File: sketch.html
 
 Scenario: a person makes one record on one page, and the page shows each field at once. This sentence is for the owner to confirm.
 
@@ -144,6 +145,7 @@ Related: The variation steps pays another party in steps. `pickers/rule-start-di
 - Left out, because only the source has them: the product mark with the company name and the assistant button.
 
 ### `steps` — Send payment steps
+File: sketch-steps.html
 
 Scenario: a person makes a record with many facts, gives one kind of fact in each step, and checks them in a review. This sentence is for the owner to confirm.
 
@@ -196,6 +198,7 @@ Related: `pickers/record-picker` is the screen before these steps. The sub-varia
 - Left out, because only the source has them: the product mark with the company name, the round upload button at the right edge, and the assistant button.
 
 ### `live-preview` — Form with a live preview
+File: sketch-live-preview.html
 
 Scenario: a person makes a record that a customer gets, such as a document, and sees the result beside the form. This sentence is for the owner to confirm.
 

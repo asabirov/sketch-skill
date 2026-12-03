@@ -47,6 +47,7 @@ Related: `communication/create-an-agent` draws the avatar from the initials of t
 ## Variations
 
 ### `initials` — Create an agent with initials
+File: sketch-initials.html
 
 Best for: a phone app with many agents that a person knows by name, where a new agent needs only a name and a colour.
 
@@ -94,6 +95,7 @@ Related: `communication/create-an-agent` has a grid of shapes for the avatar. `c
 - The designer drew this pattern from `communication/create-an-agent`. The source shows a grid of shapes and no initials.
 
 ### `picture` — Create an agent with a picture
+File: sketch-picture.html
 
 Best for: a phone app where an agent stands for a real person, place or thing, and a picture tells it apart from the other agents.
 

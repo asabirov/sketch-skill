@@ -1,0 +1,400 @@
+<!doctype html>
+<!--
+  Best for: a task where a person chooses records from a long set. The variation page chooses one record with a search field on a full page. The variation sheet-many chooses many records with checkboxes in a sheet on a phone.
+  Row opens: no rows. A row is a choice, and it does not open its record.
+  Related: navigation/bottom-sheet draws the sheet. Its variation browse is a sheet with one action on each row.
+  Variations: page has the states with the prefix page-. sheet-many has the states with the prefix sheet-many-. The pattern has no other states.
+  Transition values, from transitions.json: the 3 dots of page-loading move with rp_wave, 1500 ms, measured. The list of page-search-open moves 8 px in 500 ms, cubic-bezier(0.32, 0.72, 0, 1), measured duration and easing.
+  The sheet rises with directory-enter in 520 ms, and the scrim shows and goes in 120 ms, measured.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Record picker</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<script>
+  /* More glyphs for the kit: each is one path on the 24 px grid of the kit icons. */
+  window.sketchGlyphs = { mail: 'M3 6h18v12H3zM3 7l9 6 9-6', };
+</script>
+<style>
+/* A phone screen. The frame keeps the width of a phone in a wide window, so each part acts as it does on a phone. */
+  html { height: 100%; }
+body[data-sketch] { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
+[data-sketch] > [data-state] { flex: 1; min-height: 0; }
+[data-sketch] [data-screen] { height: 100%; }
+[data-sketch] .phone { position: relative; isolation: isolate; width: min(100%, 430px); height: 100%; margin: 0 auto; overflow: hidden; }
+[data-sketch] .phone_screen { position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--sketch-page); }
+[data-sketch] .phone_body { grid-row: 2; min-height: 0; padding: 4px 16px 16px; overflow-y: auto; }
+[data-sketch] .phone_body > p { margin: 0 0 12px; }
+[data-sketch] .phone_foot { grid-row: 3; display: flex; align-items: center; gap: 8px; padding: 8px 16px 16px; }
+[data-sketch] .phone_search { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 44px; padding: 0 14px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 22px 20px 23px 19px / 20px 23px 19px 22px; text-decoration: none; }
+[data-sketch] .phone_search input { flex: 1; min-width: 0; min-height: 40px; padding: 0; background: none; border: 0; outline: 0; }
+[data-sketch] .phone_search:has(input:focus-visible) { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 2px; }
+[data-sketch] .phone_round { border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 50% 46% 52% 48% / 48% 52% 46% 50%; }
+@media (min-width: 600px) { [data-sketch] .phone { border-inline: var(--sketch-stroke) solid var(--sketch-muted); } }
+/* A plain box stands for a part that this pattern does not draw. It names the part, and the pattern that draws it. */
+  [data-sketch] .part_box { display: grid; place-content: center; justify-items: center; gap: 2px; min-height: 88px; padding: 12px; border: var(--sketch-stroke) solid var(--sketch-muted); border-radius: var(--sketch-wobble); text-align: center; text-decoration: none; }
+[data-sketch] .part_box.fill { height: 100%; }
+/* Each motion value below comes from transitions.json. */
+  [data-sketch] { --phone_spring: linear(0 0%, 0.009 1.05%, 0.035 2.1%, 0.141 4.4%, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017 18.6%, 1.077 20.5%, 1.121 22.4%, 1.149 24.3%, 1.159 25.7%, 1.163 27.1%, 1.161 28.5%, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991 47.05%, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1 100%); --phone_out: cubic-bezier(0.23, 1, 0.32, 1); }
+/* A pressed row or button shrinks and takes a soft fill while the finger is down. */
+  [data-sketch] .phone_press:active { background-color: var(--sketch-wash); transform: scale(0.96); }
+@media (prefers-reduced-motion: no-preference) { [data-sketch] .phone_press { transition: transform 120ms var(--phone_out), background-color 120ms var(--phone_out); } }
+/* A sheet covers the lower part of the screen. The scrim thins the screen behind it. */
+  [data-sketch] .phone_scrim { position: absolute; inset: 0; z-index: 2; background: color-mix(in srgb, var(--sketch-page) 72%, transparent); }
+[data-sketch] .phone_sheet { position: absolute; inset: auto 0 0; z-index: 3; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; max-height: calc(100% - 48px); background: var(--sketch-page); border: var(--sketch-stroke) solid var(--sketch-ink); border-bottom: 0; border-radius: 24px 20px 0 0 / 20px 24px 0 0; }
+[data-sketch] .phone_sheet.full { height: calc(100% - 48px); }
+[data-sketch] .phone_sheet_head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 0 8px 4px 16px; touch-action: none; }
+[data-sketch] .phone_sheet_head h2 { margin: 0; font-size: 20px; }
+[data-sketch] .phone_grab { grid-column: 1 / -1; justify-self: center; width: 36px; height: 4px; margin: 8px 0 4px; border-radius: 2px; background: var(--sketch-ink); }
+[data-sketch] .phone_sheet_body { min-height: 0; padding: 4px 16px 16px; overflow-y: auto; }
+[data-sketch] .phone_sheet_foot { display: flex; align-items: center; gap: 8px; padding: 8px 16px 16px; }
+[data-sketch] .exit_scrim { pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .phone_scrim.enter_scrim { animation: scrim-enter 120ms var(--phone_out); }
+    [data-sketch] .phone_scrim.exit_scrim { animation: scrim-exit 120ms var(--phone_out) forwards; }
+    [data-sketch] .phone_sheet.enter_sheet { animation: directory-enter 520ms var(--phone_spring); }
+    [data-sketch] .phone_sheet.settle { transition: transform 520ms var(--phone_spring); }
+  }
+@keyframes scrim-enter { from { opacity: 0; } }
+@keyframes scrim-exit { to { opacity: 0; } }
+@keyframes directory-enter { from { transform: translateY(100%); } }
+/* The head: the title, and the number of the rows that show. */
+  [data-sketch] .catalogue_title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+[data-sketch] .catalogue_unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[data-sketch] .catalogue_chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 0 4px; }
+[data-sketch] .catalogue_group h3 { margin: 16px 0 0; font-size: 16px; }
+[data-sketch] .catalogue_who p { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-sketch] .catalogue_who { display: grid; gap: 2px; min-width: 0; }
+[data-sketch] .catalogue_none { display: grid; justify-items: start; gap: 12px; padding-top: 16px; }
+[data-sketch] .catalogue_none p { margin: 0; }
+/* Variation sheet-many */
+    /* A row is one label with a checkbox, and one button acts on each checked row. */
+    [data-sketch] .phone_sheet_foot .sketch-button { flex: 1; }
+[data-sketch] .catalogue_search_top { display: flex; margin-top: 4px; }
+[data-sketch] label.catalogue_pick { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; flex: 1; min-height: 44px; cursor: pointer; }
+/* Variation page */
+    [data-sketch] .rp_top { display: flex; align-items: center; padding: 8px 16px; }
+[data-sketch] .rp_drop { display: grid; justify-items: center; gap: 4px; width: 100%; padding: 28px 16px; background: none; cursor: pointer;
+      border: var(--sketch-stroke) dashed var(--sketch-muted); border-radius: 0; }
+[data-sketch] .rp_drop small { color: var(--sketch-muted); font-size: 13px; }
+[data-sketch] .rp_or { display: flex; align-items: center; gap: 12px; color: var(--sketch-muted); }
+[data-sketch] .rp_or::before, [data-sketch] .rp_or::after { content: ""; flex: 1; border-top: 1px solid var(--sketch-muted); }
+[data-sketch] .rp_box { position: relative; }
+[data-sketch] .rp_list { position: absolute; z-index: 10; left: 0; right: 0; top: calc(100% + 8px); max-height: 300px; overflow-y: auto; padding: 8px; display: grid;
+      background: var(--sketch-page); border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 0; }
+[data-sketch] .rp_list .sketch-avatar { width: 28px; height: 28px; font-size: 11px; }
+[data-sketch] .rp_dots { display: flex; justify-content: center; gap: 6px; padding: 16px; }
+[data-sketch] .rp_dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--sketch-ink); }
+@keyframes rp_wave { 0%, 40%, 100% { transform: none; } 20% { transform: translateY(-8px); } }
+@media (prefers-reduced-motion: no-preference) {
+      [data-sketch] .rp_dots i { animation: rp_wave 1500ms cubic-bezier(.05, .2, .35, 1) infinite; }
+      [data-sketch] .rp_dots i:nth-child(2) { animation-delay: 100ms; }
+      [data-sketch] .rp_dots i:nth-child(3) { animation-delay: 200ms; }
+    }
+[data-sketch] .rp_actions > * { flex: 1 1 0; }
+@media (max-width: 599px) { [data-sketch] .rp_actions > * { flex: 1 1 100%; } }
+</style>
+<body data-sketch>
+<section data-state="sheet-many-closed">
+<div data-screen="catalogue_multi"></div>
+</section>
+<section data-state="sheet-many-catalogue">
+<div data-screen="catalogue_multi" data-show="sheet"></div>
+</section>
+<section data-state="sheet-many-filtered">
+<div data-screen="catalogue_multi" data-show="sheet online"></div>
+</section>
+<section data-state="sheet-many-search">
+<div data-screen="catalogue_multi" data-show="sheet found"></div>
+</section>
+<section data-state="sheet-many-no-match">
+<div data-screen="catalogue_multi" data-show="sheet none"></div>
+</section>
+<template id="catalogue_multi">
+<div class="phone">
+  <main class="phone_screen" data-inert-in="sheet">
+    <div class="phone_body"><div class="part_box fill"><strong>Screen</strong></div></div>
+    <footer class="phone_foot">
+      <button class="sketch-icon-button phone_round" type="button" aria-label="People" data-go="sheet-many-catalogue" data-move="sheet" data-focus="!sheet"><i data-icon="user"></i></button>
+    </footer>
+  </main>
+  <div class="phone_scrim" data-part="sheet" data-go="sheet-many-closed" data-move="close"></div>
+  <section class="phone_sheet full" role="dialog" aria-modal="true" aria-labelledby="catalogue_title" data-part="sheet" data-closed="sheet-many-closed" data-filter-scope>
+    <header class="phone_sheet_head" data-sheet-drag>
+      <span class="phone_grab"></span>
+      <div class="catalogue_title"><h2 id="catalogue_title">People</h2><span class="sketch-badge"><span data-count>6</span><span class="catalogue_unseen"> people in the list</span></span></div>
+      <button class="sketch-icon-button" type="button" aria-label="Close" data-go="sheet-many-closed" data-move="close" data-escape data-focus="sheet"><i data-icon="close"></i></button>
+    </header>
+    <div class="phone_sheet_body">
+      <label class="phone_search catalogue_search_top"><i data-icon="search"></i><input type="search" aria-label="Search people" placeholder="Search" data-filter data-value-in="found=in|none=zq"></label>
+      <div class="catalogue_chips" role="group" aria-label="Filter">
+        <button class="sketch-chip phone_press" type="button" data-tag="" data-pressed-in="!online">All</button>
+        <button class="sketch-chip phone_press" type="button" data-tag="online" data-pressed-in="online">Online</button>
+      </div>
+      <section class="catalogue_group" data-group aria-labelledby="catalogue_team">
+        <h3 id="catalogue_team">Your team</h3>
+        <ul class="sketch-list">
+          <li data-row="online"><label class="catalogue_pick"><span class="sketch-avatar">ID</span><span class="catalogue_who"><span>Ines Duarte</span><p class="sketch-muted">Design</p></span><input type="checkbox" name="person" value="Ines Duarte" data-checked-in="sheet"></label></li>
+          <li data-row=""><label class="catalogue_pick"><span class="sketch-avatar">JP</span><span class="catalogue_who"><span>Jonas Petit</span><p class="sketch-muted">Sales</p></span><input type="checkbox" name="person" value="Jonas Petit"></label></li>
+          <li data-row="online"><label class="catalogue_pick"><span class="sketch-avatar">NS</span><span class="catalogue_who"><span>Noor Sayed</span><p class="sketch-muted">Support</p></span><input type="checkbox" name="person" value="Noor Sayed" data-checked-in="sheet"></label></li>
+        </ul>
+      </section>
+      <section class="catalogue_group" data-group aria-labelledby="catalogue_other">
+        <h3 id="catalogue_other">Other teams</h3>
+        <ul class="sketch-list">
+          <li data-row=""><label class="catalogue_pick"><span class="sketch-avatar">AB</span><span class="catalogue_who"><span>Ada Brandt</span><p class="sketch-muted">Finance, Lisbon</p></span><input type="checkbox" name="person" value="Ada Brandt"></label></li>
+          <li data-row="online"><label class="catalogue_pick"><span class="sketch-avatar">CN</span><span class="catalogue_who"><span>Chidi Nwosu</span><p class="sketch-muted">Operations, Lagos</p></span><input type="checkbox" name="person" value="Chidi Nwosu"></label></li>
+          <li data-row=""><label class="catalogue_pick"><span class="sketch-avatar">YT</span><span class="catalogue_who"><span>Yuki Tanaka</span><p class="sketch-muted">Legal, Osaka</p></span><input type="checkbox" name="person" value="Yuki Tanaka"></label></li>
+        </ul>
+      </section>
+      <div class="catalogue_none" data-none hidden>
+        <p>No person matches.</p>
+        <button class="sketch-button secondary phone_press" type="button" data-clear>Clear filters</button>
+      </div>
+    </div>
+    <footer class="phone_sheet_foot">
+      <button class="sketch-button" type="button" data-pick-action data-go="sheet-many-closed" data-move="close">Message</button>
+    </footer>
+  </section>
+</div>
+</template>
+<script>
+(() => {
+  const has_part = (shown, names) => {
+    const list = names.split(' ').filter(Boolean), wanted = list.filter(name => name[0] !== '!');
+    return list.every(name => name[0] !== '!' || !shown.includes(name.slice(1))) && (!wanted.length || wanted.some(name => shown.includes(name)));
+  };
+  const parts_of = block => (block.dataset.show || '').split(' ');
+  document.querySelectorAll('[data-screen]').forEach((block, index) => {
+    const copy = document.getElementById(block.dataset.screen).content.cloneNode(true);
+    const shown = parts_of(block);
+    ['id', 'for', 'name', 'aria-controls', 'aria-labelledby', 'aria-describedby'].forEach(name =>
+      copy.querySelectorAll(`[${name}]`).forEach(node => node.setAttribute(name, `s${index}_${node.getAttribute(name)}`)));
+    copy.querySelectorAll('[data-part]').forEach(part => { part.hidden = !has_part(shown, part.dataset.part); });
+    copy.querySelectorAll('[data-pressed-in]').forEach(node => node.setAttribute('aria-pressed', String(has_part(shown, node.dataset.pressedIn))));
+    copy.querySelectorAll('[data-checked-in]').forEach(box => { box.toggleAttribute('checked', has_part(shown, box.dataset.checkedIn)); });
+    copy.querySelectorAll('[data-inert-in]').forEach(region => { region.inert = has_part(shown, region.dataset.inertIn); });
+    copy.querySelectorAll('[data-value-in]').forEach(field => field.dataset.valueIn.split('|').forEach(pair => {
+      const [name, text] = pair.split('=');
+      if (shown.includes(name)) field.setAttribute('value', text);
+    }));
+    block.append(copy);
+  });
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const shown_block = () => document.querySelector('[data-state]:not([hidden]) [data-screen]');
+  /* A move plays one transition of transitions.json. play adds the class that holds the animation, and takes it away at the end. */
+  window.pattern_moves = {};
+  window.pattern_play = (node, name, after) => {
+    if (reduced.matches) { if (after) after(); return; }
+    const done = event => {
+      if (event.target !== node) return;
+      node.removeEventListener('animationend', done);
+      node.classList.remove(name);
+      if (after) after();
+    };
+    node.addEventListener('animationend', done);
+    node.classList.add(name);
+  };
+  let focus_next = false;
+  window.pattern_go = (state, move, from) => {
+    const to = document.querySelector(`[data-state="${state}"] [data-screen]`);
+    if (to && to !== from && move && !reduced.matches) pattern_moves[move](from, to);
+    focus_next = true;
+    location.hash = state;
+  };
+  /* The capture phase keeps the kit from pressing a chip in the state that the reader leaves. */
+  document.addEventListener('click', event => {
+    const control = event.target.closest('[data-go], a[href^="#"]');
+    const block = control && control.closest('[data-screen]');
+    if (!block || control.matches(':disabled')) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (control.dataset.toast) sketchToast(control.dataset.toast);
+    pattern_go(control.dataset.go || control.getAttribute('href').slice(1), control.dataset.move, block);
+  }, true);
+  addEventListener('hashchange', () => requestAnimationFrame(() => {
+    const block = shown_block();
+    const target = focus_next && block && [...block.querySelectorAll('[data-focus]')].find(node => !node.closest('[hidden]') && has_part(parts_of(block), node.dataset.focus));
+    focus_next = false;
+    if (target) target.focus({preventScroll: true});
+  }));
+  document.addEventListener('keydown', event => {
+    const block = event.key === 'Escape' && shown_block();
+    const close = block && [...block.querySelectorAll('[data-escape]')].find(button => button.checkVisibility());
+    if (close) close.click();
+  });
+})();
+</script>
+<script>
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  pattern_moves.sheet = (from, to) => {
+    to.querySelectorAll('.phone_sheet:not([hidden])').forEach(sheet => pattern_play(sheet, 'enter_sheet'));
+    to.querySelectorAll('.phone_scrim:not([hidden])').forEach(scrim => pattern_play(scrim, 'enter_scrim'));
+  };
+  pattern_moves.close = (from, to) => {
+    if (!from.querySelector('.phone_scrim:not([hidden])')) return;
+    const ghost = document.createElement('div');
+    ghost.className = 'phone_scrim';
+    to.querySelector('.phone').append(ghost);
+    pattern_play(ghost, 'exit_scrim', () => ghost.remove());
+  };
+  const offset = sheet => new DOMMatrix(getComputedStyle(sheet).transform).m42;
+  let drag = null;
+  document.addEventListener('pointerdown', event => {
+    const head = event.target.closest('[data-sheet-drag]');
+    if (!head || event.button !== 0 || event.target.closest('button, a, input')) return;
+    const sheet = head.closest('.phone_sheet'), held = offset(sheet);
+    sheet.classList.remove('enter_sheet', 'settle');
+    sheet.style.transform = `translateY(${held}px)`;
+    head.setPointerCapture(event.pointerId);
+    drag = {sheet, start: event.clientY - held, last: event.clientY, time: event.timeStamp, velocity: 0, distance: held};
+  });
+  document.addEventListener('pointermove', event => {
+    if (!drag) return;
+    const elapsed = event.timeStamp - drag.time;
+    if (elapsed > 0) drag.velocity = (event.clientY - drag.last) / elapsed;
+    drag.last = event.clientY;
+    drag.time = event.timeStamp;
+    drag.distance = Math.max(0, event.clientY - drag.start);
+    drag.sheet.style.transform = `translateY(${drag.distance}px)`;
+  });
+  const release = event => {
+    if (!drag) return;
+    const {sheet, distance, velocity, time} = drag, block = sheet.closest('[data-screen]');
+    drag = null;
+    const closes = event.type !== 'pointercancel' && (distance >= sheet.offsetHeight / 3 || distance > 24 && velocity > .5 && event.timeStamp - time < 120);
+    const finish = () => {
+      sheet.classList.remove('settle');
+      if (closes) pattern_go(sheet.dataset.closed, 'close', block);
+      sheet.style.transform = '';
+    };
+    if (reduced.matches || !closes && distance < 1) { finish(); return; }
+    const done = ended => {
+      if (ended.target !== sheet) return;
+      sheet.removeEventListener('transitionend', done);
+      finish();
+    };
+    sheet.addEventListener('transitionend', done);
+    sheet.classList.add('settle');
+    sheet.style.transform = closes ? 'translateY(100%)' : 'translateY(0px)';
+  };
+  document.addEventListener('pointerup', release);
+  document.addEventListener('pointercancel', release);
+})();
+</script>
+<script>
+(() => {
+  const filter = scope => {
+    const field = [...scope.querySelectorAll('[data-filter]')].find(input => !input.closest('[hidden]')), chip = scope.querySelector('[data-tag][aria-pressed="true"]');
+    const text = field ? field.value.trim().toLowerCase() : '', tag = chip ? chip.dataset.tag : '';
+    const rows = [...scope.querySelectorAll('[data-row]')];
+    rows.forEach(row => { row.hidden = !row.textContent.toLowerCase().includes(text) || Boolean(tag) && !row.dataset.row.split(' ').includes(tag); });
+    const shown = rows.filter(row => !row.hidden).length;
+    scope.querySelectorAll('[data-group]').forEach(group => { group.hidden = !group.querySelector('[data-row]:not([hidden])'); });
+    scope.querySelectorAll('[data-count]').forEach(count => { count.textContent = shown; });
+    scope.querySelectorAll('[data-none]').forEach(none => { none.hidden = shown > 0; });
+  };
+  document.querySelectorAll('[data-screen] [data-filter-scope]').forEach(filter);
+  document.addEventListener('input', event => { if (event.target.matches('[data-filter]')) filter(event.target.closest('[data-filter-scope]')); });
+  /* The capture phase keeps the kit from changing the chip a second time. */
+  document.addEventListener('click', event => {
+    const control = event.target.closest('[data-tag], [data-clear]'), scope = control && control.closest('[data-filter-scope]');
+    if (!scope) return;
+    event.stopPropagation();
+    if (control.matches('[data-clear]')) scope.querySelectorAll('[data-filter]').forEach(field => { field.value = ''; });
+    const chosen = control.matches('[data-tag]') ? control : scope.querySelector('[data-tag=""]');
+    scope.querySelectorAll('[data-tag]').forEach(chip => chip.setAttribute('aria-pressed', String(chip === chosen)));
+    filter(scope);
+  }, true);
+})();
+</script>
+<script>
+(() => {
+  const count = sheet => {
+    const button = sheet.querySelector('[data-pick-action]');
+    if (!button) return;
+    const picked = sheet.querySelectorAll('input[name$="person"]:checked').length;
+    button.disabled = picked === 0;
+    button.textContent = picked === 0 ? 'Message' : picked === 1 ? 'Message 1 person' : `Message ${picked} people`;
+    button.dataset.toast = `A chat with ${picked === 1 ? '1 person' : `${picked} people`} opens (sample)`;
+  };
+  document.querySelectorAll('[data-screen] .phone_sheet').forEach(count);
+  document.addEventListener('change', event => { if (event.target.matches('input[name$="person"]')) count(event.target.closest('.phone_sheet')); });
+})();
+</script>
+<script>
+const recipients = ['Northwind Supply', 'Harbor Print', 'Lena Ortiz', 'Nordic Paper', 'City Tax Office', 'Cloud Hosting'];
+</script>
+<script>
+const initials = name => name.split(' ').map(w => w[0]).join('').slice(0, 2);
+</script>
+<script>
+function fill(section) {
+    const id = section.dataset.state, ds = section.dataset;
+    section.innerHTML = `
+      <header class="rp_top"><strong>[Product]</strong><span class="sketch-spacer"></span><button class="sketch-icon-button" type="button" aria-label="Close and go back" data-sketch-toast="The payment closes, and the page before it returns (sample)"><i data-icon="close"></i></button></header>
+      <main class="sketch-narrow" style="--width:520px">
+        <h1>Who do you want to pay?</h1>
+        <button class="rp_drop" type="button" data-sketch-toast="A file choice for the bill opens (sample)"><i data-icon="upload"></i><b>Upload a bill</b><small>Drop a file here. The recipient and the amount are read from it.</small></button>
+        <div class="rp_or">or</div>
+        <div class="rp_box">
+          <label class="sketch-field">Recipient <input class="sketch-input" type="search" role="combobox" aria-expanded="false" aria-controls="list_${id}" autocomplete="off" placeholder="Search by name" data-search></label>
+          <div class="rp_list" id="list_${id}" role="listbox" aria-label="Recipients" hidden></div>
+        </div>
+        <div class="sketch-row rp_actions"><button class="sketch-button secondary" type="button" data-sketch-toast="The form for a new recipient opens (sample)"><i data-icon="plus"></i>Create recipient</button><button class="sketch-button secondary" type="button" data-sketch-toast="The form for an invite opens (sample)"><i data-glyph="mail"></i>Invite recipient</button></div>
+      </main>`;
+    const $ = sel => section.querySelector(sel), search = $('[data-search]'), list = $('.rp_list');
+    let loaded = ds.show === 'list', timer = null;
+
+    function rows() {
+      const typed = search.value.trim(), lower = typed.toLowerCase();
+      const mark = name => { const at = name.toLowerCase().indexOf(lower); return typed && at >= 0 ? `${name.slice(0, at)}<u>${name.slice(at, at + typed.length)}</u>${name.slice(at + typed.length)}` : name; };
+      const found = recipients.filter(r => r.toLowerCase().includes(lower));
+      list.innerHTML = found.map(r => `<button class="sketch-menu-item" type="button" role="option" data-pick="${r}"><span class="sketch-avatar" aria-hidden="true">${initials(r)}</span><span>${mark(r)}</span></button>`).join('')
+        + (typed ? `<button class="sketch-menu-item" type="button" role="option" data-sketch-toast="The form for a new recipient opens with this name (sample)"><i data-icon="plus"></i>Create recipient: ${typed}</button><button class="sketch-menu-item" type="button" role="option" data-sketch-toast="The form for an invite opens with this name (sample)"><i data-glyph="mail"></i>Invite recipient: ${typed}</button>` : '');
+      window.initSketch?.();
+    }
+    function open(move) {
+      if (!list.hidden && !list.querySelector('.rp_dots')) { rows(); return; }
+      list.hidden = false;
+      search.setAttribute('aria-expanded', 'true');
+      if (!loaded) {
+        list.innerHTML = '<div class="rp_dots" role="status" aria-label="The recipients load"><i></i><i></i><i></i></div>';
+        if (id === 'page-loading') return;
+        timer = setTimeout(() => { loaded = true; rows(); slide(); }, 400);
+        return;
+      }
+      rows();
+      if (move) slide();
+    }
+    function slide() {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      list.animate([{transform: 'translateY(-8px)'}, {transform: 'none'}], {duration: 500, easing: 'cubic-bezier(0.32, 0.72, 0, 1)'});
+    }
+    function close() { clearTimeout(timer); list.hidden = true; search.setAttribute('aria-expanded', 'false'); }
+
+    search.addEventListener('focus', () => open(true));
+    search.addEventListener('click', () => open(true));
+    search.addEventListener('input', () => open(false));
+    section.addEventListener('keydown', e => { if (e.key === 'Escape' && !list.hidden) { close(); e.preventDefault(); } });
+    section.addEventListener('pointerdown', e => { if (!e.target.closest('.rp_box')) close(); });
+    list.addEventListener('click', e => {
+      const pick = e.target.closest('[data-pick]');
+      if (pick) { search.value = pick.dataset.pick; close(); sketchToast(`The payment steps open for ${pick.dataset.pick} (sample)`, search); }
+    });
+    section.rp_start = () => {
+      if (ds.typed) search.value = ds.typed;
+      if (ds.show === 'loading') open(false);
+      if (ds.show === 'list') { list.hidden = false; rows(); }
+    };
+  }
+
+  [...document.querySelectorAll('[data-state]')].filter(section => ['page-start','page-loading','page-search-open','page-results','page-no-match'].includes(section.dataset.state)).forEach(fill);
+</script>
+<script src="../../../assets/sketch.js"></script>
+<script>
+[...document.querySelectorAll('[data-state]')].filter(section => ['page-start','page-loading','page-search-open','page-results','page-no-match'].includes(section.dataset.state)).forEach(section => section.rp_start());
+</script>

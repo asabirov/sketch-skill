@@ -10,19 +10,19 @@ Each variation is one form of the empty part, with its own states. The owner rev
 
 The list is new and never had a record:
 
-- `plain`: the list needs no explanation, and the create button is already in the title line. States: `plain`.
-- `create-row`: the column names explain the record, and the first action stands where the first row comes. States: `create-row`.
-- `example-sentence`: the record is a rule or an automation, and one real example says more than a description. States: `example-sentence`.
-- `ghost-rows`: the records come from other people, and the person can only wait or share a link. States: `ghost-rows`.
-- `example-rows`: the record is of a new kind, and sample rows show what a full list looks like. States: `example-rows`.
+- `plain`: the list needs no explanation, and the create button is already in the title line. States: `plain`. File: sketch.html.
+- `create-row`: the column names explain the record, and the first action stands where the first row comes. States: `create-row`. File: sketch-create-row.html.
+- `example-sentence`: the record is a rule or an automation, and one real example says more than a description. States: `example-sentence`. File: sketch-example-sentence.html.
+- `ghost-rows`: the records come from other people, and the person can only wait or share a link. States: `ghost-rows`. File: sketch-ghost-rows.html.
+- `example-rows`: the record is of a new kind, and sample rows show what a full list looks like. States: `example-rows`. File: sketch-example-rows.html.
 
 The list has records, and a filter or a search matches none of them:
 
-- `filtered`: the page keeps the filter, says that nothing matches, and gives the action that clears the filter. States: `filtered`.
+- `filtered`: the page keeps the filter, says that nothing matches, and gives the action that clears the filter. States: `filtered`. File: sketch-filtered.html.
 
 The person handled each record of the list:
 
-- `all-done`: the page says that the list is cleared and when a new record shows. It gives no action. States: `all-done`.
+- `all-done`: the page says that the list is cleared and when a new record shows. It gives no action. States: `all-done`. File: sketch-all-done.html.
 
 Related: `onboarding/feature-intro-steps` and `onboarding/feature-intro-benefits` are full pages that present a feature before its first use. This pattern is the empty body of a list page that keeps its title, its tabs and its create button. `settings/label-table` and `onboarding/referral-page` are pages with such a list. `notices/inline-notice` is one line or one box with a fact about a page that has content.
 

@@ -44,6 +44,7 @@ Related: `communication/voice-message` records while the finger is down on the b
 ## Variations
 
 ### `hold-to-record` — Voice message with hold to record
+File: sketch-hold-to-record.html
 
 Best for: a chat where spoken messages are short and frequent, and a person records one with one hold of a button.
 
@@ -87,6 +88,7 @@ Related: `communication/voice-message` starts and sends a recording with a tap. 
 - The designer drew this pattern from `communication/voice-message`. The source starts and sends a recording with a tap.
 
 ### `transcript` — Voice message with a transcript
+File: sketch-transcript.html
 
 Best for: a chat where a person cannot listen, or looks for a spoken message by its words.
 

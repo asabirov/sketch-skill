@@ -50,6 +50,7 @@ The section is split. The text column holds the title at its top and the list at
 ## Variations
 
 ### `tabs` — Feature preview tabs
+File: sketch-tabs.html
 
 Best for: a visitor of a public product page compares 4 or 5 areas of a product in one place, each with a wide preview.
 
@@ -84,6 +85,7 @@ Related: `data/catalog` is a row of tabs over records in an app. `marketing/feat
 - The words, the names and the numbers are sample content. The pictures of the source are not in the sketch.
 
 ### `steps-carousel` — Product tour carousel
+File: sketch-steps-carousel.html
 
 Best for: a visitor of a public product page follows the 3 steps of one task, with one large preview for each step.
 
@@ -122,6 +124,7 @@ Related: `marketing/feature-preview` moves a row of wide slides. `marketing/feat
 - The words, the names and the numbers are sample content. The pictures of the source are not in the sketch.
 
 ### `wide-slides` — Wide feature carousel
+File: sketch-wide-slides.html
 
 Best for: a visitor of a public product page reads 2 to 4 benefits in turn, each on one wide slide with a large claim and a preview.
 

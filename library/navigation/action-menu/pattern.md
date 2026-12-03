@@ -31,9 +31,10 @@ Related: `navigation/action-row` shows the same actions as a row of buttons on a
 
 ## Variations
 
-- `in-top-bar`: the states `closed` and `menu-open` above.
+- `in-top-bar`: the states `closed` and `menu-open` above. File: sketch.html.
 
 ### `in-list-head` — New ticket menu
+File: sketch-in-list-head.html
 
 Best for: a customer portal of a support team with more than one kind of request, where a customer starts a ticket from the list and chooses the form first.
 
@@ -69,6 +70,7 @@ Related: `data/new-item` is the page that a row opens. `data/filterable-list` is
 - Local components: none.
 
 ### `in-action-row` — More menu in an action row
+File: sketch-in-action-row.html
 
 Best for: an overview page with more actions than fit on one line. A More button at the right end of the action row holds the actions that do not fit, in the same order. For the owner to confirm.
 
@@ -101,6 +103,7 @@ Related: `navigation/action-row` shows the same row of actions and the same More
 - Local components: none.
 
 ### `in-pane` — More menu in a detail pane
+File: sketch-in-pane.html
 
 Best for: a detail pane of a record with a few actions. The actions that a person uses less often stand behind a More button in the row of text actions. For the owner to confirm.
 

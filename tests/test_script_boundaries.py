@@ -37,7 +37,7 @@ class ScriptBoundariesTest(unittest.TestCase):
 
     def test_no_script_text_outside_a_script_element(self):
         offenders = []
-        paths = sorted(LIBRARY.glob("*/*/sketch.html")) + sorted(TEMPLATES.glob("*/*.html"))
+        paths = sorted(LIBRARY.glob("*/*/sketch.html")) + sorted(LIBRARY.glob("*/*/sketch-*.html")) + sorted(TEMPLATES.glob("*/*.html"))
         for path in paths:
             text = path.read_text(encoding="utf-8", errors="replace")
             line = script_text_line(text)

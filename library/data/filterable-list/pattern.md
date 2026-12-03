@@ -9,10 +9,11 @@ Related: `notifications/updates-panel` lists the news of the product, and no ite
 
 Each variation is for the owner to confirm.
 
-- `flat`: the states `list`, `row-hover` and the 5 menu states. One list in the order of the sort button, with no heading. It is better when a person has fewer than about 10 tasks, because the person sees the most urgent task first.
-- `grouped`: the state `grouped`. One heading for each kind or each area. It is better when a person has many tasks and does the tasks of one kind in one sitting, such as all receipts.
+- `flat`: the states `list`, `row-hover` and the 5 menu states. One list in the order of the sort button, with no heading. It is better when a person has fewer than about 10 tasks, because the person sees the most urgent task first. File: sketch.html.
+- `grouped`: the state `grouped`. One heading for each kind or each area. It is better when a person has many tasks and does the tasks of one kind in one sitting, such as all receipts. File: sketch.html.
 
 ### `fixed-groups` — Ticket list by turn
+File: sketch-fixed-groups.html
 
 Best for: a customer portal of a support team, where a customer sees each ticket of the account in groups by who must act next.
 
@@ -54,6 +55,7 @@ Related: `data/list-with-pane` is the pane that a row opens. `navigation/action-
 - Local components: none. Glyphs: `arrow-down`, `clock`, `reply`, `check-circle`.
 
 ### `stage-tabs` — Bill inbox with stage tabs
+File: sketch-stage-tabs.html
 
 Scenario: a person collects the bills of the business in one inbox, and each tab shows the bills of one stage. This sentence is for the owner to confirm.
 

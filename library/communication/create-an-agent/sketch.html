@@ -5,108 +5,106 @@
 <title>Create an agent with an avatar sketch</title>
 <link rel="stylesheet" href="../../../assets/sketch.css">
 <style>
-  /* A phone screen. The frame keeps the width of a phone in a wide window, so each part acts as it does on a phone. */
+/* A phone screen. The frame keeps the width of a phone in a wide window, so each part acts as it does on a phone. */
   html { height: 100%; }
-  body[data-sketch] { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
-  [data-sketch] > [data-state] { flex: 1; min-height: 0; }
-  [data-sketch] [data-screen] { height: 100%; }
-  [data-sketch] .phone { position: relative; isolation: isolate; width: min(100%, 430px); height: 100%; margin: 0 auto; overflow: hidden; }
-  [data-sketch] .phone_screen { position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--sketch-page); }
-  [data-sketch] .phone_bar { grid-row: 1; display: flex; align-items: center; gap: 4px; min-height: 56px; padding: 6px 8px; }
-  [data-sketch] .phone_bar :is(h1, h2) { flex: 1; min-width: 0; margin: 0 8px; font-size: 20px; letter-spacing: -.3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  [data-sketch] .phone_body { grid-row: 2; min-height: 0; padding: 4px 16px 16px; overflow-y: auto; }
-  [data-sketch] .phone_body > p { margin: 0 0 12px; }
-  [data-sketch] .phone_round { border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 50% 46% 52% 48% / 48% 52% 46% 50%; }
-  @media (min-width: 600px) { [data-sketch] .phone { border-inline: var(--sketch-stroke) solid var(--sketch-muted); } }
-  /* A plain box stands for a part that this pattern does not draw. It names the part, and the pattern that draws it. */
+body[data-sketch] { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
+[data-sketch] > [data-state] { flex: 1; min-height: 0; }
+[data-sketch] [data-screen] { height: 100%; }
+[data-sketch] .phone { position: relative; isolation: isolate; width: min(100%, 430px); height: 100%; margin: 0 auto; overflow: hidden; }
+[data-sketch] .phone_screen { position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--sketch-page); }
+[data-sketch] .phone_bar { grid-row: 1; display: flex; align-items: center; gap: 4px; min-height: 56px; padding: 6px 8px; }
+[data-sketch] .phone_bar :is(h1, h2) { flex: 1; min-width: 0; margin: 0 8px; font-size: 20px; letter-spacing: -.3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-sketch] .phone_body { grid-row: 2; min-height: 0; padding: 4px 16px 16px; overflow-y: auto; }
+[data-sketch] .phone_body > p { margin: 0 0 12px; }
+[data-sketch] .phone_round { border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 50% 46% 52% 48% / 48% 52% 46% 50%; }
+@media (min-width: 600px) { [data-sketch] .phone { border-inline: var(--sketch-stroke) solid var(--sketch-muted); } }
+/* A plain box stands for a part that this pattern does not draw. It names the part, and the pattern that draws it. */
   [data-sketch] .part_box { display: grid; place-content: center; justify-items: center; gap: 2px; min-height: 88px; padding: 12px; border: var(--sketch-stroke) solid var(--sketch-muted); border-radius: var(--sketch-wobble); text-align: center; text-decoration: none; }
-  [data-sketch] .part_box.fill { height: 100%; }
-  /* Each motion value below comes from transitions.json. */
+[data-sketch] .part_box.fill { height: 100%; }
+/* Each motion value below comes from transitions.json. */
   [data-sketch] { --phone_spring: linear(0 0%, 0.009 1.05%, 0.035 2.1%, 0.141 4.4%, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017 18.6%, 1.077 20.5%, 1.121 22.4%, 1.149 24.3%, 1.159 25.7%, 1.163 27.1%, 1.161 28.5%, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991 47.05%, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1 100%); --phone_out: cubic-bezier(0.23, 1, 0.32, 1); }
-  /* A pressed row or button shrinks and takes a soft fill while the finger is down. */
+/* A pressed row or button shrinks and takes a soft fill while the finger is down. */
   [data-sketch] .phone_press:active { background-color: var(--sketch-wash); transform: scale(0.96); }
-  @media (prefers-reduced-motion: no-preference) { [data-sketch] .phone_press { transition: transform 120ms var(--phone_out), background-color 120ms var(--phone_out); } }
-  /* A sheet covers the lower part of the screen. The scrim thins the screen behind it. */
+@media (prefers-reduced-motion: no-preference) { [data-sketch] .phone_press { transition: transform 120ms var(--phone_out), background-color 120ms var(--phone_out); } }
+/* A sheet covers the lower part of the screen. The scrim thins the screen behind it. */
   [data-sketch] .phone_scrim { position: absolute; inset: 0; z-index: 2; background: color-mix(in srgb, var(--sketch-page) 72%, transparent); }
-  [data-sketch] .phone_sheet { position: absolute; inset: auto 0 0; z-index: 3; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; max-height: calc(100% - 48px); background: var(--sketch-page); border: var(--sketch-stroke) solid var(--sketch-ink); border-bottom: 0; border-radius: 24px 20px 0 0 / 20px 24px 0 0; }
-  [data-sketch] .phone_sheet_head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 0 8px 4px 16px; touch-action: none; }
-  [data-sketch] .phone_sheet_head h2 { margin: 0; font-size: 20px; }
-  [data-sketch] .phone_grab { grid-column: 1 / -1; justify-self: center; width: 36px; height: 4px; margin: 8px 0 4px; border-radius: 2px; background: var(--sketch-ink); }
-  [data-sketch] .phone_sheet_body { min-height: 0; padding: 4px 16px 16px; overflow-y: auto; }
-  [data-sketch] .phone_sheet_foot { display: flex; align-items: center; gap: 8px; padding: 8px 16px 16px; }
-  [data-sketch] .exit_scrim { pointer-events: none; }
-  @media (prefers-reduced-motion: no-preference) {
+[data-sketch] .phone_sheet { position: absolute; inset: auto 0 0; z-index: 3; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; max-height: calc(100% - 48px); background: var(--sketch-page); border: var(--sketch-stroke) solid var(--sketch-ink); border-bottom: 0; border-radius: 24px 20px 0 0 / 20px 24px 0 0; }
+[data-sketch] .phone_sheet_head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 0 8px 4px 16px; touch-action: none; }
+[data-sketch] .phone_sheet_head h2 { margin: 0; font-size: 20px; }
+[data-sketch] .phone_grab { grid-column: 1 / -1; justify-self: center; width: 36px; height: 4px; margin: 8px 0 4px; border-radius: 2px; background: var(--sketch-ink); }
+[data-sketch] .phone_sheet_body { min-height: 0; padding: 4px 16px 16px; overflow-y: auto; }
+[data-sketch] .phone_sheet_foot { display: flex; align-items: center; gap: 8px; padding: 8px 16px 16px; }
+[data-sketch] .exit_scrim { pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
     [data-sketch] .phone_scrim.enter_scrim { animation: scrim-enter 120ms var(--phone_out); }
     [data-sketch] .phone_scrim.exit_scrim { animation: scrim-exit 120ms var(--phone_out) forwards; }
     [data-sketch] .phone_sheet.enter_sheet { animation: directory-enter 300ms var(--phone_out); }
     [data-sketch] .phone_sheet.settle { transition: transform 520ms var(--phone_spring); }
   }
-  @keyframes scrim-enter { from { opacity: 0; } }
-  @keyframes scrim-exit { to { opacity: 0; } }
-  @keyframes directory-enter { from { transform: translateY(100%); } }
-  [data-sketch] .create_bar { justify-content: space-between; }
-  /* The agent list is a plain box. A new agent shows above it. */
+@keyframes scrim-enter { from { opacity: 0; } }
+@keyframes scrim-exit { to { opacity: 0; } }
+@keyframes directory-enter { from { transform: translateY(100%); } }
+[data-sketch] .create_bar { justify-content: space-between; }
+/* The agent list is a plain box. A new agent shows above it. */
   [data-sketch] .create_list { display: flex; flex-direction: column; gap: 8px; }
-  [data-sketch] .create_list .part_box { flex: 1; }
-  [data-sketch] .create_new { display: flex; align-items: center; gap: 12px; min-height: 56px; }
-  /* The form adds no box. The head, the body and the foot stay parts of the sheet layout. */
+[data-sketch] .create_list .part_box { flex: 1; }
+[data-sketch] .create_new { display: flex; align-items: center; gap: 12px; min-height: 56px; }
+/* The form adds no box. The head, the body and the foot stay parts of the sheet layout. */
   [data-sketch] .create_form { display: contents; }
-  [data-sketch] .create_sheet .phone_sheet_head { border-bottom: var(--sketch-stroke) solid var(--sketch-muted); }
-  [data-sketch] .create_body { display: grid; justify-items: stretch; gap: 16px; padding-top: 16px; }
-  [data-sketch] .create_body > :is(.create_avatar, .sketch-button) { justify-self: center; }
-  [data-sketch] .create_body .sketch-error { margin: -8px 0 0; }
-  [data-sketch] .create_foot { justify-content: space-between; padding-top: 12px; border-top: var(--sketch-stroke) solid var(--sketch-muted); }
-  /* The avatar: one shape with one fill. The four shadows draw the line around a shape that clip-path cuts. */
+[data-sketch] .create_sheet .phone_sheet_head { border-bottom: var(--sketch-stroke) solid var(--sketch-muted); }
+[data-sketch] .create_body { display: grid; justify-items: stretch; gap: 16px; padding-top: 16px; }
+[data-sketch] .create_body > :is(.create_avatar, .sketch-button) { justify-self: center; }
+[data-sketch] .create_body .sketch-error { margin: -8px 0 0; }
+[data-sketch] .create_foot { justify-content: space-between; padding-top: 12px; border-top: var(--sketch-stroke) solid var(--sketch-muted); }
+/* The avatar: one shape with one fill. The four shadows draw the line around a shape that clip-path cuts. */
   [data-sketch] .create_avatar { position: relative; display: inline-grid; place-items: center; flex: none; filter: drop-shadow(1.5px 0 0 var(--sketch-ink)) drop-shadow(-1.5px 0 0 var(--sketch-ink)) drop-shadow(0 1.5px 0 var(--sketch-ink)) drop-shadow(0 -1.5px 0 var(--sketch-ink)); }
-  [data-sketch] .create_shape { display: block; width: 26px; height: 26px; background-color: var(--sketch-page); }
-  [data-sketch] .create_avatar.large .create_shape { width: 96px; height: 96px; }
-  [data-sketch] .create_avatar.small { width: 36px; height: 36px; }
-  /* The picture: a round frame. A crossed box stands for the chosen picture. */
+[data-sketch] .create_shape { display: block; width: 26px; height: 26px; background-color: var(--sketch-page); }
+[data-sketch] .create_avatar.large .create_shape { width: 96px; height: 96px; }
+[data-sketch] .create_avatar.small { width: 36px; height: 36px; }
+/* The picture: a round frame. A crossed box stands for the chosen picture. */
   [data-sketch] .shape_1 { border-radius: 50%; }
-  [data-sketch] .shape_2 { border-radius: 22%; }
-  [data-sketch] .shape_3 { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
-  [data-sketch] .shape_4 { clip-path: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0 50%); }
-  [data-sketch] .shape_5 { clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); }
-  [data-sketch] .shape_6 { clip-path: polygon(0 0, 100% 0, 100% 60%, 50% 100%, 0 60%); }
-  [data-sketch] .shape_7 { clip-path: polygon(33% 0, 67% 0, 67% 33%, 100% 33%, 100% 67%, 67% 67%, 67% 100%, 33% 100%, 33% 67%, 0 67%, 0 33%, 33% 33%); }
-  [data-sketch] .shape_8 { clip-path: polygon(50% 4%, 100% 96%, 0 96%); }
-  [data-sketch] .shape_9 { border-radius: 60% 8% 60% 8%; }
-  [data-sketch] .shape_10 { clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
-  /* The sketch has one ink. Thus each colour of the choice is a fill of that ink: a tint or a texture. */
+[data-sketch] .shape_2 { border-radius: 22%; }
+[data-sketch] .shape_3 { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+[data-sketch] .shape_4 { clip-path: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0 50%); }
+[data-sketch] .shape_5 { clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); }
+[data-sketch] .shape_6 { clip-path: polygon(0 0, 100% 0, 100% 60%, 50% 100%, 0 60%); }
+[data-sketch] .shape_7 { clip-path: polygon(33% 0, 67% 0, 67% 33%, 100% 33%, 100% 67%, 67% 67%, 67% 100%, 33% 100%, 33% 67%, 0 67%, 0 33%, 33% 33%); }
+[data-sketch] .shape_8 { clip-path: polygon(50% 4%, 100% 96%, 0 96%); }
+[data-sketch] .shape_9 { border-radius: 60% 8% 60% 8%; }
+[data-sketch] .shape_10 { clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+/* The sketch has one ink. Thus each colour of the choice is a fill of that ink: a tint or a texture. */
   [data-sketch] .ink_1 { background-color: var(--sketch-ink); }
-  [data-sketch] .ink_2 { background-color: color-mix(in srgb, var(--sketch-ink) 55%, var(--sketch-page)); }
-  [data-sketch] .ink_3 { background-color: color-mix(in srgb, var(--sketch-ink) 22%, var(--sketch-page)); }
-  [data-sketch] .ink_4 { background-color: var(--sketch-page); }
-  [data-sketch] .ink_5 { background-image: radial-gradient(var(--sketch-ink) 1.2px, transparent 1.5px); background-size: 6px 6px; }
-  [data-sketch] .ink_6 { background-image: repeating-linear-gradient(45deg, var(--sketch-ink) 0 1.5px, transparent 1.5px 6px); }
-  [data-sketch] .ink_7 { background-image: repeating-linear-gradient(0deg, var(--sketch-ink) 0 1.5px, transparent 1.5px 6px); }
-  [data-sketch] .ink_8 { background-image: repeating-linear-gradient(45deg, var(--sketch-ink) 0 1.5px, transparent 1.5px 7px), repeating-linear-gradient(-45deg, var(--sketch-ink) 0 1.5px, transparent 1.5px 7px); }
-  /* The choices: a grid of shapes and a grid of fills. The chosen shape has a soft fill. The chosen fill has a ring. */
+[data-sketch] .ink_2 { background-color: color-mix(in srgb, var(--sketch-ink) 55%, var(--sketch-page)); }
+[data-sketch] .ink_3 { background-color: color-mix(in srgb, var(--sketch-ink) 22%, var(--sketch-page)); }
+[data-sketch] .ink_4 { background-color: var(--sketch-page); }
+[data-sketch] .ink_5 { background-image: radial-gradient(var(--sketch-ink) 1.2px, transparent 1.5px); background-size: 6px 6px; }
+[data-sketch] .ink_6 { background-image: repeating-linear-gradient(45deg, var(--sketch-ink) 0 1.5px, transparent 1.5px 6px); }
+[data-sketch] .ink_7 { background-image: repeating-linear-gradient(0deg, var(--sketch-ink) 0 1.5px, transparent 1.5px 6px); }
+[data-sketch] .ink_8 { background-image: repeating-linear-gradient(45deg, var(--sketch-ink) 0 1.5px, transparent 1.5px 7px), repeating-linear-gradient(-45deg, var(--sketch-ink) 0 1.5px, transparent 1.5px 7px); }
+/* The choices: a grid of shapes and a grid of fills. The chosen shape has a soft fill. The chosen fill has a ring. */
   [data-sketch] .create_set legend { margin-bottom: 4px; color: var(--sketch-muted); }
-  [data-sketch] .create_grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
-  [data-sketch] .create_grid.fills { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  [data-sketch] .create_choice { position: relative; display: grid; place-items: center; min-height: 44px; border-radius: var(--sketch-wobble); cursor: pointer; }
-  [data-sketch] .create_choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-  [data-sketch] .create_choice:hover, [data-sketch] .create_choice:has(.create_avatar):has(:checked) { background: var(--sketch-wash); }
-  [data-sketch] .create_choice:has(:focus-visible) { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 2px; }
-  [data-sketch] .create_swatch { width: 30px; height: 30px; box-sizing: border-box; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 50%; }
-  [data-sketch] .create_choice:has(:checked) .create_swatch { outline: calc(var(--sketch-stroke) * 2) solid var(--sketch-ink); outline-offset: 3px; }
-  /* Create is quiet until the form has a name. */
+[data-sketch] .create_grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+[data-sketch] .create_grid.fills { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+[data-sketch] .create_choice { position: relative; display: grid; place-items: center; min-height: 44px; border-radius: var(--sketch-wobble); cursor: pointer; }
+[data-sketch] .create_choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+[data-sketch] .create_choice:hover, [data-sketch] .create_choice:has(.create_avatar):has(:checked) { background: var(--sketch-wash); }
+[data-sketch] .create_choice:has(:focus-visible) { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 2px; }
+[data-sketch] .create_swatch { width: 30px; height: 30px; box-sizing: border-box; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 50%; }
+[data-sketch] .create_choice:has(:checked) .create_swatch { outline: calc(var(--sketch-stroke) * 2) solid var(--sketch-ink); outline-offset: 3px; }
+/* Create is quiet until the form has a name. */
   [data-sketch] .phone_sheet .create_submit:disabled { opacity: 1; background-color: var(--sketch-wash); border-color: transparent; color: var(--sketch-muted); }
-  @media (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) {
     [data-sketch] .phone_sheet .create_submit { transition: transform 120ms var(--phone_out), background-color 120ms var(--phone_out), color 120ms var(--phone_out); }
   }
-
-  /* Variation initials */
+/* Variation initials */
     [data-sketch] .create_letters { position: absolute; min-width: 44px; padding: 2px 8px; border-radius: 16px; background: var(--sketch-page); font-size: 24px; font-weight: 600; text-align: center; }
-    [data-sketch] .create_letters:empty { display: none; }
-  /* Variation picture */
+[data-sketch] .create_letters:empty { display: none; }
+/* Variation picture */
     [data-sketch] .create_body > :is(.create_photo, .sketch-button) { justify-self: center; }
-    [data-sketch] .create_photo { display: grid; place-items: center; width: 96px; height: 96px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 50%; }
-    [data-sketch] .sketch-placeholder.create_photo { min-height: 0; padding: 0; overflow: hidden; }
+[data-sketch] .create_photo { display: grid; place-items: center; width: 96px; height: 96px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 50%; }
+[data-sketch] .sketch-placeholder.create_photo { min-height: 0; padding: 0; overflow: hidden; }
 </style>
 <body data-sketch>
-
 <section data-state="closed">
   <div data-screen="create_form"></div>
 </section>
@@ -122,8 +120,6 @@
 <section data-state="created">
   <div data-screen="create_form" data-show="filled created"></div>
 </section>
-
-<!-- The screen with the agent list, and the sheet that makes a new agent. The parts "filled", "taken" and "created" draw the states. -->
 <template id="create_form">
 <div class="phone">
   <main class="phone_screen" data-inert-in="sheet">
@@ -188,8 +184,6 @@
   </div>
 </div>
 </template>
-
-
 <template id="create_form_initials">
 <div class="phone">
   <main class="phone_screen" data-inert-in="sheet">
@@ -278,47 +272,7 @@
   </div>
 </div>
 </template>
-
-
-<section data-state="initials-closed">
-<div data-screen="create_form_initials"></div>
-</section>
-<section data-state="initials-empty">
-<div data-screen="create_form_initials" data-show="sheet"></div>
-</section>
-<section data-state="initials-filled">
-<div data-screen="create_form_initials" data-show="sheet filled"></div>
-</section>
-<section data-state="initials-name-taken">
-<div data-screen="create_form_initials" data-show="sheet filled taken"></div>
-</section>
-<section data-state="initials-created">
-<div data-screen="create_form_initials" data-show="filled initials-created"></div>
-</section>
-<section data-state="picture-closed">
-<div data-screen="create_form_picture"></div>
-</section>
-<section data-state="picture-empty">
-<div data-screen="create_form_picture" data-show="sheet"></div>
-</section>
-<section data-state="picture-filled">
-<div data-screen="create_form_picture" data-show="sheet filled chosen"></div>
-</section>
-<section data-state="picture-name-taken">
-<div data-screen="create_form_picture" data-show="sheet filled taken chosen"></div>
-</section>
-<section data-state="picture-created">
-<div data-screen="create_form_picture" data-show="filled picture-created chosen"></div>
-</section>
-
 <script>
-/* The screens of a pattern sketch. This script runs before the kit script.
-   A block with data-screen takes a copy of the <template> with that id. Its data-show names the parts that the state shows.
-   In a template, data-part="name" shows an element only with that part, and "!name" only without it.
-   data-checked-in sets a choice. data-inert-in locks a region. data-value-in="name=text" fills a field.
-   A link to "#state" and a button with data-go change the state. data-move names the transition that the change plays.
-   After the change, the element whose data-focus names a shown part takes the focus.
-   Escape presses the shown data-escape button. */
 (() => {
   const has_part = (shown, names) => {
     const list = names.split(' ').filter(Boolean), wanted = list.filter(name => name[0] !== '!');
@@ -382,9 +336,8 @@
     if (close) close.click();
   });
 })();
-/* sheet: the sheet rises and the scrim shows. close: the sheet leaves at once, and a copy of the scrim fades out.
-   A drag on the head of a sheet moves the sheet with the pointer. A release after a third of the height, or after a fast flick,
-   closes the sheet. A shorter drag returns it. data-closed on the sheet names the state that a long drag opens. */
+</script>
+<script>
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   pattern_moves.sheet = (from, to) => {
@@ -441,9 +394,8 @@
   document.addEventListener('pointerup', release);
   document.addEventListener('pointercancel', release);
 })();
-/* The preview shows the chosen shape and fill, or the initials of the name, or only the name.
-   Create is in use only when the form has a name. Create with a name that the agent list has shows the error on the field. Create
-   with a new name closes the sheet and puts the new agent above the list. The New agent button opens an empty form. */
+</script>
+<script>
 (() => {
   const letters = name => name.trim().split(/\s+/).filter(Boolean).slice(0, 2).map(word => word[0].toUpperCase()).join('');
   const kind_of = form => {

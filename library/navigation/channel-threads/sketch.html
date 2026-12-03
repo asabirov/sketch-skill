@@ -5,76 +5,74 @@
 <title>Channel threads sketch</title>
 <link rel="stylesheet" href="../../../assets/sketch.css">
 <style>
-  /* A phone screen. The frame keeps the width of a phone in a wide window, so each part acts as it does on a phone. */
+/* A phone screen. The frame keeps the width of a phone in a wide window, so each part acts as it does on a phone. */
   html { height: 100%; }
-  body[data-sketch] { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
-  [data-sketch] > [data-state] { flex: 1; min-height: 0; }
-  [data-sketch] [data-screen] { height: 100%; }
-  [data-sketch] .phone { position: relative; isolation: isolate; width: min(100%, 430px); height: 100%; margin: 0 auto; overflow: hidden; }
-  [data-sketch] .phone_screen { position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--sketch-page); }
-  [data-sketch] .phone_bar { grid-row: 1; display: flex; align-items: center; gap: 4px; min-height: 56px; padding: 6px 8px; }
-  [data-sketch] .phone_bar :is(h1, h2) { flex: 1; min-width: 0; margin: 0 8px; font-size: 20px; letter-spacing: -.3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  [data-sketch] .phone_body { grid-row: 2; min-height: 0; padding: 4px 16px 16px; overflow-y: auto; }
-  [data-sketch] .phone_body > p { margin: 0 0 12px; }
-  @media (min-width: 600px) { [data-sketch] .phone { border-inline: var(--sketch-stroke) solid var(--sketch-muted); } }
-  /* A plain box stands for a part that this pattern does not draw. It names the part, and the pattern that draws it. */
+body[data-sketch] { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
+[data-sketch] > [data-state] { flex: 1; min-height: 0; }
+[data-sketch] [data-screen] { height: 100%; }
+[data-sketch] .phone { position: relative; isolation: isolate; width: min(100%, 430px); height: 100%; margin: 0 auto; overflow: hidden; }
+[data-sketch] .phone_screen { position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--sketch-page); }
+[data-sketch] .phone_bar { grid-row: 1; display: flex; align-items: center; gap: 4px; min-height: 56px; padding: 6px 8px; }
+[data-sketch] .phone_bar :is(h1, h2) { flex: 1; min-width: 0; margin: 0 8px; font-size: 20px; letter-spacing: -.3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-sketch] .phone_body { grid-row: 2; min-height: 0; padding: 4px 16px 16px; overflow-y: auto; }
+[data-sketch] .phone_body > p { margin: 0 0 12px; }
+@media (min-width: 600px) { [data-sketch] .phone { border-inline: var(--sketch-stroke) solid var(--sketch-muted); } }
+/* A plain box stands for a part that this pattern does not draw. It names the part, and the pattern that draws it. */
   [data-sketch] .part_box { display: grid; place-content: center; justify-items: center; gap: 2px; min-height: 88px; padding: 12px; border: var(--sketch-stroke) solid var(--sketch-muted); border-radius: var(--sketch-wobble); text-align: center; text-decoration: none; }
-  [data-sketch] .part_box.fill { height: 100%; }
-  /* Each motion value below comes from transitions.json. */
+[data-sketch] .part_box.fill { height: 100%; }
+/* Each motion value below comes from transitions.json. */
   [data-sketch] { --phone_spring: linear(0 0%, 0.009 1.05%, 0.035 2.1%, 0.141 4.4%, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017 18.6%, 1.077 20.5%, 1.121 22.4%, 1.149 24.3%, 1.159 25.7%, 1.163 27.1%, 1.161 28.5%, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991 47.05%, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1 100%); --phone_out: cubic-bezier(0.23, 1, 0.32, 1); }
-  /* A pressed row or button shrinks and takes a soft fill while the finger is down. */
+/* A pressed row or button shrinks and takes a soft fill while the finger is down. */
   [data-sketch] .phone_press:active { background-color: var(--sketch-wash); transform: scale(0.96); }
-  @media (prefers-reduced-motion: no-preference) { [data-sketch] .phone_press { transition: transform 120ms var(--phone_out), background-color 120ms var(--phone_out); } }
-  /* A screen that opens comes in from the right, and the screen before it leaves to the left. Back plays the opposite. */
+@media (prefers-reduced-motion: no-preference) { [data-sketch] .phone_press { transition: transform 120ms var(--phone_out), background-color 120ms var(--phone_out); } }
+/* A screen that opens comes in from the right, and the screen before it leaves to the left. Back plays the opposite. */
   [data-sketch] .phone_ghost { pointer-events: none; }
-  @media (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) {
     [data-sketch] .phone_screen.enter_push { animation: push-enter 520ms var(--phone_spring); }
     [data-sketch] .phone_screen.exit_push { animation: push-exit 520ms var(--phone_spring) forwards; }
     [data-sketch] .phone_screen.enter_back { animation: back-enter 520ms var(--phone_spring); }
     [data-sketch] .phone_screen.exit_back { animation: back-exit 520ms var(--phone_spring) forwards; }
   }
-  @keyframes push-enter { from { transform: translateX(100%); } }
-  @keyframes push-exit { to { transform: translateX(-100%); } }
-  @keyframes back-enter { from { transform: translateX(-100%); } }
-  @keyframes back-exit { to { transform: translateX(100%); } }
-  /* The tree: each thread hangs from a line that starts under the mark of its channel. */
+@keyframes push-enter { from { transform: translateX(100%); } }
+@keyframes push-exit { to { transform: translateX(-100%); } }
+@keyframes back-enter { from { transform: translateX(-100%); } }
+@keyframes back-exit { to { transform: translateX(100%); } }
+/* The tree: each thread hangs from a line that starts under the mark of its channel. */
   [data-sketch] :is(.tree_channels, .tree_threads) { margin: 0; padding: 0; list-style: none; }
-  [data-sketch] .tree_channels > li { margin-bottom: 12px; }
-  [data-sketch] .tree_line { display: flex; align-items: center; }
-  [data-sketch] .tree_row { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 44px; padding: 4px 8px; border-radius: var(--sketch-wobble); text-decoration: none; }
-  [data-sketch] .tree_row:hover { background: var(--sketch-wash); }
-  [data-sketch] .tree_row[aria-current] { background: var(--sketch-wash); font-weight: 600; }
-  [data-sketch] .tree_mark { flex: none; width: 20px; text-align: center; font-size: 18px; font-weight: 600; }
-  [data-sketch] .tree_name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  [data-sketch] .tree_threads { position: relative; margin-left: 17px; padding-left: 16px; border-left: var(--sketch-stroke) solid var(--sketch-muted); }
-  [data-sketch] .tree_threads > li { position: relative; }
-  [data-sketch] .tree_threads > li::before { content: ""; position: absolute; left: -16px; top: 50%; width: 12px; border-top: var(--sketch-stroke) solid var(--sketch-muted); }
-  /* The line stops at the last thread. */
+[data-sketch] .tree_channels > li { margin-bottom: 12px; }
+[data-sketch] .tree_line { display: flex; align-items: center; }
+[data-sketch] .tree_row { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 44px; padding: 4px 8px; border-radius: var(--sketch-wobble); text-decoration: none; }
+[data-sketch] .tree_row:hover { background: var(--sketch-wash); }
+[data-sketch] .tree_row[aria-current] { background: var(--sketch-wash); font-weight: 600; }
+[data-sketch] .tree_mark { flex: none; width: 20px; text-align: center; font-size: 18px; font-weight: 600; }
+[data-sketch] .tree_name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-sketch] .tree_threads { position: relative; margin-left: 17px; padding-left: 16px; border-left: var(--sketch-stroke) solid var(--sketch-muted); }
+[data-sketch] .tree_threads > li { position: relative; }
+[data-sketch] .tree_threads > li::before { content: ""; position: absolute; left: -16px; top: 50%; width: 12px; border-top: var(--sketch-stroke) solid var(--sketch-muted); }
+/* The line stops at the last thread. */
   [data-sketch] .tree_threads > li:last-child::after { content: ""; position: absolute; left: -19px; top: calc(50% + var(--sketch-stroke)); bottom: 0; width: 5px; background: var(--sketch-page); }
-  [data-sketch] .tree_count { flex: none; min-width: 24px; padding: 1px 7px; border-radius: 12px; text-align: center; }
-
-  /* Variation collapsible */
+[data-sketch] .tree_count { flex: none; min-width: 24px; padding: 1px 7px; border-radius: 12px; text-align: center; }
+/* Variation collapsible */
     /* A button before the channel hides and shows its threads. */
     [data-sketch] .tree_fold { margin-left: -8px; }
-    [data-sketch] .tree_fold[aria-expanded] { background: none; }
-    [data-sketch] .tree_fold[aria-expanded]:hover { background: var(--sketch-wash); }
-    [data-sketch] .tree_fold[aria-expanded="false"] svg { transform: rotate(-90deg); }
-    [data-sketch] .tree_folding .tree_threads { margin-left: 53px; }
-    [data-sketch] .tree_gap { flex: none; width: 36px; }
-  /* Variation side-pane */
+[data-sketch] .tree_fold[aria-expanded] { background: none; }
+[data-sketch] .tree_fold[aria-expanded]:hover { background: var(--sketch-wash); }
+[data-sketch] .tree_fold[aria-expanded="false"] svg { transform: rotate(-90deg); }
+[data-sketch] .tree_folding .tree_threads { margin-left: 53px; }
+[data-sketch] .tree_gap { flex: none; width: 36px; }
+/* Variation side-pane */
     [data-sketch] { --phone_out: cubic-bezier(0.23, 1, 0.32, 1); }
-    /* The tree stays beside the page of the thread. */
+/* The tree stays beside the page of the thread. */
     [data-sketch] .phone.tree_panes { display: grid; grid-template: minmax(0, 1fr) / minmax(150px, 44%) minmax(0, 1fr); width: min(100%, 860px); }
-    [data-sketch] .tree_panes > .phone_screen { position: static; min-width: 0; }
-    [data-sketch] .tree_panes > .phone_screen + .phone_screen { border-left: var(--sketch-stroke) solid var(--sketch-muted); }
-    [data-sketch] .tree_panes .phone_body { padding-inline: 8px; }
-    @media (min-width: 600px) {
+[data-sketch] .tree_panes > .phone_screen { position: static; min-width: 0; }
+[data-sketch] .tree_panes > .phone_screen + .phone_screen { border-left: var(--sketch-stroke) solid var(--sketch-muted); }
+[data-sketch] .tree_panes .phone_body { padding-inline: 8px; }
+@media (min-width: 600px) {
       [data-sketch] .phone.tree_panes { grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); }
       [data-sketch] .tree_panes .phone_body { padding-inline: 16px; }
     }
 </style>
 <body data-sketch>
-
 <section data-state="tree">
   <div data-screen="thread_tree"></div>
 </section>
@@ -87,8 +85,6 @@
 <section data-state="empty">
   <div data-screen="thread_tree" data-show="empty"></div>
 </section>
-
-<!-- The tree is one screen of the phone, and a row opens the page of its thread. -->
 <template id="thread_tree">
 <div class="phone">
   <main class="phone_screen" data-part="!thread">
@@ -138,8 +134,6 @@
   </main>
 </div>
 </template>
-
-
 <template id="thread_tree_collapsible">
 <div class="phone">
   <main class="phone_screen" data-part="!collapsible-thread">
@@ -231,37 +225,7 @@
   </main>
 </div>
 </template>
-
-
-<section data-state="collapsible-tree">
-<div data-screen="thread_tree_collapsible"></div>
-</section>
-<section data-state="collapsible-thread">
-<div data-screen="thread_tree_collapsible" data-show="collapsible-thread"></div>
-</section>
-<section data-state="collapsible-tree-selected">
-<div data-screen="thread_tree_collapsible" data-show="selected"></div>
-</section>
-<section data-state="collapsible-empty">
-<div data-screen="thread_tree_collapsible" data-show="collapsible-empty"></div>
-</section>
-<section data-state="side-pane-tree">
-<div data-screen="thread_panes"></div>
-</section>
-<section data-state="side-pane-thread">
-<div data-screen="thread_panes" data-show="side-pane-thread"></div>
-</section>
-<section data-state="side-pane-empty">
-<div data-screen="thread_panes" data-show="side-pane-empty"></div>
-</section>
-
 <script>
-/* The screens of a pattern sketch. This script runs before the kit script.
-   A block with data-screen takes a copy of the <template> with that id. Its data-show names the parts that the state shows.
-   In a template, data-part="name" shows an element only with that part, and "!name" only without it.
-   data-current-in marks the open row.
-   A link to "#state" and a button with data-go change the state. data-move names the transition that the change plays.
-   After the change, the element whose data-focus names a shown part takes the focus. */
 (() => {
   const has_part = (shown, names) => {
     const list = names.split(' ').filter(Boolean), wanted = list.filter(name => name[0] !== '!');
@@ -315,7 +279,8 @@
     if (target) target.focus({preventScroll: true});
   }));
 })();
-/* push and back: a copy of the screen that the reader leaves moves out, while the new screen moves in. */
+</script>
+<script>
 (() => {
   const slide = kind => (from, to) => {
     const ghost = from.querySelector('.phone_screen:not([hidden])').cloneNode(true);
@@ -330,7 +295,8 @@
   pattern_moves.push = slide('push');
   pattern_moves.back = slide('back');
 })();
-/* The page takes the name of the row that opens it, and the tree marks that row. */
+</script>
+<script>
 (() => {
   const marked = [...document.querySelectorAll('[data-screen]')].filter(block => block.querySelector('.tree_row[aria-current]'));
   document.addEventListener('click', event => {

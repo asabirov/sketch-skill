@@ -8,8 +8,8 @@ Row opens: no rows. The card holds steps, and it holds no records.
 
 Each variation is for the owner to confirm.
 
-- `card`: the steps take days or weeks, and some steps wait for the provider.
-- `page`: the person can do all steps in one sitting, directly after the sign-up.
+- `card`: the steps take days or weeks, and some steps wait for the provider. File: sketch.html.
+- `page`: the person can do all steps in one sitting, directly after the sign-up. File: sketch.html.
 
 Related: `account/email-code-signup` and `account/live-preview-signup` are the steps of a sign-up in one sitting. This card is for steps that take weeks, on the home page of an account that already works. `analytics/dashboard-grid` is the home page that holds the card above its other cards. `layouts/app-frame` is the frame around the page.
 

@@ -290,6 +290,124 @@ def check_names(root):
     return sorted(findings)
 
 
+def variation_names(md_text):
+    """Return the ordered variation names of a pattern.md.
+
+    A `###` subsection names a variation. When the section has no such
+    subsection, each top-level bullet names a variation.
+    """
+    m = re.search(r'^## Variations\s*$', md_text, re.M)
+    if not m:
+        return []
+    rest = md_text[m.end():]
+    n = re.search(r'^## ', rest, re.M)
+    section = rest[:n.start()] if n else rest
+    top_bullets = []
+    subs = []
+    cur_h3 = None
+    for raw in section.splitlines():
+        line = raw.rstrip()
+        m3 = re.match(r'^###\s+`([^`]+)`', line)
+        if m3:
+            cur_h3 = m3.group(1)
+            if cur_h3 not in subs:
+                subs.append(cur_h3)
+            continue
+        mbul = re.match(r'^-\s+`([^`]+)`\s*:', line)
+        if mbul and cur_h3 is None:
+            name = mbul.group(1)
+            if name not in top_bullets:
+                top_bullets.append(name)
+    return subs if subs else top_bullets
+
+
+STYLE_BLOCK = re.compile(r"<style\b[^>]*>.*?</style\s*>", re.DOTALL)
+SCRIPT_BLOCK = re.compile(r"<script\b[^>]*>.*?</script\s*>", re.DOTALL)
+
+
+def state_ids(html_text):
+    """Return the set of data-state values that name a state.
+
+    A CSS selector such as [data-state="channel"] and a template literal such
+    as data-state="${state}" are not states, so style and script blocks go
+    first.
+    """
+    text = STYLE_BLOCK.sub("", html_text)
+    text = SCRIPT_BLOCK.sub("", text)
+    return set(re.findall(r'data-state="([a-z0-9-]+)"', text))
+
+
+def owns(name, state):
+    """Return True when the state belongs to the variation name."""
+    return state == name or state.startswith(name + "-")
+
+
+def check_variation_files(root):
+    """Fail when a pattern's variation files do not match its variations.
+
+    Each state-owning variation has its own sketch file. A state stays in one
+    file only. The base sketch holds the base states, or the first variation
+    when the pattern has no base states.
+    """
+    findings = []
+    for pattern_md in sorted(root.glob("*/*/pattern.md")):
+        rel = str(pattern_md.parent.relative_to(root))
+        names = variation_names(pattern_md.read_text(encoding="utf-8"))
+        if not names:
+            continue
+        sketch_files = {}
+        for path in sorted(pattern_md.parent.glob("sketch*.html")):
+            sketch_files[path.name] = state_ids(path.read_text(encoding="utf-8"))
+        if "sketch.html" not in sketch_files:
+            findings.append(f"{rel}: has variations but no sketch.html")
+            continue
+        for fname in sketch_files:
+            if fname == "sketch.html":
+                continue
+            stem = fname[len("sketch-"):-len(".html")]
+            if stem not in names:
+                findings.append(f"{rel}: {fname} names no variation")
+        state_file = {}
+        for fname, states in sketch_files.items():
+            for state in states:
+                if state in state_file:
+                    findings.append(f"{rel}: state {state} is in both {state_file[state]} and {fname}")
+                else:
+                    state_file[state] = fname
+        all_states = set(state_file)
+
+        def owner(state):
+            for name in names:
+                if owns(name, state):
+                    return name
+            return None
+
+        for fname, states in sketch_files.items():
+            if fname == "sketch.html":
+                continue
+            stem = fname[len("sketch-"):-len(".html")]
+            for state in states:
+                if owner(state) != stem:
+                    findings.append(f"{rel}: {fname} holds state {state}")
+        first = names[0]
+        sketch_states = sketch_files["sketch.html"]
+        base_in = {s for s in sketch_states if owner(s) is None}
+        var_in = {s for s in sketch_states if owner(s) is not None}
+        if base_in and var_in:
+            findings.append(f"{rel}: sketch.html mixes base and variation states")
+        for state in var_in:
+            if owner(state) != first:
+                findings.append(f"{rel}: sketch.html holds state {state} of a non-first variation")
+        has_base = any(owner(s) is None for s in all_states)
+        for idx, name in enumerate(names):
+            if not any(owner(s) == name for s in all_states):
+                continue
+            expected = "sketch.html" if (idx == 0 and not has_base) else f"sketch-{name}.html"
+            if expected not in sketch_files:
+                findings.append(f"{rel}: variation {name} has no {expected}")
+    return findings
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", help="library directory to check instead of the repository one")
@@ -297,6 +415,7 @@ def main(argv=None):
     root = pathlib.Path(args.root) if args.root else ROOT / "library"
     findings = check_tree(root)
     findings.extend(check_names(root))
+    findings.extend(check_variation_files(root))
     if findings:
         print("\n".join(findings), file=sys.stderr)
         return 1

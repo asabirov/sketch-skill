@@ -39,6 +39,7 @@ Related: `analytics/account-list` is the short list of accounts on an overview p
 ## Variations
 
 ### `recipients` — Parties to pay again
+File: sketch-recipients.html
 
 Best for: a business that pays the same parties again and again, where a person keeps the list of those parties, sees who got how much, and collects the tax documents of each party.
 

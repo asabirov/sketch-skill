@@ -18,63 +18,63 @@
 <title>Feature preview switcher</title>
 <link rel="stylesheet" href="../../../assets/sketch.css">
 <style>
-  /* One section of a public page: a column in the middle, with the same space above and below. */
+/* One section of a public page: a column in the middle, with the same space above and below. */
   [data-sketch] .band { display: grid; gap: 32px; width: 100%; max-width: 1000px; margin: 0 auto; padding: 48px 16px; }
-  [data-sketch] .band :is(h1, h2, h3, p) { margin: 0; }
-  [data-sketch] .band h2 { font-size: clamp(24px, 3.4vw, 32px); font-weight: 500; line-height: 1.2; text-wrap: balance; }
-  [data-sketch] .band h3 { font-size: 18px; font-weight: 600; line-height: 1.3; }
-  [data-sketch] .band_head { display: grid; gap: 16px; justify-items: center; text-align: center; }
-  [data-sketch] .band_head.start { justify-items: start; text-align: left; padding-top: 24px; border-top: 1px solid var(--sketch-muted); }
-  [data-sketch] .band_head p { max-width: 52ch; }
-  /* A picture of the product or a photo: the crossed box of the kit, with a fixed ratio so that no load moves the page. */
+[data-sketch] .band :is(h1, h2, h3, p) { margin: 0; }
+[data-sketch] .band h2 { font-size: clamp(24px, 3.4vw, 32px); font-weight: 500; line-height: 1.2; text-wrap: balance; }
+[data-sketch] .band h3 { font-size: 18px; font-weight: 600; line-height: 1.3; }
+[data-sketch] .band_head { display: grid; gap: 16px; justify-items: center; text-align: center; }
+[data-sketch] .band_head.start { justify-items: start; text-align: left; padding-top: 24px; border-top: 1px solid var(--sketch-muted); }
+[data-sketch] .band_head p { max-width: 52ch; }
+/* A picture of the product or a photo: the crossed box of the kit, with a fixed ratio so that no load moves the page. */
   [data-sketch] .pic { min-height: 0; aspect-ratio: 16 / 10; padding: 12px; text-align: center; }
-  /* New component: sketch-media-button. A round button on the corner of a film or a moving picture. */
+/* New component: sketch-media-button. A round button on the corner of a film or a moving picture. */
   [data-sketch] .sketch-media { position: relative; }
-  [data-sketch] .sketch-media-button { position: absolute; left: 12px; bottom: 12px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
-  [data-sketch] .sketch-media-button::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: var(--sketch-page); border: var(--sketch-stroke) solid var(--sketch-ink); }
-  [data-sketch] .sketch-media-button .sketch-icon { position: relative; width: 16px; height: 16px; }
-  [data-sketch] .sketch-media-button:hover::before { background: var(--sketch-wash); }
-  /* A button that changes in place holds 2 icons. It shows the icon of its next job. */
+[data-sketch] .sketch-media-button { position: absolute; left: 12px; bottom: 12px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+[data-sketch] .sketch-media-button::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: var(--sketch-page); border: var(--sketch-stroke) solid var(--sketch-ink); }
+[data-sketch] .sketch-media-button .sketch-icon { position: relative; width: 16px; height: 16px; }
+[data-sketch] .sketch-media-button:hover::before { background: var(--sketch-wash); }
+/* A button that changes in place holds 2 icons. It shows the icon of its next job. */
   [data-sketch] :is(.icon_a, .icon_b) { display: grid; position: relative; }
-  [data-sketch] [aria-pressed="true"] > .icon_a, [data-sketch] [aria-pressed="false"] > .icon_b { display: none; }
-  /* New component: sketch-link. A link in a line of text or below a field, with an optional glyph after its words. */
+[data-sketch] [aria-pressed="true"] > .icon_a, [data-sketch] [aria-pressed="false"] > .icon_b { display: none; }
+/* New component: sketch-link. A link in a line of text or below a field, with an optional glyph after its words. */
   [data-sketch] .sketch-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0; border: 0; background: none; text-decoration: underline; text-decoration-color: var(--sketch-muted); text-underline-offset: 3px; cursor: pointer; justify-self: start; }
-  [data-sketch] .sketch-link:hover { text-decoration-color: currentColor; }
-  [data-sketch] .sketch-link .sketch-icon { width: 16px; height: 16px; }
-  [data-sketch] .switcher { gap: 32px 48px; }
-  [data-sketch] .switcher_text { display: grid; gap: 32px; align-content: space-between; }
-  [data-sketch] .switcher_list { display: grid; }
-  /* The switcher rows are the kit class sketch-disclosure: one row per feature, its text opens in place.
+[data-sketch] .sketch-link:hover { text-decoration-color: currentColor; }
+[data-sketch] .sketch-link .sketch-icon { width: 16px; height: 16px; }
+[data-sketch] .switcher { gap: 32px 48px; }
+[data-sketch] .switcher_text { display: grid; gap: 32px; align-content: space-between; }
+[data-sketch] .switcher_list { display: grid; }
+/* The switcher rows are the kit class sketch-disclosure: one row per feature, its text opens in place.
      One item opens at a time; the data-open flag on the row is the open state. */
   [data-sketch] .sketch-disclosure { --open-time:300ms; --open-ease:cubic-bezier(0, 0, 0.2, 1); --turn-time:300ms; --turn-ease:cubic-bezier(0.4, 0, 0.2, 1); border-top: 1px solid var(--sketch-muted); }
-  [data-sketch] .sketch-disclosure h3 { font-size: 16px; font-weight: 400; }
-  [data-sketch] .sketch-disclosure h3 button { position: relative; display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 0; background: none; border: 0; text-align: left; cursor: pointer; }
-  [data-sketch] .sketch-disclosure h3 button > span { flex: 1; min-width: 0; }
-  [data-sketch] .sketch-disclosure h3 button:hover > span { text-decoration: underline; }
-  [data-sketch] .sketch-disclosure h3 button > .sketch-icon { flex: none; width: 18px; height: 18px; }
-  [data-sketch] .sketch-disclosure[data-open="true"] h3 button { font-weight: 600; }
-  [data-sketch] .sketch-disclosure[data-open="true"] h3 button::before { content: ""; position: absolute; left: -14px; top: 19px; width: 6px; height: 6px; border-radius: 50%; background: var(--sketch-ink); }
-  [data-sketch] .sketch-disclosure[data-open="true"] h3 button > .sketch-icon:last-child { rotate: 180deg; }
-  /* Each text keeps the height of 3 lines, so that the list keeps its height when a different item opens. */
+[data-sketch] .sketch-disclosure h3 { font-size: 16px; font-weight: 400; }
+[data-sketch] .sketch-disclosure h3 button { position: relative; display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 0; background: none; border: 0; text-align: left; cursor: pointer; }
+[data-sketch] .sketch-disclosure h3 button > span { flex: 1; min-width: 0; }
+[data-sketch] .sketch-disclosure h3 button:hover > span { text-decoration: underline; }
+[data-sketch] .sketch-disclosure h3 button > .sketch-icon { flex: none; width: 18px; height: 18px; }
+[data-sketch] .sketch-disclosure[data-open="true"] h3 button { font-weight: 600; }
+[data-sketch] .sketch-disclosure[data-open="true"] h3 button::before { content: ""; position: absolute; left: -14px; top: 19px; width: 6px; height: 6px; border-radius: 50%; background: var(--sketch-ink); }
+[data-sketch] .sketch-disclosure[data-open="true"] h3 button > .sketch-icon:last-child { rotate: 180deg; }
+/* Each text keeps the height of 3 lines, so that the list keeps its height when a different item opens. */
   [data-sketch] .collapse { display: grid; grid-template-rows: 0fr; }
-  [data-sketch] .sketch-disclosure[data-open="true"] .collapse { grid-template-rows: 1fr; }
-  [data-sketch] .collapse > div { min-height: 0; overflow: hidden; }
-  [data-sketch] .collapse p { min-height: calc(6em + 16px); padding-bottom: 16px; color: var(--sketch-muted); }
-  [data-sketch] .switcher .pic { position: relative; aspect-ratio: 1; height: 100%; width: 100%; background-color: var(--sketch-page); }
-  /* A control that got the focus from a pointer click shows no focus outline. The keyboard focus keeps the outline. */
+[data-sketch] .sketch-disclosure[data-open="true"] .collapse { grid-template-rows: 1fr; }
+[data-sketch] .collapse > div { min-height: 0; overflow: hidden; }
+[data-sketch] .collapse p { min-height: calc(6em + 16px); padding-bottom: 16px; color: var(--sketch-muted); }
+[data-sketch] .switcher .pic { position: relative; aspect-ratio: 1; height: 100%; width: 100%; background-color: var(--sketch-page); }
+/* A control that got the focus from a pointer click shows no focus outline. The keyboard focus keeps the outline. */
   [data-sketch] [data-pointer]:focus-visible { outline: 0; }
-  /* The run: a line above the open item grows for the time of the item. Then the next item opens. */
+/* The run: a line above the open item grows for the time of the item. Then the next item opens. */
   [data-sketch] .switcher .sketch-disclosure { position: relative; }
-  [data-sketch] .switcher .sketch-disclosure[data-open="true"]::after { content: ""; position: absolute; left: 0; top: -1px; width: 100%; height: 2px; background: var(--sketch-ink); transform-origin: 0 50%; scale: 0 1; }
-  /* The preview of the new item comes in over the preview of the last item. The last preview is a copy that the script removes. */
+[data-sketch] .switcher .sketch-disclosure[data-open="true"]::after { content: ""; position: absolute; left: 0; top: -1px; width: 100%; height: 2px; background: var(--sketch-ink); transform-origin: 0 50%; scale: 0 1; }
+/* The preview of the new item comes in over the preview of the last item. The last preview is a copy that the script removes. */
   [data-sketch] .switcher .sketch-media { --preview-time: 500ms; --preview-ease: cubic-bezier(0.22, 1, 0.36, 1); overflow: hidden; }
-  [data-sketch] .switcher .pic.pic_ghost { position: absolute; inset: 0; }
-  [data-sketch] .switcher .pic[data-enter="up"] { --enter-from: 100%; }
-  [data-sketch] .switcher .pic[data-enter="down"] { --enter-from: -100%; }
-  @keyframes run_line { to { scale: 1 1; } }
-  @keyframes preview_in { from { translate: 0 var(--enter-from); } }
-  @keyframes preview_out { to { scale: 0.92; opacity: 0; } }
-  @media (prefers-reduced-motion: no-preference) {
+[data-sketch] .switcher .pic.pic_ghost { position: absolute; inset: 0; }
+[data-sketch] .switcher .pic[data-enter="up"] { --enter-from: 100%; }
+[data-sketch] .switcher .pic[data-enter="down"] { --enter-from: -100%; }
+@keyframes run_line { to { scale: 1 1; } }
+@keyframes preview_in { from { translate: 0 var(--enter-from); } }
+@keyframes preview_out { to { scale: 0.92; opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
     /* A state with data-still has no transition. The page script uses it to give a part its look in the last state. */
     [data-sketch] [data-state]:not([data-still]) .sketch-disclosure-body { transition: grid-template-rows var(--open-time) var(--open-ease); }
     [data-sketch] [data-state]:not([data-still]) .sketch-disclosure h3 button > .sketch-icon:last-child { transition: rotate var(--turn-time) var(--turn-ease); }
@@ -83,72 +83,40 @@
     [data-sketch] .switcher .pic[data-enter] { animation: preview_in var(--preview-time) var(--preview-ease); }
     [data-sketch] .switcher .pic.pic_ghost { animation: preview_out var(--preview-time) var(--preview-ease) forwards; }
   }
-  @media (min-width: 800px) {
+@media (min-width: 800px) {
     [data-sketch] .switcher { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); padding-left: 32px; }
     [data-sketch] .collapse p { min-height: calc(4.5em + 16px); }
   }
-
-  /* Variation tabs */
+/* Variation tabs */
     [data-sketch] .band_head h2 { max-width: 22ch; }
-    [data-sketch] .tabs_band { gap: 24px; }
-    [data-sketch] .preview_tabs { justify-content: safe center; border-bottom: 1px solid var(--sketch-muted); }
-    [data-sketch] .tabs_band .pic { aspect-ratio: 16 / 5; }
-    /* The caption keeps the height of the longest caption, so that the page keeps its height. */
-    [data-sketch] .tabs_caption { display: grid; gap: 4px; justify-items: center; align-content: start; min-height: 104px; text-align: center; }
-    [data-sketch] .tabs_caption p { max-width: 40ch; color: var(--sketch-muted); }
-    @media (max-width: 599px) {
+[data-sketch] .tabs_band .pic { aspect-ratio: 16 / 5; }
+@media (max-width: 599px) {
       [data-sketch] .tabs_band .pic { aspect-ratio: 4 / 3; }
       [data-sketch] .tabs_caption { min-height: 128px; }
     }
-  /* Variation steps-carousel */
+/* Variation steps-carousel */
     /* New component: sketch-icon-button soft. A small round icon button with a wash. Its target is 44 px. */
     [data-sketch] .sketch-icon-button.soft { position: relative; width: 32px; height: 32px; min-width: 0; min-height: 0; border-radius: 50%; background: var(--sketch-wash); }
-    [data-sketch] .sketch-icon-button.soft::after { content: ""; position: absolute; inset: -6px; }
-    [data-sketch] .sketch-icon-button.soft:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
-    [data-sketch] .sketch-icon-button.soft .sketch-icon { width: 16px; height: 16px; }
-    [data-sketch] .tour_pic { aspect-ratio: 16 / 7; }
-    [data-sketch] .tour_steps { display: grid; gap: 8px 24px; }
-    [data-sketch] .tour_step { display: grid; gap: 4px; align-content: start; padding: 8px 0; background: none; border: 0; text-align: left; color: var(--sketch-muted); cursor: pointer; }
-    [data-sketch] .tour_step strong { font-weight: 500; }
-    [data-sketch] .tour_step:hover, [data-sketch] .tour_step[aria-current="true"] { color: var(--sketch-ink); }
-    [data-sketch] .tour_step[aria-current="true"] strong { font-weight: 600; }
-    [data-sketch] .tour_foot { gap: 12px; }
-    [data-sketch] .tour_position { margin: 0 12px 0 0; font-variant-numeric: tabular-nums; }
-    [data-sketch] .tour_number { display: inline-block; overflow: hidden; vertical-align: bottom; }
-    [data-sketch] .tour_number b { display: inline-block; font-weight: 400; }
-    [data-sketch] .sketch-icon-button.soft:disabled { opacity: .4; cursor: not-allowed; }
-    @keyframes P9cRfq_in-from-below { from { transform: translateY(100%); } }
-      [data-sketch] [data-from]:not([data-from=""]) .tour_number b { animation: P9cRfq_in-from-below 500ms cubic-bezier(0.33, 1, 0.68, 1); }
-    @media (min-width: 700px) {
-      [data-sketch] .tour_steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    }
-  /* Variation wide-slides */
+[data-sketch] .sketch-icon-button.soft::after { content: ""; position: absolute; inset: -6px; }
+[data-sketch] .sketch-icon-button.soft:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+[data-sketch] .sketch-icon-button.soft .sketch-icon { width: 16px; height: 16px; }
+[data-sketch] .sketch-icon-button.soft:disabled { opacity: .4; cursor: not-allowed; }
+@keyframes P9cRfq_in-from-below { from { transform: translateY(100%); } }
+/* Variation wide-slides */
     /* New component: sketch-icon-button soft. A small round icon button with a wash. Its target is 44 px. */
     [data-sketch] .sketch-icon-button.soft { position: relative; width: 32px; height: 32px; min-width: 0; min-height: 0; border-radius: 50%; background: var(--sketch-wash); }
-    [data-sketch] .sketch-icon-button.soft::after { content: ""; position: absolute; inset: -6px; }
-    [data-sketch] .sketch-icon-button.soft:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
-    [data-sketch] .sketch-icon-button.soft .sketch-icon { width: 16px; height: 16px; }
-    [data-sketch] .wide_band { max-width: none; padding-inline: 0; }
-    [data-sketch] .wide_band .band_head { padding-inline: 16px; }
-    /* The window is as wide as the page, so that the next slide shows at its edge. The track moves by one slide for each step. */
-    [data-sketch] .wide_window { --slide: min(968px, 100vw - 56px); overflow: hidden; }
-    [data-sketch] .wide_track { display: flex; gap: 16px; padding-inline: max(16px, (100% - 968px) / 2); translate: calc(var(--at) * -1 * (var(--slide) + 16px)); }
-    [data-sketch] .wide_slide { flex: 0 0 var(--slide); display: grid; gap: 16px; align-items: center; padding: 24px; background: var(--sketch-wash); border-radius: var(--sketch-wobble); }
-    [data-sketch] .wide_slide > p { max-width: 22ch; font-size: clamp(18px, 2.4vw, 22px); line-height: 1.3; }
-    [data-sketch] .wide_slide .pic { aspect-ratio: 4 / 3; background-color: var(--sketch-page); }
-    [data-sketch] .wide_foot { gap: 12px; width: 100%; max-width: 1000px; margin: 0 auto; padding-inline: 16px; }
-    [data-sketch] .wide_position { margin: 0 12px 0 0; font-variant-numeric: tabular-nums; }
-    [data-sketch] .sketch-icon-button.soft:disabled { opacity: .4; cursor: not-allowed; }
-    @media (min-width: 700px) {
-      [data-sketch] .wide_slide { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; padding: 32px 32px 32px 48px; }
-    }
+[data-sketch] .sketch-icon-button.soft::after { content: ""; position: absolute; inset: -6px; }
+[data-sketch] .sketch-icon-button.soft:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+[data-sketch] .sketch-icon-button.soft .sketch-icon { width: 16px; height: 16px; }
+[data-sketch] .wide_band .band_head { padding-inline: 16px; }
+[data-sketch] .wide_slide .pic { aspect-ratio: 4 / 3; background-color: var(--sketch-page); }
+[data-sketch] .sketch-icon-button.soft:disabled { opacity: .4; cursor: not-allowed; }
 </style>
 <body data-sketch>
 <section data-state="default"></section>
 <section data-state="item-open"></section>
 <section data-state="item-open-3"></section>
 <section data-state="item-open-4"></section>
-
 <template id="page">
   <main class="band switcher">
     <div class="switcher_text">
@@ -186,144 +154,42 @@
     </div>
   </main>
 </template>
-
-
-<section data-state="tabs-default">
-  <main class="band tabs_band">
-    <div class="band_head"><h2>Grow with tools that keep your team in control</h2></div>
-    <div class="sketch-tabs preview_tabs" role="tablist" aria-label="Areas of the product" data-anchor="tabs"><button type="button" role="tab" id="tab_default_default" aria-selected="true" tabindex="0" data-go="tabs-default" data-key="default">Boards</button><button type="button" role="tab" id="tab_default_people" aria-selected="false" tabindex="-1" data-go="tabs-people" data-key="people">People</button><button type="button" role="tab" id="tab_default_reports" aria-selected="false" tabindex="-1" data-go="tabs-reports" data-key="reports">Reports</button><button type="button" role="tab" id="tab_default_rules" aria-selected="false" tabindex="-1" data-go="tabs-rules" data-key="rules">Rules</button></div>
-    <div class="sketch-stack" role="tabpanel" aria-labelledby="tab_default_default">
-      <div class="sketch-placeholder pic" data-anchor="preview">Preview of the product: boards</div>
-      <div class="tabs_caption"><h3>Boards for your team</h3><p>Add each board that you need, one at a time or many from a template.</p></div>
-    </div>
-  </main>
-</section>
-<section data-state="tabs-people">
-  <main class="band tabs_band">
-    <div class="band_head"><h2>Grow with tools that keep your team in control</h2></div>
-    <div class="sketch-tabs preview_tabs" role="tablist" aria-label="Areas of the product" data-anchor="tabs"><button type="button" role="tab" id="tab_people_default" aria-selected="false" tabindex="-1" data-go="tabs-default" data-key="default">Boards</button><button type="button" role="tab" id="tab_people_people" aria-selected="true" tabindex="0" data-go="tabs-people" data-key="people">People</button><button type="button" role="tab" id="tab_people_reports" aria-selected="false" tabindex="-1" data-go="tabs-reports" data-key="reports">Reports</button><button type="button" role="tab" id="tab_people_rules" aria-selected="false" tabindex="-1" data-go="tabs-rules" data-key="rules">Rules</button></div>
-    <div class="sketch-stack" role="tabpanel" aria-labelledby="tab_people_people">
-      <div class="sketch-placeholder pic" data-anchor="preview">Preview of the product: people</div>
-      <div class="tabs_caption"><h3>The right access for each person</h3><p>Give a person a role in one step, and change it when the team changes.</p></div>
-    </div>
-  </main>
-</section>
-<section data-state="tabs-reports">
-  <main class="band tabs_band">
-    <div class="band_head"><h2>Grow with tools that keep your team in control</h2></div>
-    <div class="sketch-tabs preview_tabs" role="tablist" aria-label="Areas of the product" data-anchor="tabs"><button type="button" role="tab" id="tab_reports_default" aria-selected="false" tabindex="-1" data-go="tabs-default" data-key="default">Boards</button><button type="button" role="tab" id="tab_reports_people" aria-selected="false" tabindex="-1" data-go="tabs-people" data-key="people">People</button><button type="button" role="tab" id="tab_reports_reports" aria-selected="true" tabindex="0" data-go="tabs-reports" data-key="reports">Reports</button><button type="button" role="tab" id="tab_reports_rules" aria-selected="false" tabindex="-1" data-go="tabs-rules" data-key="rules">Rules</button></div>
-    <div class="sketch-stack" role="tabpanel" aria-labelledby="tab_reports_reports">
-      <div class="sketch-placeholder pic" data-anchor="preview">Preview of the product: reports</div>
-      <div class="tabs_caption"><h3>One report for each project</h3><p>See what moved, what waits and what is late on one page.</p></div>
-    </div>
-  </main>
-</section>
-<section data-state="tabs-rules">
-  <main class="band tabs_band">
-    <div class="band_head"><h2>Grow with tools that keep your team in control</h2></div>
-    <div class="sketch-tabs preview_tabs" role="tablist" aria-label="Areas of the product" data-anchor="tabs"><button type="button" role="tab" id="tab_rules_default" aria-selected="false" tabindex="-1" data-go="tabs-default" data-key="default">Boards</button><button type="button" role="tab" id="tab_rules_people" aria-selected="false" tabindex="-1" data-go="tabs-people" data-key="people">People</button><button type="button" role="tab" id="tab_rules_reports" aria-selected="false" tabindex="-1" data-go="tabs-reports" data-key="reports">Reports</button><button type="button" role="tab" id="tab_rules_rules" aria-selected="true" tabindex="0" data-go="tabs-rules" data-key="rules">Rules</button></div>
-    <div class="sketch-stack" role="tabpanel" aria-labelledby="tab_rules_rules">
-      <div class="sketch-placeholder pic" data-anchor="preview">Preview of the product: rules</div>
-      <div class="tabs_caption"><h3>Rules that do the routine work</h3><p>Move, assign and remind with no manual step.</p></div>
-    </div>
-  </main>
-</section>
-<section data-state="steps-carousel-default">
-  <main class="band">
-    <div class="band_head"><h2>Hand work over with no loss</h2></div>
-    <div class="sketch-media" data-anchor="picture"><div class="sketch-placeholder pic tour_pic">Preview of step 1: safe and simple hand-offs</div><button type="button" class="sketch-media-button" data-press aria-pressed="false" aria-label="Play the preview" data-label="Play the preview" data-pressed-label="Pause the preview"><span class="icon_a"><i data-glyph="play"></i></span><span class="icon_b"><i data-glyph="pause"></i></span></button></div>
-    <div class="tour_steps"><button type="button" class="tour_step" data-go="steps-carousel-default" data-key="step-0" aria-current="true"><strong>Safe and simple hand-offs</strong><span>Give a task to a person or a team, with the facts that they need.</span></button><button type="button" class="tour_step" data-go="steps-carousel-slide-next" data-key="step-1"><strong>From request to plan in seconds</strong><span>Send a request through a form, and [Product] fills in the task for you.</span></button><button type="button" class="tour_step" data-go="steps-carousel-slide-pick" data-key="step-2"><strong>Easy work with clients</strong><span>Share one board with a client, with no cost for a guest seat.</span></button></div>
-    <div class="sketch-row tour_foot" data-anchor="foot">
-      <p class="tour_position" aria-live="polite"><span class="tour_number"><b>01</b></span> / 03</p>
-      <button type="button" class="sketch-icon-button soft" aria-label="Step before" data-key="prev" disabled><i data-icon="arrow-left"></i></button>
-      <button type="button" class="sketch-icon-button soft" aria-label="Next step" data-key="next" data-go="steps-carousel-slide-next"><i data-icon="arrow-right"></i></button>
-    </div>
-  </main>
-</section>
-<section data-state="steps-carousel-slide-next">
-  <main class="band">
-    <div class="band_head"><h2>Hand work over with no loss</h2></div>
-    <div class="sketch-media" data-anchor="picture"><div class="sketch-placeholder pic tour_pic">Preview of step 2: from request to plan in seconds</div><button type="button" class="sketch-media-button" data-press aria-pressed="false" aria-label="Play the preview" data-label="Play the preview" data-pressed-label="Pause the preview"><span class="icon_a"><i data-glyph="play"></i></span><span class="icon_b"><i data-glyph="pause"></i></span></button></div>
-    <div class="tour_steps"><button type="button" class="tour_step" data-go="steps-carousel-default" data-key="step-0"><strong>Safe and simple hand-offs</strong><span>Give a task to a person or a team, with the facts that they need.</span></button><button type="button" class="tour_step" data-go="steps-carousel-slide-next" data-key="step-1" aria-current="true"><strong>From request to plan in seconds</strong><span>Send a request through a form, and [Product] fills in the task for you.</span></button><button type="button" class="tour_step" data-go="steps-carousel-slide-pick" data-key="step-2"><strong>Easy work with clients</strong><span>Share one board with a client, with no cost for a guest seat.</span></button></div>
-    <div class="sketch-row tour_foot" data-anchor="foot">
-      <p class="tour_position" aria-live="polite"><span class="tour_number"><b>02</b></span> / 03</p>
-      <button type="button" class="sketch-icon-button soft" aria-label="Step before" data-key="prev" data-go="steps-carousel-default"><i data-icon="arrow-left"></i></button>
-      <button type="button" class="sketch-icon-button soft" aria-label="Next step" data-key="next" data-go="steps-carousel-slide-pick"><i data-icon="arrow-right"></i></button>
-    </div>
-  </main>
-</section>
-<section data-state="steps-carousel-slide-pick">
-  <main class="band">
-    <div class="band_head"><h2>Hand work over with no loss</h2></div>
-    <div class="sketch-media" data-anchor="picture"><div class="sketch-placeholder pic tour_pic">Preview of step 3: easy work with clients</div><button type="button" class="sketch-media-button" data-press aria-pressed="false" aria-label="Play the preview" data-label="Play the preview" data-pressed-label="Pause the preview"><span class="icon_a"><i data-glyph="play"></i></span><span class="icon_b"><i data-glyph="pause"></i></span></button></div>
-    <div class="tour_steps"><button type="button" class="tour_step" data-go="steps-carousel-default" data-key="step-0"><strong>Safe and simple hand-offs</strong><span>Give a task to a person or a team, with the facts that they need.</span></button><button type="button" class="tour_step" data-go="steps-carousel-slide-next" data-key="step-1"><strong>From request to plan in seconds</strong><span>Send a request through a form, and [Product] fills in the task for you.</span></button><button type="button" class="tour_step" data-go="steps-carousel-slide-pick" data-key="step-2" aria-current="true"><strong>Easy work with clients</strong><span>Share one board with a client, with no cost for a guest seat.</span></button></div>
-    <div class="sketch-row tour_foot" data-anchor="foot">
-      <p class="tour_position" aria-live="polite"><span class="tour_number"><b>03</b></span> / 03</p>
-      <button type="button" class="sketch-icon-button soft" aria-label="Step before" data-key="prev" data-go="steps-carousel-slide-next"><i data-icon="arrow-left"></i></button>
-      <button type="button" class="sketch-icon-button soft" aria-label="Next step" data-key="next" disabled><i data-icon="arrow-right"></i></button>
-    </div>
-  </main>
-</section>
-<section data-state="wide-slides-default">
-  <main class="band wide_band">
-    <div class="band_head"><h2>Grow with no loss of control</h2><p>Put the routine work on rules while your team grows.</p></div>
-    <div class="wide_window" data-anchor="window"><div class="wide_track" data-part="track" data-open="0" style="--at:0"><article class="wide_slide" aria-label="Slide 1 of 3"><p>Send a receipt by email or by text, and [Product] puts it on its task.</p><div class="sketch-media"><div class="sketch-placeholder pic">Preview: a receipt on a phone</div><button type="button" class="sketch-media-button" data-press aria-pressed="false" aria-label="Play the preview" data-label="Play the preview" data-pressed-label="Pause the preview"><span class="icon_a"><i data-glyph="play"></i></span><span class="icon_b"><i data-glyph="pause"></i></span></button></div></article><article class="wide_slide" inert aria-label="Slide 2 of 3"><p>Link your calendar, and each date of a plan shows next to your meetings.</p><div class="sketch-media"><div class="sketch-placeholder pic">Preview: a calendar</div></div></article><article class="wide_slide" inert aria-label="Slide 3 of 3"><p>Ask for a report in plain words, and get it as a page that you can share.</p><div class="sketch-media"><div class="sketch-placeholder pic">Preview: a report</div><button type="button" class="sketch-media-button" data-press aria-pressed="false" aria-label="Play the preview" data-label="Play the preview" data-pressed-label="Pause the preview"><span class="icon_a"><i data-glyph="play"></i></span><span class="icon_b"><i data-glyph="pause"></i></span></button></div></article></div></div>
-    <div class="sketch-row wide_foot" data-anchor="foot">
-      <p class="wide_position" aria-live="polite">01 / 03</p>
-      <button type="button" class="sketch-icon-button soft" aria-label="Slide before" data-key="prev" disabled><i data-icon="arrow-left"></i></button>
-      <button type="button" class="sketch-icon-button soft" aria-label="Next slide" data-key="next" data-go="wide-slides-next"><i data-icon="arrow-right"></i></button>
-    </div>
-  </main>
-</section>
-<section data-state="wide-slides-next">
-  <main class="band wide_band">
-    <div class="band_head"><h2>Grow with no loss of control</h2><p>Put the routine work on rules while your team grows.</p></div>
-    <div class="wide_window" data-anchor="window"><div class="wide_track" data-part="track" data-open="1" style="--at:1"><article class="wide_slide" inert aria-label="Slide 1 of 3"><p>Send a receipt by email or by text, and [Product] puts it on its task.</p><div class="sketch-media"><div class="sketch-placeholder pic">Preview: a receipt on a phone</div><button type="button" class="sketch-media-button" data-press aria-pressed="false" aria-label="Play the preview" data-label="Play the preview" data-pressed-label="Pause the preview"><span class="icon_a"><i data-glyph="play"></i></span><span class="icon_b"><i data-glyph="pause"></i></span></button></div></article><article class="wide_slide" aria-label="Slide 2 of 3"><p>Link your calendar, and each date of a plan shows next to your meetings.</p><div class="sketch-media"><div class="sketch-placeholder pic">Preview: a calendar</div></div></article><article class="wide_slide" inert aria-label="Slide 3 of 3"><p>Ask for a report in plain words, and get it as a page that you can share.</p><div class="sketch-media"><div class="sketch-placeholder pic">Preview: a report</div><button type="button" class="sketch-media-button" data-press aria-pressed="false" aria-label="Play the preview" data-label="Play the preview" data-pressed-label="Pause the preview"><span class="icon_a"><i data-glyph="play"></i></span><span class="icon_b"><i data-glyph="pause"></i></span></button></div></article></div></div>
-    <div class="sketch-row wide_foot" data-anchor="foot">
-      <p class="wide_position" aria-live="polite">02 / 03</p>
-      <button type="button" class="sketch-icon-button soft" aria-label="Slide before" data-key="prev" data-go="wide-slides-default"><i data-icon="arrow-left"></i></button>
-      <button type="button" class="sketch-icon-button soft" aria-label="Next slide" data-key="next" data-go="wide-slides-last"><i data-icon="arrow-right"></i></button>
-    </div>
-  </main>
-</section>
-<section data-state="wide-slides-last">
-  <main class="band wide_band">
-    <div class="band_head"><h2>Grow with no loss of control</h2><p>Put the routine work on rules while your team grows.</p></div>
-    <div class="wide_window" data-anchor="window"><div class="wide_track" data-part="track" data-open="2" style="--at:2"><article class="wide_slide" inert aria-label="Slide 1 of 3"><p>Send a receipt by email or by text, and [Product] puts it on its task.</p><div class="sketch-media"><div class="sketch-placeholder pic">Preview: a receipt on a phone</div><button type="button" class="sketch-media-button" data-press aria-pressed="false" aria-label="Play the preview" data-label="Play the preview" data-pressed-label="Pause the preview"><span class="icon_a"><i data-glyph="play"></i></span><span class="icon_b"><i data-glyph="pause"></i></span></button></div></article><article class="wide_slide" inert aria-label="Slide 2 of 3"><p>Link your calendar, and each date of a plan shows next to your meetings.</p><div class="sketch-media"><div class="sketch-placeholder pic">Preview: a calendar</div></div></article><article class="wide_slide" aria-label="Slide 3 of 3"><p>Ask for a report in plain words, and get it as a page that you can share.</p><div class="sketch-media"><div class="sketch-placeholder pic">Preview: a report</div><button type="button" class="sketch-media-button" data-press aria-pressed="false" aria-label="Play the preview" data-label="Play the preview" data-pressed-label="Pause the preview"><span class="icon_a"><i data-glyph="play"></i></span><span class="icon_b"><i data-glyph="pause"></i></span></button></div></article></div></div>
-    <div class="sketch-row wide_foot" data-anchor="foot">
-      <p class="wide_position" aria-live="polite">03 / 03</p>
-      <button type="button" class="sketch-icon-button soft" aria-label="Slide before" data-key="prev" data-go="wide-slides-next"><i data-icon="arrow-left"></i></button>
-      <button type="button" class="sketch-icon-button soft" aria-label="Next slide" data-key="next" disabled><i data-icon="arrow-right"></i></button>
-    </div>
-  </main>
-</section>
-
 <script>
-  // More icons than the kit has. The kit draws <i data-glyph="name"></i> from this list.
-  window.sketchGlyphs = { 'play': 'M8 5.5v13l11-6.5z', 'pause': 'M8 5v14M16 5v14' };
+window.sketchGlyphs = { 'play': 'M8 5.5v13l11-6.5z', 'pause': 'M8 5v14M16 5v14' };
 </script>
 <script src="../../../assets/sketch.js"></script>
 <script>
-  // The page script copies the template into each base state. A part with data-in stays only in the states that it names.
-  const sections = [...document.querySelectorAll('[data-state]')];
-  const shown_section = () => sections.find(section => !section.hidden);
-  const base_states = ['default', 'item-open', 'item-open-3', 'item-open-4'];
-  sections.filter(section => base_states.includes(section.dataset.state)).forEach(section => {
+const sections = [...document.querySelectorAll('[data-state]')];
+</script>
+<script>
+const shown_section = () => sections.find(section => !section.hidden);
+</script>
+<script>
+const base_states = ['default', 'item-open', 'item-open-3', 'item-open-4'];
+</script>
+<script>
+sections.filter(section => base_states.includes(section.dataset.state)).forEach(section => {
     const state = section.dataset.state;
     section.innerHTML = document.getElementById('page').innerHTML.replaceAll('__state__', state);
     section.querySelectorAll('[data-in]').forEach(part => { if (!part.dataset.in.split(' ').includes(state)) part.remove(); });
     section.querySelectorAll('[data-on]').forEach(part => { part.dataset.open = String(part.dataset.on.split(' ').includes(state)); });
   });
-  // The focus goes to the same control of the new state. After a pointer click, that control shows no focus outline.
-  const move_focus = (control, quiet) => {
+</script>
+<script>
+const move_focus = (control, quiet) => {
     if (!control) return;
     control.toggleAttribute('data-pointer', quiet);
     control.focus({ preventScroll: true });
   };
-  document.addEventListener('focusout', event => event.target.removeAttribute('data-pointer'));
-  // A control with data-go opens that state. The focus stays on the control with the same data-key.
-  let focus_key = null, focus_quiet = false;
-  document.addEventListener('click', event => {
+</script>
+<script>
+document.addEventListener('focusout', event => event.target.removeAttribute('data-pointer'));
+</script>
+<script>
+let focus_key = null, focus_quiet = false;
+</script>
+<script>
+document.addEventListener('click', event => {
     const control = event.target.closest('[data-go]');
     if (!control) return;
     event.preventDefault();
@@ -331,13 +197,18 @@
     focus_quiet = event.detail > 0;
     location.hash = control.dataset.go;
   });
-  addEventListener('hashchange', () => {
+</script>
+<script>
+addEventListener('hashchange', () => {
     if (focus_key) move_focus(shown_section().querySelector(`[data-key="${focus_key}"]`), focus_quiet);
     focus_key = null;
   });
-  // A part with data-part plays its change. It starts from its look in the last state.
-  let last_section = shown_section();
-  const play_change = () => {
+</script>
+<script>
+let last_section = shown_section();
+</script>
+<script>
+const play_change = () => {
     const section = shown_section();
     if (last_section && last_section !== section) {
       /* The parts take their look in the last state with no transition. If not, a style that the browser read before starts a transition back. */
@@ -355,50 +226,74 @@
     section.dataset.from = last_section ? last_section.dataset.state : '';
     last_section = section;
   };
-  addEventListener('hashchange', play_change);
-  // A button with data-press changes in place. Its 2 labels name its next job.
-  document.addEventListener('click', event => {
+</script>
+<script>
+addEventListener('hashchange', play_change);
+</script>
+<script>
+document.addEventListener('click', event => {
     const button = event.target.closest('[data-press]');
     if (!button) return;
     const pressed = button.getAttribute('aria-pressed') !== 'true';
     button.setAttribute('aria-pressed', String(pressed));
     button.setAttribute('aria-label', pressed ? button.dataset.pressedLabel : button.dataset.label);
   });
-  sections.filter(section => base_states.includes(section.dataset.state)).forEach(section => section.querySelectorAll('.sketch-disclosure').forEach(item => {
+</script>
+<script>
+sections.filter(section => base_states.includes(section.dataset.state)).forEach(section => section.querySelectorAll('.sketch-disclosure').forEach(item => {
     item.querySelector('button').setAttribute('aria-expanded', item.dataset.open);
     if (item.dataset.open === 'false') item.querySelector('.collapse').inert = true;
   }));
-  // The arrow keys move between the tabs of the tabs variation, as in a tab list.
-  document.addEventListener('keydown', event => {
+</script>
+<script>
+document.addEventListener('keydown', event => {
     const tab = event.target.closest('[role="tab"]');
     if (!tab || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
     const tabs = [...tab.parentElement.children];
     const next = tabs[(tabs.indexOf(tab) + (event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
     next.click();
   });
-  // An arrow of a carousel variation that is off in the new state gives the focus to the other arrow.
-  let arrow_used = false;
-  document.addEventListener('click', event => { arrow_used = Boolean(event.target.closest('.tour_foot button, .wide_foot button')); });
-  addEventListener('hashchange', () => {
+</script>
+<script>
+let arrow_used = false;
+</script>
+<script>
+document.addEventListener('click', event => { arrow_used = Boolean(event.target.closest('.tour_foot button, .wide_foot button')); });
+</script>
+<script>
+addEventListener('hashchange', () => {
     if (arrow_used && !shown_section().contains(document.activeElement)) move_focus(shown_section().querySelector('.tour_foot button:not(:disabled), .wide_foot button:not(:disabled)'), focus_quiet);
   });
-  // The run of the list: the next item opens after run_ms, and the last item goes back to the first.
-  // The round button stops the run and starts it. The pointer or the keyboard focus in the list holds the time.
-  // With reduced motion, the run is off until the person starts it.
-  const run_ms = 6000, still = matchMedia('(prefers-reduced-motion: reduce)');
-  const base_at = section => base_states.indexOf(section.dataset.state);
-  const controls = section => [...section.querySelectorAll('a, button')];
-  const run_buttons = [...document.querySelectorAll('[data-run-button]')];
-  let running = !still.matches, pointer_in = false, run_timer = 0, run_left = run_ms, run_since = 0, run_change = false, run_focus = null;
-  document.body.style.setProperty('--run-time', `${run_ms}ms`);
-  const run_next = () => {
+</script>
+<script>
+const run_ms = 6000, still = matchMedia('(prefers-reduced-motion: reduce)');
+</script>
+<script>
+const base_at = section => base_states.indexOf(section.dataset.state);
+</script>
+<script>
+const controls = section => [...section.querySelectorAll('a, button')];
+</script>
+<script>
+const run_buttons = [...document.querySelectorAll('[data-run-button]')];
+</script>
+<script>
+let running = !still.matches, pointer_in = false, run_timer = 0, run_left = run_ms, run_since = 0, run_change = false, run_focus = null;
+</script>
+<script>
+document.body.style.setProperty('--run-time', `${run_ms}ms`);
+</script>
+<script>
+const run_next = () => {
     const active = document.activeElement;
     const at = controls(shown_section()).indexOf(active);
     if (at > -1) run_focus = { at, quiet: active.hasAttribute('data-pointer') || !active.matches(':focus-visible') };
     run_change = true;
     location.replace(`#${base_states[(base_at(shown_section()) + 1) % base_states.length]}`);
   };
-  const set_run = restart => {
+</script>
+<script>
+const set_run = restart => {
     const list = shown_section().querySelector('.switcher_list');
     const held = Boolean(list) && (pointer_in || Boolean(list.querySelector(':focus-visible:not([data-pointer])')));
     clearTimeout(run_timer);
@@ -413,23 +308,36 @@
     run_since = performance.now();
     run_timer = setTimeout(run_next, Math.max(0, run_left));
   };
-  document.addEventListener('click', event => {
+</script>
+<script>
+document.addEventListener('click', event => {
     if (!event.target.closest('[data-run-button]')) return;
     running = !running;
     set_run(true);
   });
-  document.addEventListener('pointermove', event => {
+</script>
+<script>
+document.addEventListener('pointermove', event => {
     const inside = event.pointerType === 'mouse' && Boolean(event.target.closest('.switcher_list'));
     if (inside === pointer_in) return;
     pointer_in = inside;
     set_run(false);
   });
-  document.documentElement.addEventListener('pointerleave', () => { pointer_in = false; set_run(false); });
-  document.addEventListener('focusin', () => set_run(false));
-  document.addEventListener('focusout', () => setTimeout(() => set_run(false)));
-  // The new preview comes in from below when the new item is below the last item, or when the run opened it. If not, it comes in from above.
-  let preview_section = shown_section();
-  addEventListener('hashchange', () => {
+</script>
+<script>
+document.documentElement.addEventListener('pointerleave', () => { pointer_in = false; set_run(false); });
+</script>
+<script>
+document.addEventListener('focusin', () => set_run(false));
+</script>
+<script>
+document.addEventListener('focusout', () => setTimeout(() => set_run(false)));
+</script>
+<script>
+let preview_section = shown_section();
+</script>
+<script>
+addEventListener('hashchange', () => {
     const section = shown_section(), before = preview_section, pic = section.querySelector('.switcher .pic:not(.pic_ghost)');
     preview_section = section;
     section.querySelectorAll('.pic_ghost').forEach(ghost => ghost.remove());
@@ -449,9 +357,13 @@
     run_focus = null;
     set_run(true);
   });
-  initSketch();
-  shown_section().dataset.from = '';
-  set_run(true);
 </script>
-</body>
-</html>
+<script>
+initSketch();
+</script>
+<script>
+shown_section().dataset.from = '';
+</script>
+<script>
+set_run(true);
+</script>

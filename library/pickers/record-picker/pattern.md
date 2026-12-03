@@ -10,6 +10,7 @@ Related: `navigation/bottom-sheet` draws the sheet of the variation sheet-many. 
 The pattern is the 2 variations below. It has no other states. Use `page` when the choice of one record starts a task. Use `sheet-many` when a person on a phone chooses many records for one action.
 
 ### `page` — Page that picks one record
+File: sketch.html
 
 Best for: the first screen of a payment, where a person names who gets the money, or gives a bill that names them.
 
@@ -49,6 +50,7 @@ Related: `data/new-item` shows the steps after this screen, in its variation ste
 - Left out, because only the source has it: the product mark with the company name at the top left.
 
 ### `sheet-many` — Sheet that picks many records
+File: sketch-sheet-many.html
 
 Best for: a phone app where a person does one action on many records of a set, such as an invitation to a group.
 

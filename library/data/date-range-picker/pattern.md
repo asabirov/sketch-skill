@@ -43,9 +43,9 @@ The source of the strip shows one chosen day. The owner asked for a range, and f
 
 ## Variations
 
-- `one-year`: the 12 months of one year. Use it when most ranges are inside one year, such as a month or a quarter of a report. States: `one-year-open`, `one-year-range-set`.
-- `two-years`: 2 years side by side. Use it when a range often goes across the end of a year, such as a tax period. States: `two-years-open`, `two-years-range-set`.
-- `day-strip`: one bar for each day. Use it when the range is a few days of the last weeks, and the person must see which days were busy. States: `day-strip-open`, `day-strip-range-set`.
+- `one-year`: the 12 months of one year. Use it when most ranges are inside one year, such as a month or a quarter of a report. States: `one-year-open`, `one-year-range-set`. File: sketch.html.
+- `two-years`: 2 years side by side. Use it when a range often goes across the end of a year, such as a tax period. States: `two-years-open`, `two-years-range-set`. File: sketch-two-years.html.
+- `day-strip`: one bar for each day. Use it when the range is a few days of the last weeks, and the person must see which days were busy. States: `day-strip-open`, `day-strip-range-set`. File: sketch-day-strip.html.
 
 The 3 scenario sentences are for the owner to confirm.
 

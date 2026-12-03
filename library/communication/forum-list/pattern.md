@@ -52,6 +52,7 @@ The source is a picture, and a picture shows no motion. So the sketch plays no t
 ## Variations
 
 ### `rows` — community: forum of posts
+File: sketch-rows.html
 
 Best for: a product where each post starts a discussion that members come back to. A member finds a discussion or starts one.
 

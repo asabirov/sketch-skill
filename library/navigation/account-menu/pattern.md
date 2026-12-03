@@ -59,6 +59,7 @@ The source moves the menu with a script that writes the style in each frame, and
 ## Variations
 
 ### `member-at-foot` — Foot menu
+File: sketch-member-at-foot.html
 
 Best for: a team product where a signed-in member checks which account is signed in, then reaches their settings and the way out.
 
@@ -111,6 +112,7 @@ The picture of the source is 1280 px wide. So each case below 1000 px is the des
 - The picture of the source is not committed.
 
 ### `workspace` — Workspace menu
+File: sketch-workspace.html
 
 Best for: a business tool where one person can work for more than one business. The menu says which business is open, leads to its settings, adds or links a different business, and signs the person out.
 
@@ -146,6 +148,7 @@ Related: `navigation/account-menu` is the menu of the member: the profile, the t
 - Parts of the source that the sketch leaves out: the names of the source's own settings pages.
 
 ### `in-top-bar` — Account menu in a top bar
+File: sketch-in-top-bar.html
 
 Best for: a signed-in product whose frame has no side list. A bare avatar button at the right end of the top bar opens the menu of the member. For the owner to confirm.
 

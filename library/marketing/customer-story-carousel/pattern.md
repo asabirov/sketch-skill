@@ -37,6 +37,7 @@ One wide photo card holds a tag, a quote, a name and a role. One line for each s
 ## Variations
 
 ### `words` — Text quote carousel
+File: sketch-words.html
 
 Best for: a visitor of a public product page reads 2 to 5 short customer quotes with no photo.
 

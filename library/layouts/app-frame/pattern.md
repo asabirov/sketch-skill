@@ -48,9 +48,9 @@ The sketch draws a slot as a plain box with its name. In a state that goes acros
 
 ## Variations
 
-- `side-list-and-top-bar`: a list beside the page and a bar above it. Use it when a suite has many sections, and the search and the main action must be on each page. States: `side-list-and-top-bar-panel-closed`, `side-list-and-top-bar-panel-open`, `side-list-and-top-bar-section-selected`, `side-list-and-top-bar-menu-open`.
-- `side-list`: only the list. Use it when a tool has up to 10 sections and no action that each page needs. States: `side-list-panel-closed`, `side-list-panel-open`, `side-list-section-selected`, `side-list-menu-open`.
-- `top-bar`: only the bar, with the sections in it. Use it when a product has up to 5 sections, and each page needs the full width. States: `top-bar-panel-closed`, `top-bar-panel-open`, `top-bar-section-selected`, `top-bar-menu-open`.
+- `side-list-and-top-bar`: a list beside the page and a bar above it. Use it when a suite has many sections, and the search and the main action must be on each page. States: `side-list-and-top-bar-panel-closed`, `side-list-and-top-bar-panel-open`, `side-list-and-top-bar-section-selected`, `side-list-and-top-bar-menu-open`. File: sketch.html.
+- `side-list`: only the list. Use it when a tool has up to 10 sections and no action that each page needs. States: `side-list-panel-closed`, `side-list-panel-open`, `side-list-section-selected`, `side-list-menu-open`. File: sketch-side-list.html.
+- `top-bar`: only the bar, with the sections in it. Use it when a product has up to 5 sections, and each page needs the full width. States: `top-bar-panel-closed`, `top-bar-panel-open`, `top-bar-section-selected`, `top-bar-menu-open`. File: sketch-top-bar.html.
 
 The 3 scenario sentences are for the owner to confirm.
 

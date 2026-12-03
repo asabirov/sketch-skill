@@ -35,6 +35,7 @@ Related: `data/filterable-list` has a list of tickets whose row opens this pane.
 - `pane-floats`: the pane floats over the right side of the list. The list does not move.
 
 ### `pane-pushes` — Pane beside the table
+File: sketch-pane-pushes.html
 
 Best for: a list where a person compares records and opens one record without leaving the others. The columns that close are the columns that the pane shows again.
 
@@ -73,6 +74,7 @@ Related: `data/filter-bar` is the menu that Add filter opens. `settings/members-
 - The owner removed the parts of one payments product from this variation: the banner, the second tab, the button that makes a record, and the groups by person.
 
 ### `pane-floats` — Pane over the list
+File: sketch-pane-floats.html
 
 Best for: a long list where a person checks one record after the other, adds a note or a file, and keeps the place in the list.
 

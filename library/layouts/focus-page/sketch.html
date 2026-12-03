@@ -15,44 +15,34 @@
 <title>Focus page</title>
 <link rel="stylesheet" href="../../../assets/sketch.css">
 <style>
-  /* The page is a column: the top line, the body and the foot. The body takes the free height. */
+/* The page is a column: the top line, the body and the foot. The body takes the free height. */
   [data-sketch] .focus_page { display: grid; grid-template-rows: auto 1fr auto; min-width: 0; min-height: 100vh; }
-  [data-sketch] .focus_page[hidden] { display: none; }
-  [data-sketch] .focus_page .sketch-placeholder { padding: 8px; text-align: center; overflow-wrap: anywhere; }
-
-  /* top: one line with the name of the product and a close button. */
+[data-sketch] .focus_page[hidden] { display: none; }
+[data-sketch] .focus_page .sketch-placeholder { padding: 8px; text-align: center; overflow-wrap: anywhere; }
+/* top: one line with the name of the product and a close button. */
   [data-sketch] .focus_top { display: flex; align-items: center; padding: 8px 16px; }
-
-  /* body: one column of 520 px in the centre of the page. */
+/* body: one column of 520 px in the centre of the page. */
   [data-sketch] .focus_body { display: grid; width: 100%; max-width: 552px; margin: 0 auto; padding: 16px 16px 48px; box-sizing: border-box; }
-  [data-sketch] .focus_body .sketch-placeholder { min-height: 320px; }
-
-  /* foot: Back and Next at the bottom edge of the window. They start at the left edge of the body. */
+[data-sketch] .focus_body .sketch-placeholder { min-height: 320px; }
+/* foot: Back and Next at the bottom edge of the window. They start at the left edge of the body. */
   [data-sketch] .focus_foot { position: sticky; bottom: 0; padding: 12px 16px; background: var(--sketch-page); border-top: 1px solid var(--sketch-muted); }
-  [data-sketch] .focus_foot > div { display: flex; flex-wrap: wrap; gap: 8px; max-width: 520px; margin: 0 auto; }
-
-  /* Variation split-preview */
+[data-sketch] .focus_foot > div { display: flex; flex-wrap: wrap; gap: 8px; max-width: 520px; margin: 0 auto; }
+/* Variation split-preview */
   /* The body has 2 halves from 900 px: the form at the left, and the preview at the right on a quiet ground. Below 900 px the preview stands below the form. */
   [data-sketch] .focus_body.split { max-width: none; padding: 0; }
-  [data-sketch] .focus_half { display: grid; padding: 16px 16px 48px; }
-  [data-sketch] .focus_half > .sketch-placeholder { width: 100%; max-width: 520px; margin: 0 auto; box-sizing: border-box; }
-  [data-sketch] .focus_half.preview { padding-block: 32px; }
-  [data-sketch] .focus_half.preview > .sketch-placeholder { min-height: 240px; }
-  @media (min-width: 900px) {
+[data-sketch] .focus_half { display: grid; padding: 16px 16px 48px; }
+[data-sketch] .focus_half > .sketch-placeholder { width: 100%; max-width: 520px; margin: 0 auto; box-sizing: border-box; }
+[data-sketch] .focus_half.preview { padding-block: 32px; }
+[data-sketch] .focus_half.preview > .sketch-placeholder { min-height: 240px; }
+@media (min-width: 900px) {
     [data-sketch] .focus_body.split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
     /* Back and Next stay below the half that asks. */
     [data-sketch] .focus_foot.split > div { max-width: none; margin: 0; padding-left: max(0px, calc(25vw - 276px)); }
   }
 </style>
 <body data-sketch>
-<!-- The page script copies the template into each state. A state id is the name of its variation and the name of its state. data-slots names the slots of the state. -->
 <section class="focus_page" data-state="with-foot-step" data-variation="with-foot" data-kind="step" data-slots="top body foot"></section>
 <section class="focus_page" data-state="with-foot-last-step" data-variation="with-foot" data-kind="last-step" data-slots="top body foot"></section>
-<section class="focus_page" data-state="no-foot-page" data-variation="no-foot" data-kind="page" data-slots="top body"></section>
-<section class="focus_page" data-state="split-preview-step" data-variation="split-preview" data-kind="step" data-slots="top body foot"></section>
-<section class="focus_page" data-state="split-preview-last-step" data-variation="split-preview" data-kind="last-step" data-slots="top body foot"></section>
-
-<!-- data-slot names the slot of a part. data-in names the variations that have a part. data-only names the kinds of state that have a part. __v__ is the variation. -->
 <template id="page">
   <header class="focus_top" data-slot="top">
     <strong>[Product]</strong><span class="sketch-spacer"></span>
@@ -83,12 +73,14 @@
     <button class="sketch-button" type="button" data-only="last-step" data-first="last-step" data-sketch-toast="The task is done, and the page before it returns (sample)">Create record</button>
   </div></footer>
 </template>
-
 <script>
-  // Copy the template into each state before the kit starts. A part stays when the state has its slot, its variation and its kind.
-  const pages = [...document.querySelectorAll('.focus_page[data-state]')];
-  const has = (list, name) => list.split(' ').includes(name);
-  pages.forEach(page => {
+const pages = [...document.querySelectorAll('.focus_page[data-state]')];
+</script>
+<script>
+const has = (list, name) => list.split(' ').includes(name);
+</script>
+<script>
+pages.forEach(page => {
     const { variation, kind, slots } = page.dataset;
     page.innerHTML = document.getElementById('page').innerHTML.replaceAll('__v__', variation);
     page.querySelectorAll('[data-slot]').forEach(part => { if (!has(slots, part.dataset.slot)) part.remove(); });
@@ -96,11 +88,15 @@
     page.querySelectorAll('[data-only]').forEach(part => { if (!has(part.dataset.only, kind)) part.remove(); });
     page.querySelectorAll('[data-split-in]').forEach(part => part.classList.toggle('split', has(part.dataset.splitIn, variation)));
   });
-
-  // After Back or Next changes the step, the focus goes to the filled button of the new step.
-  let moved_by_click = false;
-  document.addEventListener('click', event => { if (event.target.closest?.('.focus_foot a')) moved_by_click = true; });
-  addEventListener('hashchange', () => {
+</script>
+<script>
+let moved_by_click = false;
+</script>
+<script>
+document.addEventListener('click', event => { if (event.target.closest?.('.focus_foot a')) moved_by_click = true; });
+</script>
+<script>
+addEventListener('hashchange', () => {
     const page = pages.find(item => item.dataset.state === location.hash.slice(1));
     if (!page || !moved_by_click) return;
     moved_by_click = false;

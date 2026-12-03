@@ -34,6 +34,7 @@ One row for each service, with a rule below it. The source has 2 forms of the li
 ## Variations
 
 ### `included-word` — Product comparison table
+File: sketch-included-word.html
 
 Best for: a visitor of a public product page reads all that one plan includes, row by row, before the visitor pays.
 

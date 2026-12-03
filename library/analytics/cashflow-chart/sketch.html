@@ -17,68 +17,67 @@
 <title>Cash flow chart</title>
 <link rel="stylesheet" href="../../../assets/sketch.css">
 <style>
-  [data-sketch] .cc_page { max-width: 1120px; }
-  [data-sketch] .cc_page :is(h1, h2, h3, p) { margin: 0; }
-  /* The totals and the chart area. */
+[data-sketch] .cc_page { max-width: 1120px; }
+[data-sketch] .cc_page :is(h1, h2, h3, p) { margin: 0; }
+/* The totals and the chart area. */
   /* The totals keep one height in every state, so the chart below does not move. */
   [data-sketch] .cc_totals { min-height: 61px; align-content: start; }
-  [data-sketch] .cc_totals dd b { font-size: 22px; }
-  [data-sketch] .cc_totals div:first-child dd b { font-size: 36px; }
-  [data-sketch] .cc_rise { animation: cc_rise 200ms ease-out; }
-  @keyframes cc_rise { from { opacity: 0; transform: translateY(6px); } }
-  [data-sketch] .cc_chart_bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
-  [data-sketch] .cc_chart_box { position: relative; display: grid; gap: 8px; }
-  [data-sketch] .cc_fade { animation: cc_fade 300ms ease-out; }
-  @keyframes cc_fade { from { opacity: 0; } }
-  [data-sketch] .cc_svg { display: block; overflow: visible; }
-  /* The svg has a fixed width until the next draw. The chart box does not take its width from the svg, so it gets narrower with the window, and the observer draws again. */
+[data-sketch] .cc_totals dd b { font-size: 22px; }
+[data-sketch] .cc_totals div:first-child dd b { font-size: 36px; }
+[data-sketch] .cc_rise { animation: cc_rise 200ms ease-out; }
+@keyframes cc_rise { from { opacity: 0; transform: translateY(6px); } }
+[data-sketch] .cc_chart_bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+[data-sketch] .cc_chart_box { position: relative; display: grid; gap: 8px; }
+[data-sketch] .cc_fade { animation: cc_fade 300ms ease-out; }
+@keyframes cc_fade { from { opacity: 0; } }
+[data-sketch] .cc_svg { display: block; overflow: visible; }
+/* The svg has a fixed width until the next draw. The chart box does not take its width from the svg, so it gets narrower with the window, and the observer draws again. */
   [data-sketch] [data-chart] { contain: inline-size; }
-  [data-sketch] .cc_svg text { fill: var(--sketch-muted); font-size: 11px; }
-  [data-sketch] .cc_svg .grid { stroke: var(--sketch-muted); stroke-width: 1; stroke-dasharray: 2 4; }
-  [data-sketch] .cc_svg .zero { stroke: var(--sketch-ink); stroke-width: 1; }
-  [data-sketch] .cc_svg .in { fill: var(--sketch-ink); }
-  [data-sketch] .cc_svg .out { fill: color-mix(in srgb, var(--sketch-ink) 40%, var(--sketch-page)); }
-  [data-sketch] .cc_svg .net, [data-sketch] .cc_svg .series { fill: none; stroke: var(--sketch-ink); stroke-width: 2; stroke-linejoin: round; }
-  [data-sketch] .cc_svg .casing { fill: none; stroke: var(--sketch-page); stroke-width: 5; stroke-linejoin: round; }
-  [data-sketch] .cc_svg .series.dashed { stroke-width: 1.5; stroke-dasharray: 5 4; }
-  [data-sketch] .cc_svg .dot { fill: var(--sketch-page); stroke: var(--sketch-ink); stroke-width: 2; paint-order: stroke; filter: drop-shadow(0 0 1.5px var(--sketch-page)); transform-box: fill-box; transform-origin: center; animation: cc_grow 160ms ease-out backwards; }
-  [data-sketch] .cc_svg .dot.square { fill: var(--sketch-ink); }
-  /* Variation projected-line: a projected point has a dashed outline, and the value of the last projected month stands above its point. */
+[data-sketch] .cc_svg text { fill: var(--sketch-muted); font-size: 11px; }
+[data-sketch] .cc_svg .grid { stroke: var(--sketch-muted); stroke-width: 1; stroke-dasharray: 2 4; }
+[data-sketch] .cc_svg .zero { stroke: var(--sketch-ink); stroke-width: 1; }
+[data-sketch] .cc_svg .in { fill: var(--sketch-ink); }
+[data-sketch] .cc_svg .out { fill: color-mix(in srgb, var(--sketch-ink) 40%, var(--sketch-page)); }
+[data-sketch] .cc_svg .net, [data-sketch] .cc_svg .series { fill: none; stroke: var(--sketch-ink); stroke-width: 2; stroke-linejoin: round; }
+[data-sketch] .cc_svg .casing { fill: none; stroke: var(--sketch-page); stroke-width: 5; stroke-linejoin: round; }
+[data-sketch] .cc_svg .series.dashed { stroke-width: 1.5; stroke-dasharray: 5 4; }
+[data-sketch] .cc_svg .dot { fill: var(--sketch-page); stroke: var(--sketch-ink); stroke-width: 2; paint-order: stroke; filter: drop-shadow(0 0 1.5px var(--sketch-page)); transform-box: fill-box; transform-origin: center; animation: cc_grow 160ms ease-out backwards; }
+[data-sketch] .cc_svg .dot.square { fill: var(--sketch-ink); }
+/* Variation projected-line: a projected point has a dashed outline, and the value of the last projected month stands above its point. */
   [data-sketch] .cc_svg .dot.projected { stroke-width: 1.5; stroke-dasharray: 2 2; }
-  [data-sketch] .cc_svg text.cc_value { fill: var(--sketch-ink); font-size: 12px; font-weight: 600; }
-  [data-sketch] .cc_chart_bar[hidden] { display: none; }
-  /* A key mark draws its series as the chart does: a solid line with a round point, or a dashed line with a square point. */
+[data-sketch] .cc_svg text.cc_value { fill: var(--sketch-ink); font-size: 12px; font-weight: 600; }
+[data-sketch] .cc_chart_bar[hidden] { display: none; }
+/* A key mark draws its series as the chart does: a solid line with a round point, or a dashed line with a square point. */
   [data-sketch] .cc_mark { display: inline-block; overflow: visible; vertical-align: middle; margin-right: 6px; }
-  [data-sketch] .cc_mark .dot { animation: none; filter: none; }
-  @keyframes cc_grow { from { transform: scale(0); } }
-  /* A change of width draws the chart again at once, with no fade and no growth, as pattern.md says. */
+[data-sketch] .cc_mark .dot { animation: none; filter: none; }
+@keyframes cc_grow { from { transform: scale(0); } }
+/* A change of width draws the chart again at once, with no fade and no growth, as pattern.md says. */
   [data-sketch] .cc_still :is(.cc_fade, .dot) { animation: none; }
-  [data-sketch] .cc_svg .col_hit { fill: transparent; }
-  [data-sketch] .cc_svg .col_hit.on { fill: var(--sketch-wash); }
-  [data-sketch] .cc_tip { position: absolute; z-index: 3; top: 48px; display: grid; grid-template-columns: auto auto; gap: 2px 20px; padding: 8px 12px; border-radius: 6px; background: var(--sketch-ink); color: var(--sketch-page); font-size: 13px; pointer-events: none; }
-  [data-sketch] .cc_tip dd { margin: 0; text-align: right; }
-  [data-sketch] .cc_tip[hidden] { display: none; }
-  [data-sketch] [data-chart] { height: 258px; }
-  [data-sketch] .cc_pulse { height: 258px; border-radius: var(--sketch-wobble); background: var(--sketch-wash); animation: cc_pulse 1000ms ease infinite alternate; }
-  [data-sketch] .cc_pulse.cc_line { height: 18px; }
-  @keyframes cc_pulse { to { opacity: .4; } }
-  [data-sketch] .cc_empty { display: grid; place-items: center; align-content: center; gap: 8px; height: 258px; border: 1px dashed var(--sketch-muted); border-radius: var(--sketch-wobble); text-align: center; }
-  [data-sketch] .sketch-menu.cc_pop { transition: opacity 150ms cubic-bezier(.4, 0, .2, 1), scale 150ms cubic-bezier(.4, 0, .2, 1); }
-  @starting-style { [data-sketch] .sketch-menu.cc_pop:not([hidden]) { opacity: 0; scale: .96; } }
-  [data-sketch] .sketch-menu-item[aria-checked="false"] > :first-child { visibility: hidden; }
-  /* The period under the pointer is the target, so the marks let the pointer and the tap through to it. */
+[data-sketch] .cc_svg .col_hit { fill: transparent; }
+[data-sketch] .cc_svg .col_hit.on { fill: var(--sketch-wash); }
+[data-sketch] .cc_tip { position: absolute; z-index: 3; top: 48px; display: grid; grid-template-columns: auto auto; gap: 2px 20px; padding: 8px 12px; border-radius: 6px; background: var(--sketch-ink); color: var(--sketch-page); font-size: 13px; pointer-events: none; }
+[data-sketch] .cc_tip dd { margin: 0; text-align: right; }
+[data-sketch] .cc_tip[hidden] { display: none; }
+[data-sketch] [data-chart] { height: 258px; }
+[data-sketch] .cc_pulse { height: 258px; border-radius: var(--sketch-wobble); background: var(--sketch-wash); animation: cc_pulse 1000ms ease infinite alternate; }
+[data-sketch] .cc_pulse.cc_line { height: 18px; }
+@keyframes cc_pulse { to { opacity: .4; } }
+[data-sketch] .cc_empty { display: grid; place-items: center; align-content: center; gap: 8px; height: 258px; border: 1px dashed var(--sketch-muted); border-radius: var(--sketch-wobble); text-align: center; }
+[data-sketch] .sketch-menu.cc_pop { transition: opacity 150ms cubic-bezier(.4, 0, .2, 1), scale 150ms cubic-bezier(.4, 0, .2, 1); }
+@starting-style { [data-sketch] .sketch-menu.cc_pop:not([hidden]) { opacity: 0; scale: .96; } }
+[data-sketch] .sketch-menu-item[aria-checked="false"] > :first-child { visibility: hidden; }
+/* The period under the pointer is the target, so the marks let the pointer and the tap through to it. */
   [data-sketch] .cc_svg > :not(.col_hit) { pointer-events: none; }
-  @media (max-width: 599px) {
+@media (max-width: 599px) {
     [data-sketch] .cc_totals div:first-child dd b { font-size: 30px; }
     [data-sketch] .cc_totals { min-height: 113px; }
   }
-  @media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) {
     [data-sketch] :is(.cc_rise, .cc_fade, .cc_svg .dot, .cc_pulse) { animation: none; }
     [data-sketch] .sketch-menu.cc_pop { transition: none; }
   }
 </style>
 <body data-sketch>
-<!-- The page script fills each state from the template below. -->
 <section data-state="overview" data-view="overview"></section>
 <section data-state="hover" data-view="overview" data-hover="2"></section>
 <section data-state="line" data-view="line"></section>
@@ -88,10 +87,6 @@
 <section data-state="money-in-only" data-view="overview" data-direction="in"></section>
 <section data-state="loading" data-view="loading"></section>
 <section data-state="empty" data-view="empty"></section>
-<!-- Variation projected-line -->
-<section data-state="projected-line" data-view="projected"></section>
-<section data-state="projected-line-hover" data-view="projected" data-hover="5"></section>
-
 <template id="page">
   <main class="sketch-main cc_page">
     <h1>Cash flow</h1>
@@ -113,28 +108,37 @@
     </div>
   </main>
 </template>
-
 <script>
-  const data = {
+const data = {
     // A quarter holds the same money of the range as its months, so the totals do not change. top is the top of the scale.
     month: {labels: ['Aug', 'Sep', 'Oct', 'Nov'], in: [82, 120, 160, 640], out: [95, 88, 270, 310], payroll: [52, 50, 160, 168], top: 700, cat_top: 350},
     quarter: {labels: ['Q3 from 17 Aug', 'Q4 to date'], in: [202, 800], out: [183, 580], payroll: [102, 328], top: 900, cat_top: 600},
     // Variation projected-line: from is the first projected month. The month before it is the month of today.
     projected: {labels: ['Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb'], in: [82, 120, 160, 640, 300, 320, 340], out: [95, 88, 270, 310, 280, 270, 260], top: 400, from: 4}
   };
-  const k = v => `€${Math.abs(v) >= 1000 ? (v / 1000).toFixed(1) + 'M' : v + 'k'}`;
-  const signed = v => (v < 0 ? '−' : '+') + k(Math.abs(v));
-  // A projected value has "~" and a narrow space before it.
-  const about = text => `~\u202f${text}`;
-
-  // Both charts draw at the real pixel width of the chart, so a point stays round and a label keeps its shape.
-  const chart_h = 240, gutter = 56, top_y = 12, base_y = 212;
-  const axis = (ticks) => ticks.map(([y, t, zero]) => `<line class="${zero ? 'zero' : 'grid'}" x1="${gutter}" x2="100%" y1="${y}" y2="${y}"/><text x="${gutter - 8}" y="${y + 4}" text-anchor="end">${t}</text>`).join('');
-  const dots = (pts, square) => pts.map(([x, y], i) => square
+</script>
+<script>
+const k = v => `€${Math.abs(v) >= 1000 ? (v / 1000).toFixed(1) + 'M' : v + 'k'}`;
+</script>
+<script>
+const signed = v => (v < 0 ? '−' : '+') + k(Math.abs(v));
+</script>
+<script>
+const about = text => `~\u202f${text}`;
+</script>
+<script>
+const chart_h = 240, gutter = 56, top_y = 12, base_y = 212;
+</script>
+<script>
+const axis = (ticks) => ticks.map(([y, t, zero]) => `<line class="${zero ? 'zero' : 'grid'}" x1="${gutter}" x2="100%" y1="${y}" y2="${y}"/><text x="${gutter - 8}" y="${y + 4}" text-anchor="end">${t}</text>`).join('');
+</script>
+<script>
+const dots = (pts, square) => pts.map(([x, y], i) => square
     ? `<rect class="dot square" x="${x - 4}" y="${y - 4}" width="8" height="8" style="animation-delay:${Math.round(i * 153.33)}ms"/>`
     : `<circle class="dot" cx="${x}" cy="${y}" r="4.5" style="animation-delay:${Math.round(i * 153.33)}ms"/>`).join('');
-
-  function overview_svg(d, direction, w) {
+</script>
+<script>
+function overview_svg(d, direction, w) {
     const mid = (top_y + base_y - 20) / 2, half = mid - top_y, scale = half / d.top;
     const n = d.labels.length, step = (w - gutter) / n, bar_w = Math.min(48, step * .5);
     let bars = '', hits = '', labels = '', points = [];
@@ -157,9 +161,12 @@
 
   // The chart names only the money of the direction, so the text that a screen reader gives matches the marks.
   const values = (d, direction) => d.labels.map((l, i) => [l, direction !== 'out' ? `in ${k(d.in[i])}` : '', direction !== 'in' ? `out ${k(d.out[i])}` : ''].filter(Boolean).join(', ')).join('; ');
-  const names = {all: 'Money in and money out', in: 'Money in', out: 'Money out'};
-
-  function line_svg(d, direction, w) {
+</script>
+<script>
+const names = {all: 'Money in and money out', in: 'Money in', out: 'Money out'};
+</script>
+<script>
+function line_svg(d, direction, w) {
     const low = base_y - 8, scale = (low - top_y) / d.top, n = d.labels.length, step = (w - gutter) / n;
     const pts = series => series.map((v, i) => [gutter + step * i + step / 2, low - v * scale]);
     const a = pts(d.in), b = pts(d.out), poly = p => p.map(q => q.join(',')).join(' ');
@@ -353,9 +360,14 @@
 </script>
 <script src="../../../assets/sketch.js"></script>
 <script>
-  // The kit gives each menu item the role menuitem. A choice with a check keeps the role menuitemradio, as navigation/account-menu does.
-  const keep_radios = () => document.querySelectorAll('.sketch-menu-item[aria-checked]').forEach(item => item.setAttribute('role', 'menuitemradio'));
-  const kit_init = window.initSketch;
-  window.initSketch = (...args) => { kit_init(...args); keep_radios(); };
-  keep_radios();
+const keep_radios = () => document.querySelectorAll('.sketch-menu-item[aria-checked]').forEach(item => item.setAttribute('role', 'menuitemradio'));
+</script>
+<script>
+const kit_init = window.initSketch;
+</script>
+<script>
+window.initSketch = (...args) => { kit_init(...args); keep_radios(); };
+</script>
+<script>
+keep_radios();
 </script>
