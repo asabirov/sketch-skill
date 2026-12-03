@@ -48,6 +48,21 @@ def old_paths():
 
 OLD_PATHS = old_paths()
 
+# Handlers that an owner-directed change removed on purpose. Each key is a
+# (pattern, selector) pair, and each value names the change. The test still
+# fails for a missing handler that is not listed here.
+INTENTIONAL_LOSSES = {
+    ("library/communication/create-an-agent", ".create_sheet"): "create-a-chat became create-an-agent in rev_0461b7890abe",
+    ("library/communication/create-an-agent", ".phone_sheet"): "create-a-chat became create-an-agent in rev_0461b7890abe",
+    ("library/communication/create-an-agent", ":disabled"): "create-a-chat became create-an-agent in rev_0461b7890abe",
+    ("library/communication/create-an-agent", "[data-screen]"): "create-a-chat became create-an-agent in rev_0461b7890abe",
+    ("library/communication/create-an-agent", "[data-sheet-drag]"): "create-a-chat became create-an-agent in rev_0461b7890abe",
+    ("library/communication/create-an-agent", "[hidden]"): "create-a-chat became create-an-agent in rev_0461b7890abe",
+    ("library/communication/create-an-agent", "button, a, input"): "create-a-chat became create-an-agent in rev_0461b7890abe",
+    ("library/communication/voice-message", "[data-rewind]"): "the owner removed the rewind button in rev_8b8c32be5ec2",
+    ("library/settings/notification-settings", ".settings_list [aria-current]"): "the round r10 redraw replaced settings_list with settings_nav",
+}
+
 
 def ed6b164_texts(pattern):
     """Return the sketch.html texts of a pattern at ed6b164, through its old paths."""
@@ -85,8 +100,12 @@ class NoLostHandlersTest(unittest.TestCase):
                 have_selectors |= selectors(text)
                 have_events |= event_names(text)
             for selector in sorted(want_selectors - have_selectors):
+                if (pattern, selector) in INTENTIONAL_LOSSES:
+                    continue
                 missing.append(f"{pattern}: no handler for {selector}")
             for event in sorted(want_events - have_events):
+                if (pattern, event) in INTENTIONAL_LOSSES:
+                    continue
                 missing.append(f"{pattern}: no {event} listener")
         self.assertEqual(missing, [])
 
