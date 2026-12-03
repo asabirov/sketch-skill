@@ -5,7 +5,7 @@
   - card-view, table-view, board-view and filtered: the mark of the current view pulses while the view loads.
     Animation skeleton-pulse, 1200 ms, ease-in-out, measured. The sketch plays one pulse.
   - view-list, filter-open, sort-open, record-open and no-match: 0 ms. The capture script read no transition.
-  Variation with-sets: a public catalog with ready sets above the table of all items. Its states start with with-sets-. Its rows change at once, 0 ms. estimated.
+  Variation with-sets: a public catalog with ready sets above the table of all items. Its states start with with-sets-. Its rows change at once, 0 ms. estimated. The foot of its table is the pager of data/table-pager. The card of a set is one link, and View all sets opens the page with all the sets.
   New components of with-sets, for a later kit issue: sketch-button soft, sketch-badge soft, sketch-input-group with a sketch-addon icon, glyph star-four.
   No value in this file is a design-system token.
 -->
@@ -64,7 +64,12 @@
   [data-sketch] .sets_hero h1 { font-size: clamp(28px, 5vw, 44px); line-height: 1.1; }
   [data-sketch] .sets_part { padding-top: 24px; border-top: 1px solid var(--sketch-muted); }
   [data-sketch] .sets_part h2 { margin: 0; font-size: 24px; font-weight: 500; }
-  [data-sketch] .sets_card { display: grid; gap: 4px; align-content: start; }
+  [data-sketch] .sets_card { position: relative; display: grid; gap: 4px; align-content: start; }
+  /* The link "View set" covers the whole card, so the logos, the picture and the name open the set page. */
+  [data-sketch] .sets_card a::after { content: ""; position: absolute; inset: 0; }
+  [data-sketch] .sets_card:hover .sets_art { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+  [data-sketch] .sets_card:has(a:focus-visible) { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 4px; border-radius: var(--sketch-wobble); }
+  [data-sketch] .sets_card a:focus-visible { outline: 0; }
   /* The picture of a set: a pale tile with the icon of the set at the top and the marks of 3 of its items at the bottom. */
   [data-sketch] .sets_art { display: grid; align-content: space-between; justify-items: start; min-height: 168px; margin-bottom: 8px; padding: 16px; border-radius: var(--sketch-wobble); background: var(--sketch-wash); }
   [data-sketch] .sets_kind { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--sketch-wobble); background: var(--sketch-ink); color: var(--sketch-page); }
@@ -91,7 +96,15 @@
   [data-sketch] .sets_table tr[hidden] { display: none; }
   [data-sketch] .sets_none { margin: 0; padding: 20px 0; border-bottom: 1px solid var(--sketch-wash); }
   [data-sketch] .sets_none a:not(.sketch-button) { display: inline; }
-  [data-sketch] .sets_pages { gap: 8px; }
+  /* The foot of the table is the pager of data/table-pager: the count in bold, then 4 quiet buttons. */
+  [data-sketch] .pager { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: -12px; }
+  [data-sketch] .pager[hidden] { display: none; }
+  [data-sketch] .pager_count { margin: 0; font-variant-numeric: tabular-nums; }
+  [data-sketch] .pager_count strong { font-weight: 600; }
+  [data-sketch] .pager_buttons { display: inline-flex; align-items: center; }
+  [data-sketch] .pager_buttons[hidden] { display: none; }
+  [data-sketch] .pager .sketch-icon-button { transition: color 100ms cubic-bezier(0.4, 0, 0.2, 1), background-color 100ms cubic-bezier(0.4, 0, 0.2, 1); }
+  [data-sketch] .pager .sketch-icon-button:disabled { opacity: 1; color: color-mix(in srgb, var(--sketch-ink) 30%, transparent); }
   /* The page of one set. */
   [data-sketch] .sketch-main a.sets_back { justify-self: start; justify-content: start; gap: 6px; }
   [data-sketch] .sets_head { display: flex; align-items: flex-start; gap: 16px; max-width: 640px; padding: 8px 0 32px; }
@@ -100,6 +113,17 @@
   [data-sketch] .sets_head h1 { font-size: clamp(26px, 4vw, 36px); line-height: 1.1; }
   [data-sketch] .sets_head h1:focus-visible { outline-offset: 4px; }
   [data-sketch] .sets_head .sets_kind { flex: none; width: 56px; height: 56px; }
+  /* The page of an item: one column of parts, each with a heading. */
+  [data-sketch] .sets_meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  [data-sketch] .sets_detail { display: grid; gap: 8px; max-width: 720px; }
+  [data-sketch] .sets_detail h3 { margin: 16px 0 0; font-size: 18px; font-weight: 600; }
+  [data-sketch] .sets_detail > h3:first-child { margin-top: 0; }
+  [data-sketch] .sets_detail :is(p, ul, ol) { margin: 0; }
+  [data-sketch] .sets_detail :is(ul, ol) { display: grid; gap: 6px; padding-left: 22px; }
+  [data-sketch] .sets_detail .sets_redeem { justify-self: start; margin-top: 8px; }
+  [data-sketch] .sets_detail small { color: var(--sketch-muted); font-size: 13px; }
+  [data-sketch] .sketch-main .sets_detail a { display: inline; min-height: 0; }
+  [data-sketch] .sets_part_head { align-items: center; }
   @media (max-width: 599px) {
     [data-sketch] .sets_tools { flex-wrap: wrap; }
     [data-sketch] .sets_search { flex-basis: 100%; }
@@ -115,13 +139,14 @@
 <section data-state="with-sets-filtered" data-template="with_sets_page"></section>
 <section data-state="with-sets-no-results" data-template="with_sets_page"></section>
 <section data-state="with-sets-set-page" data-template="with_sets_set"></section>
+<section data-state="with-sets-all-sets" data-template="with_sets_all"></section>
 <section data-state="with-sets-item-page" data-template="with_sets_item"></section>
 
 <template id="with_sets_page">
   <main class="sketch-main">
     <div class="sets_hero"><h1>Browse the catalog</h1><p class="sketch-muted">Take a ready set, or find one item in the full list.</p></div>
     <section class="sketch-stack sets_part" aria-label="Sets">
-      <div class="sketch-row"><h2>Sets</h2><span class="sketch-spacer"></span><button type="button" class="sketch-button soft" data-sketch-toast="Opens the list of the sets (sample)">View all sets</button></div>
+      <div class="sketch-row"><h2>Sets</h2><span class="sketch-spacer"></span><a class="sketch-button soft" href="#with-sets-all-sets">View all sets</a></div>
       <div class="sketch-grid" style="--tablet:3;--wide:3">
         <article class="sets_card"><div class="sets_art" aria-hidden="true"><span class="sets_kind"><i data-icon="home"></i></span><span class="sets_marks"><span class="sketch-avatar square">S</span><span class="sketch-avatar square">P</span><span class="sketch-avatar square">O</span></span></div><strong>Starter set</strong><span class="sketch-muted">The items that most people take first.</span><a href="#with-sets-set-page" data-set="starter">View set</a></article>
         <article class="sets_card"><div class="sets_art" aria-hidden="true"><span class="sets_kind"><i data-icon="smile"></i></span><span class="sets_marks"><span class="sketch-avatar square">P</span><span class="sketch-avatar square">L</span><span class="sketch-avatar square">T</span></span></div><strong>Most popular</strong><span class="sketch-muted">The items that people opened most this month.</span><a href="#with-sets-set-page" data-set="popular">View set</a></article>
@@ -156,7 +181,15 @@
         <tr data-category="Templates" data-name="yearly review template"><td><span class="sets_item"><span class="sketch-avatar square" aria-hidden="true">Y</span><span class="sets_name"><span><a href="#with-sets-item-page" data-item="yearly review template">Yearly review template</a></span><span class="sketch-muted">Document with 6 pages</span></span></span></td><td><span class="sketch-badge soft">Templates</span></td><td><i data-icon="chevron-right"></i></td></tr>
       </table></div>
       <p class="sketch-muted sets_none" data-none hidden>No item matches. <a href="#with-sets-catalog" data-clear_all>Clear the search and the filter</a></p>
-      <div class="sketch-row sets_pages"><label for="page___state__">Page</label><select class="sketch-input sets_size" id="page___state__" data-page><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select><span data-pages>of 5</span><button type="button" class="sketch-icon-button" aria-label="Next page" data-sketch-toast="Shows the next 10 items (sample)"><i data-icon="chevron-right"></i></button><span class="sketch-spacer"></span><span data-range>1 to 10 of 48</span></div>
+      <nav class="pager" aria-label="Pages of items" data-pager>
+        <p class="pager_count" aria-live="polite"><strong data-total>48</strong> items</p>
+        <span class="pager_buttons" data-pager_buttons>
+          <button type="button" class="sketch-icon-button" data-pager_go="first" aria-label="First page" disabled><i data-glyph="chevrons-left"></i></button>
+          <button type="button" class="sketch-icon-button" data-pager_go="previous" aria-label="Previous page" disabled><i data-icon="chevron-left"></i></button>
+          <button type="button" class="sketch-icon-button" data-pager_go="next" aria-label="Next page"><i data-icon="chevron-right"></i></button>
+          <button type="button" class="sketch-icon-button" data-pager_go="last" aria-label="Last page"><i data-glyph="chevrons-right"></i></button>
+        </span>
+      </nav>
     </section>
   </main>
 </template>
@@ -164,7 +197,7 @@
 <!-- The page of one set: a way back, the head of the set, its items, and 3 more sets. The script fills it for the set that the person chose. -->
 <template id="with_sets_set">
   <main class="sketch-main">
-    <a class="sets_back" href="#with-sets-catalog"><i data-icon="arrow-left"></i>Catalog</a>
+    <a class="sets_back" href="#with-sets-catalog" data-set_back><i data-icon="arrow-left"></i><span data-set_back_label>Catalog</span></a>
     <div class="sets_head"><span class="sets_kind" aria-hidden="true" data-set_kind></span><div><h1 tabindex="-1" data-set_name></h1><p class="sketch-muted" data-set_line></p></div></div>
     <section class="sketch-stack sets_part" aria-label="Items of the set">
       <div class="sketch-row"><h2>Items</h2><span class="sketch-spacer"></span><span data-set_count></span></div>
@@ -180,22 +213,50 @@
   </main>
 </template>
 
-<!-- The page of one item: a way back, the head of the item, its picture and its category. The script fills it for the item that the person chose. -->
+<!-- The page with all the sets: a way back, a head, and one card for each set. The script fills the cards. -->
+<template id="with_sets_all">
+  <main class="sketch-main">
+    <a class="sets_back" href="#with-sets-catalog"><i data-icon="arrow-left"></i>Catalog</a>
+    <div class="sets_head"><div><h1 tabindex="-1">All sets</h1><p class="sketch-muted">Each set holds a few items for one need. Take the set, or open it and choose.</p></div></div>
+    <section class="sketch-stack sets_part" aria-label="All sets">
+      <div class="sketch-row"><h2>Sets</h2><span class="sketch-spacer"></span><span data-all_count></span></div>
+      <div class="sketch-grid" style="--tablet:3;--wide:3" data-all_sets></div>
+    </section>
+  </main>
+</template>
+
+<!-- The page of one item, as the source draws it: a way back, the head, the part "Details" with the steps, the description, what the item gives, the rules and the disclosures, and a part that leads to all the sets. The script fills it for the item that the person chose. -->
 <template id="with_sets_item">
   <main class="sketch-main">
     <a class="sets_back" href="#with-sets-catalog" data-item_back><i data-icon="arrow-left"></i><span data-item_back_label>Catalog</span></a>
-    <div class="sets_head"><span class="sketch-avatar square sets_kind" aria-hidden="true" data-item_initial></span><div><h1 tabindex="-1"><span data-item_name></span> <span class="sketch-badge" data-item_new hidden>New</span></h1><p class="sketch-muted" data-item_line></p></div></div>
-    <section class="sketch-stack sets_part" aria-label="The item">
-      <div class="sketch-placeholder" style="min-height:180px">Picture</div>
-      <dl class="sketch-facts"><dt>Category</dt><dd><span class="sketch-badge soft" data-item_category></span></dd></dl>
-      <button type="button" class="sketch-button" data-sketch-toast="Adds the item to the cart (sample)">Add</button>
+    <div class="sets_head"><span class="sketch-avatar square sets_kind" aria-hidden="true" data-item_initial></span><div><h1 tabindex="-1"><span data-item_name></span> <span class="sketch-badge" data-item_new hidden>New</span></h1><div class="sets_meta"><span class="sketch-muted" data-item_line></span><span class="sketch-badge soft" data-item_category></span></div></div></div>
+    <section class="sketch-stack sets_part" aria-label="Details">
+      <h2>Details</h2>
+      <div class="sets_detail">
+        <h3>How to redeem</h3>
+        <ol><li>Sign in to your account.</li><li>Choose Add.</li><li>Follow the steps in the message that comes to your inbox.</li></ol>
+        <button type="button" class="sketch-button sets_redeem" data-sketch-toast="Adds the item (sample). A person who is not signed in goes to the sign-in first.">Add</button>
+        <h3>About <span data-item_name></span></h3>
+        <p>A short text from the partner. It says what the item is, who it is for and what it does for them, in 2 or 3 sentences.</p>
+        <h3>What do you get with this item?</h3>
+        <ul><li>The item, for the time that the offer names.</li><li>A guide for the first steps.</li><li>Help from the partner for the first 30 days.</li></ul>
+        <h3>Rules</h3>
+        <ul><li>For new customers of the partner only.</li><li>One item for each account.</li><li>The offer ends on 30 June.</li></ul>
+        <h3>Disclosures</h3>
+        <p><small>The partner gives this offer, and the catalog does not guarantee it. See the <a href="#with-sets-item-page" data-sketch-toast="Opens the terms (sample)">applicable terms and conditions</a>.</small></p>
+      </div>
+    </section>
+    <section class="sketch-stack sets_part" aria-label="Explore all sets">
+      <div class="sketch-row sets_part_head"><h2>Explore all sets</h2><span class="sketch-spacer"></span><a class="sketch-button soft" href="#with-sets-all-sets">View all sets</a></div>
+      <p class="sketch-muted" style="margin:0">Ready sets of items for each need.</p>
+      <div class="sketch-grid" style="--tablet:3;--wide:3" data-item_sets></div>
     </section>
   </main>
 </template>
 
 <!-- One template for each variation. The page script copies the template of the active variation into each state. -->
 <script>
-window.sketchGlyphs = { 'star-four': 'M12 4l2 6 6 2-6 2-2 6-2-6-6-2 6-2z' };
+window.sketchGlyphs = { 'star-four': 'M12 4l2 6 6 2-6 2-2 6-2-6-6-2 6-2z', 'chevrons-left': 'M11 6l-6 6 6 6M18 6l-6 6 6 6', 'chevrons-right': 'M13 6l6 6-6 6M6 6l6 6-6 6' };
 </script>
 <script>
 // Variation with-sets. Its script has its own names, and it works only on its own states.
@@ -235,6 +296,11 @@ window.sketchGlyphs = { 'star-four': 'M12 4l2 6 6 2-6 2-2 6-2-6-6-2 6-2z' };
     const catalog_parts = document.getElementById('with_sets_page').content;
     const set_page = state_sections.find(section => section.dataset.state === 'with-sets-set-page');
     const item_page = state_sections.find(section => section.dataset.state === 'with-sets-item-page');
+    const all_page = state_sections.find(section => section.dataset.state === 'with-sets-all-sets');
+    const set_cards = () => [...catalog_parts.querySelectorAll('.sets_card')];
+    // The page with all the sets: one card for each set. Each card opens its set page.
+    all_page.querySelector('[data-all_sets]').innerHTML = set_cards().map(card => card.outerHTML).join('');
+    all_page.querySelector('[data-all_count]').textContent = `${set_cards().length} sets`;
     function draw_set(key) {
       const card = catalog_parts.querySelector(`[data-set="${key}"]`).closest('.sets_card');
       const names = set_items[key], fill = html => html.replaceAll('__state__', 'with-sets-set-page');
@@ -251,11 +317,13 @@ window.sketchGlyphs = { 'star-four': 'M12 4l2 6 6 2-6 2-2 6-2-6-6-2 6-2z' };
       const row = catalog_parts.querySelector(`tr[data-name="${key}"]`);
       if (!row) return;
       item_page.querySelector('[data-item_initial]').textContent = row.querySelector('.sets_name a').textContent.trim()[0];
-      item_page.querySelector('[data-item_name]').textContent = row.querySelector('.sets_name a').textContent.trim();
+      item_page.querySelectorAll('[data-item_name]').forEach(name => { name.textContent = row.querySelector('.sets_name a').textContent.trim(); });
+      item_page.querySelector('[data-item_sets]').innerHTML = set_cards().slice(0, 3).map(card => card.outerHTML).join('');
       item_page.querySelector('[data-item_line]').textContent = row.querySelector('.sets_name .sketch-muted').textContent;
       item_page.querySelector('[data-item_category]').textContent = row.querySelector('.sketch-badge.soft').textContent;
       item_page.querySelector('[data-item_new]').hidden = !row.querySelector('[data-glyph="star-four"]');
     }
+    draw_item('starter kit');
     document.addEventListener('click', event => {
       const link = event.target.closest('a[data-item]');
       if (!link) return;
@@ -272,11 +340,21 @@ window.sketchGlyphs = { 'star-four': 'M12 4l2 6 6 2-6 2-2 6-2-6-6-2 6-2z' };
     document.addEventListener('click', event => {
       const link = event.target.closest('a[data-set]');
       if (!link) return;
+      const from = shown_section()?.dataset.state, back = set_page.querySelector('[data-set_back]'), label = set_page.querySelector('[data-set_back_label]');
       draw_set(link.dataset.set);
+      // The back link of the set page returns to the page that the person came from.
+      if (from === 'with-sets-all-sets') { back.href = '#with-sets-all-sets'; label.textContent = 'All sets'; }
+      else { back.href = '#with-sets-catalog'; label.textContent = 'Catalog'; }
       initSketch();
       // The page of a set starts at its top, with the focus on its name.
       const land = () => { scrollTo(0, 0); set_page.querySelector('h1').focus({ preventScroll: true }); };
       if (shown_section() === set_page) { event.preventDefault(); land(); } else addEventListener('hashchange', land, { once: true });
+    });
+    // A link to the page with all the sets starts at its top, with the focus on its name.
+    document.addEventListener('click', event => {
+      if (!event.target.closest('a[href="#with-sets-all-sets"]')) return;
+      const land = () => { scrollTo(0, 0); all_page.querySelector('h1').focus({ preventScroll: true }); };
+      if (shown_section() === all_page) { event.preventDefault(); land(); } else addEventListener('hashchange', land, { once: true });
     });
     // The filter and the search work in place in each state. The rows, the range and the pager follow them.
     const list_sections = state_sections.filter(section => section.dataset.template === 'with_sets_page');
@@ -294,10 +372,20 @@ window.sketchGlyphs = { 'star-four': 'M12 4l2 6 6 2-6 2-2 6-2-6-6-2 6-2z' };
       section.querySelector('[data-filter_name]').textContent = 'Category: ' + category;
       section.querySelector('[data-none]').hidden = count > 0;
       section.querySelector('.sketch-table-box').hidden = count === 0;
-      section.querySelectorAll('[data-range]').forEach(range => { range.textContent = all ? '1 to 10 of 48' : count ? `1 to ${count} of ${count}` : '0 of 0'; });
-      section.querySelector('[data-pages]').textContent = all ? 'of 5' : 'of 1';
-      section.querySelector('[data-page]').disabled = !all;
-      section.querySelector('.sets_pages .sketch-icon-button').disabled = !all;
+      section.dataset.total = all ? 48 : count;
+      section.dataset.page = 1;
+      draw_pager(section);
+    }
+    // The pager is the one of data/table-pager: the count, then First, Previous, Next and Last. One page of items shows the count only, and no item shows no pager.
+    const page_size = 10;
+    function draw_pager(section) {
+      const total = Number(section.dataset.total), pages = Math.max(1, Math.ceil(total / page_size)), page = Number(section.dataset.page);
+      section.querySelector('[data-pager]').hidden = total === 0;
+      section.querySelector('[data-pager_buttons]').hidden = pages === 1;
+      section.querySelector('[data-total]').textContent = total;
+      section.querySelectorAll('[data-range]').forEach(range => { range.textContent = total ? `${(page - 1) * page_size + 1} to ${Math.min(page * page_size, total)} of ${total}` : '0 of 0'; });
+      section.querySelectorAll('[data-pager_go="first"], [data-pager_go="previous"]').forEach(button => { button.disabled = page === 1; });
+      section.querySelectorAll('[data-pager_go="next"], [data-pager_go="last"]').forEach(button => { button.disabled = page === pages; });
     }
     list_sections.forEach(section => {
       const state = section.dataset.state;
@@ -314,7 +402,20 @@ window.sketchGlyphs = { 'star-four': 'M12 4l2 6 6 2-6 2-2 6-2-6-6-2 6-2z' };
       if (event.target.closest('[data-clear_all]')) { event.preventDefault(); chosen.delete(section); section.querySelector('[data-search]').value = ''; show_items(section); }
     });
     document.addEventListener('input', event => { if (event.target.matches('.sets_search [data-search]')) show_items(event.target.closest('[data-state]')); });
-    document.addEventListener('change', event => { if (event.target.matches('.sets_pages [data-page]')) sketchToast(`Shows page ${event.target.value} (sample)`); });
+    // A pager button changes the page. The sample shows the same 10 rows, and the range and the buttons follow the page.
+    const page_after = { first: () => 1, previous: now => now - 1, next: now => now + 1, last: (now, pages) => pages };
+    const other_way = { first: 'next', previous: 'next', next: 'previous', last: 'previous' };
+    document.addEventListener('click', event => {
+      const button = event.target.closest('.pager [data-pager_go]'), section = button?.closest('[data-state]');
+      if (!list_sections.includes(section)) return;
+      const where = button.dataset.pager_go, pages = Math.ceil(Number(section.dataset.total) / page_size);
+      section.dataset.page = page_after[where](Number(section.dataset.page), pages);
+      draw_pager(section);
+      // Focus stays on the pressed button. A disabled pressed button moves it to the button that goes the other way.
+      const target = button.disabled ? section.querySelector(`.pager [data-pager_go="${other_way[where]}"]`) : button;
+      target.focus({ preventScroll: true });
+      sketchToast(`Shows page ${section.dataset.page} (sample)`, target);
+    });
   }
 </script>
 <script src="../../../assets/sketch.js"></script>
