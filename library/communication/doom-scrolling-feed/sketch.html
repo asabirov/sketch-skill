@@ -279,24 +279,21 @@ document.addEventListener('input', event => {
   composer.querySelector('.composer-primary').disabled = !event.target.value.trim();
 });
 /* More posts load on their own when the reader reaches the sentinel at the end of the list. */
-document.querySelectorAll('.feed_sentinel').forEach(sentinel => {
-  const observer = new IntersectionObserver(entries => {
+const observe = sentinel => {
+  if (!sentinel || sentinel.dataset.ready) return;
+  sentinel.dataset.ready = '1';
+  const io = new IntersectionObserver(entries => {
     if (!entries[0].isIntersecting) return;
-    observer.disconnect();
+    io.disconnect();
     sentinel.textContent = 'Loading more posts';
     setTimeout(() => {
-      const more = document.getElementById('more_posts').content.cloneNode(true);
-      sentinel.replaceWith(more);
-      /* The new sentinel keeps the load going. */
-      document.querySelectorAll('.feed_sentinel:not([data-ready])').forEach(s => {
-        s.dataset.ready = '1';
-        observe(s);
-      });
+      sentinel.replaceWith(document.getElementById('more_posts').content.cloneNode(true));
+      document.querySelectorAll('.feed_sentinel:not([data-ready])').forEach(observe);
     }, 700);
   });
-  const observe = el => { const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); el.textContent = 'Loading more posts'; setTimeout(() => el.replaceWith(document.getElementById('more_posts').content.cloneNode(true)), 700); } }); io.observe(el); };
-  observe(sentinel);
-});
+  io.observe(sentinel);
+};
+document.querySelectorAll('.feed_sentinel').forEach(observe);
 /* The row menu moves with its post when the page scrolls. */
 document.addEventListener('scroll', () => {
   const section = [...document.querySelectorAll('[data-state]')].find(s => !s.hidden);
