@@ -280,6 +280,39 @@ class LibraryCheckTests(unittest.TestCase):
             findings = self.module.check_names(root)
         self.assertTrue(any("unknown name communication/chat-list/" in finding for finding in findings))
 
+    def test_rejects_a_component_label_with_a_misspelled_category(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            (root / "communication" / "chat-list").mkdir(parents=True)
+            (root / "communication" / "avatar-badges").mkdir()
+            (root / "communication" / "avatar-badges" / "sketch.html").write_text(
+                "<span class=\"sketch-muted\">communciation/chat-list</span>",
+                encoding="utf-8")
+            findings = self.module.check_names(root)
+        self.assertTrue(any("unknown name communciation/chat-list" in finding for finding in findings))
+
+    def test_rejects_a_component_label_with_an_unknown_category(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            (root / "communication" / "chat-list").mkdir(parents=True)
+            (root / "communication" / "avatar-badges").mkdir()
+            (root / "communication" / "avatar-badges" / "sketch.html").write_text(
+                "<span>zzz/chat-list</span>",
+                encoding="utf-8")
+            findings = self.module.check_names(root)
+        self.assertTrue(any("unknown name zzz/chat-list" in finding for finding in findings))
+
+    def test_allows_a_slash_pair_inside_a_sentence(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            (root / "communication" / "chat-list").mkdir(parents=True)
+            (root / "communication" / "avatar-badges").mkdir()
+            (root / "communication" / "avatar-badges" / "sketch.html").write_text(
+                "<p>read/write access</p>",
+                encoding="utf-8")
+            findings = self.module.check_names(root)
+        self.assertFalse(any("read/write" in finding for finding in findings))
+
     def test_rejects_a_pattern_label_with_an_unknown_category_in_inline_markup(self):
         with tempfile.TemporaryDirectory() as directory:
             root = pathlib.Path(directory)
