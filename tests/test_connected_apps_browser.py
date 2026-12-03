@@ -62,13 +62,29 @@ class ConnectedAppsBrowserTest(unittest.TestCase):
         expect(page).to_have_url(f"{SKETCH}#connect")
         page.get_by_role("button", name="Connect", exact=True).click()
         expect(page).to_have_url(f"{SKETCH}#connected")
-        expect(page.locator('section[data-state="connected"] [data-row="mail"]')).to_be_visible()
+        # After Connect, the reader gets the page of the new app. Its back link shows the list with the new row.
+        connected = page.locator('section[data-state="connected"]')
+        expect(connected.get_by_role("heading", name="Mail Digest", exact=True)).to_be_visible()
+        expect(connected.get_by_text("Connected", exact=True).first).to_be_visible()
+        expect(connected.get_by_role("button", name="Disconnect")).to_be_visible()
+        expect(page.get_by_text("Mail Digest is connected.")).to_be_visible()
+        connected.get_by_role("button", name="Connected apps").click()
+        expect(page).to_have_url(f"{SKETCH}#list")
+        expect(page.locator('section[data-state="list"] [data-row="mail"]')).to_be_visible()
 
     def disconnect_mail_digest(self, page):
         page.get_by_role("button", name="Disconnect Mail Digest").click()
         expect(page).to_have_url(f"{SKETCH}#confirm")
         page.get_by_role("button", name="Disconnect", exact=True).click()
         expect(page).to_have_url(f"{SKETCH}#disconnected")
+
+    def test_connect_opens_the_page_of_the_new_app_from_its_address(self):
+        page = self.open_apps(1280)
+        page.goto(f"{SKETCH}#connected")
+        page.reload()
+        connected = page.locator('section[data-state="connected"]')
+        expect(connected.get_by_role("heading", name="Mail Digest", exact=True)).to_be_visible()
+        self.assertEqual(self.errors, [])
 
     def test_a_disconnected_app_connects_again(self):
         for width in (390, 1280):
@@ -77,7 +93,7 @@ class ConnectedAppsBrowserTest(unittest.TestCase):
                 self.connect_mail_digest(page)
                 self.disconnect_mail_digest(page)
                 self.connect_mail_digest(page)
-                expect(page.locator('section[data-state="connected"] [data-row="mail"]')).to_be_visible()
+                expect(page.locator('section[data-state="list"] [data-row="mail"]')).to_be_visible()
                 self.assertEqual(self.errors, [])
 
 
