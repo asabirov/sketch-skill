@@ -3,7 +3,7 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a page that tells the person one fact about this page, with at most one action. The fact helps, and the page works without it. Do not use it for an error that stops the work, or for the result of an action.
 Row opens: no rows
-Related: `onboarding/feature-banner` presents a new feature with a picture and a filled button. `onboarding/coachmark-tip` points at one part of a screen. `notifications/updates-panel` lists the news of the whole product, and this notice gives one fact on the page that it is about. `data/empty-state` is the body of an empty list. `analytics/usage-overview` is a page with the form line, and `settings/sign-in-methods` is a page with the form box.
+Related: `onboarding/feature-banner` presents a new feature with a picture and a filled button. `onboarding/coachmark-tip` points at one part of a screen. `notifications/updates-panel` lists the news of the whole product, and this notice gives one fact on the page that it is about. `notices/toast` is the result of one action, and it leaves. This notice stays on the page. `data/empty-state` is the body of an empty list. `analytics/usage-overview` is a page with the form line, and `settings/sign-in-methods` is a page with the form box.
 
 ## States
 

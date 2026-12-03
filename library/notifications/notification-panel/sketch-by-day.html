@@ -1,0 +1,229 @@
+<!doctype html>
+<!--
+  Variation by-day of notifications/notification-panel: the list has a heading for the events of today and a heading for the earlier events. A row has a time, a title, a text and a dismiss button. The dismiss button of the last row opens by-day-all-dismissed.
+  Transition values, from transitions.json: the panel comes down by its own height and fades in (transform and opacity 240 ms, cubic-bezier(0.2, 0, 0.38, 0.9)), and it goes the same way back. measured. The wash of a row fades in (background-color 240 ms, cubic-bezier(0.2, 0, 0.38, 0.9)). measured.
+  New components, for a later kit issue: sketch-button quiet, panel_count. Glyphs: done, cog.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notification panel by day</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<script>
+  window.sketchGlyphs = {
+    done: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM8 12.5l3 3l5-6',
+    cog: 'M10.4 5.6L10.7 2.7L13.3 2.7L13.6 5.6L15.4 6.3L17.7 4.5L19.5 6.3L17.7 8.6L18.4 10.4L21.3 10.7L21.3 13.3L18.4 13.6L17.7 15.4L19.5 17.7L17.7 19.5L15.4 17.7L13.6 18.4L13.3 21.3L10.7 21.3L10.4 18.4L8.6 17.7L6.3 19.5L4.5 17.7L6.3 15.4L5.6 13.6L2.7 13.3L2.7 10.7L5.6 10.4L6.3 8.6L4.5 6.3L6.3 4.5L8.6 6.3zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z',
+  };
+</script>
+<style>
+  /* New component: sketch-button quiet. A text button with no outline and no fill. */
+  [data-sketch] .sketch-button.quiet { padding-inline: 10px; background: none; border-color: transparent; color: var(--sketch-ink); }
+  [data-sketch] .sketch-button.quiet:hover:not(:disabled) { background: var(--sketch-wash); }
+  /* The page fills the screen, so a click below its content also closes the panel. */
+  body[data-sketch] { min-height: 100dvh; }
+  [data-sketch] .panel_bar { gap: 4px; }
+  /* The bell shows the count of the notifications in the panel. With no notification it has no count. Its words are in the accessible name of the bell. */
+  [data-sketch] .panel_bell { position: relative; }
+  [data-sketch] .panel_count { position: absolute; top: 2px; right: 0; min-width: 18px; height: 18px; box-sizing: border-box; padding: 0 5px; border-radius: 9px; background: var(--sketch-ink); color: var(--sketch-page); font-size: 11px; font-weight: 600; line-height: 18px; text-align: center; }
+  /* The panel is at most as tall as the screen below the bar. The head and the foot stay, and the list scrolls. The kit sets a taller limit in the style of the layer, so this limit is important. */
+  [data-sketch] .panel_box { grid-template-rows: auto minmax(0, 1fr) auto; width: min(400px, calc(100vw - 16px)); max-width: none; max-height: calc(100dvh - 76px) !important; padding: 0; gap: 0; }
+  [data-sketch] .panel_head { gap: 0; padding: 8px 8px 8px 24px; border-bottom: 1px solid var(--sketch-wash); }
+  [data-sketch] .panel_head strong { font-size: 16px; }
+  /* The scroll bar of the list is thin and has no track, so it does not cover the line of the panel. */
+  [data-sketch] .panel_scroll { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--sketch-muted) transparent; }
+  [data-sketch] .panel_list { display: grid; margin: 0; padding: 0; list-style: none; }
+  [data-sketch] .panel_row { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 12px; padding: 12px 4px 12px 24px; }
+  [data-sketch] .panel_row + .panel_row { border-top: 1px solid var(--sketch-wash); }
+  [data-sketch] .panel_row > div { display: grid; gap: 4px; min-width: 0; }
+  [data-sketch] .panel_row :is(p, time) { margin: 0; font-size: 14px; }
+  [data-sketch] .panel_row:is(:hover, .is-hover, :focus-within) { background: var(--sketch-wash); }
+  /* The button of a row shows under the pointer and with the focus. A touch screen has no pointer, so it shows the button at all times. */
+  [data-sketch] .panel_row > .sketch-icon-button { border-radius: 50%; opacity: 0; }
+  [data-sketch] .panel_row:is(:hover, .is-hover, :focus-within) > .sketch-icon-button { opacity: 1; }
+  @media (hover: none) { [data-sketch] .panel_row > .sketch-icon-button { opacity: 1; } }
+  [data-sketch] .panel_none { display: grid; justify-items: center; gap: 8px; padding: 40px 24px; text-align: center; }
+  [data-sketch] .panel_none p { margin: 0; }
+  [data-sketch] .panel_none .sketch-placeholder { width: 96px; height: 72px; }
+  [data-sketch] .panel_none .sketch-icon { width: 32px; height: 32px; }
+  [data-sketch] .panel_page { min-height: 240px; padding: 16px; text-align: center; }
+  /* Variation by-day: a heading above the events of today and a heading above the earlier events. */
+  [data-sketch] .panel_group h3 { margin: 0; padding: 12px 24px 4px; font-size: 13px; font-weight: 600; }
+  [data-sketch] .panel_group + .panel_group { border-top: 1px solid var(--sketch-wash); }
+  [data-sketch] .panel_day .panel_row { grid-template-columns: minmax(0, 1fr) auto; }
+  [data-sketch] .panel_text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  [data-sketch] .panel_row.is-more .panel_text { display: block; }
+  [data-sketch] .panel_more { justify-self: start; min-height: 32px; margin-left: -10px; font-size: 14px; }
+  @media (hover: none) { [data-sketch] .panel_more { min-height: 44px; } }
+  [data-sketch] .panel_foot { padding: 4px 4px 4px 14px; border-top: var(--sketch-stroke) solid var(--sketch-ink); }
+  /* The panel that leaves is a copy with no controls. It shows only while it moves. */
+  [data-sketch] .panel_ghost { position: fixed; z-index: 40; display: grid; }
+  [data-sketch] .panel_ghost > .sketch-outline path { fill: var(--sketch-page); }
+  /* Each value below comes from transitions.json. A part with the class is-before has the look from which its motion starts. */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .panel_day .panel_row { transition: background-color 240ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+    [data-sketch] .panel_day .panel_row > .sketch-icon-button { transition: none; }
+    [data-sketch] .panel_day.panel_box { transition: transform 240ms cubic-bezier(0.2, 0, 0.38, 0.9), opacity 240ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+  }
+  [data-sketch] .panel_day.panel_box:is(.is-before, .is-gone) { opacity: 0; transform: translateY(-100%); }
+  [data-sketch] .is-before.is-before, [data-sketch] .is-before.is-before > * { transition: none; }
+</style>
+<body data-sketch>
+<!-- The page script copies a template into each state. -->
+<section data-state="by-day-closed" data-template="day_page"></section>
+<section data-state="by-day-panel-open" data-template="day_page" data-back="by-day-closed"></section>
+<section data-state="by-day-row-hover" data-template="day_page" data-back="by-day-closed"></section>
+<section data-state="by-day-row-more" data-template="day_page" data-back="by-day-closed"></section>
+<section data-state="by-day-row-dismissed" data-template="day_page" data-back="by-day-closed"></section>
+<section data-state="by-day-arrival" data-template="day_page" data-back="by-day-closed"></section>
+<section data-state="by-day-all-dismissed" data-template="day_page" data-back="by-day-closed"></section>
+<section data-state="by-day-empty" data-template="day_page" data-back="by-day-closed"></section>
+
+<!-- The bell with its count and the panel with 2 groups. -->
+<template id="day_page">
+  <header class="sketch-bar panel_bar">
+    <b>[Product]</b><span class="sketch-spacer"></span>
+    <button type="button" class="sketch-icon-button panel_bell" aria-label="Notifications" data-sketch-popover="panel___state__" data-go="by-day-panel-open" data-not="by-day-arrival by-day-all-dismissed by-day-empty"><i data-icon="bell"></i><span class="panel_count" aria-hidden="true"></span></button>
+    <button type="button" class="sketch-icon-button panel_bell" aria-label="Notifications" data-sketch-popover="panel___state__" data-go="by-day-arrival" data-only="by-day-arrival"><i data-icon="bell"></i><span class="panel_count" aria-hidden="true"></span></button>
+    <button type="button" class="sketch-icon-button panel_bell" aria-label="Notifications" data-sketch-popover="panel___state__" data-go="by-day-all-dismissed" data-only="by-day-all-dismissed"><i data-icon="bell"></i><span class="panel_count" aria-hidden="true"></span></button>
+    <button type="button" class="sketch-icon-button panel_bell" aria-label="Notifications" data-sketch-popover="panel___state__" data-go="by-day-empty" data-only="by-day-empty"><i data-icon="bell"></i><span class="panel_count" aria-hidden="true"></span></button>
+    <span class="sketch-avatar" aria-label="Ines Okafor">IO</span>
+  </header>
+  <div class="sketch-popover panel_box panel_day" id="panel___state__" aria-label="Notifications" data-open-in="by-day-panel-open by-day-row-hover by-day-row-more by-day-row-dismissed by-day-arrival by-day-all-dismissed by-day-empty">
+    <div class="sketch-row panel_head">
+      <strong>Notifications</strong><span class="sketch-spacer"></span>
+      <button type="button" class="sketch-icon-button" aria-label="Notification settings" title="Notification settings" data-sketch-toast="Opens the notification settings (sample)"><i data-glyph="cog"></i></button>
+    </div>
+    <div class="panel_scroll">
+      <section class="panel_group" data-not="by-day-all-dismissed by-day-empty"><h3>Today</h3><ol class="panel_list">
+        <li class="panel_row" data-only="by-day-arrival"><div><time class="sketch-muted">Now</time><b>The payment of Linde Studio failed</b><p class="panel_text">The bank refused the card.</p></div>
+          <button type="button" class="sketch-icon-button" aria-label="Dismiss this notification" data-remove><i data-icon="close"></i></button></li>
+        <li class="panel_row" data-not="by-day-row-dismissed"><div><time class="sketch-muted">35 min</time><b>The import of the price list ended</b><p class="panel_text">214 of 220 rows are in the catalog. 6 rows have no price, and they wait in the list of open questions. Open the import report to see each row and its cause, and correct the file before the next import.</p><button type="button" class="sketch-button quiet panel_more" aria-expanded="false">Read more<i data-icon="chevron-down"></i></button></div>
+          <button type="button" class="sketch-icon-button" aria-label="Dismiss this notification" data-remove><i data-icon="close"></i></button></li>
+        <li class="panel_row"><div><time class="sketch-muted">2 h</time><b>The backup is complete</b><p class="panel_text">The backup of last night has 3.2 GB.</p></div>
+          <button type="button" class="sketch-icon-button" aria-label="Dismiss this notification" data-remove><i data-icon="close"></i></button></li>
+      </ol></section>
+      <section class="panel_group" data-not="by-day-all-dismissed by-day-empty"><h3>Earlier</h3><ol class="panel_list">
+        <li class="panel_row"><div><time class="sketch-muted">Yesterday</time><b>Mara Lindqvist asked for access to Reports</b><p class="panel_text">The request waits for an admin.</p></div>
+          <button type="button" class="sketch-icon-button" aria-label="Dismiss this notification" data-remove><i data-icon="close"></i></button></li>
+      </ol></section>
+      <div class="panel_none" data-only="by-day-all-dismissed"><i data-glyph="done"></i><b>You are all caught up</b></div>
+      <div class="panel_none" data-only="by-day-empty"><div class="sketch-placeholder">Picture</div><p>You have no notifications</p></div>
+    </div>
+    <div class="sketch-row panel_foot" data-not="by-day-all-dismissed by-day-empty">
+      <button type="button" class="sketch-button quiet" data-sketch-toast="Opens the page of all notifications (sample)">View all</button>
+    </div>
+  </div>
+  <main class="sketch-main"><h1>Home</h1><div class="sketch-placeholder panel_page">Page of the product</div></main>
+</template>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+  const state_sections = [...document.querySelectorAll('[data-state]')];
+  const shown_section = () => state_sections.find(section => !section.hidden);
+  const names = value => (value || '').split(' ');
+  // A state that shows the pointer on a row, or the long text of a row, gives that row a class.
+  const looks = {
+    'by-day-row-hover': [['.panel_row', 'is-hover']],
+    'by-day-row-more': [['.panel_row', 'is-more']],
+  };
+  // Copy the template into each state. A part with data-only stays only in the states that it names. A part with data-not leaves the states that it names.
+  state_sections.forEach(section => {
+    const state = section.dataset.state;
+    section.innerHTML = document.getElementById(section.dataset.template).innerHTML.replaceAll('__state__', state);
+    section.querySelectorAll('[data-only], [data-not]').forEach(part => {
+      if (part.dataset.only ? !names(part.dataset.only).includes(state) : names(part.dataset.not).includes(state)) part.remove();
+    });
+    section.querySelectorAll('[data-open-in]').forEach(layer => { if (names(layer.dataset.openIn).includes(state)) layer.setAttribute('data-open', ''); });
+    (looks[state] || []).forEach(([part, name]) => section.querySelector(part).classList.add(name));
+  });
+  const set_more = (row, on) => {
+    const button = row.querySelector('.panel_more');
+    row.classList.toggle('is-more', on);
+    button.setAttribute('aria-expanded', String(on));
+    button.firstChild.textContent = on ? 'Read less' : 'Read more';
+  };
+  document.querySelectorAll('.panel_row.is-more').forEach(row => set_more(row, true));
+  // The count on the bell is the number of notifications in the panel.
+  const set_count = section => {
+    const count = [...section.querySelectorAll('.panel_box .panel_list > li')].length;
+    section.querySelectorAll('.panel_bell').forEach(bell => {
+      bell.querySelector('.panel_count')?.remove();
+      bell.setAttribute('aria-label', count ? `Notifications, ${count}` : 'Notifications');
+      if (count) bell.insertAdjacentHTML('beforeend', `<span class="panel_count" aria-hidden="true">${count}</span>`);
+    });
+  };
+  state_sections.forEach(set_count);
+  // The panel that leaves in by-day-closed is a copy of the open panel with no controls.
+  const closed_day = document.querySelector('[data-state="by-day-closed"]');
+  const ghost = document.querySelector('[data-state="by-day-panel-open"] .panel_box').cloneNode(true);
+  ghost.removeAttribute('id');
+  ghost.removeAttribute('data-open');
+  ghost.className = 'sketch-frame panel_box panel_day panel_ghost';
+  ghost.setAttribute('aria-hidden', 'true');
+  ghost.inert = true;
+  ghost.hidden = true;
+  closed_day.append(ghost);
+  // A control with data-go opens a state. A layer that the kit closes in place sends the sketch to the state in data-back.
+  function sync_address() {
+    const section = shown_section(), layer = section.querySelector('[data-open]');
+    if (layer && section.dataset.back && layer.hidden) location.hash = section.dataset.back;
+  }
+  document.addEventListener('click', event => {
+    const opener = event.target.closest('[data-go]');
+    if (opener && opener.dataset.go !== shown_section().dataset.state) location.hash = opener.dataset.go; else sync_address();
+  });
+  document.addEventListener('keydown', sync_address);
+  // The long text of a row opens and closes in place.
+  document.addEventListener('click', event => {
+    const button = event.target.closest('.panel_more');
+    if (button) set_more(button.closest('.panel_row'), button.getAttribute('aria-expanded') !== 'true');
+  });
+  // The dismiss button of a row takes the row out of the list. A group with no row loses its heading. The last row opens the caught-up state.
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-remove]');
+    if (!button) return;
+    const box = button.closest('.panel_box'), list = button.closest('.panel_list');
+    button.closest('li').remove();
+    if (!list.children.length) (list.closest('.panel_group') || list).remove();
+    set_count(shown_section());
+    const next = box.querySelector('[data-remove]');
+    if (next) next.focus(); else location.hash = 'by-day-all-dismissed';
+  });
+  // A state that opens plays its motion. A part starts from the look that it has before the change.
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const replay = (part, name, on) => {
+    part.classList.add('is-before');
+    part.classList.toggle(name, !on);
+    void part.offsetWidth;
+    part.classList.remove('is-before');
+    part.classList.toggle(name, on);
+  };
+  let timer = 0, last_state = '';
+  const play_state = () => {
+    const section = shown_section(), state = section.dataset.state;
+    // The panel leaves only when the state before had the open panel.
+    const panel_leaves = state === 'by-day-closed' && last_state.startsWith('by-day-') && last_state !== state && !still.matches;
+    last_state = state;
+    clearTimeout(timer);
+    if (state.endsWith('row-hover')) replay(section.querySelector('.panel_row'), 'is-hover', true);
+    if (state === 'by-day-panel-open') replay(section.querySelector('.panel_box'), 'is-before', false);
+    ghost.hidden = true;
+    if (panel_leaves) {
+      const bell = section.querySelector('.panel_bell').getBoundingClientRect();
+      ghost.hidden = false;
+      ghost.style.top = `${bell.bottom + 8}px`;
+      ghost.style.left = `${Math.max(8, bell.right - ghost.offsetWidth)}px`;
+      // The copy starts from the look of the open panel.
+      ghost.style.transition = 'none';
+      ghost.classList.remove('is-gone');
+      void ghost.offsetWidth;
+      ghost.style.transition = '';
+      ghost.classList.add('is-gone');
+      timer = setTimeout(() => { ghost.hidden = true; }, 240);
+    }
+  };
+  addEventListener('hashchange', play_state);
+  initSketch();
+  play_state();
+</script>

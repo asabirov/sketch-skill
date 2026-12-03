@@ -89,8 +89,8 @@ The library has 156 patterns in 15 categories. Each pattern holds a record, its 
 | Layouts | 2 | App frame and focus page |
 | Marketing | 23 | Public pages, previews and price tables |
 | Navigation | 14 | Menus, search, the side list and the top bar |
-| Notices | 3 | Full-page notice, inline notice and cookie bar |
-| Notifications | 3 | Follow menu, subscribe popover and updates panel |
+| Notices | 4 | Full-page notice, inline notice, toast and cookie bar |
+| Notifications | 5 | Follow menu, subscribe popover, updates panel, inbox and notification panel |
 | Onboarding | 11 | Feature intro, tours, referrals and setup |
 | Pickers | 4 | Method choice and record picker |
 | Profile | 3 | Member page, profile card and character builder |
