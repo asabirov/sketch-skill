@@ -59,6 +59,7 @@ INTENTIONAL_LOSSES = {
     ("library/agents/new-agent", "[data-sheet-drag]"): "create-a-chat became new-agent in rev_0461b7890abe",
     ("library/agents/new-agent", "[hidden]"): "create-a-chat became new-agent in rev_0461b7890abe",
     ("library/agents/new-agent", "button, a, input"): "create-a-chat became new-agent in rev_0461b7890abe",
+    ("library/data/catalog", ".sets_pages [data-page]"): "the owner replaced the page field with the pager of data/table-pager in rev_f0aa489babfa",
     ("library/communication/voice-message", "[data-rewind]"): "the owner removed the rewind button in rev_8b8c32be5ec2",
     ("library/settings/notification-settings", ".settings_list [aria-current]"): "the round r10 redraw replaced settings_list with settings_nav",
 }
