@@ -3,7 +3,7 @@
 Captured: 2026-12-02, recorded by an agent from the record of `layouts/app-frame`. The agent read no new page.
 Best for: a signed-in product where a person reaches the search, the main action, the news and the account from a bar at the top of the frame.
 Row opens: no rows. Each button of the bar opens a panel below it.
-Related: `layouts/app-frame` holds this bar in its `top` slot. `navigation/side-list` is the list beside the page. `navigation/global-search` fills the panel of the search, `navigation/action-menu` fills the menu of the main action, `notifications/updates-panel` fills the panel of the news, and `navigation/account-menu` fills the menu of the account. The sketch draws each of the 4 as a plain box.
+Related: `layouts/app-frame` holds this bar in its top slot. `navigation/side-list` is the list beside the page. `navigation/global-search` fills the panel of the search, `navigation/action-menu` fills the menu of the main action, `notifications/updates-panel` fills the panel of the news, and `navigation/account-menu` fills the menu of the account. The sketch draws each of the 4 as a plain box.
 
 ## States
 

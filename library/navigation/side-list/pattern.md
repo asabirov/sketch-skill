@@ -3,7 +3,7 @@
 Captured: 2026-12-02, recorded by an agent from the record of `layouts/app-frame`. The agent read no new page.
 Best for: a signed-in product where a person moves between sections, child pages and groups from a list at the side of the frame.
 Row opens: on the record's own page. A link of the list opens its page in the main slot of the frame.
-Related: `layouts/app-frame` holds this list in its `side` slot. `navigation/top-bar` is the bar above the page. `navigation/account-menu` fills the head of the list, `navigation/product-switcher` fills the switcher, and `navigation/sidebar-bookmarks` fills the last group. The sketch draws each of the 3 as a plain box.
+Related: `layouts/app-frame` holds this list in its side slot. `navigation/top-bar` is the bar above the page. `navigation/account-menu` fills the head of the list, `navigation/product-switcher` fills the switcher, and `navigation/sidebar-bookmarks` fills the last group. The sketch draws each of the 3 as a plain box.
 
 ## States
 
