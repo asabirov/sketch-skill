@@ -24,8 +24,9 @@ NAME = re.compile(r"(?<![\w/-])([a-z][a-z-]*)/([a-z0-9][a-z0-9-]*)(?![\w/-])")
 PATTERNS = re.compile(r"Patterns:\s*([^\n<]+)")
 # A complete Patterns entry is category/name, with an optional #state suffix.
 ENTRY = re.compile(r"[a-z][a-z-]*/[a-z0-9][a-z0-9-]*")
-# A backticked name in a Related line names a pattern outright.
-BACKTICKED_NAME = re.compile(r"`([a-z][a-z-]*)/([a-z0-9][a-z0-9-]*)`")
+# A backtick span in a Related line names a pattern only when its text holds
+# a slash. A span without a slash is a form name, not a pattern name.
+BACKTICK = re.compile(r"`([^`]*)`")
 
 
 def has_source_note(text):
@@ -100,13 +101,27 @@ def names_in_text(text, categories):
             yield f"{match.group(1)}/{match.group(2)}"
 
 
-def backticked_related_names(text):
-    """Yield each backticked category/name in a Related line. A backtick marks
-    a name as a pattern reference, so its category need not be known."""
+def backticked_related(text):
+    """Parse each backticked reference in a Related line; return (names, malformed).
+
+    A backtick marks a pattern name only when its text holds a slash, so a form
+    name such as `box` is left out. A reference with a slash must be one
+    complete category/name entry with an optional #state suffix.
+    """
+    names = []
+    malformed = []
     for line in text.splitlines():
-        if line.lstrip().startswith("Related:"):
-            for match in BACKTICKED_NAME.finditer(line):
-                yield f"{match.group(1)}/{match.group(2)}"
+        if not line.lstrip().startswith("Related:"):
+            continue
+        for span in BACKTICK.findall(line):
+            if "/" not in span:
+                continue
+            core = span.split("#", 1)[0].strip()
+            if not core or not ENTRY.fullmatch(core):
+                malformed.append(span)
+            else:
+                names.append(core)
+    return names, malformed
 
 
 def patterns_entries(value):
@@ -162,7 +177,10 @@ def check_names(root):
         except UnicodeDecodeError:
             continue
         names = set(names_in_text(text, categories))
-        names.update(backticked_related_names(text))
+        related, bad_refs = backticked_related(text)
+        names.update(related)
+        for bad in bad_refs:
+            findings.append(f"{rel}: malformed Related reference {bad}")
         for value in PATTERNS.findall(text):
             entry_names, malformed = patterns_entries(value)
             names.update(entry_names)

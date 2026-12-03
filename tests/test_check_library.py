@@ -185,3 +185,35 @@ class LibraryCheckTests(unittest.TestCase):
                 "<!-- Patterns: data/catalog/extra -->", encoding="utf-8")
             findings = self.module.check_names(repo / "library")
         self.assertTrue(any("malformed Patterns entry data/catalog/extra" in finding for finding in findings))
+
+    def test_rejects_a_related_reference_with_an_underscore(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo = pathlib.Path(directory)
+            (repo / "library" / "data").mkdir(parents=True)
+            (repo / "library" / "data" / "sample").mkdir()
+            (repo / "library" / "data" / "sample" / "pattern.md").write_text(
+                "Related: `data/catalog_typo` shows a count.\n", encoding="utf-8")
+            findings = self.module.check_names(repo / "library")
+        self.assertTrue(any("malformed Related reference data/catalog_typo" in finding for finding in findings))
+
+    def test_rejects_a_related_reference_with_two_slashes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo = pathlib.Path(directory)
+            (repo / "library" / "data").mkdir(parents=True)
+            (repo / "library" / "data" / "sample").mkdir()
+            (repo / "library" / "data" / "sample" / "pattern.md").write_text(
+                "Related: `data/catalog/extra` shows a count.\n", encoding="utf-8")
+            findings = self.module.check_names(repo / "library")
+        self.assertTrue(any("malformed Related reference data/catalog/extra" in finding for finding in findings))
+
+    def test_allows_a_form_name_without_a_slash_in_a_related_line(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo = pathlib.Path(directory)
+            (repo / "library" / "data").mkdir(parents=True)
+            (repo / "library" / "data" / "sample").mkdir()
+            (repo / "library" / "data" / "sample" / "pattern.md").write_text(
+                "Related: `data/empty-state` holds the forms, and this page uses `ghost-rows`.\n",
+                encoding="utf-8")
+            findings = self.module.check_names(repo / "library")
+        self.assertTrue(any("unknown name data/empty-state" in finding for finding in findings))
+        self.assertFalse(any("ghost-rows" in finding for finding in findings))
