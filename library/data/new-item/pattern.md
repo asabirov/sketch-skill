@@ -265,8 +265,8 @@ Related: `account/live-preview-signup` shows a live preview beside a sign-up for
 
 ##### States
 
-- `live-preview-one-form-form`: the flow takes the full window in 2 halves. The left half has the mark and the name of the company, the title, and 4 named groups: basics, type, spend controls and expiration. The name of each group stands in its own column on the left. Create card stays at the foot of the left half. The right half is a quiet ground with a close button at the top right. It shows the face of the card above a box with 4 facts, the label on the left and the value on the right. Opens on: Create card in the card list.
-- `live-preview-one-form-choices-changed`: the fields have other answers, and the preview shows them: the name on the face, the type with the usage, the nickname and the limit with its period. The source has this state, but the capture did not change a field. The sketch draws it. Opens on: each change of a field.
+- `live-preview-one-form-form`: the flow takes the full window in 2 halves. The left half has the mark and the name of the company, the title, and 4 named groups: basics, type, spend controls and expiration. The name of each group stands in its own column on the left. Create card stays at the foot of the left half. The right half is a quiet ground with a close button at the top right. It shows a plain block in the place of the card face above a box with 4 facts, the label on the left and the value on the right. Opens on: Create card in the card list.
+- `live-preview-one-form-choices-changed`: the fields have other answers, and the preview shows them: the type with the usage, the nickname and the limit with its period. The source has this state, but the capture did not change a field. The sketch draws it. Opens on: each change of a field.
 - `live-preview-one-form-custom-expiry`: the check box is on, a date field shows below it, and the preview shows the date. The source shows only the check box. The sketch draws this state. Opens on: the check box "Set a custom card expiration date".
 
 ##### Transitions
@@ -291,7 +291,7 @@ Related: `account/live-preview-signup` shows a live preview beside a sign-up for
 - The groups have names in their own column, so a long form scans as 4 short ones.
 - An earlier sketch of this pattern had one sentence below each type, one check box in place of the 2 usage cards, the currency sign outside the field, and an error state for an empty cardholder. No capture shows these parts, and the cardholder field of the source always has a value. They are removed.
 - Drawn by the agent, with the reason: the words of the 2 help boxes, because the capture did not open them. The usage in the Type fact of the preview, so that each check box has a result that shows. The options of the 3 lists below their first value, because the capture did not open the lists. The names, the amounts and the dates are samples.
-- Left out, because only the source has them: the art of the card in the preview and the mark of the card network.
+- The preview shows a plain block in the place of the card face, because the library shows no payment details.
 
 ## Notes
 
