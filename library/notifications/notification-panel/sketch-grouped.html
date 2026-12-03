@@ -84,7 +84,7 @@
     </div>
     <div class="panel_scroll">
       <ol class="panel_list" data-not="archive-all-done">
-        <li class="panel_row">
+        <li class="panel_row" data-id="comments">
           <span class="sketch-avatar" aria-hidden="true" data-not="grouped-arrival">ML</span><span class="sketch-avatar" aria-hidden="true" data-only="grouped-arrival">AN</span>
           <div>
             <span class="panel_title" data-not="grouped-arrival">3 comments on the plan for June</span><span class="panel_title" data-only="grouped-arrival">4 comments on the plan for June</span>
@@ -99,10 +99,10 @@
             </ol>
           </div>
           <button type="button" class="sketch-icon-button" aria-label="Archive these notifications" data-remove><i data-icon="archive"></i></button></li>
-        <li class="panel_row"><span class="sketch-avatar square" aria-hidden="true">EX</span>
+        <li class="panel_row" data-id="export"><span class="sketch-avatar square" aria-hidden="true">EX</span>
           <div><a href="#row-opens">The export of the orders of May is ready</a><time class="sketch-muted">1 h</time></div>
           <button type="button" class="sketch-icon-button" aria-label="Archive this notification" data-remove><i data-icon="archive"></i></button></li>
-        <li class="panel_row"><span class="sketch-avatar" aria-hidden="true">AN</span>
+        <li class="panel_row" data-id="domain"><span class="sketch-avatar" aria-hidden="true">AN</span>
           <div><a href="#row-opens"><b>Ada Novak</b> gave you the task "Renew the domain"</a><time class="sketch-muted">2 days</time></div>
           <button type="button" class="sketch-icon-button" aria-label="Archive this notification" data-remove><i data-icon="archive"></i></button></li>
       </ol>
@@ -167,12 +167,18 @@
     location.hash = next;
   });
   // The archive button of a row takes the row out of the list. The last row opens the caught-up state.
+  // An archived row stays archived in every state, so the fold can open and close without bringing it back.
+  const removed = new Set();
+  const sync_removed = () => state_sections.forEach(section => {
+    section.querySelectorAll('.panel_box .panel_list > li[data-id]').forEach(row => { if (removed.has(row.dataset.id)) row.remove(); });
+    set_count(section);
+  });
   document.addEventListener('click', event => {
     const button = event.target.closest('[data-remove]');
     if (!button) return;
     const box = button.closest('.panel_box');
-    button.closest('li').remove();
-    set_count(shown_section());
+    removed.add(button.closest('li').dataset.id);
+    sync_removed();
     const next = box.querySelector('[data-remove]');
     if (next) next.focus(); else location.hash = 'archive-all-done';
   });

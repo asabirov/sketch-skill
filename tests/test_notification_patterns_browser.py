@@ -140,6 +140,29 @@ class NotificationPatternsBrowserTest(unittest.TestCase):
         expect(snoozed.locator('.inbox_row[data-id="may"] [data-until]')).to_contain_text("Snoozed until")
         self.assertEqual(self.errors, [])
 
+    def test_archive_keeps_the_closed_bell_count(self):
+        page = self.open(PANEL, "panel-open")
+        section = page.locator('section[data-state="panel-open"]')
+        section.locator('.panel_row[data-id="domain"]').get_by_role("button", name="Archive this notification").click()
+        expect(section.locator(".panel_list > li")).to_have_count(3)
+        page.keyboard.press("Escape")
+        closed = page.locator('section[data-state="closed"]')
+        expect(closed).to_be_visible()
+        expect(closed.locator(".panel_bell")).to_have_attribute("aria-label", "Notifications, 3")
+        self.assertEqual(self.errors, [])
+
+    def test_archived_row_stays_gone_when_a_group_opens(self):
+        page = self.open(PANEL_GROUPED, "grouped-panel-open")
+        section = page.locator('section[data-state="grouped-panel-open"]')
+        section.locator('.panel_row[data-id="domain"]').get_by_role("button", name="Archive this notification").click()
+        expect(section.locator(".panel_bell")).to_have_attribute("aria-label", "Notifications, 4")
+        section.get_by_role("button", name="Show all").click()
+        opened = page.locator('section[data-state="grouped-row-open"]')
+        expect(opened).to_be_visible()
+        expect(opened.locator('.panel_row[data-id="domain"]')).to_have_count(0)
+        expect(opened.locator(".panel_bell")).to_have_attribute("aria-label", "Notifications, 4")
+        self.assertEqual(self.errors, [])
+
 
 if __name__ == "__main__":
     unittest.main()
