@@ -78,6 +78,16 @@ class NotificationPatternsBrowserTest(unittest.TestCase):
         expect(closed.locator(".toast_was_front")).to_be_hidden()
         self.assertEqual(self.errors, [])
 
+    def test_unread_only_filters_read_rows(self):
+        page = self.open(INBOX, "panel-open")
+        section = page.locator('section[data-state="panel-open"]')
+        section.locator('.inbox_view[data-menu="view"]').click()
+        section.locator('.inbox_menu[data-name="view"] [data-view="unread"]').click()
+        expect(section.locator('.inbox_row[data-id="days"]')).to_be_hidden()
+        expect(section.locator('.inbox_row[data-id="plan"]')).to_be_visible()
+        expect(section.locator('.inbox_menu[data-name="view"] [data-view="unread"]')).to_have_attribute("aria-checked", "true")
+        self.assertEqual(self.errors, [])
+
 
 if __name__ == "__main__":
     unittest.main()

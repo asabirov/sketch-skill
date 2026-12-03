@@ -237,7 +237,7 @@
     </div>
     <div class="sketch-frame inbox_menu" data-name="view" role="menu" aria-label="View" hidden>
       <button type="button" class="inbox_item" role="menuitemradio" data-view="inbox" data-go="panel-open">Unread and read<span class="sketch-spacer"></span><i data-icon="check"></i></button>
-      <button type="button" class="inbox_item" role="menuitemradio" data-view="unread" data-sketch-toast="Shows only the unread notifications (sample)" data-close>Unread only<span class="sketch-spacer"></span><i data-icon="check"></i></button>
+      <button type="button" class="inbox_item" role="menuitemradio" data-view="unread" data-act="unread-only">Unread only<span class="sketch-spacer"></span><i data-icon="check"></i></button>
       <button type="button" class="inbox_item" role="menuitemradio" data-view="snoozed" data-go="view-snoozed">Snoozed<span class="sketch-spacer"></span><i data-icon="check"></i></button>
       <button type="button" class="inbox_item" role="menuitemradio" data-view="archived" data-go="view-archived">Archived<span class="sketch-spacer"></span><i data-icon="check"></i></button>
     </div>
@@ -292,8 +292,9 @@
   // The count on the first tab, the dot on the inbox button and the empty list follow the rows.
   const sync = (section, moves = true) => {
     const tab = section.querySelector('.inbox_tabs [aria-selected="true"]'), kind = tab ? tab.dataset.kind : '';
+    const unread_only = section.dataset.unreadOnly === 'on';
     const rows = [...section.querySelectorAll('.inbox_row')];
-    rows.forEach(row => { row.hidden = Boolean(kind) && row.dataset.kind !== kind; });
+    rows.forEach(row => { row.hidden = (Boolean(kind) && row.dataset.kind !== kind) || (unread_only && row.classList.contains('is-read')); });
     const unread = rows.filter(row => !row.classList.contains('is-read')).length;
     const count = section.querySelector('.inbox_count'), digit = count.firstElementChild;
     if (count.dataset.unread !== String(unread)) {
@@ -316,6 +317,11 @@
     if (empty && none.hidden && moves) { none.hidden = false; come(none.firstElementChild); come(none.lastElementChild); }
     none.hidden = !empty;
   };
+  // The check mark of the view menu follows the view of the section, or the unread-only filter when it is on.
+  const sync_view = section => {
+    const unread = section.dataset.unreadOnly === 'on';
+    section.querySelectorAll('[data-view]').forEach(item => item.setAttribute('aria-checked', String(unread ? item.dataset.view === 'unread' : item.dataset.view === view_of(section.dataset.state))));
+  };
   // Copy the template into each state, and give each row its dot and its buttons.
   state_sections.forEach(section => {
     const state = section.dataset.state, view = view_of(state);
@@ -332,7 +338,7 @@
       row.insertAdjacentHTML('beforeend', `<div class="inbox_acts">${row_buttons[view]}</div>`);
       name_read(row);
     });
-    section.querySelectorAll('[data-view]').forEach(item => item.setAttribute('aria-checked', String(item.dataset.view === view)));
+    sync_view(section);
     if (state === 'tab-chosen') section.querySelectorAll('[role="tab"]').forEach((tab, at) => tab.setAttribute('aria-selected', String(at === 1)));
     // The month of the custom time: 30 days, and the first day is a Wednesday.
     section.querySelector('.inbox_days').innerHTML = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(day => `<span class="sketch-muted" aria-hidden="true">${day}</span>`).join('') + '<span></span><span></span>'
@@ -393,8 +399,14 @@
       return;
     }
     if (act && act.dataset.act === 'custom') { open_menu(section, 'custom', menu.opener); return; }
-    if (go) { location.hash = go.dataset.go; return; }
+    if (go) {
+      // "Unread and read" opens the inbox view. In the inbox view it also turns the unread-only filter off.
+      if (go.dataset.go === section.dataset.state) { delete section.dataset.unreadOnly; sync(section); sync_view(section); close_menus(section); }
+      else location.hash = go.dataset.go;
+      return;
+    }
     if (act && act.dataset.act === 'read') { row.classList.toggle('is-read'); name_read(row); sync(section); return; }
+    if (act && act.dataset.act === 'unread-only') { section.dataset.unreadOnly = 'on'; sync(section); sync_view(section); }
     if (act && act.dataset.act === 'archive-read') section.querySelectorAll('.inbox_row.is-read').forEach(read => read.remove());
     if (act && ['remove', 'snooze-to'].includes(act.dataset.act) && row) row.remove();
     if (act || target.closest('[data-close]') || !menu) close_menus(section, Boolean(menu));
