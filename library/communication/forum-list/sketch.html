@@ -37,7 +37,7 @@
   [data-sketch] .feed_card .sketch-icon-button { position: relative; z-index: 1; margin: 0 -10px 0 0; }
   [data-sketch] .feed_tags { display: flex; align-items: center; gap: 6px; min-width: 0; }
   [data-sketch] .feed_tags .sketch-badge { display: inline-flex; align-items: center; gap: 4px; }
-  [data-sketch] .feed_tags .sketch-badge .sketch-icon { width: 14px; height: 14px; }
+  [data-sketch] .feed_tags .sketch-badge .sketch-icon { width: 14px; height: 14px; fill: currentColor; stroke: none; }
   [data-sketch] .feed_stats { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-top: 4px; font-size: 14px; }
   [data-sketch] .feed_stat { display: inline-flex; align-items: center; gap: 6px; }
   [data-sketch] .feed_stat .sketch-icon { width: 16px; height: 16px; }
@@ -57,12 +57,8 @@
   [data-sketch] .feed_card:has([aria-current]), [data-sketch] .feed_card:has(h2 a:hover) { background: var(--sketch-wash); }
   [data-sketch] .feed_card h2 a:focus-visible { outline: 0; }
   [data-sketch] .feed_card h2 a:focus-visible::after { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; border-radius: var(--sketch-wobble); }
-  @media (min-width: 1000px) {
-    [data-sketch] .feed_forum:has(> .feed_pane:not([hidden])) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); max-width: none; gap: 48px; }
-  }
-  @media (max-width: 999px) {
-    [data-sketch] .feed_forum:has(> .feed_pane:not([hidden])) > .feed_list { display: none; }
-  }
+  /* The post opens in the place of the list, so the reader sees one panel, not two that look the same. */
+  [data-sketch] .feed_forum:has(> .feed_pane:not([hidden])) > .feed_list { display: none; }
   [data-sketch] .sketch-main a.sketch-chip { min-width: 0; min-height: 32px; text-decoration: none; }
 
   /* Variation rows */
@@ -180,7 +176,13 @@
 <main class="sketch-main feed_forum">
   <section class="sketch-stack feed_list" aria-label="Posts">
     <h1>Help and ideas</h1>
-    <div class="sketch-row"><input class="sketch-input" type="search" aria-label="Search or write a post" placeholder="Search or write a post" style="flex:1;min-width:160px"><button class="sketch-button" type="button" data-sketch-popover="compose">New post</button></div>
+    <div class="sketch-row" data-part="!rows-compose"><input class="sketch-input" type="search" aria-label="Search or write a post" placeholder="Search or write a post" style="flex:1;min-width:160px"><button class="sketch-button" type="button" data-go="rows-compose">New post</button></div>
+    <div class="sketch-panel sketch-frame feed_new" data-part="rows-compose" data-new-post>
+      <input class="sketch-input" aria-label="Title" placeholder="Title">
+      <textarea class="sketch-input" aria-label="Message" placeholder="Write a message"></textarea>
+      <div class="sketch-row" role="group" aria-label="Tag of the post"><button class="sketch-chip" type="button" aria-pressed="true">Question</button><button class="sketch-chip" type="button" aria-pressed="false">Problem</button><button class="sketch-chip" type="button" aria-pressed="false">Idea</button></div>
+      <div class="sketch-row"><button class="sketch-icon-button" type="button" aria-label="Attach a file"><i data-glyph="paperclip"></i></button><span class="sketch-spacer"></span><button class="sketch-button secondary" type="button" data-go="rows-feed">Cancel</button><button class="sketch-button" type="button" disabled data-go="rows-feed" data-sketch-toast="Post sent (sample)">Post</button></div>
+    </div>
     <div class="sketch-row" data-part="!rows-empty">
       <label class="sketch-row">Sort<select class="sketch-input" style="width:auto"><option data-go="rows-feed">Recent activity</option><option data-go="rows-sorted" data-select-in="rows-sorted">Date posted</option></select></label>
       <div class="sketch-row" role="group" aria-label="Tags"><button class="sketch-chip" type="button" aria-pressed="false" data-go="rows-tag-filter" data-part="!tags">Question</button><button class="sketch-chip" type="button" aria-pressed="true" data-go="rows-feed" data-part="tags">Question</button><button class="sketch-chip" type="button" aria-pressed="false">Problem</button><button class="sketch-chip" type="button" aria-pressed="false">Idea</button></div>
@@ -233,7 +235,6 @@
     <div class="sketch-placeholder pattern_part"><b>Comment thread</b><span>Pattern: communication/comment-thread</span></div>
   </aside>
 <div class="sketch-menu" id="row_menu"><div class="sketch-placeholder pattern_part"><b>Row menu</b><span>Pattern: communication/update-feed</span></div></div>
-<div class="sketch-popover" id="compose"><div class="sketch-placeholder pattern_part"><b>Composer</b><span>Pattern: communication/update-feed</span></div></div>
 </main>
 </template>
 
@@ -255,6 +256,9 @@
 </section>
 <section data-state="rows-empty">
 <div data-screen="forum_feed_rows" data-show="rows-empty"></div>
+</section>
+<section data-state="rows-compose">
+<div data-screen="forum_feed_rows" data-show="rows-compose"></div>
 </section>
 
 <script>
@@ -315,7 +319,7 @@
 })();
 /* Line icons that the kit does not have. The kit draws <i data-glyph="name"></i> with the paths in window.sketchGlyphs. */
 window.sketchGlyphs = {
-    pin: 'M9 4h6l-1 6 3 3H7l3-3zM12 13v7', heart: 'M12 20c-4-3-7-6-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 4-3 7-7 10z',
+    pin: 'M9 4h6l-1 6 3 3H7l3-3zM11.5 13h1v6.5h-1z', heart: 'M12 20c-4-3-7-6-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 4-3 7-7 10z',
     repost: 'M7 7h9a2 2 0 0 1 2 2v6M15 12l3 3 3-3M17 17H8a2 2 0 0 1-2-2V9M9 12L6 9l-3 3', views: 'M6 20v-6M12 20V4M18 20v-9',
     'bell-off': 'M4 17h16c-1.3-1-2-2.5-2-4.5V10a6 6 0 0 0-12 0v2.5c0 2-.7 3.5-2 4.5zM10 20a2.3 2.3 0 0 0 4 0M4 4l16 16', 'bell-ring': 'M4 17h16c-1.3-1-2-2.5-2-4.5V10a6 6 0 0 0-12 0v2.5c0 2-.7 3.5-2 4.5zM10 20a2.3 2.3 0 0 0 4 0M3 8c0-2 1-3.5 2.5-4.5M21 8c0-2-1-3.5-2.5-4.5',
     mail: 'M4 6h16v12H4zM4 7l8 6 8-6', phone: 'M8 3h8v18H8zM11 18h2', rss: 'M5 19v.5M5 12a7 7 0 0 1 7 7M5 5a14 14 0 0 1 14 14',
