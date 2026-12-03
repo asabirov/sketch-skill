@@ -79,23 +79,23 @@
   <div class="sketch-popover panel_box" id="panel___state__" aria-label="Notifications" data-open-in="grouped-panel-open grouped-row-open grouped-arrival archive-all-done">
     <div class="sketch-row panel_head">
       <strong>Notifications</strong><span class="sketch-spacer"></span>
-      <button type="button" class="sketch-icon-button" aria-label="Archive all" title="Archive all" data-go="archive-all-done" data-not="archive-all-done"><i data-glyph="archive-all"></i></button>
+      <button type="button" class="sketch-icon-button" aria-label="Archive all" title="Archive all" data-go="archive-all-done" data-archive-all><i data-glyph="archive-all"></i></button>
       <button type="button" class="sketch-icon-button" aria-label="Notification settings" title="Notification settings" data-sketch-toast="Opens the notification settings (sample)"><i data-glyph="cog"></i></button>
     </div>
     <div class="panel_scroll">
-      <ol class="panel_list" data-not="archive-all-done">
+      <ol class="panel_list">
         <li class="panel_row" data-id="comments">
-          <span class="sketch-avatar" aria-hidden="true" data-not="grouped-arrival">ML</span><span class="sketch-avatar" aria-hidden="true" data-only="grouped-arrival">AN</span>
+          <span class="sketch-avatar" aria-hidden="true" data-arrived="no">ML</span><span class="sketch-avatar" aria-hidden="true" data-arrived="yes">AN</span>
           <div>
-            <span class="panel_title" data-not="grouped-arrival">3 comments on the plan for June</span><span class="panel_title" data-only="grouped-arrival">4 comments on the plan for June</span>
-            <p class="sketch-muted" data-not="grouped-arrival">Mara Lindqvist, Tomas Vidal and Jonas Berg</p><p class="sketch-muted" data-only="grouped-arrival">Ada Novak, Mara Lindqvist and 2 others</p>
-            <time class="sketch-muted" data-not="grouped-arrival">12 min</time><time class="sketch-muted" data-only="grouped-arrival">Now</time>
+            <span class="panel_title" data-arrived="no">3 comments on the plan for June</span><span class="panel_title" data-arrived="yes">4 comments on the plan for June</span>
+            <p class="sketch-muted" data-arrived="no">Mara Lindqvist, Tomas Vidal and Jonas Berg</p><p class="sketch-muted" data-arrived="yes">Ada Novak, Mara Lindqvist and 2 others</p>
+            <time class="sketch-muted" data-arrived="no">12 min</time><time class="sketch-muted" data-arrived="yes">Now</time>
             <button type="button" class="sketch-button quiet panel_toggle" aria-expanded="false" aria-controls="fold___state__">Show all<i data-icon="chevron-down"></i></button>
             <ol class="panel_inner" id="fold___state__" hidden>
-              <li data-only="grouped-arrival"><span class="sketch-avatar" aria-hidden="true">AN</span><div><a href="#row-opens"><b>Ada Novak</b> commented</a><p class="sketch-muted panel_quote">"Week 3 is better for the team."</p><time class="sketch-muted">Now</time></div></li>
-              <li><span class="sketch-avatar" aria-hidden="true">ML</span><div><a href="#row-opens"><b>Mara Lindqvist</b> commented</a><p class="sketch-muted panel_quote">"Can you check the dates before Friday?"</p><time class="sketch-muted">12 min</time></div></li>
-              <li><span class="sketch-avatar" aria-hidden="true">TV</span><div><a href="#row-opens"><b>Tomas Vidal</b> commented</a><p class="sketch-muted panel_quote">"The dates of week 2 are free."</p><time class="sketch-muted">25 min</time></div></li>
-              <li><span class="sketch-avatar" aria-hidden="true">JB</span><div><a href="#row-opens"><b>Jonas Berg</b> commented</a><p class="sketch-muted panel_quote">"Friday is fine for me."</p><time class="sketch-muted">40 min</time></div></li>
+              <li data-id="ada"><span class="sketch-avatar" aria-hidden="true">AN</span><div><a href="#row-opens"><b>Ada Novak</b> commented</a><p class="sketch-muted panel_quote">"Week 3 is better for the team."</p><time class="sketch-muted">Now</time></div></li>
+              <li data-id="mara"><span class="sketch-avatar" aria-hidden="true">ML</span><div><a href="#row-opens"><b>Mara Lindqvist</b> commented</a><p class="sketch-muted panel_quote">"Can you check the dates before Friday?"</p><time class="sketch-muted">12 min</time></div></li>
+              <li data-id="tomas"><span class="sketch-avatar" aria-hidden="true">TV</span><div><a href="#row-opens"><b>Tomas Vidal</b> commented</a><p class="sketch-muted panel_quote">"The dates of week 2 are free."</p><time class="sketch-muted">25 min</time></div></li>
+              <li data-id="jonas"><span class="sketch-avatar" aria-hidden="true">JB</span><div><a href="#row-opens"><b>Jonas Berg</b> commented</a><p class="sketch-muted panel_quote">"Friday is fine for me."</p><time class="sketch-muted">40 min</time></div></li>
             </ol>
           </div>
           <button type="button" class="sketch-icon-button" aria-label="Archive these notifications" data-remove><i data-icon="archive"></i></button></li>
@@ -106,7 +106,7 @@
           <div><a href="#row-opens"><b>Ada Novak</b> gave you the task "Renew the domain"</a><time class="sketch-muted">2 days</time></div>
           <button type="button" class="sketch-icon-button" aria-label="Archive this notification" data-remove><i data-icon="archive"></i></button></li>
       </ol>
-      <div class="panel_none" data-only="archive-all-done"><i data-glyph="done"></i><b>You are all caught up</b></div>
+      <div class="panel_none"><i data-glyph="done"></i><b>You are all caught up</b></div>
     </div>
   </div>
   <main class="sketch-main" data-not="row-opens"><h1>Home</h1><div class="sketch-placeholder panel_page">Page of the product</div></main>
@@ -135,24 +135,68 @@
     row.querySelector('.panel_inner').hidden = !on;
   };
   set_fold(document.querySelector('[data-state="grouped-row-open"] .panel_row'), true);
+  // One list of records is the source of truth. A record is one notification, with its own fields: present and archived.
+  // A folded row stands for the records of its notifications. The rows, the count on the bell and the empty list of each state are drawn from the list.
+  // An action changes only the records, then each state is drawn again.
+  const row_records = {comments: ['ada', 'mara', 'tomas', 'jonas'], export: ['export'], domain: ['domain']};
+  const start_records = () => ({
+    ada: {present: false, archived: false},
+    mara: {present: true, archived: false},
+    tomas: {present: true, archived: false},
+    jonas: {present: true, archived: false},
+    export: {present: true, archived: false},
+    domain: {present: true, archived: false},
+  });
+  let records = start_records();
+  const each_record = run => Object.values(records).forEach(run);
+  const on = id => records[id].present && !records[id].archived;
+  const archive_ids = ids => ids.forEach(id => { records[id].archived = records[id].present; });
+  const archive_all = () => archive_ids(Object.keys(records));
+  const arrive = () => { records.ada.present = true; };
+  // A state that a person opens from outside the page starts from its own records. A control of the page keeps the records.
+  const scenarios = {'grouped-arrival': arrive, 'archive-all-done': archive_all};
+  // A row that is not on leaves the list, and it comes back in its place when its record is on again.
   // The count on the bell is the number of notifications in the panel. A folded row counts each of its notifications.
-  const set_count = section => {
-    const count = [...section.querySelectorAll('.panel_box .panel_list > li')].reduce((sum, row) => sum + (row.querySelectorAll('.panel_inner > li').length || 1), 0);
+  const render = section => {
+    const rows_on = row => row_records[row.dataset.id].some(on);
+    section.querySelectorAll('.panel_box .panel_list').forEach(list => {
+      list.rows ??= [...list.children];
+      list.rows.forEach(row => {
+        row.querySelectorAll('[data-arrived]').forEach(part => { part.hidden = (part.dataset.arrived === 'yes') !== records.ada.present; });
+        const inner = row.querySelector('.panel_inner');
+        if (!inner) return;
+        inner.rows ??= [...inner.children];
+        inner.replaceChildren(...inner.rows.filter(note => on(note.dataset.id)));
+      });
+      list.replaceChildren(...list.rows.filter(rows_on));
+    });
+    const count = Object.keys(records).filter(on).length;
+    section.querySelector('.panel_list').hidden = !count;
+    section.querySelector('.panel_none').hidden = Boolean(count);
+    section.querySelector('[data-archive-all]').hidden = !count;
     section.querySelectorAll('.panel_bell').forEach(bell => {
       bell.querySelector('.panel_count')?.remove();
       bell.setAttribute('aria-label', count ? `Notifications, ${count}` : 'Notifications');
       if (count) bell.insertAdjacentHTML('beforeend', `<span class="panel_count" aria-hidden="true">${count}</span>`);
     });
   };
-  state_sections.forEach(set_count);
+  const render_all = () => state_sections.forEach(render);
+  // A control of the page opens a state with open_state, so the records stay. A link of the page does the same.
+  let opened = '';
+  const open_state = state => { if (shown_section().dataset.state !== state) { opened = state; location.hash = state; } };
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[href^="#"]');
+    if (link) opened = link.getAttribute('href').slice(1);
+  });
   // A control with data-go opens a state. A layer that the kit closes in place sends the sketch to the state in data-back.
   function sync_address() {
     const section = shown_section(), layer = section.querySelector('[data-open]');
-    if (layer && section.dataset.back && layer.hidden) location.hash = section.dataset.back;
+    if (layer && section.dataset.back && layer.hidden) open_state(section.dataset.back);
   }
   document.addEventListener('click', event => {
     const opener = event.target.closest('[data-go]');
-    if (opener && opener.dataset.go !== shown_section().dataset.state) location.hash = opener.dataset.go; else sync_address();
+    if (event.target.closest('[data-archive-all]')) { archive_all(); render_all(); }
+    if (opener && opener.dataset.go !== shown_section().dataset.state) open_state(opener.dataset.go); else sync_address();
   });
   document.addEventListener('keydown', sync_address);
   // The button of a folded row opens and closes it. The 2 states show the 2 looks, and each other state changes in place.
@@ -164,27 +208,25 @@
     const next = fold_states[shown_section().dataset.state];
     if (!next) return set_fold(button.closest('.panel_row'), button.getAttribute('aria-expanded') !== 'true');
     focus_fold = true;
-    location.hash = next;
+    open_state(next);
   });
-  // The archive button of a row takes the row out of the list. The last row opens the caught-up state.
-  // An archived row stays archived in every state, so the fold can open and close without bringing it back.
-  const removed = new Set();
-  const sync_removed = () => state_sections.forEach(section => {
-    section.querySelectorAll('.panel_box .panel_list > li[data-id]').forEach(row => { if (removed.has(row.dataset.id)) row.remove(); });
-    set_count(section);
-  });
+  // The archive button of a row archives the records of the row. The last row opens the caught-up state.
   document.addEventListener('click', event => {
     const button = event.target.closest('[data-remove]');
     if (!button) return;
     const box = button.closest('.panel_box');
-    removed.add(button.closest('li').dataset.id);
-    sync_removed();
+    archive_ids(row_records[button.closest('li').dataset.id]);
+    render_all();
     const next = box.querySelector('[data-remove]');
-    if (next) next.focus(); else location.hash = 'archive-all-done';
+    if (next) next.focus(); else open_state('archive-all-done');
   });
   // The focus stays on the button of a folded row that the person opened or closed.
   const play_state = () => {
     const section = shown_section();
+    // A state that the person opens from outside starts from its own records.
+    if (opened !== section.dataset.state) { records = start_records(); scenarios[section.dataset.state]?.(); }
+    opened = '';
+    render_all();
     if (focus_fold) section.querySelector('.panel_toggle')?.focus();
     focus_fold = false;
   };

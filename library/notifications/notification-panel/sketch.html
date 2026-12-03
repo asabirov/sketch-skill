@@ -93,12 +93,12 @@
   <div class="sketch-popover panel_box" id="panel___state__" aria-label="Notifications" data-open-in="panel-open row-hover empty arrival arrival-quiet archive-all-done">
     <div class="sketch-row panel_head">
       <strong>Notifications</strong><span class="sketch-spacer"></span>
-      <button type="button" class="sketch-icon-button" aria-label="Archive all" title="Archive all" data-go="archive-all-done" data-not="empty archive-all-done"><i data-glyph="archive-all"></i></button>
+      <button type="button" class="sketch-icon-button" aria-label="Archive all" title="Archive all" data-go="archive-all-done" data-archive-all><i data-glyph="archive-all"></i></button>
       <button type="button" class="sketch-icon-button" aria-label="Notification settings" title="Notification settings" data-sketch-toast="Opens the notification settings (sample)"><i data-glyph="cog"></i></button>
     </div>
     <div class="panel_scroll">
-      <ol class="panel_list" data-not="empty archive-all-done">
-        <li class="panel_row" data-id="arrival" data-only="arrival arrival-closed arrival-quiet"><span class="sketch-avatar" aria-hidden="true">TV</span>
+      <ol class="panel_list">
+        <li class="panel_row" data-id="arrival"><span class="sketch-avatar" aria-hidden="true">TV</span>
           <div><a href="#row-opens"><b>Tomas Vidal</b> asked you to approve the order of Nord Print</a><p class="sketch-muted panel_quote">"The price changed, so it needs a second yes."</p><time class="sketch-muted">Now</time></div>
           <button type="button" class="sketch-icon-button" aria-label="Archive this notification" data-remove><i data-icon="archive"></i></button></li>
         <li class="panel_row" data-id="plan"><span class="sketch-avatar" aria-hidden="true">ML</span>
@@ -114,8 +114,8 @@
           <div><a href="#row-opens"><b>Ada Novak</b> gave you the task "Renew the domain"</a><time class="sketch-muted">2 days</time></div>
           <button type="button" class="sketch-icon-button" aria-label="Archive this notification" data-remove><i data-icon="archive"></i></button></li>
       </ol>
-      <div class="panel_none" data-only="empty"><b>No notifications yet</b><p class="sketch-muted">A mention, a request or a finished job shows here.</p></div>
-      <div class="panel_none" data-only="archive-all-done"><i data-glyph="done"></i><b>You are all caught up</b></div>
+      <div class="panel_none" data-none="empty"><b>No notifications yet</b><p class="sketch-muted">A mention, a request or a finished job shows here.</p></div>
+      <div class="panel_none" data-none="done"><i data-glyph="done"></i><b>You are all caught up</b></div>
     </div>
   </div>
   <main class="sketch-main" data-not="row-opens"><h1>Home</h1><div class="sketch-placeholder panel_page">Page of the product</div></main>
@@ -130,7 +130,7 @@
   const names = value => (value || '').split(' ');
   // A state that shows the pointer on a row gives that row a class.
   const looks = {
-    'row-hover': [['.panel_row', 'is-hover']],
+    'row-hover': [['.panel_row[data-id="plan"]', 'is-hover']],
   };
   // Copy the template into each state. A part with data-only stays only in the states that it names. A part with data-not leaves the states that it names.
   state_sections.forEach(section => {
@@ -142,41 +142,71 @@
     section.querySelectorAll('[data-open-in]').forEach(layer => { if (names(layer.dataset.openIn).includes(state)) layer.setAttribute('data-open', ''); });
     (looks[state] || []).forEach(([part, name]) => section.querySelector(part).classList.add(name));
   });
-  // The count on the bell is the number of notifications in the panel.
-  const set_count = section => {
-    const count = [...section.querySelectorAll('.panel_box .panel_list > li')].length;
+  // One list of records is the source of truth. A record has its own fields: present and archived.
+  // The rows, the count on the bell and the empty list of each state are drawn from the list. An action changes only the records, then each state is drawn again.
+  const start_records = () => ({
+    arrival: {present: false, archived: false},
+    plan: {present: true, archived: false},
+    export: {present: true, archived: false},
+    days: {present: true, archived: false},
+    domain: {present: true, archived: false},
+  });
+  let records = start_records();
+  const each_record = run => Object.values(records).forEach(run);
+  const on = record => record.present && !record.archived;
+  const archive_all = () => each_record(record => { record.archived = record.present; });
+  const arrive = () => { records.arrival.present = true; };
+  // A state that a person opens from outside the page starts from its own records. A control of the page keeps the records.
+  const scenarios = {
+    arrival: arrive, 'arrival-closed': arrive, 'arrival-quiet': arrive,
+    empty: () => each_record(record => { record.present = false; }),
+    'archive-all-done': archive_all,
+  };
+  // The count on the bell is the number of notifications in the panel. With none, the list says why: nothing came yet, or the person is caught up.
+  const render = section => {
+    // A row that is not on leaves the list, and it comes back in its place when its record is on again.
+    section.querySelectorAll('.panel_box .panel_list').forEach(list => {
+      list.rows ??= [...list.children];
+      list.replaceChildren(...list.rows.filter(row => on(records[row.dataset.id])));
+    });
+    const count = section.querySelector('.panel_box .panel_list').children.length, caught_up = Object.values(records).some(record => record.archived);
+    section.querySelector('.panel_list').hidden = !count;
+    section.querySelector('[data-archive-all]')?.toggleAttribute('hidden', !count);
+    section.querySelectorAll('[data-none]').forEach(none => { none.hidden = Boolean(count) || (none.dataset.none === 'done') !== caught_up; });
     section.querySelectorAll('.panel_bell').forEach(bell => {
       bell.querySelector('.panel_count')?.remove();
       bell.setAttribute('aria-label', count ? `Notifications, ${count}` : 'Notifications');
       if (count) bell.insertAdjacentHTML('beforeend', `<span class="panel_count" aria-hidden="true">${count}</span>`);
     });
   };
-  state_sections.forEach(set_count);
+  const render_all = () => state_sections.forEach(render);
+  // A control of the page opens a state with open_state, so the records stay. A link of the page does the same.
+  let opened = '';
+  const open_state = state => { if (shown_section().dataset.state !== state) { opened = state; location.hash = state; } };
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[href^="#"]');
+    if (link) opened = link.getAttribute('href').slice(1);
+  });
   // A control with data-go opens a state. A layer that the kit closes in place sends the sketch to the state in data-back.
   function sync_address() {
     const section = shown_section(), layer = section.querySelector('[data-open]');
-    if (layer && section.dataset.back && layer.hidden) location.hash = section.dataset.back;
+    if (layer && section.dataset.back && layer.hidden) open_state(section.dataset.back);
   }
   document.addEventListener('click', event => {
     const opener = event.target.closest('[data-go]');
-    if (opener && opener.dataset.go !== shown_section().dataset.state) location.hash = opener.dataset.go; else sync_address();
+    if (event.target.closest('[data-archive-all]')) { archive_all(); render_all(); }
+    if (opener && opener.dataset.go !== shown_section().dataset.state) open_state(opener.dataset.go); else sync_address();
   });
   document.addEventListener('keydown', sync_address);
-  // An archived row stays archived in every state, so the bell of a closed panel keeps the count of the rows that remain.
-  const removed = new Set();
-  const sync_removed = () => state_sections.forEach(section => {
-    section.querySelectorAll('.panel_box .panel_list > li[data-id]').forEach(row => { if (removed.has(row.dataset.id)) row.remove(); });
-    set_count(section);
-  });
-  // The button of a row takes the row out of the list. The last row opens the caught-up state.
+  // The button of a row archives its record. The last row opens the caught-up state.
   document.addEventListener('click', event => {
     const button = event.target.closest('[data-remove]');
     if (!button) return;
     const box = button.closest('.panel_box');
-    removed.add(button.closest('li').dataset.id);
-    sync_removed();
+    records[button.closest('li').dataset.id].archived = true;
+    render_all();
     const next = box.querySelector('[data-remove]');
-    if (next) next.focus(); else location.hash = 'archive-all-done';
+    if (next) next.focus(); else open_state('archive-all-done');
   });
   // A state that opens plays its motion. A part starts from the look that it has before the change.
   const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -191,6 +221,10 @@
   const play_state = () => {
     const section = shown_section(), state = section.dataset.state;
     clearTimeout(timer);
+    // A state that the person opens from outside starts from its own records.
+    if (opened !== state) { records = start_records(); scenarios[state]?.(); }
+    opened = '';
+    render_all();
     // The toast of a new notification comes, stays about 4 s and leaves.
     const toast = section.querySelector('.panel_toast');
     if (toast) {

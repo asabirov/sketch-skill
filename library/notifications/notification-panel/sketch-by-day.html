@@ -95,22 +95,22 @@
       <button type="button" class="sketch-icon-button" aria-label="Notification settings" title="Notification settings" data-sketch-toast="Opens the notification settings (sample)"><i data-glyph="cog"></i></button>
     </div>
     <div class="panel_scroll">
-      <section class="panel_group" data-not="by-day-all-dismissed by-day-empty"><h3>Today</h3><ol class="panel_list">
-        <li class="panel_row" data-only="by-day-arrival"><div><time class="sketch-muted">Now</time><b>The payment of Linde Studio failed</b><p class="panel_text">The bank refused the card.</p></div>
+      <section class="panel_group"><h3>Today</h3><ol class="panel_list">
+        <li class="panel_row" data-id="linde"><div><time class="sketch-muted">Now</time><b>The payment of Linde Studio failed</b><p class="panel_text">The bank refused the card.</p></div>
           <button type="button" class="sketch-icon-button" aria-label="Dismiss this notification" data-remove><i data-icon="close"></i></button></li>
-        <li class="panel_row" data-not="by-day-row-dismissed"><div><time class="sketch-muted">35 min</time><b>The import of the price list ended</b><p class="panel_text">214 of 220 rows are in the catalog. 6 rows have no price, and they wait in the list of open questions. Open the import report to see each row and its cause, and correct the file before the next import.</p><button type="button" class="sketch-button quiet panel_more" aria-expanded="false">Read more<i data-icon="chevron-down"></i></button></div>
+        <li class="panel_row" data-id="import"><div><time class="sketch-muted">35 min</time><b>The import of the price list ended</b><p class="panel_text">214 of 220 rows are in the catalog. 6 rows have no price, and they wait in the list of open questions. Open the import report to see each row and its cause, and correct the file before the next import.</p><button type="button" class="sketch-button quiet panel_more" aria-expanded="false">Read more<i data-icon="chevron-down"></i></button></div>
           <button type="button" class="sketch-icon-button" aria-label="Dismiss this notification" data-remove><i data-icon="close"></i></button></li>
-        <li class="panel_row"><div><time class="sketch-muted">2 h</time><b>The backup is complete</b><p class="panel_text">The backup of last night has 3.2 GB.</p></div>
-          <button type="button" class="sketch-icon-button" aria-label="Dismiss this notification" data-remove><i data-icon="close"></i></button></li>
-      </ol></section>
-      <section class="panel_group" data-not="by-day-all-dismissed by-day-empty"><h3>Earlier</h3><ol class="panel_list">
-        <li class="panel_row"><div><time class="sketch-muted">Yesterday</time><b>Mara Lindqvist asked for access to Reports</b><p class="panel_text">The request waits for an admin.</p></div>
+        <li class="panel_row" data-id="backup"><div><time class="sketch-muted">2 h</time><b>The backup is complete</b><p class="panel_text">The backup of last night has 3.2 GB.</p></div>
           <button type="button" class="sketch-icon-button" aria-label="Dismiss this notification" data-remove><i data-icon="close"></i></button></li>
       </ol></section>
-      <div class="panel_none" data-only="by-day-all-dismissed"><i data-glyph="done"></i><b>You are all caught up</b></div>
-      <div class="panel_none" data-only="by-day-empty"><div class="sketch-placeholder">Picture</div><p>You have no notifications</p></div>
+      <section class="panel_group"><h3>Earlier</h3><ol class="panel_list">
+        <li class="panel_row" data-id="access"><div><time class="sketch-muted">Yesterday</time><b>Mara Lindqvist asked for access to Reports</b><p class="panel_text">The request waits for an admin.</p></div>
+          <button type="button" class="sketch-icon-button" aria-label="Dismiss this notification" data-remove><i data-icon="close"></i></button></li>
+      </ol></section>
+      <div class="panel_none" data-none="done"><i data-glyph="done"></i><b>You are all caught up</b></div>
+      <div class="panel_none" data-none="empty"><div class="sketch-placeholder">Picture</div><p>You have no notifications</p></div>
     </div>
-    <div class="sketch-row panel_foot" data-not="by-day-all-dismissed by-day-empty">
+    <div class="sketch-row panel_foot">
       <button type="button" class="sketch-button quiet" data-sketch-toast="Opens the page of all notifications (sample)">View all</button>
     </div>
   </div>
@@ -124,8 +124,8 @@
   const names = value => (value || '').split(' ');
   // A state that shows the pointer on a row, or the long text of a row, gives that row a class.
   const looks = {
-    'by-day-row-hover': [['.panel_row', 'is-hover']],
-    'by-day-row-more': [['.panel_row', 'is-more']],
+    'by-day-row-hover': [['.panel_row[data-id="import"]', 'is-hover']],
+    'by-day-row-more': [['.panel_row[data-id="import"]', 'is-more']],
   };
   // Copy the template into each state. A part with data-only stays only in the states that it names. A part with data-not leaves the states that it names.
   state_sections.forEach(section => {
@@ -144,16 +144,56 @@
     button.firstChild.textContent = on ? 'Read less' : 'Read more';
   };
   document.querySelectorAll('.panel_row.is-more').forEach(row => set_more(row, true));
-  // The count on the bell is the number of notifications in the panel.
-  const set_count = section => {
-    const count = [...section.querySelectorAll('.panel_box .panel_list > li')].length;
+  // One list of records is the source of truth. A record is one notification, with its own fields: present and dismissed.
+  // The rows, the headings, the count on the bell and the empty list of each state are drawn from the list. An action changes only the records, then each state is drawn again.
+  const start_records = () => ({
+    linde: {present: false, dismissed: false},
+    import: {present: true, dismissed: false},
+    backup: {present: true, dismissed: false},
+    access: {present: true, dismissed: false},
+  });
+  let records = start_records();
+  const each_record = run => Object.values(records).forEach(run);
+  const on = id => records[id].present && !records[id].dismissed;
+  const dismiss_all = () => each_record(record => { record.dismissed = record.present; });
+  // A state that a person opens from outside the page starts from its own records. A control of the page keeps the records.
+  const scenarios = {
+    'by-day-row-dismissed': () => { records.import.dismissed = true; },
+    'by-day-arrival': () => { records.linde.present = true; },
+    'by-day-all-dismissed': dismiss_all,
+    'by-day-empty': () => each_record(record => { record.present = false; }),
+  };
+  // A row that is not on leaves its list, a group with no row leaves the panel, and each comes back in its place when its record is on again.
+  // The count on the bell is the number of notifications in the panel. With none, the list says why: nothing came yet, or the person is caught up.
+  const render = section => {
+    const count = Object.keys(records).filter(on).length, caught_up = Object.values(records).some(record => record.present && record.dismissed);
+    section.querySelectorAll('.panel_box').forEach(box => {
+      const scroll = box.querySelector('.panel_scroll');
+      scroll.groups ??= [...scroll.querySelectorAll('.panel_group')];
+      scroll.nones ??= [...scroll.querySelectorAll('.panel_none')];
+      scroll.groups.forEach(group => {
+        const list = group.querySelector('.panel_list');
+        list.rows ??= [...list.children];
+        list.replaceChildren(...list.rows.filter(row => on(row.dataset.id)));
+      });
+      scroll.nones.forEach(none => { none.hidden = Boolean(count) || (none.dataset.none === 'done') !== caught_up; });
+      scroll.replaceChildren(...scroll.groups.filter(group => group.querySelector('.panel_list').children.length), ...scroll.nones);
+      box.querySelector('.panel_foot').hidden = !count;
+    });
     section.querySelectorAll('.panel_bell').forEach(bell => {
       bell.querySelector('.panel_count')?.remove();
       bell.setAttribute('aria-label', count ? `Notifications, ${count}` : 'Notifications');
       if (count) bell.insertAdjacentHTML('beforeend', `<span class="panel_count" aria-hidden="true">${count}</span>`);
     });
   };
-  state_sections.forEach(set_count);
+  const render_all = () => state_sections.forEach(render);
+  // A control of the page opens a state with open_state, so the records stay. A link of the page does the same.
+  let opened = '';
+  const open_state = state => { if (shown_section().dataset.state !== state) { opened = state; location.hash = state; } };
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[href^="#"]');
+    if (link) opened = link.getAttribute('href').slice(1);
+  });
   // The panel that leaves in by-day-closed is a copy of the open panel with no controls.
   const closed_day = document.querySelector('[data-state="by-day-closed"]');
   const ghost = document.querySelector('[data-state="by-day-panel-open"] .panel_box').cloneNode(true);
@@ -167,11 +207,11 @@
   // A control with data-go opens a state. A layer that the kit closes in place sends the sketch to the state in data-back.
   function sync_address() {
     const section = shown_section(), layer = section.querySelector('[data-open]');
-    if (layer && section.dataset.back && layer.hidden) location.hash = section.dataset.back;
+    if (layer && section.dataset.back && layer.hidden) open_state(section.dataset.back);
   }
   document.addEventListener('click', event => {
     const opener = event.target.closest('[data-go]');
-    if (opener && opener.dataset.go !== shown_section().dataset.state) location.hash = opener.dataset.go; else sync_address();
+    if (opener && opener.dataset.go !== shown_section().dataset.state) open_state(opener.dataset.go); else sync_address();
   });
   document.addEventListener('keydown', sync_address);
   // The long text of a row opens and closes in place.
@@ -179,16 +219,15 @@
     const button = event.target.closest('.panel_more');
     if (button) set_more(button.closest('.panel_row'), button.getAttribute('aria-expanded') !== 'true');
   });
-  // The dismiss button of a row takes the row out of the list. A group with no row loses its heading. The last row opens the caught-up state.
+  // The dismiss button of a row dismisses its record. The last row opens the caught-up state.
   document.addEventListener('click', event => {
     const button = event.target.closest('[data-remove]');
     if (!button) return;
-    const box = button.closest('.panel_box'), list = button.closest('.panel_list');
-    button.closest('li').remove();
-    if (!list.children.length) (list.closest('.panel_group') || list).remove();
-    set_count(shown_section());
+    const box = button.closest('.panel_box');
+    records[button.closest('li').dataset.id].dismissed = true;
+    render_all();
     const next = box.querySelector('[data-remove]');
-    if (next) next.focus(); else location.hash = 'by-day-all-dismissed';
+    if (next) next.focus(); else open_state('by-day-all-dismissed');
   });
   // A state that opens plays its motion. A part starts from the look that it has before the change.
   const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -202,6 +241,10 @@
   let timer = 0, last_state = '';
   const play_state = () => {
     const section = shown_section(), state = section.dataset.state;
+    // A state that the person opens from outside starts from its own records.
+    if (opened !== state) { records = start_records(); scenarios[state]?.(); }
+    opened = '';
+    render_all();
     // The panel leaves only when the state before had the open panel.
     const panel_leaves = state === 'by-day-closed' && last_state.startsWith('by-day-') && last_state !== state && !still.matches;
     last_state = state;
