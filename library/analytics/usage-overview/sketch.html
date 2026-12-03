@@ -1,0 +1,268 @@
+<!doctype html>
+<!--
+  Best for: a product that gives a business a credit line for its cards, where an admin checks how much of the limit is in use, when the next repayment leaves, and what changed the balance each month.
+  Row opens: in a pane. The capture opened no row, so this value is the designer's choice.
+  Related: onboarding/explainer-dialog is the dialog behind How limits work. data/list-with-pane has the same meter with Show details. analytics/balance-card shows one balance with its change. data/table-cell-edit lists single payments, and this page lists one row for each day. data/empty-state is a full page for a product with no data. data/list-with-pane lists the cards that spend from this credit line.
+  The title has a bookmark button. 3 actions stand on the right: the text buttons How limits work and Request a limit increase, and the soft button Pay. A notice line with a link and a close button stands below the title.
+  The top has 2 parts. The left part has the balance as a large amount, a meter, its legend with the available amount, Show details and the next automatic repayment. The right part is the spend chart. With no spend, the chart has words and one button in its centre.
+  Below it, the activity has one group for each month. A group has the month, its totals as links and a table: date, description with a glyph, amount, balance after it and cash back.
+  How limits work opens a dialog with 2 halves: words and 4 facts on the left, a picture on the right.
+  Transition values, from transitions.json: none. Each change of this page shows at once.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Credit account</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* New component: sketch-button soft. A button with a wash and no outline. It is lighter than the outlined button. */
+  [data-sketch] .sketch-button.soft { background: var(--sketch-wash); color: var(--sketch-ink); border-color: transparent; border-radius: 22px 20px 23px 19px / 20px 23px 19px 22px; }
+  [data-sketch] .sketch-button.soft:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+  /* New component: sketch-button quiet. A text button with no outline and no fill. */
+  [data-sketch] .sketch-button.quiet { padding-inline: 10px; background: none; border-color: transparent; color: var(--sketch-ink); }
+  [data-sketch] .sketch-button.quiet:hover:not(:disabled) { background: var(--sketch-wash); }
+  /* New component: sketch-icon-button soft. A small round icon button with a wash. Its target is 44 px. */
+  [data-sketch] .sketch-icon-button.soft { position: relative; width: 32px; height: 32px; border-radius: 50%; background: var(--sketch-wash); }
+  [data-sketch] .sketch-icon-button.soft::after { content: ""; position: absolute; inset: -6px; }
+  [data-sketch] .sketch-icon-button.soft:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+  [data-sketch] .sketch-icon-button.soft .sketch-icon { width: 16px; height: 16px; }
+  [data-sketch] .sketch-icon-button[aria-pressed="true"] path { fill: currentColor; }
+  /* New component: sketch-link. A link in a line of text or below a field, with an optional glyph after its words. */
+  [data-sketch] .sketch-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0; border: 0; background: none; text-decoration: underline; text-decoration-color: var(--sketch-muted); text-underline-offset: 3px; cursor: pointer; }
+  [data-sketch] .sketch-link:hover { text-decoration-color: currentColor; }
+  [data-sketch] .sketch-link .sketch-icon { width: 16px; height: 16px; }
+  /* New component: sketch-disclosure. A small arrow and words that show and hide more facts. */
+  [data-sketch] .sketch-disclosure { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 8px 0 0; border: 0; background: none; font-size: 13px; cursor: pointer; border-radius: var(--sketch-wobble); }
+  [data-sketch] .sketch-disclosure:hover { text-decoration: underline; }
+  [data-sketch] .sketch-disclosure > i { width: 0; height: 0; border: 5px solid transparent; border-right: 0; border-left: 7px solid currentColor; }
+  [data-sketch] .sketch-disclosure[aria-expanded="true"] > i { transform: rotate(90deg); }
+  /* New component: sketch-notice. One line of news with a glyph, a link and a close button. */
+  [data-sketch] .sketch-notice { display: flex; align-items: center; gap: 4px 10px; padding: 0 0 0 14px; border-radius: var(--sketch-wobble); font-size: 14px; }
+  [data-sketch] .sketch-notice > p { margin: 0; padding: 8px 0; }
+  [data-sketch] .sketch-notice > .sketch-link { margin-right: auto; white-space: nowrap; }
+  [data-sketch] .sketch-notice { flex-wrap: wrap; }
+  [data-sketch] .sketch-notice > .sketch-icon-button { margin-left: auto; }
+  [data-sketch] .sketch-notice > .sketch-icon { flex: none; width: 18px; height: 18px; }
+  [data-sketch] .sketch-notice .sketch-link::after { content: "›"; }
+  /* New component: sketch-dialog split. A dialog with a text half and a picture half. */
+  [data-sketch] .sketch-dialog.split { width: min(860px, calc(100vw - 32px)); padding: 0; }
+  [data-sketch] .sketch-dialog.split[open] { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  [data-sketch] .sketch-dialog.split > .text { display: grid; gap: 16px; justify-items: start; padding: 32px; }
+  [data-sketch] .sketch-dialog.split > .text > * { margin: 0; }
+  [data-sketch] .sketch-dialog.split > .text > h2 { padding-right: 44px; font-size: 24px; font-weight: 500; }
+  [data-sketch] .sketch-dialog.split > .picture { display: none; }
+  [data-sketch] .sketch-dialog.split > .close { position: absolute; z-index: 1; top: 12px; right: 12px; background: var(--sketch-page); border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 50%; }
+  @media (min-width: 720px) {
+    [data-sketch] .sketch-dialog.split[open] { grid-template-columns: minmax(0, 4fr) minmax(0, 3fr); }
+    [data-sketch] .sketch-dialog.split > .picture { display: grid; place-items: center; margin: 3px; border: 0; border-radius: 0 12px 12px 0; min-height: 0; }
+  }
+
+  [data-sketch] .ca_title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+  [data-sketch] .ca_title > h1 { margin: 0; }
+  [data-sketch] .ca_title .sketch-button .sketch-icon { width: 16px; height: 16px; }
+  [data-sketch] .ca_top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px 56px; }
+  [data-sketch] .ca_left { display: grid; align-content: start; }
+  [data-sketch] .ca_label { font-size: 13px; color: var(--sketch-muted); }
+  [data-sketch] .ca_balance { margin-bottom: 12px; font-size: 36px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  [data-sketch] .ca_legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-top: 8px; font-size: 13px; color: var(--sketch-muted); }
+  [data-sketch] .ca_legend > span:last-child { margin-left: auto; font-variant-numeric: tabular-nums; }
+  [data-sketch] .ca_dot { display: inline-block; width: 9px; height: 9px; margin-left: 6px; border: 1.5px solid var(--sketch-ink); border-radius: 50%; background: var(--sketch-ink); }
+  [data-sketch] .ca_dot.pending { background: repeating-linear-gradient(135deg, var(--sketch-ink) 0 1.5px, transparent 1.5px 3.5px); }
+  [data-sketch] .ca_dot.open { background: none; }
+  /* The facts lie over the parts below the control, so no part moves when they open. */
+  [data-sketch] .ca_under { position: relative; }
+  [data-sketch] .ca_details { position: absolute; z-index: 2; top: 100%; left: 0; right: 0; display: none; border-radius: var(--sketch-wobble); }
+  [data-sketch] .ca_under:has([aria-expanded="true"]) .ca_details { display: block; }
+  [data-sketch] .ca_details dl { display: grid; margin: 0; padding: 8px 16px; font-size: 14px; }
+  [data-sketch] .ca_details dl > div { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+  [data-sketch] .ca_details dl > div:first-child { border-bottom: 1px solid var(--sketch-muted); }
+  [data-sketch] .ca_details dt { flex: 1; }
+  [data-sketch] .ca_details dt .ca_dot { margin: 0 8px 0 0; }
+  [data-sketch] .ca_details dd { margin: 0; font-variant-numeric: tabular-nums; }
+  [data-sketch] .ca_autopay { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 12px; padding: 0 16px; border-radius: var(--sketch-wobble); }
+  [data-sketch] .ca_autopay > span:last-child { margin-left: auto; color: var(--sketch-muted); }
+  [data-sketch] .ca_chart { position: relative; display: grid; grid-template-rows: minmax(190px, 1fr) auto; }
+  [data-sketch] .ca_plot { display: grid; place-content: center; justify-items: center; gap: 8px; padding: 16px; text-align: center; border-top: 1px solid var(--sketch-muted); border-bottom: 1px solid var(--sketch-muted); background: repeating-linear-gradient(90deg, transparent 0 calc(20% - 1px), var(--sketch-wash) calc(20% - 1px) 20%) 10% 0 / 100% 100%; }
+  [data-sketch] .ca_plot > * { margin: 0; }
+  [data-sketch] .ca_plot > h2 { font-size: 18px; font-weight: 500; }
+  [data-sketch] .ca_plot > p { max-width: 30ch; font-size: 14px; color: var(--sketch-muted); }
+  [data-sketch] .ca_ticks { display: grid; grid-template-columns: repeat(5, 1fr); padding-top: 8px; font-size: 12px; color: var(--sketch-muted); text-align: center; }
+  [data-sketch] .ca_month { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; margin-top: 16px; }
+  [data-sketch] .ca_month > h2 { margin: 0; font-size: 20px; font-weight: 500; }
+  [data-sketch] .ca_month > h2:focus { outline: 0; text-decoration: underline; }
+  [data-sketch] .ca_num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  [data-sketch] .ca_table th { font-weight: 400; font-size: 13px; }
+  [data-sketch] .ca_table th .sketch-icon { width: 14px; height: 14px; vertical-align: -2px; }
+  [data-sketch] .ca_row { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
+  [data-sketch] .ca_row:hover { text-decoration: underline; }
+  [data-sketch] .ca_row .sketch-icon { flex: none; width: 18px; height: 18px; color: var(--sketch-muted); }
+  [data-sketch] .ca_facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; width: 100%; }
+  [data-sketch] .ca_facts dt { font-size: 12px; color: var(--sketch-muted); }
+  [data-sketch] .ca_facts dd { margin: 0; font-size: 18px; }
+  @media (min-width: 600px) {
+    [data-sketch] .ca_title > .sketch-spacer { flex: 1; }
+    [data-sketch] .ca_same > span { visibility: hidden; }
+    [data-sketch] .ca_table td { height: 48px; padding-block: 0; }
+    /* One set of column widths for each month, so the columns of all months stand in line. */
+    [data-sketch] .ca_table { table-layout: fixed; }
+    [data-sketch] .ca_table th:nth-child(1) { width: 11%; }
+    [data-sketch] .ca_table th:nth-child(3) { width: 14%; }
+    [data-sketch] .ca_table th:nth-child(4) { width: 17%; }
+    [data-sketch] .ca_table th:nth-child(5) { width: 20%; }
+    /* The head of a later month stays for a screen reader. */
+    [data-sketch] .ca_quiet_head th { height: 0; padding-block: 0; border-bottom-width: 1px; border-bottom-color: var(--sketch-muted); line-height: 0; font-size: 0; }
+  }
+  @media (max-width: 599px) {
+    [data-sketch] .ca_title > .sketch-spacer { flex-basis: 100%; }
+    [data-sketch] .ca_title .sketch-button.quiet { margin-left: -12px; }
+    [data-sketch] .ca_table td:nth-child(2) { flex-basis: 100%; order: -1; }
+    [data-sketch] .ca_table td:nth-child(n+3) { flex: 1; }
+    [data-sketch] .ca_table td:nth-child(n+3)::before { content: attr(data-label); display: block; font-size: 12px; color: var(--sketch-muted); }
+  }
+  @media (min-width: 1000px) {
+    [data-sketch] .ca_top { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+    /* Room for the open facts, so they do not cover the first month. The chart takes the same height. */
+    [data-sketch] .ca_left { padding-bottom: 80px; }
+  }
+</style>
+<body data-sketch>
+<section data-state="account"></section>
+<section data-state="details-shown" data-details></section>
+<section data-state="limit-explained" data-dialog></section>
+
+<template id="page">
+  <main class="sketch-main sketch-stack">
+    <div class="ca_title">
+      <h1>Credit account</h1>
+      <button class="sketch-icon-button" type="button" aria-pressed="true" aria-label="Keep this page in the side menu" data-bookmark><i data-glyph="bookmark"></i></button>
+      <span class="sketch-spacer"></span>
+      <button class="sketch-button quiet" type="button" data-sketch-open="limits-__s__"><i data-icon="info"></i>How limits work</button>
+      <button class="sketch-button quiet" type="button" data-sketch-toast="The request form opens (sample)"><i data-icon="upload"></i>Request a limit increase</button>
+      <button class="sketch-button soft" type="button" disabled>Pay<i data-icon="send"></i></button>
+    </div>
+
+    <div class="sketch-notice sketch-accent" role="status" data-notice>
+      <i data-icon="info"></i>
+      <p>An account with large balances in its linked accounts now gets a higher credit limit.</p>
+      <button class="sketch-link" type="button" data-sketch-toast="The page for linked accounts opens (sample)">Link external accounts</button>
+      <button class="sketch-icon-button" type="button" aria-label="Close the notice" data-notice-close><i data-icon="close"></i></button>
+    </div>
+
+    <div class="ca_top">
+      <div class="ca_left">
+        <div class="ca_label">Total balance</div>
+        <div class="ca_balance">$0.00</div>
+        <div class="sketch-meter" role="img" aria-label="0 percent of the credit limit is in use"><i style="width:0"></i></div>
+        <div class="ca_legend"><span>Balance<i class="ca_dot"></i></span><span>Pending<i class="ca_dot pending"></i></span><span>$10,000.00 available</span></div>
+        <div class="ca_under">
+          <button class="sketch-disclosure" type="button" aria-expanded="false" aria-controls="details-__s__" data-toggle><i></i><span>Show details</span></button>
+          <div class="ca_details sketch-ground" id="details-__s__">
+            <dl>
+              <div><dt>Credit limit</dt><dd>$10,000.00</dd></div>
+              <div><dt><i class="ca_dot"></i>Balance</dt><dd>$0.00</dd></div>
+              <div><dt><i class="ca_dot pending"></i>Pending</dt><dd>$0.00</dd></div>
+              <div><dt><i class="ca_dot open"></i>Available to spend</dt><dd>$10,000.00</dd></div>
+            </dl>
+          </div>
+        </div>
+        <div class="ca_autopay sketch-ground"><i data-glyph="repeat"></i><span>Autopay Jan 15</span><span>Every 15th</span></div>
+      </div>
+      <div class="ca_chart">
+        <div class="ca_plot">
+          <h2>No recent spending</h2>
+          <p>Your credit balance shows here over time as your team uses its credit cards.</p>
+          <button class="sketch-button" type="button" data-sketch-toast="The form for a new card opens (sample)"><i data-icon="plus"></i>Issue a card</button>
+        </div>
+        <div class="ca_ticks" aria-hidden="true"><span>Oct 27</span><span>Nov 3</span><span>Nov 10</span><span>Nov 17</span><span>Nov 24</span></div>
+      </div>
+    </div>
+
+    <div class="ca_month">
+      <h2 tabindex="-1" data-month>November</h2>
+      <button class="sketch-link" type="button" data-sketch-toast="The spend of the month opens (sample)">$0.00 spent<i data-icon="chevron-right"></i></button>
+      <button class="sketch-link" type="button" data-sketch-toast="The cards of the month open (sample)">0 cards added<i data-icon="chevron-right"></i></button>
+      <span class="sketch-spacer"></span>
+      <span class="sketch-row" style="flex-wrap:nowrap">
+        <button class="sketch-icon-button soft" type="button" aria-label="Go to the newer month" data-step="-1"><i data-glyph="arrow-up"></i></button>
+        <button class="sketch-icon-button soft" type="button" aria-label="Go to the older month" data-step="1"><i data-glyph="arrow-down"></i></button>
+      </span>
+    </div>
+    <table class="sketch-table ca_table">
+      <thead><tr><th>Date</th><th>Description</th><th class="ca_num">Amount</th><th class="ca_num">Ending balance</th><th class="ca_num">Cash back earned <i data-icon="info"></i></th></tr></thead>
+      <tbody>
+        <tr><td>Nov 22</td><td><button class="ca_row" type="button" data-sketch-toast="The record opens in a pane (sample)"><i data-glyph="money"></i>Cash back deposited</button></td><td class="ca_num" data-label="Amount">$4.65</td><td class="ca_num" data-label="Ending balance">—</td><td class="ca_num" data-label="Cash back earned">—</td></tr>
+        <tr><td class="ca_same"><span>Nov 22</span></td><td><button class="ca_row" type="button" data-sketch-toast="The record opens in a pane (sample)"><i data-icon="send"></i>Automatic repayment from Operating ••3301</button></td><td class="ca_num" data-label="Amount">−$310.00</td><td class="ca_num" data-label="Ending balance">$0.00</td><td class="ca_num" data-label="Cash back earned">—</td></tr>
+      </tbody>
+    </table>
+
+    <div class="ca_month">
+      <h2 tabindex="-1" data-month>October 2026</h2>
+      <button class="sketch-link" type="button" data-sketch-toast="The spend of the month opens (sample)">$310.00 spent<i data-icon="chevron-right"></i></button>
+    </div>
+    <table class="sketch-table ca_table">
+      <thead class="ca_quiet_head"><tr><th>Date</th><th>Description</th><th>Amount</th><th>Ending balance</th><th>Cash back earned</th></tr></thead>
+      <tbody>
+        <tr><td>Oct 27</td><td><button class="ca_row" type="button" data-sketch-toast="The payments of this day open in a pane (sample)"><i data-glyph="cart"></i>Daily spending</button></td><td class="ca_num" data-label="Amount">$310.00</td><td class="ca_num" data-label="Ending balance">$310.00</td><td class="ca_num" data-label="Cash back earned">$4.65</td></tr>
+        <tr><td>Oct 22</td><td><button class="ca_row" type="button" data-sketch-toast="The record opens in a pane (sample)"><i data-glyph="money"></i>Cash back deposited</button></td><td class="ca_num" data-label="Amount">$6.30</td><td class="ca_num" data-label="Ending balance">—</td><td class="ca_num" data-label="Cash back earned">—</td></tr>
+        <tr><td class="ca_same"><span>Oct 22</span></td><td><button class="ca_row" type="button" data-sketch-toast="The record opens in a pane (sample)"><i data-icon="send"></i>Automatic repayment from Operating ••3301</button></td><td class="ca_num" data-label="Amount">−$420.00</td><td class="ca_num" data-label="Ending balance">$0.00</td><td class="ca_num" data-label="Cash back earned">—</td></tr>
+      </tbody>
+    </table>
+
+    <dialog class="sketch-dialog split" id="limits-__s__" aria-labelledby="limits-title-__s__">
+      <div class="text">
+        <h2 id="limits-title-__s__">Understand your credit limit</h2>
+        <p class="sketch-muted">The limit changes each day with the balance of your accounts and with your activity. The balance is repaid automatically each month.</p>
+        <dl class="ca_facts">
+          <div><dt>Total credit limit</dt><dd>$10,000.00</dd></div>
+          <div><dt>Autopay</dt><dd>Full balance paid</dd></div>
+          <div><dt>Repayment schedule</dt><dd>Monthly</dd></div>
+          <div><dt>Next repayment date</dt><dd>Jan 15</dd></div>
+        </dl>
+        <button class="sketch-button" type="button" data-sketch-close>Got it</button>
+      </div>
+      <div class="picture sketch-placeholder sketch-ground">Picture of the feature</div>
+      <button class="sketch-icon-button close" type="button" aria-label="Close" data-sketch-close><i data-icon="close"></i></button>
+    </dialog>
+  </main>
+</template>
+
+<script>
+  window.sketchGlyphs = {
+    bookmark: 'M7 4h10v16l-5-4-5 4z',
+    repeat: 'M4 12a8 8 0 0 1 13.7-5.6L20 8M20 4v4h-4M20 12a8 8 0 0 1-13.7 5.6L4 16M4 20v-4h4',
+    cart: 'M3 4h2.5l2 11h10.5l2-8H6.3M9.5 19.5v.5M17 19.5v.5',
+    money: 'M3 7h18v10H3zM12 9.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5zM6.5 12v.5M17.5 12v.5',
+    'arrow-up': 'M12 19V5M6 11l6-6 6 6',
+    'arrow-down': 'M12 5v14M6 13l6 6 6-6',
+  };
+  function fill(section) {
+    section.innerHTML = document.getElementById('page').innerHTML.replaceAll('__s__', section.dataset.state);
+    const q = sel => section.querySelector(sel);
+    const toggle = q('[data-toggle]');
+    const months = [...section.querySelectorAll('[data-month]')];
+    let month_at = 0;
+
+    function set_details(on) {
+      toggle.setAttribute('aria-expanded', on);
+      toggle.querySelector('span').textContent = on ? 'Hide details' : 'Show details';
+    }
+    toggle.addEventListener('click', () => set_details(toggle.getAttribute('aria-expanded') !== 'true'));
+    q('[data-bookmark]').addEventListener('click', e => {
+      const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
+      e.currentTarget.setAttribute('aria-pressed', on);
+    });
+    q('[data-notice-close]').addEventListener('click', () => { q('[data-notice]').hidden = true; q('[data-toggle]').focus(); });
+    section.querySelectorAll('[data-step]').forEach(button => button.addEventListener('click', () => {
+      month_at = Math.max(0, Math.min(months.length - 1, month_at + Number(button.dataset.step)));
+      months[month_at].scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      months[month_at].focus({ preventScroll: true });
+    }));
+
+    if ('details' in section.dataset) set_details(true);
+    if ('dialog' in section.dataset) q('dialog').setAttribute('data-open', '');
+  }
+
+  document.querySelectorAll('[data-state]').forEach(fill);
+</script>
+<script src="../../../assets/sketch.js"></script>

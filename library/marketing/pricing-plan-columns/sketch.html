@@ -1,0 +1,239 @@
+<!doctype html>
+<!--
+  Best for: a visitor of a public pricing page compares 3 plans side by side and changes the billing period.
+  Row opens: no rows. A column holds one plan, and it holds no records.
+  Related: marketing/pricing-feature-matrix lists each feature of the 3 plans below this card. marketing/paired-service-offer is the same card with 2 columns and no switch. marketing/question-accordion follows on the page.
+  The title of the page and 2 lines of lead in the middle. One card follows. Its head has a small label in capitals at the start and a switch for annual prices at the end.
+  The card has 3 columns with a rule between them. A column holds the name of the plan, its price, 2 or 3 muted lines, and a button at the full width of the column. Only the plan in the middle has the main button.
+  Below the button, the first column has a list of links to the groups of the comparison, each with an icon. The other columns have a list of what the plan adds, with checks. A list of add-ons and a small note follow.
+  The foot of the card is one link at the full width with an arrow.
+  Transition values, from transitions.json: each digit of a price that changes moves in over 500 ms, cubic-bezier(0.8, 0, 0.5, 1), and its opacity changes over 400 ms, cubic-bezier(0.8, 0, 0.6, 0.75). Each digit starts 66 ms after the digit before it.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pricing plan columns</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* One section of a public page: a column in the middle, with the same space above and below. */
+  [data-sketch] .band { display: grid; gap: 32px; width: 100%; max-width: 1000px; margin: 0 auto; padding: 48px 16px; }
+  [data-sketch] .band :is(h1, h2, h3, p) { margin: 0; }
+  [data-sketch] .band h2 { font-size: clamp(24px, 3.4vw, 32px); font-weight: 500; line-height: 1.2; text-wrap: balance; }
+  [data-sketch] .band h3 { font-size: 18px; font-weight: 600; line-height: 1.3; }
+  [data-sketch] .band_head { display: grid; gap: 16px; justify-items: center; text-align: center; }
+  [data-sketch] .band_head.start { justify-items: start; text-align: left; padding-top: 24px; border-top: 1px solid var(--sketch-muted); }
+  [data-sketch] .band_head p { max-width: 52ch; }
+  /* New component: sketch-button soft. A lighter button with a wash and no outline, for an action that is not the main one. */
+  [data-sketch] .sketch-button.soft { background: var(--sketch-wash); color: var(--sketch-ink); border-color: transparent; }
+  [data-sketch] .sketch-button.soft:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+  /* New component: sketch-button pill. A button with round ends. */
+  [data-sketch] .sketch-button.pill { border-radius: 22px 20px 23px 19px / 20px 23px 19px 22px; }
+  [data-sketch] .sketch-button.small { position: relative; min-height: 32px; padding: 4px 12px; font-size: 14px; }
+  [data-sketch] .sketch-button.small::after { content: ""; position: absolute; inset: -6px 0; }
+  /* New component: sketch-info-button. A small info icon after a label. Its note is a sketch-tooltip. The icon is 20 px, and its target is 44 px. */
+  [data-sketch] .sketch-info-button { position: relative; display: inline-grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--sketch-muted); cursor: help; }
+  [data-sketch] .sketch-info-button::after { content: ""; position: absolute; inset: -12px; }
+  [data-sketch] .sketch-info-button:is(:hover, :focus-visible) { color: var(--sketch-ink); }
+  [data-sketch] .sketch-info-button .sketch-icon { width: 16px; height: 16px; margin: 0; }
+  /* New component: sketch-tooltip. One filled line above its control. It shows on hover and on keyboard focus, and it takes no room in the layout. */
+  [data-sketch] .sketch-tooltip-anchor { position: relative; display: inline-flex; vertical-align: -4px; }
+  [data-sketch] .sketch-tooltip { position: absolute; z-index: 3; bottom: calc(100% + 8px); left: 50%; translate: -50% 0; width: max-content; max-width: min(260px, calc(100vw - 32px)); padding: 6px 12px; border-radius: var(--sketch-wobble); background: var(--sketch-ink); color: var(--sketch-page); font-size: 13px; font-weight: 400; text-align: left; visibility: hidden; }
+  [data-sketch] .sketch-tooltip::after { content: ""; position: absolute; top: 100%; left: 50%; translate: -50% 0; border: 6px solid transparent; border-top-color: var(--sketch-ink); border-bottom: 0; }
+  [data-sketch] .sketch-tooltip.start { left: -12px; translate: none; }
+  [data-sketch] .sketch-tooltip.start::after { left: 16px; translate: none; }
+  [data-sketch] .sketch-tooltip-anchor:is(:hover, :focus-within) .sketch-tooltip { visibility: visible; }
+  [data-sketch] .visually_hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  [data-sketch] .plans_band { max-width: 920px; }
+  [data-sketch] .band_head h1 { font-size: clamp(28px, 4.4vw, 40px); font-weight: 500; line-height: 1.15; max-width: 14ch; text-wrap: balance; }
+  [data-sketch] .band_head p { max-width: 36ch; color: var(--sketch-muted); }
+  [data-sketch] .offer { display: grid; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); }
+  [data-sketch] .offer_head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; padding: 4px 20px; border-bottom: 1px solid var(--sketch-muted); }
+  [data-sketch] .offer_label { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--sketch-muted); }
+  [data-sketch] .offer_cols { display: grid; }
+  [data-sketch] .offer_col { display: grid; gap: 16px; align-content: start; padding: 20px; }
+  [data-sketch] .offer_col + .offer_col { border-top: 1px solid var(--sketch-muted); }
+  [data-sketch] .offer_name { font-size: 20px; font-weight: 500; line-height: 1.2; }
+  [data-sketch] .plan_price { font-size: 20px; color: var(--sketch-muted); font-variant-numeric: tabular-nums; }
+  [data-sketch] .offer_col .sketch-button { width: 100%; }
+  [data-sketch] .offer_col h3 { font-size: 16px; }
+  [data-sketch] :is(.tick_list, .jump_list, .addon_list) { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  [data-sketch] :is(.tick_list, .addon_list) li { display: grid; grid-template-columns: 16px 1fr; gap: 8px; }
+  [data-sketch] :is(.tick_list, .jump_list, .addon_list) .sketch-icon { width: 16px; height: 16px; margin-top: 4px; }
+  [data-sketch] .jump_list { gap: 0; }
+  [data-sketch] .jump_list a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+  [data-sketch] .jump_list .sketch-icon { margin: 0; }
+  [data-sketch] .addon_list li > span { display: grid; }
+  [data-sketch] .addon_list a { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; margin-block: -10px; }
+  [data-sketch] .addon_list .sketch-muted, [data-sketch] .offer_note { font-size: 14px; color: var(--sketch-muted); }
+  [data-sketch] .offer_foot { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 8px 20px; text-align: center; text-decoration: none; background: var(--sketch-wash); border-top: 1px solid var(--sketch-muted); border-radius: 0 0 4px 13px / 0 0 15px 5px; }
+  [data-sketch] .offer_foot:hover { text-decoration: underline; }
+  [data-sketch] .offer_foot .sketch-icon { flex: none; width: 16px; height: 16px; }
+  /* The digits of a price that changes come in from below, one after the other. The frame of the digits cuts them off. */
+  [data-sketch] .digits { display: inline-flex; overflow: hidden; vertical-align: bottom; }
+  [data-sketch] .digit { display: inline-block; }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .digit { transition: transform 500ms cubic-bezier(0.8, 0, 0.5, 1) calc(var(--i) * 66ms), opacity 400ms cubic-bezier(0.8, 0, 0.6, 0.75) calc(var(--i) * 66ms); }
+    [data-sketch] [data-state="annual-off"] [data-open="on"] .digit, [data-sketch] [data-state="annual-on"] [data-open="off"] .digit { transform: translateY(100%); opacity: 0; transition: none; }
+  }
+  @media (min-width: 760px) {
+    [data-sketch] .offer_cols { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    [data-sketch] .offer_col + .offer_col { border-top: 0; border-left: 1px solid var(--sketch-muted); }
+    /* The text of each plan keeps 3 lines, so that the 3 buttons are on one line. */
+    [data-sketch] .plan_text { min-height: 4.5em; }
+  }
+</style>
+<body data-sketch>
+<section data-state="annual-on">
+  <main class="band plans_band">
+    <div class="band_head">
+      <h1>Prices that fit your team</h1>
+      <p>Boards and reports are always $0. More plans are ready when your team grows.</p>
+    </div>
+    <div class="offer">
+      <div class="offer_head">
+        <p class="offer_label">Compare plans</p>
+        <label class="sketch-switch"><input type="checkbox" role="switch" checked data-go="annual-off" data-key="annual"> Annual prices (15% off)</label>
+      </div>
+      <div class="offer_cols">
+        <div class="offer_col">
+          <div><p class="offer_name">[Product]</p><p class="plan_price">$0 each month</p></div>
+          <p class="sketch-muted plan_text">Boards and reports for each team, in each workspace.</p>
+          <button type="button" class="sketch-button soft pill" data-sketch-toast="Sign-up page (sample)">Start free</button>
+          <h3>Go to section:</h3>
+          <ul class="jump_list"><li><a href="#" data-sample="Boards group of the comparison (sample)"><i data-icon="home"></i>Boards</a></li><li><a href="#" data-sample="Requests group of the comparison (sample)"><i data-icon="send"></i>Requests</a></li><li><a href="#" data-sample="Roadmaps group of the comparison (sample)"><i data-icon="calendar"></i>Roadmaps</a></li><li><a href="#" data-sample="People group of the comparison (sample)"><i data-icon="user"></i>People</a></li><li><a href="#" data-sample="Rules group of the comparison (sample)"><i data-icon="sliders"></i>Rules</a></li><li><a href="#" data-sample="Forms group of the comparison (sample)"><i data-icon="copy"></i>Forms</a></li><li><a href="#" data-sample="Reminders group of the comparison (sample)"><i data-icon="bell"></i>Reminders</a></li><li><a href="#" data-sample="Reports group of the comparison (sample)"><i data-icon="box"></i>Reports</a></li></ul>
+          <p class="offer_note">Reports need a workspace with 3 seats or more.</p>
+        </div>
+        <div class="offer_col">
+          <div><p class="offer_name">[Product] Team</p><p class="plan_price"><span class="price_value" aria-hidden="true" data-part="price-team" data-open="on">$<span class="digits"><span class="digit" style="--i:0">1</span><span class="digit" style="--i:1">2</span></span></span><span class="visually_hidden">$12</span> each month</p></div>
+          <p class="sketch-muted plan_text">For a team that needs rules and requests in one place.</p>
+          <button type="button" class="sketch-button pill" data-sketch-toast="Sign-up page with a trial of the Team plan (sample)">Start a 30-day trial</button>
+          <h3>All that [Product] has, plus:</h3>
+          <ul class="tick_list"><li><i data-icon="check"></i><span>Requests through a form</span></li><li><i data-icon="check"></i><span>Rules that repeat a task</span></li><li><i data-icon="check"></i><span>Guests with no limit</span></li><li><i data-icon="check"></i><span>Help by chat on each work day</span></li><li><i data-icon="check"></i><span>6 months of [Product] Docs</span></li></ul>
+          <h3>Add-ons:</h3>
+          <ul class="addon_list">
+            <li><i data-icon="edit"></i><span><a href="#" data-sample="Docs page (sample)">[Product] Docs</a><span class="sketch-muted">$4 for each seat in a month. Free for all of 2026.</span></span></li>
+            <li><i data-icon="calendar"></i><span><a href="#" data-sample="Time page (sample)">[Product] Time</a><span class="sketch-muted">$20 in a month, and $2 for each seat.</span></span></li>
+          </ul>
+        </div>
+        <div class="offer_col">
+          <div><p class="offer_name">[Product] Business</p><p class="plan_price"><span class="price_value" aria-hidden="true" data-part="price-business" data-open="on">$<span class="digits"><span class="digit" style="--i:0">4</span><span class="digit" style="--i:1">0</span></span></span><span class="visually_hidden">$40</span> each month</p></div>
+          <p class="sketch-muted plan_text">For a company with many teams that needs a contact person.</p>
+          <button type="button" class="sketch-button soft pill" data-sketch-toast="Sign-up page (sample)">Start free</button>
+          <h3>All that Team has, plus:</h3>
+          <ul class="tick_list"><li><i data-icon="check"></i><span>A contact person <span class="sketch-tooltip-anchor"><button type="button" class="sketch-info-button" data-inert-ok aria-label="About: a contact person" aria-describedby="note_annual-on_contact"><i data-icon="info"></i></button><span class="sketch-tooltip" role="tooltip" id="note_annual-on_contact">One person of our team who knows your workspace.</span></span></span></li><li><i data-icon="check"></i><span>Rules across workspaces</span></li><li><i data-icon="check"></i><span>Reports for each department</span></li><li><i data-icon="check"></i><span>Help by phone</span></li><li><i data-icon="check"></i><span>6 months of [Product] Docs</span></li></ul>
+          <h3>Add-ons:</h3>
+          <ul class="addon_list">
+            <li><i data-icon="edit"></i><span><a href="#" data-sample="Docs page (sample)">[Product] Docs</a><span class="sketch-muted">$4 for each seat in a month. Free for all of 2026.</span></span></li>
+            <li><i data-icon="calendar"></i><span><a href="#" data-sample="Time page (sample)">[Product] Time</a><span class="sketch-muted">$20 in a month, and $2 for each seat.</span></span></li>
+          </ul>
+          <p class="offer_note">Talk to our team about a price for more than 500 seats.</p>
+        </div>
+      </div>
+      <a class="offer_foot" href="#" data-sample="Page of the plan for one person (sample)">Get [Product] for your own plans, free with a paid plan <i data-icon="arrow-right"></i></a>
+    </div>
+  </main>
+</section>
+<section data-state="annual-off">
+  <main class="band plans_band">
+    <div class="band_head">
+      <h1>Prices that fit your team</h1>
+      <p>Boards and reports are always $0. More plans are ready when your team grows.</p>
+    </div>
+    <div class="offer">
+      <div class="offer_head">
+        <p class="offer_label">Compare plans</p>
+        <label class="sketch-switch"><input type="checkbox" role="switch" data-go="annual-on" data-key="annual"> Annual prices (15% off)</label>
+      </div>
+      <div class="offer_cols">
+        <div class="offer_col">
+          <div><p class="offer_name">[Product]</p><p class="plan_price">$0 each month</p></div>
+          <p class="sketch-muted plan_text">Boards and reports for each team, in each workspace.</p>
+          <button type="button" class="sketch-button soft pill" data-sketch-toast="Sign-up page (sample)">Start free</button>
+          <h3>Go to section:</h3>
+          <ul class="jump_list"><li><a href="#" data-sample="Boards group of the comparison (sample)"><i data-icon="home"></i>Boards</a></li><li><a href="#" data-sample="Requests group of the comparison (sample)"><i data-icon="send"></i>Requests</a></li><li><a href="#" data-sample="Roadmaps group of the comparison (sample)"><i data-icon="calendar"></i>Roadmaps</a></li><li><a href="#" data-sample="People group of the comparison (sample)"><i data-icon="user"></i>People</a></li><li><a href="#" data-sample="Rules group of the comparison (sample)"><i data-icon="sliders"></i>Rules</a></li><li><a href="#" data-sample="Forms group of the comparison (sample)"><i data-icon="copy"></i>Forms</a></li><li><a href="#" data-sample="Reminders group of the comparison (sample)"><i data-icon="bell"></i>Reminders</a></li><li><a href="#" data-sample="Reports group of the comparison (sample)"><i data-icon="box"></i>Reports</a></li></ul>
+          <p class="offer_note">Reports need a workspace with 3 seats or more.</p>
+        </div>
+        <div class="offer_col">
+          <div><p class="offer_name">[Product] Team</p><p class="plan_price"><span class="price_value" aria-hidden="true" data-part="price-team" data-open="off">$<span class="digits"><span class="digit" style="--i:0">1</span><span class="digit" style="--i:1">4</span></span></span><span class="visually_hidden">$14</span> each month</p></div>
+          <p class="sketch-muted plan_text">For a team that needs rules and requests in one place.</p>
+          <button type="button" class="sketch-button pill" data-sketch-toast="Sign-up page with a trial of the Team plan (sample)">Start a 30-day trial</button>
+          <h3>All that [Product] has, plus:</h3>
+          <ul class="tick_list"><li><i data-icon="check"></i><span>Requests through a form</span></li><li><i data-icon="check"></i><span>Rules that repeat a task</span></li><li><i data-icon="check"></i><span>Guests with no limit</span></li><li><i data-icon="check"></i><span>Help by chat on each work day</span></li><li><i data-icon="check"></i><span>6 months of [Product] Docs</span></li></ul>
+          <h3>Add-ons:</h3>
+          <ul class="addon_list">
+            <li><i data-icon="edit"></i><span><a href="#" data-sample="Docs page (sample)">[Product] Docs</a><span class="sketch-muted">$4 for each seat in a month. Free for all of 2026.</span></span></li>
+            <li><i data-icon="calendar"></i><span><a href="#" data-sample="Time page (sample)">[Product] Time</a><span class="sketch-muted">$20 in a month, and $2 for each seat.</span></span></li>
+          </ul>
+        </div>
+        <div class="offer_col">
+          <div><p class="offer_name">[Product] Business</p><p class="plan_price"><span class="price_value" aria-hidden="true" data-part="price-business" data-open="off">$<span class="digits"><span class="digit" style="--i:0">4</span><span class="digit" style="--i:1">7</span></span></span><span class="visually_hidden">$47</span> each month</p></div>
+          <p class="sketch-muted plan_text">For a company with many teams that needs a contact person.</p>
+          <button type="button" class="sketch-button soft pill" data-sketch-toast="Sign-up page (sample)">Start free</button>
+          <h3>All that Team has, plus:</h3>
+          <ul class="tick_list"><li><i data-icon="check"></i><span>A contact person <span class="sketch-tooltip-anchor"><button type="button" class="sketch-info-button" data-inert-ok aria-label="About: a contact person" aria-describedby="note_annual-off_contact"><i data-icon="info"></i></button><span class="sketch-tooltip" role="tooltip" id="note_annual-off_contact">One person of our team who knows your workspace.</span></span></span></li><li><i data-icon="check"></i><span>Rules across workspaces</span></li><li><i data-icon="check"></i><span>Reports for each department</span></li><li><i data-icon="check"></i><span>Help by phone</span></li><li><i data-icon="check"></i><span>6 months of [Product] Docs</span></li></ul>
+          <h3>Add-ons:</h3>
+          <ul class="addon_list">
+            <li><i data-icon="edit"></i><span><a href="#" data-sample="Docs page (sample)">[Product] Docs</a><span class="sketch-muted">$4 for each seat in a month. Free for all of 2026.</span></span></li>
+            <li><i data-icon="calendar"></i><span><a href="#" data-sample="Time page (sample)">[Product] Time</a><span class="sketch-muted">$20 in a month, and $2 for each seat.</span></span></li>
+          </ul>
+          <p class="offer_note">Talk to our team about a price for more than 500 seats.</p>
+        </div>
+      </div>
+      <a class="offer_foot" href="#" data-sample="Page of the plan for one person (sample)">Get [Product] for your own plans, free with a paid plan <i data-icon="arrow-right"></i></a>
+    </div>
+  </main>
+</section>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+  const sections = [...document.querySelectorAll('[data-state]')];
+  const shown_section = () => sections.find(section => !section.hidden);
+  // A control with data-go opens that state. The focus stays on the control with the same data-key.
+  let focus_key = null;
+  document.addEventListener('click', event => {
+    const control = event.target.closest('[data-go]');
+    if (!control) return;
+    event.preventDefault();
+    focus_key = control.dataset.key || null;
+    location.hash = control.dataset.go;
+  });
+  addEventListener('hashchange', () => {
+    if (focus_key) shown_section().querySelector(`[data-key="${focus_key}"]`)?.focus({ preventScroll: true });
+    focus_key = null;
+  });
+  // A part with data-part plays its change. It starts from its look in the last state.
+  let last_section = shown_section();
+  const play_change = () => {
+    const section = shown_section();
+    if (last_section && last_section !== section) section.querySelectorAll('[data-part]').forEach(part => {
+      const before = last_section.querySelector(`[data-part="${part.dataset.part}"]`);
+      if (!before || before.dataset.open === part.dataset.open) return;
+      const now = part.dataset.open;
+      part.dataset.open = before.dataset.open;
+      part.getBoundingClientRect();
+      part.dataset.open = now;
+    });
+    section.dataset.from = last_section ? last_section.dataset.state : '';
+    last_section = section;
+  };
+  addEventListener('hashchange', play_change);
+  // A sample link shows where it goes.
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[data-sample]');
+    if (!link) return;
+    event.preventDefault();
+    sketchToast(link.dataset.sample);
+  });
+  // The thumb of the switch moves from its place in the last state.
+  addEventListener('hashchange', () => {
+    const box = shown_section().querySelector('.sketch-switch input');
+    const now = box.checked;
+    box.checked = !now;
+    box.getBoundingClientRect();
+    box.checked = now;
+  });
+  shown_section().dataset.from = '';
+</script>
+</body>
+</html>

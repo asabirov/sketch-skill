@@ -37,7 +37,7 @@ An early mockup that looks finished gets feedback about colours and fonts. A ske
 
 ## How it works
 
-1. The agent chooses a category and starts from one of its 48 templates.
+1. The agent chooses a category and starts from one of its 40 templates.
 2. The kit in `assets/` gives the marks, controls, themes and focus states.
 3. The agent changes the template words and rows for the screen.
 
@@ -55,45 +55,47 @@ An early mockup that looks finished gets feedback about colours and fonts. A ske
 
 | Category | Templates | Best for |
 | --- | ---: | --- |
-| App shell | 3 | Product navigation |
-| Home | 3 | Starting a task |
-| Conversation | 3 | Chat screens |
-| List | 5 | Browsing items |
-| Catalog | 1 | Browsing add-ons |
-| Projects | 1 | Opening workspaces |
-| Project | 1 | Viewing one workspace |
-| Search | 2 | Finding product content |
-| Menu | 1 | Account actions |
-| Settings | 8 | Product preferences |
-| Landing | 1 | A public product page |
-| Notes | 2 | Writing and reading items |
-| Detail | 1 | Viewing one record |
-| Form | 1 | Completing one form |
-| Dashboard | 1 | Viewing key metrics |
-| Chart | 5 | Showing values over time |
 | Board | 1 | Moving items by stage |
+| Chart | 5 | Showing values over time |
 | Checkout | 1 | Completing a purchase |
-| Pricing | 1 | Comparing plans |
-| Sign in | 1 | Signing in |
-| Onboarding | 3 | Setting up a product |
-| Empty | 1 | Showing no data |
+| Conversation | 3 | Chat screens |
+| Dashboard | 1 | Viewing key metrics |
+| Empty | 2 | Showing no data |
+| Form | 1 | Completing one form |
+| Home | 3 | Starting a task |
+| List | 4 | Browsing items |
+| Marketing | 1 | A public product page |
+| Menu | 2 | Account actions and search |
 | Mobile | 1 | Phone navigation |
+| Notes | 1 | Writing and reading items |
+| Onboarding | 3 | Setting up a product |
+| Project | 1 | Viewing one workspace |
+| Projects | 1 | Opening workspaces |
+| Settings | 7 | Product preferences |
+| Sign in | 1 | Signing in |
+| Support | 1 | Working through tickets |
 
 ## Pattern library
 
-The library has 86 patterns in 9 categories. Each pattern holds a record, its transitions and a sketch. See each pattern and its "Best for" line in [`docs/library.md`](docs/library.md).
+The library has 168 patterns in 15 categories. Each pattern holds a record, its transitions and a sketch. See each pattern and its "Best for" line in [`docs/library.md`](docs/library.md).
 
 | Category | Patterns | Holds |
 | --- | ---: | --- |
-| Account | 5 | Sign-up, waitlist, OAuth consent, connected apps |
-| Analytics | 11 | Account list, action row, balance card, breakdown table, cash flow chart, dashboard grid, filter bar, flow chart, range brush, summary card, written insights |
-| Chat | 16 | Chat list, conversation pane, message or reply box with attachments, channel thread panel, create a chat, voice message, avatar badges, app in a chat |
-| Content | 25 | Feeds, catalog views, comment threads, document match, fact cards, forum list, kanban, timeline, product page, leaderboard, marketplace, bulk action bar, table pager, day grid scroller |
-| Navigation | 8 | User menu, foot menu, topics tree, swipe back |
-| Notifications | 5 | Notification inbox, inbox popover, activity feed, follow menu, subscribe popover |
-| Profile | 4 | Member profile, portfolio profile, profile card, character builder |
-| Settings | 6 | Settings modal, settings, notification settings by event and by channel, theme switch, members list |
-| Sheets | 6 | Bottom sheets, catalogue sheets |
+| Account | 7 | Sign-up, waitlist, OAuth consent |
+| Analytics | 15 | Reports, dashboards, totals and charts |
+| Communication | 29 | Chats, feeds, threads, replies and reactions |
+| Data | 24 | Lists, catalogs, tables, panes and their parts |
+| Docs | 5 | Help centre and API references |
+| Layouts | 2 | App frame and task page |
+| Marketing | 23 | Public pages, previews and price tables |
+| Navigation | 14 | Menus, search, the side list and the top bar |
+| Notices | 3 | Full-page notice, inline notice and cookie bar |
+| Notifications | 3 | Follow menu, subscribe popover and updates panel |
+| Onboarding | 11 | Feature intro, tours, referrals and setup |
+| Pickers | 4 | Method choice and record picker |
+| Profile | 4 | Member, portfolio and character pages |
+| Settings | 19 | Settings page and its sections |
+| Tasks | 5 | Task form, task steps and their parts |
 
 ## Run and verify
 

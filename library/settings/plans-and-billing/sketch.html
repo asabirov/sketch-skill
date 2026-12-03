@@ -1,0 +1,94 @@
+<!doctype html>
+<!--
+  Best for: a product family where one account can pay for more than one product, and an admin checks which plans are active, what each costs, and which other product can start.
+  Row opens: on the record's own page. The capture did not click Manage, so this value is the designer's reading of its arrow.
+  Related: pricing/plans compares the plans of one product before a purchase. settings/settings is the settings page that holds this page. settings/connected-apps lists outside apps with their state.
+  The page is one framed list. Its head says how many plans are active, with the mark of each active product after the words.
+  Each row has 2 lines. Line 1 has the mark of the product, its name with its state, and the price of a month on the right. Line 2 has the offer on the left and one action on the right.
+  An active product has a soft Manage button. A product that is not active has a filled trial button, with the end date of the free time and a link.
+  Transition values, from transitions.json: none.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plans &amp; Billing</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* New component: sketch-button soft. A button with a wash and no outline. It is lighter than the outlined button. */
+  [data-sketch] .sketch-button.soft { background: var(--sketch-wash); color: var(--sketch-ink); border-color: transparent; border-radius: 22px 20px 23px 19px / 20px 23px 19px 22px; }
+  [data-sketch] .sketch-button.soft:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+  /* New component: sketch-link. A link in a line of text or below a field, with an optional glyph after its words. */
+  [data-sketch] .sketch-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0; border: 0; background: none; text-decoration: underline; text-decoration-color: var(--sketch-muted); text-underline-offset: 3px; cursor: pointer; }
+  [data-sketch] .sketch-link:hover { text-decoration-color: currentColor; }
+  [data-sketch] .sketch-link .sketch-icon { width: 16px; height: 16px; }
+
+  [data-sketch] .pb_page { max-width: 880px; }
+  [data-sketch] .pb_list { padding: 0; }
+  [data-sketch] .pb_head { display: flex; align-items: center; gap: 12px; padding: 20px; font-size: 18px; }
+  [data-sketch] .pb_head .sketch-avatar { width: 32px; height: 32px; }
+  [data-sketch] .pb_head .sketch-icon { width: 16px; height: 16px; }
+  [data-sketch] .pb_row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 16px; padding: 20px; border-top: 1px solid var(--sketch-muted); }
+  [data-sketch] .pb_name { font-size: 18px; }
+  [data-sketch] .pb_name .sketch-badge { margin-left: 6px; vertical-align: 2px; }
+  [data-sketch] .pb_price { font-size: 18px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  [data-sketch] .pb_price sup { font-size: 12px; }
+  [data-sketch] .pb_price span { font-size: 12px; color: var(--sketch-muted); }
+  [data-sketch] .pb_foot { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 16px; min-height: 44px; }
+  [data-sketch] .pb_offer { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; margin-right: auto; }
+  @media (max-width: 599px) { [data-sketch] .pb_foot { grid-column: 1 / -1; } }
+</style>
+<body data-sketch>
+<section data-state="plans"></section>
+<section data-state="trial-started" data-trial></section>
+
+<template id="page">
+  <main class="sketch-main sketch-stack pb_page">
+    <h1>Plans &amp; Billing</h1>
+    <div class="pb_list sketch-panel sketch-frame">
+      <div class="pb_head">You have 1 active plan <span class="sketch-avatar" role="img" aria-label="Banking"><i data-glyph="bank"></i></span></div>
+      <div class="pb_row">
+        <span class="sketch-avatar" aria-hidden="true"><i data-glyph="bank"></i></span>
+        <div><div class="pb_name">Banking <span class="sketch-badge">Active</span></div><div class="sketch-muted">Core plan</div></div>
+        <div class="pb_price">$0<sup>.00</sup><span>per month</span></div>
+        <div class="pb_foot"><button class="sketch-button soft" type="button" data-sketch-toast="The page of the plan opens (sample)">Manage<i data-icon="arrow-right"></i></button></div>
+      </div>
+      <div class="pb_row">
+        <span class="sketch-avatar" aria-hidden="true"><i data-glyph="book"></i></span>
+        <div><div class="pb_name">Books <span class="sketch-badge" data-trial-badge hidden>Trial</span></div><div class="sketch-muted">Accounts that close each month without a spreadsheet</div></div>
+        <div class="pb_price">$29<sup>.00</sup><span>per month</span></div>
+        <div class="pb_foot">
+          <div class="pb_offer"><span class="sketch-muted">Free through March 31, 2027</span><button class="sketch-link" type="button" data-sketch-toast="The page about the offer opens (sample)">Learn more<i data-icon="external"></i></button></div>
+          <button class="sketch-button" type="button" data-trial-button>Start free trial</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</template>
+
+<script>
+  window.sketchGlyphs = {
+    bank: 'M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18',
+    book: 'M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5zM12 6v13',
+  };
+  function fill(section) {
+    section.innerHTML = document.getElementById('page').innerHTML;
+    const q = sel => section.querySelector(sel);
+
+    function start_trial() {
+      q('[data-trial-badge]').hidden = false;
+      const button = q('[data-trial-button]');
+      button.className = 'sketch-button soft';
+      button.innerHTML = 'Manage<i data-icon="arrow-right"></i>';
+      button.dataset.sketchToast = 'The page of the plan opens (sample)';
+      button.removeEventListener('click', start_trial);
+      if (window.initSketch) initSketch();
+    }
+
+    q('[data-trial-button]').addEventListener('click', start_trial);
+    if ('trial' in section.dataset) start_trial();
+  }
+
+  document.querySelectorAll('[data-state]').forEach(fill);
+</script>
+<script src="../../../assets/sketch.js"></script>

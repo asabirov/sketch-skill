@@ -1,0 +1,215 @@
+<!doctype html>
+<!--
+  Best for: a product with a feature that has several sub pages, where a new customer must see what each sub page is for and start the first record from the page itself.
+  Row opens: no rows.
+  Related: data/empty-state has the forms of one empty list page, and this pattern joins the empty sub pages of one feature with a list of topics. onboarding/feature-intro-steps and onboarding/feature-intro-benefits are one intro for one feature. navigation/sidebar-bookmarks is the list that the bookmark button beside a title fills. The template list/empty-with-suggestions is an empty list with suggested first records. tasks/form-with-live-preview is the flow that the first topic starts.
+  The title is at the top, with a bookmark button after it and one soft add button at the right end. Below it, a list of the topics is on the left. A line at the left edge of a topic marks the current one.
+  The first topic has a heading, 3 short points with a glyph each, one filled button and a picture at the right. Under a line, "Other ways to get started" has 2 columns, each with a glyph, a name, one sentence and a light button.
+  An empty sub page has a wide picture, a heading, one sentence, one short field for the name of the first record, and a link below the field.
+  A sub page of a paid plan has a picture of the feature, a heading, one sentence and a link to the plans.
+  Transition values, from transitions.json: none. Each topic shows at once.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoicing tour</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* New component: sketch-button soft. A button with a wash and no outline. It is lighter than the outlined button. */
+  [data-sketch] .sketch-button.soft { background: var(--sketch-wash); color: var(--sketch-ink); border-color: transparent; border-radius: 22px 20px 23px 19px / 20px 23px 19px 22px; }
+  [data-sketch] .sketch-button.soft:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+  /* New component: sketch-icon-button quiet. An icon button with no outline. A pressed one has a filled glyph. */
+  [data-sketch] .sketch-icon-button.quiet { border-color: transparent; }
+  [data-sketch] .sketch-icon-button.quiet[aria-pressed="true"] .sketch-icon { fill: currentColor; }
+  /* New component: sketch-link. A link in a line of text or below a field, with an optional glyph after its words. */
+  [data-sketch] .sketch-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0; border: 0; background: none; text-decoration: underline; text-decoration-color: var(--sketch-muted); text-underline-offset: 3px; cursor: pointer; }
+  [data-sketch] .sketch-link:hover { text-decoration-color: currentColor; }
+  [data-sketch] .sketch-link .sketch-icon { width: 16px; height: 16px; }
+
+  [data-sketch] .it_page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px 40px; max-width: 1040px; }
+  [data-sketch] .it_title { display: flex; align-items: center; gap: 4px; min-height: 44px; }
+  [data-sketch] .it_title > h1 { margin: 0; font-size: 26px; font-weight: 500; }
+  [data-sketch] .it_title > .sketch-button { margin-left: auto; white-space: nowrap; }
+  @media (max-width: 599px) { [data-sketch] .it_title > h1 { font-size: 20px; } [data-sketch] .it_title > .sketch-button { padding-inline: 12px; } }
+  [data-sketch] .it_title > [data-off] { visibility: hidden; }
+  [data-sketch] .it_nav { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--sketch-muted); }
+  [data-sketch] .it_nav button { flex: none; min-height: 44px; padding: 0 12px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--sketch-muted); font: inherit; font-size: 14px; text-align: left; white-space: nowrap; cursor: pointer; }
+  [data-sketch] .it_nav button:hover { color: var(--sketch-ink); }
+  [data-sketch] .it_nav button[aria-selected="true"] { border-color: var(--sketch-ink); color: var(--sketch-ink); }
+  [data-sketch] .it_panel { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 12px; min-width: 0; }
+  [data-sketch] .it_panel[hidden] { display: none; }
+  [data-sketch] .it_panel h2 { margin: 0; font-size: 18px; font-weight: 500; }
+  [data-sketch] .it_panel p { margin: 0; max-width: 64ch; }
+  [data-sketch] .it_lead { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px 32px; align-items: center; }
+  [data-sketch] .it_lead > div { display: grid; justify-items: start; gap: 16px; }
+  [data-sketch] .it_points { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  [data-sketch] .it_points li { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+  [data-sketch] .it_points .sketch-icon, [data-sketch] .it_way .sketch-icon { width: 18px; height: 18px; flex: none; color: var(--sketch-muted); }
+  [data-sketch] .it_picture { display: grid; place-items: center; min-height: 200px; padding: 20px; border-radius: 10px; color: var(--sketch-muted); font-size: 14px; text-align: center; }
+  [data-sketch] .it_ways { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px 32px; margin-top: 12px; padding-top: 24px; border-top: 1px solid var(--sketch-muted); }
+  [data-sketch] .it_ways > h3 { grid-column: 1 / -1; margin: 0; font-size: 16px; font-weight: 500; }
+  [data-sketch] .it_way { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; align-items: start; }
+  [data-sketch] .it_way > :not(.sketch-icon) { grid-column: 2; justify-self: start; }
+  [data-sketch] .it_way .sketch-icon { margin-top: 3px; }
+  [data-sketch] .it_way small { font-size: 13px; color: var(--sketch-muted); }
+  [data-sketch] .it_way .sketch-button { margin-top: 6px; }
+  [data-sketch] .it_first { display: grid; justify-items: start; gap: 0; margin-top: 4px; }
+  [data-sketch] .it_first > .sketch-input { width: min(100%, 300px); }
+  [data-sketch] .it_sample { display: grid; gap: 10px; width: min(100%, 360px); padding: 16px; background: var(--sketch-page); border-radius: 8px; color: var(--sketch-ink); text-align: left; }
+  @media (min-width: 720px) {
+    [data-sketch] .it_page { grid-template-columns: 180px minmax(0, 1fr); }
+    [data-sketch] .it_title { grid-column: 1 / -1; }
+    [data-sketch] .it_nav { flex-direction: column; align-self: start; gap: 0; overflow: visible; border-bottom: 0; }
+    [data-sketch] .it_nav button { border-bottom: 0; border-left: 2px solid transparent; }
+    [data-sketch] .it_ways { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1000px) { [data-sketch] .it_lead { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+</style>
+<body data-sketch>
+<section data-state="create-invoices" data-tab="create"></section>
+<section data-state="customers-empty" data-tab="customers"></section>
+<section data-state="series-locked" data-tab="series"></section>
+
+<template id="page">
+  <main class="sketch-main it_page">
+    <div class="it_title">
+      <h1 data-title>Invoicing</h1>
+      <button class="sketch-icon-button quiet" type="button" aria-pressed="false" aria-label="Bookmark this page" data-bookmark><i data-glyph="bookmark"></i></button>
+      <button class="sketch-button soft" type="button" data-action><i data-icon="plus"></i><span data-action-words>Add customer</span></button>
+    </div>
+
+    <div class="it_nav" role="tablist" aria-label="Invoicing topics">
+      <button role="tab" type="button" data-tab="create" aria-controls="create-__s__">Create invoices</button>
+      <button role="tab" type="button" data-tab="paid" aria-controls="paid-__s__">Get paid easily</button>
+      <button role="tab" type="button" data-tab="customers" aria-controls="customers-__s__">Manage customers</button>
+      <button role="tab" type="button" data-tab="catalog" aria-controls="catalog-__s__">Build a catalog</button>
+      <button role="tab" type="button" data-tab="design" aria-controls="design-__s__">Customize invoices</button>
+      <button role="tab" type="button" data-tab="series" aria-controls="series-__s__">Automate invoicing</button>
+    </div>
+
+    <div class="it_panel" id="create-__s__" role="tabpanel" data-panel="create" data-title="Invoicing">
+      <div class="it_lead">
+        <div>
+          <h2>Create an invoice in minutes</h2>
+          <ul class="it_points">
+            <li><i data-icon="edit"></i>Put the design of your company on each invoice</li>
+            <li><i data-glyph="document"></i>Change an invoice after you send it</li>
+            <li><i data-icon="user"></i>Keep all your customers in one place</li>
+          </ul>
+          <button class="sketch-button" type="button" data-sketch-toast="The invoice flow opens (sample)"><i data-icon="plus"></i>Create an invoice</button>
+        </div>
+        <div class="it_picture sketch-ground">Picture of an invoice</div>
+      </div>
+      <div class="it_ways">
+        <h3>Other ways to get started</h3>
+        <div class="it_way"><i data-glyph="recurring"></i><strong>Create a recurring series</strong><small>Make the same invoice on a set schedule.</small><button class="sketch-button soft" type="button" data-sketch-toast="The plans open (sample)">Upgrade to access</button></div>
+        <div class="it_way"><i data-glyph="coin"></i><strong>Request money without an invoice</strong><small>Send only a payment link with one amount.</small><button class="sketch-button soft" type="button" data-sketch-toast="The payment link form opens (sample)">Create a payment link</button></div>
+      </div>
+    </div>
+
+    <div class="it_panel" id="paid-__s__" role="tabpanel" data-panel="paid" data-title="Invoicing" hidden>
+      <div class="sketch-placeholder" style="min-height:200px">The capture did not open this topic</div>
+    </div>
+
+    <div class="it_panel" id="customers-__s__" role="tabpanel" data-panel="customers" data-title="Customers" data-mark data-add="Add customer" data-kind="customer" hidden>
+      <div class="it_picture sketch-ground">Picture of customer records</div>
+      <h2>All your customers in one place</h2>
+      <p class="sketch-muted">Keep the details of each customer here, and see what each one got and paid.</p>
+      <div class="it_first">
+        <input class="sketch-input" aria-label="Name of the first customer" placeholder="Add a customer name to get started" autocomplete="off">
+        <button class="sketch-link" type="button">Create your first customer<i data-icon="arrow-right"></i></button>
+      </div>
+    </div>
+
+    <div class="it_panel" id="catalog-__s__" role="tabpanel" data-panel="catalog" data-title="Catalog" data-mark data-add="Add item" data-kind="item" hidden>
+      <div class="it_picture sketch-ground">Picture of 3 catalog items</div>
+      <h2>Build your own catalog</h2>
+      <p class="sketch-muted">Save each product and service with its description and its price. An invoice then takes an item with one click.</p>
+      <div class="it_first">
+        <input class="sketch-input" aria-label="Name of the first item" placeholder="Add an item name to get started" autocomplete="off">
+        <button class="sketch-link" type="button">Create your first item<i data-icon="arrow-right"></i></button>
+      </div>
+    </div>
+
+    <div class="it_panel" id="design-__s__" role="tabpanel" data-panel="design" data-title="Invoicing" hidden>
+      <div class="sketch-placeholder" style="min-height:200px">The capture did not open this topic</div>
+    </div>
+
+    <div class="it_panel" id="series-__s__" role="tabpanel" data-panel="series" data-title="Recurring series" data-mark data-add="Create series" data-kind="series" hidden>
+      <div class="it_picture sketch-ground">
+        <div class="it_sample" inert aria-label="Picture of the repeat control of an invoice">
+          <label class="sketch-switch"><input type="checkbox" checked tabindex="-1">Repeat this invoice</label>
+          <label class="sketch-field">Repeat<select class="sketch-input" tabindex="-1"><option>Each month on day 1</option></select></label>
+        </div>
+      </div>
+      <h2>Let your invoices go out by themselves</h2>
+      <p class="sketch-muted">Set a recurring invoice for each customer that comes back. The invoice goes out and gets paid without your work.</p>
+      <div><button class="sketch-link" type="button" data-sketch-toast="The plans open in a new tab (sample)">Subscribe to unlock recurring invoices<i data-icon="external"></i></button></div>
+    </div>
+  </main>
+</template>
+
+<script>
+  window.sketchGlyphs = {
+    bookmark: 'M7 4h10v16l-5-4-5 4z',
+    document: 'M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5',
+    recurring: 'M20 12a8 8 0 1 1-2.300-5.600M20 4v4h-4',
+    coin: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM14.500 9.700c-.4-.8-1.300-1.200-2.400-1.200-1.300 0-2.200.6-2.200 1.600 0 2.100 4.700 1.100 4.700 3.300 0 1-1 1.700-2.400 1.700-1.200 0-2.200-.5-2.600-1.300M12 7v10',
+  };
+  function fill(section) {
+    section.innerHTML = document.getElementById('page').innerHTML.replaceAll('__s__', section.dataset.state);
+    const q = sel => section.querySelector(sel);
+    const tabs = [...section.querySelectorAll('[role="tab"]')];
+    const marked = new Set();
+    let current = '';
+
+    function show_tab(name) {
+      current = name;
+      tabs.forEach(tab => {
+        tab.setAttribute('aria-selected', tab.dataset.tab === name);
+        tab.tabIndex = tab.dataset.tab === name ? 0 : -1;
+      });
+      section.querySelectorAll('[data-panel]').forEach(panel => { panel.hidden = panel.dataset.panel !== name; });
+      const panel = q(`[data-panel="${name}"]`);
+      q('[data-title]').textContent = panel.dataset.title;
+      /* The bookmark and the add button keep their room on a topic that has none, so the title does not move. */
+      q('[data-bookmark]').toggleAttribute('data-off', !('mark' in panel.dataset));
+      q('[data-bookmark]').setAttribute('aria-pressed', marked.has(name));
+      q('[data-action]').toggleAttribute('data-off', !panel.dataset.add);
+      if (panel.dataset.add) q('[data-action-words]').textContent = panel.dataset.add;
+    }
+    function first_record(panel) {
+      const name = panel.querySelector('input').value.trim();
+      const kind = panel.dataset.kind;
+      sketchToast(name ? `The ${kind} form opens with the name "${name}" (sample)` : `The ${kind} form opens (sample)`, panel.querySelector('.sketch-link'));
+    }
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => show_tab(tab.dataset.tab));
+      tab.addEventListener('keydown', e => {
+        const move = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+        if (!move) return;
+        e.preventDefault();
+        const next = tabs[(i + move + tabs.length) % tabs.length];
+        show_tab(next.dataset.tab); next.focus();
+      });
+    });
+    /* A sandboxed frame blocks the submit event of a form, so the link and the Enter key call the same function. */
+    section.querySelectorAll('.it_first').forEach(first => {
+      const panel = first.closest('[data-panel]');
+      first.querySelector('.sketch-link').addEventListener('click', () => first_record(panel));
+      first.querySelector('input').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); first_record(panel); } });
+    });
+    q('[data-bookmark]').addEventListener('click', e => {
+      if (marked.has(current)) marked.delete(current); else marked.add(current);
+      e.currentTarget.setAttribute('aria-pressed', marked.has(current));
+      sketchToast(marked.has(current) ? 'The page is in your bookmarks (sample)' : 'The page is out of your bookmarks (sample)', e.currentTarget);
+    });
+    q('[data-action]').addEventListener('click', e => sketchToast(`The ${q(`[data-panel="${current}"]`).dataset.kind} form opens (sample)`, e.currentTarget));
+    show_tab(section.dataset.tab);
+  }
+
+  document.querySelectorAll('[data-state]').forEach(fill);
+</script>
+<script src="../../../assets/sketch.js"></script>

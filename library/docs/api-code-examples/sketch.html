@@ -1,0 +1,257 @@
+<!doctype html>
+<!--
+  Best for: a developer copies a request for one API operation in the language of the developer, and sees an example of the response.
+  Row opens: no rows
+  Related: docs/api-endpoint-reference is the page beside this column. docs/api-navigation is the list of the endpoints.
+  One narrow column at the end of the page. A small label "Language" is above a row of 5 toggle buttons, each with a mark above its name, and a "more" button.
+  A small label "Credentials" is above one field frame: the word "Bearer" before the field, and a lock mark after it.
+  A dark box holds the request. Its head is a menu button with the kind of the request. Then the code with line numbers. Its foot has a copy button at the start and the "Try it!" button at the end.
+  For a language with a package, one line with the install command is above the code.
+  A light box holds the response. First it has a line of help and one button for each example. An example has a status button and a copy button in its head, and the code with line numbers.
+  Transition values, from transitions.json. The file is empty: the capture measured no transition of the code.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API code examples</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* A part of a different pattern is a plain box with the name of that part. */
+  [data-sketch] .page_part { display: grid; place-items: center; margin: 0; min-height: 64px; padding: 16px; text-align: center; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); }
+  [data-sketch] .head_part { margin: 8px 16px; min-height: 44px; padding: 8px 16px; }
+  [data-sketch] .docs_cols { display: flex; flex-direction: column; gap: 16px; padding: 8px 16px 32px; }
+  [data-sketch] .cap { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--sketch-muted); }
+  [data-sketch] .mono, [data-sketch] code, [data-sketch] pre { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 13px; }
+  [data-sketch] .sketch-button.small { position: relative; min-height: 32px; padding: 4px 12px; font-size: 14px; }
+  [data-sketch] .sketch-button.small::after { content: ""; position: absolute; inset: -6px 0; }
+  [data-sketch] .visually_hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  /* New component: sketch-input-group. One field frame that holds an input, with a sketch-addon before it or after it. */
+  [data-sketch] .sketch-input-group { display: flex; align-items: stretch; min-height: 44px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 6px 16px 5px 15px / 15px 5px 17px 6px; color: var(--sketch-ink); }
+  [data-sketch] .sketch-input-group > .sketch-input { flex: 1; min-width: 0; min-height: 40px; border: 0; }
+  [data-sketch] .sketch-input-group > .sketch-input:focus-visible { outline: 0; }
+  [data-sketch] .sketch-input-group:focus-within { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
+  [data-sketch] .sketch-addon { display: inline-grid; place-items: center; flex: none; padding: 0 0 0 12px; color: var(--sketch-muted); white-space: nowrap; }
+  [data-sketch] .sketch-addon + .sketch-input { padding-left: 6px; }
+  /* In this sketch, the input is 44 px high, and an addon after the input has its space at the end. */
+  [data-sketch] .sketch-input-group > .sketch-input { min-height: 44px; }
+  [data-sketch] .sketch-input ~ .sketch-addon { padding: 0 12px 0 0; }
+  [data-sketch] .sketch-input-group > .sketch-input::-webkit-search-cancel-button { display: none; }
+  /* New component: sketch-icon-button quiet. An icon button with no outline. */
+  [data-sketch] .sketch-icon-button.quiet { border-color: transparent; border-radius: 50%; background: none; }
+  [data-sketch] .sketch-icon-button.quiet:hover { background: var(--sketch-wash); }
+  /* New component: sketch-dot. A small round mark before a status. */
+  [data-sketch] .sketch-dot { flex: none; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  [data-sketch] .sketch-dot.hollow { background: none; box-shadow: inset 0 0 0 1.5px currentColor; }
+  [data-sketch] .examples { display: grid; gap: 12px; align-content: start; min-width: 0; }
+  [data-sketch] .examples :is(h2, p) { margin: 0; }
+  /* New component: sketch-toggle. A toggle button with a glyph and its words. aria-pressed marks the chosen one with a thick frame, and no part changes its size. Here the form "stacked" puts the glyph above the word. */
+  [data-sketch] .sketch-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px 6px 6px; background: none; border: 0; border-radius: 8px 6px 9px 5px; color: inherit; font: inherit; cursor: pointer; }
+  [data-sketch] .sketch-toggle.stacked { flex-direction: column; justify-content: center; gap: 4px; min-height: 56px; padding: 6px 2px; font-size: 13px; }
+  [data-sketch] .sketch-toggle:hover { background: var(--sketch-wash); }
+  [data-sketch] .sketch-toggle[aria-pressed="true"] { box-shadow: inset 0 0 0 var(--sketch-stroke) var(--sketch-ink); }
+  [data-sketch] .lang_row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) 44px; gap: 4px; align-items: center; }
+  [data-sketch] .cap_row { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
+  /* The request is a dark box in the source. The sketch fills it with the ink. */
+  [data-sketch] .code_box { margin-top: 8px; background: var(--sketch-ink); color: var(--sketch-page); border-radius: var(--sketch-wobble); }
+  [data-sketch] .code_menu { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 4px 6px 0; padding: 0 10px; border: 0; background: none; color: inherit; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+  [data-sketch] .code_box :is(.code_menu, .sketch-icon-button):focus-visible { outline-color: var(--sketch-page); }
+  /* Each language is in the same place, so the box keeps the height of the longest request. */
+  [data-sketch] .code_panels { display: grid; }
+  [data-sketch] .code_panel { grid-area: 1 / 1; min-width: 0; display: grid; gap: 8px; align-content: start; padding: 0 16px 8px; }
+  [data-sketch] .code_panel[data-shown="false"] { visibility: hidden; }
+  [data-sketch] pre { margin: 0; overflow-x: auto; line-height: 1.5; }
+  [data-sketch] .install { padding: 6px 10px; border: 1px solid color-mix(in srgb, var(--sketch-page) 40%, transparent); border-radius: 4px; }
+  [data-sketch] .numbered { counter-reset: line; }
+  [data-sketch] .line { display: block; white-space: pre; min-height: 1.5em; }
+  [data-sketch] .line::before { counter-increment: line; content: counter(line); display: inline-block; width: 2ch; margin-right: 1.5ch; text-align: right; opacity: .6; }
+  [data-sketch] .code_foot { display: flex; align-items: center; justify-content: space-between; padding: 4px 10px 10px 6px; border-top: 1px solid color-mix(in srgb, var(--sketch-page) 25%, transparent); }
+  [data-sketch] .code_box .sketch-icon-button { color: var(--sketch-page); }
+  [data-sketch] .code_box .sketch-icon-button:hover { background: color-mix(in srgb, var(--sketch-page) 18%, transparent); }
+  [data-sketch] .code_box .try { background: var(--sketch-page); color: var(--sketch-ink); border-color: var(--sketch-page); }
+  [data-sketch] .result_box { border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); overflow: hidden; }
+  [data-sketch] .result_head { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 4px 6px 4px 12px; background: var(--sketch-wash); border-bottom: 1px solid var(--sketch-muted); }
+  [data-sketch] .result_text { display: grid; gap: 12px; padding: 16px; }
+  [data-sketch] .result_text code { padding: 1px 6px; font-weight: 600; background: var(--sketch-wash); border-radius: 4px; }
+  [data-sketch] .result_text .sketch-muted { font-size: 13px; }
+  [data-sketch] .result_box .sketch-button .sketch-dot { margin-right: 4px; }
+  [data-sketch] .numbered.light { padding: 12px; }
+  [data-sketch] .code_cols .page_part { min-height: 120px; }
+  @media (min-width: 900px) {
+    [data-sketch] .code_cols { flex-direction: row; gap: 32px; align-items: flex-start; }
+    [data-sketch] .code_cols .main_part { flex: 1; min-height: 640px; }
+    [data-sketch] .examples { flex: 0 0 448px; }
+  }
+</style>
+<body data-sketch>
+<section data-state="default" data-lang="shell" data-result="prompt">
+  <p class="page_part head_part">The header of the docs. Pattern: docs/docs-header.</p>
+  <div class="docs_cols code_cols">
+    <p class="page_part main_part">The list of the endpoints and the page of the endpoint. Patterns: docs/api-navigation and docs/api-endpoint-reference.</p>
+    <aside class="examples" aria-label="Code examples">
+      <h2 class="cap">Language</h2>
+      <div class="lang_row" role="group" aria-label="Language">
+        <button type="button" class="sketch-toggle stacked" aria-pressed="true" data-lang="shell"><i data-glyph="terminal"></i>Shell</button><button type="button" class="sketch-toggle stacked" aria-pressed="false" data-lang="node"><i data-glyph="code"></i>Node</button><button type="button" class="sketch-toggle stacked" aria-pressed="false" data-lang="ruby"><i data-glyph="code"></i>Ruby</button><button type="button" class="sketch-toggle stacked" aria-pressed="false" data-lang="php"><i data-glyph="code"></i>PHP</button><button type="button" class="sketch-toggle stacked" aria-pressed="false" data-lang="python"><i data-glyph="code"></i>Python</button>
+        <button type="button" class="sketch-icon-button quiet" aria-label="More languages" data-sketch-toast="Opens the list of more languages. The capture does not show it."><i data-glyph="more-vertical"></i></button>
+      </div>
+      <div class="cap_row"><h2 class="cap" id="cred-default">Credentials</h2><span class="cap">Bearer</span></div>
+      <div class="sketch-input-group">
+        <span class="sketch-addon">Bearer</span>
+        <input class="sketch-input mono" type="text" aria-labelledby="cred-default" placeholder="token" autocomplete="off">
+        <span class="sketch-addon"><i data-glyph="lock-open"></i></span>
+      </div>
+      <div class="code_box">
+        <div class="code_head"><button type="button" class="code_menu" data-sketch-toast="Opens a menu of the request. The capture does not show it."><span data-request-name>cURL request</span> <i data-icon="chevron-down"></i></button></div>
+        <div class="code_panels"><div class="code_panel" data-panel="shell" data-shown="true"><pre class="numbered" tabindex="0" aria-label="Request in Shell"><code><span class="line">curl --request GET \</span><span class="line">     --url "$API/api/v1/task/taskId" \</span><span class="line">     --header 'accept: application/json'</span></code></pre></div><div class="code_panel" data-panel="node" data-shown="false" inert><pre class="install" tabindex="0"><code>$ npx api install "@product/v1"</code></pre><pre class="numbered" tabindex="0" aria-label="Request in Node"><code><span class="line">import product from '@api/product';</span><span class="line"></span><span class="line">product.getTask({taskId: 'taskId'})</span><span class="line">  .then(({ data }) => console.log(data))</span><span class="line">  .catch(err => console.error(err));</span></code></pre></div><div class="code_panel" data-panel="ruby" data-shown="false" inert><pre class="numbered" tabindex="0" aria-label="Request in Ruby"><code><span class="line">require 'net/http'</span><span class="line"></span><span class="line">url = URI(ENV['API'] + '/api/v1/task/taskId')</span><span class="line">request = Net::HTTP::Get.new(url)</span><span class="line">puts Net::HTTP.start(url.host) { |http| http.request(request) }.body</span></code></pre></div><div class="code_panel" data-panel="php" data-shown="false" inert><pre class="numbered" tabindex="0" aria-label="Request in PHP"><code><span class="line">$client = new Client();</span><span class="line"></span><span class="line">$response = $client->request('GET', getenv('API') . '/api/v1/task/taskId', [</span><span class="line">  'headers' => ['accept' => 'application/json'],</span><span class="line">]);</span></code></pre></div><div class="code_panel" data-panel="python" data-shown="false" inert><pre class="numbered" tabindex="0" aria-label="Request in Python"><code><span class="line">import os, requests</span><span class="line"></span><span class="line">url = os.environ["API"] + "/api/v1/task/taskId"</span><span class="line">response = requests.get(url, headers={"accept": "application/json"})</span><span class="line">print(response.text)</span></code></pre></div></div>
+        <div class="code_foot"><button type="button" class="sketch-icon-button quiet" aria-label="Copy the request" data-copy data-label="Copy the request" data-done="Request copied" data-start="false"><i data-icon="copy"></i></button><button type="button" class="sketch-button small try" data-sketch-toast="Sends the request and shows the response in the box below. The capture did not send a request.">Try it!</button></div>
+      </div>
+      <div class="result_box">
+        <div data-result="prompt">
+          <h2 class="cap result_head">Response</h2>
+          <div class="result_text">
+            <p>Click <code>Try it!</code> to start a request and see the response here. Or choose an example:</p>
+            <p class="sketch-muted">JSON</p>
+            <p><button type="button" class="sketch-button secondary small" aria-label="Example of the response 200" data-example><span class="sketch-dot"></span> 200</button></p>
+          </div>
+        </div>
+        <div data-result="example" hidden>
+          <div class="result_head"><button type="button" class="sketch-button secondary small" aria-label="Status of the example: 200" data-sketch-toast="Opens the list of the example responses. The capture does not show it."><span class="sketch-dot"></span> 200 <i data-icon="chevron-down"></i></button><button type="button" class="sketch-icon-button quiet" aria-label="Copy the response" data-copy data-label="Copy the response" data-done="Response copied" data-start="false"><i data-icon="copy"></i></button></div>
+          <pre class="numbered light" tabindex="0" aria-label="Example of the response"><code><span class="line">{</span><span class="line">  "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",</span><span class="line">  "title": "string",</span><span class="line">  "assigneeId": "string",</span><span class="line">  "boardId": "string",</span><span class="line">  "canMove": true,</span><span class="line">  "createdAt": "2026-07-22T00:00:00Z",</span><span class="line">  "dueDate": "string",</span><span class="line">  "state": "open",</span><span class="line">  "labels": [</span><span class="line">    {</span><span class="line">      "name": "string",</span><span class="line">      "color": "grey"</span><span class="line">    }</span><span class="line">  ],</span><span class="line">  "updatedAt": "2026-07-22T00:00:00Z"</span><span class="line">}</span></code></pre>
+        </div>
+      </div>
+    </aside>
+  </div>
+  <p class="visually_hidden" role="status"></p>
+</section>
+<section data-state="language" data-lang="node" data-result="example">
+  <p class="page_part head_part">The header of the docs. Pattern: docs/docs-header.</p>
+  <div class="docs_cols code_cols">
+    <p class="page_part main_part">The list of the endpoints and the page of the endpoint. Patterns: docs/api-navigation and docs/api-endpoint-reference.</p>
+    <aside class="examples" aria-label="Code examples">
+      <h2 class="cap">Language</h2>
+      <div class="lang_row" role="group" aria-label="Language">
+        <button type="button" class="sketch-toggle stacked" aria-pressed="false" data-lang="shell"><i data-glyph="terminal"></i>Shell</button><button type="button" class="sketch-toggle stacked" aria-pressed="true" data-lang="node"><i data-glyph="code"></i>Node</button><button type="button" class="sketch-toggle stacked" aria-pressed="false" data-lang="ruby"><i data-glyph="code"></i>Ruby</button><button type="button" class="sketch-toggle stacked" aria-pressed="false" data-lang="php"><i data-glyph="code"></i>PHP</button><button type="button" class="sketch-toggle stacked" aria-pressed="false" data-lang="python"><i data-glyph="code"></i>Python</button>
+        <button type="button" class="sketch-icon-button quiet" aria-label="More languages" data-sketch-toast="Opens the list of more languages. The capture does not show it."><i data-glyph="more-vertical"></i></button>
+      </div>
+      <div class="cap_row"><h2 class="cap" id="cred-language">Credentials</h2><span class="cap">Bearer</span></div>
+      <div class="sketch-input-group">
+        <span class="sketch-addon">Bearer</span>
+        <input class="sketch-input mono" type="text" aria-labelledby="cred-language" placeholder="token" autocomplete="off">
+        <span class="sketch-addon"><i data-glyph="lock-open"></i></span>
+      </div>
+      <div class="code_box">
+        <div class="code_head"><button type="button" class="code_menu" data-sketch-toast="Opens a menu of the request. The capture does not show it."><span data-request-name>API request</span> <i data-icon="chevron-down"></i></button></div>
+        <div class="code_panels"><div class="code_panel" data-panel="shell" data-shown="false" inert><pre class="numbered" tabindex="0" aria-label="Request in Shell"><code><span class="line">curl --request GET \</span><span class="line">     --url "$API/api/v1/task/taskId" \</span><span class="line">     --header 'accept: application/json'</span></code></pre></div><div class="code_panel" data-panel="node" data-shown="true"><pre class="install" tabindex="0"><code>$ npx api install "@product/v1"</code></pre><pre class="numbered" tabindex="0" aria-label="Request in Node"><code><span class="line">import product from '@api/product';</span><span class="line"></span><span class="line">product.getTask({taskId: 'taskId'})</span><span class="line">  .then(({ data }) => console.log(data))</span><span class="line">  .catch(err => console.error(err));</span></code></pre></div><div class="code_panel" data-panel="ruby" data-shown="false" inert><pre class="numbered" tabindex="0" aria-label="Request in Ruby"><code><span class="line">require 'net/http'</span><span class="line"></span><span class="line">url = URI(ENV['API'] + '/api/v1/task/taskId')</span><span class="line">request = Net::HTTP::Get.new(url)</span><span class="line">puts Net::HTTP.start(url.host) { |http| http.request(request) }.body</span></code></pre></div><div class="code_panel" data-panel="php" data-shown="false" inert><pre class="numbered" tabindex="0" aria-label="Request in PHP"><code><span class="line">$client = new Client();</span><span class="line"></span><span class="line">$response = $client->request('GET', getenv('API') . '/api/v1/task/taskId', [</span><span class="line">  'headers' => ['accept' => 'application/json'],</span><span class="line">]);</span></code></pre></div><div class="code_panel" data-panel="python" data-shown="false" inert><pre class="numbered" tabindex="0" aria-label="Request in Python"><code><span class="line">import os, requests</span><span class="line"></span><span class="line">url = os.environ["API"] + "/api/v1/task/taskId"</span><span class="line">response = requests.get(url, headers={"accept": "application/json"})</span><span class="line">print(response.text)</span></code></pre></div></div>
+        <div class="code_foot"><button type="button" class="sketch-icon-button quiet" aria-label="Copy the request" data-copy data-label="Copy the request" data-done="Request copied" data-start="false"><i data-icon="copy"></i></button><button type="button" class="sketch-button small try" data-sketch-toast="Sends the request and shows the response in the box below. The capture did not send a request.">Try it!</button></div>
+      </div>
+      <div class="result_box">
+        <div data-result="prompt" hidden>
+          <h2 class="cap result_head">Response</h2>
+          <div class="result_text">
+            <p>Click <code>Try it!</code> to start a request and see the response here. Or choose an example:</p>
+            <p class="sketch-muted">JSON</p>
+            <p><button type="button" class="sketch-button secondary small" aria-label="Example of the response 200" data-example><span class="sketch-dot"></span> 200</button></p>
+          </div>
+        </div>
+        <div data-result="example">
+          <div class="result_head"><button type="button" class="sketch-button secondary small" aria-label="Status of the example: 200" data-sketch-toast="Opens the list of the example responses. The capture does not show it."><span class="sketch-dot"></span> 200 <i data-icon="chevron-down"></i></button><button type="button" class="sketch-icon-button quiet" aria-label="Copy the response" data-copy data-label="Copy the response" data-done="Response copied" data-start="false"><i data-icon="copy"></i></button></div>
+          <pre class="numbered light" tabindex="0" aria-label="Example of the response"><code><span class="line">{</span><span class="line">  "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",</span><span class="line">  "title": "string",</span><span class="line">  "assigneeId": "string",</span><span class="line">  "boardId": "string",</span><span class="line">  "canMove": true,</span><span class="line">  "createdAt": "2026-07-22T00:00:00Z",</span><span class="line">  "dueDate": "string",</span><span class="line">  "state": "open",</span><span class="line">  "labels": [</span><span class="line">    {</span><span class="line">      "name": "string",</span><span class="line">      "color": "grey"</span><span class="line">    }</span><span class="line">  ],</span><span class="line">  "updatedAt": "2026-07-22T00:00:00Z"</span><span class="line">}</span></code></pre>
+        </div>
+      </div>
+    </aside>
+  </div>
+  <p class="visually_hidden" role="status"></p>
+</section>
+<section data-state="copied" data-lang="node" data-result="example">
+  <p class="page_part head_part">The header of the docs. Pattern: docs/docs-header.</p>
+  <div class="docs_cols code_cols">
+    <p class="page_part main_part">The list of the endpoints and the page of the endpoint. Patterns: docs/api-navigation and docs/api-endpoint-reference.</p>
+    <aside class="examples" aria-label="Code examples">
+      <h2 class="cap">Language</h2>
+      <div class="lang_row" role="group" aria-label="Language">
+        <button type="button" class="sketch-toggle stacked" aria-pressed="false" data-lang="shell"><i data-glyph="terminal"></i>Shell</button><button type="button" class="sketch-toggle stacked" aria-pressed="true" data-lang="node"><i data-glyph="code"></i>Node</button><button type="button" class="sketch-toggle stacked" aria-pressed="false" data-lang="ruby"><i data-glyph="code"></i>Ruby</button><button type="button" class="sketch-toggle stacked" aria-pressed="false" data-lang="php"><i data-glyph="code"></i>PHP</button><button type="button" class="sketch-toggle stacked" aria-pressed="false" data-lang="python"><i data-glyph="code"></i>Python</button>
+        <button type="button" class="sketch-icon-button quiet" aria-label="More languages" data-sketch-toast="Opens the list of more languages. The capture does not show it."><i data-glyph="more-vertical"></i></button>
+      </div>
+      <div class="cap_row"><h2 class="cap" id="cred-copied">Credentials</h2><span class="cap">Bearer</span></div>
+      <div class="sketch-input-group">
+        <span class="sketch-addon">Bearer</span>
+        <input class="sketch-input mono" type="text" aria-labelledby="cred-copied" placeholder="token" autocomplete="off">
+        <span class="sketch-addon"><i data-glyph="lock-open"></i></span>
+      </div>
+      <div class="code_box">
+        <div class="code_head"><button type="button" class="code_menu" data-sketch-toast="Opens a menu of the request. The capture does not show it."><span data-request-name>API request</span> <i data-icon="chevron-down"></i></button></div>
+        <div class="code_panels"><div class="code_panel" data-panel="shell" data-shown="false" inert><pre class="numbered" tabindex="0" aria-label="Request in Shell"><code><span class="line">curl --request GET \</span><span class="line">     --url "$API/api/v1/task/taskId" \</span><span class="line">     --header 'accept: application/json'</span></code></pre></div><div class="code_panel" data-panel="node" data-shown="true"><pre class="install" tabindex="0"><code>$ npx api install "@product/v1"</code></pre><pre class="numbered" tabindex="0" aria-label="Request in Node"><code><span class="line">import product from '@api/product';</span><span class="line"></span><span class="line">product.getTask({taskId: 'taskId'})</span><span class="line">  .then(({ data }) => console.log(data))</span><span class="line">  .catch(err => console.error(err));</span></code></pre></div><div class="code_panel" data-panel="ruby" data-shown="false" inert><pre class="numbered" tabindex="0" aria-label="Request in Ruby"><code><span class="line">require 'net/http'</span><span class="line"></span><span class="line">url = URI(ENV['API'] + '/api/v1/task/taskId')</span><span class="line">request = Net::HTTP::Get.new(url)</span><span class="line">puts Net::HTTP.start(url.host) { |http| http.request(request) }.body</span></code></pre></div><div class="code_panel" data-panel="php" data-shown="false" inert><pre class="numbered" tabindex="0" aria-label="Request in PHP"><code><span class="line">$client = new Client();</span><span class="line"></span><span class="line">$response = $client->request('GET', getenv('API') . '/api/v1/task/taskId', [</span><span class="line">  'headers' => ['accept' => 'application/json'],</span><span class="line">]);</span></code></pre></div><div class="code_panel" data-panel="python" data-shown="false" inert><pre class="numbered" tabindex="0" aria-label="Request in Python"><code><span class="line">import os, requests</span><span class="line"></span><span class="line">url = os.environ["API"] + "/api/v1/task/taskId"</span><span class="line">response = requests.get(url, headers={"accept": "application/json"})</span><span class="line">print(response.text)</span></code></pre></div></div>
+        <div class="code_foot"><button type="button" class="sketch-icon-button quiet" aria-label="Request copied" data-copy data-label="Copy the request" data-done="Request copied" data-start="true" data-copied><i data-icon="check"></i></button><button type="button" class="sketch-button small try" data-sketch-toast="Sends the request and shows the response in the box below. The capture did not send a request.">Try it!</button></div>
+      </div>
+      <div class="result_box">
+        <div data-result="prompt" hidden>
+          <h2 class="cap result_head">Response</h2>
+          <div class="result_text">
+            <p>Click <code>Try it!</code> to start a request and see the response here. Or choose an example:</p>
+            <p class="sketch-muted">JSON</p>
+            <p><button type="button" class="sketch-button secondary small" aria-label="Example of the response 200" data-example><span class="sketch-dot"></span> 200</button></p>
+          </div>
+        </div>
+        <div data-result="example">
+          <div class="result_head"><button type="button" class="sketch-button secondary small" aria-label="Status of the example: 200" data-sketch-toast="Opens the list of the example responses. The capture does not show it."><span class="sketch-dot"></span> 200 <i data-icon="chevron-down"></i></button><button type="button" class="sketch-icon-button quiet" aria-label="Copy the response" data-copy data-label="Copy the response" data-done="Response copied" data-start="false"><i data-icon="copy"></i></button></div>
+          <pre class="numbered light" tabindex="0" aria-label="Example of the response"><code><span class="line">{</span><span class="line">  "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",</span><span class="line">  "title": "string",</span><span class="line">  "assigneeId": "string",</span><span class="line">  "boardId": "string",</span><span class="line">  "canMove": true,</span><span class="line">  "createdAt": "2026-07-22T00:00:00Z",</span><span class="line">  "dueDate": "string",</span><span class="line">  "state": "open",</span><span class="line">  "labels": [</span><span class="line">    {</span><span class="line">      "name": "string",</span><span class="line">      "color": "grey"</span><span class="line">    }</span><span class="line">  ],</span><span class="line">  "updatedAt": "2026-07-22T00:00:00Z"</span><span class="line">}</span></code></pre>
+        </div>
+      </div>
+    </aside>
+  </div>
+  <p class="visually_hidden" role="status">Request copied</p>
+</section>
+
+<script>
+  // More icons than the kit has. The kit draws <i data-glyph="name"></i> from this list.
+  window.sketchGlyphs = { 'terminal': 'M5 7l5 5l-5 5M12 17h7', 'code': 'M9 7l-5 5l5 5M15 7l5 5l-5 5', 'lock-open': 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 6.8-1', 'more-vertical': 'M12 5v1M12 11.500v1M12 18v1' };
+</script>
+<script src="../../../assets/sketch.js"></script>
+<script>
+  const sections = [...document.querySelectorAll('[data-state]')];
+  const shown_section = () => sections.find(section => !section.hidden);
+  // A copy button changes in its place: its icon is a check, and a screen reader hears the news.
+  const set_copied = (button, copied) => {
+    button.toggleAttribute('data-copied', copied);
+    button.setAttribute('aria-label', copied ? button.dataset.done : button.dataset.label);
+    button.innerHTML = `<i data-icon="${copied ? 'check' : 'copy'}"></i>`;
+  };
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-copy]');
+    if (!button) return;
+    set_copied(button, true);
+    button.closest('[data-state]').querySelector('[role="status"]').textContent = button.dataset.done;
+    initSketch();
+  });
+  // A language button changes only the request. The response box changes when the reader chooses an example.
+  const set_lang = (section, lang) => {
+    section.querySelectorAll('[data-lang]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.lang === lang)));
+    section.querySelectorAll('[data-panel]').forEach(panel => {
+      const on = panel.dataset.panel === lang;
+      panel.dataset.shown = String(on);
+      panel.inert = !on;
+    });
+    section.querySelector('[data-request-name]').textContent = lang === 'shell' ? 'cURL request' : 'API request';
+  };
+  const set_result = (section, form) => section.querySelectorAll('div[data-result]').forEach(part => { part.hidden = part.dataset.result !== form; });
+  // Each state starts in its own form.
+  const reset = section => {
+    set_lang(section, section.dataset.lang);
+    set_result(section, section.dataset.result);
+    section.querySelectorAll('[data-copy]').forEach(button => set_copied(button, button.dataset.start === 'true'));
+    section.querySelector('[role="status"]').textContent = section.dataset.state === 'copied' ? 'Request copied' : '';
+    initSketch();
+  };
+  addEventListener('hashchange', () => reset(shown_section()));
+  document.addEventListener('click', event => {
+    const section = event.target.closest('[data-state]');
+    const lang = event.target.closest('button[data-lang]');
+    if (lang) return set_lang(section, lang.dataset.lang);
+    if (event.target.closest('[data-example]')) {
+      set_result(section, 'example');
+      section.querySelector('div[data-result="example"] button').focus();
+    }
+  });
+</script>
+</body>
+</html>

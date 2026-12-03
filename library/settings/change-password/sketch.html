@@ -1,0 +1,227 @@
+<!doctype html>
+<!--
+  Best for: a product with a password, where a signed-in person changes it in a small window: the old password, the new one 2 times, and one choice to log out the other devices.
+  Row opens: no rows.
+  Related: settings/sign-in-methods is the page with each sign-in method. account/step-up-check is the check before a risky change. account/passkey-sign-in is the sign-in page that takes the new password. settings/recovery-codes is the group above this one.
+  Transition values, from transitions.json: the file has no record. The window shows and goes at once, 0 ms. measured.
+  New components, for a later kit issue: sketch-input-group with sketch-addon, sketch-info-button, sketch-tooltip, sketch-button soft, glyph eye-off.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Change password</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<script>window.sketchGlyphs = { "eye-off": 'M3 3l18 18M2.500 12c1.600-3 5-6 9.500-6s7.900 3 9.500 6c-1.600 3-5 6-9.500 6s-7.900-3-9.500-6zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z' };</script>
+<style>
+  /* New component: sketch-button soft. A lighter button with a wash and no outline, for an action that is not the main one. */
+  [data-sketch] .sketch-button.soft { background: var(--sketch-wash); border-color: transparent; color: var(--sketch-ink); }
+  [data-sketch] .sketch-button.soft:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+  /* New component: sketch-input-group. One field frame that holds a value or an input, with a sketch-addon before it or after it. An addon after the value has a line at its left. */
+  [data-sketch] .sketch-input-group { display: flex; align-items: stretch; min-height: 44px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 6px 16px 5px 15px / 15px 5px 17px 6px; color: var(--sketch-ink); }
+  [data-sketch] .sketch-input-group > :is(.sketch-input, output) { flex: 1; min-width: 0; min-height: 40px; padding: 10px 12px; border: 0; }
+  [data-sketch] .sketch-input-group > .sketch-input:focus-visible { outline: 0; }
+  [data-sketch] .sketch-input-group:focus-within { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
+  [data-sketch] .sketch-input-group:has([aria-invalid="true"]) { box-shadow: inset 0 0 0 1.5px var(--sketch-ink); }
+  [data-sketch] .sketch-addon { display: inline-grid; place-items: center; flex: none; padding: 0 0 0 12px; background: none; border: 0; color: var(--sketch-muted); white-space: nowrap; }
+  [data-sketch] .sketch-addon:last-child { min-width: 44px; padding: 0 12px; border-left: 1px solid var(--sketch-muted); border-radius: 0 16px 15px 0; color: var(--sketch-ink); }
+  [data-sketch] button.sketch-addon { cursor: pointer; }
+  [data-sketch] button.sketch-addon:hover { background: var(--sketch-wash); }
+  /* New component: sketch-info-button. A small info icon after a label. Its note is a sketch-tooltip. The icon is 20 px, and its target is 44 px. */
+  [data-sketch] .sketch-info-button { position: relative; display: inline-grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--sketch-muted); cursor: help; }
+  [data-sketch] .sketch-info-button::after { content: ""; position: absolute; inset: -12px; }
+  [data-sketch] .sketch-info-button:is(:hover, :focus-visible) { color: var(--sketch-ink); }
+  [data-sketch] .sketch-info-button .sketch-icon { width: 16px; height: 16px; margin: 0; }
+  /* New component: sketch-tooltip. One filled line above its control. It shows on hover and on keyboard focus, and it takes no room in the layout. */
+  [data-sketch] .sketch-tooltip-anchor { position: relative; display: inline-flex; }
+  [data-sketch] .sketch-tooltip { position: absolute; z-index: 3; bottom: calc(100% + 8px); left: 50%; translate: -50% 0; width: max-content; max-width: min(260px, calc(100vw - 32px)); padding: 6px 12px; border-radius: var(--sketch-wobble); background: var(--sketch-ink); color: var(--sketch-page); font-size: 13px; font-weight: 400; visibility: hidden; }
+  [data-sketch] .sketch-tooltip::after { content: ""; position: absolute; top: 100%; left: 50%; translate: -50% 0; border: 6px solid transparent; border-top-color: var(--sketch-ink); border-bottom: 0; }
+  [data-sketch] .sketch-tooltip.end { left: auto; right: 0; translate: none; }
+  [data-sketch] .sketch-tooltip.end::after { left: auto; right: 16px; translate: none; }
+  [data-sketch] .sketch-tooltip-anchor:is(:hover, :focus-within) .sketch-tooltip { visibility: visible; }
+
+  /* One group of the security page, with its table and its add line. */
+  [data-sketch] .sec_page { max-width: 880px; }
+  [data-sketch] .sec_group { display: grid; gap: 12px; padding-top: 8px; }
+  [data-sketch] .sec_group h2, [data-sketch] .sec_group p { margin: 0; }
+  [data-sketch] .sec_group h2 { font-size: 18px; font-weight: 500; }
+  [data-sketch] .sec_group .sketch-table th { font-size: 13px; font-weight: 400; border-bottom: 0; }
+  [data-sketch] .sec_group .sketch-table td { height: 53px; padding-block: 4px; font-size: 14px; }
+  [data-sketch] .sec_group .sketch-table :is(td, th):last-child { text-align: right; padding-right: 0; }
+  [data-sketch] .sec_group .sketch-table td[colspan] { text-align: left; font-weight: 400; }
+  [data-sketch] .sec_name { display: inline-flex; align-items: center; gap: 8px; }
+  [data-sketch] .sec_name .sketch-icon { width: 16px; height: 16px; }
+  [data-sketch] .sec_acts { display: flex; align-items: center; justify-content: end; gap: 2px; white-space: nowrap; }
+  [data-sketch] .sec_group .sketch-button.quiet { font-size: 14px; }
+  /* Each column keeps its width when a row comes or goes. */
+  @media (min-width: 600px) {
+    [data-sketch] .sec_group .sketch-table { table-layout: fixed; width: 100%; }
+    [data-sketch] .sec_group .sketch-table th:first-child { width: 28%; }
+    [data-sketch] .sec_group .sketch-table th:last-child { width: 22%; }
+  }
+  [data-sketch] .sec_acts > :last-child { margin-right: -10px; }
+  [data-sketch] .sec_add > :first-child { margin-left: 2px; }
+  /* The add buttons are the last line of the table, with a thin line below them. */
+  [data-sketch] .sec_add { display: flex; flex-wrap: wrap; gap: 4px; margin-top: -12px; border-bottom: 1px solid var(--sketch-wash); }
+  [data-sketch] .sec_rest { padding: 8px 16px; font-size: 13px; text-align: center; }
+  @media (max-width: 599px) {
+    [data-sketch] .sec_group .sketch-table td { height: auto; }
+    [data-sketch] .sec_group .sketch-table td:first-child { flex-basis: 100%; font-weight: 600; }
+    [data-sketch] .sec_group .sketch-table td:last-child { flex-basis: 100%; text-align: left; }
+    [data-sketch] .sec_group .sketch-table .sketch-button.quiet { margin-left: -10px; }
+    [data-sketch] .sec_add { margin-top: 0; margin-left: -12px; }
+    [data-sketch] .sec_acts { justify-content: start; }
+    [data-sketch] .sec_acts > :last-child { margin-right: 0; }
+  }
+  /* A small window over the page. */
+  [data-sketch] .sec_dialog { width: min(420px, calc(100vw - 32px)); padding: 32px; }
+  [data-sketch] .sec_dialog > :is(h2, p), [data-sketch] .sec_dialog > div > :is(h2, p) { margin: 0; }
+  [data-sketch] .sec_dialog h2 { font-weight: 500; }
+  [data-sketch] .sec_dialog:focus-visible { outline: 0; }
+  [data-sketch] .sec_end { justify-content: end; }
+  @media (max-width: 599px) { [data-sketch] .sec_dialog { padding: 24px; } }
+  /* The line below a field keeps its room, so an error moves no part. */
+  [data-sketch] .sec_error { min-height: 21px; margin: 0; font-size: 14px; }
+  /* The kit makes the outline of a field with an error thicker, and the field grows. A line inside the field keeps its size. */
+  [data-sketch] .sketch-field > .sketch-input[aria-invalid="true"] { border-width: var(--sketch-stroke); box-shadow: inset 0 0 0 1.5px var(--sketch-ink); }
+  /* The password group has its words at the left and its one button at the right. */
+  [data-sketch] .cpw_group { display: flex; flex-wrap: nowrap; align-items: center; gap: 16px; }
+  [data-sketch] .cpw_group > div { display: grid; gap: 4px; flex: 1; min-width: 0; }
+  [data-sketch] .cpw_form { display: grid; gap: 6px; }
+  [data-sketch] .cpw_form > .sketch-field { margin-top: 0; }
+  [data-sketch] .cpw_choice { display: flex; align-items: center; gap: 4px; margin: 0 0 12px -12px; }
+  [data-sketch] .cpw_dialog > h2 { margin: 0 0 8px; }
+</style>
+<body data-sketch>
+<!-- The page script copies the template into each state. -->
+<section data-state="password-row" data-template="page"></section>
+<section data-state="form" data-template="page" data-back="password-row"></section>
+<section data-state="mismatch" data-template="page" data-back="password-row"></section>
+<section data-state="wrong-old" data-template="page" data-back="password-row"></section>
+
+<template id="page">
+  <main class="sketch-main sec_page">
+    <h1>Security</h1>
+    <div class="sketch-placeholder sec_rest" style="min-height:240px">Passkeys group, two-step group and recovery group. Pattern: settings/sign-in-methods</div>
+    <section class="sec_group cpw_group" aria-label="Password">
+      <div><h2>Password</h2><p class="sketch-muted">Change the password of your account.</p></div>
+      <button type="button" class="sketch-button soft" data-go="form" data-focus="password-row">Change password</button>
+    </section>
+  </main>
+  <dialog class="sketch-dialog sec_dialog cpw_dialog" aria-labelledby="password_title___state__" data-open-in="form mismatch wrong-old">
+    <h2 id="password_title___state__">Change password</h2>
+    <div class="cpw_form" data-form>
+      <div class="sketch-field"><label for="old___state__">Old password</label><span class="sketch-input-group"><input class="sketch-input" id="old___state__" type="password" autocomplete="off" aria-describedby="old_error___state__" data-invalid-in="wrong-old" data-name="old" data-need data-focus="form wrong-old"><button type="button" class="sketch-addon" aria-label="Show the old password" aria-pressed="false" data-reveal><span><i data-icon="eye"></i></span><span hidden><i data-glyph="eye-off"></i></span></button></span></div>
+      <p class="sketch-error sec_error" id="old_error___state__" role="alert"><span data-only="wrong-old">Error: The old password is not correct.</span></p>
+      <div class="sketch-field"><label for="new___state__">New password</label><span class="sketch-input-group"><input class="sketch-input" id="new___state__" type="password" autocomplete="off" data-name="new" data-need><button type="button" class="sketch-addon" aria-label="Show the new password" aria-pressed="false" data-reveal><span><i data-icon="eye"></i></span><span hidden><i data-glyph="eye-off"></i></span></button></span></div>
+      <p class="sec_error"></p>
+      <div class="sketch-field"><label for="repeat___state__">Repeat new password</label><span class="sketch-input-group"><input class="sketch-input" id="repeat___state__" type="password" autocomplete="off" aria-describedby="repeat_error___state__" data-invalid-in="mismatch" data-name="repeat" data-need data-focus="mismatch"><button type="button" class="sketch-addon" aria-label="Show the repeated password" aria-pressed="false" data-reveal><span><i data-icon="eye"></i></span><span hidden><i data-glyph="eye-off"></i></span></button></span></div>
+      <p class="sketch-error sec_error" id="repeat_error___state__" role="alert"><span data-only="mismatch">Error: The new passwords are different.</span></p>
+      <div class="cpw_choice"><label class="sketch-choice"><input type="checkbox" checked data-name="others">Log out of all other devices</label><span class="sketch-tooltip-anchor"><button type="button" class="sketch-info-button" aria-label="About the other devices" aria-describedby="others_note___state__"><i data-icon="info"></i></button><span class="sketch-tooltip" id="others_note___state__" role="tooltip">Each other device must sign in again.</span></span></div>
+      <div class="sketch-row sec_end"><button type="button" class="sketch-button soft" data-go="password-row">Cancel</button><button type="button" class="sketch-button" data-submit data-change disabled>Change password</button></div>
+    </div>
+  </dialog>
+</template>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+  const state_sections = [...document.querySelectorAll('[data-state]')];
+  const shown_section = () => state_sections.find(section => !section.hidden);
+  const names = text => (text || '').split(' ');
+  // Copy the template into each state. A part with data-only stays only in the states that it names.
+  state_sections.forEach(section => {
+    const state = section.dataset.state;
+    section.innerHTML = document.getElementById(section.dataset.template).innerHTML.replaceAll('__state__', state);
+    section.querySelectorAll('[data-only]').forEach(part => { if (!names(part.dataset.only).includes(state)) part.remove(); });
+    section.querySelectorAll('[data-invalid-in]').forEach(field => { if (names(field.dataset.invalidIn).includes(state)) field.setAttribute('aria-invalid', 'true'); });
+    section.querySelectorAll('[data-open-in]').forEach(layer => { if (names(layer.dataset.openIn).includes(state)) layer.setAttribute('data-open', ''); else layer.remove(); });
+    // Layers that lie in one grid cell keep the size of the cell. Only the layer of the state shows.
+    section.querySelectorAll('[data-layer]').forEach(layer => { if (!names(layer.dataset.layer).includes(state)) { layer.inert = true; layer.style.visibility = 'hidden'; } });
+  });
+  // A control with data-go opens a state. With data-then, the next state opens after one turn of the loading mark.
+  let wait_timer;
+  function go(state) { clearTimeout(wait_timer); location.hash = state; }
+  // A layer that the kit closes in place sends the sketch to the state in data-back.
+  function sync_address() {
+    const section = shown_section();
+    if (section.dataset.back && [...section.querySelectorAll('[data-open]')].some(layer => !layer.open)) go(section.dataset.back);
+  }
+  document.addEventListener('click', event => {
+    const opener = event.target.closest('[data-go]');
+    if (!opener) { sync_address(); return; }
+    // A sample value in the first field of the form opens the error state, so that a person can reach it by hand.
+    const first = opener.dataset.wrong && opener.closest('[data-form]').querySelector('[data-need]');
+    go(first && first.value === opener.dataset.wrongValue ? opener.dataset.wrong : opener.dataset.go);
+    if (opener.dataset.then) wait_timer = setTimeout(() => { if (shown_section().dataset.state === opener.dataset.go) go(opener.dataset.then); }, 800);
+  });
+  document.addEventListener('close', sync_address, true);
+  // The main button of a form works when each needed field has a value. A code needs 6 digits.
+  function refresh_form(form) {
+    const ready = [...form.querySelectorAll('[data-need]')].every(field => field.type === 'checkbox' ? field.checked : field.matches('.code') ? field.value.length === 7 : field.value.trim() !== '');
+    form.querySelectorAll('[data-submit]').forEach(button => { button.disabled = !ready; });
+  }
+  document.addEventListener('input', event => {
+    const field = event.target;
+    if (field.matches('.sketch-input.code')) {
+      const digits = field.value.replace(/\D/g, '').slice(0, 6);
+      field.value = digits.length > 3 ? `${digits.slice(0, 3)}-${digits.slice(3)}` : digits;
+    }
+    // New text takes the error away. The line of the error keeps its room.
+    if (field.getAttribute('aria-invalid') === 'true') {
+      field.removeAttribute('aria-invalid');
+      const error = document.getElementById(field.getAttribute('aria-describedby'));
+      if (error) error.textContent = '';
+    }
+    const form = field.closest('[data-form]');
+    if (form) refresh_form(form);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && event.target.matches('[data-form] input:not([type="checkbox"], [type="radio"])')) {
+      event.preventDefault();
+      event.target.closest('[data-form]').querySelector('[data-submit]:not(:disabled)')?.click();
+    }
+    sync_address();
+  });
+  // The eye button shows and hides the text of its field.
+  document.addEventListener('click', event => {
+    const reveal = event.target.closest('[data-reveal]');
+    if (!reveal) return;
+    const field = reveal.parentElement.querySelector('input'), show = field.type === 'password';
+    field.type = show ? 'text' : 'password';
+    reveal.setAttribute('aria-pressed', String(show));
+    reveal.children[0].hidden = show;
+    reveal.children[1].hidden = !show;
+  });
+  // A part with data-focus gets the focus when its state opens, because "autofocus" does not work in a sandboxed frame. A part that names the state goes first.
+  function settle(event) {
+    const section = shown_section(), state = section.dataset.state;
+    const parts = [...section.querySelectorAll('[data-focus]')].filter(part => !part.closest('[inert]') && (!part.dataset.focus || names(part.dataset.focus).includes(state)));
+    const target = parts.find(part => part.dataset.focus) || parts[0];
+    // When the sketch opens, a button of the page gets no focus. It gets the focus back when its window closes.
+    if (target && (event || !target.matches('main button'))) target.focus({ preventScroll: true });
+  }
+  addEventListener('hashchange', settle);
+  // The main button checks the form. The sample word "wrong" as the old password opens the state of a wrong old password.
+  let typed = null;
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-change]');
+    if (!button) return;
+    const fields = [...button.closest('[data-form]').querySelectorAll('[data-name]')];
+    const value = name => fields.find(field => field.dataset.name === name).value;
+    if (value('old') !== 'wrong' && value('new') === value('repeat')) { go('password-row'); sketchToast('Password changed (sample)'); return; }
+    // The window keeps what the person typed when it shows an error.
+    typed = fields.map(field => [field.dataset.name, field.type === 'checkbox' ? field.checked : field.value]);
+    go(value('old') === 'wrong' ? 'wrong-old' : 'mismatch');
+  });
+  addEventListener('hashchange', () => {
+    if (!typed) return;
+    const form = shown_section().querySelector('[data-form]');
+    if (form && shown_section().dataset.state !== 'form') {
+      typed.forEach(([name, value]) => { const field = form.querySelector(`[data-name="${name}"]`); if (field.type === 'checkbox') field.checked = value; else field.value = value; });
+      refresh_form(form);
+    }
+    typed = null;
+  });
+  initSketch();
+  settle();
+</script>

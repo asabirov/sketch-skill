@@ -1,0 +1,206 @@
+<!doctype html>
+<!--
+  Best for: a product where the people of a business spend company money, and an admin decides which rules each payment must follow, such as a receipt, a note or a category.
+  Row opens: in place. The capture did not click Enable, so this value is the designer's choice. The sketch opens the field of a rule in a small dialog over the list.
+  Related: onboarding/starter-tiles is the box of tiles above the title. account/oauth-consent is the page of the outside service that follows Connect. settings/notification-settings is a list of settings with one control in each row. data/list-with-pane changes a limit in the same small dialog. onboarding/team-setup-steps starts these rules in its last step. settings/settings is a general settings page.
+  A framed box stands above the title. It has a heading and 2 tiles. Each tile has a glyph, a name and one sentence, and starts one way to match receipts.
+  Below it are the title, 2 tabs for the 2 kinds of spend, and one row for each rule. A row has a glyph, the name of the rule, one muted sentence when the rule needs it, and one soft Enable button on the right.
+  Enable opens a small dialog with the one field of the rule. A rule that is on shows the word On, its value in words, and Edit in place of Enable. Each row keeps its height.
+  A click on a tile opens a small dialog that says what starts, with Cancel and one button. A tile that is on shows the word On in its top corner and keeps its size.
+  Transition values, from transitions.json: none. Each change of this page shows at once.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spend policies</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* New component: sketch-button soft. A button with a wash and no outline. It is lighter than the outlined button. */
+  [data-sketch] .sketch-button.soft { background: var(--sketch-wash); color: var(--sketch-ink); border-color: transparent; border-radius: 22px 20px 23px 19px / 20px 23px 19px 22px; }
+  [data-sketch] .sketch-button.soft:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+  /* New component: sketch-button quiet. A text button with no outline and no fill. */
+  [data-sketch] .sketch-button.quiet { padding-inline: 10px; background: none; border-color: transparent; color: var(--sketch-ink); }
+  [data-sketch] .sketch-button.quiet:hover:not(:disabled) { background: var(--sketch-wash); }
+  /* New component: sketch-tile. A button as a tile with a glyph, a name and an optional line. */
+  [data-sketch] .sketch-tile { display: grid; align-content: start; justify-items: start; gap: 6px; padding: 20px; border: var(--sketch-stroke) solid var(--sketch-muted); border-radius: var(--sketch-wobble); background: none; text-align: left; cursor: pointer; }
+  [data-sketch] .sketch-tile:hover { border-color: var(--sketch-ink); background: var(--sketch-wash); }
+  [data-sketch] .sketch-tile > .sketch-icon { width: 18px; height: 18px; margin-bottom: 6px; }
+  [data-sketch] .sketch-tile > b { font-size: 16px; font-weight: 500; }
+  [data-sketch] .sketch-tile > span { font-size: 13px; color: var(--sketch-muted); }
+  /* The state word of a tile stands in its top corner, outside the flow. So a tile that goes on keeps its size and its text keeps its place. */
+  [data-sketch] .sketch-tile { position: relative; }
+  [data-sketch] .sketch-tile > .sketch-badge { position: absolute; top: 16px; right: 16px; font-size: 12px; color: var(--sketch-ink); }
+  /* New component: sketch-input-group. One field frame that holds an input, with a sketch-addon before it or after it. */
+  [data-sketch] .sketch-input-group { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 6px 16px 5px 15px / 15px 5px 17px 6px; }
+  [data-sketch] .sketch-input-group:focus-within { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
+  [data-sketch] .sketch-input-group:has([aria-invalid="true"]) { box-shadow: inset 0 0 0 1.5px var(--sketch-ink); }
+  [data-sketch] .sketch-input-group > input { flex: 1; min-width: 0; min-height: 40px; padding: 0; border: 0; background: none; outline: 0; font-variant-numeric: tabular-nums; }
+  [data-sketch] .sketch-addon { color: var(--sketch-muted); white-space: nowrap; }
+  [data-sketch] button.sketch-addon { min-height: 44px; margin-right: -12px; padding: 0 14px; border: 0; border-left: 1px solid var(--sketch-muted); background: none; color: var(--sketch-ink); cursor: pointer; }
+  [data-sketch] button.sketch-addon:hover { background: var(--sketch-wash); }
+
+  [data-sketch] .sp_page { max-width: 920px; }
+  [data-sketch] .sp_start { display: grid; gap: 16px; padding: 24px; }
+  [data-sketch] .sp_start > h2 { margin: 0; font-size: 16px; font-weight: 500; }
+  [data-sketch] .sp_tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  /* Kit fault: the chosen tab gets a bold weight, and that moves the next tab. These rules keep one weight. */
+  [data-sketch] .sketch-tabs { border-bottom: 1px solid var(--sketch-muted); }
+  /* The chosen tab keeps its weight, so the next tab does not move. The line and the ink show the choice. */
+  [data-sketch] .sketch-tabs [role="tab"] { color: var(--sketch-muted); }
+  [data-sketch] .sketch-tabs [role="tab"][aria-selected="true"] { font-weight: 400; color: var(--sketch-ink); }
+  [data-sketch] .sp_rules { display: grid; margin: 8px 0 0; padding: 0; list-style: none; }
+  /* Each row has the height of 2 lines, so a rule that gets its value in words moves no other row. */
+  [data-sketch] .sp_rules > li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0 12px; min-height: 72px; padding: 8px 0; border-bottom: 1px solid var(--sketch-muted); }
+  [data-sketch] .sp_rules > li > .sketch-icon { width: 18px; height: 18px; color: var(--sketch-muted); }
+  [data-sketch] .sp_rules strong { font-weight: 600; }
+  [data-sketch] .sp_rules .sketch-badge { margin-left: 6px; }
+  [data-sketch] .sp_rules small { display: block; font-size: 13px; color: var(--sketch-muted); }
+  [data-sketch] .sp_rules .sketch-button { min-width: 84px; justify-content: center; }
+  @media (max-width: 599px) { [data-sketch] .sp_rules > li { min-height: 88px; } }
+  [data-sketch] .sp_dialog { width: min(400px, calc(100vw - 32px)); }
+  [data-sketch] .sp_dialog :is(h2, p) { margin: 0; }
+  [data-sketch] .sp_dialog_foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+  [data-sketch] .sp_dialog_foot > :is([data-off], [data-tile-off]) { margin-right: auto; margin-left: -12px; }
+</style>
+<body data-sketch>
+<section data-state="policies"></section>
+<section data-state="rule-setup" data-preset="setup"></section>
+<section data-state="rule-enabled" data-preset="enabled"></section>
+<section data-state="mailbox-setup" data-preset="mailbox"></section>
+<section data-state="text-setup" data-preset="text"></section>
+<section data-state="matching-on" data-preset="matching"></section>
+
+<template id="page">
+  <main class="sketch-main sketch-stack sp_page">
+    <section class="sp_start sketch-panel sketch-frame" aria-labelledby="start-__s__">
+      <h2 id="start-__s__">Enable receipt matching</h2>
+      <div class="sp_tiles">
+        <button class="sketch-tile" type="button" data-tile data-dialog-title="Connect your mailbox" data-dialog-text="The mail service asks you to sign in and to allow read access. After that, each receipt in your mailbox is matched to its transaction." data-dialog-button="Connect"><i data-glyph="mail"></i><b>Mailbox receipt matching</b><span>Connect your mailbox. Receipts in it are found and matched to your transactions automatically.</span><span class="sketch-badge" data-tile-on hidden>On</span></button>
+        <button class="sketch-tile" type="button" data-tile data-dialog-title="Text message receipt matching" data-dialog-text="Send a photo of a receipt as a text message. The receipt is matched to the right transaction." data-dialog-button="Turn on"><i data-icon="comment"></i><b>Text message receipt matching</b><span>Send your receipts as a text message. Each receipt is matched to the right transaction automatically.</span><span class="sketch-badge" data-tile-on hidden>On</span></button>
+      </div>
+    </section>
+
+    <h1>Spend policies</h1>
+    <div>
+      <div class="sketch-tabs" aria-label="Kind of spend">
+        <button role="tab" type="button" aria-selected="true" aria-controls="card-__s__">Card spend</button>
+        <button role="tab" type="button" aria-selected="false" aria-controls="refund-__s__">Reimbursements</button>
+      </div>
+      <div id="card-__s__" role="tabpanel">
+        <ul class="sp_rules">
+          <li data-rule data-label="Ask for a receipt for each payment above" data-before="$" data-value="75" data-words="For each payment above $%"><i data-glyph="receipt"></i><div><strong>Receipt requirement</strong><span class="sketch-badge" data-on hidden>On</span><small data-words-slot></small></div><button class="sketch-button soft" type="button" data-edit>Enable</button></li>
+          <li data-rule data-label="Ask for a note for each payment above" data-before="$" data-value="25" data-words="For each payment above $%"><i data-glyph="note"></i><div><strong>Notes requirement</strong><span class="sketch-badge" data-on hidden>On</span><small data-words-slot></small></div><button class="sketch-button soft" type="button" data-edit>Enable</button></li>
+          <li data-rule data-label="Ask for a category for each payment above" data-before="$" data-value="0" data-words="For each payment above $%"><i data-glyph="tag"></i><div><strong>Category requirement</strong><span class="sketch-badge" data-on hidden>On</span><small data-words-slot></small></div><button class="sketch-button soft" type="button" data-edit>Enable</button></li>
+          <li data-rule data-label="Largest payment on one card" data-before="$" data-value="500" data-words="No payment above $%. " data-note="Overrides the controls of each single card"><i data-glyph="store"></i><div><strong>Spend controls</strong><span class="sketch-badge" data-on hidden>On</span><small data-words-slot>Overrides the controls of each single card</small></div><button class="sketch-button soft" type="button" data-edit>Enable</button></li>
+          <li data-rule data-label="Lock a card when a violation stays open for" data-after="days" data-value="14" data-words="After % days. " data-note="Locks cards that have open policy violations"><i data-glyph="lock"></i><div><strong>Automatic card locking</strong><span class="sketch-badge" data-on hidden>On</span><small data-words-slot>Locks cards that have open policy violations</small></div><button class="sketch-button soft" type="button" data-edit>Enable</button></li>
+        </ul>
+      </div>
+      <div id="refund-__s__" role="tabpanel" hidden>
+        <ul class="sp_rules">
+          <li data-rule data-label="Ask for a receipt for each request above" data-before="$" data-value="75" data-words="For each request above $%"><i data-glyph="receipt"></i><div><strong>Receipt requirement</strong><span class="sketch-badge" data-on hidden>On</span><small data-words-slot></small></div><button class="sketch-button soft" type="button" data-edit>Enable</button></li>
+          <li data-rule data-label="Ask for a note for each request above" data-before="$" data-value="25" data-words="For each request above $%"><i data-glyph="note"></i><div><strong>Notes requirement</strong><span class="sketch-badge" data-on hidden>On</span><small data-words-slot></small></div><button class="sketch-button soft" type="button" data-edit>Enable</button></li>
+        </ul>
+      </div>
+    </div>
+
+    <dialog class="sketch-dialog sp_dialog" aria-labelledby="rule-title-__s__">
+      <h2 id="rule-title-__s__" data-title></h2>
+      <label class="sketch-field"><span data-label-slot></span>
+        <span class="sketch-input-group"><span class="sketch-addon" data-before-slot aria-hidden="true"></span><input inputmode="numeric" autocomplete="off" data-value-slot><span class="sketch-addon" data-after-slot aria-hidden="true"></span></span>
+      </label>
+      <div class="sp_dialog_foot">
+        <button class="sketch-button quiet" type="button" data-off hidden>Turn off</button>
+        <button class="sketch-button quiet" type="button" data-sketch-close>Cancel</button>
+        <button class="sketch-button" type="button" data-save>Save</button>
+      </div>
+    </dialog>
+
+    <dialog class="sketch-dialog sp_dialog" aria-labelledby="tile-title-__s__" data-tile-dialog>
+      <h2 id="tile-title-__s__" data-tile-title></h2>
+      <p data-tile-text></p>
+      <div class="sp_dialog_foot">
+        <button class="sketch-button quiet" type="button" data-tile-off hidden>Turn off</button>
+        <button class="sketch-button quiet" type="button" data-sketch-close>Cancel</button>
+        <button class="sketch-button" type="button" data-tile-confirm></button>
+      </div>
+    </dialog>
+  </main>
+</template>
+
+<script>
+  window.sketchGlyphs = {
+    mail: 'M3 6h18v12H3zM3 7l9 6 9-6',
+    receipt: 'M7 3h7l4 4v14H7zM14 3v4h4M14.200 12.200c-.3-.7-1-1.100-1.900-1.100-1 0-1.700.5-1.700 1.300 0 1.800 3.700.9 3.700 2.700 0 .8-.8 1.400-1.900 1.400-1 0-1.800-.4-2.100-1.100M12.500 10v8',
+    note: 'M5 4h14v10l-6 6H5zM13 20v-6h6',
+    tag: 'M3 12V4h8l10 10-8 8zM7.500 8h.01',
+    store: 'M4 9l1.500-5h13L20 9M4 9v11h16V9M4 9h16M9 20v-6h6v6',
+    lock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',
+  };
+  function fill(section) {
+    section.innerHTML = document.getElementById('page').innerHTML.replaceAll('__s__', section.dataset.state);
+    const q = sel => section.querySelector(sel);
+    const dialog = q('.sp_dialog:not([data-tile-dialog])');
+    let current = null;
+
+    function open_rule(rule, at_load) {
+      current = rule;
+      q('[data-title]').textContent = rule.querySelector('strong').textContent;
+      q('[data-label-slot]').textContent = rule.dataset.label;
+      q('[data-before-slot]').textContent = rule.dataset.before || '';
+      q('[data-after-slot]').textContent = rule.dataset.after || '';
+      q('[data-value-slot]').value = rule.dataset.value;
+      q('[data-off]').hidden = !('on' in rule.dataset);
+      if (at_load) dialog.setAttribute('data-open', ''); else dialog.showModal();
+    }
+    function set_on(rule, on) {
+      if (on) rule.dataset.on = ''; else delete rule.dataset.on;
+      rule.querySelector('[data-on]').hidden = !on;
+      rule.querySelector('[data-words-slot]').textContent = (on ? rule.dataset.words.replace('%', rule.dataset.value) : '') + (rule.dataset.note || '');
+      rule.querySelector('[data-edit]').textContent = on ? 'Edit' : 'Enable';
+    }
+    function save_rule() {
+      current.dataset.value = q('[data-value-slot]').value.replace(/[^0-9.]/g, '') || '0';
+      set_on(current, true);
+      dialog.close();
+    }
+
+    section.querySelectorAll('[data-rule]').forEach(rule => rule.querySelector('[data-edit]').addEventListener('click', () => open_rule(rule)));
+    q('[data-save]').addEventListener('click', save_rule);
+    /* A sandboxed frame blocks the submit event of a form, so the Enter key calls the same function. */
+    q('[data-value-slot]').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); save_rule(); } });
+    q('[data-off]').addEventListener('click', () => { set_on(current, false); dialog.close(); });
+
+    const first = q('[data-rule]');
+    if (section.dataset.preset === 'setup') open_rule(first, true);
+    if (section.dataset.preset === 'enabled') set_on(first, true);
+
+    /* The 2 tiles. A tile opens a small dialog that says what starts. The confirm button turns the tile on, and a tile that is on opens the same dialog with Turn off. */
+    const tile_dialog = q('[data-tile-dialog]');
+    let tile = null;
+    function open_tile(next, at_load) {
+      tile = next;
+      const on = 'on' in tile.dataset;
+      q('[data-tile-title]').textContent = on ? tile.querySelector('b').textContent : tile.dataset.dialogTitle;
+      q('[data-tile-text]').textContent = tile.dataset.dialogText;
+      q('[data-tile-confirm]').textContent = tile.dataset.dialogButton;
+      q('[data-tile-confirm]').hidden = on;
+      q('[data-tile-off]').hidden = !on;
+      if (at_load) tile_dialog.setAttribute('data-open', ''); else tile_dialog.showModal();
+    }
+    function set_tile(next, on) {
+      if (on) next.dataset.on = ''; else delete next.dataset.on;
+      next.querySelector('[data-tile-on]').hidden = !on;
+    }
+    section.querySelectorAll('[data-tile]').forEach(next => next.addEventListener('click', () => open_tile(next)));
+    q('[data-tile-confirm]').addEventListener('click', () => { set_tile(tile, true); tile_dialog.close(); });
+    q('[data-tile-off]').addEventListener('click', () => { set_tile(tile, false); tile_dialog.close(); });
+    const all_tiles = section.querySelectorAll('[data-tile]');
+    if (section.dataset.preset === 'mailbox') open_tile(all_tiles[0], true);
+    if (section.dataset.preset === 'text') open_tile(all_tiles[1], true);
+    if (section.dataset.preset === 'matching') set_tile(all_tiles[0], true);
+  }
+
+  document.querySelectorAll('[data-state]').forEach(fill);
+</script>
+<script src="../../../assets/sketch.js"></script>

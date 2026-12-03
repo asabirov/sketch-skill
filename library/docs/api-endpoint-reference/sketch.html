@@ -1,0 +1,240 @@
+<!doctype html>
+<!--
+  Best for: a developer reads what one API operation needs and what it returns, before the developer writes the call.
+  Row opens: no rows
+  Related: docs/api-navigation is the list that opens this page. docs/api-code-examples is the column of code beside this page. marketing/question-accordion opens an answer below its row in the same way.
+  One reading column. A split button "Copy page" is at the top end. Then the title, and one line with the method, the address of the endpoint in a code font and a copy button.
+  "Recent requests" is a small table with 3 columns. With no request, it has one line of text and a count of the month below.
+  "Path params" is a box. Each parameter has its name, its type and "required" in one line, a line of text below, and a field at the end of the row.
+  "Responses" is a box with one row for each status. The row of a response with a body is a button with a chevron. It opens the fields of the body below the row.
+  A field of the body has its name, its type and "required" in one line. It can have a line of text, a row of allowed values, or a box with the fields of an object.
+  Transition values, from transitions.json. The file is empty: the capture measured no transition with a step on this page.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API endpoint reference</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* A part of a different pattern is a plain box with the name of that part. */
+  [data-sketch] .page_part { display: grid; place-items: center; margin: 0; min-height: 64px; padding: 16px; text-align: center; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); }
+  /* New component: sketch-link. A link in a line of text or below a field, with an optional glyph after its words. */
+  [data-sketch] .sketch-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0; border: 0; background: none; text-decoration: underline; text-decoration-color: var(--sketch-muted); text-underline-offset: 3px; cursor: pointer; justify-self: start; }
+  [data-sketch] .sketch-link:hover { text-decoration-color: currentColor; }
+  [data-sketch] .sketch-link .sketch-icon { width: 16px; height: 16px; }
+  [data-sketch] .head_part { margin: 8px 16px; min-height: 44px; padding: 8px 16px; }
+  [data-sketch] .docs_cols { display: flex; flex-direction: column; gap: 16px; padding: 8px 16px 32px; }
+  [data-sketch] .cap { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--sketch-muted); }
+  [data-sketch] .mono, [data-sketch] code, [data-sketch] pre { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 13px; }
+  [data-sketch] .sketch-button.small { position: relative; min-height: 32px; padding: 4px 12px; font-size: 14px; }
+  [data-sketch] .sketch-button.small::after { content: ""; position: absolute; inset: -6px 0; }
+  [data-sketch] .visually_hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  /* New component: sketch-icon-button quiet. An icon button with no outline. */
+  [data-sketch] .sketch-icon-button.quiet { border-color: transparent; border-radius: 50%; background: none; }
+  [data-sketch] .sketch-icon-button.quiet:hover { background: var(--sketch-wash); }
+  /* New component: sketch-dot. A small round mark before a status. */
+  [data-sketch] .sketch-dot { flex: none; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  [data-sketch] .sketch-dot.hollow { background: none; box-shadow: inset 0 0 0 1.5px currentColor; }
+  /* The method of an endpoint: the badge of the kit at a small size. */
+  [data-sketch] .sketch-badge.method { flex: none; min-width: 44px; padding: 1px 6px; font-size: 11px; letter-spacing: .04em; text-align: center; border-width: 1px; }
+  [data-sketch] .ref { flex: 1; min-width: 0; display: grid; gap: 16px; align-content: start; }
+  [data-sketch] .ref :is(h1, h2, h3, p, hr) { margin: 0; }
+  [data-sketch] .ref h1 { font-size: 28px; font-weight: 600; }
+  [data-sketch] .ref h2 { font-size: 16px; font-weight: 600; }
+  [data-sketch] .ref hr { width: 100%; border: 0; border-top: 1px solid var(--sketch-muted); }
+  [data-sketch] .ref_tools { display: flex; justify-content: flex-end; }
+  /* New component: sketch-split-button. A button and a small menu button in one frame. */
+  [data-sketch] .sketch-split-button { display: inline-flex; }
+  [data-sketch] .sketch-split-button > .sketch-button:first-child { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+  [data-sketch] .sketch-split-button > .sketch-button:last-child { margin-left: calc(var(--sketch-stroke) * -1); padding-inline: 8px; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+  /* The address scrolls in its own box. The method and the copy button stay. */
+  [data-sketch] .ref_path { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+  [data-sketch] .ref_path code { flex: 0 1 auto; min-width: 0; padding-block: 12px; overflow-x: auto; white-space: nowrap; }
+  [data-sketch] .ref_block { display: grid; gap: 12px; margin-top: 16px; }
+  [data-sketch] .block_head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; }
+  [data-sketch] .block_head .sketch-link { font-size: 14px; }
+  /* A plain table keeps its 3 columns on a phone. */
+  [data-sketch] .requests { width: 100%; min-width: 320px; border-collapse: collapse; font-size: 14px; }
+  [data-sketch] .requests :is(th, td) { padding: 10px 12px; text-align: left; }
+  [data-sketch] .requests th { font-size: 12px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; }
+  [data-sketch] .requests tbody td { padding-block: 14px; text-align: center; border-block: 1px solid var(--sketch-muted); }
+  [data-sketch] .requests tfoot td { padding-left: 32px; font-size: 13px; }
+  [data-sketch] .param_box { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 12px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); }
+  [data-sketch] .param_box > div { display: grid; gap: 4px; }
+  [data-sketch] .param_box .sketch-input { width: 180px; }
+  [data-sketch] .kind { font-size: 13px; color: var(--sketch-muted); }
+  [data-sketch] .req { font-size: 13px; font-style: italic; }
+  [data-sketch] .field_text { font-size: 14px; }
+  [data-sketch] .response_box { border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); }
+  [data-sketch] .response_row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 8px 12px; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+  [data-sketch] button.response_row { cursor: pointer; }
+  [data-sketch] button.response_row:hover { background: var(--sketch-wash); }
+  [data-sketch] .response_row .sketch-icon { margin-left: auto; }
+  [data-sketch] .response_row[aria-expanded="true"] .sketch-icon { transform: rotate(90deg); }
+  [data-sketch] .response_row.plain { flex-wrap: wrap; border-top: 1px solid var(--sketch-muted); }
+  [data-sketch] .response_note { flex-basis: 100%; }
+  [data-sketch] .response_note code, [data-sketch] .enum code { padding: 1px 6px; background: var(--sketch-wash); border-radius: 4px; }
+  [data-sketch] .response_body { display: grid; gap: 12px; padding: 16px 12px; border-top: 1px solid var(--sketch-muted); }
+  [data-sketch] .response_body[hidden] { display: none; }
+  /* The fields of one object: a head with the type, then one row for each field. An object in a field is the same box, one step in. */
+  [data-sketch] .schema { border: 1px solid var(--sketch-muted); border-radius: 8px 6px 9px 5px; }
+  [data-sketch] .schema.inner { margin-top: 8px; }
+  [data-sketch] .schema_head { padding: 10px 12px; font-size: 13px; color: var(--sketch-muted); background: var(--sketch-wash); }
+  [data-sketch] .schema ul { margin: 0; padding: 0; list-style: none; }
+  [data-sketch] .schema li { display: grid; gap: 6px; padding: 14px 12px; border-top: 1px solid var(--sketch-muted); }
+  [data-sketch] .enum { display: flex; flex-wrap: wrap; gap: 6px; }
+  [data-sketch] .updated { font-size: 14px; padding-left: 12px; }
+  [data-sketch] .ref_cols .page_part { min-height: 120px; }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .response_row .sketch-icon { transition: transform 300ms ease; }
+  }
+  @media (min-width: 1100px) {
+    [data-sketch] .ref_cols { flex-direction: row; gap: 32px; align-items: flex-start; }
+    [data-sketch] .ref_cols .side_part { flex: 0 0 200px; min-height: 480px; }
+    [data-sketch] .ref_cols .code_part { flex: 0 0 280px; min-height: 480px; }
+  }
+</style>
+<body data-sketch>
+<section data-state="default">
+  <p class="page_part head_part">The header of the docs. Pattern: docs/docs-header.</p>
+  <div class="docs_cols ref_cols">
+    <p class="page_part side_part">The list of the endpoints. Pattern: docs/api-navigation.</p>
+    <main class="ref">
+      <div class="ref_tools">
+        <div class="sketch-split-button">
+          <button type="button" class="sketch-button secondary small" data-sketch-toast="Page copied as text (sample)"><i data-icon="copy"></i> Copy page</button>
+          <button type="button" class="sketch-button secondary small" aria-label="More ways to copy the page" data-sketch-toast="Opens a menu with more ways to copy the page. The capture does not show it."><i data-icon="chevron-down"></i></button>
+        </div>
+      </div>
+      <h1>Get task by ID</h1>
+      <div class="ref_path"><span class="sketch-badge method">GET</span><code tabindex="0" role="group" aria-label="Address of the endpoint">/api/v1/task/<b>{taskId}</b></code><button type="button" class="sketch-icon-button quiet" aria-label="Copy the address" data-copy data-label="Copy the address" data-done="Address copied" data-start="false"><i data-icon="copy"></i></button></div>
+      <p>Get one task, with its board, its state and its labels.</p>
+      <hr>
+      <div class="ref_block">
+        <div class="block_head"><h2>Recent requests</h2><a class="sketch-link" href="#" data-sample="Sign-in page (sample)"><i data-glyph="key"></i> Log in to see the full request history</a></div>
+        <div class="sketch-table-box"><table class="requests">
+          <thead><tr><th scope="col">Time</th><th scope="col">Status</th><th scope="col">User agent</th></tr></thead>
+          <tbody><tr><td colspan="3">Make a request to see history.</td></tr></tbody>
+          <tfoot><tr><td colspan="3">0 requests this month</td></tr></tfoot>
+        </table></div>
+      </div>
+      <div class="ref_block">
+        <h2>Path params</h2>
+        <div class="param_box">
+          <div><p><strong>taskId</strong> <span class="kind">uuid</span> <span class="req">required</span></p><p class="field_text">ID of a task.</p></div>
+          <input class="sketch-input mono" type="text" aria-label="taskId" autocomplete="off">
+        </div>
+      </div>
+      <div class="ref_block">
+        <h2>Responses</h2>
+        <div class="response_box">
+          <button type="button" class="response_row" data-toggle data-start="false" aria-expanded="false" aria-controls="body-default"><span class="sketch-dot"></span><strong>200</strong><i data-icon="chevron-right"></i></button>
+          <div class="response_body" id="body-default" hidden>
+            <h3 class="cap">Response body</h3>
+            <div class="schema"><p class="schema_head">object</p><ul><li><p><strong>id</strong> <span class="kind">uuid</span> <span class="req">required</span></p><p class="field_text">ID of the task.</p></li><li><p><strong>title</strong> <span class="kind">string</span> <span class="req">required</span></p></li><li><p><strong>assigneeId</strong> <span class="kind">uuid | null</span></p></li><li><p><strong>boardId</strong> <span class="kind">uuid</span> <span class="req">required</span></p></li><li><p><strong>canMove</strong> <span class="kind">boolean</span> <span class="req">required</span></p><p class="field_text">Whether a member can move this task to a different board. A move also needs the right to write to that board.</p></li><li><p><strong>createdAt</strong> <span class="kind">string</span> <span class="req">required</span></p></li><li><p><strong>dueDate</strong> <span class="kind">string | null</span></p></li><li><p><strong>state</strong> <span class="kind">string enum</span> <span class="req">required</span></p><p class="enum"><code>open</code><code>doing</code><code>done</code></p></li><li><p><strong>labels</strong> <span class="kind">array of objects</span> <span class="req">required</span></p><div class="schema inner"><p class="schema_head">object</p><ul><li><p class="field_text">One label of the task.</p></li><li><p><strong>name</strong> <span class="kind">string</span> <span class="req">required</span></p></li><li><p><strong>color</strong> <span class="kind">string enum</span> <span class="req">required</span></p><p class="enum"><code>grey</code><code>dark</code></p></li></ul></div></li><li><p><strong>updatedAt</strong> <span class="kind">string</span> <span class="req">required</span></p></li></ul></div>
+          </div>
+          <div class="response_row plain"><span class="sketch-dot hollow"></span><strong>404</strong><span class="response_note"><code>taskId</code> not found</span></div>
+        </div>
+        <p class="sketch-muted updated">Updated 5 months ago</p>
+      </div>
+    </main>
+    <p class="page_part code_part">The code examples. Pattern: docs/api-code-examples.</p>
+  </div>
+  <p class="visually_hidden" role="status"></p>
+</section>
+<section data-state="schema-open">
+  <p class="page_part head_part">The header of the docs. Pattern: docs/docs-header.</p>
+  <div class="docs_cols ref_cols">
+    <p class="page_part side_part">The list of the endpoints. Pattern: docs/api-navigation.</p>
+    <main class="ref">
+      <div class="ref_tools">
+        <div class="sketch-split-button">
+          <button type="button" class="sketch-button secondary small" data-sketch-toast="Page copied as text (sample)"><i data-icon="copy"></i> Copy page</button>
+          <button type="button" class="sketch-button secondary small" aria-label="More ways to copy the page" data-sketch-toast="Opens a menu with more ways to copy the page. The capture does not show it."><i data-icon="chevron-down"></i></button>
+        </div>
+      </div>
+      <h1>Get task by ID</h1>
+      <div class="ref_path"><span class="sketch-badge method">GET</span><code tabindex="0" role="group" aria-label="Address of the endpoint">/api/v1/task/<b>{taskId}</b></code><button type="button" class="sketch-icon-button quiet" aria-label="Copy the address" data-copy data-label="Copy the address" data-done="Address copied" data-start="false"><i data-icon="copy"></i></button></div>
+      <p>Get one task, with its board, its state and its labels.</p>
+      <hr>
+      <div class="ref_block">
+        <div class="block_head"><h2>Recent requests</h2><a class="sketch-link" href="#" data-sample="Sign-in page (sample)"><i data-glyph="key"></i> Log in to see the full request history</a></div>
+        <div class="sketch-table-box"><table class="requests">
+          <thead><tr><th scope="col">Time</th><th scope="col">Status</th><th scope="col">User agent</th></tr></thead>
+          <tbody><tr><td colspan="3">Make a request to see history.</td></tr></tbody>
+          <tfoot><tr><td colspan="3">0 requests this month</td></tr></tfoot>
+        </table></div>
+      </div>
+      <div class="ref_block">
+        <h2>Path params</h2>
+        <div class="param_box">
+          <div><p><strong>taskId</strong> <span class="kind">uuid</span> <span class="req">required</span></p><p class="field_text">ID of a task.</p></div>
+          <input class="sketch-input mono" type="text" aria-label="taskId" autocomplete="off">
+        </div>
+      </div>
+      <div class="ref_block">
+        <h2>Responses</h2>
+        <div class="response_box">
+          <button type="button" class="response_row" data-toggle data-start="true" aria-expanded="true" aria-controls="body-schema-open"><span class="sketch-dot"></span><strong>200</strong><i data-icon="chevron-right"></i></button>
+          <div class="response_body" id="body-schema-open">
+            <h3 class="cap">Response body</h3>
+            <div class="schema"><p class="schema_head">object</p><ul><li><p><strong>id</strong> <span class="kind">uuid</span> <span class="req">required</span></p><p class="field_text">ID of the task.</p></li><li><p><strong>title</strong> <span class="kind">string</span> <span class="req">required</span></p></li><li><p><strong>assigneeId</strong> <span class="kind">uuid | null</span></p></li><li><p><strong>boardId</strong> <span class="kind">uuid</span> <span class="req">required</span></p></li><li><p><strong>canMove</strong> <span class="kind">boolean</span> <span class="req">required</span></p><p class="field_text">Whether a member can move this task to a different board. A move also needs the right to write to that board.</p></li><li><p><strong>createdAt</strong> <span class="kind">string</span> <span class="req">required</span></p></li><li><p><strong>dueDate</strong> <span class="kind">string | null</span></p></li><li><p><strong>state</strong> <span class="kind">string enum</span> <span class="req">required</span></p><p class="enum"><code>open</code><code>doing</code><code>done</code></p></li><li><p><strong>labels</strong> <span class="kind">array of objects</span> <span class="req">required</span></p><div class="schema inner"><p class="schema_head">object</p><ul><li><p class="field_text">One label of the task.</p></li><li><p><strong>name</strong> <span class="kind">string</span> <span class="req">required</span></p></li><li><p><strong>color</strong> <span class="kind">string enum</span> <span class="req">required</span></p><p class="enum"><code>grey</code><code>dark</code></p></li></ul></div></li><li><p><strong>updatedAt</strong> <span class="kind">string</span> <span class="req">required</span></p></li></ul></div>
+          </div>
+          <div class="response_row plain"><span class="sketch-dot hollow"></span><strong>404</strong><span class="response_note"><code>taskId</code> not found</span></div>
+        </div>
+        <p class="sketch-muted updated">Updated 5 months ago</p>
+      </div>
+    </main>
+    <p class="page_part code_part">The code examples. Pattern: docs/api-code-examples.</p>
+  </div>
+  <p class="visually_hidden" role="status"></p>
+</section>
+
+<script>
+  // More icons than the kit has. The kit draws <i data-glyph="name"></i> from this list.
+  window.sketchGlyphs = { 'key': 'M11.500 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M12.700 10.800L5 18.500v2h2.500M8 15.500l2 2' };
+</script>
+<script src="../../../assets/sketch.js"></script>
+<script>
+  const sections = [...document.querySelectorAll('[data-state]')];
+  const shown_section = () => sections.find(section => !section.hidden);
+  // A sample link shows where it goes.
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[data-sample]');
+    if (!link) return;
+    event.preventDefault();
+    sketchToast(link.dataset.sample);
+  });
+  // A copy button changes in its place: its icon is a check, and a screen reader hears the news.
+  const set_copied = (button, copied) => {
+    button.toggleAttribute('data-copied', copied);
+    button.setAttribute('aria-label', copied ? button.dataset.done : button.dataset.label);
+    button.innerHTML = `<i data-icon="${copied ? 'check' : 'copy'}"></i>`;
+  };
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-copy]');
+    if (!button) return;
+    set_copied(button, true);
+    button.closest('[data-state]').querySelector('[role="status"]').textContent = button.dataset.done;
+    initSketch();
+  });
+  // The row of a response opens its body in place. Each state starts in its own form.
+  const set_open = (button, open) => {
+    button.setAttribute('aria-expanded', String(open));
+    document.getElementById(button.getAttribute('aria-controls')).hidden = !open;
+  };
+  const reset = section => {
+    section.querySelectorAll('[data-toggle]').forEach(button => set_open(button, button.dataset.start === 'true'));
+    section.querySelectorAll('[data-copy]').forEach(button => set_copied(button, false));
+    section.querySelector('[role="status"]').textContent = '';
+    initSketch();
+  };
+  addEventListener('hashchange', () => reset(shown_section()));
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-toggle]');
+    if (button) set_open(button, button.getAttribute('aria-expanded') !== 'true');
+  });
+</script>
+</body>
+</html>

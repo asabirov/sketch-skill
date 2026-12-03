@@ -1,0 +1,201 @@
+<!doctype html>
+<!--
+  Best for: a business product that makes many documents for a customer over the years, such as statements, tax forms, agreements and letters. The customer comes a few times a year to get one file fast.
+  Row opens: no rows. A row is one file, and the menu at its end downloads it. The agent chose it.
+  Related: data/bulk-action-bar is the bar for the ticked rows. data/catalog is a catalog of records with a side list of kinds. settings/settings is the settings page that holds this page.
+  Transition values, from transitions.json: the file has no record. The kinds and the table change at once, 0 ms. estimated.
+  New components, for a later kit issue: sketch-segmented light, sketch-badge soft, glyph more-vertical.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Document library</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<script>window.sketchGlyphs = { 'more-vertical': 'M12 5v1M12 11.500v1M12 18v1' };</script>
+<style>
+  /* New component: sketch-segmented light. Separate choices with no shared frame. The chosen one has a fill, a dark frame and dark words. Each other one has a thin outline and muted words. Each frame is 1 px, so a new choice moves no part. Native radios, so the arrow keys work. */
+  [data-sketch] .sketch-segmented.light { gap: 8px; padding: 0; border: 0; }
+  [data-sketch] .sketch-segmented.light label { min-height: 36px; padding: 0 12px; border: 1px solid var(--sketch-muted); color: var(--sketch-muted); }
+  [data-sketch] .sketch-segmented.light label::after { content: ""; position: absolute; inset: -4px 0; }
+  [data-sketch] .sketch-segmented.light label:has(input:checked) { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); border-color: var(--sketch-ink); color: var(--sketch-ink); }
+  /* New component: sketch-badge soft. A small status word on a wash, with no outline. */
+  [data-sketch] .sketch-badge.soft { border-color: transparent; background: var(--sketch-wash); font-size: 12px; font-weight: 400; }
+
+  [data-sketch] .doc_cols { display: grid; gap: 20px; }
+  [data-sketch] .doc_kinds { display: none; gap: 2px; align-content: start; }
+  [data-sketch] .doc_kinds button { display: flex; align-items: center; min-height: 36px; padding: 4px 10px; border: 0; border-radius: var(--sketch-wobble); background: none; color: inherit; font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+  [data-sketch] .doc_kinds button[hidden] { display: none; }
+  [data-sketch] .doc_kinds button:hover { background: var(--sketch-wash); }
+  [data-sketch] .doc_kinds button[aria-current] { font-weight: 600; background: var(--sketch-wash); }
+  [data-sketch] .doc_files { display: grid; gap: 12px; align-content: start; min-width: 0; }
+  [data-sketch] .doc_files h2, [data-sketch] .doc_files p { margin: 0; }
+  [data-sketch] .doc_files h2 { font-size: 18px; font-weight: 500; }
+  [data-sketch] .doc_files > [hidden] { display: none; }
+  [data-sketch] .doc_panel { display: grid; gap: 12px; }
+  [data-sketch] .doc_custom { display: inline-flex; min-height: 0; gap: 4px; }
+  [data-sketch] .doc_custom .sketch-icon { width: 14px; height: 14px; }
+  [data-sketch] .doc_filters { align-items: end; }
+  [data-sketch] .doc_filters .sketch-field select { width: auto; min-width: 120px; }
+  [data-sketch] .doc_filters .sketch-field:last-child select { min-width: min(280px, 60vw); }
+  [data-sketch] .doc_table th { font-size: 13px; font-weight: 400; border-bottom-width: 1px; border-bottom-color: var(--sketch-wash); }
+  [data-sketch] .doc_table td { height: 52px; padding-block: 4px; }
+  [data-sketch] .doc_table .doc_tick { width: 36px; padding-inline: 8px 0; }
+  [data-sketch] .doc_table .doc_tick input { vertical-align: middle; }
+  [data-sketch] .doc_table :is(td, th):last-child { width: 44px; padding: 0; text-align: right; }
+  [data-sketch] .doc_table tr:has([data-row]:checked) > td { background: var(--sketch-wash); }
+  /* The bar for the ticked rows, as in data/bulk-action-bar. Its room is in the page in each state, so the bar moves no part. */
+  [data-sketch] .doc_room { position: sticky; bottom: 16px; z-index: 30; display: grid; justify-items: center; min-height: 52px; pointer-events: none; }
+  [data-sketch] .doc_bar { display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: var(--sketch-wobble); background: var(--sketch-ink); color: var(--sketch-page); pointer-events: auto; visibility: hidden; }
+  [data-sketch] .doc_bar[data-shown] { visibility: visible; }
+  [data-sketch] .doc_bar > span { min-width: 108px; padding: 0 8px 0 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  [data-sketch] .doc_bar button { display: inline-flex; align-items: center; gap: 8px; min-width: 44px; min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--sketch-wobble); background: none; color: inherit; font: inherit; cursor: pointer; justify-content: center; }
+  [data-sketch] .doc_bar button:hover { background: color-mix(in srgb, var(--sketch-page) 18%, transparent); }
+  [data-sketch] .doc_bar button:focus-visible { outline: var(--sketch-stroke) solid var(--sketch-page); outline-offset: -4px; }
+  @media (max-width: 599px) {
+    [data-sketch] .doc_table tr { display: grid; grid-template-columns: 36px minmax(0, 1fr) 44px; gap: 0; padding: 8px 0; }
+    [data-sketch] .doc_table td { height: auto; }
+    [data-sketch] .doc_table td:nth-child(3) { grid-column: 2; color: var(--sketch-muted); }
+    [data-sketch] .doc_table td:last-child { grid-column: 3; grid-row: 1 / span 2; }
+    [data-sketch] .doc_table .doc_tick { grid-row: 1 / span 2; align-self: center; padding-left: 0; }
+    [data-sketch] .doc_table tr:has([data-row]:checked) { background: var(--sketch-wash); }
+    [data-sketch] .doc_table tr:has([data-row]:checked) > td { background: none; }
+  }
+  @media (min-width: 820px) {
+    [data-sketch] .doc_cols { grid-template-columns: 200px minmax(0, 1fr); gap: 32px; }
+    [data-sketch] .doc_kinds { display: grid; padding-right: 16px; border-right: 1px solid var(--sketch-wash); }
+    [data-sketch] .doc_kind_field { display: none; }
+  }
+</style>
+<body data-sketch>
+<!-- The page script copies the template into each state. -->
+<section data-state="list" data-template="page"></section>
+<section data-state="group-chosen" data-template="page"></section>
+<section data-state="row-menu-open" data-template="page" data-back="list"></section>
+<section data-state="selected" data-template="page"></section>
+<section data-state="empty" data-template="page"></section>
+
+<template id="page">
+  <main class="sketch-main" style="--width:880px">
+    <h1>Documents</h1>
+    <div class="sketch-segmented light" role="radiogroup" aria-label="Group">
+      <label><input type="radio" name="group___state__" value="all">All</label><label><input type="radio" name="group___state__" value="accounts">Accounts</label><label><input type="radio" name="group___state__" value="tax">Tax</label><label><input type="radio" name="group___state__" value="legal">Legal</label><label><input type="radio" name="group___state__" value="operations">Operations</label>
+    </div>
+    <div class="doc_cols">
+      <nav class="doc_kinds" aria-label="Kind of document"><button type="button" data-kind="statements" data-group="accounts">Statements</button><button type="button" data-kind="receipts" data-group="operations">Receipts</button><button type="button" data-kind="company" data-group="legal">Company documents</button><button type="button" data-kind="tax" data-group="tax">Tax forms</button><button type="button" data-kind="agreements" data-group="legal">Agreements</button><button type="button" data-kind="payee-tax" data-group="tax">Tax forms of payees</button><button type="button" data-kind="details" data-group="accounts">Payment details</button><button type="button" data-kind="letters" data-group="accounts">Letters</button><button type="button" data-kind="notices" data-group="legal">Notices</button><button type="button" data-kind="support" data-group="operations">Support requests</button><button type="button" data-kind="billing" data-group="operations">Billing history</button><button type="button" data-kind="other" data-group="operations">Other</button></nav>
+      <div class="doc_files">
+        <label class="sketch-field doc_kind_field">Kind of document<select class="sketch-input" data-kind_field><option value="statements" data-group="accounts">Statements</option><option value="receipts" data-group="operations">Receipts</option><option value="company" data-group="legal">Company documents</option><option value="tax" data-group="tax">Tax forms</option><option value="agreements" data-group="legal">Agreements</option><option value="payee-tax" data-group="tax">Tax forms of payees</option><option value="details" data-group="accounts">Payment details</option><option value="letters" data-group="accounts">Letters</option><option value="notices" data-group="legal">Notices</option><option value="support" data-group="operations">Support requests</option><option value="billing" data-group="operations">Billing history</option><option value="other" data-group="operations">Other</option></select></label>
+        <div class="doc_panel" data-panel="statements">
+          <h2>Statements</h2><p class="sketch-muted">The payments and the balance of each account, one file for each month.</p>
+          <div><a class="doc_custom" href="#__state__" data-sketch-toast="Opens a form with 2 dates (sample)">Make a statement for a custom time<i data-icon="download"></i></a></div>
+          <div class="sketch-row doc_filters"><label class="sketch-field">Year<select class="sketch-input" data-toast_field="Shows the files of"><option>2026</option><option>2025</option><option>2024</option></select></label><label class="sketch-field">Accounts<select class="sketch-input" data-toast_field="Shows the files of:"><option>3 selected</option><option>Main account ··42</option><option>Savings ··07</option><option>Credit line</option></select></label></div>
+          <div class="sketch-table-box"><table class="sketch-table doc_table">
+          <thead><tr><th class="doc_tick"><input type="checkbox" data-all aria-label="Select all statements"></th><th>Statement period</th><th>Account</th><th></th></tr></thead>
+          <tr><td class="doc_tick"><input type="checkbox" data-row aria-label="Select May 2026, Main account ··42"></td><td>May 2026 <span class="sketch-badge soft">New</span></td><td>Main account ··42</td><td><button type="button" class="sketch-icon-button" aria-label="Actions for May 2026, Main account ··42" data-sketch-popover="file0___state__"><i data-glyph="more-vertical"></i></button><div class="sketch-menu" id="file0___state__" role="menu" hidden data-open-in="row-menu-open"><button type="button" class="sketch-menu-item" role="menuitem" data-sketch-toast="Saves the file as a PDF (sample)">Download PDF</button><button type="button" class="sketch-menu-item" role="menuitem" data-sketch-toast="Saves the file as a table (sample)">Download CSV</button></div></td></tr>
+          <tr><td class="doc_tick"><input type="checkbox" data-row aria-label="Select May 2026, Savings ··07"></td><td>May 2026 <span class="sketch-badge soft">New</span></td><td>Savings ··07</td><td><button type="button" class="sketch-icon-button" aria-label="Actions for May 2026, Savings ··07" data-sketch-popover="file1___state__"><i data-glyph="more-vertical"></i></button><div class="sketch-menu" id="file1___state__" role="menu" hidden><button type="button" class="sketch-menu-item" role="menuitem" data-sketch-toast="Saves the file as a PDF (sample)">Download PDF</button><button type="button" class="sketch-menu-item" role="menuitem" data-sketch-toast="Saves the file as a table (sample)">Download CSV</button></div></td></tr>
+          <tr><td class="doc_tick"><input type="checkbox" data-row aria-label="Select 12 Apr to 11 May 2026, Credit line"></td><td>12 Apr to 11 May 2026</td><td>Credit line</td><td><button type="button" class="sketch-icon-button" aria-label="Actions for 12 Apr to 11 May 2026, Credit line" data-sketch-popover="file2___state__"><i data-glyph="more-vertical"></i></button><div class="sketch-menu" id="file2___state__" role="menu" hidden><button type="button" class="sketch-menu-item" role="menuitem" data-sketch-toast="Saves the file as a PDF (sample)">Download PDF</button><button type="button" class="sketch-menu-item" role="menuitem" data-sketch-toast="Saves the file as a table (sample)">Download CSV</button></div></td></tr>
+          <tr><td class="doc_tick"><input type="checkbox" data-row aria-label="Select April 2026, Main account ··42"></td><td>April 2026</td><td>Main account ··42</td><td><button type="button" class="sketch-icon-button" aria-label="Actions for April 2026, Main account ··42" data-sketch-popover="file3___state__"><i data-glyph="more-vertical"></i></button><div class="sketch-menu" id="file3___state__" role="menu" hidden><button type="button" class="sketch-menu-item" role="menuitem" data-sketch-toast="Saves the file as a PDF (sample)">Download PDF</button><button type="button" class="sketch-menu-item" role="menuitem" data-sketch-toast="Saves the file as a table (sample)">Download CSV</button></div></td></tr>
+          <tr><td class="doc_tick"><input type="checkbox" data-row aria-label="Select April 2026, Savings ··07"></td><td>April 2026</td><td>Savings ··07</td><td><button type="button" class="sketch-icon-button" aria-label="Actions for April 2026, Savings ··07" data-sketch-popover="file4___state__"><i data-glyph="more-vertical"></i></button><div class="sketch-menu" id="file4___state__" role="menu" hidden><button type="button" class="sketch-menu-item" role="menuitem" data-sketch-toast="Saves the file as a PDF (sample)">Download PDF</button><button type="button" class="sketch-menu-item" role="menuitem" data-sketch-toast="Saves the file as a table (sample)">Download CSV</button></div></td></tr>
+          <tr><td class="doc_tick"><input type="checkbox" data-row aria-label="Select April 2026, Summary of transfers"></td><td>April 2026</td><td>Summary of transfers</td><td></td></tr>
+          <tr><td class="doc_tick"><input type="checkbox" data-row aria-label="Select 12 Mar to 11 Apr 2026, Credit line"></td><td>12 Mar to 11 Apr 2026</td><td>Credit line</td><td><button type="button" class="sketch-icon-button" aria-label="Actions for 12 Mar to 11 Apr 2026, Credit line" data-sketch-popover="file6___state__"><i data-glyph="more-vertical"></i></button><div class="sketch-menu" id="file6___state__" role="menu" hidden><button type="button" class="sketch-menu-item" role="menuitem" data-sketch-toast="Saves the file as a PDF (sample)">Download PDF</button><button type="button" class="sketch-menu-item" role="menuitem" data-sketch-toast="Saves the file as a table (sample)">Download CSV</button></div></td></tr>
+          <tr><td class="doc_tick"><input type="checkbox" data-row aria-label="Select March 2026, Main account ··42"></td><td>March 2026</td><td>Main account ··42</td><td><button type="button" class="sketch-icon-button" aria-label="Actions for March 2026, Main account ··42" data-sketch-popover="file7___state__"><i data-glyph="more-vertical"></i></button><div class="sketch-menu" id="file7___state__" role="menu" hidden><button type="button" class="sketch-menu-item" role="menuitem" data-sketch-toast="Saves the file as a PDF (sample)">Download PDF</button><button type="button" class="sketch-menu-item" role="menuitem" data-sketch-toast="Saves the file as a table (sample)">Download CSV</button></div></td></tr>
+          </table></div>
+          <label class="sketch-choice sketch-phone-only"><input type="checkbox" data-all>Select all</label>
+          <div class="doc_room"><div class="doc_bar" role="toolbar" aria-label="Selected files"><span data-count></span><button type="button" data-sketch-toast="Saves the selected files (sample)"><i data-icon="download"></i>Download</button><button type="button" aria-label="Clear the selection" data-clear><i data-icon="close"></i></button></div></div>
+        </div>
+        <div class="doc_panel" data-panel="tax" hidden>
+          <h2>Tax forms</h2><p class="sketch-muted">The forms that we send to the tax office for your company, one file for each year.</p>
+          <div class="sketch-table-box"><table class="sketch-table doc_table">
+          <thead><tr><th>Year</th><th>Form</th><th></th></tr></thead>
+          <tr><td>2025 <span class="sketch-badge soft">New</span></td><td>Yearly income form</td><td><button type="button" class="sketch-icon-button" aria-label="Download 2025, Yearly income form" data-sketch-toast="Saves the file (sample)"><i data-icon="download"></i></button></td></tr>
+          <tr><td>2024</td><td>Yearly income form</td><td><button type="button" class="sketch-icon-button" aria-label="Download 2024, Yearly income form" data-sketch-toast="Saves the file (sample)"><i data-icon="download"></i></button></td></tr>
+          </table></div>
+        </div>
+        <div class="doc_panel" data-panel="letters" hidden>
+          <h2>Letters</h2><p class="sketch-muted">No letters yet. A letter shows here when you ask our team for one, such as a proof of account.</p>
+        </div>
+        <div class="doc_panel" data-panel="any" hidden>
+          <h2 data-kind_name></h2><p class="sketch-muted">The files of this kind show here in the same table.</p>
+          <div class="sketch-placeholder" style="min-height:160px">Table of files</div>
+        </div>
+      </div>
+    </div>
+  </main>
+</template>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+  const state_sections = [...document.querySelectorAll('[data-state]')];
+  const shown_section = () => state_sections.find(section => !section.hidden);
+  // Copy the template into each state that names one. A part with data-only stays only in the states that it names.
+  state_sections.forEach(section => {
+    const state = section.dataset.state;
+    if (!section.dataset.template) return;
+    section.innerHTML = document.getElementById(section.dataset.template).innerHTML.replaceAll('__state__', state);
+    section.querySelectorAll('[data-only]').forEach(part => { if (!part.dataset.only.split(' ').includes(state)) part.remove(); });
+    section.querySelectorAll('[data-open-in]').forEach(layer => { if (layer.dataset.openIn.split(' ').includes(state)) layer.setAttribute('data-open', ''); });
+  });
+  // A control with data-go opens a state. A layer that the kit closes in place sends the sketch to the state in data-back.
+  function sync_address() {
+    const section = shown_section(), layer = section.querySelector('[data-open]');
+    if (!layer || !section.dataset.back) return;
+    if (layer.matches('dialog') ? !layer.open : layer.hidden) location.hash = section.dataset.back;
+  }
+  document.addEventListener('click', event => {
+    const opener = event.target.closest('[data-go]');
+    if (opener && opener.dataset.go !== shown_section().dataset.state) location.hash = opener.dataset.go; else sync_address();
+  });
+  document.addEventListener('keydown', sync_address);
+  document.addEventListener('close', sync_address, true);
+  // The group, the kind and the check boxes work in place in each state.
+  function show_kind(section, kind) {
+    const button = section.querySelector(`.doc_kinds [data-kind="${kind}"]`);
+    section.querySelectorAll('.doc_kinds button').forEach(other => { if (other === button) other.setAttribute('aria-current', 'true'); else other.removeAttribute('aria-current'); });
+    section.querySelector('[data-kind_field]').value = kind;
+    const own = section.querySelector(`[data-panel="${kind}"]`);
+    section.querySelectorAll('[data-panel]').forEach(panel => { panel.hidden = panel !== (own || section.querySelector('[data-panel="any"]')); });
+    section.querySelector('[data-kind_name]').textContent = button.textContent;
+  }
+  function show_group(section, group) {
+    section.querySelector(`input[value="${group}"]`).checked = true;
+    const kinds = [...section.querySelectorAll('.doc_kinds button')];
+    kinds.forEach(button => { button.hidden = group !== 'all' && button.dataset.group !== group; });
+    section.querySelectorAll('[data-kind_field] option').forEach(option => { option.hidden = group !== 'all' && option.dataset.group !== group; });
+    const current = kinds.find(button => button.hasAttribute('aria-current') && !button.hidden);
+    show_kind(section, (current || kinds.find(button => !button.hidden)).dataset.kind);
+  }
+  function show_count(section) {
+    const rows = [...section.querySelectorAll('[data-row]')], count = rows.filter(row => row.checked).length;
+    section.querySelectorAll('[data-all]').forEach(all => { all.checked = count === rows.length; all.indeterminate = count > 0 && count < rows.length; });
+    section.querySelector('[data-count]').textContent = `${count} selected`;
+    section.querySelector('.doc_bar').toggleAttribute('data-shown', count > 0);
+  }
+  state_sections.forEach(section => {
+    const state = section.dataset.state;
+    if (state === 'selected') section.querySelectorAll('[data-row]').forEach((row, at) => { row.checked = at < 2; });
+    show_group(section, state === 'group-chosen' ? 'tax' : 'all');
+    if (state === 'empty') show_kind(section, 'letters');
+    show_count(section);
+  });
+  document.addEventListener('click', event => {
+    const section = event.target.closest('[data-state]');
+    if (!section) return;
+    const kind = event.target.closest('.doc_kinds [data-kind]');
+    if (kind) show_kind(section, kind.dataset.kind);
+    if (event.target.closest('[data-clear]')) { section.querySelectorAll('[data-row]').forEach(row => { row.checked = false; }); show_count(section); }
+  });
+  document.addEventListener('change', event => {
+    const section = event.target.closest('[data-state]'), field = event.target;
+    if (field.matches('.sketch-segmented input')) show_group(section, field.value);
+    if (field.matches('[data-kind_field]')) show_kind(section, field.value);
+    if (field.matches('[data-all]')) { section.querySelectorAll('[data-row]').forEach(row => { row.checked = field.checked; }); show_count(section); }
+    if (field.matches('[data-row]')) show_count(section);
+    if (field.matches('[data-toast_field]')) sketchToast(`${field.dataset.toast_field} ${field.value} (sample)`);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || shown_section().querySelector('.sketch-menu:not([hidden])')) return;
+    shown_section().querySelectorAll('[data-row]').forEach(row => { row.checked = false; });
+    show_count(shown_section());
+  });
+  initSketch();
+</script>

@@ -1,0 +1,115 @@
+<!doctype html>
+<!--
+  Best for: a visitor of a public site accepts, refuses or chooses the purposes for which the site stores data, without leaving the page.
+  Row opens: no rows. The bar holds one decision, and it holds no records.
+  Related: settings/notification-settings is a page of choices for a signed-in member. This pattern is one bar over a public page.
+  The bar floats over the foot of the page, in the middle. It holds one line: a bold name, one sentence, a link to the notice, then 2 equal soft buttons and a quiet button with an icon.
+  The quiet button changes the content of the same bar to a question, one checkbox for each purpose and one main button. The bar keeps its place and its height.
+  Transition values, from transitions.json. The file is empty: no transition of the bar was tied to a step. Each change shows at once.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cookie consent bar</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* The bar floats over the foot of the page. It covers the page and moves no part of it. */
+  [data-sketch] .consent { position: fixed; z-index: 30; left: 50%; bottom: 16px; translate: -50%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; width: min(980px, calc(100% - 32px)); min-height: 60px; margin: 0; padding: 8px 12px 8px 16px; background: var(--sketch-page); border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); }
+  [data-sketch] .consent p { margin: 0; flex: 1 1 280px; }
+  [data-sketch] .consent_choices { display: flex; flex: 1 1 280px; flex-wrap: wrap; align-items: center; gap: 0 4px; margin: 0; padding: 0; border: 0; min-width: 0; }
+  [data-sketch] .consent_choices legend { float: left; margin-right: 12px; padding: 0; font-weight: 600; }
+  [data-sketch] .consent_choices .sketch-choice { flex: none; margin: 0; align-items: center; padding-inline: 8px; white-space: nowrap; }
+  [data-sketch] .consent_actions { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+  /* New component: sketch-button soft. A lighter button. A wash and no line. "quiet" has no wash until the pointer is on it. "pill" gives a button round ends. */
+  [data-sketch] .sketch-button.soft { background: var(--sketch-wash); color: var(--sketch-ink); border-color: transparent; }
+  [data-sketch] .sketch-button.quiet { background: none; color: var(--sketch-ink); border-color: transparent; }
+  [data-sketch] .sketch-button:is(.soft, .quiet):hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+  [data-sketch] .sketch-button.pill { border-radius: 22px 20px 23px 19px / 20px 23px 19px 22px; }
+  /* A part of a different pattern is a plain box with the name of that part. */
+  [data-sketch] .page_part { display: grid; place-items: center; margin: 0; min-height: calc(100vh - 64px); padding: 16px; text-align: center; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); }
+</style>
+<body data-sketch>
+<section data-state="banner">
+  <main class="sketch-main"><p class="page_part">The page. Not a part of this pattern.</p></main>
+  <div class="consent" role="region" aria-label="Cookie consent">
+    <p><strong>Cookie consent</strong> [Product] uses cookies to give each visitor a page that fits them. <a href="#banner" data-sketch-toast="Cookie notice page (sample)">Cookie notice</a></p>
+    <div class="consent_actions">
+      <button type="button" class="sketch-button soft pill" data-decide="All purposes accepted (sample)">Accept all</button>
+      <button type="button" class="sketch-button soft pill" data-decide="All optional purposes refused (sample)">Reject all</button>
+      <button type="button" class="sketch-button quiet pill" data-go="customize-open" data-key="first"><i data-icon="edit"></i>Customize</button>
+    </div>
+  </div>
+</section>
+
+<section data-state="customize-open">
+  <main class="sketch-main"><p class="page_part">The page. Not a part of this pattern.</p></main>
+  <form class="consent" aria-label="Cookie consent">
+    <fieldset class="consent_choices">
+      <legend>What can we use data for?</legend>
+      <label class="sketch-choice"><input type="checkbox" checked disabled data-key="first"> Essential, always on</label>
+      <label class="sketch-choice"><input type="checkbox" name="functional"> Functional</label>
+      <label class="sketch-choice"><input type="checkbox" name="analytics"> Analytics</label>
+      <label class="sketch-choice"><input type="checkbox" name="advertising"> Advertising</label>
+    </fieldset>
+    <div class="consent_actions"><button type="button" class="sketch-button pill" data-send>Confirm changes</button></div>
+  </form>
+</section>
+
+<section data-state="purpose-on">
+  <main class="sketch-main"><p class="page_part">The page. Not a part of this pattern.</p></main>
+  <form class="consent" aria-label="Cookie consent">
+    <fieldset class="consent_choices">
+      <legend>What can we use data for?</legend>
+      <label class="sketch-choice"><input type="checkbox" checked disabled> Essential, always on</label>
+      <label class="sketch-choice"><input type="checkbox" name="functional"> Functional</label>
+      <label class="sketch-choice"><input type="checkbox" name="analytics" checked> Analytics</label>
+      <label class="sketch-choice"><input type="checkbox" name="advertising"> Advertising</label>
+    </fieldset>
+    <div class="consent_actions"><button type="button" class="sketch-button pill" data-send>Confirm changes</button></div>
+  </form>
+</section>
+
+<section data-state="closed">
+  <main class="sketch-main"><p class="page_part">The page. Not a part of this pattern.</p></main>
+</section>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+  const sections = [...document.querySelectorAll('[data-state]')];
+  const section_of = state => sections.find(section => section.dataset.state === state);
+  const shown_section = () => sections.find(section => !section.hidden);
+  let focus_selector = null;
+  const go = (state, selector) => { focus_selector = selector; location.hash = state; };
+
+  document.addEventListener('click', event => {
+    const control = event.target.closest('[data-go]');
+    if (control) go(control.dataset.go, `[data-key="${control.dataset.key}"]`);
+    // A decision closes the bar. The toast names the decision, because the sketch stores no choice.
+    const decision = event.target.closest('[data-decide]');
+    if (decision) { go('closed', null); sketchToast(decision.dataset.decide); }
+  });
+  // A purpose changes in place. The state is purpose-on while one optional purpose is checked.
+  document.addEventListener('change', event => {
+    const box = event.target.closest('.consent input[name]');
+    if (!box) return;
+    const values = [...box.form.querySelectorAll('input[name]')].map(input => [input.name, input.checked]);
+    const next = section_of(values.some(([, checked]) => checked) ? 'purpose-on' : 'customize-open');
+    values.forEach(([name, checked]) => { next.querySelector(`input[name="${name}"]`).checked = checked; });
+    go(next.dataset.state, `input[name="${box.name}"]`);
+  });
+  // A sandboxed frame does not send the submit event. So the send button calls the code.
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-send]');
+    if (!button) return;
+    const chosen = [...button.closest('form').querySelectorAll('input[name]:checked')].map(input => input.name);
+    go('closed', null);
+    sketchToast(`Saved: essential${chosen.map(name => `, ${name}`).join('')} (sample)`);
+  });
+  addEventListener('hashchange', () => {
+    if (focus_selector) shown_section().querySelector(focus_selector)?.focus();
+    focus_selector = null;
+  });
+</script>
+</body>
+</html>

@@ -4,7 +4,7 @@ import re
 import unittest
 
 ROOT = pathlib.Path(__file__).parents[1]
-SCROLLER = ROOT / "library" / "content" / "day-grid-scroller"
+SCROLLER = ROOT / "library" / "analytics" / "day-grid-scroller"
 
 
 class DayGridScrollerTest(unittest.TestCase):

@@ -16,7 +16,7 @@ except ImportError:
     sync_playwright = None
 
 ROOT = pathlib.Path(__file__).parents[1]
-SKETCH = (ROOT / "library" / "content" / "day-grid-scroller" / "sketch.html").as_uri()
+SKETCH = (ROOT / "library" / "analytics" / "day-grid-scroller" / "sketch.html").as_uri()
 REQUIRED = os.environ.get("REQUIRE_BROWSER_TESTS") == "1"
 STATES = ("newest", "oldest", "focused", "short", "hover")
 SIZES = ((390, 844), (844, 390), (820, 1180), (1280, 800), (1920, 1080),

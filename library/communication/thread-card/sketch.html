@@ -1,0 +1,141 @@
+<!doctype html>
+<!--
+  Best for: a team chat with busy channels. In the channel, a person sees which message has a thread, how active the thread is, and its last reply.
+  Row opens: in a pane. A click on the card opens its thread in a pane at the right of the channel.
+  Related: communication/channel-thread-panel is the library pattern that this part comes from. It draws the message above the card and the pane with the thread. communication/reply-list shows the replies in place under a comment, with no card. the kit class for a quoted message joins a reply to an earlier message in the thread.
+  Transition values, from transitions.json: the file has no record. The mark and the newest reply show at once, 0 ms. estimated.
+  New components, for a later kit issue: none.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thread card sketch</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* A box with the class pattern_part stands for a part that another pattern draws. It names the part and that pattern. */
+  [data-sketch] .pattern_part { display: grid; gap: 2px; place-content: center; justify-items: center; min-width: 200px; padding: 16px; text-align: center; }
+  [data-sketch] .pattern_part > * { padding: 0 8px; background: var(--sketch-page); }
+  [data-sketch] .pattern_part b { color: var(--sketch-ink); }
+  /* A small box of the same kind, for a part in a line. */
+  [data-sketch] .pattern_part.small { display: inline-grid; min-width: 0; min-height: 32px; padding: 2px 4px; font-size: 13px; }
+  /* A title with the class pattern_hidden_title names the page. Only a screen reader reads it. */
+  [data-sketch] .pattern_hidden_title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  [data-sketch] .sketch-main.dp_column { max-width: 784px; padding-block: 24px 64px; }
+  [data-sketch] .dp_page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  [data-sketch] .dp_page p { margin: 0; overflow-wrap: anywhere; }
+  /* The card: the thread name and the link on the first line, and the last reply or a note on the second line. The link covers the card. */
+  [data-sketch] .ct_card { justify-self: start; position: relative; max-width: min(100%, 520px); padding: 8px 12px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); }
+  [data-sketch] .ct_card:hover { background: var(--sketch-wash); }
+  [data-sketch] .ct_card:has(.ct_card_link:focus-visible) { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
+  [data-sketch] .ct_card_head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; margin: 0; }
+  /* The mark of new replies does not make the first line of the card higher. */
+  [data-sketch] .ct_card_head > .sketch-badge { margin-block: -4px; }
+  [data-sketch] .ct_card_name { font-weight: 600; overflow-wrap: anywhere; }
+  [data-sketch] .sketch-main .ct_card .ct_card_link { display: inline; min-width: 0; min-height: 0; font-weight: 600; white-space: nowrap; text-decoration: none; }
+  [data-sketch] .ct_card_label { text-decoration: underline; text-decoration-color: var(--sketch-muted); }
+  [data-sketch] .ct_card_link::after { content: ""; position: absolute; inset: 0; border-radius: var(--sketch-wobble); }
+  [data-sketch] .ct_card_link:focus-visible { outline: 0; }
+  [data-sketch] .ct_card_link > .sketch-icon { width: 14px; height: 14px; vertical-align: -2px; }
+  [data-sketch] .ct_card_last { display: flex; align-items: baseline; gap: 10px; min-width: 0; min-height: 22px; margin: 0; }
+  /* The last reply stays on one line. A note, such as the note of an empty thread, goes on to the next line. */
+  [data-sketch] .ct_card_text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  [data-sketch] .ct_card_words { min-width: 0; }
+  [data-sketch] .ct_card_age { flex: none; font-size: 13px; color: var(--sketch-muted); white-space: nowrap; }
+  /* A thin line starts under the message, goes down, and turns with a round corner to the middle of the card. */
+  [data-sketch] .tc_row { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 0 12px; }
+  [data-sketch] .tc_row > .pattern_part { grid-column: 1 / -1; }
+  [data-sketch] .tc_wire { justify-self: start; width: 28px; height: 50%; margin-left: calc(20px - var(--sketch-stroke) / 2); border: solid var(--sketch-muted); border-width: 0 0 var(--sketch-stroke) var(--sketch-stroke); border-bottom-left-radius: 10px; pointer-events: none; }
+  [data-sketch] .tc_row .ct_card { margin-top: 8px; }
+</style>
+<body data-sketch>
+
+<section data-state="count">
+  <div data-screen="part" data-show="count"></div>
+</section>
+<section data-state="last-reply">
+  <div data-screen="part" data-show="last"></div>
+</section>
+<section data-state="empty">
+  <div data-screen="part" data-show="empty"></div>
+</section>
+<section data-state="unread">
+  <div data-screen="part" data-show="unread"></div>
+</section>
+
+<!-- A plain box stands for the message. Under it, the card of its thread, with a thin line from the message to the card. -->
+<template id="part">
+<main class="sketch-main dp_column">
+  <div class="dp_page">
+    <h1 class="pattern_hidden_title">Thread card</h1>
+    <div class="tc_row">
+      <div class="sketch-placeholder pattern_part"><b>Message</b><span>Pattern: communication/channel-thread-panel</span></div>
+      <i class="tc_wire" aria-hidden="true"></i>
+      <div class="ct_card">
+        <p class="ct_card_head"><span class="ct_card_name">Seed order</span><a class="ct_card_link" href="#" data-sketch-toast="The thread opens in a pane. Pattern: communication/channel-thread-panel"><span class="ct_card_label"><span data-part="count">4 messages</span><span data-part="!count">See thread</span></span> <i data-icon="chevron-right"></i></a><span class="sketch-badge strong" data-part="unread">2 new</span></p>
+        <p class="ct_card_last"><span class="ct_card_words" data-part="count">There are no recent messages in this thread.</span><span class="ct_card_text" data-part="last">Ines Moreau: The order closes on Friday. Add your seed to the list today.</span><span class="ct_card_text" data-part="unread">Ravi Shah: I added 2 sorts of peas and one sort of chard.</span><span class="ct_card_words" data-part="empty">There are no messages in this thread yet.</span><span class="ct_card_age" data-part="count">5 d ago</span><span class="ct_card_age" data-part="last">12 min ago</span><span class="ct_card_age" data-part="unread">now</span></p>
+      </div>
+    </div>
+  </div>
+</main>
+</template>
+
+<script>
+/* Screens of a pattern sketch. This script runs before the kit script.
+   A block with data-screen takes a copy of the <template> with that id. Its data-show names the parts that the state shows.
+   In a template, data-part="name" shows an element only with that part, and "!name" only without it. On a menu, a popover or a
+   dialog, the part opens it. data-select-in="name" selects a tab or an option, data-current-in="name" marks the open row, and
+   data-off-in="name" clears a checkbox, and data-check-in="name" chooses a radio. A tab that is a link, and a button or an option with data-go, change the state.
+   A block with data-toast shows that toast when its state opens. */
+(() => {
+  const has_part = (shown, names) => {
+    const list = names.split(' '), wanted = list.filter(name => name[0] !== '!');
+    return list.every(name => name[0] !== '!' || !shown.includes(name.slice(1))) && (!wanted.length || wanted.some(name => shown.includes(name)));
+  };
+  document.querySelectorAll('[data-screen]').forEach((block, index) => {
+    const copy = document.getElementById(block.dataset.screen).content.cloneNode(true);
+    const shown = (block.dataset.show || '').split(' ');
+    ['id', 'name', 'aria-controls', 'aria-labelledby', 'data-sketch-popover', 'data-sketch-open'].forEach(name =>
+      copy.querySelectorAll(`[${name}]`).forEach(node => node.setAttribute(name, `s${index}_${node.getAttribute(name)}`)));
+    copy.querySelectorAll('[data-part]').forEach(part => {
+      const on = has_part(shown, part.dataset.part);
+      if (part.matches('.sketch-menu, .sketch-popover, dialog')) part.toggleAttribute('data-open', on);
+      else part.hidden = !on;
+    });
+    copy.querySelectorAll('[data-select-in]').forEach(node => {
+      if (!has_part(shown, node.dataset.selectIn)) return;
+      if (node.matches('option')) { node.setAttribute('selected', ''); return; }
+      node.parentElement.querySelectorAll('[aria-selected]').forEach(other => other.setAttribute('aria-selected', 'false'));
+      node.setAttribute('aria-selected', 'true');
+    });
+    copy.querySelectorAll('[data-current-in]').forEach(node => { if (has_part(shown, node.dataset.currentIn)) node.setAttribute('aria-current', 'true'); });
+    copy.querySelectorAll('[data-off-in]').forEach(box => { if (has_part(shown, box.dataset.offIn)) box.checked = false; });
+    copy.querySelectorAll('[data-check-in]').forEach(box => { if (has_part(shown, box.dataset.checkIn)) box.setAttribute('checked', ''); });
+    block.append(copy);
+  });
+  /* The kit selects a clicked tab in the state that the reader leaves. Each state gets its own tab and option back. */
+  const link_tabs = [...document.querySelectorAll('a[role="tab"]')].map(tab => [tab, tab.getAttribute('aria-selected') === 'true']);
+  addEventListener('hashchange', () => {
+    link_tabs.forEach(([tab, chosen]) => tab.setAttribute('aria-selected', String(chosen)));
+    const block = document.querySelector(`[data-state="${location.hash.slice(1)}"] [data-screen][data-toast]`);
+    const toast = document.querySelector('.sketch-toast');
+    if (block) sketchToast(block.dataset.toast); else if (toast) toast.hidden = true;
+  });
+  /* The capture phase keeps the kit from pressing a chip in the state that the reader leaves.
+     A sample link with the address "#" leads nowhere, so it keeps the state. Without this, it opens the first state. */
+  document.addEventListener('click', event => {
+    if (event.target.closest('a[href="#"]')) event.preventDefault();
+    const button = event.target.closest('button[data-go]');
+    if (!button) return;
+    event.stopPropagation();
+    location.hash = button.dataset.go;
+  }, true);
+  document.addEventListener('change', event => {
+    const to = event.target.selectedOptions?.[0].dataset.go;
+    if (!to) return;
+    event.target.selectedIndex = Math.max(0, [...event.target.options].findIndex(option => option.defaultSelected));
+    location.hash = to;
+  });
+})();
+</script>
+<script src="../../../assets/sketch.js"></script>

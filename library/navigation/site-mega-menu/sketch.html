@@ -1,0 +1,395 @@
+<!doctype html>
+<!--
+  Best for: a visitor of a large public site finds a product, a use case, a resource or a company page from the header.
+  Row opens: no rows. The menu holds links to pages, and it holds no records.
+  Related: navigation/site-mega-menu is the phone form of the same menu. navigation/site-directory-footer lists the same pages at the end of the page.
+  The header holds the logo, the groups in the middle and the account actions at the end. A group with a chevron opens a panel. A group with no chevron is a link.
+  The panel hangs from the header at the full width and covers the page. The page under it does not move.
+  The 4 panels are 4 layouts: a lead column with a 2 by 2 grid, 2 columns of large links with a short list, 3 columns with a foot row, and a lead with 2 short lists and a foot row.
+  Transition values, from transitions.json:
+  - menu-open: the panel plays scaleIn in 250 ms, cubic-bezier(0.2, 1, 0.4, 1). measured.
+  - menu-switch, menu-switch-resources, menu-switch-about: the new content plays fadeIn in 175 ms, ease. measured.
+  - closed: the panel goes at once in the sketch.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site mega menu</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  [data-sketch] .site { position: relative; min-height: 100vh; display: grid; grid-template: auto 1fr / minmax(0, 1fr); }
+  [data-sketch] .site_head_box { position: relative; z-index: 2; }
+  [data-sketch] .site_head { position: relative; z-index: 2; gap: 4px 16px; background: var(--sketch-page); }
+  [data-sketch] .site_groups { display: flex; flex: 1; justify-content: center; gap: 4px; min-width: 0; overflow-x: auto; }
+  [data-sketch] .site_groups > a { padding: 0 12px; white-space: nowrap; }
+  [data-sketch] .site_head a { text-decoration: none; }
+  /* New component: sketch-nav-trigger. A header button with a chevron that opens a panel. Open is the wash pill and the chevron up. */
+  [data-sketch] .sketch-nav-trigger { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 12px; background: none; border: 0; border-radius: 22px 20px 23px 19px / 20px 23px 19px 22px; white-space: nowrap; cursor: pointer; }
+  [data-sketch] .sketch-nav-trigger:hover { background: var(--sketch-wash); }
+  [data-sketch] .sketch-nav-trigger[aria-expanded="true"], [data-sketch] .sketch-nav-trigger[aria-expanded="true"]:hover { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+  [data-sketch] .sketch-nav-trigger[aria-expanded="true"] .sketch-icon { rotate: 180deg; }
+  /* New component: sketch-button soft. A lighter button. A wash and no line. "pill" gives a button round ends. */
+  [data-sketch] .sketch-button.soft { background: var(--sketch-wash); color: var(--sketch-ink); border-color: transparent; }
+  [data-sketch] .sketch-button.soft:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+  [data-sketch] .sketch-button.pill { border-radius: 22px 20px 23px 19px / 20px 23px 19px 22px; }
+  /* New component: sketch-icon-button soft. A round icon button on a wash, such as the arrow after a large link. */
+  [data-sketch] .sketch-icon-button.soft { width: 32px; height: 32px; border-radius: 50%; background: var(--sketch-wash); }
+
+  /* The panel hangs from the header and covers the page. */
+  [data-sketch] .mega { position: absolute; z-index: 1; left: 0; right: 0; top: 100%; max-height: calc(100vh - 100%); overflow-y: auto; background: var(--sketch-page); border: var(--sketch-stroke) solid var(--sketch-ink); border-top: 0; border-radius: 0 0 14px 10px / 0 0 10px 14px; transform-origin: top center; }
+  [data-sketch] .mega_cols { display: grid; grid-template-columns: minmax(0, 1fr); }
+  [data-sketch] .mega_cell { display: grid; align-content: start; gap: 4px; padding: 24px 16px; border-top: 1px solid var(--sketch-muted); min-width: 0; }
+  [data-sketch] .mega_cols > .mega_cell:first-child { border-top: 0; }
+  [data-sketch] .mega_title { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.3; }
+  [data-sketch] .mega_title.large { font-size: 20px; }
+  [data-sketch] .mega p { margin: 0; max-width: 36ch; }
+  [data-sketch] .mega_label { margin: 20px 0 0; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--sketch-muted); }
+  [data-sketch] .mega_cell > .mega_label:first-child { margin-top: 0; }
+  [data-sketch] .mega_links { display: grid; margin: 0; padding: 0; list-style: none; }
+  [data-sketch] .mega a { display: inline-flex; align-items: center; gap: 6px; min-width: 44px; min-height: 44px; text-decoration: none; }
+  [data-sketch] .mega a:hover { text-decoration: underline; }
+  [data-sketch] .mega_links .sketch-icon { width: 16px; height: 16px; }
+  /* A large link: a title with its line of words below it. The whole block is the link. */
+  [data-sketch] a.mega_big { display: grid; gap: 2px; align-content: center; padding: 8px 0; }
+  [data-sketch] a.mega_big:hover { text-decoration: none; }
+  [data-sketch] a.mega_big:hover .mega_title { text-decoration: underline; }
+  [data-sketch] .mega_rows { display: grid; margin: 16px 0; padding: 0; list-style: none; border-bottom: 1px solid var(--sketch-muted); }
+  [data-sketch] .mega_rows > li { border-top: 1px solid var(--sketch-muted); }
+  [data-sketch] .mega_rows .mega_title { font-size: 16px; }
+  [data-sketch] .mega_foot { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--sketch-muted); }
+  [data-sketch] .mega_foot a { gap: 10px; }
+  /* A part of a different pattern is a plain box with the name of that part. */
+  [data-sketch] .page_part { display: grid; place-items: center; margin: 24px 16px; min-height: 320px; padding: 16px; text-align: center; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); }
+
+  @keyframes scaleIn { from { opacity: 0; transform: scaleY(.96); } }
+  @keyframes fadeIn { from { opacity: 0; } }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] [data-from="closed"] .mega { animation: scaleIn 250ms cubic-bezier(0.2, 1, 0.4, 1); }
+    [data-sketch] [data-from="open"] .mega > * { animation: fadeIn 175ms ease; }
+  }
+
+  @media (min-width: 1000px) {
+    [data-sketch] .site_head { padding: 8px 32px; flex-wrap: nowrap; }
+    [data-sketch] .mega_cols { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    [data-sketch] .mega_cell { padding: 32px; border-top: 0; border-left: 1px solid var(--sketch-muted); }
+    [data-sketch] .mega_cols > .mega_cell:first-child { border-left: 0; }
+    [data-sketch] .mega_grid { grid-column: span 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    [data-sketch] .mega_grid > .mega_cell:nth-child(n+3) { border-top: 1px solid var(--sketch-muted); }
+    [data-sketch] .mega_pair { grid-column: span 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 32px; padding: 32px; }
+    [data-sketch] .mega_foot { padding: 20px 32px; }
+    [data-sketch] .mega_title.large { font-size: 22px; }
+  }
+  @media (max-width: 999px) {
+    /* The source changes to navigation/site-mega-menu here. The sketch keeps the groups in a row that scrolls, and puts the columns of a panel in one column. */
+    [data-sketch] .site_groups { order: 1; flex-basis: 100%; justify-content: start; }
+    [data-sketch] .mega_pair { display: grid; gap: 4px; padding: 16px; }
+  }
+
+  /* Narrow states */
+    /* The phone screen. From 600 px, the sketch keeps the phone width, because the wide form is a different pattern. */
+    [data-sketch] .phone { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); height: 100vh; max-width: 440px; margin: 0 auto; }
+    [data-sketch] .phone_bar { flex-wrap: nowrap; min-height: 61px; padding: 8px 12px 8px 24px; }
+    [data-sketch] .phone_bar a { text-decoration: none; }
+    [data-sketch] .phone_back { gap: 4px; margin-left: -8px; font-size: 18px; }
+    [data-sketch] .phone_body { overflow-y: auto; }
+    /* New component: sketch-nav-rows. Links at the full width with a rule under each. A row that opens a level ends with a chevron. */
+    [data-sketch] .sketch-nav-rows { display: grid; margin: 0; padding: 0; list-style: none; }
+    [data-sketch] .sketch-nav-rows > li { border-bottom: 1px solid var(--sketch-muted); }
+    [data-sketch] .sketch-nav-rows :is(a, button) { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 0 24px; background: none; border: 0; font-size: 16px; text-align: left; text-decoration: none; cursor: pointer; }
+    [data-sketch] .sketch-nav-rows :is(a, button):hover { background: var(--sketch-wash); }
+    [data-sketch] .phone_actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 12px 24px 24px; background: var(--sketch-page); }
+    [data-sketch] .phone_actions > :first-child { grid-column: 1 / -1; }
+    /* A group: a lead block, then one block for each part of the group, with a rule between the blocks. */
+    [data-sketch] .group_block { display: grid; gap: 2px; padding: 24px; border-bottom: 1px solid var(--sketch-muted); }
+    [data-sketch] .group_block p { margin: 0; }
+    [data-sketch] .group_title { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.3; }
+    [data-sketch] .group_title.large { font-size: 18px; }
+    [data-sketch] .group_block a { display: inline-flex; align-items: center; gap: 6px; min-width: 44px; min-height: 44px; text-decoration: none; }
+    [data-sketch] a.group_big { display: grid; gap: 2px; align-content: center; }
+    [data-sketch] .group_big .sketch-icon { width: 16px; height: 16px; margin-left: 4px; }
+    [data-sketch] .group_rows { display: grid; margin: 16px 0 0; padding: 0; list-style: none; }
+    [data-sketch] .group_rows > li { padding: 8px 0; border-top: 1px solid var(--sketch-muted); }
+    [data-sketch] .group_label { margin: 16px 0 0; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--sketch-muted); }
+    [data-sketch] .group_links { display: grid; margin: 0; padding: 0; list-style: none; }
+    [data-sketch] .page_part { display: grid; place-items: center; margin: 24px; min-height: 320px; padding: 16px; text-align: center; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); }
+    @media (min-width: 600px) {
+      [data-sketch] .phone { border-inline: var(--sketch-stroke) solid var(--sketch-ink); }
+</style>
+<body data-sketch>
+<!-- The page script copies the template into each state. The states differ only in the open group. -->
+<section data-state="closed"></section>
+<section data-state="menu-open"></section>
+<section data-state="menu-switch"></section>
+<section data-state="menu-switch-resources"></section>
+<section data-state="menu-switch-about"></section>
+
+<section data-state="drilldown-closed">
+  <div class="phone">
+    <header class="sketch-bar phone_bar" role="banner">
+      <a href="#drilldown-closed" aria-label="[Product] home" data-sketch-toast="Home page (sample)"><strong>[Product]</strong></a><span class="sketch-spacer"></span>
+      <button type="button" class="sketch-icon-button" aria-label="Menu" data-go="drilldown-menu-open" data-key="menu"><i data-icon="menu"></i></button>
+    </header>
+    <main class="phone_body"><p class="page_part">The page. Not a part of this pattern.</p></main>
+  </div>
+</section>
+
+<section data-state="drilldown-menu-open">
+  <div class="phone">
+    <header class="sketch-bar phone_bar"><span class="sketch-spacer"></span>
+      <button type="button" class="sketch-icon-button" aria-label="Close the menu" data-go="drilldown-closed" data-key="menu"><i data-icon="close"></i></button>
+    </header>
+    <nav class="phone_body" aria-label="Main">
+      <ul class="sketch-nav-rows">
+        <li><button type="button" data-go="drilldown-group-open" data-key="group">Product <i data-icon="chevron-right"></i></button></li>
+        <li><a href="#drilldown-closed" data-sketch-toast="Teams page (sample)">Teams</a></li>
+        <li><button type="button" data-sketch-toast="Solutions group (sample). It has the layout of the Product group.">Solutions <i data-icon="chevron-right"></i></button></li>
+        <li><button type="button" data-sketch-toast="Resources group (sample). It has the layout of the Product group.">Resources <i data-icon="chevron-right"></i></button></li>
+        <li><button type="button" data-sketch-toast="Company group (sample). It has the layout of the Product group.">Company <i data-icon="chevron-right"></i></button></li>
+        <li><a href="#drilldown-closed" data-sketch-toast="Pricing page (sample)">Pricing</a></li>
+      </ul>
+    </nav>
+    <div class="phone_actions">
+      <button type="button" class="sketch-button soft pill" data-sketch-toast="Demo (sample)">Try the demo</button>
+      <button type="button" class="sketch-button pill" data-sketch-toast="Sign-up page (sample)">Start free</button>
+      <button type="button" class="sketch-button soft pill" data-sketch-toast="Sign-in page (sample)">Sign in</button>
+    </div>
+  </div>
+</section>
+
+<section data-state="drilldown-group-open">
+  <div class="phone">
+    <header class="sketch-bar phone_bar">
+      <a class="phone_back" href="#drilldown-menu-open" data-go="drilldown-menu-open" data-key="group"><i data-icon="chevron-left"></i>Menu</a><span class="sketch-spacer"></span>
+      <button type="button" class="sketch-icon-button" aria-label="Close the menu" data-go="drilldown-closed" data-key="menu"><i data-icon="close"></i></button>
+    </header>
+    <nav class="phone_body" aria-label="Product">
+      <div class="group_block">
+        <a class="group_big" href="#drilldown-closed" data-sketch-toast="Work platform page (sample)"><span class="group_title large">Work platform</span><span class="sketch-muted">Plan, track and ship the work of a team at each size.</span></a>
+        <ul class="group_rows">
+          <li><a class="group_big" href="#drilldown-closed" data-sketch-toast="Docs page (sample)"><span class="group_title">Docs <i data-icon="arrow-right"></i></span><span class="sketch-muted">Shared pages for a team</span></a></li>
+          <li><a class="group_big" href="#drilldown-closed" data-sketch-toast="Time page (sample)"><span class="group_title">Time <i data-icon="arrow-right"></i></span><span class="sketch-muted">Log hours, send timesheets</span></a></li>
+        </ul>
+      </div>
+      <div class="group_block">
+        <a class="group_big" href="#drilldown-closed" data-sketch-toast="Planning page (sample)"><span class="group_title">Planning</span><span class="sketch-muted">Set goals, plan a quarter and split the work.</span></a>
+        <p class="group_label">Products</p>
+        <ul class="group_links"><li><a href="#drilldown-closed" data-sketch-toast="Boards page (sample)">Boards</a></li><li><a href="#drilldown-closed" data-sketch-toast="Roadmaps page (sample)">Roadmaps</a></li><li><a href="#drilldown-closed" data-sketch-toast="Goals page (sample)">Goals</a></li><li><a href="#drilldown-closed" data-sketch-toast="Calendar page (sample)">Calendar</a></li></ul>
+      </div>
+      <div class="group_block">
+        <a class="group_big" href="#drilldown-closed" data-sketch-toast="Delivery page (sample)"><span class="group_title">Delivery</span><span class="sketch-muted">Run sprints and ship each release on its date.</span></a>
+        <p class="group_label">Products</p>
+        <ul class="group_links"><li><a href="#drilldown-closed" data-sketch-toast="Sprints page (sample)">Sprints</a></li><li><a href="#drilldown-closed" data-sketch-toast="Releases page (sample)">Releases</a></li></ul>
+      </div>
+      <div class="group_block">
+        <a class="group_big" href="#drilldown-closed" data-sketch-toast="Requests page (sample)"><span class="group_title">Requests</span><span class="sketch-muted">Take requests, approve them and send them to a team.</span></a>
+        <p class="group_label">Products</p>
+        <ul class="group_links"><li><a href="#drilldown-closed" data-sketch-toast="Forms page (sample)">Forms</a></li><li><a href="#drilldown-closed" data-sketch-toast="Approvals page (sample)">Approvals</a></li><li><a href="#drilldown-closed" data-sketch-toast="Integrations page (sample)">Integrations</a></li></ul>
+      </div>
+      <div class="group_block">
+        <a class="group_big" href="#drilldown-closed" data-sketch-toast="Insight page (sample)"><span class="group_title">Insight</span><span class="sketch-muted">See where the work is and what holds it.</span></a>
+        <p class="group_label">Products</p>
+        <ul class="group_links"><li><a href="#drilldown-closed" data-sketch-toast="Reports page (sample)">Reports</a></li><li><a href="#drilldown-closed" data-sketch-toast="Dashboards page (sample)">Dashboards</a></li><li><a href="#drilldown-closed" data-sketch-toast="Assistant page (sample)">Assistant</a></li><li><a href="#drilldown-closed" data-sketch-toast="API page (sample)">API</a></li></ul>
+      </div>
+    </nav>
+    <div class="phone_actions">
+      <button type="button" class="sketch-button soft pill" data-sketch-toast="Demo (sample)">Try the demo</button>
+      <button type="button" class="sketch-button pill" data-sketch-toast="Sign-up page (sample)">Start free</button>
+      <button type="button" class="sketch-button soft pill" data-sketch-toast="Sign-in page (sample)">Sign in</button>
+    </div>
+  </div>
+</section>
+
+<template id="page">
+<div class="site">
+  <div class="site_head_box">
+    <header class="sketch-bar site_head" role="banner">
+      <a href="#closed" aria-label="[Product] home" data-sketch-toast="Home page (sample)"><strong>[Product]</strong></a>
+      <nav class="site_groups" aria-label="Main">
+        <button type="button" class="sketch-nav-trigger" data-menu="menu-open">Product <i data-icon="chevron-down"></i></button>
+        <a href="#closed" data-sketch-toast="Teams page (sample)">Teams</a>
+        <button type="button" class="sketch-nav-trigger" data-menu="menu-switch">Solutions <i data-icon="chevron-down"></i></button>
+        <button type="button" class="sketch-nav-trigger" data-menu="menu-switch-resources">Resources <i data-icon="chevron-down"></i></button>
+        <button type="button" class="sketch-nav-trigger" data-menu="menu-switch-about">Company <i data-icon="chevron-down"></i></button>
+        <a href="#closed" data-sketch-toast="Pricing page (sample)">Pricing</a>
+      </nav>
+      <a href="#closed" data-sketch-toast="Sign-in page (sample)">Sign in</a>
+      <button type="button" class="sketch-button pill" data-sketch-toast="Sign-up page (sample)">Start free</button>
+    </header>
+
+    <div class="mega" data-in="menu-open" id="panel___state__">
+      <div class="mega_cols">
+        <div class="mega_cell">
+          <a class="mega_big" href="#closed" data-sketch-toast="Work platform page (sample)"><span class="mega_title large">Work platform</span><span class="sketch-muted" style="font-size:16px">Plan, track and ship the work of a team at each size.</span></a>
+          <ul class="mega_rows">
+            <li><a class="mega_big" href="#closed" data-sketch-toast="Docs page (sample)"><span class="mega_title">Docs</span><span class="sketch-muted">Shared pages for a team</span></a></li>
+            <li><a class="mega_big" href="#closed" data-sketch-toast="Time page (sample)"><span class="mega_title">Time</span><span class="sketch-muted">Log hours, send timesheets</span></a></li>
+          </ul>
+          <div><button type="button" class="sketch-button soft pill" data-sketch-toast="Demo, in a new tab (sample)">Try the demo <i data-glyph="arrow-up-right"></i></button></div>
+        </div>
+        <div class="mega_grid">
+          <div class="mega_cell">
+            <a class="mega_big" href="#closed" data-sketch-toast="Planning page (sample)"><span class="mega_title">Planning</span><span class="sketch-muted">Set goals, plan a quarter and split the work.</span></a>
+            <p class="mega_label">Products</p>
+            <ul class="mega_links"><li><a href="#closed" data-sketch-toast="Boards page (sample)">Boards</a></li><li><a href="#closed" data-sketch-toast="Roadmaps page (sample)">Roadmaps</a></li><li><a href="#closed" data-sketch-toast="Goals page (sample)">Goals</a></li><li><a href="#closed" data-sketch-toast="Calendar page (sample)">Calendar</a></li></ul>
+          </div>
+          <div class="mega_cell">
+            <a class="mega_big" href="#closed" data-sketch-toast="Delivery page (sample)"><span class="mega_title">Delivery</span><span class="sketch-muted">Run sprints and ship each release on its date.</span></a>
+            <p class="mega_label">Products</p>
+            <ul class="mega_links"><li><a href="#closed" data-sketch-toast="Sprints page (sample)">Sprints</a></li><li><a href="#closed" data-sketch-toast="Releases page (sample)">Releases</a></li></ul>
+          </div>
+          <div class="mega_cell">
+            <a class="mega_big" href="#closed" data-sketch-toast="Requests page (sample)"><span class="mega_title">Requests</span><span class="sketch-muted">Take requests, approve them and send them to a team.</span></a>
+            <p class="mega_label">Products</p>
+            <ul class="mega_links"><li><a href="#closed" data-sketch-toast="Forms page (sample)">Forms</a></li><li><a href="#closed" data-sketch-toast="Approvals page (sample)">Approvals</a></li><li><a href="#closed" data-sketch-toast="Integrations page (sample)">Integrations</a></li></ul>
+          </div>
+          <div class="mega_cell">
+            <a class="mega_big" href="#closed" data-sketch-toast="Insight page (sample)"><span class="mega_title">Insight</span><span class="sketch-muted">See where the work is and what holds it.</span></a>
+            <p class="mega_label">Products</p>
+            <ul class="mega_links"><li><a href="#closed" data-sketch-toast="Reports page (sample)">Reports</a></li><li><a href="#closed" data-sketch-toast="Dashboards page (sample)">Dashboards</a></li><li><a href="#closed" data-sketch-toast="Assistant page (sample)">Assistant</a></li><li><a href="#closed" data-sketch-toast="API page (sample)">API</a></li></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mega" data-in="menu-switch" id="panel___state__">
+      <div class="mega_cols">
+        <div class="mega_pair">
+          <a class="mega_big" href="#closed" data-sketch-toast="Software teams page (sample)"><span class="mega_title">Software teams</span><span class="sketch-muted">Spend less time on the plan and more time on the build.</span></a>
+          <a class="mega_big" href="#closed" data-sketch-toast="Design teams page (sample)"><span class="mega_title">Design teams</span><span class="sketch-muted">Keep each brief, review and file in one place.</span></a>
+          <a class="mega_big" href="#closed" data-sketch-toast="Shops page (sample)"><span class="mega_title">Shops</span><span class="sketch-muted">Plan each launch, from the first photo to the first order.</span></a>
+          <a class="mega_big" href="#closed" data-sketch-toast="Support teams page (sample)"><span class="mega_title">Support teams</span><span class="sketch-muted">Turn a request into work that a team can follow.</span></a>
+          <a class="mega_big" href="#closed" data-sketch-toast="Agencies and studios page (sample)"><span class="mega_title">Agencies and studios</span><span class="sketch-muted">Run the work of each client and each project.</span></a>
+          <a class="mega_big" href="#closed" data-sketch-toast="Finance teams page (sample)"><span class="mega_title">Finance teams</span><span class="sketch-muted">Close each month with a list that all can see.</span></a>
+        </div>
+        <div class="mega_cell">
+          <p class="mega_label">And more</p>
+          <ul class="mega_links"><li><a href="#closed" data-sketch-toast="Startups page (sample)">Startups</a></li><li><a href="#closed" data-sketch-toast="Schools page (sample)">Schools</a></li><li><a href="#closed" data-sketch-toast="Research labs page (sample)">Research labs</a></li><li><a href="#closed" data-sketch-toast="Charities page (sample)">Charities</a></li><li><a href="#closed" data-sketch-toast="Builders and architects page (sample)">Builders and architects</a></li><li><a href="#closed" data-sketch-toast="Clinics page (sample)">Clinics</a></li></ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="mega" data-in="menu-switch-resources" id="panel___state__">
+      <div class="mega_cols">
+        <div class="mega_cell">
+          <a class="mega_big" href="#closed" data-sketch-toast="Blog (sample)"><span class="mega_title">Blog</span><span class="sketch-muted">Guides, lessons and stories from teams.</span></a>
+          <p class="mega_label">Jump to</p>
+          <ul class="mega_links"><li><a href="#closed" data-sketch-toast="Topic page (sample)">Starting a team</a></li><li><a href="#closed" data-sketch-toast="Topic page (sample)">Growing a team</a></li><li><a href="#closed" data-sketch-toast="Topic page (sample)">Stories</a></li><li><a href="#closed" data-sketch-toast="Topic page (sample)">Company news</a></li></ul>
+        </div>
+        <div class="mega_cell">
+          <a class="mega_big" href="#closed" data-sketch-toast="Offers page (sample)"><span class="mega_title">Offers</span><span class="sketch-muted">Lower prices on the tools that new teams choose.</span></a>
+          <p class="mega_label">Jump to</p>
+          <ul class="mega_links"><li><a href="#closed" data-sketch-toast="Bundle page (sample)">Starter bundle</a></li><li><a href="#closed" data-sketch-toast="Bundle page (sample)">Growth bundle</a></li><li><a href="#closed" data-sketch-toast="Bundle page (sample)">Shop bundle</a></li></ul>
+        </div>
+        <div class="mega_cell">
+          <a class="mega_big" href="#closed" data-sketch-toast="Tools page (sample)"><span class="mega_title">Tools</span><span class="sketch-muted">Free calculators, templates and lists.</span></a>
+          <p class="mega_label">Jump to</p>
+          <ul class="mega_links"><li><a href="#closed" data-sketch-toast="Tool page (sample)">Template library</a></li><li><a href="#closed" data-sketch-toast="Tool page (sample)">Brief generator</a></li><li><a href="#closed" data-sketch-toast="Tool page (sample)">Capacity calculator</a></li></ul>
+        </div>
+      </div>
+      <div class="mega_foot"><a href="#closed" data-sketch-toast="Release notes (sample)"><span class="mega_title large">Release notes</span><span class="sketch-icon-button soft" aria-hidden="true"><i data-icon="arrow-right"></i></span></a></div>
+    </div>
+
+    <div class="mega" data-in="menu-switch-about" id="panel___state__">
+      <div class="mega_cols">
+        <div class="mega_cell">
+          <a class="mega_big" href="#closed" data-sketch-toast="Our story page (sample)"><span class="mega_title">Our story</span><span class="sketch-muted">Why we build [Product], and the people who build it.</span></a>
+        </div>
+        <div class="mega_cell">
+          <p class="mega_label">Connect</p>
+          <ul class="mega_links"><li><a href="#closed" data-sketch-toast="Events page (sample)">Events</a></li><li><a href="#closed" data-sketch-toast="Partners page (sample)">Partners</a></li><li><a href="#closed" data-sketch-toast="Careers page (sample)">Careers</a></li></ul>
+        </div>
+        <div class="mega_cell">
+          <p class="mega_label">Support</p>
+          <ul class="mega_links"><li><a href="#closed" data-sketch-toast="Help center, in a new tab (sample)">Help center <i data-glyph="arrow-up-right"></i></a></li><li><a href="#closed" data-sketch-toast="Questions page (sample)">Questions</a></li><li><a href="#closed" data-sketch-toast="Move to [Product] page (sample)">Move to [Product]</a></li></ul>
+        </div>
+      </div>
+      <div class="mega_foot"><a href="#closed" data-sketch-toast="Contact page (sample)"><span class="mega_title large">Contact us</span><span class="sketch-icon-button soft" aria-hidden="true"><i data-icon="arrow-right"></i></span></a></div>
+    </div>
+  </div>
+  <main><p class="page_part">The page. Not a part of this pattern.</p></main>
+</div>
+</template>
+
+<script>
+  // More icons than the kit has. The kit draws <i data-glyph="name"></i> from this list.
+  window.sketchGlyphs = { 'arrow-up-right': 'M7 17L17 7M9 7h8v8' };
+</script>
+<script src="../../../assets/sketch.js"></script>
+<script>
+  const sections = [...document.querySelectorAll('[data-state]')].filter(section => ['closed','menu-open','menu-switch','menu-switch-resources','menu-switch-about'].includes(section.dataset.state));
+  const shown_section = () => sections.find(section => !section.hidden);
+  sections.forEach(section => {
+    const state = section.dataset.state;
+    section.innerHTML = document.getElementById('page').innerHTML.replaceAll('__state__', state);
+    section.querySelectorAll('[data-in]').forEach(part => { if (part.dataset.in !== state) part.remove(); });
+    section.querySelectorAll('.sketch-nav-trigger').forEach(trigger => {
+      const open = trigger.dataset.menu === state;
+      trigger.setAttribute('aria-expanded', String(open));
+      if (open) trigger.setAttribute('aria-controls', `panel_${state}`);
+    });
+  });
+
+  // A click on a group opens its panel. A click on the open group, on the page or on a link closes the panel. The focus stays on the same group.
+  let focus_menu = null;
+  let last_state = 'closed';
+  const go = state => { location.hash = state; };
+  document.addEventListener('click', event => {
+    const trigger = event.target.closest('.sketch-nav-trigger');
+    if (trigger) {
+      focus_menu = trigger.dataset.menu;
+      go(trigger.getAttribute('aria-expanded') === 'true' ? 'closed' : trigger.dataset.menu);
+      return;
+    }
+    if (shown_section() && !event.target.closest('.mega, .site_head') && shown_section().dataset.state !== 'closed') go('closed');
+  });
+  document.addEventListener('keydown', event => {
+    if (!shown_section()) return;
+    const open = shown_section().querySelector('.sketch-nav-trigger[aria-expanded="true"]');
+    if (event.key !== 'Escape' || !open) return;
+    focus_menu = open.dataset.menu;
+    go('closed');
+  });
+  // From closed, the panel grows in. From a different group, only the content fades in.
+  const mark_origin = () => {
+    const section = shown_section();
+    if (!section) return;
+    section.dataset.from = last_state === 'closed' ? 'closed' : 'open';
+    last_state = section.dataset.state;
+    if (focus_menu) section.querySelector(`[data-menu="${focus_menu}"]`)?.focus();
+    focus_menu = null;
+  };
+  addEventListener('hashchange', mark_origin);
+
+  initSketch();
+  mark_origin();
+</script>
+</body>
+</html>
+<script>
+/* The narrow states of the menu. A phone form of the same menu. */
+(() => {
+  const shown = () => [...document.querySelectorAll('[data-state]')].find(section => !section.hidden && section.dataset.state.startsWith('drilldown-'));
+  let focus_key = null;
+  document.addEventListener('click', event => {
+    const control = event.target.closest('[data-go]');
+    if (!control || !shown()) return;
+    event.preventDefault();
+    focus_key = control.dataset.key;
+    location.hash = control.dataset.go;
+  });
+  document.addEventListener('keydown', event => {
+    const section = shown();
+    if (!section) return;
+    if (event.key !== 'Escape' || section.dataset.state === 'drilldown-closed') return;
+    focus_key = 'menu';
+    location.hash = 'drilldown-closed';
+  });
+  addEventListener('hashchange', () => {
+    const section = shown();
+    if (!section) return;
+    if (focus_key) section.querySelector(`[data-key="${focus_key}"]`)?.focus();
+    focus_key = null;
+  });
+})();
+</script>

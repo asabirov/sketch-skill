@@ -1,0 +1,147 @@
+<!doctype html>
+<!--
+  Best for: a product where a member answers a post or a comment with one mark, and sees which marks other members gave, without a new comment.
+  Row opens: no rows. A reaction changes its chip in place, and the picker opens at its button.
+  Related: communication/update-feed is the library pattern that this part comes from. It draws the reaction picker. communication/comment-thread shows the same chips in the foot line of a comment. communication/vote-control gives one kind of mark and sorts the comments by it.
+  Transition values, from transitions.json: the file has no record. A chip changes at once, 0 ms. estimated.
+  New components, for a later kit issue: none.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reaction bar sketch</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* A box with the class pattern_part stands for a part that another pattern draws. It names the part and that pattern. */
+  [data-sketch] .pattern_part { display: grid; gap: 2px; place-content: center; justify-items: center; min-width: 200px; padding: 16px; text-align: center; }
+  [data-sketch] .pattern_part > * { padding: 0 8px; background: var(--sketch-page); }
+  [data-sketch] .pattern_part b { color: var(--sketch-ink); }
+  /* A small box of the same kind, for a part in a line. */
+  [data-sketch] .pattern_part.small { display: inline-grid; min-width: 0; min-height: 32px; padding: 2px 4px; font-size: 13px; }
+  /* A title with the class pattern_hidden_title names the page. Only a screen reader reads it. */
+  [data-sketch] .pattern_hidden_title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  [data-sketch] .sketch-main.dp_column { max-width: 784px; padding-block: 24px 64px; }
+  [data-sketch] .dp_page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  [data-sketch] .dp_page p { margin: 0; overflow-wrap: anywhere; }
+  /* The author line of a comment: the avatar, the name, the age, a role mark, and the buttons at the right. */
+  [data-sketch] .dp_by { display: flex; align-items: center; gap: 0 8px; min-height: 44px; margin: 0; font-size: 14px; }
+  [data-sketch] .dp_by > :is(b, .sketch-muted) { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  [data-sketch] .dp_by > b { flex-shrink: 0; max-width: 60%; }
+  [data-sketch] .dp_by > :is(.sketch-badge, .sketch-icon-button, .sketch-avatar) { flex: none; }
+  [data-sketch] .dp_by > .sketch-spacer { flex: 1 0 0; }
+  [data-sketch] .dp_by .sketch-icon-button + .sketch-icon-button { margin: 0 -10px 0 -8px; }
+  [data-sketch] .dp_by .sketch-avatar { width: 32px; height: 32px; font-size: 12px; }
+  /* The foot line of a comment: the marks at the left and the count of the replies at the right. */
+  [data-sketch] .dp_foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 44px; }
+  [data-sketch] .dp_count { font-size: 14px; white-space: nowrap; }
+  [data-sketch] .dp_comment { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 4px 16px 8px; }
+  /* A reaction is an emoji with no word. The sketch has one ink, so each emoji is drawn in grey, with more contrast. Its name is the label of its button. */
+  [data-sketch] .emoji { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; font-style: normal; line-height: 1; filter: grayscale(1) contrast(1.8) brightness(0.72); font-size: 16px; }
+  [data-sketch] .dp_num { font-variant-numeric: tabular-nums; }
+</style>
+<body data-sketch>
+
+<section data-state="bar">
+  <div data-screen="part"></div>
+</section>
+<section data-state="reacted">
+  <div data-screen="part" data-show="reacted"></div>
+</section>
+<section data-state="picker-open">
+  <div data-screen="part" data-show="picker"></div>
+</section>
+<section data-state="reaction-added">
+  <div data-screen="part" data-show="added"></div>
+</section>
+
+<!-- A plain box stands for the comment. Under it, one chip for each kind of reaction, and the button that adds a reaction. The picker is a plain box. -->
+<template id="part">
+<main class="sketch-main dp_column">
+  <div class="dp_page">
+    <h1 class="pattern_hidden_title">Reaction bar</h1>
+    <div class="sketch-placeholder pattern_part"><b>Comment</b><span>Pattern: communication/comment-row</span></div>
+    <div class="dp_foot" role="group" aria-label="Reactions">
+      <button class="sketch-chip" type="button" aria-pressed="false" aria-label="Thumbs up, 6 members" data-name="Thumbs up" data-count="6" data-part="!reacted"><span class="emoji" aria-hidden="true">👍</span><span class="dp_num">6</span></button><button class="sketch-chip" type="button" aria-pressed="true" aria-label="Thumbs up, 6 members" data-name="Thumbs up" data-count="6" data-part="reacted"><span class="emoji" aria-hidden="true">👍</span><span class="dp_num">6</span></button><button class="sketch-chip" type="button" aria-pressed="false" aria-label="Heart, 1 members" data-name="Heart" data-count="1"><span class="emoji" aria-hidden="true">❤️</span><span class="dp_num">1</span></button><button class="sketch-chip" type="button" aria-pressed="false" aria-label="Eyes, 10 members" data-name="Eyes" data-count="10"><span class="emoji" aria-hidden="true">👀</span><span class="dp_num">10</span></button><button class="sketch-chip" type="button" aria-pressed="true" aria-label="Party, 1 member. Take the reaction back" data-go="bar" data-part="added"><span class="emoji" aria-hidden="true">🎉</span><span class="dp_num">1</span></button><button class="sketch-icon-button" type="button" aria-label="Add a reaction" data-sketch-popover="bar_picker"><i data-icon="smile"></i></button>
+    </div>
+    <div class="sketch-popover" id="bar_picker" data-part="picker" role="group" aria-label="Reactions">
+      <div class="sketch-placeholder pattern_part"><b>Reaction picker</b><span>Pattern: communication/update-feed</span></div>
+      <button class="sketch-button secondary" type="button" data-go="reaction-added">Choose Party (sample)</button>
+    </div>
+  </div>
+</main>
+</template>
+
+<script>
+/* Screens of a pattern sketch. This script runs before the kit script.
+   A block with data-screen takes a copy of the <template> with that id. Its data-show names the parts that the state shows.
+   In a template, data-part="name" shows an element only with that part, and "!name" only without it. On a menu, a popover or a
+   dialog, the part opens it. data-select-in="name" selects a tab or an option, data-current-in="name" marks the open row, and
+   data-off-in="name" clears a checkbox, and data-check-in="name" chooses a radio. A tab that is a link, and a button or an option with data-go, change the state.
+   A block with data-toast shows that toast when its state opens. */
+(() => {
+  const has_part = (shown, names) => {
+    const list = names.split(' '), wanted = list.filter(name => name[0] !== '!');
+    return list.every(name => name[0] !== '!' || !shown.includes(name.slice(1))) && (!wanted.length || wanted.some(name => shown.includes(name)));
+  };
+  document.querySelectorAll('[data-screen]').forEach((block, index) => {
+    const copy = document.getElementById(block.dataset.screen).content.cloneNode(true);
+    const shown = (block.dataset.show || '').split(' ');
+    ['id', 'name', 'aria-controls', 'aria-labelledby', 'data-sketch-popover', 'data-sketch-open'].forEach(name =>
+      copy.querySelectorAll(`[${name}]`).forEach(node => node.setAttribute(name, `s${index}_${node.getAttribute(name)}`)));
+    copy.querySelectorAll('[data-part]').forEach(part => {
+      const on = has_part(shown, part.dataset.part);
+      if (part.matches('.sketch-menu, .sketch-popover, dialog')) part.toggleAttribute('data-open', on);
+      else part.hidden = !on;
+    });
+    copy.querySelectorAll('[data-select-in]').forEach(node => {
+      if (!has_part(shown, node.dataset.selectIn)) return;
+      if (node.matches('option')) { node.setAttribute('selected', ''); return; }
+      node.parentElement.querySelectorAll('[aria-selected]').forEach(other => other.setAttribute('aria-selected', 'false'));
+      node.setAttribute('aria-selected', 'true');
+    });
+    copy.querySelectorAll('[data-current-in]').forEach(node => { if (has_part(shown, node.dataset.currentIn)) node.setAttribute('aria-current', 'true'); });
+    copy.querySelectorAll('[data-off-in]').forEach(box => { if (has_part(shown, box.dataset.offIn)) box.checked = false; });
+    copy.querySelectorAll('[data-check-in]').forEach(box => { if (has_part(shown, box.dataset.checkIn)) box.setAttribute('checked', ''); });
+    block.append(copy);
+  });
+  /* The kit selects a clicked tab in the state that the reader leaves. Each state gets its own tab and option back. */
+  const link_tabs = [...document.querySelectorAll('a[role="tab"]')].map(tab => [tab, tab.getAttribute('aria-selected') === 'true']);
+  addEventListener('hashchange', () => {
+    link_tabs.forEach(([tab, chosen]) => tab.setAttribute('aria-selected', String(chosen)));
+    const block = document.querySelector(`[data-state="${location.hash.slice(1)}"] [data-screen][data-toast]`);
+    const toast = document.querySelector('.sketch-toast');
+    if (block) sketchToast(block.dataset.toast); else if (toast) toast.hidden = true;
+  });
+  /* The capture phase keeps the kit from pressing a chip in the state that the reader leaves.
+     A sample link with the address "#" leads nowhere, so it keeps the state. Without this, it opens the first state. */
+  document.addEventListener('click', event => {
+    if (event.target.closest('a[href="#"]')) event.preventDefault();
+    const button = event.target.closest('button[data-go]');
+    if (!button) return;
+    event.stopPropagation();
+    location.hash = button.dataset.go;
+  }, true);
+  document.addEventListener('change', event => {
+    const to = event.target.selectedOptions?.[0].dataset.go;
+    if (!to) return;
+    event.target.selectedIndex = Math.max(0, [...event.target.options].findIndex(option => option.defaultSelected));
+    location.hash = to;
+  });
+})();
+/* A reaction chip takes the reaction of the reader, or gives it back. The kit fills the chip. This script changes its count by 1.
+   data-count is the count without the reader. */
+(() => {
+  const draw = chip => {
+    const mine = chip.getAttribute('aria-pressed') === 'true', count = chip.dataset.count * 1 + (mine ? 1 : 0);
+    chip.querySelector('.dp_num').textContent = count;
+    chip.setAttribute('aria-label', `${chip.dataset.name}, ${count} ${count === 1 ? 'member' : 'members'}`);
+  };
+  document.querySelectorAll('.sketch-chip[data-count]').forEach(draw);
+  document.addEventListener('click', event => {
+    const chip = event.target.closest('.sketch-chip[data-count]');
+    if (chip) draw(chip);
+  });
+})();
+</script>
+<script src="../../../assets/sketch.js"></script>

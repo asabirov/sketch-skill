@@ -2,7 +2,7 @@ import pathlib
 import unittest
 
 ROOT = pathlib.Path(__file__).parents[1]
-PAGER = ROOT / "library" / "content" / "table-pager"
+PAGER = ROOT / "library" / "data" / "table-pager"
 
 
 class TablePagerTest(unittest.TestCase):
@@ -19,7 +19,7 @@ class TablePagerTest(unittest.TestCase):
 
     def test_changelog_describes_the_current_pager(self):
         changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-        line = next(line for line in changelog.splitlines() if "content/table-pager" in line)
+        line = next(line for line in changelog.splitlines() if "data/table-pager" in line)
         self.assertIn("total", line)
         self.assertIn("Previous page", line)
         self.assertIn("Next page", line)

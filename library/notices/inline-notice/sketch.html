@@ -1,0 +1,102 @@
+<!doctype html>
+<!--
+  Best for: a page that tells the person one fact about this page, with at most one action. The fact helps, and the page works without it.
+  Row opens: no rows.
+  Related: onboarding/feature-banner presents a new feature with a picture. onboarding/coachmark-tip points at one part of a screen. notifications/updates-panel lists the news of the whole product. data/empty-state is the body of an empty list.
+  Form line: one sentence, one link and a close button, between the title and the content. Form box: a heading, 1 or 2 sentences and one button, in the section that it is about.
+  Transition values, from transitions.json: the file has no record. The notice shows with the page, and it goes at once. 0 ms. estimated.
+  New components, for a later kit issue: sketch-notice, sketch-link, sketch-button soft.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inline notice</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* New component: sketch-button soft. A lighter button with a wash and no outline, for an action that is not the main one. */
+  [data-sketch] .sketch-button.soft { background: var(--sketch-wash); border-color: transparent; color: var(--sketch-ink); }
+  [data-sketch] .sketch-button.soft:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+  /* New component: sketch-link. A link in a line of text or below a field, with an optional glyph after its words. */
+  [data-sketch] .sketch-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0; border: 0; background: none; text-decoration: underline; text-decoration-color: var(--sketch-muted); text-underline-offset: 3px; cursor: pointer; }
+  [data-sketch] .sketch-link:hover { text-decoration-color: currentColor; }
+  [data-sketch] .sketch-link .sketch-icon { width: 16px; height: 16px; }
+  /* New component: sketch-notice. One line of news with a glyph, a link and a close button. */
+  [data-sketch] .sketch-notice { display: flex; align-items: center; gap: 4px 10px; padding: 0 0 0 14px; border-radius: var(--sketch-wobble); font-size: 14px; }
+  [data-sketch] .sketch-notice > p { margin: 0; padding: 8px 0; }
+  [data-sketch] .sketch-notice > .sketch-link { margin-right: auto; white-space: nowrap; }
+  [data-sketch] .sketch-notice { flex-wrap: wrap; }
+  [data-sketch] .sketch-notice > .sketch-icon-button { margin-left: auto; }
+  [data-sketch] .sketch-notice > .sketch-icon { flex: none; width: 18px; height: 18px; }
+  [data-sketch] .sketch-notice .sketch-link::after { content: "›"; }
+
+  [data-sketch] .notice_head h1 { margin: 0; }
+  [data-sketch] .notice_part { display: grid; gap: 8px; }
+  [data-sketch] .notice_part :is(h2, p) { margin: 0; }
+  [data-sketch] .notice_part > h2 { font-size: 18px; font-weight: 500; }
+  /* The line keeps its glyph, its words and its link in one group, so the close button stays at the top right when the words wrap. */
+  [data-sketch] .notice_line { flex-wrap: nowrap; align-items: start; }
+  [data-sketch] .notice_line > .sketch-icon { margin-top: 13px; }
+  [data-sketch] .notice_words { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; flex: 1; min-width: 0; }
+  [data-sketch] .notice_words > p { margin: 0; padding: 8px 0; }
+  [data-sketch] .notice_box { display: grid; gap: 12px; justify-items: start; padding: 24px; }
+  [data-sketch] .notice_box h3 { margin: 0; font-size: 16px; font-weight: 500; }
+  [data-sketch] .notice_box p { margin: 0; max-width: 68ch; }
+  [data-sketch] .notice_box p a:not(.sketch-button) { display: inline; }
+</style>
+<body data-sketch>
+<section data-state="line"></section>
+<section data-state="box"></section>
+<section data-state="closed"></section>
+
+<template id="page">
+  <main class="sketch-main sketch-stack">
+    <div class="sketch-row notice_head">
+      <h1 tabindex="-1">Backups</h1><span class="sketch-spacer"></span>
+      <button type="button" class="sketch-button soft" data-sketch-toast="Starts a backup (sample)"><i data-icon="plus"></i>New backup</button>
+    </div>
+    <div class="sketch-notice sketch-accent notice_line" role="status" data-only="line">
+      <i data-icon="info"></i>
+      <div class="notice_words">
+        <p>Each plan now keeps the backups of the last 90 days.</p>
+        <button class="sketch-link" type="button" data-sketch-toast="Opens the page of the plans (sample)">See the plans</button>
+      </div>
+      <button class="sketch-icon-button" type="button" aria-label="Close the notice" data-go="closed"><i data-icon="close"></i></button>
+    </div>
+    <div class="notice_part">
+      <h2>Backup places</h2>
+      <p class="sketch-muted">Each backup goes to each place of this list.</p>
+    </div>
+    <section class="sketch-panel sketch-frame notice_box" aria-labelledby="advice___state__" data-only="box">
+      <h3 id="advice___state__">Keep a copy in a second place</h3>
+      <p class="sketch-muted">All your backups are in one place. A second place keeps your data safe if the first place fails. <a href="#box" data-sketch-toast="Opens the help page (sample)">Learn more</a></p>
+      <button type="button" class="sketch-button soft" data-go="closed" data-sketch-toast="Opens the form of a new place. The advice goes when the second place is there (sample)">Add a second place</button>
+    </section>
+    <div class="sketch-placeholder" style="min-height:200px">List of backup places</div>
+  </main>
+</template>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+  const state_sections = [...document.querySelectorAll('[data-state]')];
+  // Copy the page into each state. A part with data-only stays only in the states that it names.
+  state_sections.forEach(section => {
+    const state = section.dataset.state;
+    section.innerHTML = document.getElementById('page').innerHTML.replaceAll('__state__', state);
+    section.querySelectorAll('[data-only]').forEach(part => { if (!part.dataset.only.split(' ').includes(state)) part.remove(); });
+  });
+  // A control with data-go opens a state. The notice is gone then, so the focus goes to the title of the page.
+  // The kit shows the state after the address changes, so the focus moves after that.
+  let focus_title = false;
+  document.addEventListener('click', event => {
+    const opener = event.target.closest('[data-go]');
+    if (!opener) return;
+    focus_title = true;
+    location.hash = opener.dataset.go;
+  });
+  addEventListener('hashchange', () => requestAnimationFrame(() => {
+    if (focus_title) state_sections.find(section => !section.hidden).querySelector('h1').focus();
+    focus_title = false;
+  }));
+  initSketch();
+</script>

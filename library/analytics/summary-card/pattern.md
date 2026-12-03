@@ -3,7 +3,7 @@
 Captured: 2026-11-25, recorded by an agent
 Best for: a small card on an overview page that answers one question about one part of the product, such as "how much of the limit is used" or "how many bills are late", and links to the full page.
 Row opens: no rows. The foot line opens the full page of that part.
-Related: `analytics/account-list` is a card with rows. `analytics/balance-card` is a card with a chart. `analytics/action-row` starts the jobs of the whole product.
+Related: `analytics/account-list` is a card with rows. `analytics/balance-card` is a card with a chart. `navigation/action-row` starts the jobs of the whole product.
 
 ## Scenarios
 

@@ -1,0 +1,110 @@
+<!doctype html>
+<!--
+  Best for: a page that offers a savings or an investment product, where a person wants to see what their own balance earns, and what a higher balance earns.
+  Row opens: no rows.
+  Related: onboarding/feature-intro-benefits is the intro card above this part. analytics/balance-card shows one balance with its change.
+  A card with one slider and 3 facts: the balance, the yield in a year and the estimated earnings in a year. A second card beside it lists what holds the money. A closed line below the 2 cards opens the basis of the estimate.
+  Transition values, from transitions.json: none. The facts change with each step of the handle.
+  New components, for a later kit issue: sketch-range, sketch-tooltip, glyph arrow-up-right.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Earnings estimate slider</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* New component: sketch-range. A slider with a wide handle that has a grip. It is a native range input, so the keyboard and a screen reader work. */
+  [data-sketch] .sketch-range { appearance: none; display: block; width: 100%; height: 44px; margin: 0; background: none; cursor: grab; --grip: radial-gradient(circle, var(--sketch-page) 1.4px, transparent 1.9px); }
+  [data-sketch] .sketch-range::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: var(--sketch-wash); }
+  [data-sketch] .sketch-range::-moz-range-track { height: 8px; border-radius: 4px; background: var(--sketch-wash); }
+  [data-sketch] .sketch-range::-webkit-slider-thumb { appearance: none; width: 46px; height: 28px; margin-top: -10px; border: 0; border-radius: 14px; background: var(--grip) calc(50% - 6px) calc(50% - 3px) / 4px 4px no-repeat, var(--grip) 50% calc(50% - 3px) / 4px 4px no-repeat, var(--grip) calc(50% + 6px) calc(50% - 3px) / 4px 4px no-repeat, var(--grip) calc(50% - 6px) calc(50% + 3px) / 4px 4px no-repeat, var(--grip) 50% calc(50% + 3px) / 4px 4px no-repeat, var(--grip) calc(50% + 6px) calc(50% + 3px) / 4px 4px no-repeat, var(--sketch-ink); }
+  [data-sketch] .sketch-range::-moz-range-thumb { width: 46px; height: 28px; border: 0; border-radius: 14px; background: var(--grip) calc(50% - 6px) calc(50% - 3px) / 4px 4px no-repeat, var(--grip) 50% calc(50% - 3px) / 4px 4px no-repeat, var(--grip) calc(50% + 6px) calc(50% - 3px) / 4px 4px no-repeat, var(--grip) calc(50% - 6px) calc(50% + 3px) / 4px 4px no-repeat, var(--grip) 50% calc(50% + 3px) / 4px 4px no-repeat, var(--grip) calc(50% + 6px) calc(50% + 3px) / 4px 4px no-repeat, var(--sketch-ink); }
+  [data-sketch] .sketch-range:active { cursor: grabbing; }
+  [data-sketch] .sketch-range:focus-visible { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 2px; border-radius: 8px; }
+  /* New component: sketch-tooltip. One short line in a filled label above its control. It shows on the pointer and on the focus, and it lies over the page. */
+  [data-sketch] .sketch-tooltip-anchor { position: relative; display: inline-flex; }
+  [data-sketch] .sketch-tooltip { position: absolute; z-index: 3; bottom: calc(100% + 8px); left: 50%; translate: -50% 0; width: max-content; max-width: min(260px, calc(100vw - 32px)); padding: 6px 12px; border-radius: var(--sketch-wobble); background: var(--sketch-ink); color: var(--sketch-page); font-size: 13px; font-weight: 400; visibility: hidden; }
+  [data-sketch] .sketch-tooltip::after { content: ""; position: absolute; top: 100%; left: 50%; translate: -50% 0; border: 6px solid transparent; border-top-color: var(--sketch-ink); border-bottom: 0; }
+  [data-sketch] .sketch-tooltip-anchor:is(:hover, :focus-within) .sketch-tooltip { visibility: visible; }
+
+  [data-sketch] .es_title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+  [data-sketch] .es_title h1, [data-sketch] .es_title p { margin: 0; }
+  [data-sketch] .sketch-main .es_title a { display: inline; min-height: 0; }
+  [data-sketch] .es_cards { display: grid; gap: 24px; }
+  [data-sketch] .es_card { display: grid; gap: 16px; align-content: start; padding: 24px; }
+  [data-sketch] .es_card h2 { margin: 0; font-size: 18px; }
+  /* The value column has a fixed width, so a longer amount moves nothing. */
+  [data-sketch] .es_facts { display: grid; grid-template-columns: minmax(0, 1fr) 7em; gap: 12px 16px; margin: 0; }
+  [data-sketch] .es_facts dt { display: flex; align-items: center; gap: 4px; }
+  [data-sketch] .es_facts dd { display: flex; align-items: center; justify-content: end; gap: 4px; margin: 0; font-variant-numeric: tabular-nums; }
+  [data-sketch] .es_facts .sketch-icon-button { width: 24px; height: 24px; border-color: transparent; color: var(--sketch-muted); }
+  [data-sketch] .es_facts .sketch-icon-button .sketch-icon, [data-sketch] .es_facts dd .sketch-icon { width: 16px; height: 16px; }
+  [data-sketch] .es_holds { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
+  [data-sketch] .es_holds li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: start; }
+  [data-sketch] .es_holds li > span:last-child { grid-column: 1; color: var(--sketch-muted); }
+  [data-sketch] .es_holds a.sketch-badge { grid-row: span 2; gap: 4px; min-height: 0; text-decoration: none; font-weight: 400; }
+  [data-sketch] .es_holds a.sketch-badge .sketch-icon { width: 12px; height: 12px; }
+  [data-sketch] .es_basis summary { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: var(--sketch-muted); cursor: pointer; list-style: none; }
+  [data-sketch] .es_basis summary::-webkit-details-marker { display: none; }
+  [data-sketch] .es_basis[open] summary .sketch-icon { rotate: 90deg; }
+  [data-sketch] .es_basis p { margin: 0 0 8px; max-width: 70ch; color: var(--sketch-muted); }
+  @media (min-width: 820px) { [data-sketch] .es_cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+<body data-sketch>
+<section data-state="estimate"></section>
+<section data-state="moved" data-value="500000"></section>
+
+<script>
+  window.sketchGlyphs = { 'arrow-up-right': 'M7 17L17 7M9 7h8v8' };
+  const money = n => '$' + Math.round(n).toLocaleString('en-US');
+  const rate = balance => (balance >= 500000 ? 4 : balance >= 100000 ? 3.5 : 3);
+
+  function fill(section) {
+    const id = section.dataset.state;
+    section.innerHTML = `
+      <main class="sketch-main">
+        <div class="es_title"><h1>Savings</h1><p>Questions? <a href="#${id}" data-sketch-toast="Opens a message to the team (sample)">Talk to the team</a></p></div>
+        <div class="sketch-placeholder" style="min-height:120px">Intro card of the product. Pattern: onboarding/feature-intro-benefits</div>
+        <div class="es_cards">
+          <section class="sketch-panel sketch-frame es_card" aria-labelledby="title_${id}">
+            <h2 id="title_${id}">See what a higher balance earns</h2>
+            <input class="sketch-range" type="range" min="67000" max="1000000" step="1000" value="67000" aria-label="Balance" data-balance>
+            <dl class="es_facts">
+              <dt>Balance</dt><dd data-out="balance"></dd>
+              <dt>Highest yield</dt><dd data-out="rate"></dd>
+              <dt>Estimated earnings
+                <span class="sketch-tooltip-anchor"><button type="button" class="sketch-icon-button" aria-label="About the estimate" aria-describedby="tip_${id}"><i data-icon="info"></i></button>
+                <span class="sketch-tooltip" role="tooltip" id="tip_${id}">In one year, at the yield of today</span></span></dt>
+              <dd><i data-glyph="arrow-up-right"></i><span data-out="earn"></span></dd>
+            </dl>
+          </section>
+          <section class="sketch-panel sketch-frame es_card" aria-labelledby="holds_${id}">
+            <h2 id="holds_${id}">Choose what holds your money</h2>
+            <ul class="es_holds">
+              <li><span>Cash fund</span><a class="sketch-badge" href="#${id}" data-sketch-toast="Opens the fund page (sample)">CSHA<i data-icon="external"></i></a><span>Money back the same day</span></li>
+              <li><span>Short bond fund</span><a class="sketch-badge" href="#${id}" data-sketch-toast="Opens the fund page (sample)">SBFB<i data-icon="external"></i></a><span>Money back in 1 to 2 days</span></li>
+              <li><span>State bond ladder</span><a class="sketch-badge" href="#${id}" data-sketch-toast="Opens the bond page (sample)">State bonds<i data-icon="external"></i></a><span>Money back in 1 to 2 days</span></li>
+            </ul>
+          </section>
+        </div>
+        <details class="es_basis"><summary><i data-icon="chevron-right"></i>View the basis of the estimate</summary>
+          <p>The yield is 3.0% below $100,000, 3.5% from $100,000 and 4.0% from $500,000 (sample values).</p>
+          <p>The estimate uses the yield of today for one year. The real earnings can be higher or lower.</p></details>
+      </main>`;
+    const $ = sel => section.querySelector(sel), slider = $('[data-balance]');
+    function draw() {
+      const balance = Number(slider.value), earn = balance * rate(balance) / 100;
+      $('[data-out="balance"]').textContent = money(balance);
+      $('[data-out="rate"]').textContent = rate(balance).toFixed(1) + '%';
+      $('[data-out="earn"]').textContent = money(earn);
+      slider.setAttribute('aria-valuetext', `${money(balance)}, estimated earnings ${money(earn)} in a year`);
+    }
+    slider.addEventListener('input', draw);
+    if (section.dataset.value) slider.value = section.dataset.value;
+    draw();
+  }
+
+  document.querySelectorAll('[data-state]').forEach(fill);
+</script>
+<script src="../../../assets/sketch.js"></script>

@@ -1,0 +1,319 @@
+<!doctype html>
+<!--
+  Best for: a business tool with many kinds of record, where a person goes from any screen to a page or a record by its name, without the menus.
+  Row opens: on the record's own page. The search window closes, and the page of the row shows.
+  Related: settings/add-ons has a search field with a short list below it, for one catalog. layouts/app-frame holds the top bar with the search button.
+  Transition values, from transitions.json. Each value is measured, unless the line says estimated.
+  - search-open: the backdrop goes from clear to dim, animation search-overlay-enter 180 ms, cubic-bezier(0.16, 1, 0.3, 1).
+    The window goes from clear to solid and moves a little down, animation search-card-enter 180 ms, cubic-bezier(0.2, 0, 0, 1). The movement is estimated.
+    The line below the field gets darker when the field gets the focus, border-bottom-color 160 ms, ease-out.
+    The loading rows pulse until the examples show, animation search-pulse 1000 ms, ease.
+    The example words in the empty field change, transform and opacity 300 ms, ease-out. The 3 s between two changes are estimated.
+  - results, no-results and closed: 0 ms. The list changes in place, and the window goes at once. estimated.
+  New components, for a later kit issue: sketch-button quiet, sketch-disc, glyph transfer.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Global search</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* New component: sketch-disc. An icon in a small round wash. It is a mark, not a control. */
+  [data-sketch] .sketch-disc { display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--sketch-wash); }
+  [data-sketch] .sketch-disc .sketch-icon { width: 16px; height: 16px; }
+  /* New component: sketch-button quiet. A text button with no outline and no fill. */
+  [data-sketch] .sketch-button.quiet { padding-inline: 10px; background: none; border-color: transparent; color: var(--sketch-ink); }
+  [data-sketch] .sketch-button.quiet:hover:not(:disabled) { background: var(--sketch-wash); }
+  [data-sketch] .search_top { display: flex; align-items: center; gap: 4px; min-height: 60px; padding: 0 16px; }
+  [data-sketch] .search_top .search_trigger { color: var(--sketch-muted); }
+  [data-sketch] .search_window { width: min(640px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); margin-top: min(12vh, 96px); padding: 0; gap: 0; overflow: hidden; }
+  [data-sketch] .search_window[open] { grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+  [data-sketch] .search_bar { position: relative; display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: var(--sketch-stroke) solid color-mix(in srgb, var(--sketch-ink) 25%, transparent); }
+  [data-sketch] .search_bar.is_focus { border-bottom-color: var(--sketch-ink); }
+  [data-sketch] .search_input { flex: 1; min-width: 0; min-height: 44px; border: 0; outline: 0; background: none; color: inherit; font: inherit; }
+  /* The example words lie on the empty field. A screen reader gets the name of the field, and it does not get these words. */
+  [data-sketch] .search_hint { position: absolute; left: 52px; right: 16px; top: 50%; translate: 0 -50%; display: flex; overflow: hidden; white-space: nowrap; color: var(--sketch-muted); pointer-events: none; }
+  [data-sketch] .search_bar:has(.search_input:not(:placeholder-shown)) .search_hint { display: none; }
+  [data-sketch] .search_slot { display: inline-grid; overflow: hidden; }
+  [data-sketch] .search_slot_item { grid-area: 1 / 1; }
+  [data-sketch] .search_slot_item.is_below { transform: translateY(100%); opacity: 0; }
+  [data-sketch] .search_slot_item.is_above { transform: translateY(-100%); opacity: 0; }
+  /* The row of kinds scrolls sideways. A button at its right end goes to the next kinds, and the last kind in view fades. */
+  [data-sketch] .search_scope_row { display: flex; align-items: center; gap: 4px; padding: 12px 8px 4px 16px; }
+  [data-sketch] .search_scopes { display: flex; flex: 1; gap: 8px; min-width: 0; padding: 4px 0; overflow-x: auto; scrollbar-width: none; }
+  [data-sketch] .search_scopes.has_more { mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent); }
+  [data-sketch] .search_scopes .sketch-chip { flex: none; }
+  [data-sketch] .search_scope_row .sketch-icon-button { flex: none; border-color: transparent; }
+  [data-sketch] .search_scope_row .sketch-icon-button[data-end] { visibility: hidden; }
+  /* The list has a fixed height, so the window keeps its size while the person types. */
+  [data-sketch] .search_list { display: grid; align-content: start; gap: 2px; height: min(296px, 46dvh); box-sizing: border-box; padding: 8px; overflow-y: auto; }
+  [data-sketch] .search_list p { margin: 0; padding: 8px; }
+  [data-sketch] .search_group { font-size: 13px; }
+  [data-sketch] .search_row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0 8px; border: 0; border-radius: var(--sketch-wobble); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  [data-sketch] .search_row > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  [data-sketch] .search_row > .search_action { flex: none; visibility: hidden; font-size: 13px; }
+  [data-sketch] .search_row:is([aria-selected="true"], :hover) { background: var(--sketch-wash); }
+  [data-sketch] .search_row[aria-selected="true"] > .search_action { visibility: visible; }
+  [data-sketch] .search_loading { display: grid; gap: 2px; }
+  [data-sketch] .search_loading > div { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 8px; }
+  [data-sketch] .search_loading i { display: block; height: 12px; width: 48%; border-radius: 6px; background: var(--sketch-wash); }
+  [data-sketch] .search_loading i:first-child { flex: none; width: 24px; height: 24px; border-radius: 50%; }
+  [data-sketch] .search_foot { display: flex; flex-wrap: wrap; gap: 4px 24px; padding: 10px 16px; border-top: var(--sketch-stroke) solid color-mix(in srgb, var(--sketch-ink) 25%, transparent); font-size: 13px; }
+  [data-sketch] .search_foot kbd { display: inline-block; min-width: 20px; margin-right: 4px; padding: 0 4px; border: 1px solid currentColor; border-radius: 4px; font: inherit; text-align: center; }
+  @media (max-width: 599px) { [data-sketch] .search_foot { display: none; } }
+  /* The values of transitions.json. */
+  @keyframes search-overlay-enter { from { opacity: 0; } }
+  @keyframes search-card-enter { from { opacity: 0; transform: translateY(-8px); } }
+  @keyframes search-pulse { 50% { opacity: .35; } }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .search_window.search_enter { animation: search-card-enter 180ms cubic-bezier(0.2, 0, 0, 1); }
+    [data-sketch] .search_window.search_enter::backdrop { animation: search-overlay-enter 180ms cubic-bezier(0.16, 1, 0.3, 1); }
+    [data-sketch] .search_bar { transition: border-bottom-color 160ms ease-out; }
+    [data-sketch] .search_loading i { animation: search-pulse 1000ms ease infinite; }
+    [data-sketch] .search_slot_item { transition: transform 300ms ease-out, opacity 300ms ease-out; }
+    [data-sketch] .search_slot_item.no_motion { transition: none; }
+  }
+</style>
+<body data-sketch>
+<!-- The page script copies the templates into each state. -->
+<section data-state="closed"></section>
+<section data-state="search-open" data-back="closed"></section>
+<section data-state="results" data-back="closed"></section>
+<section data-state="no-results" data-back="closed"></section>
+
+<template id="page">
+  <header class="search_top">
+    <button type="button" class="sketch-button quiet search_trigger" data-opens="search-open"><i data-icon="search"></i>Search for anything</button>
+    <span class="sketch-spacer"></span>
+    <button type="button" class="sketch-button quiet" data-sketch-toast="Opens the menu of the main job (sample)"><i data-glyph="transfer"></i>Move stock</button>
+  </header>
+  <main class="sketch-main"><h1>Home</h1><div class="sketch-placeholder" style="min-height:240px">Page of the product</div></main>
+  <!--window-->
+</template>
+
+<template id="window">
+  <dialog class="sketch-dialog search_window" data-open aria-label="Search">
+    <div class="search_bar">
+      <i data-icon="search"></i>
+      <input class="search_input" type="text" role="combobox" aria-expanded="true" aria-controls="list___state__" aria-label="Search the product" placeholder=" " autocomplete="off">
+      <span class="search_hint" aria-hidden="true"><span class="search_slot"><span class="search_slot_item">Orders over 500</span><span class="search_slot_item is_below"></span></span></span>
+    </div>
+    <div class="search_scope_row"><div class="search_scopes" role="group" aria-label="Kind of result">
+      <button type="button" class="sketch-chip" data-scope="all">All</button>
+      <button type="button" class="sketch-chip" data-scope="pages">Pages</button>
+      <button type="button" class="sketch-chip" data-scope="orders">Orders</button>
+      <button type="button" class="sketch-chip" data-scope="customers">Customers</button>
+      <button type="button" class="sketch-chip" data-scope="invoices">Invoices</button>
+      <button type="button" class="sketch-chip" data-scope="reports">Reports</button>
+      <button type="button" class="sketch-chip" data-scope="team">Team members</button>
+      <button type="button" class="sketch-chip" data-scope="products">Products</button>
+      <button type="button" class="sketch-chip" data-scope="suppliers">Suppliers</button>
+    </div><button type="button" class="sketch-icon-button" aria-label="Next kinds" data-next_kinds><i data-icon="arrow-right"></i></button></div>
+    <div class="search_list" id="list___state__" role="listbox" aria-label="Results">
+      <div class="search_loading" data-part="loading" aria-hidden="true" hidden><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div></div>
+      <div data-part="examples" hidden>
+        <p class="search_group sketch-muted">Examples</p>
+        <button type="button" class="search_row" role="option" data-sketch-toast="Opens the list of recent orders (sample)"><span class="sketch-disc"><i data-icon="calendar"></i></span><span>Recent orders</span><span class="sketch-spacer"></span><span class="search_action">View all</span></button>
+        <button type="button" class="search_row" role="option" data-sketch-toast="Opens the customers with an open invoice (sample)"><span class="sketch-disc"><i data-icon="user"></i></span><span>Customers with an open invoice</span><span class="sketch-spacer"></span><span class="search_action">View all</span></button>
+        <button type="button" class="search_row" role="option" data-sketch-toast="Opens the invoices of Lakeside Books (sample)"><span class="sketch-disc"><i data-icon="copy"></i></span><span>Invoices of Lakeside Books</span><span class="sketch-spacer"></span><span class="search_action">View all</span></button>
+        <button type="button" class="search_row" role="option" data-sketch-toast="Opens Reports (sample)"><span class="sketch-disc"><i data-icon="home"></i></span><span>Reports</span><span class="sketch-spacer"></span><span class="search_action">Open</span></button>
+      </div>
+      <div data-part="results" hidden>
+        <div data-kind="pages"><p class="search_group sketch-muted">Pages</p></div>
+        <div data-kind="orders"><p class="search_group sketch-muted">Orders</p></div>
+        <div data-kind="customers"><p class="search_group sketch-muted">Customers</p></div>
+        <div data-kind="invoices"><p class="search_group sketch-muted">Invoices</p></div>
+      </div>
+      <div data-part="none" hidden>
+        <p>No results for "<span data-typed></span>"</p>
+        <p class="sketch-muted">Check the spelling, or choose a different kind.</p>
+      </div>
+    </div>
+    <footer class="search_foot sketch-muted"><span><kbd>↑</kbd><kbd>↓</kbd>Navigate</span><span><kbd>Enter</kbd>Open page</span><span><kbd>Ctrl</kbd><kbd>Enter</kbd>Open in a new tab</span></footer>
+  </dialog>
+</template>
+
+<script>
+  window.sketchGlyphs = { transfer: 'M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4' };
+</script>
+<script src="../../../assets/sketch.js"></script>
+<script>
+  // Sample records of a small business tool. No value comes from a source.
+  const sample_records = [
+    { kind: 'pages', icon: 'home', name: 'Home', note: 'Page' },
+    { kind: 'pages', icon: 'calendar', name: 'Orders', note: 'Page' },
+    { kind: 'pages', icon: 'user', name: 'Customers', note: 'Page' },
+    { kind: 'pages', icon: 'copy', name: 'Invoices', note: 'Page' },
+    { kind: 'orders', icon: 'calendar', name: 'Order 1042', note: 'Lakeside Books' },
+    { kind: 'orders', icon: 'calendar', name: 'Order 1038', note: 'Pine Street Cafe' },
+    { kind: 'orders', icon: 'calendar', name: 'Order 1031', note: 'Lakeside Books' },
+    { kind: 'customers', icon: 'user', name: 'Lakeside Books', note: '3 orders' },
+    { kind: 'customers', icon: 'user', name: 'Pine Street Cafe', note: '1 order' },
+    { kind: 'customers', icon: 'user', name: 'Oakline Dental', note: '2 orders' },
+    { kind: 'invoices', icon: 'copy', name: 'Invoice 318', note: 'Lakeside Books' },
+    { kind: 'invoices', icon: 'copy', name: 'Invoice 311', note: 'Oakline Dental' }
+  ];
+  const example_words = ['Orders over 500', 'Invoices of Lakeside Books', 'Late orders this week'];
+  // The typed words that a state shows when a review link opens it.
+  const sample_text = { 'search-open': '', results: 'lake', 'no-results': 'lake 9' };
+  const loading_ms = 500;
+  const words_ms = 3000;
+
+  const reduced_motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const state_sections = [...document.querySelectorAll('[data-state]')];
+  const template_html = id => document.getElementById(id).innerHTML;
+  const shown_section = () => state_sections.find(section => !section.hidden);
+
+  state_sections.forEach(section => {
+    const state = section.dataset.state;
+    section.innerHTML = template_html('page').replace('<!--window-->', state === 'closed' ? '' : template_html('window')).replaceAll('__state__', state);
+    section.querySelectorAll('[data-kind]').forEach(group => {
+      sample_records.filter(record => record.kind === group.dataset.kind).forEach(record => {
+        group.insertAdjacentHTML('beforeend', `<button type="button" class="search_row" role="option" data-words="${(record.name + ' ' + record.note).toLowerCase()}" data-sketch-toast="Opens ${record.name} (sample)"><span class="sketch-disc"><i data-icon="${record.icon}"></i></span><span>${record.name}</span><span class="sketch-spacer"></span><span class="sketch-muted">${record.note}</span></button>`);
+      });
+    });
+  });
+
+  let chosen_scope = 'all';
+  const fits = (record, text) => (chosen_scope === 'all' || record.kind === chosen_scope) && (record.name + ' ' + record.note).toLowerCase().includes(text.trim().toLowerCase());
+  const state_for = text => !text.trim() ? 'search-open' : sample_records.some(record => fits(record, text)) ? 'results' : 'no-results';
+  const visible_rows = section => [...section.querySelectorAll('.search_row')].filter(row => !row.closest('[hidden]'));
+
+  // Show the part of the list that fits the state, the typed words and the chosen kind.
+  function draw_list(section, loading) {
+    const input = section.querySelector('.search_input');
+    if (!input) return;
+    const state = section.dataset.state, text = input.value.trim().toLowerCase();
+    section.querySelectorAll('[data-scope]').forEach(chip => chip.setAttribute('aria-pressed', String(chip.dataset.scope === chosen_scope)));
+    section.querySelector('[data-part="loading"]').hidden = !loading;
+    section.querySelector('[data-part="examples"]').hidden = loading || state !== 'search-open';
+    section.querySelector('[data-part="results"]').hidden = state !== 'results';
+    section.querySelector('[data-part="none"]').hidden = state !== 'no-results';
+    section.querySelector('[data-typed]').textContent = input.value.trim();
+    section.querySelectorAll('[data-kind]').forEach(group => {
+      const in_scope = chosen_scope === 'all' || group.dataset.kind === chosen_scope;
+      group.querySelectorAll('.search_row').forEach(row => { row.hidden = !in_scope || !row.dataset.words.includes(text); });
+      group.hidden = !group.querySelector('.search_row:not([hidden])');
+    });
+    mark_row(section, visible_rows(section)[0]);
+  }
+
+  // The mark shows which row Enter opens. The focus stays in the field.
+  function mark_row(section, marked) {
+    section.querySelectorAll('.search_row').forEach((row, at) => {
+      row.id = `${section.dataset.state}-row-${at}`;
+      row.setAttribute('aria-selected', String(row === marked));
+    });
+    const input = section.querySelector('.search_input');
+    if (marked) input.setAttribute('aria-activedescendant', marked.id); else input.removeAttribute('aria-activedescendant');
+  }
+
+  // A change of state copies the typed words into the window of the new state.
+  let carried_text = null;
+  let state_before = null;
+  let loading_timer = 0;
+  function enter_state() {
+    const section = shown_section(), state = section.dataset.state;
+    const input = section.querySelector('.search_input');
+    clearTimeout(loading_timer);
+    if (input) {
+      const from_closed = state_before === 'closed' || state_before === null;
+      input.value = carried_text ?? sample_text[state];
+      input.focus();
+      input.setSelectionRange(input.value.length, input.value.length);
+      // The window plays its entry only when the state before was closed.
+      section.querySelector('.search_window').classList.toggle('search_enter', state_before === 'closed');
+      const loading = state === 'search-open' && from_closed && !reduced_motion.matches;
+      draw_list(section, loading);
+      if (loading) loading_timer = setTimeout(() => draw_list(section, false), loading_ms);
+      // The line below the field gets darker after the first picture of the window, so the change shows.
+      // The row of kinds keeps its scroll position when the state changes.
+      section.querySelector('.search_scopes').scrollLeft = from_closed ? 0 : kinds_scroll;
+      mark_kinds(section.querySelector('.search_scopes'));
+      const bar = section.querySelector('.search_bar');
+      bar.classList.remove('is_focus');
+      requestAnimationFrame(() => requestAnimationFrame(() => bar.classList.toggle('is_focus', bar.contains(document.activeElement))));
+    }
+    carried_text = null;
+    state_before = state;
+  }
+
+  // The example words change while the field is empty.
+  let words_at = 0;
+  function change_words() {
+    const section = shown_section();
+    if (section.dataset.state !== 'search-open' || reduced_motion.matches || section.querySelector('.search_input').value) return;
+    const items = [...section.querySelectorAll('.search_slot_item')];
+    const leaving = items.find(item => !item.matches('.is_below, .is_above')) || items[0];
+    const entering = items.find(item => item !== leaving);
+    words_at = (words_at + 1) % example_words.length;
+    entering.textContent = example_words[words_at];
+    entering.className = 'search_slot_item no_motion is_below';
+    entering.getBoundingClientRect();
+    entering.className = 'search_slot_item';
+    leaving.className = 'search_slot_item is_above';
+  }
+  setInterval(change_words, words_ms);
+
+  document.addEventListener('input', event => {
+    if (!event.target.matches('.search_input')) return;
+    const section = shown_section(), next = state_for(event.target.value);
+    if (next === section.dataset.state) { draw_list(section, false); return; }
+    carried_text = event.target.value;
+    location.hash = next;
+  });
+  document.addEventListener('keydown', event => {
+    if (!event.target.matches?.('.search_input')) return;
+    const section = shown_section(), rows = visible_rows(section);
+    const at = rows.findIndex(row => row.getAttribute('aria-selected') === 'true');
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      mark_row(section, rows[(at + (event.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length]);
+      event.preventDefault();
+    } else if (event.key === 'Enter' && rows[at] && (event.ctrlKey || event.metaKey)) {
+      // Ctrl and Enter open the row in a new tab, and the window stays.
+      sketchToast(rows[at].dataset.sketchToast.replace(' (sample)', ' in a new tab (sample)'), event.target);
+    } else if (event.key === 'Enter' && rows[at]) rows[at].click();
+  });
+  document.addEventListener('focusin', event => event.target.closest('.search_bar')?.classList.add('is_focus'));
+  document.addEventListener('focusout', event => event.target.closest('.search_bar')?.classList.remove('is_focus'));
+
+  // A window that the kit closes in place sends the sketch to the closed state.
+  function sync_address() {
+    const section = shown_section(), layer = section.querySelector('[data-open]');
+    if (layer && !layer.open) location.hash = section.dataset.back;
+  }
+  document.addEventListener('click', event => {
+    const opener = event.target.closest('[data-opens]'), chip = event.target.closest('[data-scope]'), section = shown_section();
+    if (opener) { location.hash = opener.dataset.opens; return; }
+    const next_button = event.target.closest('[data-next_kinds]');
+    if (next_button) {
+      next_button.previousElementSibling.scrollBy({ left: 240, behavior: reduced_motion.matches ? 'auto' : 'smooth' });
+      return;
+    }
+    if (chip) {
+      chosen_scope = chip.dataset.scope;
+      const input = section.querySelector('.search_input'), next = state_for(input.value);
+      input.focus();
+      if (next === section.dataset.state) draw_list(section, false); else { carried_text = input.value; location.hash = next; }
+      return;
+    }
+    if (event.target.closest('.search_row')) { location.hash = 'closed'; return; }
+    sync_address();
+  });
+  document.addEventListener('close', sync_address, true);
+  addEventListener('hashchange', enter_state);
+  // The button of the row of kinds hides at the end of the row. It keeps its place, so nothing moves.
+  let kinds_scroll = 0;
+  function mark_kinds(row) {
+    if (row.closest('[data-state]') === shown_section()) kinds_scroll = row.scrollLeft;
+    const at_end = row.scrollLeft + row.clientWidth >= row.scrollWidth - 2;
+    row.classList.toggle('has_more', !at_end);
+    row.nextElementSibling.toggleAttribute('data-end', at_end);
+  }
+  document.addEventListener('scroll', event => { if (event.target.matches?.('.search_scopes')) mark_kinds(event.target); }, true);
+  addEventListener('resize', () => document.querySelectorAll('.search_scopes').forEach(mark_kinds));
+
+  initSketch();
+  enter_state();
+</script>

@@ -4,7 +4,7 @@ Use these rules for disposable layout and interaction reviews. Keep the hierarch
 
 A sketch is drawn with one marker. It has one ink and the bare page, and nothing else. It has no palette and no fill behind a drawn border, so the border sits on the page and not around a card. In the dark theme, the marker is the light stroke, and the page is the part that went dark. The purpose is that a sketch cannot be mistaken for the built thing. Also, every line on the sketch is a decision about layout, not about colour.
 
-One exception applies. An image attachment tile can show a real photo, cropped to the square, as `library/chat/message-box` does. Use a photo with a CC0 or public domain license, and embed it in the page.
+One exception applies. An image attachment tile can show a real photo, cropped to the square, as `library/communication/message-box` does. Use a photo with a CC0 or public domain license, and embed it in the page.
 
 ## One marker
 
@@ -35,7 +35,7 @@ Use these names:
 - Thread: `sketch-thread` holds the messages as `p` elements. Add `own` to a message of the person who uses the screen.
 - Avatar: `<span class="sketch-avatar" aria-hidden="true">TP</span>` shows initials in a circle for a person. Add `square` for a group. It can stand next to a message in an open conversation.
 - Inbox row: `<li class="sketch-conversation">` in a `sketch-list`. Put its three children in this order: the avatar `span`, a `div` with the name link and a `p` with the last message, then a `div` with a `span` for the time and the unread count. The rules for the avatar and the time column need this order. The avatar `span` needs no `sketch-avatar` class. The message shows on one or two lines. The name and the names of a group wrap. For a subject or an order number, put a `span` between the link and the message, such as `<span><span class="sketch-muted">#1042</span> Wrong size</span>`. It shows on one line. Add `square` to the avatar for a group. The name link covers the row, and `aria-current` on it fills the row. For an unread row, put the count in a `sketch-badge strong` with `aria-hidden="true"`, and add the count to the link's `aria-label`, such as "Theo Park, 2 unread". The count makes the name bold. A read row has a regular name. The row has no chevron, because the whole row is its link.
-- Inbox page: start from `templates/app-shell/sidebar.html`. It shows the app navigation as a tab bar on a phone and as a rail from 600 px. Replace its `<main class="sketch-main">` with `<main class="sketch-split panes" style="--split:min(380px,45%) minmax(0,1fr)">`. In it, put a section with the `sketch-list` of rows, then the open conversation in a section with `sketch-from-tablet`. So a phone shows the list first. End the conversation section with the reply `form`, and give the section `grid-template-rows` with a `1fr` row for the `sketch-thread`. With `panes`, the open column fills the screen at each width, so the reply form is at its foot. From 600 px, `panes` also scrolls each column on its own, and `--split` sets the columns. Add a second `data-state` for the open conversation on a phone. In it, put `sketch-from-tablet` on the list section, and put a `sketch-phone-only` Back link to the first state above the conversation. A link that is a direct child of a `sketch-split` column is a 44 px target, with its icon beside its words. `templates/conversation/channels.html` is for a team chat with channels, not for an Inbox.
+- Inbox page: start from `library/layouts/app-frame/sketch.html`. It shows the app navigation behind a menu button on a phone and as a rail from 1000 px. Replace its `<main class="sketch-main">` with `<main class="sketch-split panes" style="--split:min(380px,45%) minmax(0,1fr)">`. In it, put a section with the `sketch-list` of rows, then the open conversation in a section with `sketch-from-tablet`. So a phone shows the list first. End the conversation section with the reply `form`, and give the section `grid-template-rows` with a `1fr` row for the `sketch-thread`. With `panes`, the open column fills the screen at each width, so the reply form is at its foot. From 600 px, `panes` also scrolls each column on its own, and `--split` sets the columns. Add a second `data-state` for the open conversation on a phone. In it, put `sketch-from-tablet` on the list section, and put a `sketch-phone-only` Back link to the first state above the conversation. A link that is a direct child of a `sketch-split` column is a 44 px target, with its icon beside its words. `templates/conversation/channels.html` is for a team chat with channels, not for an Inbox.
 - Picture: `sketch-placeholder` holds the name of a picture that is not decided.
 - Theme: no class and no button. The library styles the dark theme from `html[data-theme="dark"]` (`assets/sketch.css`). When `<html>` has no `data-theme` at load, `assets/sketch.js` sets it from `?theme=light` or `?theme=dark` in the address. If the address has no such value, the script follows the system theme. The script never changes a value that the page or the address set.
 
@@ -70,12 +70,12 @@ Draw all of your own elements, such as charts, rules, markers and icons, with th
 
 ## Page templates
 
-Each `templates/<category>/<name>.html` file is one whole page. Its title is "[Screen]: [Variant]". The templates are in 23 categories:
+Each `templates/<category>/<name>.html` file is one whole page. Its title is "[Screen]: [Variant]". The templates are in 19 categories:
 
-- App shell, Home, Conversation and List hold the product structure.
-- Catalog, Projects, Project, Search and Menu hold navigation screens.
-- Settings, Landing, Notes, Detail, Form, Dashboard, Chart and Board hold common work screens. Before you draw a chart, read [charts.md](charts.md).
-- Checkout, Pricing, Sign in, Onboarding, Empty and Mobile hold focused flows.
+- Board, Chart and Dashboard hold data and chart screens. Before you draw a chart, read [charts.md](charts.md).
+- Home, List, Conversation, Project and Projects hold product structure screens.
+- Form, Notes, Menu, Settings and Empty hold common work screens.
+- Checkout, Sign in, Onboarding, Mobile, Marketing and Support hold focused flows.
 
 Each file starts with a `<!-- Best for: ... -->` comment that says which product it fits.
 

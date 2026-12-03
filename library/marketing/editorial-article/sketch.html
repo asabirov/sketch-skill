@@ -1,0 +1,204 @@
+<!doctype html>
+<!--
+  Best for: a reader of a publication reads one long story, sees who wrote it, shares it and goes on to a related story.
+  Row opens: a new page. A related story opens its article.
+  Related: marketing/editorial-index is the home of the publication. marketing/article-card-carousel is a row of stories. data/record-summary is a page of one item in an app. communication/comment-thread is the place for replies below a text.
+  The cover is split in 2. The category, the title on 3 lines and 2 lines of lead are in the middle of the first half. The picture of the story is the second half.
+  A rule follows. Below it, a narrow column at the start holds the author with a link, the role of the author, the date, and a row of 4 icon buttons: one copies the link, and 3 share the story on a social network.
+  The text of the story is one reading column in the middle of the page. It ends with 3 blocks, each below a rule: the author, the tags as chips, and the row of share buttons again.
+  The page ends with related stories: a title at the start, a small soft button at the end, and 4 story cards side by side.
+  Transition values, from transitions.json. The file is empty: the capture measured no transition of the page.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editorial article</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* A part of a different pattern is a plain box with the name of that part. */
+  [data-sketch] .page_part { display: grid; place-items: center; margin: 0; min-height: 64px; padding: 16px; text-align: center; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); }
+  /* One section of a public page: a column in the middle, with the same space above and below. */
+  [data-sketch] .band { display: grid; gap: 32px; width: 100%; max-width: 1000px; margin: 0 auto; padding: 48px 16px; }
+  [data-sketch] .band :is(h1, h2, h3, p) { margin: 0; }
+  [data-sketch] .band h2 { font-size: clamp(24px, 3.4vw, 32px); font-weight: 500; line-height: 1.2; text-wrap: balance; }
+  [data-sketch] .band h3 { font-size: 18px; font-weight: 600; line-height: 1.3; }
+  [data-sketch] .band_head { display: grid; gap: 16px; justify-items: center; text-align: center; }
+  [data-sketch] .band_head.start { justify-items: start; text-align: left; padding-top: 24px; border-top: 1px solid var(--sketch-muted); }
+  [data-sketch] .band_head p { max-width: 52ch; }
+  /* A picture of the product or a photo: the crossed box of the kit, with a fixed ratio so that no load moves the page. */
+  [data-sketch] .pic { min-height: 0; aspect-ratio: 16 / 10; padding: 12px; text-align: center; }
+  /* New component: sketch-button soft. A lighter button with a wash and no outline, for an action that is not the main one. */
+  [data-sketch] .sketch-button.soft { background: var(--sketch-wash); color: var(--sketch-ink); border-color: transparent; }
+  [data-sketch] .sketch-button.soft:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+  /* New component: sketch-button pill. A button with round ends. */
+  [data-sketch] .sketch-button.pill { border-radius: 22px 20px 23px 19px / 20px 23px 19px 22px; }
+  [data-sketch] .sketch-button.small { position: relative; min-height: 32px; padding: 4px 12px; font-size: 14px; }
+  [data-sketch] .sketch-button.small::after { content: ""; position: absolute; inset: -6px 0; }
+  [data-sketch] .visually_hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  /* One story: a picture, a small category, a title, a short text and the author. */
+  [data-sketch] .story { display: grid; gap: 8px; align-content: start; }
+  [data-sketch] .story :is(h3, p) { margin: 0; }
+  [data-sketch] .story .pic { margin-bottom: 8px; }
+  [data-sketch] .story_cat { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--sketch-muted); }
+  [data-sketch] .story h3 { font-size: 18px; font-weight: 500; line-height: 1.3; text-wrap: balance; }
+  [data-sketch] .story h3 a { display: block; padding-block: 11px; margin-block: -11px; text-decoration: none; }
+  [data-sketch] .story h3 a:hover { text-decoration: underline; }
+  [data-sketch] .story_text { font-size: 14px; color: var(--sketch-muted); }
+  [data-sketch] .story_by { font-size: 14px; }
+  [data-sketch] .site_part { margin: 8px 16px 0; min-height: 44px; padding: 8px 16px; }
+  [data-sketch] .article_band { gap: 48px; max-width: 1280px; padding-inline: 16px; }
+  [data-sketch] .cover { display: grid; gap: 24px; align-items: center; }
+  [data-sketch] .cover_words { display: grid; gap: 12px; justify-items: center; text-align: center; }
+  [data-sketch] .cover h1 { max-width: 16ch; font-size: clamp(28px, 4vw, 44px); font-weight: 500; line-height: 1.1; text-wrap: balance; }
+  [data-sketch] .cover_lead { max-width: 36ch; font-size: 18px; text-wrap: balance; }
+  [data-sketch] .cover .pic { aspect-ratio: 16 / 9; }
+  [data-sketch] .article_body { display: grid; gap: 32px; padding-top: 24px; border-top: 1px solid var(--sketch-muted); }
+  [data-sketch] .article_facts { display: grid; gap: 12px; align-content: start; font-size: 14px; }
+  [data-sketch] .article_facts .sketch-muted, [data-sketch] .article_end .sketch-muted { display: block; }
+  /* The share row. New component: sketch-icon-button quiet. An icon button with no outline. */
+  [data-sketch] .share_row { display: flex; gap: 0; margin-left: -10px; }
+  [data-sketch] .sketch-icon-button.quiet { border-color: transparent; border-radius: 50%; background: none; }
+  [data-sketch] .sketch-icon-button.quiet:hover, [data-sketch] .sketch-icon-button.quiet[data-copied] { background: var(--sketch-wash); }
+  [data-sketch] .article_text { display: grid; gap: 20px; max-width: 62ch; font-size: 18px; line-height: 1.5; }
+  [data-sketch] .article_text h2 { font-size: 18px; font-weight: 600; }
+  [data-sketch] .article_end { display: grid; margin-top: 16px; font-size: 14px; }
+  [data-sketch] .article_end > div { display: grid; gap: 12px; padding: 20px 0; border-top: 1px solid var(--sketch-muted); }
+  [data-sketch] .article_end h2 { font-size: 14px; }
+  [data-sketch] .tag_list { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  [data-sketch] .tag_list .sketch-chip { text-decoration: none; }
+  [data-sketch] .index_section { display: grid; gap: 32px; }
+  [data-sketch] .topics_head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+  [data-sketch] .topics_head h2 { font-size: 22px; }
+  [data-sketch] .news_grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
+  @media (min-width: 760px) {
+    [data-sketch] .article_band { padding-inline: 32px; }
+    [data-sketch] .cover { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; padding-block: 24px; }
+    [data-sketch] .article_body { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); }
+    [data-sketch] .news_grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+</style>
+<body data-sketch>
+<section data-state="default">
+  <p class="page_part site_part">The site header. Pattern: navigation/site-mega-menu.</p>
+  <p class="page_part site_part">The bar of the publication, with the topics button and the search button. Patterns: navigation/editorial-header and navigation/editorial-header.</p>
+  <main class="band article_band">
+    <header class="cover">
+      <div class="cover_words">
+        <p class="story_cat">Guides</p>
+        <h1>How [Product] works with your other tools</h1>
+        <p class="cover_lead">One plan, and the tools that your team has now. Here is how they work together.</p>
+      </div>
+      <div class="sketch-placeholder pic" role="img" aria-label="Picture of the story">Picture of the story</div>
+    </header>
+    <div class="article_body">
+      <aside class="article_facts" aria-label="About this story">
+        <p>By: <a href="#" data-sample="Stories by Leo Novak (sample)">Leo Novak</a><span class="sketch-muted">Head of product at [Product].</span></p>
+        <p>March 11, 2026</p>
+        <div class="share_row"><button type="button" class="sketch-icon-button quiet" aria-label="Copy the link" data-copy data-start="false"><i data-icon="link"></i></button><button type="button" class="sketch-icon-button quiet" aria-label="Share on network 1" data-sketch-toast="Share page of network 1, in a new tab (sample)"><i data-glyph="share"></i></button><button type="button" class="sketch-icon-button quiet" aria-label="Share on network 2" data-sketch-toast="Share page of network 2, in a new tab (sample)"><i data-glyph="share"></i></button><button type="button" class="sketch-icon-button quiet" aria-label="Share on network 3" data-sketch-toast="Share page of network 3, in a new tab (sample)"><i data-glyph="share"></i></button></div>
+      </aside>
+      <article class="article_text">
+        <p>From the start, we built [Product] to work with the tools that a team has. A team does not change its chat, its mail and its code in one day.</p>
+        <p>Each link has one job. A message in chat becomes a task. A task shows its branch. A date shows in your calendar. You set a link one time, and it works for each person of the team.</p>
+        <p>We check each link each day. When a tool changes, we change the link before your team sees a fault.</p>
+        <h2>What comes next</h2>
+        <p>In 2026 we add links to 4 more tools. Tell us which tool your team needs most.</p>
+        <div class="article_end">
+          <div><h2>About the author</h2><p>Leo Novak<span class="sketch-muted">Head of product at [Product].</span></p></div>
+          <div><h2>Tags</h2><ul class="tag_list"><li><a class="sketch-chip" href="#" data-sample="Tag: Integrations (sample)">Integrations</a></li><li><a class="sketch-chip" href="#" data-sample="Tag: Team work (sample)">Team work</a></li><li><a class="sketch-chip" href="#" data-sample="Tag: Planning and roadmaps (sample)">Planning and roadmaps</a></li></ul></div>
+          <div><h2>Share the story</h2><div class="share_row"><button type="button" class="sketch-icon-button quiet" aria-label="Copy the link" data-copy data-start="false"><i data-icon="link"></i></button><button type="button" class="sketch-icon-button quiet" aria-label="Share on network 1" data-sketch-toast="Share page of network 1, in a new tab (sample)"><i data-glyph="share"></i></button><button type="button" class="sketch-icon-button quiet" aria-label="Share on network 2" data-sketch-toast="Share page of network 2, in a new tab (sample)"><i data-glyph="share"></i></button><button type="button" class="sketch-icon-button quiet" aria-label="Share on network 3" data-sketch-toast="Share page of network 3, in a new tab (sample)"><i data-glyph="share"></i></button></div></div>
+        </div>
+      </article>
+    </div>
+    <div class="index_section">
+      <div class="topics_head">
+        <h2>More stories to read</h2>
+        <a class="sketch-button soft pill small" href="#" data-sample="All guides (sample)">See all in Guides</a>
+      </div>
+      <div class="news_grid"><article class="story"><div class="sketch-placeholder pic">Picture</div><p class="story_cat">Guides</p><h3 class="story_title"><a href="#" data-sample="Article: Can a team plan with no manager? (sample)">Can a team plan with no manager?</a></h3><p class="story_text">Some teams can. It depends on the size of the team and on the kind of work.</p><p class="story_by">By <a href="#" data-sample="Stories by Tom Becker (sample)">Tom Becker</a></p></article><article class="story"><div class="sketch-placeholder pic">Picture</div><p class="story_cat">Guides</p><h3 class="story_title"><a href="#" data-sample="Article: How to start a board for a remote team (sample)">How to start a board for a remote team</a></h3><p class="story_text">A remote team needs clear states and clear owners. Here is where to start.</p><p class="story_by">By <a href="#" data-sample="Stories by Mia Chen (sample)">Mia Chen</a></p></article><article class="story"><div class="sketch-placeholder pic">Picture</div><p class="story_cat">Guides</p><h3 class="story_title"><a href="#" data-sample="Article: The best planning tools for a small team in 2026 (sample)">The best planning tools for a small team in 2026</a></h3><p class="story_text">A small team needs different things from a large one. See how 7 tools compare.</p><p class="story_by">By <a href="#" data-sample="Stories by Ana Ruiz (sample)">Ana Ruiz</a></p></article><article class="story"><div class="sketch-placeholder pic">Picture</div><p class="story_cat">Guides</p><h3 class="story_title"><a href="#" data-sample="Article: How to close a project, step by step (sample)">How to close a project, step by step</a></h3><p class="story_text">An open project costs attention. Close it in 5 steps.</p><p class="story_by">By <a href="#" data-sample="Stories by Leo Novak (sample)">Leo Novak</a></p></article></div>
+    </div>
+  </main>
+  <p class="visually_hidden" role="status"></p>
+  <p class="page_part site_part">The site footer. Pattern: navigation/site-directory-footer.</p>
+</section>
+<section data-state="copied">
+  <p class="page_part site_part">The site header. Pattern: navigation/site-mega-menu.</p>
+  <p class="page_part site_part">The bar of the publication, with the topics button and the search button. Patterns: navigation/editorial-header and navigation/editorial-header.</p>
+  <main class="band article_band">
+    <header class="cover">
+      <div class="cover_words">
+        <p class="story_cat">Guides</p>
+        <h1>How [Product] works with your other tools</h1>
+        <p class="cover_lead">One plan, and the tools that your team has now. Here is how they work together.</p>
+      </div>
+      <div class="sketch-placeholder pic" role="img" aria-label="Picture of the story">Picture of the story</div>
+    </header>
+    <div class="article_body">
+      <aside class="article_facts" aria-label="About this story">
+        <p>By: <a href="#" data-sample="Stories by Leo Novak (sample)">Leo Novak</a><span class="sketch-muted">Head of product at [Product].</span></p>
+        <p>March 11, 2026</p>
+        <div class="share_row"><button type="button" class="sketch-icon-button quiet" aria-label="Link copied" data-copy data-start="true" data-copied><i data-icon="check"></i></button><button type="button" class="sketch-icon-button quiet" aria-label="Share on network 1" data-sketch-toast="Share page of network 1, in a new tab (sample)"><i data-glyph="share"></i></button><button type="button" class="sketch-icon-button quiet" aria-label="Share on network 2" data-sketch-toast="Share page of network 2, in a new tab (sample)"><i data-glyph="share"></i></button><button type="button" class="sketch-icon-button quiet" aria-label="Share on network 3" data-sketch-toast="Share page of network 3, in a new tab (sample)"><i data-glyph="share"></i></button></div>
+      </aside>
+      <article class="article_text">
+        <p>From the start, we built [Product] to work with the tools that a team has. A team does not change its chat, its mail and its code in one day.</p>
+        <p>Each link has one job. A message in chat becomes a task. A task shows its branch. A date shows in your calendar. You set a link one time, and it works for each person of the team.</p>
+        <p>We check each link each day. When a tool changes, we change the link before your team sees a fault.</p>
+        <h2>What comes next</h2>
+        <p>In 2026 we add links to 4 more tools. Tell us which tool your team needs most.</p>
+        <div class="article_end">
+          <div><h2>About the author</h2><p>Leo Novak<span class="sketch-muted">Head of product at [Product].</span></p></div>
+          <div><h2>Tags</h2><ul class="tag_list"><li><a class="sketch-chip" href="#" data-sample="Tag: Integrations (sample)">Integrations</a></li><li><a class="sketch-chip" href="#" data-sample="Tag: Team work (sample)">Team work</a></li><li><a class="sketch-chip" href="#" data-sample="Tag: Planning and roadmaps (sample)">Planning and roadmaps</a></li></ul></div>
+          <div><h2>Share the story</h2><div class="share_row"><button type="button" class="sketch-icon-button quiet" aria-label="Copy the link" data-copy data-start="false"><i data-icon="link"></i></button><button type="button" class="sketch-icon-button quiet" aria-label="Share on network 1" data-sketch-toast="Share page of network 1, in a new tab (sample)"><i data-glyph="share"></i></button><button type="button" class="sketch-icon-button quiet" aria-label="Share on network 2" data-sketch-toast="Share page of network 2, in a new tab (sample)"><i data-glyph="share"></i></button><button type="button" class="sketch-icon-button quiet" aria-label="Share on network 3" data-sketch-toast="Share page of network 3, in a new tab (sample)"><i data-glyph="share"></i></button></div></div>
+        </div>
+      </article>
+    </div>
+    <div class="index_section">
+      <div class="topics_head">
+        <h2>More stories to read</h2>
+        <a class="sketch-button soft pill small" href="#" data-sample="All guides (sample)">See all in Guides</a>
+      </div>
+      <div class="news_grid"><article class="story"><div class="sketch-placeholder pic">Picture</div><p class="story_cat">Guides</p><h3 class="story_title"><a href="#" data-sample="Article: Can a team plan with no manager? (sample)">Can a team plan with no manager?</a></h3><p class="story_text">Some teams can. It depends on the size of the team and on the kind of work.</p><p class="story_by">By <a href="#" data-sample="Stories by Tom Becker (sample)">Tom Becker</a></p></article><article class="story"><div class="sketch-placeholder pic">Picture</div><p class="story_cat">Guides</p><h3 class="story_title"><a href="#" data-sample="Article: How to start a board for a remote team (sample)">How to start a board for a remote team</a></h3><p class="story_text">A remote team needs clear states and clear owners. Here is where to start.</p><p class="story_by">By <a href="#" data-sample="Stories by Mia Chen (sample)">Mia Chen</a></p></article><article class="story"><div class="sketch-placeholder pic">Picture</div><p class="story_cat">Guides</p><h3 class="story_title"><a href="#" data-sample="Article: The best planning tools for a small team in 2026 (sample)">The best planning tools for a small team in 2026</a></h3><p class="story_text">A small team needs different things from a large one. See how 7 tools compare.</p><p class="story_by">By <a href="#" data-sample="Stories by Ana Ruiz (sample)">Ana Ruiz</a></p></article><article class="story"><div class="sketch-placeholder pic">Picture</div><p class="story_cat">Guides</p><h3 class="story_title"><a href="#" data-sample="Article: How to close a project, step by step (sample)">How to close a project, step by step</a></h3><p class="story_text">An open project costs attention. Close it in 5 steps.</p><p class="story_by">By <a href="#" data-sample="Stories by Leo Novak (sample)">Leo Novak</a></p></article></div>
+    </div>
+  </main>
+  <p class="visually_hidden" role="status">The link is copied.</p>
+  <p class="page_part site_part">The site footer. Pattern: navigation/site-directory-footer.</p>
+</section>
+
+<script>
+  // More icons than the kit has. The kit draws <i data-glyph="name"></i> from this list.
+  window.sketchGlyphs = { 'share': 'M12 15V4M8 7.5L12 4l4 3.5M6 12v7h12v-7' };
+</script>
+<script src="../../../assets/sketch.js"></script>
+<script>
+  const sections = [...document.querySelectorAll('[data-state]')];
+  const shown_section = () => sections.find(section => !section.hidden);
+  // A sample link shows where it goes.
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[data-sample]');
+    if (!link) return;
+    event.preventDefault();
+    sketchToast(link.dataset.sample);
+  });
+  // A copy button changes in its place: a wash and a check. Each state starts in its own form.
+  const set_copied = (button, copied) => {
+    button.toggleAttribute('data-copied', copied);
+    button.setAttribute('aria-label', copied ? 'Link copied' : 'Copy the link');
+    button.innerHTML = `<i data-icon="${copied ? 'check' : 'link'}"></i>`;
+  };
+  const status = section => section.querySelector('[role="status"]');
+  const reset = () => {
+    document.querySelectorAll('[data-copy]').forEach(button => set_copied(button, button.dataset.start === 'true'));
+    sections.forEach(section => { status(section).textContent = section.dataset.state === 'copied' ? 'The link is copied.' : ''; });
+    initSketch();
+  };
+  addEventListener('hashchange', reset);
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-copy]');
+    if (!button) return;
+    set_copied(button, true);
+    status(button.closest('[data-state]')).textContent = 'The link is copied.';
+    initSketch();
+  });
+</script>
+</body>
+</html>

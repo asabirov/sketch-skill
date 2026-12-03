@@ -1,0 +1,254 @@
+<!doctype html>
+<!--
+  Best for: a product with a second sign-in step, where a person gets a set of one-time backup codes, saves them, replaces them, and signs in with one code when the phone or the passkey is not there.
+  Row opens: no rows. The backup codes have their action at the end of the row, and the row does not open.
+  Related: settings/sign-in-methods is the page with each sign-in method. account/two-step-sign-in is the second step that leads to the backup code field. account/passkey-sign-in owns the bar and the card of the sign-in page. account/step-up-check is the check before a risky change. notices/inline-notice is the line that says how many codes are left. settings/change-password is the group below this one.
+  Transition values, from transitions.json: the file has no record. Each window shows and goes at once, 0 ms. estimated.
+  New components, for a later kit issue: sketch-secret, sketch-button quiet, sketch-button soft, sketch-badge soft, sketch-link.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recovery codes</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* New component: sketch-button quiet. A text button with no outline and no fill. */
+  [data-sketch] .sketch-button.quiet { padding-inline: 10px; background: none; border-color: transparent; color: var(--sketch-ink); }
+  [data-sketch] .sketch-button.quiet:hover:not(:disabled) { background: var(--sketch-wash); }
+  /* New component: sketch-button soft. A lighter button with a wash and no outline, for an action that is not the main one. */
+  [data-sketch] .sketch-button.soft { background: var(--sketch-wash); border-color: transparent; color: var(--sketch-ink); }
+  [data-sketch] .sketch-button.soft:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+  /* New component: sketch-badge soft. A small status word on a wash, with no outline. */
+  [data-sketch] .sketch-badge.soft { border-color: transparent; background: var(--sketch-wash); font-size: 12px; font-weight: 400; }
+  /* New component: sketch-link. A link in a line of text or below a field, with an optional glyph after its words. */
+  [data-sketch] .sketch-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0; border: 0; background: none; text-decoration: underline; text-decoration-color: var(--sketch-muted); text-underline-offset: 3px; cursor: pointer; }
+  [data-sketch] .sketch-link:hover { text-decoration-color: currentColor; }
+  [data-sketch] .sketch-link .sketch-icon { width: 16px; height: 16px; }
+  /* New component: sketch-secret. Dots in the place of a secret value, such as a setup key or a backup code. It never holds a real value. */
+  [data-sketch] .sketch-secret { display: inline-block; padding: 6px 12px; border-radius: var(--sketch-wobble); background: var(--sketch-wash); font-family: ui-monospace, monospace; letter-spacing: 2px; white-space: nowrap; }
+
+  /* One group of the security page, with its table and its add line. */
+  [data-sketch] .sec_page { max-width: 880px; }
+  [data-sketch] .sec_group { display: grid; gap: 12px; padding-top: 8px; }
+  [data-sketch] .sec_group h2, [data-sketch] .sec_group p { margin: 0; }
+  [data-sketch] .sec_group h2 { font-size: 18px; font-weight: 500; }
+  [data-sketch] .sec_group .sketch-table th { font-size: 13px; font-weight: 400; border-bottom: 0; }
+  [data-sketch] .sec_group .sketch-table td { height: 53px; padding-block: 4px; font-size: 14px; }
+  [data-sketch] .sec_group .sketch-table :is(td, th):last-child { text-align: right; padding-right: 0; }
+  [data-sketch] .sec_group .sketch-table td[colspan] { text-align: left; font-weight: 400; }
+  [data-sketch] .sec_name { display: inline-flex; align-items: center; gap: 8px; }
+  [data-sketch] .sec_name .sketch-icon { width: 16px; height: 16px; }
+  [data-sketch] .sec_acts { display: flex; align-items: center; justify-content: end; gap: 2px; white-space: nowrap; }
+  [data-sketch] .sec_group .sketch-button.quiet { font-size: 14px; }
+  /* Each column keeps its width when a row comes or goes. */
+  @media (min-width: 600px) {
+    [data-sketch] .sec_group .sketch-table { table-layout: fixed; width: 100%; }
+    [data-sketch] .sec_group .sketch-table th:first-child { width: 28%; }
+    [data-sketch] .sec_group .sketch-table th:last-child { width: 22%; }
+  }
+  [data-sketch] .sec_acts > :last-child { margin-right: -10px; }
+  [data-sketch] .sec_add > :first-child { margin-left: 2px; }
+  /* The add buttons are the last line of the table, with a thin line below them. */
+  [data-sketch] .sec_add { display: flex; flex-wrap: wrap; gap: 4px; margin-top: -12px; border-bottom: 1px solid var(--sketch-wash); }
+  [data-sketch] .sec_rest { padding: 8px 16px; font-size: 13px; text-align: center; }
+  @media (max-width: 599px) {
+    [data-sketch] .sec_group .sketch-table td { height: auto; }
+    [data-sketch] .sec_group .sketch-table td:first-child { flex-basis: 100%; font-weight: 600; }
+    [data-sketch] .sec_group .sketch-table td:last-child { flex-basis: 100%; text-align: left; }
+    [data-sketch] .sec_group .sketch-table .sketch-button.quiet { margin-left: -10px; }
+    [data-sketch] .sec_add { margin-top: 0; margin-left: -12px; }
+    [data-sketch] .sec_acts { justify-content: start; }
+    [data-sketch] .sec_acts > :last-child { margin-right: 0; }
+  }
+  /* A small window over the page. */
+  [data-sketch] .sec_dialog { width: min(420px, calc(100vw - 32px)); padding: 32px; }
+  [data-sketch] .sec_dialog > :is(h2, p), [data-sketch] .sec_dialog > div > :is(h2, p) { margin: 0; }
+  [data-sketch] .sec_dialog h2 { font-weight: 500; }
+  [data-sketch] .sec_dialog:focus-visible { outline: 0; }
+  [data-sketch] .sec_end { justify-content: end; }
+  @media (max-width: 599px) { [data-sketch] .sec_dialog { padding: 24px; } }
+  /* The line below a field keeps its room, so an error moves no part. */
+  [data-sketch] .sec_error { min-height: 21px; margin: 0; font-size: 14px; }
+  /* The kit makes the outline of a field with an error thicker, and the field grows. A line inside the field keeps its size. */
+  [data-sketch] .sketch-field > .sketch-input[aria-invalid="true"] { border-width: var(--sketch-stroke); box-shadow: inset 0 0 0 1.5px var(--sketch-ink); }
+  /* The sign-in card: the form half and the note half. From 600 px the 2 halves are side by side. The card keeps one height in each state. */
+  [data-sketch] .sec_sign { display: grid; align-content: center; min-height: calc(100vh - 62px); padding: 24px 16px; }
+  [data-sketch] .sec_card { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; max-width: 720px; margin: 0 auto; padding: 0; }
+  [data-sketch] .sec_card h1 { margin: 0; font-size: 20px; font-weight: 500; letter-spacing: -.3px; }
+  [data-sketch] .sec_card p { margin: 0; }
+  [data-sketch] .sec_half { display: grid; gap: 16px; align-content: start; justify-items: start; min-width: 0; padding: 32px; }
+  [data-sketch] .sec_half > :is(.sketch-field, .sketch-placeholder) { justify-self: stretch; }
+  [data-sketch] .sec_side { margin: 6px; padding: 26px; border-radius: 10px; }
+  [data-sketch] .sec_side > .sketch-placeholder { align-self: stretch; min-height: 200px; padding: 8px; text-align: center; }
+  [data-sketch] .sec_small { font-size: 13px; }
+  [data-sketch] .sec_bar { border-bottom-color: transparent; }
+  [data-sketch] .sec_half .sketch-link { min-height: 24px; }
+  [data-sketch] .sec_home { min-height: 60vh; padding: 16px; text-align: center; }
+  [data-sketch] .sketch-main > .sketch-button.quiet { justify-self: start; }
+  @media (min-width: 600px) {
+    [data-sketch] .sec_card { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
+    [data-sketch] .sec_side { grid-column: 2; grid-row: 1 / span 2; align-content: stretch; }
+  }
+  [data-sketch] .rec_codes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+  [data-sketch] .rec_codes .sketch-secret { display: block; text-align: center; }
+  [data-sketch] .rec_saved { margin: 0 -12px; }
+  [data-sketch] .rec_note { padding: 8px 16px; font-size: 13px; text-align: center; }
+  [data-sketch] .rec_name { flex-wrap: wrap; }
+  /* The plain box of the bar has the height of the bar of the sign-in page. */
+  [data-sketch] .rec_bar { flex: 1; min-height: 44px; padding: 0 16px; font-size: 13px; text-align: center; }
+  @media (min-width: 600px) { [data-sketch] .sec_group .sketch-table th:first-child { width: 40%; } }
+</style>
+<body data-sketch>
+<!-- The page script copies the template into each state. -->
+<section data-state="codes-row" data-template="page"></section>
+<section data-state="replace-confirm" data-template="page" data-back="codes-row"></section>
+<section data-state="new-codes" data-template="page" data-back="saved"></section>
+<section data-state="saved" data-template="page"></section>
+<section data-state="use-code" data-template="sign-in"></section>
+<section data-state="wrong-code" data-template="sign-in"></section>
+<section data-state="code-used" data-template="home"></section>
+
+<template id="page">
+  <main class="sketch-main sec_page">
+    <h1>Security</h1>
+    <div class="sketch-placeholder sec_rest" style="min-height:160px">Passkeys group and two-step group. Pattern: settings/sign-in-methods</div>
+    <section class="sec_group" aria-label="Account recovery">
+      <h2>Account recovery</h2>
+      <p class="sketch-muted">Backup codes let you sign in when you do not have your phone or your passkey. Each code works one time.</p>
+      <div class="sketch-table-box"><table class="sketch-table">
+        <thead><tr><th>Recovery method</th><th>Added on</th><th>Most recent activity</th><th>Action</th></tr></thead>
+        <tr>
+          <td><span class="sec_name rec_name">Backup codes <span data-only="codes-row replace-confirm">(5/8 remaining)</span><span data-only="new-codes saved">(8/8 remaining)</span><span class="sketch-badge soft">Required</span></span></td>
+          <td><span class="sketch-phone-only sketch-muted">Added </span><span data-only="codes-row replace-confirm">5 Feb 2025 at 10:14</span><span data-only="new-codes saved">Today at 09:30</span></td>
+          <td><span class="sketch-phone-only sketch-muted">Last used </span><span data-only="codes-row replace-confirm">12 May at 17:05</span><span data-only="new-codes saved">Not used</span></td>
+          <td><span class="sec_acts"><button type="button" class="sketch-button quiet" data-go="replace-confirm" data-focus="codes-row saved">Generate new codes</button></span></td>
+        </tr>
+      </table></div>
+    </section>
+    <div class="sketch-placeholder sec_rest" style="min-height:80px">Password group. Pattern: settings/change-password</div>
+  </main>
+  <dialog class="sketch-dialog sec_dialog" aria-labelledby="replace_title___state__" data-open-in="replace-confirm">
+    <h2 id="replace_title___state__">Generate new codes?</h2>
+    <p class="sketch-muted">The old codes stop at once. You get 8 new codes.</p>
+    <div class="sketch-row sec_end"><button type="button" class="sketch-button soft" data-go="codes-row">Cancel</button><button type="button" class="sketch-button" data-go="new-codes" data-focus>Generate new codes</button></div>
+  </dialog>
+  <dialog class="sketch-dialog sec_dialog" aria-labelledby="codes_title___state__" data-open-in="new-codes" data-form>
+    <h2 id="codes_title___state__">Save your backup codes</h2>
+    <p class="sketch-muted">Keep the codes in a safe place, such as a password manager. The product does not show them again.</p>
+    <ul class="rec_codes" aria-label="8 backup codes. The sketch shows dots only.">
+      <li class="sketch-secret">•••• ••••</li><li class="sketch-secret">•••• ••••</li><li class="sketch-secret">•••• ••••</li><li class="sketch-secret">•••• ••••</li>
+      <li class="sketch-secret">•••• ••••</li><li class="sketch-secret">•••• ••••</li><li class="sketch-secret">•••• ••••</li><li class="sketch-secret">•••• ••••</li>
+    </ul>
+    <div class="sketch-row"><button type="button" class="sketch-button soft" data-sketch-toast="Copies the 8 codes (sample)"><i data-icon="copy"></i>Copy</button><button type="button" class="sketch-button soft" data-sketch-toast="Saves the 8 codes as a text file (sample)"><i data-icon="download"></i>Download</button></div>
+    <label class="sketch-choice rec_saved"><input type="checkbox" data-need data-focus>I saved the codes</label>
+    <div class="sketch-row sec_end"><button type="button" class="sketch-button" data-submit data-go="saved" disabled>Done</button></div>
+  </dialog>
+</template>
+
+<template id="sign-in">
+  <header class="sketch-bar sec_bar"><div class="sketch-placeholder rec_bar">Bar of the sign-in page. Pattern: account/passkey-sign-in</div></header>
+  <main class="sec_sign">
+    <div class="sketch-panel sketch-frame sec_card">
+      <div class="sec_half" data-form>
+        <h1>Use a backup code</h1>
+        <p class="sketch-muted">Enter one of the backup codes that you saved. Each code works one time.</p>
+        <label class="sketch-field">Backup code<input class="sketch-input" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="backup_error___state__" data-invalid-in="wrong-code" data-need data-focus></label>
+        <p class="sketch-error sec_error" id="backup_error___state__" role="alert"><span data-only="wrong-code">Error: This code is not correct.</span></p>
+        <button type="button" class="sketch-button" data-submit data-go="code-used" data-wrong="wrong-code" data-wrong-value="0000" disabled>Log in</button>
+        <button type="button" class="sketch-link sec_small" data-sketch-toast="Goes back to the 6-digit code. Pattern: account/two-step-sign-in">Use the code app instead</button>
+      </div>
+      <div class="sec_half sec_side sketch-ground"><div class="sketch-placeholder">Note half of the sign-in card. Pattern: account/passkey-sign-in</div></div>
+    </div>
+  </main>
+</template>
+
+<template id="home">
+  <main class="sketch-main">
+    <div class="sketch-placeholder rec_note" style="min-height:56px">Line "7 of 8 backup codes are left", with a link to the security page. Pattern: notices/inline-notice</div>
+    <div class="sketch-placeholder sec_home">Home page of the product. Pattern: layouts/app-frame</div>
+    <div class="sketch-row"><button type="button" class="sketch-button quiet" data-go="codes-row">Security page</button><button type="button" class="sketch-button quiet" data-go="use-code">Log out</button></div>
+  </main>
+</template>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+  const state_sections = [...document.querySelectorAll('[data-state]')];
+  const shown_section = () => state_sections.find(section => !section.hidden);
+  const names = text => (text || '').split(' ');
+  // Copy the template into each state. A part with data-only stays only in the states that it names.
+  state_sections.forEach(section => {
+    const state = section.dataset.state;
+    section.innerHTML = document.getElementById(section.dataset.template).innerHTML.replaceAll('__state__', state);
+    section.querySelectorAll('[data-only]').forEach(part => { if (!names(part.dataset.only).includes(state)) part.remove(); });
+    section.querySelectorAll('[data-invalid-in]').forEach(field => { if (names(field.dataset.invalidIn).includes(state)) field.setAttribute('aria-invalid', 'true'); });
+    section.querySelectorAll('[data-open-in]').forEach(layer => { if (names(layer.dataset.openIn).includes(state)) layer.setAttribute('data-open', ''); else layer.remove(); });
+    // Layers that lie in one grid cell keep the size of the cell. Only the layer of the state shows.
+    section.querySelectorAll('[data-layer]').forEach(layer => { if (!names(layer.dataset.layer).includes(state)) { layer.inert = true; layer.style.visibility = 'hidden'; } });
+  });
+  // A control with data-go opens a state. With data-then, the next state opens after one turn of the loading mark.
+  let wait_timer;
+  function go(state) { clearTimeout(wait_timer); location.hash = state; }
+  // A layer that the kit closes in place sends the sketch to the state in data-back.
+  function sync_address() {
+    const section = shown_section();
+    if (section.dataset.back && [...section.querySelectorAll('[data-open]')].some(layer => !layer.open)) go(section.dataset.back);
+  }
+  document.addEventListener('click', event => {
+    const opener = event.target.closest('[data-go]');
+    if (!opener) { sync_address(); return; }
+    // A sample value in the first field of the form opens the error state, so that a person can reach it by hand.
+    const first = opener.dataset.wrong && opener.closest('[data-form]').querySelector('[data-need]');
+    go(first && first.value === opener.dataset.wrongValue ? opener.dataset.wrong : opener.dataset.go);
+    if (opener.dataset.then) wait_timer = setTimeout(() => { if (shown_section().dataset.state === opener.dataset.go) go(opener.dataset.then); }, 800);
+  });
+  document.addEventListener('close', sync_address, true);
+  // The main button of a form works when each needed field has a value. A code needs 6 digits.
+  function refresh_form(form) {
+    const ready = [...form.querySelectorAll('[data-need]')].every(field => field.type === 'checkbox' ? field.checked : field.matches('.code') ? field.value.length === 7 : field.value.trim() !== '');
+    form.querySelectorAll('[data-submit]').forEach(button => { button.disabled = !ready; });
+  }
+  document.addEventListener('input', event => {
+    const field = event.target;
+    if (field.matches('.sketch-input.code')) {
+      const digits = field.value.replace(/\D/g, '').slice(0, 6);
+      field.value = digits.length > 3 ? `${digits.slice(0, 3)}-${digits.slice(3)}` : digits;
+    }
+    // New text takes the error away. The line of the error keeps its room.
+    if (field.getAttribute('aria-invalid') === 'true') {
+      field.removeAttribute('aria-invalid');
+      const error = document.getElementById(field.getAttribute('aria-describedby'));
+      if (error) error.textContent = '';
+    }
+    const form = field.closest('[data-form]');
+    if (form) refresh_form(form);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && event.target.matches('[data-form] input:not([type="checkbox"], [type="radio"])')) {
+      event.preventDefault();
+      event.target.closest('[data-form]').querySelector('[data-submit]:not(:disabled)')?.click();
+    }
+    sync_address();
+  });
+  // The eye button shows and hides the text of its field.
+  document.addEventListener('click', event => {
+    const reveal = event.target.closest('[data-reveal]');
+    if (!reveal) return;
+    const field = reveal.parentElement.querySelector('input'), show = field.type === 'password';
+    field.type = show ? 'text' : 'password';
+    reveal.setAttribute('aria-pressed', String(show));
+    reveal.children[0].hidden = show;
+    reveal.children[1].hidden = !show;
+  });
+  // A part with data-focus gets the focus when its state opens, because "autofocus" does not work in a sandboxed frame. A part that names the state goes first.
+  function settle(event) {
+    const section = shown_section(), state = section.dataset.state;
+    const parts = [...section.querySelectorAll('[data-focus]')].filter(part => !part.closest('[inert]') && (!part.dataset.focus || names(part.dataset.focus).includes(state)));
+    const target = parts.find(part => part.dataset.focus) || parts[0];
+    // When the sketch opens, a button of the page gets no focus. It gets the focus back when its window closes.
+    if (target && (event || !target.matches('main button'))) target.focus({ preventScroll: true });
+  }
+  addEventListener('hashchange', settle);
+  initSketch();
+  settle();
+</script>

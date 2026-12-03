@@ -1,0 +1,126 @@
+<!doctype html>
+<!--
+  Best for: a money product where a person opens one account to see what it holds, to get the numbers that a sender needs, and to check the last payments.
+  Row opens: in a pane, as data/list-with-pane shows. The capture opened no row, so this value is the designer's choice.
+  Related: data/record-table is the list that opens this page. pickers/method-choice shows the same numbers on the way to a deposit.
+  The name of the account, a card with the available amount and 2 actions, a card with the routing number, the masked account number and the bank, and a short table of the recent payments.
+  Transition values, from transitions.json: none.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Account page</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* New component: sketch-button quiet. A text button with no outline and no fill. */
+  [data-sketch] .sketch-button.quiet { padding-inline: 10px; background: none; border-color: transparent; color: var(--sketch-ink); }
+  [data-sketch] .sketch-button.quiet:hover:not(:disabled) { background: var(--sketch-wash); }
+
+  [data-sketch] .ap_page { max-width: 960px; }
+  [data-sketch] .ap_two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+  [data-sketch] .ap_card { display: grid; gap: 16px; padding: 20px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); }
+  [data-sketch] .ap_card p { margin: 0; }
+  [data-sketch] .ap_sub { display: block; color: var(--sketch-muted); font-size: 13px; }
+  [data-sketch] .ap_amount { display: block; font-size: 32px; line-height: 1.2; letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+  [data-sketch] .ap_fact { display: flex; align-items: center; gap: 4px; min-height: 44px; }
+  [data-sketch] .ap_fact > span:first-child { flex: 1; min-width: 0; }
+  [data-sketch] .ap_fact b { display: block; font-weight: 500; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  /* The slot keeps its width when it is empty, so the word moves no part. */
+  [data-sketch] .ap_said { flex: none; width: 48px; text-align: right; font-size: 13px; font-weight: 600; }
+  [data-sketch] .ap_head { display: flex; align-items: center; gap: 8px; }
+  [data-sketch] .ap_head h2 { margin: 0; margin-right: auto; font-size: 18px; }
+  [data-sketch] .ap_table a { justify-content: flex-start; color: inherit; }
+  /* The kit sets each head cell to the left with 2 classes and 1 type. This rule has 3 classes, so the head of a number column goes to the right. */
+  [data-sketch] .sketch-table :is(th, td).ap_num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  [data-sketch] .ap_split { display: flex; }
+  [data-sketch] .ap_split > :first-child { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+  [data-sketch] .ap_split > :nth-child(2) { min-width: 44px; margin-left: calc(-1 * var(--sketch-stroke)); padding: 0 10px; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+  [data-sketch] .ap_foot { margin: 0 -10px -8px; padding-top: 8px; border-top: 1px solid var(--sketch-muted); }
+  [data-sketch] .ap_foot .sketch-button { width: 100%; justify-content: space-between; }
+  [data-sketch] .ap_card .sketch-row .quiet:first-child { margin-left: -10px; }
+  [data-sketch] .ap_method { display: inline-flex; align-items: center; gap: 6px; }
+  [data-sketch] .ap_method .sketch-icon { width: 16px; height: 16px; }
+  @media (max-width: 719px) {
+    [data-sketch] .ap_two { grid-template-columns: minmax(0, 1fr); }
+    [data-sketch] .ap_table thead { display: none; }
+    [data-sketch] .ap_table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+    [data-sketch] .ap_table td:nth-child(1), [data-sketch] .ap_table td:nth-child(4) { color: var(--sketch-muted); }
+    [data-sketch] .ap_table td:nth-child(4) { text-align: right; }
+  }
+</style>
+<body data-sketch>
+<section data-state="page"></section>
+<section data-state="number-shown" data-shown></section>
+<section data-state="copied" data-copied></section>
+
+<script>
+  /* More glyphs for the kit: each is one path on the 24 px grid of the kit icons. */
+  window.sketchGlyphs = {
+    card: 'M3 6h18v12H3zM3 10h18M7 15h3',
+  };
+  const payments = [['28 Nov', 'Northwind Supply', '−$1,240.00', 'Wire', 'send'], ['27 Nov', 'Cloud Hosting', '−$80.00', 'Card', 'g:card'], ['25 Nov', 'Corner Bakery', '$86.50', 'Card refund', 'arrow-right'], ['24 Nov', 'City Tax Office', '−$2,480.00', 'Direct debit', 'arrow-left']];
+
+  function fill(section) {
+    const id = section.dataset.state;
+    const fact = (name, label, value, extra = '') => `
+      <div class="ap_fact"><span><span class="ap_sub" id="${name}_${id}">${label}</span><b data-${name}>${value}</b></span>
+        <span class="ap_said" role="status" data-said></span>${extra}
+        <button class="sketch-icon-button" type="button" aria-label="Copy the ${label.toLowerCase()}" data-copy><i data-icon="copy"></i></button></div>`;
+    section.innerHTML = `
+      <main class="sketch-main ap_page">
+        <h1>Main account</h1>
+        <div class="ap_two">
+          <div class="ap_card">
+            <p><span class="ap_sub">Available</span><b class="ap_amount">$48,200.00</b></p>
+            <div class="sketch-row"><button class="sketch-button secondary" type="button" data-sketch-toast="The ways to add money open (sample)"><i data-icon="plus"></i>Deposit</button><span class="ap_split"><button class="sketch-button secondary" type="button" data-sketch-toast="The transfer form opens with this account (sample)">Transfer</button><button class="sketch-button secondary" type="button" aria-label="More ways to move money" data-sketch-popover="move_${id}"><i data-icon="chevron-down"></i></button></span></div>
+            <div class="sketch-menu" id="move_${id}" aria-label="More ways to move money"><button class="sketch-menu-item" type="button" data-sketch-toast="The steps to send a payment open with this account (sample)"><i data-icon="send"></i>Send</button></div>
+            <dl class="sketch-facts"><dt>Kind</dt><dd>Checking</dd><dt>Current balance</dt><dd>$48,950.00</dd></dl>
+            <div class="ap_foot"><button class="sketch-button quiet" type="button" data-sketch-toast="The dialog for a transfer rule opens (sample)">Set up an auto transfer rule<i data-icon="chevron-right"></i></button></div>
+          </div>
+          <div class="ap_card">
+            <div>
+              ${fact('routing', 'Routing number', '110 000 019')}
+              ${fact('number', 'Account number', '', `<button class="sketch-icon-button" type="button" aria-label="Show the account number" aria-pressed="false" data-show><i data-icon="eye"></i></button>`)}
+              ${fact('bank', 'Bank', 'Harbor Bank<br>12 Dock Road, Port Town')}
+            </div>
+            <div class="sketch-row"><button class="sketch-button quiet" type="button" data-sketch-toast="The order form for a checkbook opens (sample)"><i data-icon="plus"></i>Order checkbook</button>
+              <button class="sketch-button quiet" type="button" data-sketch-popover="docs_${id}">Documents<i data-icon="chevron-down"></i></button></div>
+            <div class="sketch-menu" id="docs_${id}" aria-label="Documents">
+              <button class="sketch-menu-item" type="button" data-sketch-toast="The list of statements opens (sample)">Statements</button>
+              <button class="sketch-menu-item" type="button" data-sketch-toast="A letter that confirms the account downloads (sample)">Account confirmation letter</button>
+              <button class="sketch-menu-item" type="button" data-sketch-toast="A document with the wire instructions downloads (sample)">Wire instructions</button>
+            </div>
+          </div>
+        </div>
+        <div class="ap_head"><h2>Recent transactions</h2><button class="sketch-button quiet" type="button" data-sketch-toast="The list of all payments opens with this account as a filter (sample)">View all<i data-icon="chevron-right"></i></button></div>
+        <div class="sketch-table-box"><table class="sketch-table ap_table">
+          <thead><tr><th>Date</th><th>To or from</th><th class="ap_num">Amount</th><th>Method</th></tr></thead>
+          <tbody>${payments.map(p => `<tr><td>${p[0]}</td><td><a href="#${id}" data-sketch-toast="The pane of this payment opens (sample)">${p[1]}</a></td><td class="ap_num">${p[2]}</td><td><span class="ap_method">${p[4].startsWith('g:') ? `<i data-glyph="${p[4].slice(2)}"></i>` : `<i data-icon="${p[4]}"></i>`}${p[3]}</span></td></tr>`).join('')}</tbody>
+        </table></div>
+      </main>`;
+    const $ = sel => section.querySelector(sel), show = $('[data-show]');
+    let timer = null;
+
+    function number() {
+      const on = show.getAttribute('aria-pressed') === 'true';
+      $('[data-number]').textContent = on ? '0001 2345 4821' : '•••• •••• 4821';
+      show.setAttribute('aria-label', on ? 'Hide the account number' : 'Show the account number');
+    }
+    function said(button, keep) {
+      section.querySelectorAll('[data-said]').forEach(s => { s.textContent = ''; });
+      const slot = button.closest('.ap_fact').querySelector('[data-said]');
+      slot.textContent = 'Copied';
+      clearTimeout(timer);
+      if (!keep) timer = setTimeout(() => { slot.textContent = ''; }, 2000);
+    }
+    show.addEventListener('click', () => { show.setAttribute('aria-pressed', String(show.getAttribute('aria-pressed') !== 'true')); number(); });
+    section.addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if (b) said(b, false); });
+    if ('shown' in section.dataset) show.setAttribute('aria-pressed', 'true');
+    number();
+    if ('copied' in section.dataset) said($('[data-copy]'), true);
+  }
+
+  document.querySelectorAll('[data-state]').forEach(fill);
+</script>
+<script src="../../../assets/sketch.js"></script>

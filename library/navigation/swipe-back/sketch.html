@@ -44,6 +44,11 @@
     [data-sketch] .swipe_settle :is(.swipe_surface, .swipe_underlay) { transition: transform 520ms var(--phone_spring); }
     [data-sketch] .swipe_settle .swipe_underlay::after { transition: opacity 520ms var(--phone_spring); }
   }
+
+  /* Variation labelled */
+    /* The Back button shows the name of the screen that it opens. */
+    [data-sketch] .swipe_back_label { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; padding: 0 8px 0 4px; border-radius: var(--sketch-wobble); text-decoration: none; }
+    [data-sketch] .swipe_back_label:hover { background: var(--sketch-wash); }
 </style>
 <body data-sketch>
 
@@ -62,7 +67,7 @@
 <div class="phone">
   <main class="phone_screen" data-part="!detail">
     <header class="phone_bar"><h1>Chats</h1></header>
-    <div class="phone_body"><a class="part_box fill press" href="#detail" data-move="push" data-focus="!detail"><strong>Chat list</strong><span class="sketch-muted">chat/chat-list</span><span>A tap opens the page of a row.</span></a></div>
+    <div class="phone_body"><a class="part_box fill press" href="#detail" data-move="push" data-focus="!detail"><strong>Chat list</strong><span class="sketch-muted">communication/chat-list</span><span>A tap opens the page of a row.</span></a></div>
   </main>
   <main class="phone_screen" data-part="detail" data-swipe-back="list" data-swipe-rest="detail">
     <header class="phone_bar">
@@ -73,6 +78,58 @@
   </main>
 </div>
 </template>
+
+
+<template id="swipe_stack_full-width">
+<div class="phone">
+  <main class="phone_screen" data-part="!full-width-detail">
+    <header class="phone_bar"><h1>Chats</h1></header>
+    <div class="phone_body"><a class="part_box fill press" href="#full-width-detail" data-move="push" data-focus="!full-width-detail"><strong>Chat list</strong><span class="sketch-muted">communication/chat-list</span><span>A tap opens the page of a row.</span></a></div>
+  </main>
+  <main class="phone_screen" data-part="full-width-detail" data-swipe-back="full-width-list" data-swipe-rest="full-width-detail">
+    <header class="phone_bar">
+      <a class="sketch-icon-button" href="#full-width-list" data-move="back" aria-label="Back" data-focus="full-width-detail"><i data-icon="chevron-left"></i></a>
+      <h1>Mara Lind</h1>
+    </header>
+    <div class="phone_body"><div class="part_box fill"><strong>Chat page</strong></div></div>
+  </main>
+</div>
+</template>
+<template id="swipe_stack_labelled">
+<div class="phone">
+  <main class="phone_screen" data-part="!labelled-detail">
+    <header class="phone_bar"><h1>Chats</h1></header>
+    <div class="phone_body"><a class="part_box fill press" href="#labelled-detail" data-move="push" data-focus="!labelled-detail"><strong>Chat list</strong><span class="sketch-muted">communication/chat-list</span><span>A tap opens the page of a row.</span></a></div>
+  </main>
+  <main class="phone_screen" data-part="labelled-detail" data-swipe-back="labelled-list" data-swipe-rest="labelled-detail">
+    <header class="phone_bar">
+      <a class="swipe_back_label" href="#labelled-list" data-move="back" data-focus="labelled-detail"><i data-icon="chevron-left"></i>Chats</a>
+      <h1>Mara Lind</h1>
+    </header>
+    <div class="phone_body"><div class="part_box fill"><strong>Chat page</strong></div></div>
+  </main>
+</div>
+</template>
+
+
+<section data-state="full-width-list">
+<div data-screen="swipe_stack_full-width"></div>
+</section>
+<section data-state="full-width-detail">
+<div data-screen="swipe_stack_full-width" data-show="full-width-detail"></div>
+</section>
+<section data-state="full-width-dragging">
+<div data-screen="swipe_stack_full-width" data-show="full-width-detail held"></div>
+</section>
+<section data-state="labelled-list">
+<div data-screen="swipe_stack_labelled"></div>
+</section>
+<section data-state="labelled-detail">
+<div data-screen="swipe_stack_labelled" data-show="labelled-detail"></div>
+</section>
+<section data-state="labelled-dragging">
+<div data-screen="swipe_stack_labelled" data-show="labelled-detail held"></div>
+</section>
 
 <script>
 /* The screens of a pattern sketch. This script runs before the kit script.
@@ -184,7 +241,9 @@
     const screen = event.target.closest('.phone_screen[data-swipe-back]');
     if (!screen || event.button !== 0) return;
     const phone = screen.parentElement, box = phone.getBoundingClientRect(), held = progress_of(phone) * box.width;
-    if (!held && event.clientX - box.left > 24) return;
+    /* The full-width variation lets a drag start from each point of the screen, not only from the left edge. */
+    const full_width = screen.dataset.swipeBack.startsWith('full-width-');
+    if (!held && !full_width && event.clientX - box.left > 24) return;
     drag = {screen, phone, id: event.pointerId, moved: held > 0, start: event.clientX - held, last: event.clientX, time: event.timeStamp, velocity: 0, distance: held, extent: box.width};
   });
   document.addEventListener('pointermove', event => {

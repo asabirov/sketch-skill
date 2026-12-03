@@ -1,0 +1,142 @@
+<!doctype html>
+<!--
+  Best for: a business account that needs several steps over days or weeks before a change is complete, where some steps wait for the provider and not for the person. A card on the home page says what is done, what happens now and what comes next.
+  Row opens: no rows. The card holds steps, and it holds no records.
+  Related: account/email-code-signup and account/live-preview-signup are the steps of a sign-up in one sitting. analytics/dashboard-grid is the home page that holds the card above its other cards.
+  Transition values, from transitions.json: the file has no record. The tooltip and the body of the card show and go at once, 0 ms. estimated.
+  New components, for a later kit issue: sketch-tooltip, sketch-button quiet, glyphs bank and arrow-to-bar.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setup steps card</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* New component: sketch-button quiet. A text button with no outline and no fill. */
+  [data-sketch] .sketch-button.quiet { padding-inline: 10px; background: none; border-color: transparent; color: var(--sketch-ink); }
+  [data-sketch] .sketch-button.quiet:hover:not(:disabled) { background: var(--sketch-wash); }
+  /* New component: sketch-tooltip. One short line in a filled label above its control. It shows on the pointer and on the focus, and it lies over the page. */
+  [data-sketch] .sketch-tooltip-anchor { position: relative; display: inline-flex; }
+  [data-sketch] .sketch-tooltip { position: absolute; z-index: 3; bottom: calc(100% + 8px); left: 50%; translate: -50% 0; width: max-content; max-width: min(260px, calc(100vw - 32px)); padding: 6px 12px; border-radius: var(--sketch-wobble); background: var(--sketch-ink); color: var(--sketch-page); font-size: 13px; font-weight: 400; visibility: hidden; }
+  [data-sketch] .sketch-tooltip::after { content: ""; position: absolute; top: 100%; left: 50%; translate: -50% 0; border: 6px solid transparent; border-top-color: var(--sketch-ink); border-bottom: 0; }
+  [data-sketch] .sketch-tooltip-anchor:is(:hover, :focus-within):not([data-closed]) .sketch-tooltip, [data-sketch] .sketch-tooltip[data-open] { visibility: visible; }
+  @media (max-width: 599px) { [data-sketch] .sketch-tooltip { left: auto; right: -12px; translate: none; } [data-sketch] .sketch-tooltip::after { left: auto; right: 24px; translate: none; } }
+
+  [data-sketch] .steps_card { display: grid; padding: 0; }
+  [data-sketch] .steps_head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 12px 12px 12px 24px; }
+  [data-sketch] .steps_head h2 { display: flex; align-items: center; gap: 4px; margin: 0; font-size: 18px; }
+  [data-sketch] .steps_head .sketch-icon-button { width: 32px; height: 32px; border-color: transparent; }
+  [data-sketch] .steps_head .sketch-button { min-width: 92px; justify-content: space-between; }
+  [data-sketch] .steps_body { display: grid; gap: 24px; padding: 24px; border-top: 1px solid var(--sketch-wash); }
+  [data-sketch] .steps_list { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
+  [data-sketch] .steps_list li { position: relative; display: flex; align-items: start; gap: 12px; color: var(--sketch-muted); }
+  [data-sketch] .steps_list li > span:first-child { display: grid; place-items: center; flex: none; width: 26px; height: 26px; box-sizing: border-box; border: 1px solid var(--sketch-muted); border-radius: 50%; font-size: 13px; background: var(--sketch-page); }
+  [data-sketch] .steps_list li > span:last-child { padding-top: 2px; }
+  /* A line joins each step with the step before it. */
+  [data-sketch] .steps_list li + li::before { content: ""; position: absolute; left: 12px; bottom: 100%; width: 2px; height: 16px; background: var(--sketch-wash); }
+  [data-sketch] .steps_list li[data-step="done"] > span:first-child { border-color: transparent; background: var(--sketch-wash); color: var(--sketch-ink); }
+  [data-sketch] .steps_list li[data-step="done"] .sketch-icon { width: 16px; height: 16px; }
+  [data-sketch] .steps_list li[aria-current] { color: var(--sketch-ink); font-weight: 600; }
+  [data-sketch] .steps_list li[aria-current] > span:first-child { background: var(--sketch-ink); color: var(--sketch-page); border-color: var(--sketch-ink); }
+  [data-sketch] .steps_detail { display: grid; gap: 12px; align-content: center; padding-top: 24px; border-top: 1px solid var(--sketch-wash); }
+  [data-sketch] .steps_detail p { margin: 0; }
+  [data-sketch] .steps_detail ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  [data-sketch] .steps_detail li { display: flex; gap: 12px; }
+  [data-sketch] .steps_detail li .sketch-icon { flex: none; color: var(--sketch-muted); }
+  @media (min-width: 820px) {
+    [data-sketch] .steps_body { grid-template-columns: 200px minmax(0, 1fr); gap: 0; }
+    [data-sketch] .steps_detail { padding: 0 0 0 40px; border-top: 0; border-left: 1px solid var(--sketch-wash); }
+  }
+</style>
+<body data-sketch>
+<!-- The page script copies the template into each state. -->
+<section data-state="current-step" data-template="page"></section>
+<section data-state="info-open" data-template="page"></section>
+<section data-state="hidden" data-template="page"></section>
+<section data-state="all-done" data-template="page"></section>
+
+<template id="page">
+  <main class="sketch-main">
+    <div class="sketch-placeholder" style="min-height:44px">Top bar. Pattern: layouts/app-frame</div>
+    <section class="sketch-panel sketch-frame steps_card" aria-labelledby="steps_title___state__">
+      <div class="steps_head">
+        <h2><span id="steps_title___state__">Move to the new payment partner</span>
+          <span class="sketch-tooltip-anchor" data-only="current-step info-open hidden">
+            <button type="button" class="sketch-icon-button" aria-label="About this change" aria-describedby="info___state__" data-sketch-toast="Opens the help page (sample)"><i data-icon="info"></i></button>
+            <span class="sketch-tooltip" role="tooltip" id="info___state__" data-open-in="info-open">Click to read about the move</span>
+          </span>
+        </h2>
+        <span class="sketch-muted" data-only="hidden">Step 2 of 4</span>
+        <span class="sketch-spacer"></span>
+        <button type="button" class="sketch-button quiet" data-go="hidden" aria-expanded="true" data-only="current-step info-open all-done">Hide<i data-icon="chevron-up"></i></button>
+        <button type="button" class="sketch-button quiet" data-go="current-step" aria-expanded="false" data-only="hidden">Show<i data-icon="chevron-down"></i></button>
+      </div>
+      <div class="steps_body" data-only="current-step info-open">
+        <ol class="steps_list" aria-label="Steps">
+          <li data-step="done"><span><i data-icon="check"></i></span><span>Get started</span></li>
+          <li aria-current="step"><span>2</span><span>We check your details</span></li>
+          <li><span>3</span><span>Move open payments</span></li>
+          <li><span>4</span><span>Move the rest</span></li>
+        </ol>
+        <div class="steps_detail">
+          <p>We are checking your details now. When the check is complete (2 to 3 weeks), we will:</p>
+          <ul>
+            <li><i data-glyph="bank"></i><span>Open your first account at the new partner.</span></li>
+            <li><i data-glyph="arrow-to-bar"></i><span>Send you a tool that moves your open payments.</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="steps_body" data-only="all-done">
+        <ol class="steps_list" aria-label="Steps">
+          <li data-step="done"><span><i data-icon="check"></i></span><span>Get started</span></li>
+          <li data-step="done"><span><i data-icon="check"></i></span><span>We check your details</span></li>
+          <li data-step="done"><span><i data-icon="check"></i></span><span>Move open payments</span></li>
+          <li data-step="done"><span><i data-icon="check"></i></span><span>Move the rest</span></li>
+        </ol>
+        <div class="steps_detail">
+          <p>The move is complete. Each account and each payment is at the new partner.</p>
+          <div><button type="button" class="sketch-button" data-sketch-toast="Removes the card from Home (sample)">Remove this card</button></div>
+        </div>
+      </div>
+    </section>
+    <div class="sketch-placeholder" style="min-height:200px">Cards of the home page. Pattern: analytics/dashboard-grid</div>
+  </main>
+</template>
+
+<script>
+  window.sketchGlyphs = {
+    bank: 'M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18',
+    'arrow-to-bar': 'M3 12h12M10 7l5 5-5 5M20 5v14',
+  };
+</script>
+<script src="../../../assets/sketch.js"></script>
+<script>
+  const state_sections = [...document.querySelectorAll('[data-state]')];
+  // Copy the template into each state that names one. A part with data-only stays only in the states that it names.
+  state_sections.forEach(section => {
+    const state = section.dataset.state;
+    if (!section.dataset.template) return;
+    section.innerHTML = document.getElementById(section.dataset.template).innerHTML.replaceAll('__state__', state);
+    section.querySelectorAll('[data-only]').forEach(part => { if (!part.dataset.only.split(' ').includes(state)) part.remove(); });
+    section.querySelectorAll('[data-open-in]').forEach(layer => { if (layer.dataset.openIn.split(' ').includes(state)) layer.setAttribute('data-open', ''); });
+  });
+  // A control with data-go opens a state. In the state "info-open", Escape or a click outside the info button closes the tooltip.
+  document.addEventListener('click', event => {
+    const opener = event.target.closest('[data-go]');
+    if (opener) location.hash = opener.dataset.go;
+    else if (location.hash === '#info-open' && !event.target.closest('.sketch-tooltip-anchor')) location.hash = 'current-step';
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    if (location.hash === '#info-open') location.hash = 'current-step';
+    // Escape also hides a tooltip that the pointer or the focus opened, until the pointer or the focus leaves.
+    document.querySelectorAll('.sketch-tooltip-anchor:is(:hover, :focus-within)').forEach(anchor => {
+      anchor.dataset.closed = '';
+      const reopen = () => { delete anchor.dataset.closed; };
+      anchor.addEventListener('pointerleave', reopen, { once: true });
+      anchor.addEventListener('focusout', reopen, { once: true });
+    });
+  });
+  initSketch();
+</script>

@@ -1,0 +1,190 @@
+<!doctype html>
+<!--
+  Best for: a reader of the home of a publication sees the newest story first and finds the other stories by section and by topic.
+  Row opens: a new page. A story opens its article, and a topic opens its list of stories.
+  Related: marketing/article-card-carousel is the row of stories of one section. marketing/editorial-article is the page of one story. communication/forum-list is a feed of cards by topic in an app. account/waitlist takes an email address in the same way.
+  The title of the publication in the middle, on 2 lines. Then the lead story at the start, with a large picture, and 4 smaller stories in a grid of 2 by 2 at the end.
+  A filled box follows: a short title, one line of text, and an email field with a round send button inside its end.
+  Each section starts with a title of 2 or 3 lines in the middle and a small soft button. A section holds a row of stories, or one feature story.
+  A feature story has 2 forms. In the wide form, the category, the title and the author are in the middle of a picture at the full width. In the split form, the text is at the start and the picture is at the end.
+  The page ends with all topics: a title at the start, a small soft button at the end, and a grid of topics. A topic is a small picture, a bold name and one line of text.
+  Transition values, from transitions.json. The file is empty: the page has no transition.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editorial index</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* A part of a different pattern is a plain box with the name of that part. */
+  [data-sketch] .page_part { display: grid; place-items: center; margin: 0; min-height: 64px; padding: 16px; text-align: center; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); }
+  /* One section of a public page: a column in the middle, with the same space above and below. */
+  [data-sketch] .band { display: grid; gap: 32px; width: 100%; max-width: 1000px; margin: 0 auto; padding: 48px 16px; }
+  [data-sketch] .band :is(h1, h2, h3, p) { margin: 0; }
+  [data-sketch] .band h2 { font-size: clamp(24px, 3.4vw, 32px); font-weight: 500; line-height: 1.2; text-wrap: balance; }
+  [data-sketch] .band h3 { font-size: 18px; font-weight: 600; line-height: 1.3; }
+  [data-sketch] .band_head { display: grid; gap: 16px; justify-items: center; text-align: center; }
+  [data-sketch] .band_head.start { justify-items: start; text-align: left; padding-top: 24px; border-top: 1px solid var(--sketch-muted); }
+  [data-sketch] .band_head p { max-width: 52ch; }
+  /* A picture of the product or a photo: the crossed box of the kit, with a fixed ratio so that no load moves the page. */
+  [data-sketch] .pic { min-height: 0; aspect-ratio: 16 / 10; padding: 12px; text-align: center; }
+  /* New component: sketch-button soft. A lighter button with a wash and no outline, for an action that is not the main one. */
+  [data-sketch] .sketch-button.soft { background: var(--sketch-wash); color: var(--sketch-ink); border-color: transparent; }
+  [data-sketch] .sketch-button.soft:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+  /* New component: sketch-button pill. A button with round ends. */
+  [data-sketch] .sketch-button.pill { border-radius: 22px 20px 23px 19px / 20px 23px 19px 22px; }
+  /* New component: sketch-input-group. One field frame that holds an input, with a sketch-addon before it or after it. */
+  [data-sketch] .sketch-input-group { display: flex; align-items: stretch; min-height: 44px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 6px 16px 5px 15px / 15px 5px 17px 6px; color: var(--sketch-ink); }
+  [data-sketch] .sketch-input-group > .sketch-input { flex: 1; min-width: 0; min-height: 40px; border: 0; }
+  [data-sketch] .sketch-input-group > .sketch-input:focus-visible { outline: 0; }
+  [data-sketch] .sketch-input-group:focus-within { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
+  [data-sketch] .sketch-addon { display: inline-grid; place-items: center; flex: none; padding: 0 0 0 12px; color: var(--sketch-muted); white-space: nowrap; }
+  [data-sketch] .sketch-addon + .sketch-input { padding-left: 6px; }
+  /* New component: sketch-input-group pill. The frame has round ends. The control after the input is a round sketch-addon button or a sketch-button with "pill". */
+  [data-sketch] .sketch-input-group.pill { gap: 4px; padding: 3px; background: var(--sketch-page); border-radius: 26px 24px 27px 23px / 24px 27px 23px 26px; }
+  [data-sketch] .sketch-input-group.pill > .sketch-input { min-height: 44px; padding-inline: 16px; }
+  [data-sketch] .sketch-input-group.pill > button.sketch-addon { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--sketch-wash); color: var(--sketch-ink); cursor: pointer; }
+  [data-sketch] .sketch-input-group.pill > button.sketch-addon:hover { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+  /* The frame shows the focus of the input only. A button in the frame shows its own focus. */
+  [data-sketch] .sketch-input-group.pill:focus-within { outline: 0; }
+  [data-sketch] .sketch-input-group.pill:has(> .sketch-input:focus-visible) { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
+  [data-sketch] .sketch-button.small { position: relative; min-height: 32px; padding: 4px 12px; font-size: 14px; }
+  [data-sketch] .sketch-button.small::after { content: ""; position: absolute; inset: -6px 0; }
+  /* One story: a picture, a small category, a title, a short text and the author. */
+  [data-sketch] .story { display: grid; gap: 8px; align-content: start; }
+  [data-sketch] .story :is(h3, p) { margin: 0; }
+  [data-sketch] .story .pic { margin-bottom: 8px; }
+  [data-sketch] .story_cat { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--sketch-muted); }
+  [data-sketch] .story h3 { font-size: 18px; font-weight: 500; line-height: 1.3; text-wrap: balance; }
+  [data-sketch] .story h3 a { display: block; padding-block: 11px; margin-block: -11px; text-decoration: none; }
+  [data-sketch] .story h3 a:hover { text-decoration: underline; }
+  [data-sketch] .story_text { font-size: 14px; color: var(--sketch-muted); }
+  [data-sketch] .story_by { font-size: 14px; }
+  [data-sketch] .site_part { margin: 8px 16px 0; min-height: 44px; padding: 8px 16px; }
+  [data-sketch] .index_band { gap: 64px; max-width: 1280px; padding-inline: 16px; }
+  [data-sketch] .band_head h1 { max-width: 18ch; font-size: clamp(28px, 4.4vw, 40px); font-weight: 500; line-height: 1.15; text-wrap: balance; }
+  [data-sketch] .band_head h2 { max-width: 20ch; }
+  [data-sketch] .lead_grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  [data-sketch] .lead_story h2 { font-size: 22px; font-weight: 500; }
+  [data-sketch] .lead_story .pic { aspect-ratio: 16 / 9; }
+  [data-sketch] .small_grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
+  [data-sketch] .story h2 a { display: block; padding-block: 10px; margin-block: -10px; text-decoration: none; }
+  [data-sketch] .story h2 a:hover { text-decoration: underline; }
+  /* The box for the email list: a wash, and all parts in the middle. */
+  [data-sketch] .letter_box { display: grid; gap: 12px; justify-items: center; width: 100%; max-width: 900px; margin: 0 auto; padding: 48px 16px; text-align: center; background: var(--sketch-wash); border-radius: var(--sketch-wobble); }
+  [data-sketch] .letter_box h2 { font-size: 22px; }
+  [data-sketch] .letter_box p { color: var(--sketch-muted); }
+  [data-sketch] .letter_box .sketch-input-group { width: 100%; max-width: 400px; margin-top: 8px; }
+  [data-sketch] .index_section { display: grid; gap: 32px; }
+  /* The wide feature story: its words are in the middle of the picture. */
+  [data-sketch] .feature_wide { position: relative; display: grid; }
+  [data-sketch] .feature_wide .pic { aspect-ratio: auto; min-height: 280px; }
+  [data-sketch] .feature_words { position: absolute; inset: 0; display: grid; gap: 8px; place-content: center; justify-items: center; padding: 16px; text-align: center; }
+  [data-sketch] .feature_words > * { padding: 2px 8px; background: var(--sketch-page); }
+  [data-sketch] .feature_words h3 { font-size: clamp(20px, 3vw, 28px); font-weight: 500; }
+  [data-sketch] .feature_words h3 a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+  [data-sketch] .feature_words h3 a:hover { text-decoration: underline; }
+  [data-sketch] .feature_split { display: grid; gap: 24px; align-items: center; }
+  [data-sketch] .feature_split .story { justify-items: center; text-align: center; }
+  [data-sketch] .feature_split h3 { font-size: clamp(20px, 3vw, 28px); }
+  [data-sketch] .feature_split .pic { aspect-ratio: 1; }
+  [data-sketch] .news_grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
+  [data-sketch] .topics_head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+  [data-sketch] .topics_head h2 { font-size: 22px; }
+  [data-sketch] .topic_grid { display: grid; gap: 8px 24px; margin: 0; padding: 0; list-style: none; }
+  [data-sketch] .topic_grid a { display: grid; grid-template-columns: 48px 1fr; gap: 12px; align-items: start; padding: 8px 0; text-decoration: none; }
+  [data-sketch] .topic_grid a > span:last-child { display: grid; gap: 2px; }
+  [data-sketch] .topic_grid a:hover strong { text-decoration: underline; }
+  [data-sketch] .topic_grid .sketch-muted { font-size: 14px; }
+  [data-sketch] .topic_thumb { width: 48px; height: 48px; min-height: 0; }
+  @media (min-width: 760px) {
+    [data-sketch] .index_band { padding-inline: 32px; }
+    [data-sketch] .lead_grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    [data-sketch] .feature_wide .pic { aspect-ratio: 16 / 7; }
+    [data-sketch] .feature_split { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; }
+    [data-sketch] .feature_split .story { padding: 32px; }
+    [data-sketch] .news_grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    [data-sketch] .topic_grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+</style>
+<body data-sketch>
+<section data-state="default">
+  <p class="page_part site_part">The site header. Pattern: navigation/site-mega-menu.</p>
+  <p class="page_part site_part">The bar of the publication, with the topics button and the search button. Patterns: navigation/editorial-header and navigation/editorial-header.</p>
+  <main class="band index_band">
+    <div class="band_head"><h1>Stories and guides for teams that build things</h1></div>
+    <div class="lead_grid">
+      <div class="lead_story"><article class="story"><div class="sketch-placeholder pic">Picture of the lead story</div><p class="story_cat">Product news</p><h2 class="story_title"><a href="#" data-sample="Article: How we made roadmaps again (sample)">How we made roadmaps again</a></h2><p class="story_text">One line of time for each team, and one page that shows all of them together.</p><p class="story_by">By <a href="#" data-sample="Stories by Ana Ruiz (sample)">Ana Ruiz</a></p></article></div>
+      <div class="small_grid"><article class="story"><div class="sketch-placeholder pic">Picture</div><p class="story_cat">Long reads</p><h3 class="story_title"><a href="#" data-sample="Article: The new cost of a team that starts in 2026 (sample)">The new cost of a team that starts in 2026</a></h3><p class="story_by">By <a href="#" data-sample="Stories by Tom Becker (sample)">Tom Becker</a></p></article><article class="story"><div class="sketch-placeholder pic">Picture</div><p class="story_cat">Product news</p><h3 class="story_title"><a href="#" data-sample="Article: Meet [Product] Time (sample)">Meet [Product] Time</a></h3><p class="story_by">By <a href="#" data-sample="Stories by Mia Chen (sample)">Mia Chen</a></p></article><article class="story"><div class="sketch-placeholder pic">Picture</div><p class="story_cat">Company news</p><h3 class="story_title"><a href="#" data-sample="Article: The future of planning (sample)">The future of planning</a></h3><p class="story_by">By <a href="#" data-sample="Stories by Leo Novak (sample)">Leo Novak</a></p></article><article class="story"><div class="sketch-placeholder pic">Picture</div><p class="story_cat">Product news</p><h3 class="story_title"><a href="#" data-sample="Article: Meet [Product] Docs (sample)">Meet [Product] Docs</a></h3><p class="story_by">By <a href="#" data-sample="Stories by Ana Ruiz (sample)">Ana Ruiz</a></p></article></div>
+    </div>
+    <form class="letter_box" novalidate>
+      <h2>Keep the stories coming.</h2>
+      <p>Get new stories and guides by email, one time each month.</p>
+      <div class="sketch-input-group pill">
+        <input class="sketch-input" type="email" aria-label="Email" placeholder="Enter your email" autocomplete="off">
+        <button type="button" class="sketch-addon" aria-label="Sign up" data-send><i data-icon="arrow-right"></i></button>
+      </div>
+    </form>
+    <div class="index_section">
+      <div class="band_head">
+        <h2>Practical lessons and guides that help you plan your work</h2>
+        <a class="sketch-button soft pill small" href="#" data-sample="All guides (sample)">Read more guides</a>
+      </div>
+      <p class="page_part">A row of stories with 2 arrow buttons. Pattern: marketing/article-card-carousel.</p>
+    </div>
+    <div class="index_section">
+      <div class="band_head">
+        <h2>Stories about the people who build</h2>
+        <a class="sketch-button soft pill small" href="#" data-sample="Magazine (sample)">Go to the magazine</a>
+      </div>
+      <article class="feature_wide">
+        <div class="sketch-placeholder pic" role="img" aria-label="Picture of the feature story"></div>
+        <div class="feature_words">
+          <p class="story_cat">Ideas</p>
+          <h3><a href="#" data-sample="Article: Ideas that change a company (sample)">Ideas that change a company</a></h3>
+          <p class="story_by">By <a href="#" data-sample="Stories by Leo Novak (sample)">Leo Novak</a></p>
+        </div>
+      </article>
+      <p class="page_part">A row of stories with 2 arrow buttons. Pattern: marketing/article-card-carousel.</p>
+    </div>
+    <div class="index_section">
+      <div class="band_head">
+        <h2>News of the company and of the product, and a look at how we work</h2>
+        <a class="sketch-button soft pill small" href="#" data-sample="About page (sample)">Learn more about [Product]</a>
+      </div>
+      <div class="feature_split">
+        <article class="story"><div class="sketch-placeholder pic">Picture of the feature story</div><p class="story_cat">Company news</p><h3 class="story_title"><a href="#" data-sample="Article: Our letter for 2026 (sample)">Our letter for 2026</a></h3><p class="story_text">News, lessons and thoughts about the year.</p><p class="story_by">By <a href="#" data-sample="Stories by Leo Novak (sample)">Leo Novak</a></p></article>
+      </div>
+      <div class="news_grid"><article class="story"><div class="sketch-placeholder pic">Picture</div><p class="story_cat">Product news</p><h3 class="story_title"><a href="#" data-sample="Article: Requests are here. You stay in control. (sample)">Requests are here. You stay in control.</a></h3><p class="story_by">By <a href="#" data-sample="Stories by Mia Chen (sample)">Mia Chen</a></p></article><article class="story"><div class="sketch-placeholder pic">Picture</div><p class="story_cat">Product news</p><h3 class="story_title"><a href="#" data-sample="Article: How we made roadmaps again (sample)">How we made roadmaps again</a></h3><p class="story_by">By <a href="#" data-sample="Stories by Tom Becker (sample)">Tom Becker</a></p></article><article class="story"><div class="sketch-placeholder pic">Picture</div><p class="story_cat">Product news</p><h3 class="story_title"><a href="#" data-sample="Article: Shared boards for a family (sample)">Shared boards for a family</a></h3><p class="story_by">By <a href="#" data-sample="Stories by Ana Ruiz (sample)">Ana Ruiz</a></p></article><article class="story"><div class="sketch-placeholder pic">Picture</div><p class="story_cat">Product news</p><h3 class="story_title"><a href="#" data-sample="Article: Meet [Product] Time (sample)">Meet [Product] Time</a></h3><p class="story_by">By <a href="#" data-sample="Stories by Leo Novak (sample)">Leo Novak</a></p></article></div>
+    </div>
+    <div class="index_section">
+      <div class="topics_head">
+        <h2>All topics</h2>
+        <a class="sketch-button soft pill small" href="#" data-sample="All stories (sample)">Read all stories</a>
+      </div>
+      <ul class="topic_grid"><li><a href="#" data-sample="Topic: Planning (sample)"><span class="sketch-placeholder topic_thumb" aria-hidden="true"></span><span><strong>Planning</strong><span class="sketch-muted">Get into the numbers of a plan.</span></span></a></li><li><a href="#" data-sample="Topic: Team work (sample)"><span class="sketch-placeholder topic_thumb" aria-hidden="true"></span><span><strong>Team work</strong><span class="sketch-muted">Guides for the work of each day.</span></span></a></li><li><a href="#" data-sample="Topic: Roadmaps (sample)"><span class="sketch-placeholder topic_thumb" aria-hidden="true"></span><span><strong>Roadmaps</strong><span class="sketch-muted">How to plan a quarter and a year.</span></span></a></li><li><a href="#" data-sample="Topic: Company news (sample)"><span class="sketch-placeholder topic_thumb" aria-hidden="true"></span><span><strong>Company news</strong><span class="sketch-muted">News and notes from [Product].</span></span></a></li><li><a href="#" data-sample="Topic: Customer stories (sample)"><span class="sketch-placeholder topic_thumb" aria-hidden="true"></span><span><strong>Customer stories</strong><span class="sketch-muted">How teams build and grow with [Product].</span></span></a></li><li><a href="#" data-sample="Topic: Long reads (sample)"><span class="sketch-placeholder topic_thumb" aria-hidden="true"></span><span><strong>Long reads</strong><span class="sketch-muted">Below the surface, into the archive.</span></span></a></li><li><a href="#" data-sample="Topic: Team leads (sample)"><span class="sketch-placeholder topic_thumb" aria-hidden="true"></span><span><strong>Team leads</strong><span class="sketch-muted">A light on the people who lead.</span></span></a></li><li><a href="#" data-sample="Topic: Hiring (sample)"><span class="sketch-placeholder topic_thumb" aria-hidden="true"></span><span><strong>Hiring</strong><span class="sketch-muted">How to find and keep good people.</span></span></a></li></ul>
+    </div>
+  </main>
+  <p class="page_part site_part">The site footer. Pattern: navigation/site-directory-footer.</p>
+</section>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+  // A sample link shows where it goes.
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[data-sample]');
+    if (!link) return;
+    event.preventDefault();
+    sketchToast(link.dataset.sample);
+  });
+  // The form of the email list. The capture did not send it.
+  // A sandboxed frame does not send the submit event. So the send button and the Enter key call the same code.
+  const send = form => sketchToast(form.querySelector('input').value ? 'You are on the list (sample)' : 'Enter your email');
+  document.addEventListener('click', event => { const button = event.target.closest('[data-send]'); if (button) send(button.closest('form')); });
+  document.addEventListener('keydown', event => { if (event.key === 'Enter' && event.target.matches('form input:not([type="checkbox"])')) { event.preventDefault(); send(event.target.closest('form')); } });
+  // In the split feature story, the picture is at the end of the row.
+  document.querySelectorAll('.feature_split .story .pic').forEach(pic => pic.closest('.feature_split').append(pic));
+</script>
+</body>
+</html>

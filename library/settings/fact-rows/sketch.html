@@ -1,0 +1,119 @@
+<!doctype html>
+<!--
+  Best for: a business product where an admin checks the facts of the company or of their own profile, and changes one fact at a time. Some facts are fixed after the sign-up.
+  Row opens: in a small window over the page. The Edit link of a row opens it. The agent chose it.
+  Related: settings/settings is the settings page with the side list that holds this page. profile/member-profile is the page of a member that other people read.
+  Transition values, from transitions.json: the file has no record. The small window shows and goes at once, 0 ms. estimated.
+  New components, for a later kit issue: sketch-tooltip.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editable facts</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* New component: sketch-tooltip. One filled line above its control. It shows on hover and on keyboard focus, and it takes no room in the layout. */
+  [data-sketch] .sketch-tooltip-anchor { position: relative; display: inline-flex; }
+  [data-sketch] .sketch-tooltip { position: absolute; z-index: 3; bottom: calc(100% + 8px); left: 50%; translate: -50% 0; width: max-content; max-width: min(260px, calc(100vw - 32px)); padding: 6px 12px; border-radius: var(--sketch-wobble); background: var(--sketch-ink); color: var(--sketch-page); font-size: 13px; font-weight: 400; visibility: hidden; }
+  [data-sketch] .sketch-tooltip::after { content: ""; position: absolute; top: 100%; left: 50%; translate: -50% 0; border: 6px solid transparent; border-top-color: var(--sketch-ink); border-bottom: 0; }
+  [data-sketch] .sketch-tooltip.end { left: auto; right: 0; translate: none; }
+  [data-sketch] .sketch-tooltip.end::after { left: auto; right: 16px; translate: none; }
+  [data-sketch] .sketch-tooltip-anchor:is(:hover, :focus-within) .sketch-tooltip { visibility: visible; }
+
+  [data-sketch] .facts_head { gap: 12px; padding-bottom: 8px; }
+  [data-sketch] .facts_head h1 { margin: 0; font-size: 22px; }
+  [data-sketch] .facts_rows { display: grid; margin: 0; }
+  [data-sketch] .facts_rows > div { display: grid; gap: 8px 32px; padding: 20px 0; border-top: 1px solid var(--sketch-wash); }
+  [data-sketch] .facts_rows dt { display: grid; gap: 4px; align-content: start; justify-items: start; }
+  [data-sketch] .facts_rows dt > span:first-child { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
+  [data-sketch] .facts_rows dt > .sketch-muted { font-size: 13px; }
+  [data-sketch] .facts_rows dt a:not(.sketch-button) { display: inline; }
+  [data-sketch] .facts_rows dd { display: grid; gap: 4px; justify-items: start; align-content: start; margin: 0; min-width: 0; }
+  /* The link of a row: a word and a chevron below the value. The kit keeps its target 44 px high. The margins take the spare height back, so the word is on the line of the label when the row has no value. */
+  [data-sketch] .facts_rows .facts_link { gap: 4px; margin-block: -6px -11px; text-decoration: none; }
+  [data-sketch] .facts_rows dd > .facts_link:first-child { margin-top: -11px; }
+  [data-sketch] .facts_link:hover { text-decoration: underline; }
+  [data-sketch] .facts_link .sketch-icon { width: 14px; height: 14px; }
+  [data-sketch] .facts_info { display: inline-grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; background: none; color: var(--sketch-muted); cursor: help; }
+  [data-sketch] .facts_info .sketch-icon { width: 16px; height: 16px; }
+  [data-sketch] .facts_secret { letter-spacing: 3px; }
+  [data-sketch] .facts_picture { width: 56px; height: 56px; min-height: 0; font-size: 12px; }
+  [data-sketch] .facts_window { width: min(420px, calc(100vw - 32px)); }
+  [data-sketch] .facts_window form { display: grid; gap: 16px; }
+  /* The line of the error has its room in each state, so "Save" and "Cancel" do not move when it shows. */
+  [data-sketch] .facts_window .sketch-error { min-height: 21px; }
+  /* The kit gives a field with an error a thicker line. A fixed height keeps the field the same size. */
+  [data-sketch] .facts_window .sketch-input { box-sizing: border-box; height: 44px; }
+  @media (min-width: 600px) { [data-sketch] .facts_rows > div { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); } }
+</style>
+<body data-sketch>
+<!-- The page script copies the template into each state. -->
+<section data-state="view" data-template="page"></section>
+<section data-state="edit" data-template="page" data-back="view"></section>
+<section data-state="saved" data-template="page"></section>
+<section data-state="error" data-template="page" data-back="view"></section>
+
+<template id="page">
+  <main class="sketch-main" style="--width:880px">
+    <div class="sketch-row facts_head"><span class="sketch-avatar square" aria-hidden="true">H</span><h1>Harbor Studio</h1></div>
+    <dl class="facts_rows">
+      <div><dt><span>Legal name<span class="sketch-tooltip-anchor"><button type="button" class="facts_info" aria-label="About the legal name" aria-describedby="tip_name___state__"><i data-icon="info"></i></button><span class="sketch-tooltip" role="tooltip" id="tip_name___state__">Our support team changes the legal name</span></span></span></dt><dd>Harbor Studio Limited</dd></div>
+      <div><dt><span>Trading name</span></dt><dd><a class="facts_link" href="#__state__" data-sketch-toast="Opens the window of this row (sample)">Add<i data-icon="chevron-right"></i></a></dd></div>
+      <div><dt><span>Tax number<span class="sketch-tooltip-anchor"><button type="button" class="facts_info" aria-label="About the tax number" aria-describedby="tip_tax___state__"><i data-icon="info"></i></button><span class="sketch-tooltip" role="tooltip" id="tip_tax___state__">Hidden for safety. Our support team changes it</span></span></span></dt><dd><span class="facts_secret" aria-label="Hidden">•••••••••</span></dd></div>
+      <div><dt><span>Display name</span><span class="sketch-muted">The name that shows in the product and in your messages to customers.</span></dt>
+        <dd data-only="view edit error">Harbor Studio<a class="facts_link" href="#edit">Edit<i data-icon="chevron-right"></i></a></dd>
+        <dd data-only="saved">Harbor Studio North<a class="facts_link" href="#edit">Edit<i data-icon="chevron-right"></i></a></dd>
+      </div>
+      <div><dt><span>Owners</span><span class="sketch-muted">Each person who owns a quarter of the company or more.</span><span class="sketch-muted">Learn more about <a href="#__state__" data-sketch-toast="Opens the help page (sample)">company owners</a></span></dt><dd>Ines Okafor<a class="facts_link" href="#__state__" data-sketch-toast="Opens the window of this row (sample)">Edit<i data-icon="chevron-right"></i></a></dd></div>
+      <div><dt><span>Logo</span><span class="sketch-muted">Shows next to the name of the company.</span></dt><dd><span class="sketch-placeholder facts_picture" aria-hidden="true">Logo</span><a class="facts_link" href="#__state__" data-sketch-toast="Opens the file list (sample)">Add<i data-icon="chevron-right"></i></a></dd></div>
+      <div><dt><span>Phone number</span></dt><dd>020 5550 0142<a class="facts_link" href="#__state__" data-sketch-toast="Opens the window of this row (sample)">Edit<i data-icon="chevron-right"></i></a></dd></div>
+      <div><dt><span>Mailing address</span><span class="sketch-muted">We send printed letters to this address.</span></dt><dd><span>12 Quay Road<br>Northport NP4 2AB<br>United Kingdom</span><a class="facts_link" href="#__state__" data-sketch-toast="Opens the window of this row (sample)">Edit<i data-icon="chevron-right"></i></a></dd></div>
+    </dl>
+  </main>
+  <dialog class="sketch-dialog facts_window" aria-labelledby="edit_title___state__" data-open-in="edit">
+    <h2 id="edit_title___state__" style="margin:0">Display name</h2>
+    <form data-save><label class="sketch-field">Display name<input class="sketch-input" type="text" value="Harbor Studio North" aria-describedby="error___state__"><span class="sketch-error" id="error___state__"></span></label><div class="sketch-row"><span class="sketch-spacer"></span><a class="sketch-button secondary" href="#view">Cancel</a><button type="submit" class="sketch-button">Save</button></div></form>
+  </dialog>
+  <dialog class="sketch-dialog facts_window" aria-labelledby="edit_title___state__" data-open-in="error">
+    <h2 id="edit_title___state__" style="margin:0">Display name</h2>
+    <form data-save><label class="sketch-field">Display name<input class="sketch-input" type="text" value="" aria-invalid="true" aria-describedby="error___state__"><span class="sketch-error" id="error___state__">Enter a display name.</span></label><div class="sketch-row"><span class="sketch-spacer"></span><a class="sketch-button secondary" href="#view">Cancel</a><button type="submit" class="sketch-button">Save</button></div></form>
+  </dialog>
+</template>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+  const state_sections = [...document.querySelectorAll('[data-state]')];
+  const shown_section = () => state_sections.find(section => !section.hidden);
+  // Copy the template into each state that names one. A part with data-only stays only in the states that it names.
+  state_sections.forEach(section => {
+    const state = section.dataset.state;
+    if (!section.dataset.template) return;
+    section.innerHTML = document.getElementById(section.dataset.template).innerHTML.replaceAll('__state__', state);
+    section.querySelectorAll('[data-only]').forEach(part => { if (!part.dataset.only.split(' ').includes(state)) part.remove(); });
+    section.querySelectorAll('[data-open-in]').forEach(layer => { if (layer.dataset.openIn.split(' ').includes(state)) layer.setAttribute('data-open', ''); else layer.remove(); });
+  });
+  // A control with data-go opens a state. A layer that the kit closes in place sends the sketch to the state in data-back.
+  function sync_address() {
+    const section = shown_section(), layer = section.querySelector('[data-open]');
+    if (!layer || !section.dataset.back) return;
+    if (layer.matches('dialog') ? !layer.open : layer.hidden) location.hash = section.dataset.back;
+  }
+  document.addEventListener('click', event => {
+    const opener = event.target.closest('[data-go]');
+    if (opener && opener.dataset.go !== shown_section().dataset.state) location.hash = opener.dataset.go; else sync_address();
+  });
+  document.addEventListener('keydown', sync_address);
+  document.addEventListener('close', sync_address, true);
+  // Save opens the saved state, or the error state when the field is empty.
+  // A sandboxed frame does not send the submit event. So the save button and the Enter key call the same code.
+  function save_fact(form, event) {
+    event.preventDefault();
+    const valid = form.querySelector('input').value.trim() !== '';
+    location.hash = valid ? 'saved' : 'error';
+    if (valid) sketchToast('Saved (sample)');
+  }
+  document.addEventListener('click', event => { const button = event.target.closest('[data-save] [type="submit"]'); if (button) save_fact(button.form, event); });
+  document.addEventListener('keydown', event => { if (event.key === 'Enter' && event.target.matches('[data-save] input')) save_fact(event.target.form, event); });
+  initSketch();
+</script>

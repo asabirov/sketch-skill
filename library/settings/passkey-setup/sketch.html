@@ -1,0 +1,193 @@
+<!doctype html>
+<!--
+  Best for: a product that holds money or private data, where a signed-in person adds a passkey of this device or of a phone, so that the next sign-in needs no password and no code.
+  Row opens: no rows. A passkey has its action at the end of its row, and the row does not open.
+  Related: settings/sign-in-methods is the page with each sign-in method, and it has the question before a removal. account/passkey-sign-in is the sign-in with the new passkey. account/step-up-check is the check before a risky change.
+  Transition values, from transitions.json: the file has no record. Each window shows and goes at once, 0 ms. estimated.
+  New components, for a later kit issue: sketch-dialog system, sketch-button quiet, sketch-button soft, glyph key.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Passkey setup</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<script>window.sketchGlyphs = { key: 'M11.500 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M12.700 10.800L5 18.500v2h2.500M8 15.500l2 2' };</script>
+<style>
+  /* New component: sketch-button quiet. A text button with no outline and no fill. */
+  [data-sketch] .sketch-button.quiet { padding-inline: 10px; background: none; border-color: transparent; color: var(--sketch-ink); }
+  [data-sketch] .sketch-button.quiet:hover:not(:disabled) { background: var(--sketch-wash); }
+  /* New component: sketch-button soft. A lighter button with a wash and no outline, for an action that is not the main one. */
+  [data-sketch] .sketch-button.soft { background: var(--sketch-wash); border-color: transparent; color: var(--sketch-ink); }
+  [data-sketch] .sketch-button.soft:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+  /* New component: sketch-dialog system. A window of the device or the browser, not of the product. It has a dashed frame, and its first line says whose window it is. */
+  [data-sketch] .sketch-dialog.system > .sketch-outline path { stroke-dasharray: 7 6; }
+  [data-sketch] .sketch-dialog.system > .sketch-owner { margin: 0; color: var(--sketch-muted); font-size: 13px; }
+
+  /* One group of the security page, with its table and its add line. */
+  [data-sketch] .sec_page { max-width: 880px; }
+  [data-sketch] .sec_group { display: grid; gap: 12px; padding-top: 8px; }
+  [data-sketch] .sec_group h2, [data-sketch] .sec_group p { margin: 0; }
+  [data-sketch] .sec_group h2 { font-size: 18px; font-weight: 500; }
+  [data-sketch] .sec_group .sketch-table th { font-size: 13px; font-weight: 400; border-bottom: 0; }
+  [data-sketch] .sec_group .sketch-table td { height: 53px; padding-block: 4px; font-size: 14px; }
+  [data-sketch] .sec_group .sketch-table :is(td, th):last-child { text-align: right; padding-right: 0; }
+  [data-sketch] .sec_group .sketch-table td[colspan] { text-align: left; font-weight: 400; }
+  [data-sketch] .sec_name { display: inline-flex; align-items: center; gap: 8px; }
+  [data-sketch] .sec_name .sketch-icon { width: 16px; height: 16px; }
+  [data-sketch] .sec_acts { display: flex; align-items: center; justify-content: end; gap: 2px; white-space: nowrap; }
+  [data-sketch] .sec_group .sketch-button.quiet { font-size: 14px; }
+  /* Each column keeps its width when a row comes or goes. */
+  @media (min-width: 600px) {
+    [data-sketch] .sec_group .sketch-table { table-layout: fixed; width: 100%; }
+    [data-sketch] .sec_group .sketch-table th:first-child { width: 28%; }
+    [data-sketch] .sec_group .sketch-table th:last-child { width: 22%; }
+  }
+  [data-sketch] .sec_acts > :last-child { margin-right: -10px; }
+  [data-sketch] .sec_add > :first-child { margin-left: 2px; }
+  /* The add buttons are the last line of the table, with a thin line below them. */
+  [data-sketch] .sec_add { display: flex; flex-wrap: wrap; gap: 4px; margin-top: -12px; border-bottom: 1px solid var(--sketch-wash); }
+  [data-sketch] .sec_rest { padding: 8px 16px; font-size: 13px; text-align: center; }
+  @media (max-width: 599px) {
+    [data-sketch] .sec_group .sketch-table td { height: auto; }
+    [data-sketch] .sec_group .sketch-table td:first-child { flex-basis: 100%; font-weight: 600; }
+    [data-sketch] .sec_group .sketch-table td:last-child { flex-basis: 100%; text-align: left; }
+    [data-sketch] .sec_group .sketch-table .sketch-button.quiet { margin-left: -10px; }
+    [data-sketch] .sec_add { margin-top: 0; margin-left: -12px; }
+    [data-sketch] .sec_acts { justify-content: start; }
+    [data-sketch] .sec_acts > :last-child { margin-right: 0; }
+  }
+  /* A small window over the page. */
+  [data-sketch] .sec_dialog { width: min(420px, calc(100vw - 32px)); padding: 32px; }
+  [data-sketch] .sec_dialog > :is(h2, p), [data-sketch] .sec_dialog > div > :is(h2, p) { margin: 0; }
+  [data-sketch] .sec_dialog h2 { font-weight: 500; }
+  [data-sketch] .sec_dialog:focus-visible { outline: 0; }
+  [data-sketch] .sec_end { justify-content: end; }
+  @media (max-width: 599px) { [data-sketch] .sec_dialog { padding: 24px; } }
+  [data-sketch] .pks_code { justify-self: center; width: 176px; min-height: 176px; }
+</style>
+<body data-sketch>
+<!-- The page script copies the template into each state. -->
+<section data-state="list" data-template="page"></section>
+<section data-state="device-prompt" data-template="page" data-back="not-added"></section>
+<section data-state="added" data-template="page"></section>
+<section data-state="not-added" data-template="page" data-back="list"></section>
+<section data-state="phone-code" data-template="page" data-back="list"></section>
+
+<template id="page">
+  <main class="sketch-main sec_page">
+    <h1>Security</h1>
+    <section class="sec_group" aria-label="Passkeys">
+      <h2>Passkeys</h2>
+      <p class="sketch-muted">Sign in with your fingerprint, your face or the lock of your device. A passkey cannot be guessed or sent to a false site. With a passkey, you sign in with one tap.</p>
+      <div class="sketch-table-box"><table class="sketch-table">
+        <thead><tr><th>Name</th><th>Sync status</th><th>Added on</th><th>Most recent activity</th><th>Action</th></tr></thead>
+        <tr><td><span class="sec_name"><i data-glyph="key"></i>Phone face scan</span></td><td><span class="sketch-phone-only sketch-muted">Sync </span>Synced</td><td><span class="sketch-phone-only sketch-muted">Added </span>5 Feb 2025 at 10:12</td><td><span class="sketch-phone-only sketch-muted">Last used </span>Today at 08:38</td><td><span class="sec_acts"><button type="button" class="sketch-button quiet" aria-label="Remove the passkey Phone face scan" data-sketch-toast="Asks before it removes the passkey. Pattern: settings/sign-in-methods">Remove</button></span></td></tr>
+        <tr data-only="added"><td><span class="sec_name"><i data-glyph="key"></i>Laptop fingerprint</span></td><td><span class="sketch-phone-only sketch-muted">Sync </span>This device only</td><td><span class="sketch-phone-only sketch-muted">Added </span>Today at 09:12</td><td><span class="sketch-phone-only sketch-muted">Last used </span>Today at 09:12</td><td><span class="sec_acts"><button type="button" class="sketch-button quiet" aria-label="Remove the passkey Laptop fingerprint" data-sketch-toast="Asks before it removes the passkey. Pattern: settings/sign-in-methods">Remove</button></span></td></tr>
+      </table></div>
+      <div class="sec_add"><button type="button" class="sketch-button quiet" data-go="device-prompt"><i data-icon="plus"></i>Add passkey</button><button type="button" class="sketch-button quiet" data-go="phone-code"><i data-icon="plus"></i>Add passkey with a phone</button></div>
+    </section>
+    <div class="sketch-placeholder sec_rest" style="min-height:200px">Other groups of the security page. Pattern: settings/sign-in-methods</div>
+  </main>
+  <dialog class="sketch-dialog system sec_dialog" aria-labelledby="device_title___state__" data-open-in="device-prompt">
+    <p class="sketch-owner">Window of the device</p>
+    <h2 id="device_title___state__">Create a passkey for this account?</h2>
+    <p>The device asks for your fingerprint, your face or its lock. The passkey stays on the device.</p>
+    <div class="sketch-row sec_end"><button type="button" class="sketch-button secondary" data-go="not-added">Cancel</button><button type="button" class="sketch-button" data-go="added" data-focus>Continue</button></div>
+  </dialog>
+  <dialog class="sketch-dialog system sec_dialog" aria-labelledby="phone_title___state__" data-open-in="phone-code">
+    <p class="sketch-owner">Window of the browser</p>
+    <h2 id="phone_title___state__">Create a passkey on a phone</h2>
+    <p>Scan this code with the camera of the phone. Then follow the steps on the phone.</p>
+    <div class="sketch-placeholder pks_code" role="img" aria-label="QR code. The sketch does not draw it.">QR code</div>
+    <p class="sketch-muted" role="status">Waiting for the phone</p>
+    <div class="sketch-row sec_end"><button type="button" class="sketch-button secondary" data-go="list" data-focus>Cancel</button></div>
+  </dialog>
+  <dialog class="sketch-dialog sec_dialog" aria-labelledby="fail_title___state__" data-open-in="not-added">
+    <h2 id="fail_title___state__">Passkey not added</h2>
+    <p class="sketch-muted">The device did not finish the steps. Your sign-in methods are the same as before.</p>
+    <div class="sketch-row sec_end"><button type="button" class="sketch-button soft" data-go="list">Close</button><button type="button" class="sketch-button" data-go="device-prompt" data-focus>Try again</button></div>
+  </dialog>
+</template>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+  const state_sections = [...document.querySelectorAll('[data-state]')];
+  const shown_section = () => state_sections.find(section => !section.hidden);
+  const names = text => (text || '').split(' ');
+  // Copy the template into each state. A part with data-only stays only in the states that it names.
+  state_sections.forEach(section => {
+    const state = section.dataset.state;
+    section.innerHTML = document.getElementById(section.dataset.template).innerHTML.replaceAll('__state__', state);
+    section.querySelectorAll('[data-only]').forEach(part => { if (!names(part.dataset.only).includes(state)) part.remove(); });
+    section.querySelectorAll('[data-invalid-in]').forEach(field => { if (names(field.dataset.invalidIn).includes(state)) field.setAttribute('aria-invalid', 'true'); });
+    section.querySelectorAll('[data-open-in]').forEach(layer => { if (names(layer.dataset.openIn).includes(state)) layer.setAttribute('data-open', ''); else layer.remove(); });
+    // Layers that lie in one grid cell keep the size of the cell. Only the layer of the state shows.
+    section.querySelectorAll('[data-layer]').forEach(layer => { if (!names(layer.dataset.layer).includes(state)) { layer.inert = true; layer.style.visibility = 'hidden'; } });
+  });
+  // A control with data-go opens a state. With data-then, the next state opens after one turn of the loading mark.
+  let wait_timer;
+  function go(state) { clearTimeout(wait_timer); location.hash = state; }
+  // A layer that the kit closes in place sends the sketch to the state in data-back.
+  function sync_address() {
+    const section = shown_section();
+    if (section.dataset.back && [...section.querySelectorAll('[data-open]')].some(layer => !layer.open)) go(section.dataset.back);
+  }
+  document.addEventListener('click', event => {
+    const opener = event.target.closest('[data-go]');
+    if (!opener) { sync_address(); return; }
+    // A sample value in the first field of the form opens the error state, so that a person can reach it by hand.
+    const first = opener.dataset.wrong && opener.closest('[data-form]').querySelector('[data-need]');
+    go(first && first.value === opener.dataset.wrongValue ? opener.dataset.wrong : opener.dataset.go);
+    if (opener.dataset.then) wait_timer = setTimeout(() => { if (shown_section().dataset.state === opener.dataset.go) go(opener.dataset.then); }, 800);
+  });
+  document.addEventListener('close', sync_address, true);
+  // The main button of a form works when each needed field has a value. A code needs 6 digits.
+  function refresh_form(form) {
+    const ready = [...form.querySelectorAll('[data-need]')].every(field => field.type === 'checkbox' ? field.checked : field.matches('.code') ? field.value.length === 7 : field.value.trim() !== '');
+    form.querySelectorAll('[data-submit]').forEach(button => { button.disabled = !ready; });
+  }
+  document.addEventListener('input', event => {
+    const field = event.target;
+    if (field.matches('.sketch-input.code')) {
+      const digits = field.value.replace(/\D/g, '').slice(0, 6);
+      field.value = digits.length > 3 ? `${digits.slice(0, 3)}-${digits.slice(3)}` : digits;
+    }
+    // New text takes the error away. The line of the error keeps its room.
+    if (field.getAttribute('aria-invalid') === 'true') {
+      field.removeAttribute('aria-invalid');
+      const error = document.getElementById(field.getAttribute('aria-describedby'));
+      if (error) error.textContent = '';
+    }
+    const form = field.closest('[data-form]');
+    if (form) refresh_form(form);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && event.target.matches('[data-form] input:not([type="checkbox"], [type="radio"])')) {
+      event.preventDefault();
+      event.target.closest('[data-form]').querySelector('[data-submit]:not(:disabled)')?.click();
+    }
+    sync_address();
+  });
+  // The eye button shows and hides the text of its field.
+  document.addEventListener('click', event => {
+    const reveal = event.target.closest('[data-reveal]');
+    if (!reveal) return;
+    const field = reveal.parentElement.querySelector('input'), show = field.type === 'password';
+    field.type = show ? 'text' : 'password';
+    reveal.setAttribute('aria-pressed', String(show));
+    reveal.children[0].hidden = show;
+    reveal.children[1].hidden = !show;
+  });
+  // A part with data-focus gets the focus when its state opens, because "autofocus" does not work in a sandboxed frame. A part that names the state goes first.
+  function settle(event) {
+    const section = shown_section(), state = section.dataset.state;
+    const parts = [...section.querySelectorAll('[data-focus]')].filter(part => !part.closest('[inert]') && (!part.dataset.focus || names(part.dataset.focus).includes(state)));
+    const target = parts.find(part => part.dataset.focus) || parts[0];
+    // When the sketch opens, a button of the page gets no focus. It gets the focus back when its window closes.
+    if (target && (event || !target.matches('main button'))) target.focus({ preventScroll: true });
+  }
+  addEventListener('hashchange', settle);
+  initSketch();
+  settle();
+</script>
