@@ -5,7 +5,11 @@
   Related: marketing/question-accordion is a list that opens answers with no preview. marketing/feature-preview changes a preview from a row of tabs. marketing/feature-preview shows the steps of one task.
   The section is split. The text column holds the title at its top and the list at its foot. The preview fills the other column.
   One item is open at a time. The open item has a dot before its title, a bold title and up to 3 lines of text. A rule is above each item.
-  Transition values, from transitions.json: the text of an item opens and closes, grid-template-rows 300 ms, cubic-bezier(0, 0, 0.2, 1).
+  The list runs: the next item opens after 6 s, and a line above the open item shows the time. The round button on the preview stops the run.
+  Transition values, from transitions.json:
+  - the text of an item opens and closes, grid-template-rows 300 ms, cubic-bezier(0, 0, 0.2, 1). measured.
+  - the new preview comes in over the last preview, preview_in 500 ms, cubic-bezier(0.22, 1, 0.36, 1). The last preview gets small and fades, preview_out, the same values. estimated.
+  - the line of the run, run_line 6000 ms, linear. estimated.
   No value in this file is a design-system token.
 -->
 <html lang="en">
@@ -56,10 +60,28 @@
   [data-sketch] .sketch-disclosure[data-open="true"] .collapse { grid-template-rows: 1fr; }
   [data-sketch] .collapse > div { min-height: 0; overflow: hidden; }
   [data-sketch] .collapse p { min-height: calc(6em + 16px); padding-bottom: 16px; color: var(--sketch-muted); }
-  [data-sketch] .switcher .pic { aspect-ratio: 1; height: 100%; width: 100%; }
+  [data-sketch] .switcher .pic { position: relative; aspect-ratio: 1; height: 100%; width: 100%; background-color: var(--sketch-page); }
+  /* A control that got the focus from a pointer click shows no focus outline. The keyboard focus keeps the outline. */
+  [data-sketch] [data-pointer]:focus-visible { outline: 0; }
+  /* The run: a line above the open item grows for the time of the item. Then the next item opens. */
+  [data-sketch] .switcher .sketch-disclosure { position: relative; }
+  [data-sketch] .switcher .sketch-disclosure[data-open="true"]::after { content: ""; position: absolute; left: 0; top: -1px; width: 100%; height: 2px; background: var(--sketch-ink); transform-origin: 0 50%; scale: 0 1; }
+  /* The preview of the new item comes in over the preview of the last item. The last preview is a copy that the script removes. */
+  [data-sketch] .switcher .sketch-media { --preview-time: 500ms; --preview-ease: cubic-bezier(0.22, 1, 0.36, 1); overflow: hidden; }
+  [data-sketch] .switcher .pic.pic_ghost { position: absolute; inset: 0; }
+  [data-sketch] .switcher .pic[data-enter="up"] { --enter-from: 100%; }
+  [data-sketch] .switcher .pic[data-enter="down"] { --enter-from: -100%; }
+  @keyframes run_line { to { scale: 1 1; } }
+  @keyframes preview_in { from { translate: 0 var(--enter-from); } }
+  @keyframes preview_out { to { scale: 0.92; opacity: 0; } }
   @media (prefers-reduced-motion: no-preference) {
-    [data-sketch] .sketch-disclosure-body { transition: grid-template-rows var(--open-time) var(--open-ease); }
-    [data-sketch] .sketch-disclosure h3 button > .sketch-icon:last-child { transition: rotate var(--turn-time) var(--turn-ease); }
+    /* A state with data-still has no transition. The page script uses it to give a part its look in the last state. */
+    [data-sketch] [data-state]:not([data-still]) .sketch-disclosure-body { transition: grid-template-rows var(--open-time) var(--open-ease); }
+    [data-sketch] [data-state]:not([data-still]) .sketch-disclosure h3 button > .sketch-icon:last-child { transition: rotate var(--turn-time) var(--turn-ease); }
+    [data-sketch][data-run] .switcher .sketch-disclosure[data-open="true"]::after { animation: run_line var(--run-time) linear forwards; }
+    [data-sketch][data-run="hold"] .switcher .sketch-disclosure[data-open="true"]::after { animation-play-state: paused; }
+    [data-sketch] .switcher .pic[data-enter] { animation: preview_in var(--preview-time) var(--preview-ease); }
+    [data-sketch] .switcher .pic.pic_ghost { animation: preview_out var(--preview-time) var(--preview-ease) forwards; }
   }
   @media (min-width: 800px) {
     [data-sketch] .switcher { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); padding-left: 32px; }
@@ -160,7 +182,7 @@
         <span data-in="item-open-3">Preview of the product: time and budgets</span>
         <span data-in="item-open-4">Preview of the product: reports</span>
       </div>
-      <button type="button" class="sketch-media-button" data-press aria-pressed="false" aria-label="Pause the preview" data-label="Pause the preview" data-pressed-label="Play the preview"><span class="icon_a"><i data-glyph="pause"></i></span><span class="icon_b"><i data-glyph="play"></i></span></button>
+      <button type="button" class="sketch-media-button" data-run-button aria-pressed="false" aria-label="Pause the preview" data-label="Pause the preview" data-pressed-label="Play the preview"><span class="icon_a"><i data-glyph="pause"></i></span><span class="icon_b"><i data-glyph="play"></i></span></button>
     </div>
   </main>
 </template>
@@ -292,31 +314,44 @@
     section.querySelectorAll('[data-in]').forEach(part => { if (!part.dataset.in.split(' ').includes(state)) part.remove(); });
     section.querySelectorAll('[data-on]').forEach(part => { part.dataset.open = String(part.dataset.on.split(' ').includes(state)); });
   });
+  // The focus goes to the same control of the new state. After a pointer click, that control shows no focus outline.
+  const move_focus = (control, quiet) => {
+    if (!control) return;
+    control.toggleAttribute('data-pointer', quiet);
+    control.focus({ preventScroll: true });
+  };
+  document.addEventListener('focusout', event => event.target.removeAttribute('data-pointer'));
   // A control with data-go opens that state. The focus stays on the control with the same data-key.
-  let focus_key = null;
+  let focus_key = null, focus_quiet = false;
   document.addEventListener('click', event => {
     const control = event.target.closest('[data-go]');
     if (!control) return;
     event.preventDefault();
     focus_key = control.dataset.key || null;
+    focus_quiet = event.detail > 0;
     location.hash = control.dataset.go;
   });
   addEventListener('hashchange', () => {
-    if (focus_key) shown_section().querySelector(`[data-key="${focus_key}"]`)?.focus({ preventScroll: true });
+    if (focus_key) move_focus(shown_section().querySelector(`[data-key="${focus_key}"]`), focus_quiet);
     focus_key = null;
   });
   // A part with data-part plays its change. It starts from its look in the last state.
   let last_section = shown_section();
   const play_change = () => {
     const section = shown_section();
-    if (last_section && last_section !== section) section.querySelectorAll('[data-part]').forEach(part => {
-      const before = last_section.querySelector(`[data-part="${part.dataset.part}"]`);
-      if (!before || before.dataset.open === part.dataset.open) return;
-      const now = part.dataset.open;
-      part.dataset.open = before.dataset.open;
-      part.getBoundingClientRect();
-      part.dataset.open = now;
-    });
+    if (last_section && last_section !== section) {
+      /* The parts take their look in the last state with no transition. If not, a style that the browser read before starts a transition back. */
+      const changed = [];
+      section.querySelectorAll('[data-part]').forEach(part => {
+        const before = last_section.querySelector(`[data-part="${part.dataset.part}"]`);
+        if (before && before.dataset.open !== part.dataset.open) changed.push([part, part.dataset.open, before.dataset.open]);
+      });
+      section.dataset.still = '';
+      changed.forEach(([part, , old]) => { part.dataset.open = old; });
+      section.getBoundingClientRect();
+      delete section.dataset.still;
+      changed.forEach(([part, now]) => { part.dataset.open = now; });
+    }
     section.dataset.from = last_section ? last_section.dataset.state : '';
     last_section = section;
   };
@@ -345,10 +380,78 @@
   let arrow_used = false;
   document.addEventListener('click', event => { arrow_used = Boolean(event.target.closest('.tour_foot button, .wide_foot button')); });
   addEventListener('hashchange', () => {
-    if (arrow_used && !shown_section().contains(document.activeElement)) shown_section().querySelector('.tour_foot button:not(:disabled), .wide_foot button:not(:disabled)')?.focus({ preventScroll: true });
+    if (arrow_used && !shown_section().contains(document.activeElement)) move_focus(shown_section().querySelector('.tour_foot button:not(:disabled), .wide_foot button:not(:disabled)'), focus_quiet);
+  });
+  // The run of the list: the next item opens after run_ms, and the last item goes back to the first.
+  // The round button stops the run and starts it. The pointer or the keyboard focus in the list holds the time.
+  // With reduced motion, the run is off until the person starts it.
+  const run_ms = 6000, still = matchMedia('(prefers-reduced-motion: reduce)');
+  const base_at = section => base_states.indexOf(section.dataset.state);
+  const controls = section => [...section.querySelectorAll('a, button')];
+  const run_buttons = [...document.querySelectorAll('[data-run-button]')];
+  let running = !still.matches, pointer_in = false, run_timer = 0, run_left = run_ms, run_since = 0, run_change = false, run_focus = null;
+  document.body.style.setProperty('--run-time', `${run_ms}ms`);
+  const run_next = () => {
+    const active = document.activeElement;
+    const at = controls(shown_section()).indexOf(active);
+    if (at > -1) run_focus = { at, quiet: active.hasAttribute('data-pointer') || !active.matches(':focus-visible') };
+    run_change = true;
+    location.replace(`#${base_states[(base_at(shown_section()) + 1) % base_states.length]}`);
+  };
+  const set_run = restart => {
+    const list = shown_section().querySelector('.switcher_list');
+    const held = Boolean(list) && (pointer_in || Boolean(list.querySelector(':focus-visible:not([data-pointer])')));
+    clearTimeout(run_timer);
+    if (restart) run_left = run_ms; else if (run_since) run_left -= performance.now() - run_since;
+    run_since = 0;
+    if (running) document.body.dataset.run = held ? 'hold' : 'on'; else delete document.body.dataset.run;
+    run_buttons.forEach(button => {
+      button.setAttribute('aria-pressed', String(!running));
+      button.setAttribute('aria-label', running ? button.dataset.label : button.dataset.pressedLabel);
+    });
+    if (!running || held || !list) return;
+    run_since = performance.now();
+    run_timer = setTimeout(run_next, Math.max(0, run_left));
+  };
+  document.addEventListener('click', event => {
+    if (!event.target.closest('[data-run-button]')) return;
+    running = !running;
+    set_run(true);
+  });
+  document.addEventListener('pointermove', event => {
+    const inside = event.pointerType === 'mouse' && Boolean(event.target.closest('.switcher_list'));
+    if (inside === pointer_in) return;
+    pointer_in = inside;
+    set_run(false);
+  });
+  document.documentElement.addEventListener('pointerleave', () => { pointer_in = false; set_run(false); });
+  document.addEventListener('focusin', () => set_run(false));
+  document.addEventListener('focusout', () => setTimeout(() => set_run(false)));
+  // The new preview comes in from below when the new item is below the last item, or when the run opened it. If not, it comes in from above.
+  let preview_section = shown_section();
+  addEventListener('hashchange', () => {
+    const section = shown_section(), before = preview_section, pic = section.querySelector('.switcher .pic:not(.pic_ghost)');
+    preview_section = section;
+    section.querySelectorAll('.pic_ghost').forEach(ghost => ghost.remove());
+    if (pic) delete pic.dataset.enter;
+    const old_pic = before !== section && before.querySelector('.switcher .pic:not(.pic_ghost)');
+    if (pic && old_pic && !still.matches) {
+      const ghost = old_pic.cloneNode(true);
+      ghost.classList.add('pic_ghost');
+      ghost.setAttribute('aria-hidden', 'true');
+      delete ghost.dataset.enter;
+      pic.before(ghost);
+      pic.dataset.enter = run_change || base_at(section) > base_at(before) ? 'up' : 'down';
+      pic.addEventListener('animationend', () => { ghost.remove(); delete pic.dataset.enter; }, { once: true });
+    }
+    if (run_focus) move_focus(controls(section)[run_focus.at], run_focus.quiet);
+    run_change = false;
+    run_focus = null;
+    set_run(true);
   });
   initSketch();
   shown_section().dataset.from = '';
+  set_run(true);
 </script>
 </body>
 </html>
