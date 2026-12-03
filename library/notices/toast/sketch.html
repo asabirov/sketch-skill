@@ -117,15 +117,15 @@
   <main class="sketch-main sketch-stack toast_page">
     <div class="sketch-row"><h1>Invoices</h1><span class="sketch-spacer"></span><button type="button" class="sketch-button secondary" data-go="plain" data-go-in-undo="stack" data-go-in-stack="stack" data-go-in-stack-open="stack"><i data-icon="link"></i>Copy link</button></div>
     <div class="sketch-frame toast_card"><ul class="sketch-list">
-      <li class="toast_row_back" data-only="none plain undone error loading loading-done stack stack-open"><span><b>Invoice 1042</b> for Harbour Cafe</span><button type="button" class="sketch-button secondary" data-go="undo">Archive</button></li>
+      <li class="toast_row_back" data-record="row" data-only="none plain undone error loading loading-done stack stack-open"><span><b>Invoice 1042</b> for Harbour Cafe</span><button type="button" class="sketch-button secondary" data-go="undo">Archive</button></li>
       <li><span><b>Invoice 1041</b> for Linde Studio</span><button type="button" class="sketch-button secondary" data-go="error">Archive</button></li>
       <li><span><b>Invoice 1040</b> for Nord Print</span><button type="button" class="sketch-button secondary" data-go="loading" data-then="loading-done">Send</button></li>
     </ul></div>
   </main>
   <div class="toast_stack" role="region" aria-label="Notices, Alt and T" tabindex="-1" data-only="plain undo error loading loading-done stack stack-open">
-    <div class="sketch-toast toast_note toast_front" data-only="plain stack stack-open" data-enter="plain stack" data-stays="4000" data-stays-in="plain"><span role="status">Link copied</span><span class="sketch-badge toast_count" role="img" aria-label="2 more notices">+2</span></div>
-    <div class="sketch-toast toast_note toast_was_front" data-back="1" data-only="undo stack stack-open" data-enter data-stays="10000" data-stays-in="undo"><span role="status">Invoice 1042 archived</span><button type="button" class="sketch-button secondary toast_action" data-leave="undone"><svg class="toast_ring" viewBox="0 0 16 16" aria-hidden="true"><circle class="toast_ring_track" cx="8" cy="8" r="6"></circle><circle class="toast_ring_arc" cx="8" cy="8" r="6" pathLength="100"></circle></svg>Undo</button><button type="button" class="sketch-icon-button toast_close" aria-label="Close" data-leave><i data-icon="close"></i></button></div>
-    <div class="sketch-toast toast_note" data-back="2" data-only="stack stack-open" data-enter><i data-glyph="done"></i><span role="status">Invoice 1039 paid<span class="sketch-muted toast_more">By card, on 2 June</span></span></div>
+    <div class="sketch-toast toast_note toast_front" data-record="copy" data-only="plain stack stack-open" data-enter="plain stack" data-stays="4000" data-stays-in="plain"><span role="status">Link copied</span><span class="sketch-badge toast_count" role="img" aria-label="2 more notices">+2</span></div>
+    <div class="sketch-toast toast_note toast_was_front" data-record="archived" data-back="1" data-only="undo stack stack-open" data-enter data-stays="10000" data-stays-in="undo"><span role="status">Invoice 1042 archived</span><button type="button" class="sketch-button secondary toast_action" data-leave="undone"><svg class="toast_ring" viewBox="0 0 16 16" aria-hidden="true"><circle class="toast_ring_track" cx="8" cy="8" r="6"></circle><circle class="toast_ring_arc" cx="8" cy="8" r="6" pathLength="100"></circle></svg>Undo</button><button type="button" class="sketch-icon-button toast_close" aria-label="Close" data-leave><i data-icon="close"></i></button></div>
+    <div class="sketch-toast toast_note" data-record="paid" data-back="2" data-only="stack stack-open" data-enter><i data-glyph="done"></i><span role="status">Invoice 1039 paid<span class="sketch-muted toast_more">By card, on 2 June</span></span></div>
     <div class="sketch-toast toast_note" data-only="error" data-enter><i data-glyph="failed"></i><span class="sketch-error" role="alert">Invoice 1041 was not archived. Try again.</span><button type="button" class="sketch-icon-button toast_close" aria-label="Close" data-leave="none"><i data-icon="close"></i></button></div>
     <div class="sketch-toast toast_note" data-only="loading" data-enter aria-busy="true"><span class="toast_mark" aria-hidden="true"><span class="toast_dots"><span></span><span></span><span></span></span></span><span role="status">Sending Invoice 1040</span></div>
     <div class="sketch-toast toast_note" data-only="loading-done" data-stays="4000"><span class="toast_mark" aria-hidden="true"><span class="toast_dots"><span></span><span></span><span></span></span><i data-glyph="done"></i></span><span role="status">Invoice 1040 sent</span></div>
@@ -155,6 +155,19 @@
     // While Undo shows, a second action makes a stack. In a stack, the same action keeps the stack.
     section.querySelectorAll('[data-go-in-' + state + ']').forEach(opener => { opener.dataset.go = opener.getAttribute('data-go-in-' + state); });
   });
+  // One list of records is the source of truth of the stack: a toast is on while its record is on, and the row of the archived invoice is on after its Undo.
+  // Each state of the stack shows these records, so the stack can open and close, and a toast stays dismissed.
+  const stack_start = () => ({copy: true, archived: true, paid: true, row: false});
+  let records = stack_start();
+  // The count on the front toast is the number of toasts behind it that are still on.
+  const render_stack = section => {
+    section.querySelectorAll('[data-record]').forEach(part => { part.hidden = !records[part.dataset.record] && !part.classList.contains('is-leaving'); });
+    const behind = ['archived', 'paid'].filter(name => records[name]).length, badge = section.querySelector('.toast_count');
+    if (!badge) return;
+    badge.textContent = `+${behind}`;
+    badge.setAttribute('aria-label', `${behind} more ${behind === 1 ? 'notice' : 'notices'}`);
+    badge.hidden = !behind;
+  };
   // The stack takes the height of its front toast. An open stack gives each toast the place above the toasts in front of it.
   const measure_stack = () => {
     const stack = shown_section().querySelector('.toast_stack');
@@ -190,14 +203,16 @@
   // A control with data-go opens a state. A control with data-leave makes its toast leave first.
   // In a stack, each button acts on its own toast, and the other toasts stay. Undo puts its own row back.
   let result_timer = 0;
-  // While the pointer is in the stack, Undo restores the row and dismisses the archived toast in place.
-  // The stack opens and closes as states, so this flag keeps those changes across the two states.
-  let undone = false;
+  // In a stack, a button changes only the records: a close turns its toast off, and Undo also turns the row on.
   document.addEventListener('click', event => {
     const closer = event.target.closest('[data-leave]');
     if (closer && in_stack(shown_section().dataset.state)) {
-      if (closer.matches('.toast_action')) { shown_section().querySelector('.toast_row_back').hidden = false; undone = true; }
-      return leave(closer.closest('.toast_note'));
+      const note = closer.closest('.toast_note');
+      records[note.dataset.record] = false;
+      if (closer.matches('.toast_action')) records.row = true;
+      render_stack(shown_section());
+      measure_stack();
+      return leave(note);
     }
     if (closer) return leave(closer.closest('.toast_note'), closer.dataset.leave);
     const opener = event.target.closest('[data-go]');
@@ -270,13 +285,10 @@
     const section = shown_section(), state = section.dataset.state;
     clock_stop();
     clock_stop = () => {};
-    // A fresh archive opens the toast of the archived invoice, so it clears an earlier Undo.
-    if (state === 'undo') undone = false;
+    // A fresh archive opens the toast of the archived invoice, so it starts the records again.
+    if (state === 'undo') records = stack_start();
     section.querySelectorAll('.toast_note').forEach(note => { note.hidden = false; });
-    // An Undo in the stack stays done when the stack opens or closes.
-    if (undone && in_stack(state)) section.querySelector('.toast_was_front').hidden = true;
-    // In a stack, the row of the archived invoice is away until its Undo.
-    if (in_stack(state)) section.querySelector('.toast_row_back').hidden = !undone;
+    if (in_stack(state)) render_stack(section);
     measure_stack();
     const parts = [...section.querySelectorAll('[data-enter]')].filter(part => !part.dataset.enter || part.dataset.enter.split(' ').includes(state) || in_stack(state));
     parts.forEach(part => part.classList.add('is-before'));
