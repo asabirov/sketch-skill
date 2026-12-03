@@ -3,7 +3,7 @@
 Captured: 2026-11-20, recorded by an agent
 Best for: a phone app where a person goes into a record and comes back with one thumb, without a reach to the top of the screen.
 Row opens: on the record's own page
-Related: `navigation/swipe-back` starts the drag at each point of the page. `navigation/swipe-back` shows the name of the list on the Back button. `communication/chat-list` draws the list.
+Related: `navigation/swipe-back` starts the drag at each point of the page. `navigation/swipe-back` shows the name of the list on the Back button. `communication/messenger` draws the list.
 
 ## States
 
@@ -55,7 +55,7 @@ Best for: a phone app where a person comes back from a record with one thumb, an
 
 Row opens: on the record's own page
 
-Related: `navigation/swipe-back` starts the drag only at the left edge. `navigation/swipe-back` shows the name of the list on the Back button. `communication/chat-list` draws the list.
+Related: `navigation/swipe-back` starts the drag only at the left edge. `navigation/swipe-back` shows the name of the list on the Back button. `communication/messenger` draws the list.
 
 #### States
 
@@ -98,7 +98,7 @@ Best for: a phone app where a page opens from more than one screen, and the pers
 
 Row opens: on the record's own page
 
-Related: `navigation/swipe-back` has a Back button with no name. `navigation/swipe-back` starts the drag at each point of the page. `communication/chat-list` draws the list.
+Related: `navigation/swipe-back` has a Back button with no name. `navigation/swipe-back` starts the drag at each point of the page. `communication/messenger` draws the list.
 
 #### States
 

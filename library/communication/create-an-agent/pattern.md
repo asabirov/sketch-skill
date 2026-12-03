@@ -3,7 +3,7 @@
 Captured: 2026-11-20, recorded by an agent
 Best for: a phone app where a person makes a new agent and gives it an avatar that tells it apart from the other agents.
 Row opens: no rows. Create opens the page of the new agent. The sketch shows the new agent above the list in place of the page.
-Related: `communication/create-an-agent` draws the avatar from the initials of the name. `communication/create-an-agent` uses a picture as the avatar. `navigation/bottom-sheet` draws the sheet. `communication/chat-list` draws the list.
+Related: `communication/create-an-agent` draws the avatar from the initials of the name. `communication/create-an-agent` uses a picture as the avatar. `navigation/bottom-sheet` draws the sheet. `communication/messenger` draws the list.
 
 ## States
 
@@ -42,7 +42,7 @@ Related: `communication/create-an-agent` draws the avatar from the initials of t
 - The sketch leaves out the faces on the source shapes. Its shapes are plain: circle, square, diamond, hexagon, octagon, shield, cross, triangle, leaf and star.
 - The source makes a new assistant and opens a chat with it after Create. The sketch makes an agent, and shows it above the list.
 - The owner asked in round `rev_0461b7890abe` for the name "create an agent" in place of "create a chat", and for a cleaner open: the sheet rises in 300 ms, cubic-bezier(0.23, 1, 0.32, 1). The earlier sketch used a 520 ms spring.
-- The agent list is in `communication/chat-list`. The sketch draws it as a plain box.
+- The agent list is in `communication/messenger`. The sketch draws it as a plain box.
 
 ## Variations
 
@@ -53,7 +53,7 @@ Best for: a phone app with many agents that a person knows by name, where a new 
 
 Row opens: no rows. Create opens the page of the new agent. The sketch shows the new agent above the list in place of the page.
 
-Related: `communication/create-an-agent` has a grid of shapes for the avatar. `communication/create-an-agent` uses a picture as the avatar. `navigation/bottom-sheet` draws the sheet. `communication/chat-list` draws the list.
+Related: `communication/create-an-agent` has a grid of shapes for the avatar. `communication/create-an-agent` uses a picture as the avatar. `navigation/bottom-sheet` draws the sheet. `communication/messenger` draws the list.
 
 #### States
 
@@ -91,7 +91,7 @@ Related: `communication/create-an-agent` has a grid of shapes for the avatar. `c
 - The sheet is that of `navigation/bottom-sheet`. Cancel is at the left of the bottom, and Create is at the right.
 - The sketch has one ink. Each colour swatch of the source is drawn as a tint or a texture of that ink.
 - The source makes a new assistant and opens a chat with it after Create. The sketch makes an agent, and shows it above the list.
-- The agent list is in `communication/chat-list`. The sketch draws it as a plain box.
+- The agent list is in `communication/messenger`. The sketch draws it as a plain box.
 - The designer drew this pattern from `communication/create-an-agent`. The source shows a grid of shapes and no initials.
 
 ### `picture` — Create an agent with a picture
@@ -101,7 +101,7 @@ Best for: a phone app where an agent stands for a real person, place or thing, a
 
 Row opens: no rows. Create opens the page of the new agent. The sketch shows the new agent above the list in place of the page.
 
-Related: `communication/create-an-agent` has a grid of shapes and colours for the avatar. `communication/create-an-agent` draws the avatar from the initials of the name. `navigation/bottom-sheet` draws the sheet. `communication/chat-list` draws the list.
+Related: `communication/create-an-agent` has a grid of shapes and colours for the avatar. `communication/create-an-agent` draws the avatar from the initials of the name. `navigation/bottom-sheet` draws the sheet. `communication/messenger` draws the list.
 
 #### States
 
@@ -139,5 +139,5 @@ Related: `communication/create-an-agent` has a grid of shapes and colours for th
 - The sheet is that of `navigation/bottom-sheet`. Cancel is at the left of the bottom, and Create is at the right.
 - The sketch draws a crossed box in place of a picture.
 - The source makes a new assistant and opens a chat with it after Create. The sketch makes an agent, and shows it above the list.
-- The agent list is in `communication/chat-list`. The sketch draws it as a plain box.
+- The agent list is in `communication/messenger`. The sketch draws it as a plain box.
 - The designer drew this pattern from `communication/create-an-agent`. The source shows a grid of shapes and colours, and no picture.

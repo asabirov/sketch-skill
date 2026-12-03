@@ -97,7 +97,7 @@ Related: `navigation/bottom-sheet` draws the sheet. Its variation browse has one
 - The button at the bottom is where the thumb reaches it. It stays in view while the rows scroll.
 - One button acts on each checked row. Its label shows the number, so the person knows the size of the action.
 - The chips are one choice. "All" takes the filter away. Use the sheet of `navigation/bottom-sheet` with other content for other records.
-- The sketch draws people as sample records. The source lists the assistants of that app, with their pictures and marks. The marks are in `communication/chat-list`.
+- The sketch draws people as sample records. The source lists the assistants of that app, with their pictures and marks. The marks are in `communication/messenger`.
 - The owner asked if the picker is for each screen size. It is: the variation `page` is one column on each screen, and the variation `sheet-many` changes its holder with the screen. A sheet from the bottom edge fits a thumb on a phone. On a tablet and a large screen, a dialog in the middle keeps the list near the centre of the view.
 - The screen behind the sheet is not part of this pattern. The sketch draws it as a plain box.
 - The designer drew this variation from the variation browse of `navigation/bottom-sheet`. The source has one action button on each row.

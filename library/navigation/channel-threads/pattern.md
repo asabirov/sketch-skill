@@ -32,7 +32,7 @@ Related: `navigation/channel-threads` hides and shows the threads of a channel. 
 - The tree line shows which channel a thread is part of, with no indent text and no second screen. Keep the line when the look changes.
 - The soft fill marks only where the person is. A count marks where new messages are. Keep these two marks different.
 - A channel row and a thread row open a page in the same way. Thus the person does not learn two rules.
-- The sketch leaves out the Back button of the source tree, which goes to the menu of that app. The marks on an avatar are in `communication/chat-list`.
+- The sketch leaves out the Back button of the source tree, which goes to the menu of that app. The marks on an avatar are in `communication/messenger`.
 - The content of the page is not part of this pattern. The sketch draws it as a plain box.
 - The owner asked in round `rev_0461b7890abe` for the name "channel threads" in place of "threads tree", and to offer the back swipe. The back gesture is `navigation/swipe-back`.
 
@@ -76,7 +76,7 @@ Related: `navigation/channel-threads` shows each thread at all times. `navigatio
 - The tree line shows which channel a thread is part of, with no indent text and no second screen. Keep the line when the look changes.
 - The soft fill marks only where the person is. A count marks where new messages are. Keep these two marks different.
 - A channel row and a thread row open a page in the same way. Thus the person does not learn two rules.
-- The sketch leaves out the Back button of the source tree, which goes to the menu of that app. The marks on an avatar are in `communication/chat-list`.
+- The sketch leaves out the Back button of the source tree, which goes to the menu of that app. The marks on an avatar are in `communication/messenger`.
 - The content of the page is not part of this pattern. The sketch draws it as a plain box.
 - The designer drew this pattern from `navigation/channel-threads`. The source shows each thread at all times.
 
@@ -113,5 +113,5 @@ Related: `navigation/channel-threads` opens the thread on its own page, for a ph
 - The tree line shows which channel a thread is part of, with no indent text and no second screen. Keep the line when the look changes.
 - The soft fill marks only where the person is. A count marks where new messages are. Keep these two marks different.
 - The tree stays in view, so the person changes the thread with one tap.
-- The source shows this layout from 736 px. The marks on an avatar are in `communication/chat-list`.
+- The source shows this layout from 736 px. The marks on an avatar are in `communication/messenger`.
 - The content of the page is not part of this pattern. The sketch draws it as a plain box.

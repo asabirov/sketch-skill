@@ -185,7 +185,7 @@ The 5 states below are the same sheet with the search field below the title. Use
 - The search field is at the bottom, where the thumb reaches it. It stays in view while the rows scroll.
 - One action button on each row is the shortest way to the result. The person does not open the record first.
 - The chips are one choice. "All" takes the filter away. Use the same sheet with other content for other records.
-- The sketch draws people as sample records. The source lists the assistants of that app, with their pictures and marks. The marks are in `communication/chat-list`.
+- The sketch draws people as sample records. The source lists the assistants of that app, with their pictures and marks. The marks are in `communication/messenger`.
 - The screen behind the sheet is not part of this pattern. The sketch draws it as a plain box.
 - The search field is the first control below the title. Use this layout when the sheet is a dialog on a wide screen, where no thumb must reach the field.
 - The designer drew the 5 states with the search field below the title. The source keeps the search field at the bottom of the sheet.
