@@ -3,7 +3,7 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a long table of money records, where a person first wants the totals of the rows on show, and sometimes wants to see them as charts without leaving the table.
 Row opens: no rows. The table below the summary is `data/table-cell-edit`.
-Related: `data/table-cell-edit` is the table below. `data/filter-bar` sets the rows that the totals count. `analytics/cashflow-chart` is a full chart of money in and money out. `analytics/summary-card` shows one total on an overview page. The template `chart/line-over-time` is a general line chart.
+Related: `data/table-cell-edit` is the table below. `data/filter-bar` sets the rows that the totals count. `analytics/time-chart` is a full chart over time, and its variation level-line is a general line chart. `analytics/summary-card` shows one total on an overview page.
 
 ## States
 

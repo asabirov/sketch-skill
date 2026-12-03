@@ -1,6 +1,6 @@
 # Templates
 
-The skill has 37 page templates in 18 categories. Copy the file at the path of an entry to start a sketch. A click on a picture opens it at its full size.
+The skill has 36 page templates in 18 categories. Copy the file at the path of an entry to start a sketch. A click on a picture opens it at its full size.
 
 Run `python3 docs/render.py` from the repository root to refresh these pictures after a template changes. It needs Python 3 with Pillow and the `agent-browser` CLI.
 
@@ -21,10 +21,6 @@ Run `python3 docs/render.py` from the repository root to refresh these pictures 
 <tr>
 <td width="460"><a href="templates/chart/bars-with-line.png"><img src="templates/chart/bars-with-line.png" width="440" alt="Chart: Bars with a line"></a></td>
 <td><b>Bars with a line</b><br>A report that compares each monthly total with a plan or a target in the same unit, such as revenue against budget.<br><a href="../templates/chart/bars-with-line.html"><code>templates/chart/bars-with-line.html</code></a></td>
-</tr>
-<tr>
-<td width="460"><a href="templates/chart/line-over-time.png"><img src="templates/chart/line-over-time.png" width="440" alt="Chart: Line over time"></a></td>
-<td><b>Line over time</b><br>A report that follows one level over time, such as a cash balance, active users or a price, against one reference level.<br><a href="../templates/chart/line-over-time.html"><code>templates/chart/line-over-time.html</code></a></td>
 </tr>
 <tr>
 <td width="460"><a href="templates/chart/monthly-bars.png"><img src="templates/chart/monthly-bars.png" width="440" alt="Chart: Monthly bars"></a></td>

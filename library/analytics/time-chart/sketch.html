@@ -1,12 +1,13 @@
 <!doctype html>
 <!--
-  Best for: a report that shows whether each month or quarter earned or burned money, and how the money in and the money out moved.
+  Best for: a report that shows how one value, or 2 values and their difference, moved over the periods of a range, with the totals of the range above the chart.
   Row opens: no rows.
-  Related: analytics/report-controls sets the range and the direction. analytics/flow-chart shows where the money came from and went. analytics/breakdown-table splits the same totals by source or category. analytics/balance-card shows the total of today.
-  The block has the totals of the range: the net cash flow (largest), the money in and the money out. Below them, a group button (Month or Quarter) and a switch of 3 chart views above the chart.
-  Overview: money in is a bar up from the zero line, money out is a bar down, and the net cash flow is a line with points. Lines: money in and money out as 2 lines from zero. By category: the money out of each period, split into its largest category and everything else.
-  The pointer on a period gives the period a ground and a tooltip with its money in, money out and net.
-  Variations: projected-line shows the net cash flow as one line. The months after today are projected: a dashed line, a dashed point and a value with "~", as in the template chart/line-over-time.
+  Related: analytics/report-controls sets the range and the series. analytics/flow-chart shows where the money came from and went. analytics/breakdown-table splits the same totals by source or category. analytics/balance-card shows the total of today.
+  The block has the totals of the range, with the main total largest. Below them, a group button (Month or Quarter) and a switch of 3 chart views above the chart.
+  The sample is a cash flow report with 2 series, money in and money out. A product gives its own series, such as new and lost customers.
+  Overview: the first series is a bar up from the zero line, the second series is a bar down, and their difference is a line with points. Lines: the 2 series as 2 lines from zero. By category: the second series of each period, split into its largest category and everything else.
+  The pointer on a period gives the period a ground and a tooltip with its values.
+  Variations: projected-line shows the difference as one line. The months after today are projected: a dashed line, a dashed point and a value with "~". level-line shows one level over time, such as active users, a balance or a price, against one reference level.
   The charts draw at the real pixel width of the block and draw again when the width changes, so a point stays round and a label keeps its shape.
   Transition values, from transitions.json: a new view fades in 300 ms, ease-out, and its points grow in 160 ms, ease-out, one after the other about 153 ms apart. The group menu fades and grows in 150 ms, cubic-bezier(0.4, 0, 0.2, 1). After a new grouping, the totals rise in 200 ms, ease-out, and a loading block pulses 1000 ms, ease.
   No value in this file is a design-system token.
@@ -14,7 +15,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cash flow chart</title>
+<title>Chart over time</title>
 <link rel="stylesheet" href="../../../assets/sketch.css">
 <style>
 [data-sketch] .cc_page { max-width: 1120px; }
@@ -46,6 +47,10 @@
 /* Variation projected-line: a projected point has a dashed outline, and the value of the last projected month stands above its point. */
   [data-sketch] .cc_svg .dot.projected { stroke-width: 1.5; stroke-dasharray: 2 2; }
 [data-sketch] .cc_svg text.cc_value { fill: var(--sketch-ink); font-size: 12px; font-weight: 600; }
+/* Variation level-line: a wash below the actual line, a dotted reference level with its name on the line, and a filled point at today. */
+  [data-sketch] .cc_svg .area { fill: var(--sketch-wash); }
+[data-sketch] .cc_svg .ref { stroke: var(--sketch-ink); stroke-width: 1.5; stroke-dasharray: 1 5; stroke-linecap: round; }
+[data-sketch] .cc_svg .dot.today { fill: var(--sketch-ink); }
 [data-sketch] .cc_chart_bar[hidden] { display: none; }
 /* A key mark draws its series as the chart does: a solid line with a round point, or a dashed line with a square point. */
   [data-sketch] .cc_mark { display: inline-block; overflow: visible; vertical-align: middle; margin-right: 6px; }
@@ -84,12 +89,12 @@
 <section data-state="by-category" data-view="by-category"></section>
 <section data-state="group-menu" data-view="overview" data-open-part="group"></section>
 <section data-state="quarter" data-view="overview" data-group="quarter"></section>
-<section data-state="money-in-only" data-view="overview" data-direction="in"></section>
+<section data-state="one-series" data-view="overview" data-direction="in"></section>
 <section data-state="loading" data-view="loading"></section>
 <section data-state="empty" data-view="empty"></section>
 <template id="page">
   <main class="sketch-main cc_page">
-    <h1>Cash flow</h1>
+    <h1 data-title>Cash flow</h1>
     <dl class="sketch-summary cc_totals" data-totals></dl>
     <div class="cc_chart_box">
       <div class="cc_chart_bar">
@@ -114,7 +119,9 @@ const data = {
     month: {labels: ['Aug', 'Sep', 'Oct', 'Nov'], in: [82, 120, 160, 640], out: [95, 88, 270, 310], payroll: [52, 50, 160, 168], top: 700, cat_top: 350},
     quarter: {labels: ['Q3 from 17 Aug', 'Q4 to date'], in: [202, 800], out: [183, 580], payroll: [102, 328], top: 900, cat_top: 600},
     // Variation projected-line: from is the first projected month. The month before it is the month of today.
-    projected: {labels: ['Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb'], in: [82, 120, 160, 640, 300, 320, 340], out: [95, 88, 270, 310, 280, 270, 260], top: 400, from: 4}
+    projected: {labels: ['Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb'], in: [82, 120, 160, 640, 300, 320, 340], out: [95, 88, 270, 310, 280, 270, 260], top: 400, from: 4},
+    // Variation level-line: one level at the end of each month. The scale goes from low to top, and ref is the reference level.
+    level: {title: 'Active users', labels: ['Dec 2025', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan 2027'], values: [1000, 940, 900, 960, 1040, 1080, 1170, 1130, 1090, 1180, 1260, 1310, 1360, 1400], low: 800, top: 1800, ref: 1600, ref_name: 'Plan limit', from: 12, joined: 84, left: 34}
   };
 </script>
 <script>
@@ -125,6 +132,9 @@ const signed = v => (v < 0 ? '−' : '+') + k(Math.abs(v));
 </script>
 <script>
 const about = text => `~\u202f${text}`;
+</script>
+<script>
+const num = v => v.toLocaleString('en-US');
 </script>
 <script>
 const chart_h = 240, gutter = 56, top_y = 12, base_y = 212;
@@ -182,7 +192,7 @@ function line_svg(d, direction, w) {
       <ul class="sketch-key" aria-hidden="true">${in_line ? '<li><svg class="cc_svg cc_mark" width="28" height="12"><line class="series" x1="1" x2="27" y1="6" y2="6"/><circle class="dot" cx="14" cy="6" r="3.5"/></svg>Money in</li>' : ''}${out_line ? '<li><svg class="cc_svg cc_mark" width="28" height="12"><line class="series dashed" x1="1" x2="27" y1="6" y2="6"/><rect class="dot square" x="11" y="3" width="6" height="6"/></svg>Money out</li>' : ''}</ul>`;
   }
 
-  // Variation projected-line: the net cash flow as one line. The line is solid to the month of today and dashed after it, as in the template chart/line-over-time.
+  // Variation projected-line: the net cash flow as one line. The line is solid to the month of today and dashed after it, as the chart rules say.
   function projected_svg(d, w) {
     const mid = (top_y + base_y - 20) / 2, scale = (mid - top_y) / d.top, n = d.labels.length, step = (w - gutter) / n;
     const net = d.labels.map((l, i) => d.in[i] - d.out[i]);
@@ -198,6 +208,28 @@ function line_svg(d, direction, w) {
         ${d.labels.map((l, i) => `<text x="${pts[i][0]}" y="${base_y + 10}" text-anchor="middle">${l}<tspan x="${pts[i][0]}" dy="13">${note(i)}</tspan></text>`).join('')}
       </svg>
       <ul class="sketch-key" aria-hidden="true"><li><svg class="cc_svg cc_mark" width="28" height="12"><line class="series" x1="1" x2="27" y1="6" y2="6"/><circle class="dot" cx="14" cy="6" r="3.5"/></svg>Actual</li><li><svg class="cc_svg cc_mark" width="28" height="12"><line class="series dashed" x1="1" x2="27" y1="6" y2="6"/><circle class="dot projected" cx="14" cy="6" r="3.5"/></svg>Projected</li></ul>`;
+  }
+
+  // Variation level-line: one level over time. The line has no point at each period, so many periods fit.
+  function level_svg(d, w) {
+    const low = base_y - 8, scale = (low - top_y) / (d.top - d.low), n = d.labels.length, step = (w - gutter) / n;
+    const pts = d.values.map((v, i) => [gutter + step * i + step / 2, low - (v - d.low) * scale]), poly = p => p.map(q => q.join(',')).join(' ');
+    const today = d.from - 1, note = i => i === today ? 'today' : i >= d.from ? 'proj.' : '';
+    // A narrow chart names only the first period and today. The dashed line and the key show the projected periods.
+    const named = i => step >= 44 || i === 0 || i === today;
+    const [today_x, today_y] = pts[today], [last_x, last_y] = pts[n - 1], ref_y = low - (d.ref - d.low) * scale;
+    const label_x = i => Math.min(w - 22, Math.max(gutter + 22, pts[i][0]));
+    return `<svg class="cc_svg cc_fade" width="${w}" height="${chart_h}" role="img" aria-label="${d.title} at the end of each month, on a scale from ${num(d.low)} to ${num(d.top)}: ${d.labels.map((l, i) => `${l}${note(i) ? `, ${i >= d.from ? 'projected about' : 'today'}` : ''} ${num(d.values[i])}`).join('; ')}. ${d.ref_name} ${num(d.ref)}.">
+        ${d.labels.map((l, i) => `<rect class="col_hit" data-col="${i}" x="${gutter + step * i}" y="0" width="${step}" height="${low}"/>`).join('')}
+        ${axis([[top_y, num(d.top)], [(top_y + low) / 2, num((d.top + d.low) / 2)], [low, num(d.low), true]])}
+        <polygon class="area" points="${poly(pts.slice(0, d.from))} ${today_x},${low} ${pts[0][0]},${low}"/>
+        <line class="ref" x1="${gutter}" x2="100%" y1="${ref_y}" y2="${ref_y}"/><text class="cc_value" x="${gutter + 6}" y="${ref_y - 6}">${d.ref_name} ${num(d.ref)}</text>
+        <polyline class="series" points="${poly(pts.slice(0, d.from))}"/><polyline class="series dashed" points="${poly(pts.slice(today))}"/>
+        <circle class="dot today" cx="${today_x}" cy="${today_y}" r="4.5"/><circle class="dot projected" cx="${last_x}" cy="${last_y}" r="4.5"/>
+        <text class="cc_value" x="${Math.min(w - 20, last_x)}" y="${last_y - 12}" text-anchor="middle">${about(num(d.values[n - 1]))}</text>
+        ${d.labels.map((l, i) => named(i) ? `<text x="${label_x(i)}" y="${base_y + 10}" text-anchor="middle">${l}<tspan x="${label_x(i)}" dy="13">${note(i)}</tspan></text>` : '').join('')}
+      </svg>
+      <ul class="sketch-key" aria-hidden="true"><li><svg class="cc_svg cc_mark" width="28" height="12"><line class="series" x1="1" x2="27" y1="6" y2="6"/></svg>Actual</li><li><svg class="cc_svg cc_mark" width="28" height="12"><line class="series dashed" x1="1" x2="27" y1="6" y2="6"/></svg>Projected</li></ul>`;
   }
 
   function category_html(d, direction) {
@@ -237,9 +269,10 @@ function line_svg(d, direction, w) {
     section.innerHTML = document.getElementById('page').innerHTML.replaceAll('__s__', id);
     const st = {view: section.dataset.view, group: section.dataset.group || 'month', direction: section.dataset.direction || 'all'};
     const $ = sel => section.querySelector(sel);
-    // The variation projected-line has its own months. It has no group button and no switch, because it is one view.
-    const set = () => st.view === 'projected' ? data.projected : data[st.group];
-    $('.cc_chart_bar').hidden = st.view === 'projected';
+    // The variations projected-line and level-line have their own months. They have no group button and no switch, because each is one view.
+    const set = () => st.view === 'projected' ? data.projected : st.view === 'level' ? data.level : data[st.group];
+    $('.cc_chart_bar').hidden = st.view === 'projected' || st.view === 'level';
+    if (st.view === 'level') $('[data-title]').textContent = data.level.title;
 
     function draw_totals(rise) {
       const d = set();
@@ -247,6 +280,10 @@ function line_svg(d, direction, w) {
       if (st.view === 'projected') {
         const net = (from, to) => sum(d.in.slice(from, to)) - sum(d.out.slice(from, to)), n = d.labels.length;
         $('[data-totals]').innerHTML = `<div><dt>Net cash flow, ${d.labels[0]} to ${d.labels[d.from - 1]}</dt><dd><b>${signed(net(0, d.from))}</b></dd></div><div><dt>Projected, ${d.labels[d.from]} to ${d.labels[n - 1]}</dt><dd><b>${about(signed(net(d.from, n)))}</b></dd></div>`;
+        return;
+      }
+      if (st.view === 'level') {
+        $('[data-totals]').innerHTML = `<div><dt>Today, 21 November</dt><dd><b>${num(d.values[d.from - 1])}</b></dd></div><div><dt>Joined, November so far</dt><dd><b>+${d.joined}</b></dd></div><div><dt>Left, November so far</dt><dd><b>−${d.left}</b></dd></div>`;
         return;
       }
       const tin = sum(d.in), tout = sum(d.out);
@@ -274,6 +311,7 @@ function line_svg(d, direction, w) {
       if (st.view === 'line') chart.innerHTML = line_svg(d, st.direction, w);
       else if (st.view === 'by-category') chart.innerHTML = category_html(d, st.direction);
       else if (st.view === 'projected') chart.innerHTML = projected_svg(d, w);
+      else if (st.view === 'level') chart.innerHTML = level_svg(d, w);
       else chart.innerHTML = overview_svg(d, st.direction, w);
       chart.dataset.width = w;
       wire_hover();
@@ -299,11 +337,16 @@ function line_svg(d, direction, w) {
       const col = section.querySelector(`.col_hit[data-col="${i}"]`), d = set();
       if (!col) return;
       section.querySelectorAll('.col_hit').forEach(c => c.classList.toggle('on', c === col));
+      if (st.view === 'level') {
+        const state = i === d.from - 1 ? ', today' : i >= d.from ? ', proj.' : '';
+        tip.innerHTML = `<dt>${d.labels[i]}${state}</dt><dd>${i >= d.from ? about(num(d.values[i])) : num(d.values[i])}</dd>`;
+      } else {
       // The first row names the period, so each direction gives the period name.
       const rows = [st.direction !== 'out' && ['money in', `+${k(d.in[i])}`], st.direction !== 'in' && ['money out', `−${k(d.out[i])}`], st.direction === 'all' && ['net', signed(d.in[i] - d.out[i])]].filter(Boolean);
       // A projected month says so in its first row, and each of its values has "~".
       const projected = d.from !== undefined && i >= d.from;
       tip.innerHTML = rows.map(([t, v], n) => `<dt>${n ? t[0].toUpperCase() + t.slice(1) : `${d.labels[i]}${projected ? ', proj.,' : ''} ${t}`}</dt><dd>${projected ? about(v) : v}</dd>`).join('');
+      }
       tip.hidden = false;
       const c = col.getBoundingClientRect(), r = box.getBoundingClientRect();
       tip.style.left = `${Math.min(r.width - tip.offsetWidth, Math.max(0, c.left - r.left + c.width / 2 - tip.offsetWidth / 2))}px`;
