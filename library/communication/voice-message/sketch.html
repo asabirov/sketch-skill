@@ -52,8 +52,20 @@
   /* Variation transcript */
     [data-sketch] .voice_text { grid-column: 1 / -1; margin: 0; padding: 0 0 6px 8px; }
     [data-sketch] .voice_player .sketch-chip { grid-column: 1 / -1; justify-self: start; margin: 0 0 4px 8px; }
+
+  /* The rewind button and the speed switch sit in a playing player. */
+  [data-sketch] .voice_player.playing { grid-template-columns: auto auto minmax(0, 1fr) auto auto; }
+  [data-sketch] .voice_speed { display: inline-flex; align-items: center; min-height: 32px; padding: 0 10px; background: none; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 16px 14px 17px 13px / 14px 17px 13px 16px; cursor: pointer; font-variant-numeric: tabular-nums; }
+  [data-sketch] .voice_speed:hover { background: var(--sketch-wash); }
+  /* The recording bar is a distinct tool, not a message player. */
+  [data-sketch] .voice_recording { background: var(--sketch-wash); border-top: var(--sketch-stroke) solid var(--sketch-ink); }
+  [data-sketch] .voice_live { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--sketch-ink); }
+  [data-sketch] .voice_label { font-size: 13px; font-weight: 600; letter-spacing: .2px; }
+  @media (prefers-reduced-motion: no-preference) { [data-sketch] .voice_live { animation: voice-live 1.2s ease-in-out infinite; } }
+  @keyframes voice-live { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
 </style>
 <body data-sketch>
+<script>window.sketchGlyphs = { rewind: 'M11 6v12l-8-6zM19 6v12l-8-6z' };</script>
 
 <section data-state="idle">
   <div data-screen="voice_chat"></div>
@@ -83,9 +95,11 @@
         <span class="voice_time">0:12</span>
       </div>
       <div class="voice_player playing" role="group" aria-label="Voice message from Mara Lind, 12 seconds" data-part="playing">
+        <button class="sketch-icon-button phone_press" type="button" aria-label="Rewind 5 seconds" data-rewind><i data-glyph="rewind"></i></button>
         <button class="sketch-icon-button phone_press" type="button" aria-label="Pause" data-go="idle" data-focus-on="play" data-name="pause"><svg class="sketch-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
         <span class="voice_wave" aria-hidden="true"><i class="played" style="height:8px"></i><i class="played" style="height:14px"></i><i class="played" style="height:22px"></i><i class="played" style="height:12px"></i><i class="played" style="height:26px"></i><i class="played" style="height:18px"></i><i class="played" style="height:10px"></i><i class="played" style="height:24px"></i><i class="played" style="height:30px"></i><i class="played" style="height:16px"></i><i style="height:8px"></i><i style="height:20px"></i><i style="height:28px"></i><i style="height:14px"></i><i style="height:22px"></i><i style="height:10px"></i><i style="height:18px"></i><i style="height:26px"></i><i style="height:12px"></i><i style="height:8px"></i><i style="height:16px"></i><i style="height:24px"></i><i style="height:20px"></i><i style="height:12px"></i><i style="height:28px"></i><i style="height:18px"></i><i style="height:10px"></i><i style="height:22px"></i><i style="height:14px"></i><i style="height:8px"></i></span>
         <span class="voice_time" data-play-time>0:04</span>
+        <button class="voice_speed" type="button" aria-label="Playback speed" data-speed>1x</button>
       </div>
       <div class="voice_player own" role="group" aria-label="Your voice message, 3 seconds" data-part="sent">
         <button class="sketch-icon-button" type="button" aria-label="Play your message" data-sketch-toast="Your message plays (sample)"><svg class="sketch-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></button>
@@ -103,7 +117,7 @@
     </footer>
     <footer class="phone_foot voice_recording" role="group" aria-label="Recording" data-part="recording">
       <button class="sketch-icon-button phone_press" type="button" aria-label="Cancel the recording" data-go="idle" data-focus-on="record" data-escape><i data-icon="close"></i></button>
-      <span class="voice_time" role="timer" aria-label="Recording time" data-record-time>0:03</span>
+      <span class="voice_live" aria-hidden="true"></span><span class="voice_label">Recording</span><span class="voice_time" role="timer" aria-label="Recording time" data-record-time>0:03</span>
       <span class="voice_wave" aria-hidden="true"><i style="height:8px"></i><i style="height:14px"></i><i style="height:22px"></i><i style="height:12px"></i><i style="height:26px"></i><i style="height:18px"></i><i style="height:10px"></i><i style="height:24px"></i><i style="height:30px"></i><i style="height:16px"></i><i style="height:8px"></i><i style="height:20px"></i><i style="height:28px"></i><i style="height:14px"></i><i style="height:22px"></i><i style="height:10px"></i><i style="height:18px"></i><i style="height:26px"></i><i style="height:12px"></i><i style="height:8px"></i><i style="height:16px"></i><i style="height:24px"></i><i style="height:20px"></i><i style="height:12px"></i><i style="height:28px"></i><i style="height:18px"></i><i style="height:10px"></i><i style="height:22px"></i><i style="height:14px"></i><i style="height:8px"></i></span>
       <button class="sketch-icon-button phone_round phone_press" type="button" aria-label="Send the recording" data-go="sent" data-focus-on="record" data-name="send"><i data-icon="send"></i></button>
     </footer>
@@ -123,9 +137,11 @@
         <span class="voice_time">0:12</span>
       </div>
       <div class="voice_player playing" role="group" aria-label="Voice message from Mara Lind, 12 seconds" data-part="hold-to-record-playing">
+        <button class="sketch-icon-button phone_press" type="button" aria-label="Rewind 5 seconds" data-rewind><i data-glyph="rewind"></i></button>
         <button class="sketch-icon-button phone_press" type="button" aria-label="Pause" data-go="hold-to-record-idle" data-focus-on="play" data-name="pause"><svg class="sketch-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
         <span class="voice_wave" aria-hidden="true"><i class="played" style="height:8px"></i><i class="played" style="height:14px"></i><i class="played" style="height:22px"></i><i class="played" style="height:12px"></i><i class="played" style="height:26px"></i><i class="played" style="height:18px"></i><i class="played" style="height:10px"></i><i class="played" style="height:24px"></i><i class="played" style="height:30px"></i><i class="played" style="height:16px"></i><i style="height:8px"></i><i style="height:20px"></i><i style="height:28px"></i><i style="height:14px"></i><i style="height:22px"></i><i style="height:10px"></i><i style="height:18px"></i><i style="height:26px"></i><i style="height:12px"></i><i style="height:8px"></i><i style="height:16px"></i><i style="height:24px"></i><i style="height:20px"></i><i style="height:12px"></i><i style="height:28px"></i><i style="height:18px"></i><i style="height:10px"></i><i style="height:22px"></i><i style="height:14px"></i><i style="height:8px"></i></span>
         <span class="voice_time" data-play-time>0:04</span>
+        <button class="voice_speed" type="button" aria-label="Playback speed" data-speed>1x</button>
       </div>
       <div class="voice_player own" role="group" aria-label="Your voice message, 3 seconds" data-part="hold-to-record-sent">
         <button class="sketch-icon-button" type="button" aria-label="Play your message" data-sketch-toast="Your message plays (sample)"><svg class="sketch-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></button>
@@ -142,7 +158,7 @@
       <button class="sketch-icon-button phone_round phone_press voice_hold" type="button" aria-label="Hold to record a voice message" data-name="record" data-voice-hold><svg class="sketch-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4"/></svg></button>
     </footer>
     <footer class="phone_foot voice_recording" role="group" aria-label="Recording" data-part="hold-to-record-recording">
-      <span class="voice_time" role="timer" aria-label="Recording time" data-record-time>0:03</span>
+      <span class="voice_live" aria-hidden="true"></span><span class="voice_label">Recording</span><span class="voice_time" role="timer" aria-label="Recording time" data-record-time>0:03</span>
       <span class="voice_wave" aria-hidden="true"><i style="height:8px"></i><i style="height:14px"></i><i style="height:22px"></i><i style="height:12px"></i><i style="height:26px"></i><i style="height:18px"></i><i style="height:10px"></i><i style="height:24px"></i><i style="height:30px"></i><i style="height:16px"></i><i style="height:8px"></i><i style="height:20px"></i><i style="height:28px"></i><i style="height:14px"></i><i style="height:22px"></i><i style="height:10px"></i><i style="height:18px"></i><i style="height:26px"></i><i style="height:12px"></i><i style="height:8px"></i><i style="height:16px"></i><i style="height:24px"></i><i style="height:20px"></i><i style="height:12px"></i><i style="height:28px"></i><i style="height:18px"></i><i style="height:10px"></i><i style="height:22px"></i><i style="height:14px"></i><i style="height:8px"></i></span>
       <button class="voice_hint phone_press" type="button" data-go="hold-to-record-idle" data-focus-on="record" data-escape><i data-icon="chevron-left"></i>Slide to cancel</button>
       <button class="sketch-icon-button phone_round phone_press voice_held" type="button" aria-label="Send the recording" data-go="hold-to-record-sent" data-focus-on="record" data-focus><svg class="sketch-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4"/></svg></button>
@@ -163,9 +179,11 @@
         <p class="voice_text" id="voice_text">Go past the bakery. Then take the second street on the left.</p>
       </div>
       <div class="voice_player playing" role="group" aria-label="Voice message from Mara Lind, 12 seconds" data-part="transcript-playing">
+        <button class="sketch-icon-button phone_press" type="button" aria-label="Rewind 5 seconds" data-rewind><i data-glyph="rewind"></i></button>
         <button class="sketch-icon-button phone_press" type="button" aria-label="Pause" data-go="transcript-idle" data-focus-on="play" data-name="pause"><svg class="sketch-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
         <span class="voice_wave" aria-hidden="true"><i class="played" style="height:8px"></i><i class="played" style="height:14px"></i><i class="played" style="height:22px"></i><i class="played" style="height:12px"></i><i class="played" style="height:26px"></i><i class="played" style="height:18px"></i><i class="played" style="height:10px"></i><i class="played" style="height:24px"></i><i class="played" style="height:30px"></i><i class="played" style="height:16px"></i><i style="height:8px"></i><i style="height:20px"></i><i style="height:28px"></i><i style="height:14px"></i><i style="height:22px"></i><i style="height:10px"></i><i style="height:18px"></i><i style="height:26px"></i><i style="height:12px"></i><i style="height:8px"></i><i style="height:16px"></i><i style="height:24px"></i><i style="height:20px"></i><i style="height:12px"></i><i style="height:28px"></i><i style="height:18px"></i><i style="height:10px"></i><i style="height:22px"></i><i style="height:14px"></i><i style="height:8px"></i></span>
         <span class="voice_time" data-play-time>0:04</span>
+        <button class="voice_speed" type="button" aria-label="Playback speed" data-speed>1x</button>
         <button class="sketch-chip" type="button" aria-expanded="true" aria-controls="voice_text_playing" data-voice-text>Hide text</button>
         <p class="voice_text" id="voice_text_playing">Go past the bakery. Then take the second street on the left.</p>
       </div>
@@ -185,7 +203,7 @@
     </footer>
     <footer class="phone_foot voice_recording" role="group" aria-label="Recording" data-part="transcript-recording">
       <button class="sketch-icon-button phone_press" type="button" aria-label="Cancel the recording" data-go="transcript-idle" data-focus-on="record" data-escape><i data-icon="close"></i></button>
-      <span class="voice_time" role="timer" aria-label="Recording time" data-record-time>0:03</span>
+      <span class="voice_live" aria-hidden="true"></span><span class="voice_label">Recording</span><span class="voice_time" role="timer" aria-label="Recording time" data-record-time>0:03</span>
       <span class="voice_wave" aria-hidden="true"><i style="height:8px"></i><i style="height:14px"></i><i style="height:22px"></i><i style="height:12px"></i><i style="height:26px"></i><i style="height:18px"></i><i style="height:10px"></i><i style="height:24px"></i><i style="height:30px"></i><i style="height:16px"></i><i style="height:8px"></i><i style="height:20px"></i><i style="height:28px"></i><i style="height:14px"></i><i style="height:22px"></i><i style="height:10px"></i><i style="height:18px"></i><i style="height:26px"></i><i style="height:12px"></i><i style="height:8px"></i><i style="height:16px"></i><i style="height:24px"></i><i style="height:20px"></i><i style="height:12px"></i><i style="height:28px"></i><i style="height:18px"></i><i style="height:10px"></i><i style="height:22px"></i><i style="height:14px"></i><i style="height:8px"></i></span>
       <button class="sketch-icon-button phone_round phone_press" type="button" aria-label="Send the recording" data-go="transcript-sent" data-focus-on="record" data-name="send"><i data-icon="send"></i></button>
     </footer>
@@ -297,7 +315,7 @@
 (() => {
   const shown = name => document.querySelector(`[data-state="${name}"]:not([hidden]) [data-screen]`);
   const clock = seconds => `0:${String(Math.floor(seconds)).padStart(2, '0')}`;
-  let played = 4, recorded = 3;
+  let played = 4, recorded = 3, speed = 1;
   const draw = block => {
     const bars = [...block.querySelectorAll('.voice_player.playing .voice_wave i')];
     bars.forEach((line, index) => line.classList.toggle('played', index < bars.length * played / 12));
@@ -306,7 +324,7 @@
   };
   setInterval(() => {
     const player = shown('playing'), bar = shown('recording');
-    if (player) played += .25;
+    if (player) played += .25 * speed;
     if (bar) recorded += .25;
     if (player && played >= 12) pattern_go('idle', null, player);
     else if (player || bar) draw(player || bar);
@@ -319,6 +337,14 @@
     else recorded = 0;
     draw(document.querySelector(`[data-state="${control.dataset.go}"] [data-screen]`));
   }, true);
+  /* Rewind moves the play 5 seconds back. The speed switch cycles 1x, 1.5x and 2x. */
+  document.addEventListener('click', event => {
+    const rewind = event.target.closest('[data-rewind]');
+    const chip = event.target.closest('[data-speed]');
+    if (!rewind && !chip) return;
+    if (rewind) { played = Math.max(0, played - 5); draw(shown('playing')); }
+    if (chip) { speed = speed === 1 ? 1.5 : speed === 1.5 ? 2 : 1; chip.textContent = speed + 'x'; }
+  });
 })();
 </script>
 
@@ -327,7 +353,7 @@
 (() => {
   const shown = name => document.querySelector(`[data-state="${name}"]:not([hidden]) [data-screen]`);
   const clock = seconds => `0:${String(Math.floor(seconds)).padStart(2, '0')}`;
-  let played = 4, recorded = 3;
+  let played = 4, recorded = 3, speed = 1;
   const draw = block => {
     const bars = [...block.querySelectorAll('.voice_player.playing .voice_wave i')];
     bars.forEach((line, index) => line.classList.toggle('played', index < bars.length * played / 12));
@@ -336,7 +362,7 @@
   };
   setInterval(() => {
     const player = shown('hold-to-record-playing'), bar = shown('hold-to-record-recording');
-    if (player) played += .25;
+    if (player) played += .25 * speed;
     if (bar) recorded += .25;
     if (player && played >= 12) pattern_go('hold-to-record-idle', null, player);
     else if (player || bar) draw(player || bar);
@@ -349,6 +375,14 @@
     else recorded = 0;
     draw(document.querySelector(`[data-state="${control.dataset.go}"] [data-screen]`));
   }, true);
+  /* Rewind moves the play 5 seconds back. The speed switch cycles 1x, 1.5x and 2x. */
+  document.addEventListener('click', event => {
+    const rewind = event.target.closest('[data-rewind]');
+    const chip = event.target.closest('[data-speed]');
+    if (!rewind && !chip) return;
+    if (rewind) { played = Math.max(0, played - 5); draw(shown('hold-to-record-playing')); }
+    if (chip) { speed = speed === 1 ? 1.5 : speed === 1.5 ? 2 : 1; chip.textContent = speed + 'x'; }
+  });
   /* The recording starts when the finger goes down on the button. A release sends it. A slide of 80px to the left, or a release
      before 300ms, cancels it. With a keyboard, the button starts the recording and the send button ends it. */
   let hold = null;
@@ -385,7 +419,7 @@
 (() => {
   const shown = name => document.querySelector(`[data-state="${name}"]:not([hidden]) [data-screen]`);
   const clock = seconds => `0:${String(Math.floor(seconds)).padStart(2, '0')}`;
-  let played = 4, recorded = 3;
+  let played = 4, recorded = 3, speed = 1;
   const draw = block => {
     const bars = [...block.querySelectorAll('.voice_player.playing .voice_wave i')];
     bars.forEach((line, index) => line.classList.toggle('played', index < bars.length * played / 12));
@@ -394,7 +428,7 @@
   };
   setInterval(() => {
     const player = shown('transcript-playing'), bar = shown('transcript-recording');
-    if (player) played += .25;
+    if (player) played += .25 * speed;
     if (bar) recorded += .25;
     if (player && played >= 12) pattern_go('transcript-idle', null, player);
     else if (player || bar) draw(player || bar);
@@ -407,6 +441,14 @@
     else recorded = 0;
     draw(document.querySelector(`[data-state="${control.dataset.go}"] [data-screen]`));
   }, true);
+  /* Rewind moves the play 5 seconds back. The speed switch cycles 1x, 1.5x and 2x. */
+  document.addEventListener('click', event => {
+    const rewind = event.target.closest('[data-rewind]');
+    const chip = event.target.closest('[data-speed]');
+    if (!rewind && !chip) return;
+    if (rewind) { played = Math.max(0, played - 5); draw(shown('transcript-playing')); }
+    if (chip) { speed = speed === 1 ? 1.5 : speed === 1.5 ? 2 : 1; chip.textContent = speed + 'x'; }
+  });
   /* The chip shows and hides the text of the message. */
   document.addEventListener('click', event => {
     const chip = event.target.closest('[data-voice-text]');
