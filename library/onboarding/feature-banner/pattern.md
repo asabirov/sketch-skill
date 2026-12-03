@@ -3,7 +3,7 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a page that people open each day, where the product tells them one time about a new feature of this page, and they start it or close the news.
 Row opens: no rows
-Related: `onboarding/coachmark-tip` points at one new part of a screen, and this banner presents a feature with its own action. `onboarding/feature-intro-steps` and `onboarding/feature-intro-benefits` take the full page before the first use. `notifications/updates-panel` lists all the news below the bell. `data/list-with-pane` is a page with this banner.
+Related: `onboarding/coachmark-tip` points at one new part of a screen, and this banner presents a feature with its own action. `onboarding/feature-intro-steps` and `onboarding/feature-intro-benefits` take the full page before the first use. `notifications/updates-panel` lists all the news below the bell.
 
 ## States
 

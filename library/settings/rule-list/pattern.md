@@ -3,7 +3,7 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a product where the people of a business spend company money, and an admin decides which rules each payment must follow, such as a receipt, a note or a category.
 Row opens: in place. The capture did not click Enable, so this value is the designer's choice. The sketch opens the field of a rule in a small dialog over the list.
-Related: `onboarding/starter-tiles` is the box of tiles above the title. `account/oauth-consent` is the page of the outside service that follows Connect. `settings/notification-settings` is a list of settings with one control in each row. `data/list-with-pane` changes a limit in the same small dialog. `onboarding/team-setup-steps` starts these rules in its last step. `settings/settings` is a general settings page.
+Related: `onboarding/starter-tiles` is the box of tiles above the title. `account/oauth-consent` is the page of the outside service that follows Connect. `settings/notification-settings` is a list of settings with one control in each row. `tasks/edit-dialog` is the small dialog that changes one value. `onboarding/team-setup-steps` starts these rules in its last step. `settings/settings` is a general settings page.
 
 ## States
 

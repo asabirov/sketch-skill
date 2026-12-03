@@ -84,7 +84,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`data/form-add-rows`](../library/data/form-add-rows/) | rows that a person adds and removes in a form, with a total below them. |
 | [`data/kanban`](../library/data/kanban/) | a team product where a member compares the groups of its records, such as the stages, and then opens one record. |
 | [`data/leaderboard`](../library/data/leaderboard/) | a team product where a member compares many records by their rank in one number, and then opens one record. |
-| [`data/list-with-pane`](../library/data/list-with-pane/) | a product that gives payment cards to the people of a business, where a cardholder or an admin checks one card: its spend against its limit, its number, and the controls to freeze it or change the limit. |
+| [`data/list-with-pane`](../library/data/list-with-pane/) | a list of records where a person checks one record after the other in a pane, and keeps the place in the list. |
 | [`data/ranked-groups`](../library/data/ranked-groups/) | a team product where a member compares groups of records by one number first, and then wants the best records of each group. |
 | [`data/record-page`](../library/data/record-page/) | a money product where a person opens one account to see what it holds, to get the numbers that a sender needs, and to check the last payments. |
 | [`data/record-summary`](../library/data/record-summary/) | a team product where a member reads the main numbers of one record, then the course of one number, and then the facts. |

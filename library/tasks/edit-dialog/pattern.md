@@ -3,7 +3,7 @@
 Captured: 2026-12-02, recorded by an agent from the records of `settings/fact-rows`, `settings/rule-list` and `data/list-with-pane`. The agent read no new page.
 Best for: a small window that changes one value, with one field, Cancel, Save and one error line.
 Row opens: no rows. The Edit button of one value opens the window over the page.
-Related: `settings/fact-rows` and `settings/rule-list` open this window from a row. `data/list-with-pane` changes a limit in the same window. `tasks/task-form` is a form with more than one field.
+Related: `settings/fact-rows` and `settings/rule-list` open this window from a row. `tasks/task-form` is a form with more than one field.
 
 ## States
 
@@ -16,7 +16,7 @@ The 3 source records draw these states, and each says that its capture did not p
 ## Transitions
 
 - The row to `open`, and back. Trigger: a click on Edit, Cancel or Escape. Moves: the window shows and goes at once, and the focus goes to the field and back to Edit. 0 ms, none. estimated.
-- In `open`. Trigger: the focus goes to the field. Moves: the focus line of the field changes (outline-color). 80 ms, linear. measured, in the record of `data/list-with-pane` for the field of its limit window.
+- In `open`. Trigger: the focus goes to the field. Moves: the focus line of the field changes (outline-color). 80 ms, linear. measured, in an earlier record of `data/list-with-pane` for the field of its limit window.
 - `open` to `error`. Trigger: a click on Save, or Enter, with an empty value. Moves: the error line shows at once in its room, and no part moves. 0 ms, none. estimated.
 - `error` to `open`. Trigger: the first character in the field. Moves: the error line goes at once. 0 ms, none. estimated.
 - `open` to `saved`. Trigger: a click on Save, or Enter, with a valid value. Moves: the window closes, and the value of the row changes at once. 0 ms, none. estimated.

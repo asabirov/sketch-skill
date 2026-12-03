@@ -3,7 +3,7 @@
 Captured: 2026-12-02, recorded by an agent from the records of `analytics/usage-overview` and `data/list-with-pane`. The agent read no new page.
 Best for: a meter of a used amount against a limit, with a box of details that opens.
 Row opens: no rows.
-Related: `analytics/usage-overview` and `data/list-with-pane` hold this meter.
+Related: `analytics/usage-overview` holds this meter.
 
 ## States
 
@@ -12,9 +12,9 @@ Related: `analytics/usage-overview` and `data/list-with-pane` hold this meter.
 
 ## Transitions
 
-- `meter` to `details`, and back. Trigger: a click on the block, or Enter or Space on it. Moves: the arrow turns by 90 degrees (transform). 350 ms, ease. measured, in the record of `data/list-with-pane`.
-- `meter` to `details`. Moves: the box opens in place (grid-template-rows). 350 ms, ease-out. measured, in the record of `data/list-with-pane`.
-- `meter` to `details`. Moves: the short text moves up (transform, 350 ms, ease) and goes (opacity, 350 ms, ease-out). measured, in the record of `data/list-with-pane`.
+- `meter` to `details`, and back. Trigger: a click on the block, or Enter or Space on it. Moves: the arrow turns by 90 degrees (transform). 350 ms, ease. measured, in an earlier record of `data/list-with-pane`.
+- `meter` to `details`. Moves: the box opens in place (grid-template-rows). 350 ms, ease-out. measured, in an earlier record of `data/list-with-pane`.
+- `meter` to `details`. Moves: the short text moves up (transform, 350 ms, ease) and goes (opacity, 350 ms, ease-out). measured, in an earlier record of `data/list-with-pane`.
 - `details` to `meter`. Moves: the box goes at once. 0 ms, none. estimated. The source records give no value for the close.
 
 ## Hard cases

@@ -3,7 +3,7 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a money product where a person opens one account to see what it holds, to get the numbers that a sender needs, and to check the last payments.
 Row opens: in a pane, as `data/list-with-pane` shows. The capture opened no row, so this value is the designer's choice.
-Related: `data/record-table` is the list that opens this page. `pickers/method-choice` shows the same numbers on the way to a deposit. `analytics/balance-card` shows one balance with its change. `data/list-with-pane` shows and copies the number of a card.
+Related: `data/record-table` is the list that opens this page. `pickers/method-choice` shows the same numbers on the way to a deposit. `analytics/balance-card` shows one balance with its change.
 
 ## States
 
