@@ -27,7 +27,7 @@ Related: `data/filterable-list` has a list of tickets whose row opens this pane.
 - The head uses both sides. The words are on the left and the status is on the right, so the eye finds the status at the same place for each record.
 - The 3 actions are text buttons without a border and without a fill. The pane has no loud part.
 - The records, the names and the dates are samples. The owner chose the plain rows and the plain pane.
-- An earlier record of this pattern showed the pane of one payments product, with a meter, a window for a limit and the controls of that product. The owner removed these parts. `analytics/usage-meter` keeps the meter, and `tasks/edit-dialog` keeps the window that changes one value.
+- An earlier record of this pattern showed the pane of one payments product, with a meter, a window for a limit and the controls of that product. The owner removed these parts. `analytics/usage-meter` keeps the meter, and `data/edit-dialog` keeps the window that changes one value.
 
 ## Variations
 

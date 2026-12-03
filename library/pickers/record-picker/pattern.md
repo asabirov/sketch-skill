@@ -15,7 +15,7 @@ Best for: the first screen of a payment, where a person names who gets the money
 
 Row opens: on the record's own page. A choice in the list opens the next step of the payment for that recipient.
 
-Related: `tasks/task-steps` shows the steps after this screen. `tasks/task-form` is the form behind Create recipient. `data/record-table` is the full list of recipients. `data/document-match` matches an uploaded document to a record.
+Related: `data/new-item` shows the steps after this screen, in its variation steps. Its variation form is the form behind Create recipient. `data/record-table` is the full list of recipients. `data/document-match` matches an uploaded document to a record.
 
 #### States
 

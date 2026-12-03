@@ -1,6 +1,6 @@
 # Pattern library
 
-The library has 162 patterns in 15 categories. A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`.
+The library has 160 patterns in 14 categories. A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`.
 
 Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits the screen. A pattern value is a proposal to the designer, not a design-system token.
 
@@ -77,6 +77,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`data/date-range-picker`](../library/data/date-range-picker/) | a popover or a strip that sets a start date and an end date. |
 | [`data/document-library`](../library/data/document-library/) | a business product that makes many documents for a customer over the years, such as statements, tax forms, agreements and letters. The customer comes a few times a year to get one file fast. |
 | [`data/document-match`](../library/data/document-match/) | a finance product where a person matches a bank transaction with an invoice, and checks the data read from the invoice against the document, one decision at a time. |
+| [`data/edit-dialog`](../library/data/edit-dialog/) | a small window that changes one value, with one field, Cancel, Save and one error line. |
 | [`data/empty-state`](../library/data/empty-state/) | a list, a pane or a group with no record to show says why, and gives the next action. |
 | [`data/fact-cards`](../library/data/fact-cards/) | a team product where a member scans many records by their main numbers, and then opens one record. |
 | [`data/filter-bar`](../library/data/filter-bar/) | a long list of payments, where a person narrows the list by date, by words or by amount, and sometimes by a less common field. |
@@ -85,6 +86,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`data/kanban`](../library/data/kanban/) | a team product where a member compares the groups of its records, such as the stages, and then opens one record. |
 | [`data/leaderboard`](../library/data/leaderboard/) | a team product where a member compares many records by their rank in one number, and then opens one record. |
 | [`data/list-with-pane`](../library/data/list-with-pane/) | a list of records where a person checks one record after the other in a pane, and keeps the place in the list. |
+| [`data/new-item`](../library/data/new-item/) | a product where a person makes a new record, such as a ticket, a recipient, a payment or an invoice. The variation form asks on one page. The variation steps asks in steps. The variation live-preview shows the result beside the form. |
 | [`data/ranked-groups`](../library/data/ranked-groups/) | a team product where a member compares groups of records by one number first, and then wants the best records of each group. |
 | [`data/record-page`](../library/data/record-page/) | a money product where a person opens one account to see what it holds, to get the numbers that a sender needs, and to check the last payments. |
 | [`data/record-summary`](../library/data/record-summary/) | a team product where a member reads the main numbers of one record, then the course of one number, and then the facts. |
@@ -231,13 +233,3 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`settings/sign-in-methods`](../library/settings/sign-in-methods/) | a product that holds money or private data, where each person manages the ways that prove who they are: passkeys, second steps, recovery codes and the password. |
 | [`settings/theme-switch-preview-cards`](../library/settings/theme-switch-preview-cards/) | a signed-in reader chooses how the product looks in a section of its own, and sees a small picture of each choice before choosing. The choice applies at once, with no Save button. For a product that has the look only as a short choice in its account menu, use the theme submenu of `navigation/account-menu`. |
 | [`settings/two-step-setup`](../library/settings/two-step-setup/) | a product that holds money or private data, where a signed-in person turns on a second sign-in step with a code app: a check, a choice of method, a code to scan and a first code as the proof. |
-
-## tasks
-
-| Pattern | Best for |
-| --- | --- |
-| [`tasks/edit-dialog`](../library/tasks/edit-dialog/) | a small window that changes one value, with one field, Cancel, Save and one error line. |
-| [`tasks/form-with-live-preview`](../library/tasks/form-with-live-preview/) | a product that lets a business ask its customers for money, where a person writes an invoice and must see the document, the page that the payer opens and the e-mail before anything is sent. |
-| [`tasks/task-form`](../library/tasks/task-form/) | a customer portal of a support team, where a customer sends a new ticket with a subject, a description and a few fields that the team chose, and sees help articles before the customer sends it. |
-| [`tasks/task-steps`](../library/tasks/task-steps/) | a payment to another party, where a person must set the method, the amount, the date and the notes, and check each fact before the money leaves. |
-

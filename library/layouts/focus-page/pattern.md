@@ -1,14 +1,14 @@
 # Focus page
 
-Captured: 2026-12-02, recorded by an agent from the records of `tasks/task-steps`, `tasks/task-form`, `tasks/form-with-live-preview`, `pickers/method-choice` and `pickers/record-picker`. The agent read no new page.
+Captured: 2026-12-02, recorded by an agent from the records of `data/new-item`, `pickers/method-choice` and `pickers/record-picker`. The agent read no new page.
 Best for: the full page of one task, where a person sees only the task and one way out: a top line, a body, and a foot with Back and Next.
 Row opens: no rows.
-Related: `layouts/app-frame` is the frame that this page leaves. `tasks/task-form`, `tasks/task-steps`, `pickers/method-choice`, `pickers/record-picker` and `tasks/form-with-live-preview` fill the body slot. `settings/settings` is a different page that leaves the frame.
+Related: `layouts/app-frame` is the frame that this page leaves. `data/new-item`, `pickers/method-choice` and `pickers/record-picker` fill the body slot. `settings/settings` is a different page that leaves the frame.
 
 ## Slots
 
 - `top`: one line with the name of the product and a close button. Each page has it.
-- `body`: one task. A pattern fills it, such as `tasks/task-steps` or `pickers/method-choice`. Each page has it. It is one column of 520 px in the centre of the page, or 2 halves.
+- `body`: one task. A pattern fills it, such as `data/new-item` or `pickers/method-choice`. Each page has it. It is one column of 520 px in the centre of the page, or 2 halves.
 - `foot` (optional): Back and Next at the bottom edge of the window. A body with steps has it. A body with one screen keeps its own send button, and the page has no foot.
 
 The sketch draws the body slot as a plain box with its name. The top line and the foot are real, because this layout owns them. The top line, the close button and the foot stay in their places, and only the body changes.
@@ -23,7 +23,7 @@ The sketch draws the body slot as a plain box with its name. The top line and th
 
 ## Transitions
 
-- `step` to `last-step` of each variation, and back. Trigger: Next or Back. Moves: the body changes its step at once, and the foot keeps its place. The focus goes to the filled button of the new step. 0 ms, none. estimated. The body owns the motion of its own content. `tasks/task-steps` has a measured value for it.
+- `step` to `last-step` of each variation, and back. Trigger: Next or Back. Moves: the body changes its step at once, and the foot keeps its place. The focus goes to the filled button of the new step. 0 ms, none. estimated. The body owns the motion of its own content. `data/new-item` has a measured value for it, in its variation steps.
 - The close button leaves the task at once. 0 ms, none. estimated.
 
 ## Hard cases

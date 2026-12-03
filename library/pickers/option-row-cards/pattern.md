@@ -3,7 +3,7 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a page where a person chooses one of a few ways to do a task, and each way opens its own screen.
 Row opens: on the screen of that choice. The whole row is one link.
-Related: `pickers/method-choice` uses these rows below an open card. `tasks/task-form` uses one row below its form. `tasks/task-steps` has a row of the same form that opens in place, with a chevron that points down. `onboarding/path-choice-cards` shows 2 large cards side by side for a first choice. `navigation/action-row` is a row of buttons, not of cards.
+Related: `pickers/method-choice` uses these rows below an open card. `data/new-item` uses one row below the form of its variation form. Its variation steps has a row of the same form that opens in place, with a chevron that points down. `onboarding/path-choice-cards` shows 2 large cards side by side for a first choice. `navigation/action-row` is a row of buttons, not of cards.
 
 ## States
 

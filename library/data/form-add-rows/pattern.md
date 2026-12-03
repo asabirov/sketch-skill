@@ -1,9 +1,9 @@
 # Form add rows
 
-Captured: 2026-12-02, recorded by an agent from the record of `tasks/form-with-live-preview`. The agent read no new page.
+Captured: 2026-12-02, recorded by an agent from the record of `data/new-item`, in its variation live-preview. The agent read no new page.
 Best for: rows that a person adds and removes in a form, with a total below them.
 Row opens: no rows. Each row is a set of fields, and it opens nothing.
-Related: `tasks/form-with-live-preview` holds these rows in its form and shows them in a preview. `tasks/task-form` is a form with fixed fields. `data/table-cell-edit` changes one cell of a list of records.
+Related: `data/new-item` holds these rows in the form of its variation live-preview, and shows them in a preview. Its variation form is a form with fixed fields. `data/table-cell-edit` changes one cell of a list of records.
 
 ## States
 
@@ -13,7 +13,7 @@ Related: `tasks/form-with-live-preview` holds these rows in its form and shows t
 
 ## Transitions
 
-- `rows` to `row-added`. Trigger: a click on "Add line item". Moves: the new row shows at once, and the button and the total go down by one row. The focus goes to the item field of the new row. 0 ms, none. estimated. The record of `tasks/form-with-live-preview` has no value for this change.
+- `rows` to `row-added`. Trigger: a click on "Add line item". Moves: the new row shows at once, and the button and the total go down by one row. The focus goes to the item field of the new row. 0 ms, none. estimated. The record of `data/new-item` has no value for this change.
 - `row-added` to `rows`, and `rows` to `one-row`. Trigger: a click on a remove button. Moves: the row goes at once, and the parts below it go up. The focus goes to "Add line item". 0 ms, none. estimated.
 - In each state. Trigger: a typed quantity or price. Moves: the total changes at once. 0 ms, none. estimated.
 
@@ -33,5 +33,5 @@ Related: `tasks/form-with-live-preview` holds these rows in its form and shows t
 - The total stands below a line, so it reads as a sum of the rows above it.
 - The focus goes to the new row after an add, and to the add button after a removal. So a person adds 5 rows with the keyboard alone.
 - Kit controls in the place of the source's own: the price is a kit field, and the currency sign is in the head. The source puts the sign inside the field. The add button is a kit button with an outline.
-- Parts of the source that the sketch leaves out: the handle that moves a row, because the kit has no handle. `tasks/form-with-live-preview` draws it. The link for sales tax is also left out.
+- Parts of the source that the sketch leaves out: the handle that moves a row, because the kit has no handle. `data/new-item` draws it, in its variation live-preview. The link for sales tax is also left out.
 - The item names and the amounts are sample content.

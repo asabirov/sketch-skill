@@ -1,0 +1,1281 @@
+<!doctype html>
+<!--
+  Best for: a product where a person makes a new record, such as a ticket, a recipient, a payment or an invoice. The variation form asks on one page. The variation steps asks in steps. The variation live-preview shows the result beside the form.
+  Row opens: no rows.
+  Related: data/edit-dialog changes one value of a record that exists. layouts/focus-page is the page that holds each variation. pickers/record-picker is the screen before the steps. data/form-add-rows is the list of rows in the form of the variation live-preview. navigation/action-menu opens the form. communication/support-widget shows the form in one narrow column. The template form/single-column is a general form, and the template onboarding/steps is a general setup in steps.
+  Variations: form, steps and live-preview. The name of each state starts with the name of its variation, such as form-short-errors or steps-review.
+  form is one form on one page. It has 3 sub-variations. with-help is a ticket form with a box of help articles at the right. groups is a long form in named groups, with its buttons in a foot. short is a card with 3 fields, and a switch shows the optional fields.
+  steps is a full page with a list of the steps at the left: recipient, amount, purpose, details and review. The foot has Back and Next. The review repeats each fact, and its button names the action.
+  live-preview takes the full window in 2 halves. The left half is the form, and the right half is a quiet ground with the result. It has 2 sub-variations. steps is an invoice in 2 steps, with 3 preview tabs in step 2. one-form is one form with 4 named groups.
+  Transition values, from transitions.json. Each value is measured.
+  - form-with-help-field-focus: the frame of a text field gets dark, border-color, 100 ms, cubic-bezier(0.4, 0, 0.2, 1).
+  - form-with-help-description-focus: the frame of the description gets dark, border-color, 75 ms, cubic-bezier(0.4, 0, 0.2, 1).
+  - form-with-help-select-open: the list goes from clear to solid, opacity and filter, 100 ms, ease-out. A row under the pointer gets its wash, background-color, 100 ms, ease.
+  - form-with-help-empty, after the list closes: the list goes from solid to clear, opacity and filter, 100 ms, ease-out. The list stays in the page for 110 ms, display.
+  - steps: the content of a step moves to its place in 500 ms, cubic-bezier(0.32, 0.72, 0, 1). The chevron of a field turns in 200 ms, cubic-bezier(0.35, 0, 0.25, 1). The focus ring of the amount field and of the date field shows in 80 ms, linear. 3 loader dots move in a wave of 1500 ms, cubic-bezier(0.05, 0.2, 0.35, 1), with delays of 0, 100 and 200 ms.
+  - live-preview-steps: a choice changes its fill, its border and its text ink in 100 ms, cubic-bezier(0.35, 0, 0.5, 1). The grey bars of the preview pulse in 1000 ms, ease, while the preview loads. The arrow of the customer field turns in 200 ms, cubic-bezier(0.35, 0, 0.25, 1). The field changes its fill and its ring in 80 ms, linear.
+  New components, for a later kit issue: sketch-combobox with sketch-combobox-list, sketch-skeleton, sketch-link, sketch-input-group with sketch-addon, sketch-disc, sketch-row-card, sketch-counter, sketch-choice-card, sketch-dropzone, sketch-grip, sketch-browser, sketch-card-face, and the buttons sketch-button soft and sketch-button quiet.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New item</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<script>
+  /* More glyphs for the kit: each is one path on the 24 px grid of the kit icons. */
+  window.sketchGlyphs = {
+    paperclip: 'M20 11.500l-8 8a5 5 0 0 1-7-7l8.500-8.500a3.300 3.300 0 0 1 4.700 4.700L9.700 17.200a1.700 1.700 0 0 1-2.400-2.400L15 7',
+    document: 'M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5',
+    repeat: 'M4 12a8 8 0 0 1 13.7-5.6L20 8M20 4v4h-4M20 12a8 8 0 0 1-13.7 5.6L4 16M4 20v-4h4',
+    pin: 'M12 21s-6-5.600-6-10.500a6 6 0 0 1 12 0C18 15.400 12 21 12 21zM12 8.500a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
+    'document-up': 'M7 3h7l4 4v14H7zM14 3v4h4M12.500 18v-6M10 14.500l2.500-2.500 2.500 2.500',
+    grip: 'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',
+    lock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',
+    bank: 'M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18',
+    globe: 'M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
+    card: 'M3 6h18v12H3zM3 10h18M7 15h3',
+    help: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 16.5v.5'
+  };
+</script>
+<style>
+  /* Variation form, sub-variation with-help */
+  /* New component: sketch-skeleton. A grey bar in the place of a value that is not there yet. */
+  [data-sketch] .sketch-skeleton { display: inline-block; vertical-align: middle; width: 96px; max-width: 100%; height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--sketch-ink) 14%, var(--sketch-page)); }
+  /* New component: sketch-link. A link in a line of text or below a field, with an optional glyph after its words. */
+  [data-sketch] .sketch-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0; border: 0; background: none; text-decoration: underline; text-decoration-color: var(--sketch-muted); text-underline-offset: 3px; cursor: pointer; }
+  [data-sketch] .sketch-link:hover { text-decoration-color: currentColor; }
+  [data-sketch] .sketch-link .sketch-icon { width: 16px; height: 16px; }
+  /* New component: sketch-combobox. A field that opens a list of values with a search field above the values. sketch-combobox-list is the list. A value can be a badge. */
+  [data-sketch] .sketch-combobox > .sketch-input { display: flex; align-items: center; justify-content: space-between; gap: 8px; max-width: none; text-align: left; cursor: pointer; }
+  [data-sketch] .sketch-combobox > .sketch-input .sketch-icon { width: 16px; height: 16px; }
+  [data-sketch] .sketch-combobox > .sketch-input { height: 44px; padding-block: 0; }
+  [data-sketch] .sketch-combobox > .sketch-input .sketch-badge { font-weight: 400; }
+  [data-sketch] .sketch-combobox-list { max-width: none; padding: 8px; gap: 4px; }
+  [data-sketch] .sketch-combobox-list > div { display: grid; }
+  [data-sketch] .sketch-combobox-list .sketch-menu-item[data-active] { background: var(--sketch-wash); }
+  [data-sketch] .sketch-combobox-list .sketch-badge { font-weight: 400; }
+  /* The form. A field has a pale frame, and the frame gets dark with the focus. */
+  [data-sketch] .nf_page { max-width: 1254px; }
+  [data-sketch] .nf_cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px 40px; align-items: start; }
+  [data-sketch] .nf_form { display: grid; gap: 20px; max-width: 700px; }
+  [data-sketch] .nf_form :is(h1, p) { margin: 0; }
+  /* The description and its attach button are one part of the form. */
+  [data-sketch] .nf_text { display: grid; gap: 8px; justify-items: start; }
+  [data-sketch] .nf_text > .sketch-field { justify-self: stretch; }
+  [data-sketch] .nf_text textarea.sketch-input { max-width: none; resize: none; }
+  [data-sketch] .nf_form .sketch-field { color: var(--sketch-ink); }
+  [data-sketch] .nf_form .sketch-input, [data-sketch] .sketch-combobox-list .sketch-input { border-color: var(--sketch-muted); }
+  [data-sketch] .nf_form .sketch-input:is(:focus, [aria-expanded="true"]), [data-sketch] .sketch-combobox-list .sketch-input:focus { border-color: var(--sketch-ink); }
+  [data-sketch] .nf_form .sketch-input:disabled { background: var(--sketch-wash); color: var(--sketch-muted); }
+  [data-sketch] .nf_side { display: grid; gap: 4px; padding: 16px 20px; border-radius: var(--sketch-wobble); }
+  [data-sketch] .nf_side h2 { margin: 0; font-size: 16px; }
+  [data-sketch] .nf_side ul { display: grid; margin: 0; padding: 0; list-style: none; }
+  [data-sketch] .nf_side li { display: flex; align-items: center; min-height: 44px; }
+  [data-sketch] .nf_side .sketch-skeleton { width: 70%; }
+  [data-sketch] .nf_side li:nth-child(2) .sketch-skeleton { width: 85%; }
+  [data-sketch] .nf_side li:nth-child(3) .sketch-skeleton { width: 55%; }
+  @media (min-width: 1000px) { [data-sketch] .nf_cols { grid-template-columns: minmax(0, 700px) minmax(0, 450px); } [data-sketch] .nf_side { margin-top: 148px; } }
+  /* The values of transitions.json. */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .nf_form .sketch-input, [data-sketch] .sketch-combobox-list .sketch-input { transition: border-color 100ms cubic-bezier(0.4, 0, 0.2, 1); }
+    [data-sketch] .nf_form textarea.sketch-input { transition: border-color 75ms cubic-bezier(0.4, 0, 0.2, 1); }
+    [data-sketch] .sketch-combobox-list .sketch-menu-item { transition: background-color 100ms ease; }
+    [data-sketch] .sketch-combobox-list { transition: opacity 100ms ease-out, filter 100ms ease-out, display 110ms allow-discrete; }
+    [data-sketch] .sketch-combobox-list[hidden] { opacity: 0; filter: blur(2px); }
+    @starting-style { [data-sketch] .sketch-combobox-list { opacity: 0; filter: blur(2px); } }
+  }
+
+  /* Variation form, sub-variation groups */
+    [data-sketch] section[data-state^="form-"] { min-height: 100vh; display: grid; grid-template-rows: auto 1fr auto; }
+    [data-sketch] section[data-state^="form-"][hidden] { display: none; }
+    [data-sketch] .cr_top { display: flex; align-items: center; padding: 8px 16px; }
+    [data-sketch] .cr_form { padding-bottom: 32px; }
+    [data-sketch] .cr_form h2 { margin: 16px 0 0; font-size: 18px; }
+    [data-sketch] .cr_form :is(input, select).sketch-input { width: 100%; }
+    [data-sketch] .cr_form .cr_short { width: min(180px, 100%); }
+    [data-sketch] .cr_kind { display: flex; gap: 8px; }
+    [data-sketch] .cr_kind label { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 16px; cursor: pointer; color: var(--sketch-ink);
+      border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); }
+    [data-sketch] .cr_kind label:has(input:checked) { background: var(--sketch-wash); }
+    [data-sketch] .cr_hint { color: var(--sketch-muted); font-size: 13px; }
+    [data-sketch] .cr_foot { position: sticky; bottom: 0; padding: 12px 16px; background: var(--sketch-page); border-top: 1px solid var(--sketch-muted); }
+    [data-sketch] .cr_foot > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: 528px; margin: 0 auto; }
+    [data-sketch] .cr_ask { display: flex; align-items: center; gap: 4px; }
+    [data-sketch] .cr_form select.sketch-input { width: 100%; max-width: none; }
+  /* Variation form, sub-variation short */
+    /* New component: sketch-input-group. One field frame that holds an input, with a sketch-addon before it or after it. */
+    [data-sketch] .sketch-input-group { display: flex; align-items: stretch; min-height: 44px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 6px 16px 5px 15px / 15px 5px 17px 6px; color: var(--sketch-ink); }
+    [data-sketch] .sketch-input-group > .sketch-input { flex: 1; min-width: 0; min-height: 40px; border: 0; }
+    [data-sketch] .sketch-input-group > .sketch-input:focus-visible { outline: 0; }
+    [data-sketch] .sketch-input-group:focus-within { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
+    [data-sketch] .sketch-input-group:has([aria-invalid="true"]) { border-width: calc(var(--sketch-stroke) * 2); }
+    [data-sketch] .sketch-addon { display: inline-grid; place-items: center; flex: none; padding: 0 0 0 12px; color: var(--sketch-muted); white-space: nowrap; }
+    [data-sketch] .sketch-addon + .sketch-input { padding-left: 6px; }
+    /* New component: sketch-disc. An icon in a small round wash. It is a mark, not a control. */
+    [data-sketch] .sketch-disc { display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--sketch-wash); }
+    [data-sketch] .sketch-disc .sketch-icon { width: 16px; height: 16px; }
+    /* New component: sketch-row-card. A whole row that is one link: a sketch-disc, a title with an optional badge, an optional second line, and a chevron at the end. */
+    [data-sketch] :is(a, button).sketch-row-card:not(.sketch-button) { display: flex; justify-content: flex-start; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 12px 16px;
+      background: none; color: inherit; text-align: left; text-decoration: none; cursor: pointer; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); }
+    [data-sketch] :is(a, button).sketch-row-card:hover { background: var(--sketch-wash); }
+    [data-sketch] .sketch-row-card > span:not(.sketch-disc) { flex: 1; min-width: 0; display: grid; gap: 2px; }
+    [data-sketch] .sketch-row-card b { font-weight: 500; }
+    [data-sketch] .xf_top { display: flex; align-items: center; padding: 8px 16px; }
+    [data-sketch] .xf_card { display: grid; gap: 16px; padding: 20px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); }
+    [data-sketch] .xf_card h2 { margin: 0; font-size: 18px; }
+    [data-sketch] .xf_card select.sketch-input { width: 100%; max-width: none; }
+    [data-sketch] .xf_card [data-amount] { font-variant-numeric: tabular-nums; }
+    [data-sketch] .xf_card .sketch-error { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+    [data-sketch] .xf_card .sketch-error[hidden] { display: none; }
+    [data-sketch] .xf_card .sketch-error .sketch-icon { width: 16px; height: 16px; }
+
+  /* Variation steps */
+  /* New component: sketch-button quiet. A text button with no outline and no fill. */
+  [data-sketch] .sketch-button.quiet { padding-inline: 10px; background: none; border-color: transparent; color: var(--sketch-ink); }
+  [data-sketch] .sketch-button.quiet:hover:not(:disabled) { background: var(--sketch-wash); }
+  /* New component: sketch-counter. The count of the used and the allowed characters below a text field. */
+  [data-sketch] .sketch-counter { color: var(--sketch-muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+
+  [data-sketch] section[data-state^="steps-"] { min-height: 100vh; display: grid; grid-template-rows: auto 1fr auto; }
+  [data-sketch] section[data-state^="steps-"][hidden] { display: none; }
+  [data-sketch] .sp_top { display: flex; align-items: center; padding: 8px 16px; }
+  [data-sketch] .sp_frame { display: grid; grid-template-columns: minmax(150px, 1fr) minmax(0, 520px) minmax(0, 1fr); gap: 24px; padding: 32px 24px 48px; align-items: start; align-content: start; }
+  [data-sketch] .sp_steps { display: grid; margin: 0; padding: 0; list-style: none; border-left: 1px solid var(--sketch-muted); justify-self: start; }
+  [data-sketch] .sp_steps li { display: flex; align-items: center; min-height: 44px; margin-left: -2px; padding: 0 14px; border-left: 3px solid transparent; color: var(--sketch-muted); }
+  [data-sketch] .sp_steps li[aria-current] { border-left-color: var(--sketch-ink); color: var(--sketch-ink); font-weight: 600; }
+  [data-sketch] .sp_steps button { min-width: 44px; min-height: 44px; padding: 0; background: none; border: 0; cursor: pointer; }
+  [data-sketch] .sp_body { display: grid; gap: 20px; }
+  [data-sketch] .sp_body :is(h1, p) { margin: 0; }
+  [data-sketch] .sp_box { display: grid; gap: 12px; padding: 16px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); }
+  [data-sketch] .sp_who { display: flex; align-items: center; gap: 12px; }
+  [data-sketch] .sp_who small, [data-sketch] .sp_select small { display: block; color: var(--sketch-muted); font-size: 13px; }
+  [data-sketch] .sp_hint { color: var(--sketch-muted); font-size: 13px; }
+  [data-sketch] .sp_select { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 8px 12px; background: var(--sketch-page); cursor: pointer; text-align: left;
+    border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); }
+  [data-sketch] .sp_turn > :last-child { transition: transform 200ms cubic-bezier(.35, 0, .25, 1); }
+  [data-sketch] .sp_turn[aria-expanded="true"] > :last-child { transform: rotate(180deg); }
+  [data-sketch] .sp_ring { outline: var(--sketch-stroke) solid transparent; outline-offset: 3px; transition: outline-color 80ms linear; }
+  [data-sketch] .sp_ring:focus-visible, [data-sketch] .sp_ring:focus-within { outline-color: var(--sketch-ink); }
+  [data-sketch] .sp_wide { width: min(520px, calc(100vw - 32px)); max-width: none; }
+  [data-sketch] .sp_wide .sketch-menu-item { justify-content: flex-start; }
+  [data-sketch] .sp_wide .sketch-menu-item > :last-child:not(:first-child) { margin-left: auto; color: var(--sketch-muted); font-size: 13px; }
+  [data-sketch] .sp_wide [aria-selected="true"] { font-weight: 600; }
+  [data-sketch] .sp_money input { font-variant-numeric: tabular-nums; }
+  [data-sketch] .sp_tokens { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 12px 4px 6px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); }
+  [data-sketch] .sp_tokens > :first-child { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  [data-sketch] .sp_tokens .sketch-chip { max-width: 100%; }
+  [data-sketch] .sp_tokens .sketch-icon { width: 16px; height: 16px; }
+  [data-sketch] .sp_line { width: 100%; margin: 4px 0; border: 0; border-top: 1px solid var(--sketch-muted); }
+  [data-sketch] .sp_group summary > :nth-child(2) { flex: 1; min-width: 0; }
+  [data-sketch] .sp_group[open] summary > :last-child { transform: rotate(180deg); }
+  [data-sketch] .sp_cal { width: 340px; max-width: calc(100vw - 16px); gap: 8px; }
+  [data-sketch] .sp_cal_head { display: flex; align-items: center; gap: 4px; }
+  [data-sketch] .sp_cal_head input { width: 110px; }
+  [data-sketch] .sp_cal_head b { flex: 1; text-align: center; }
+  [data-sketch] .sp_days { display: grid; grid-template-columns: repeat(7, 44px); justify-content: center; }
+  [data-sketch] .sp_days span { text-align: center; color: var(--sketch-muted); font-size: 12px; line-height: 28px; }
+  [data-sketch] .sp_days button { width: 44px; height: 44px; padding: 0; background: none; border: 0; border-radius: 50%; cursor: pointer; font-variant-numeric: tabular-nums; }
+  [data-sketch] .sp_days button:disabled { color: var(--sketch-muted); opacity: .5; cursor: default; }
+  [data-sketch] .sp_days button[aria-pressed="true"] { background: var(--sketch-ink); color: var(--sketch-page); }
+  [data-sketch] .sp_drop { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 88px; padding: 12px; background: none; cursor: pointer;
+    border: var(--sketch-stroke) dashed var(--sketch-muted); border-radius: var(--sketch-wobble); }
+  [data-sketch] .sp_group { border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); padding: 0 16px; }
+  [data-sketch] .sp_group summary { display: flex; align-items: center; gap: 12px; min-height: 64px; line-height: 1.4; cursor: pointer; list-style: none; }
+  [data-sketch] .sp_group summary small { display: block; color: var(--sketch-muted); font-size: 13px; }
+  [data-sketch] .sp_group[open] { padding-bottom: 16px; }
+  [data-sketch] .sp_total { font-size: 32px; line-height: 1.2; letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+  [data-sketch] .sp_facts { gap: 8px 32px; padding-top: 16px; border-top: 1px solid var(--sketch-muted); }
+  [data-sketch] .sp_facts dd { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+  [data-sketch] .sp_dots { display: flex; justify-content: center; gap: 6px; padding: 48px 16px; }
+  [data-sketch] .sp_dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--sketch-ink); }
+  [data-sketch] .sp_foot { position: sticky; bottom: 0; display: grid; grid-template-columns: minmax(150px, 1fr) minmax(0, 520px) minmax(0, 1fr); gap: 24px; padding: 12px 24px; background: var(--sketch-page); border-top: 1px solid var(--sketch-muted); }
+  [data-sketch] .sp_foot > div { grid-column: 2; display: flex; gap: 8px; }
+  @keyframes sp_wave { 0%, 40%, 100% { transform: none; } 20% { transform: translateY(-8px); } }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .sp_dots i { animation: sp_wave 1500ms cubic-bezier(.05, .2, .35, 1) infinite; }
+    [data-sketch] .sp_dots i:nth-child(2) { animation-delay: 100ms; }
+    [data-sketch] .sp_dots i:nth-child(3) { animation-delay: 200ms; }
+  }
+  @media (max-width: 799px) {
+    [data-sketch] .sp_frame, [data-sketch] .sp_foot { grid-template-columns: minmax(0, 1fr); padding-left: 16px; padding-right: 16px; }
+    [data-sketch] .sp_foot > div { grid-column: 1; }
+    [data-sketch] .sp_steps { display: flex; flex-wrap: wrap; border-left: 0; border-bottom: 1px solid var(--sketch-muted); justify-self: stretch; }
+    [data-sketch] .sp_steps li { margin: 0 0 -2px; padding: 0 8px; border-left: 0; border-bottom: 3px solid transparent; font-size: 13px; }
+    [data-sketch] .sp_steps li[aria-current] { border-bottom-color: var(--sketch-ink); }
+  }
+  @media (prefers-reduced-motion: reduce) { [data-sketch] .sp_turn > :last-child, [data-sketch] .sp_ring { transition: none; } }
+
+  /* Variation live-preview, sub-variation steps */
+  /* New component: sketch-button soft. A button with a wash and no outline. It is lighter than the outlined button. */
+  [data-sketch] .sketch-button.soft { background: var(--sketch-wash); color: var(--sketch-ink); border-color: transparent; border-radius: 22px 20px 23px 19px / 20px 23px 19px 22px; }
+  [data-sketch] .sketch-button.soft:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+  /* New component: sketch-icon-button quiet. An icon button with no outline. A pressed one has a filled glyph. */
+  [data-sketch] .sketch-icon-button.quiet { border-color: transparent; }
+  [data-sketch] .sketch-icon-button.quiet[aria-pressed="true"] .sketch-icon { fill: currentColor; }
+  /* A field frame that holds a plain input, with an addon before it or after it. It is local to this variation. The sketch-input-group of the other variations holds a kit input. */
+  [data-sketch] .lp_input_group { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 6px 16px 5px 15px / 15px 5px 17px 6px; }
+  [data-sketch] .lp_input_group:focus-within { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
+  [data-sketch] .lp_input_group:has([aria-invalid="true"]) { box-shadow: inset 0 0 0 1.5px var(--sketch-ink); }
+  [data-sketch] .lp_input_group > input { flex: 1; min-width: 0; min-height: 40px; padding: 0; border: 0; background: none; outline: 0; font-variant-numeric: tabular-nums; }
+  [data-sketch] .lp_addon { color: var(--sketch-muted); white-space: nowrap; }
+  [data-sketch] button.lp_addon { min-height: 44px; margin-right: -12px; padding: 0 14px; border: 0; border-left: 1px solid var(--sketch-muted); background: none; color: var(--sketch-ink); cursor: pointer; }
+  [data-sketch] button.lp_addon:hover { background: var(--sketch-wash); }
+  /* New component: sketch-choice-card. A radio button or a check box as a card, with room for a second line, a badge or a help button. */
+  [data-sketch] .sketch-choice-card { position: relative; display: flex; align-items: center; gap: 4px; min-height: 48px; padding: 2px 14px; border: var(--sketch-stroke) solid var(--sketch-muted); border-radius: var(--sketch-wobble); }
+  [data-sketch] .sketch-choice-card > label { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+  [data-sketch] .sketch-choice-card > label::after { content: ""; position: absolute; inset: 0; border-radius: var(--sketch-wobble); }
+  [data-sketch] .sketch-choice-card:hover { border-color: var(--sketch-ink); }
+  [data-sketch] .sketch-choice-card:has(input:checked) { border-color: var(--sketch-ink); box-shadow: inset 0 0 0 1px var(--sketch-ink); background-color: var(--sketch-wash); }
+  [data-sketch] .sketch-choice-card:has(input:disabled) { opacity: .4; }
+  [data-sketch] .sketch-choice-card > :is(button, .sketch-badge) { position: relative; z-index: 1; }
+  [data-sketch] .sketch-choice-card > .sketch-badge { margin-left: auto; }
+  [data-sketch] .sketch-choice-card strong { display: block; font-weight: 500; }
+  [data-sketch] .sketch-choice-card small { display: block; font-size: 13px; color: var(--sketch-muted); }
+  [data-sketch] .sketch-choice-card:has(input:checked) small { color: var(--sketch-ink); }
+  [data-sketch] .sketch-choice-card .sketch-icon-button { margin-left: -10px; color: var(--sketch-muted); }
+  [data-sketch] .sketch-choice-card .sketch-icon-button .sketch-icon { width: 16px; height: 16px; }
+  [data-sketch] .ci_form .sketch-choice-card > .sketch-badge { align-self: flex-start; margin-top: 10px; }
+  /* New component: sketch-dropzone. A dashed box that takes a dropped file or opens the file picker. */
+  [data-sketch] .sketch-dropzone { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px; border: var(--sketch-stroke) dashed var(--sketch-muted); border-radius: var(--sketch-wobble); background: none; text-align: left; cursor: pointer; }
+  [data-sketch] .sketch-dropzone:hover, [data-sketch] .sketch-dropzone[data-over] { border-color: var(--sketch-ink); background: var(--sketch-wash); }
+  [data-sketch] .sketch-dropzone strong { display: block; font-weight: 500; }
+  [data-sketch] .sketch-dropzone small { display: block; font-size: 13px; color: var(--sketch-muted); }
+  /* New component: sketch-grip. The handle that moves a row. */
+  [data-sketch] .sketch-grip { display: grid; place-items: center; width: 44px; min-height: 44px; margin-left: -16px; padding: 0 0 0 12px; border: 0; background: none; color: var(--sketch-muted); cursor: grab; touch-action: none; border-radius: var(--sketch-wobble); }
+  [data-sketch] .sketch-grip:disabled { opacity: 0.35; cursor: default; }
+  /* New component: sketch-browser. The frame of a browser window around a preview of a page. */
+  [data-sketch] .sketch-browser { display: grid; grid-template-columns: minmax(0, 1fr); background: var(--sketch-page); border-radius: 10px; overflow: hidden; }
+  [data-sketch] .sketch-browser > .bar { display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--sketch-muted); }
+  [data-sketch] .sketch-browser > .bar > i { width: 8px; height: 8px; border-radius: 50%; background: var(--sketch-muted); }
+  [data-sketch] .sketch-browser > .bar > span { display: flex; align-items: center; justify-content: center; gap: 6px; flex: 0 1 240px; min-height: 24px; margin: 0 auto; padding: 0 10px; border-radius: 6px; background: var(--sketch-wash); font-size: 12px; color: var(--sketch-muted); }
+  [data-sketch] .sketch-browser > .bar .sketch-icon { width: 12px; height: 12px; }
+  /* Kit fault: the chosen tab gets a bold weight, and that moves the next tab. These rules keep one weight. */
+  [data-sketch] .sketch-tabs { border-bottom: 1px solid var(--sketch-muted); }
+  [data-sketch] .sketch-tabs [role="tab"] { color: var(--sketch-muted); }
+  [data-sketch] .sketch-tabs [role="tab"][aria-selected="true"] { font-weight: 400; color: var(--sketch-ink); }
+
+  [data-sketch] .ci_wrap { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); min-height: 100vh; }
+  [data-sketch] .ci_close { position: absolute; z-index: 3; top: 12px; right: 12px; }
+  [data-sketch] .ci_left { display: flex; flex-direction: column; min-width: 0; }
+  [data-sketch] .ci_form { flex: 1; display: grid; align-content: start; gap: 20px; width: 100%; max-width: 480px; margin: 0 auto; padding: 24px 16px 32px; }
+  [data-sketch] .ci_form[hidden] { display: none; }
+  [data-sketch] .ci_form h1 { margin: 0; padding-right: 48px; font-size: 26px; font-weight: 500; }
+  [data-sketch] .ci_form fieldset { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; }
+  [data-sketch] .ci_form legend { margin-bottom: 8px; padding: 0; font-size: 14px; color: var(--sketch-muted); }
+  [data-sketch] .ci_form select.sketch-input { width: 100%; max-width: none; }
+  [data-sketch] .ci_combo { position: relative; }
+  [data-sketch] .ci_select { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; padding: 10px 12px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); background-color: transparent; box-shadow: 0 0 0 0 var(--sketch-ink); color: var(--sketch-ink); font: inherit; text-align: left; cursor: pointer; }
+  [data-sketch] .ci_select[data-empty] > span { color: var(--sketch-muted); }
+  [data-sketch] .ci_select[aria-expanded="true"] { background-color: var(--sketch-wash); box-shadow: 0 0 0 2px var(--sketch-ink); }
+  [data-sketch] .ci_select[aria-expanded="true"] > svg { transform: rotate(180deg); }
+  [data-sketch] .ci_menu { position: absolute; z-index: 2; top: calc(100% + 6px); left: 0; right: 0; display: grid; padding: 4px; background: var(--sketch-page); border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); }
+  [data-sketch] .ci_menu[hidden] { display: none; }
+  [data-sketch] .ci_menu > button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 10px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: var(--sketch-wobble); }
+  [data-sketch] .ci_menu > button:hover, [data-sketch] .ci_menu > button:focus-visible { background: var(--sketch-wash); }
+  [data-sketch] .ci_menu > button[aria-selected="true"] { font-weight: 600; }
+  [data-sketch] .ci_line { display: grid; grid-template-columns: 28px minmax(0, 1fr) minmax(0, 1.6fr) 44px; gap: 8px 6px; align-items: center; margin-bottom: 8px; }
+  [data-sketch] .ci_line > [data-field="item"] { grid-column: 2 / 4; }
+  [data-sketch] .ci_line > [data-field="quantity"] { grid-area: 2 / 2; text-align: right; font-variant-numeric: tabular-nums; }
+  [data-sketch] .ci_line > .lp_input_group { grid-area: 2 / 3; }
+  [data-sketch] .ci_line > .lp_input_group > input { text-align: right; }
+  [data-sketch] .ci_line[data-moving] { background: var(--sketch-wash); border-radius: var(--sketch-wobble); }
+  [data-sketch] .ci_cols { display: none; }
+  [data-sketch] .ci_adds { display: flex; flex-wrap: wrap; gap: 4px 8px; }
+  [data-sketch] .ci_total { display: flex; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--sketch-muted); font-size: 18px; font-variant-numeric: tabular-nums; }
+  [data-sketch] .ci_foot { position: sticky; bottom: 0; z-index: 1; padding: 8px 16px 12px; background: var(--sketch-page); border-top: 1px solid var(--sketch-muted); }
+  [data-sketch] .ci_foot > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0 10px; max-width: 448px; margin: 0 auto; }
+  [data-sketch] .ci_right { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 16px; padding: 12px 12px 48px; min-width: 0; }
+  [data-sketch] .ci_right > .sketch-tabs { margin-right: 56px; }
+  [data-sketch] .ci_right > .sketch-tabs[data-off] { visibility: hidden; }
+  [data-sketch] .ci_doc { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 16px; background: var(--sketch-page); border-radius: 10px; min-width: 0; }
+  [data-sketch] .ci_doc[hidden], [data-sketch] .ci_view[hidden] { display: none; }
+  [data-sketch] .ci_doc h2 { margin: 0; font-size: 28px; font-weight: 500; }
+  [data-sketch] .ci_doc h3 { margin: 0 0 6px; font-size: 13px; font-weight: 400; padding-bottom: 6px; border-bottom: 1px solid var(--sketch-muted); }
+  [data-sketch] .ci_parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 16px 24px; font-size: 13px; }
+  [data-sketch] .sketch-skeleton.wide { display: block; width: 100%; }
+  [data-sketch] .ci_items { width: 100%; table-layout: fixed; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  [data-sketch] .ci_items th:first-child { width: 34%; }
+  [data-sketch] .ci_parts [data-p] { display: block; min-height: 36px; }
+  [data-sketch] .ci_items .sketch-skeleton { width: 48px; }
+  [data-sketch] .ci_items :is(th, td) { padding: 8px 0 8px 8px; font-size: 13px; text-align: right; border-bottom: 1px solid var(--sketch-muted); font-weight: 400; overflow-wrap: anywhere; }
+  [data-sketch] .ci_items :is(th, td):first-child { padding-left: 0; text-align: left; }
+  [data-sketch] .ci_items td:not(:first-child) { white-space: nowrap; overflow-wrap: normal; }
+  [data-sketch] .ci_items tfoot td { border: 0; font-size: 18px; }
+  [data-sketch] .ci_view { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
+  [data-sketch] .ci_payer { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; width: 100%; max-width: 380px; margin: 24px auto; padding: 16px; border: 1px solid var(--sketch-muted); border-radius: 10px; }
+  [data-sketch] .ci_payer h3 { margin: 0 0 8px; font-size: 14px; }
+  [data-sketch] .ci_box { display: grid; gap: 4px; padding: 14px; border: 1px solid var(--sketch-muted); border-radius: 8px; }
+  [data-sketch] .ci_amount { font-size: 26px; font-variant-numeric: tabular-nums; }
+  [data-sketch] .ci_payer .sketch-button { width: 100%; justify-content: center; }
+  [data-sketch] .ci_methods { display: grid; margin: 0; padding: 0; list-style: none; border: 1px solid var(--sketch-muted); border-radius: 8px; }
+  [data-sketch] .ci_methods li { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 14px; font-size: 14px; }
+  [data-sketch] .ci_methods li + li { border-top: 1px solid var(--sketch-muted); }
+  [data-sketch] .ci_methods .sketch-icon { width: 18px; height: 18px; color: var(--sketch-muted); }
+  [data-sketch] .ci_send { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; }
+  [data-sketch] .ci_send .sketch-icon { width: 16px; height: 16px; }
+  [data-sketch] .ci_mail { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 12px; margin: 0; font-size: 14px; }
+  [data-sketch] .ci_mail dt { color: var(--sketch-muted); text-align: right; }
+  [data-sketch] .ci_mail dd { margin: 0; overflow-wrap: anywhere; }
+  @keyframes ci_pulse { 50% { opacity: 0.35; } }
+  /* Each motion value below comes from transitions.json. */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .sketch-choice-card { transition: background-color 100ms cubic-bezier(0.35, 0, 0.5, 1), border-color 100ms cubic-bezier(0.35, 0, 0.5, 1); }
+    [data-sketch] .sketch-choice-card small { transition: color 100ms cubic-bezier(0.35, 0, 0.5, 1); }
+    [data-sketch] .ci_select { transition: background-color 80ms linear, box-shadow 80ms linear; }
+    [data-sketch] .ci_select > svg { transition: transform 200ms cubic-bezier(0.35, 0, 0.25, 1); }
+    [data-sketch] .ci_loading .sketch-skeleton { animation: ci_pulse 1000ms ease 2; }
+  }
+  @media (min-width: 600px) {
+    [data-sketch] .ci_line { grid-template-columns: 28px minmax(0, 1fr) 64px 124px 44px; }
+    [data-sketch] .ci_line > [data-field="item"], [data-sketch] .ci_line > [data-field="quantity"], [data-sketch] .ci_line > .lp_input_group { grid-area: auto; }
+    [data-sketch] .ci_cols { display: grid; margin-bottom: 4px; color: var(--sketch-muted); font-size: 13px; }
+    [data-sketch] .ci_cols > :nth-child(3) { text-align: right; }
+    [data-sketch] .ci_right { padding: 20px 20px 48px; }
+    [data-sketch] .ci_doc { padding: 28px; }
+    [data-sketch] .ci_items .sketch-skeleton { width: 96px; }
+  }
+  @media (min-width: 1000px) {
+    [data-sketch] .ci_wrap { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    [data-sketch] .ci_form { padding-top: 56px; }
+    [data-sketch] .ci_form h1 { padding-right: 0; }
+    [data-sketch] .ci_right { position: sticky; top: 0; height: 100vh; overflow: auto; padding: 16px 48px 48px; }
+    [data-sketch] .ci_doc, [data-sketch] .ci_view { width: 100%; max-width: 560px; margin: 0 auto; }
+    [data-sketch] .ci_close { position: fixed; top: 12px; right: 24px; }
+  }
+
+  /* Variation live-preview, sub-variation one-form */
+    /* New component: sketch-card-face. The face of a payment card: a chip, a network mark and lines of text. */
+    [data-sketch] .sketch-card-face { position: relative; display: grid; align-content: end; justify-items: start; aspect-ratio: 1.586; padding: 12px 16px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 14px; font-variant-numeric: tabular-nums; }
+    [data-sketch] .sketch-card-face .network { position: absolute; right: 16px; bottom: 14px; display: flex; }
+    [data-sketch] .sketch-card-face .network i { width: 26px; height: 26px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 50%; }
+    [data-sketch] .sketch-card-face .network i + i { margin-left: -10px; }
+    [data-sketch] .sketch-card-face .chip { position: absolute; left: 16px; top: 34%; width: 34px; height: 26px; border: var(--sketch-stroke) solid var(--sketch-muted); border-radius: 6px; background: linear-gradient(var(--sketch-muted), var(--sketch-muted)) center / 100% 1.5px no-repeat, linear-gradient(var(--sketch-muted), var(--sketch-muted)) center / 1.5px 100% no-repeat; }
+    [data-sketch] .cc_wrap { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); min-height: 100vh; }
+    [data-sketch] .cc_close { position: absolute; z-index: 2; top: 12px; right: 12px; }
+    [data-sketch] .cc_left { display: flex; flex-direction: column; min-width: 0; }
+    [data-sketch] .cc_brand { display: flex; align-items: center; gap: 12px; padding: 16px; font-weight: 600; }
+    [data-sketch] .cc_brand .sketch-avatar { width: 32px; height: 32px; }
+    [data-sketch] .cc_form { flex: 1; width: 100%; max-width: 520px; margin: 0 auto; padding: 8px 16px 32px; }
+    [data-sketch] .cc_form h1 { margin: 0 0 16px; font-size: 26px; font-weight: 500; }
+    [data-sketch] .cc_group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px 16px; padding: 20px 0; border-top: 1px solid var(--sketch-muted); }
+    [data-sketch] .cc_group > h2 { margin: 0; font-size: 14px; font-weight: 400; }
+    [data-sketch] .cc_fields { display: grid; gap: 16px; }
+    [data-sketch] .cc_fields .sketch-field, [data-sketch] .cc_fields legend { font-size: 13px; }
+    [data-sketch] .cc_fields legend { margin-bottom: 6px; color: var(--sketch-muted); }
+    [data-sketch] .cc_fields :is(input, select), [data-sketch] .cc_fields .sketch-choice-card { font-size: 14px; }
+    [data-sketch] .cc_fields select.sketch-input { max-width: none; }
+    [data-sketch] .cc_pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    [data-sketch] .cc_usage { display: grid; gap: 8px; }
+    [data-sketch] .cc_expiry { margin: 0 -12px; }
+    [data-sketch] .cc_expiry small { display: block; font-size: 12px; color: var(--sketch-muted); }
+    [data-sketch] .cc_foot { position: sticky; bottom: 0; z-index: 1; display: flex; justify-content: flex-end; padding: 12px 16px; background: var(--sketch-page); border-top: 1px solid var(--sketch-muted); }
+    [data-sketch] .cc_right { display: grid; align-content: start; justify-items: center; padding: 32px 16px 48px; }
+    [data-sketch] .cc_preview { width: min(340px, 100%); }
+    [data-sketch] .cc_preview .sketch-card-face { z-index: 1; width: 82%; margin: 0 auto -84px; background: var(--sketch-page); }
+    [data-sketch] .cc_preview .sketch-card-face small { font-size: 13px; color: var(--sketch-muted); }
+    [data-sketch] .cc_facts { display: grid; gap: 4px; margin: 0; padding: 108px 24px 20px; background: var(--sketch-page); border-radius: var(--sketch-wobble); font-size: 13px; }
+    [data-sketch] .cc_facts > div { display: flex; justify-content: space-between; gap: 16px; }
+    [data-sketch] .cc_facts dt { flex: none; color: var(--sketch-muted); }
+    [data-sketch] .cc_facts dd { margin: 0; text-align: right; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+    @media (min-width: 600px) {
+      [data-sketch] .cc_group { grid-template-columns: 120px minmax(0, 1fr); }
+      [data-sketch] .cc_brand, [data-sketch] .cc_foot { padding-inline: 32px; }
+    }
+    @media (min-width: 1000px) {
+      [data-sketch] .cc_wrap { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      [data-sketch] .cc_right { position: sticky; top: 0; height: 100vh; padding-top: 22vh; }
+      [data-sketch] .cc_close { position: fixed; top: 24px; right: 24px; }
+    }
+</style>
+<body data-sketch>
+<!-- Variation form: the sub-variations with-help, groups and short. -->
+<section data-state="form-with-help-empty">
+  <div data-screen="part" data-show="empty"></div>
+</section>
+<section data-state="form-with-help-articles-loading">
+  <div data-screen="part" data-show="articles-loading"></div>
+</section>
+<section data-state="form-with-help-field-focus">
+  <div data-screen="part" data-show="field-focus"></div>
+</section>
+<section data-state="form-with-help-description-focus">
+  <div data-screen="part" data-show="description-focus"></div>
+</section>
+<section data-state="form-with-help-select-open">
+  <div data-screen="part" data-show="select-open"></div>
+</section>
+<section data-state="form-with-help-ready">
+  <div data-screen="part" data-show="ready"></div>
+</section>
+
+<section data-state="form-groups-form"></section>
+<section data-state="form-groups-errors" data-check></section>
+<section data-state="form-short-form"></section>
+<section data-state="form-short-errors" data-check></section>
+<section data-state="form-short-more-details" data-more></section>
+
+<!-- Variation steps -->
+<section data-state="steps-recipient" data-step="recipient"></section>
+<section data-state="steps-method-open" data-step="recipient" data-pop="method"></section>
+<section data-state="steps-more-actions" data-step="recipient" data-pop="more"></section>
+<section data-state="steps-amount" data-step="amount"></section>
+<section data-state="steps-from-open" data-step="amount" data-pop="from"></section>
+<section data-state="steps-date-open" data-step="amount" data-pop="date"></section>
+<section data-state="steps-purpose" data-step="purpose"></section>
+<section data-state="steps-purpose-open" data-step="purpose" data-pop="purpose"></section>
+<section data-state="steps-details" data-step="details"></section>
+<section data-state="steps-review" data-step="review"></section>
+
+<!-- Variation live-preview: the sub-variations steps and one-form. -->
+<section data-state="live-preview-steps-start"></section>
+<section data-state="live-preview-steps-option-picked" data-preset="option"></section>
+<section data-state="live-preview-steps-editor" data-preset="editor"></section>
+<section data-state="live-preview-steps-customer-menu" data-preset="menu"></section>
+<section data-state="live-preview-steps-price-typed" data-preset="price"></section>
+<section data-state="live-preview-steps-preview-payer-page" data-preset="payer"></section>
+<section data-state="live-preview-steps-preview-email" data-preset="email"></section>
+
+<section data-state="live-preview-one-form-form"></section>
+<section data-state="live-preview-one-form-choices-changed" data-preset="choices"></section>
+<section data-state="live-preview-one-form-custom-expiry" data-preset="expiry"></section>
+
+<!-- The page of one form: the back link, the logo, the title, the fields and the button. The box of help articles stands at the right from 1000 px, and below the form on a narrow screen. -->
+<template id="part">
+<main class="sketch-main nf_page">
+  <div class="nf_cols">
+    <form class="nf_form" novalidate>
+      <div><a class="sketch-link" href="#" data-sketch-toast="The ticket list opens. Pattern: data/filterable-list (sample)"><i data-icon="arrow-left"></i>Back to the portal</a></div>
+      <strong>[Logo]</strong>
+      <h1>Report a problem</h1>
+      <label class="sketch-field">Name*<input class="sketch-input" type="text" value="Mara Lind" autocomplete="off" data-required></label>
+      <label class="sketch-field">Email*<input class="sketch-input" type="email" value="mara@example.com" disabled></label>
+      <label class="sketch-field">Subject*<input class="sketch-input" type="text" autocomplete="off" data-required data-subject></label>
+      <div class="nf_text">
+        <label class="sketch-field">Description*<textarea class="sketch-input" placeholder="Enter your request here…" data-required data-description></textarea></label>
+        <button class="sketch-button secondary" type="button" aria-label="Attach a file or an image" data-sketch-toast="The choice of a file or an image opens (sample)"><i data-glyph="paperclip"></i>Attach</button>
+      </div>
+      <div class="sketch-field"><span>Product*</span>
+        <div class="sketch-combobox">
+          <button class="sketch-input" type="button" aria-label="Product" data-sketch-popover="product_list" data-required><span data-value></span><i data-icon="chevron-down"></i></button>
+          <div class="sketch-popover sketch-combobox-list" id="product_list" aria-label="Product" data-part="select-open" hidden>
+            <input class="sketch-input" type="search" aria-label="Search the products" placeholder="Search" autocomplete="off">
+            <div>
+              <button class="sketch-menu-item" type="button"><span class="sketch-badge">Reports</span></button>
+              <button class="sketch-menu-item" type="button"><span class="sketch-badge">Billing</span></button>
+              <button class="sketch-menu-item" type="button"><span class="sketch-badge">Account</span></button>
+              <button class="sketch-menu-item" type="button"><span class="sketch-badge">Integrations</span></button>
+              <p class="sketch-muted" style="margin:0;padding:12px" hidden data-none>No value matches the search.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="sketch-field"><span>Area (if you are not sure, leave it empty)</span>
+        <div class="sketch-combobox">
+          <button class="sketch-input" type="button" aria-label="Area" data-sketch-popover="area_list"><span data-value></span><i data-icon="chevron-down"></i></button>
+          <div class="sketch-popover sketch-combobox-list" id="area_list" aria-label="Area" hidden>
+            <input class="sketch-input" type="search" aria-label="Search the areas" placeholder="Search" autocomplete="off">
+            <div>
+              <button class="sketch-menu-item" type="button"><span class="sketch-badge">Export</span></button>
+              <button class="sketch-menu-item" type="button"><span class="sketch-badge">Invoices</span></button>
+              <button class="sketch-menu-item" type="button"><span class="sketch-badge">Access</span></button>
+              <p class="sketch-muted" style="margin:0;padding:12px" hidden data-none>No value matches the search.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <label class="sketch-field">Page address (the page of the product that the request is about)<input class="sketch-input" type="url" autocomplete="off"></label>
+      <button class="sketch-button" type="button" disabled data-submit data-sketch-toast="The form is sent. The capture sent no form, so the next screen is not known (sample)">Submit</button>
+    </form>
+    <aside class="sketch-ground nf_side" aria-label="Popular articles">
+      <h2>Popular articles</h2>
+      <ul data-part="!articles-loading">
+        <li><a class="sketch-link" href="#" data-sketch-toast="The help article opens (sample)"><i data-glyph="document"></i>How to export a report</a></li>
+        <li><a class="sketch-link" href="#" data-sketch-toast="The help article opens (sample)"><i data-glyph="document"></i>How to change the invoice address</a></li>
+      </ul>
+      <ul data-part="articles-loading" aria-label="The articles load"><li><span class="sketch-skeleton"></span></li><li><span class="sketch-skeleton"></span></li><li><span class="sketch-skeleton"></span></li></ul>
+    </aside>
+  </div>
+</main>
+</template>
+
+<template id="combo">
+  <div class="ci_combo">
+    <button class="ci_select" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="__id__-label __id__-value" data-empty><span id="__id__-value" data-customer-value>Select a customer</span><i data-icon="chevron-down"></i></button>
+    <div class="ci_menu" role="listbox" aria-labelledby="__id__-label" hidden>
+      <button type="button" role="option" aria-selected="false" data-customer="Northwind Studio">Northwind Studio</button>
+      <button type="button" role="option" aria-selected="false" data-customer="Harbor Bakery">Harbor Bakery</button>
+      <button type="button" data-sketch-toast="The customer form opens (sample)"><i data-icon="plus"></i>Add new customer</button>
+    </div>
+  </div>
+</template>
+<template id="page">
+  <main class="ci_wrap">
+    <button class="sketch-icon-button quiet ci_close" type="button" aria-label="Close without an invoice" data-sketch-toast="The flow closes (sample)"><i data-icon="close"></i></button>
+    <div class="ci_left">
+      <div class="ci_form" data-step="start">
+        <h1>How would you like to request money?</h1>
+        <div class="sketch-field"><span id="name-__s__-label">Name</span><span data-combo="name-__s__"></span></div>
+        <fieldset><legend>Compare options</legend>
+          <div class="sketch-choice-card"><label><input type="radio" name="kind-__s__" checked><span><strong>Create a one-time invoice</strong><small>Send one invoice with a payment link in it.</small></span></label></div>
+          <div class="sketch-choice-card"><label><input type="radio" name="kind-__s__"><span><strong>Create a recurring series</strong><small>Make the same invoice on a set schedule.</small></span></label><span class="sketch-badge">Pro</span></div>
+          <div class="sketch-choice-card"><label><input type="radio" name="kind-__s__"><span><strong>Request money without an invoice</strong><small>Send only a payment link with one amount.</small></span></label></div>
+        </fieldset>
+        <button class="sketch-dropzone" type="button" data-drop><i data-icon="upload"></i><span><strong>Draft the invoice from a file</strong><small>Drop or upload a document, a spreadsheet or a picture, and the assistant fills the invoice.</small></span></button>
+      </div>
+
+      <div class="ci_form" data-step="editor" hidden>
+        <h1>Invoice setup</h1>
+        <div class="sketch-field"><span id="customer-__s__-label">Customer</span><span data-combo="customer-__s__"></span></div>
+        <label class="sketch-field">Currency
+          <select class="sketch-input" name="currency"><option value="$">USD, United States dollar</option><option value="€">EUR, euro</option></select>
+        </label>
+        <div>
+          <div class="ci_line ci_cols" aria-hidden="true"><span></span><span>Item</span><span>Quantity</span><span>Unit price</span><span></span></div>
+          <div data-lines></div>
+          <div class="ci_adds">
+            <button class="sketch-button soft" type="button" data-add-line><i data-icon="plus"></i>Add line item</button>
+            <button class="sketch-button quiet" type="button" data-sketch-toast="The tax field opens (sample)">Add sales tax</button>
+          </div>
+        </div>
+        <div class="ci_total"><span class="sketch-muted">Total</span><span data-total>$0.00</span></div>
+        <label class="sketch-field">Payer memo (optional)
+          <textarea class="sketch-input" name="memo" rows="2"></textarea>
+        </label>
+        <div><button class="sketch-link" type="button" data-sketch-toast="The file picker opens (sample)">Upload attachment<i data-icon="upload"></i></button></div>
+        <label class="sketch-field">Destination account
+          <select class="sketch-input" name="account"><option value="">Select an account</option><option>Operating ••3301</option><option>Reserve ••7745</option></select>
+        </label>
+      </div>
+
+      <div class="ci_foot"><div>
+        <button class="sketch-button soft" type="button" data-back><i data-icon="chevron-left"></i>Back</button>
+        <button class="sketch-button" type="button" data-next>Next<i data-icon="chevron-right"></i></button>
+      </div></div>
+    </div>
+
+    <aside class="ci_right sketch-ground" aria-label="Preview">
+      <div class="sketch-tabs" role="tablist" aria-label="Preview of" data-tabs data-off>
+        <button role="tab" type="button" aria-selected="true" aria-controls="doc-__s__" data-tab="doc">Invoice</button>
+        <button role="tab" type="button" aria-selected="false" aria-controls="payer-__s__" data-tab="payer">Payer page</button>
+        <button role="tab" type="button" aria-selected="false" aria-controls="email-__s__" data-tab="email">E-mail</button>
+      </div>
+
+      <div class="ci_doc" id="doc-__s__" role="tabpanel" data-panel="doc">
+        <h2>Invoice</h2>
+        <div class="ci_parts">
+          <div><h3>From</h3>Sample Company<br><span class="sketch-muted">18 Sample Street<br>Springfield</span></div>
+          <div><h3>To</h3><span data-p="to"></span></div>
+          <div><h3>Details</h3>Invoice no. <span class="sketch-skeleton" style="width:48px"></span><br>PO no. <span class="sketch-skeleton" style="width:48px"></span></div>
+        </div>
+        <table class="ci_items">
+          <thead><tr><th>Item</th><th>Quantity</th><th>Unit price</th><th>Total</th></tr></thead>
+          <tbody data-p="items"></tbody>
+          <tfoot><tr><td></td><td colspan="2">Total</td><td data-p="total">$0.00</td></tr></tfoot>
+        </table>
+        <div class="ci_parts">
+          <div><h3>Terms</h3>Invoice date: Dec 1, 2026<br>Due date: <span class="sketch-skeleton" style="width:64px"></span><br>Pay via: bank transfer or card</div>
+          <div><h3>Memo</h3><span data-p="memo"></span></div>
+        </div>
+      </div>
+
+      <div class="ci_view" id="payer-__s__" role="tabpanel" data-panel="payer" hidden>
+        <div class="sketch-browser">
+          <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span><i data-glyph="lock"></i>Address of the payer page</span></div>
+          <div class="ci_payer">
+            <strong style="font-size:18px">Sample Company sent you an invoice</strong>
+            <div class="ci_box">
+              <div class="ci_amount" data-p="payer_total">$0.00</div>
+              <div>Due on <span class="sketch-skeleton" style="width:64px"></span></div>
+              <div class="sketch-placeholder" style="min-height:120px;margin-top:8px">Small picture of the invoice</div>
+            </div>
+            <button class="sketch-button secondary" type="button" data-sketch-toast="This is a preview (sample)"><i data-icon="download"></i>Download invoice</button>
+            <div><h3>Payment methods</h3>
+              <ul class="ci_methods"><li><i data-glyph="bank"></i>Bank transfer</li><li><i data-glyph="globe"></i>International wire</li><li><i data-glyph="card"></i>Pay from an account here</li></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ci_view" id="email-__s__" role="tabpanel" data-panel="email" hidden>
+        <div class="ci_send"><i data-icon="calendar"></i>Send today</div>
+        <div class="ci_doc">
+          <dl class="ci_mail">
+            <dt>Subject</dt><dd>Sample Company sent you a new invoice</dd>
+            <dt>Preview text</dt><dd>Review and pay your invoice by <span class="sketch-skeleton" style="width:64px"></span></dd>
+            <dt>To</dt><dd data-p="mail_to"></dd>
+            <dt>From</dt><dd>Sample Company</dd>
+          </dl>
+          <strong style="font-size:24px;font-weight:500">You have a new invoice</strong>
+          <div>Sample Company sent you an invoice, due on <span class="sketch-skeleton" style="width:64px"></span>, for <span data-p="mail_total">$0.00</span>.</div>
+          <div class="ci_box"><div class="ci_amount" data-p="mail_box_total">$0.00</div><div>Due on <span class="sketch-skeleton" style="width:64px"></span></div></div>
+          <div><button class="sketch-button" type="button" data-sketch-toast="This is a preview (sample)">Pay invoice</button></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+</template>
+<template id="page_one_form">
+<main class="cc_wrap">
+    <button class="sketch-icon-button cc_close" type="button" aria-label="Close without a card" data-sketch-toast="The flow closes (sample)"><i data-icon="close"></i></button>
+    <div class="cc_left">
+      <div class="cc_brand"><span class="sketch-avatar" aria-hidden="true">S</span>Sample Company</div>
+      <form class="cc_form" novalidate>
+        <h1>Create a card</h1>
+
+        <div class="cc_group">
+          <h2>Basics</h2>
+          <div class="cc_fields">
+            <label class="sketch-field">Cardholder
+              <select class="sketch-input" name="holder"><option>Mira Lane</option><option>Theo Park</option><option>Ines Varga</option></select>
+            </label>
+            <label class="sketch-field">Card nickname
+              <input class="sketch-input" name="nickname" value="Mira's credit card" autocomplete="off">
+            </label>
+          </div>
+        </div>
+
+        <div class="cc_group">
+          <h2>Type</h2>
+          <div class="cc_fields">
+            <fieldset><legend>Credit or Debit</legend>
+              <div class="cc_pair">
+                <div class="sketch-choice-card"><label><input type="radio" name="funding-__s__" value="Credit" checked>Credit</label></div>
+                <div class="sketch-choice-card"><label><input type="radio" name="funding-__s__" value="Debit">Debit</label></div>
+              </div>
+            </fieldset>
+            <fieldset><legend>Virtual or Physical</legend>
+              <div class="cc_pair">
+                <div class="sketch-choice-card"><label><input type="radio" name="form-__s__" value="Virtual" checked>Virtual</label></div>
+                <div class="sketch-choice-card"><label><input type="radio" name="form-__s__" value="Physical">Physical</label></div>
+              </div>
+            </fieldset>
+            <fieldset><legend>Usage (optional)</legend>
+              <div class="cc_usage">
+                <div class="sketch-choice-card"><label><input type="checkbox" name="single">Single-use</label><button class="sketch-icon-button" type="button" aria-label="About a single-use card" data-sketch-popover="single-help-__s__"><i data-glyph="help"></i></button></div>
+                <div class="sketch-choice-card"><label><input type="checkbox" name="agent">Agent card</label><button class="sketch-icon-button" type="button" aria-label="About an agent card" data-sketch-popover="agent-help-__s__"><i data-glyph="help"></i></button></div>
+              </div>
+            </fieldset>
+            <div class="sketch-popover" id="single-help-__s__">The card closes after its first approved payment.</div>
+            <div class="sketch-popover" id="agent-help-__s__">A card for a software agent that pays for you, inside the limit that you set.</div>
+          </div>
+        </div>
+
+        <div class="cc_group">
+          <h2>Spend controls</h2>
+          <div class="cc_fields">
+            <label class="sketch-field">Merchant controls
+              <select class="sketch-input" name="merchants"><option>None</option><option>One merchant</option><option>Merchant types</option></select>
+            </label>
+            <label class="sketch-field">Limit type
+              <select class="sketch-input" name="limit_type"><option>Daily</option><option>Monthly</option><option>Total</option></select>
+            </label>
+            <label class="sketch-field"><span data-limit-label>Daily spending limit</span>
+              <span class="lp_input_group"><span class="lp_addon" aria-hidden="true">$</span><input name="limit" inputmode="decimal" value="1,000.00" autocomplete="off"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="cc_group">
+          <h2>Expiration</h2>
+          <div class="cc_fields">
+            <label class="sketch-choice cc_expiry"><input type="checkbox" name="custom_expiry"><span>Set a custom card expiration date<small>Default is 5 years, or set it to expire sooner</small></span></label>
+            <label class="sketch-field" data-expiry-field style="visibility:hidden">Expires on
+              <input class="sketch-input" type="date" name="expiry" value="2027-06-30" style="max-width:220px">
+            </label>
+          </div>
+        </div>
+      </form>
+      <div class="cc_foot"><button class="sketch-button" type="button" data-create>Create card</button></div>
+    </div>
+
+    <aside class="cc_right sketch-ground" aria-label="Preview of the card">
+      <div class="cc_preview" aria-live="polite">
+        <div class="sketch-card-face">
+          <span class="chip" aria-hidden="true"></span>
+          <span class="network" role="img" aria-label="Card network"><i></i><i></i></span>
+          <span data-p="holder_face">Mira Lane</span>
+          <small>Sample Company</small>
+        </div>
+        <dl class="cc_facts">
+          <div><dt>Type</dt><dd data-p="type">Virtual credit</dd></div>
+          <div><dt>Nickname</dt><dd data-p="nickname">Mira's credit card</dd></div>
+          <div><dt data-p="limit_name">Daily spending limit</dt><dd data-p="limit">$1,000.00</dd></div>
+          <div><dt>Expiration date</dt><dd data-p="expiry">December 2031</dd></div>
+        </dl>
+      </div>
+    </aside>
+  </main>
+</template>
+
+<script>
+/* The states of the sub-variation with-help. This script runs before the kit script.
+   A block with data-screen takes a copy of the <template> with that id. Its data-show names the parts that the state shows.
+   In a template, data-part="name" shows an element only with that part, and "!name" only without it. On a menu, a popover or a
+   dialog, the part opens it. */
+(() => {
+  const has_part = (shown, names) => {
+    const list = names.split(' '), wanted = list.filter(name => name[0] !== '!');
+    return list.every(name => name[0] !== '!' || !shown.includes(name.slice(1))) && (!wanted.length || wanted.some(name => shown.includes(name)));
+  };
+  document.querySelectorAll('[data-screen]').forEach((block, index) => {
+    const copy = document.getElementById(block.dataset.screen).content.cloneNode(true);
+    const shown = (block.dataset.show || '').split(' ');
+    ['id', 'name', 'aria-controls', 'aria-labelledby', 'data-sketch-popover', 'data-sketch-open'].forEach(name =>
+      copy.querySelectorAll(`[${name}]`).forEach(node => node.setAttribute(name, `s${index}_${node.getAttribute(name)}`)));
+    copy.querySelectorAll('[data-part]').forEach(part => {
+      const on = has_part(shown, part.dataset.part);
+      if (part.matches('.sketch-menu, .sketch-popover, dialog')) part.toggleAttribute('data-open', on);
+      else part.hidden = !on;
+    });
+    block.append(copy);
+  });
+  /* A sample link with the address "#" leads nowhere, so it keeps the state. Without this, it opens the first state. */
+  document.addEventListener('click', event => {
+    if (event.target.closest('[data-state^="form-"] a[href="#"]')) event.preventDefault();
+  }, true);
+})();
+</script>
+<script>
+(() => {
+/* The page script of this sketch. A list of values takes the width of its field. The search field keeps only the values that match. A click on a value puts it in the field.
+   The button is on only while each field with a star has a value. */
+const fit_lists = () => document.querySelectorAll('.sketch-combobox').forEach(box => {
+  if (box.offsetWidth) box.querySelector('.sketch-combobox-list').style.width = `${box.offsetWidth}px`;
+});
+const place_lists = () => requestAnimationFrame(() => dispatchEvent(new Event('resize')));
+const filter_list = list => {
+  const words = list.querySelector('input').value.trim().toLowerCase();
+  const rows = [...list.querySelectorAll('.sketch-menu-item')];
+  rows.forEach(row => { row.hidden = !row.textContent.toLowerCase().includes(words); row.removeAttribute('data-active'); });
+  const first = rows.find(row => !row.hidden);
+  first?.setAttribute('data-active', '');
+  list.querySelector('[data-none]').hidden = Boolean(first);
+};
+const check_form = form => {
+  const full = [...form.querySelectorAll('[data-required]')].every(field => field.matches('button') ? field.querySelector('[data-value]').textContent : field.value.trim());
+  form.querySelector('[data-submit]').disabled = !full;
+};
+const choose_value = row => {
+  const box = row.closest('.sketch-combobox'), value = box.querySelector('[data-value]');
+  value.textContent = row.textContent;
+  value.className = 'sketch-badge';
+  check_form(row.closest('form'));
+};
+addEventListener('resize', fit_lists);
+addEventListener('hashchange', place_lists);
+document.addEventListener('click', event => {
+  const trigger = event.target.closest('.sketch-combobox > [data-sketch-popover]');
+  if (trigger) { fit_lists(); const list = trigger.nextElementSibling; list.querySelector('input').value = ''; filter_list(list); }
+}, true);
+document.addEventListener('click', event => {
+  const row = event.target.closest('.sketch-combobox-list .sketch-menu-item');
+  if (row) choose_value(row);
+});
+document.addEventListener('input', event => {
+  const list = event.target.closest('.sketch-combobox-list');
+  if (list) filter_list(list); else if (event.target.closest('.nf_page form')) check_form(event.target.form);
+});
+document.addEventListener('keydown', event => {
+  const list = event.target.closest('.sketch-combobox-list');
+  if (list && event.key === 'Enter' && event.target.matches('input')) { event.preventDefault(); list.querySelector('[data-active]')?.click(); }
+});
+/* The states that open with a value or with the focus. */
+document.querySelectorAll('[data-state^="form-with-help-"]').forEach(section => {
+  const state = section.dataset.state, form = section.querySelector('form');
+  section.querySelectorAll('.sketch-combobox-list').forEach(filter_list);
+  if (state === 'form-with-help-ready') {
+    form.querySelector('[data-subject]').value = 'The export stops after 500 rows';
+    form.querySelector('[data-description]').value = 'The export of the sales report has 500 rows. The report has 1,240 rows.';
+    choose_value(form.querySelector('.sketch-combobox-list .sketch-menu-item'));
+  }
+});
+const focus_state = () => {
+  const state = location.hash.slice(1), section = document.querySelector(`[data-state="${state}"]`);
+  if (state === 'form-with-help-field-focus') section.querySelector('[data-subject]').focus();
+  if (state === 'form-with-help-description-focus') section.querySelector('[data-description]').focus();
+};
+addEventListener('hashchange', () => requestAnimationFrame(focus_state));
+addEventListener('load', () => { place_lists(); focus_state(); });
+})();
+</script>
+<script>
+(() => {
+function fill(section) {
+    const id = section.dataset.state;
+    const field = (name, label, opts = {}) => `
+      <label class="sketch-field">${label}${opts.optional ? ' (optional)' : ''}
+        ${opts.options ? `<select class="sketch-input${opts.short ? ' cr_short' : ''}" data-f="${name}" ${opts.optional ? '' : 'required'} aria-describedby="${name}_${id}">${opts.options.map(o => `<option${o ? '' : ' value=""'}>${o || 'Choose'}</option>`).join('')}</select>`
+          : `<input class="sketch-input${opts.short ? ' cr_short' : ''}" data-f="${name}" ${opts.optional ? '' : 'required'} ${opts.type ? `type="${opts.type}"` : ''} autocomplete="off" aria-describedby="${name}_${id}">`}
+        <span id="${name}_${id}">${opts.hint ? `<span class="cr_hint">${opts.hint}</span>` : ''}<span class="sketch-error" data-error hidden>${opts.error || ''}</span></span></label>`;
+    section.innerHTML = `
+      <header class="cr_top"><strong>[Product]</strong><span class="sketch-spacer"></span><button class="sketch-icon-button" type="button" aria-label="Close" data-sketch-toast="The form closes, and no recipient is made (sample)"><i data-icon="close"></i></button></header>
+      <form class="sketch-narrow cr_form" style="--width:528px" id="form_${id}" novalidate>
+        <h1>Create recipient</h1>
+        <h2>Profile</h2>
+        <fieldset class="sketch-stack" aria-label="Kind of recipient" aria-describedby="kind_${id}">
+          <div class="cr_kind"><label><input type="radio" name="kind_${id}" value="person" required>Person</label><label><input type="radio" name="kind_${id}" value="business">Business</label></div>
+          <span class="sketch-error" id="kind_${id}" data-kind-error hidden>Choose a person or a business.</span></fieldset>
+        ${field('name', 'Legal name', {error: 'Enter the legal name of the recipient.'})}
+        ${field('email', 'E-mail', {optional: true, type: 'email', hint: 'For payment receipts.'})}
+        ${field('short', 'Short name', {optional: true, hint: 'Only you see this name.'})}
+        <div class="cr_ask"><label class="sketch-switch"><input type="checkbox" role="switch">Ask the recipient for tax documents</label><button class="sketch-icon-button" type="button" aria-label="About tax documents" data-sketch-popover="tax_${id}"><i data-icon="info"></i></button></div>
+        <div class="sketch-popover" id="tax_${id}">The recipient gets an e-mail with a form for the tax documents. (sample)</div>
+        <h2>Address</h2>
+        ${field('country', 'Country', {options: ['United States', 'Canada', 'Germany', 'Japan']})}
+        ${field('street', 'Legal address of the recipient', {error: 'Enter the street and the number.'})}
+        ${field('line2', 'Apartment, suite or floor', {optional: true})}
+        ${field('city', 'City', {error: 'Enter the city.'})}
+        ${field('state', 'State', {options: ['', 'California', 'New York', 'Texas'], error: 'Choose the state.'})}
+        ${field('postal', 'Postal code', {error: 'Enter the postal code.'})}
+      </form>
+      <footer class="cr_foot"><div>
+        <button class="sketch-button secondary" type="button" data-sketch-toast="The page before the form returns (sample)">Go back</button>
+        <button class="sketch-button" type="submit" form="form_${id}">Create recipient</button>
+        <span class="sketch-error" role="status" data-count></span>
+      </div></footer>`;
+    const $ = sel => section.querySelector(sel), form = $('form');
+
+    function check(focus) {
+      const bad = [];
+      form.querySelectorAll('[data-f][required]').forEach(f => {
+        const wrong = !f.value.trim();
+        f.setAttribute('aria-invalid', String(wrong));
+        f.closest('label').querySelector('[data-error]').hidden = !wrong;
+        if (wrong) bad.push(f);
+      });
+      const kind = form.querySelector('input[type="radio"]:checked');
+      $('[data-kind-error]').hidden = Boolean(kind);
+      if (!kind) bad.unshift(form.querySelector('input[type="radio"]'));
+      $('[data-count]').textContent = bad.length ? `${bad.length} ${bad.length === 1 ? 'field needs' : 'fields need'} an answer.` : '';
+      if (focus && bad[0]) bad[0].focus();
+      return !bad.length;
+    }
+    form.addEventListener('submit', e => { e.preventDefault(); if (check(true)) sketchToast('The recipient is made, and the payment steps open (sample)'); });
+    if ('check' in section.dataset) check(false);
+  }
+
+  [...document.querySelectorAll('[data-state]')].filter(section => ['form-groups-form', 'form-groups-errors'].includes(section.dataset.state)).forEach(fill);
+})();
+</script>
+<script>
+(() => {
+  const accounts = [['Main account', '$48,200.00'], ['Savings', '$12,000.00'], ['Tax reserve', '$6,400.00']];
+
+  function fill(section) {
+    const id = section.dataset.state;
+    const error = (name, text) => `<span class="sketch-error" id="${name}_${id}" hidden><i data-icon="warning"></i>${text}</span>`;
+    const account = (name, label) => `
+      <label class="sketch-field">${label} <select class="sketch-input" data-${name} aria-describedby="${name}_${id}"><option value="">Select an account</option>${accounts.map(a => `<option value="${a[0]}">${a[0]}, ${a[1]}</option>`).join('')}</select>
+        ${error(name, 'Choose an account.')}</label>`;
+    section.innerHTML = `
+      <header class="xf_top"><strong>[Product]</strong><span class="sketch-spacer"></span><button class="sketch-icon-button" type="button" aria-label="Close" data-sketch-toast="The form closes, and nothing moves (sample)"><i data-icon="close"></i></button></header>
+      <main class="sketch-narrow" style="--width:480px">
+        <h1>Transfer funds</h1>
+        <form class="xf_card" novalidate>
+          <h2>One-time transfer</h2>
+          <label class="sketch-field">Amount <span class="sketch-input-group"><span class="sketch-addon" aria-hidden="true">$</span><input class="sketch-input" inputmode="decimal" placeholder="0.00" data-amount aria-describedby="amount_${id}"></span>
+            ${error('amount', 'Enter an amount in dollars, such as 250.00.')}</label>
+          ${account('from', 'Transfer from')}
+          ${account('to', 'Transfer to')}
+          <label class="sketch-switch"><input type="checkbox" role="switch" data-switch>Add more details</label>
+          <div class="sketch-stack" data-details hidden>
+            <label class="sketch-field">Send on (optional) <input class="sketch-input" placeholder="Today"></label>
+            <label class="sketch-field">Note (optional) <textarea class="sketch-input" style="min-height:64px"></textarea></label>
+          </div>
+          <div class="sketch-row"><button class="sketch-button secondary" type="button" data-sketch-toast="The page before the form returns (sample)">Back</button><button class="sketch-button" type="submit">Next<i data-icon="chevron-right"></i></button></div>
+        </form>
+        <a class="sketch-row-card" href="#${id}" data-sketch-toast="The dialog for a transfer rule opens (sample)"><span class="sketch-disc"><i data-glyph="repeat"></i></span><span><b>Auto transfer rule</b></span><i data-icon="chevron-right"></i></a>
+      </main>`;
+    const $ = sel => section.querySelector(sel), form = $('form');
+
+    function check(focus) {
+      const bad = [];
+      const mark = (field, wrong) => {
+        field.setAttribute('aria-invalid', String(wrong));
+        section.querySelector(`#${field.getAttribute('aria-describedby')}`).hidden = !wrong;
+        if (wrong) bad.push(field);
+      };
+      mark($('[data-amount]'), !/^\d{1,3}(,?\d{3})*(\.\d{1,2})?$/.test($('[data-amount]').value.trim()));
+      mark($('[data-from]'), !$('[data-from]').value);
+      mark($('[data-to]'), !$('[data-to]').value);
+      if (focus && bad[0]) bad[0].focus();
+      return !bad.length;
+    }
+    form.addEventListener('submit', e => { e.preventDefault(); if (check(true)) sketchToast('The review of the transfer opens (sample)'); });
+    $('[data-from]').addEventListener('change', e => {
+      [...$('[data-to]').options].forEach(o => { o.hidden = o.disabled = Boolean(o.value) && o.value === e.target.value; });
+      if ($('[data-to]').value === e.target.value) $('[data-to]').value = '';
+    });
+    $('[data-switch]').addEventListener('change', e => { $('[data-details]').hidden = !e.target.checked; });
+    if ('check' in section.dataset) check(false);
+    if ('more' in section.dataset) { $('[data-switch]').checked = true; $('[data-details]').hidden = false; $('[data-amount]').value = '250.00'; $('[data-from]').value = 'Main account'; $('[data-to]').value = 'Savings'; }
+  }
+
+  [...document.querySelectorAll('[data-state]')].filter(section => ['form-short-form', 'form-short-errors', 'form-short-more-details'].includes(section.dataset.state)).forEach(fill);
+})();
+</script>
+<script>
+/* Variation steps. Each state is one step, or one step with an open list. */
+(() => {
+  const steps = [['recipient', 'Recipient'], ['amount', 'Amount'], ['purpose', 'Purpose'], ['details', 'Details'], ['review', 'Review']];
+  const chevron = '<i data-icon="chevron-down"></i>';
+  const options = (rows, chosen) => rows.map(r => `<button class="sketch-menu-item" type="button" role="option" aria-selected="${r[0] === chosen}" data-value="${r[0]}"><span>${r[0]}</span>${r[2] ? `<span class="sketch-badge">${r[2]}</span>` : ''}${r[1] ? `<span>${r[1]}</span>` : ''}</button>`).join('');
+  const days = () => {
+    let html = ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(d => `<span aria-hidden="true">${d}</span>`).join('') + '<span></span><span></span>';
+    for (let d = 1; d <= 31; d++) {
+      const weekday = (d + 1) % 7, off = weekday === 0 || weekday === 6 || d === 25;
+      html += `<button type="button" aria-label="${d} December" ${off ? 'disabled' : ''} aria-pressed="${d === 1}" data-day="${d}">${d}</button>`;
+    }
+    return html;
+  };
+
+  const body = {
+    recipient: s => `
+      <h1>Recipient</h1>
+      <div class="sp_box">
+        <div class="sp_who"><span class="sketch-avatar" aria-hidden="true">NS</span><span>Northwind Supply<small>accounts at Northwind Supply</small><small>Last paid on 18 November</small></span><span class="sketch-spacer"></span>
+          <button class="sketch-icon-button" type="button" aria-label="More actions for the recipient" data-sketch-popover="more_${s}"><i data-icon="more"></i></button></div>
+        <div class="sketch-menu" id="more_${s}" aria-label="More actions for the recipient">
+          <button class="sketch-menu-item" type="button" data-sketch-toast="The form with the details of the recipient opens (sample)"><i data-icon="edit"></i>Edit recipient details</button>
+          <button class="sketch-menu-item" type="button" data-sketch-toast="The recipient picker returns (sample)"><i data-icon="user"></i>Pay a different recipient</button>
+        </div>
+        <div class="sp_who"><span class="sketch-disc"><i data-glyph="pin"></i></span><span><small>Address of the recipient</small>12 Dock Road, Port Town</span></div>
+      </div>
+      <div class="sketch-field">Payment method
+        <button class="sp_select sp_turn" type="button" data-sketch-popover="method_${s}" data-field="Payment method"><span data-shown>Wire</span>${chevron}</button>
+        <span class="sp_hint" data-speed>Arrives in 0 to 1 business days. No fee.</span></div>
+      <div class="sketch-menu sp_wide" id="method_${s}" role="listbox" aria-label="Payment method">${options([['Bank transfer', '0 to 1 business days'], ['Wire', '0 to 1 business days', 'Recent'], ['International wire', '1 to 3 business days'], ['Check', '7 to 10 business days']], 'Wire')}</div>
+      <div class="sketch-field">Bank details of the recipient
+        <div class="sp_box"><div class="sp_who"><span class="sketch-avatar" aria-hidden="true">HB</span><span>Harbor Bank<small>Account that ends in 4821</small></span><span class="sketch-spacer"></span><button class="sketch-button quiet" type="button" data-sketch-toast="The bank details open for an edit (sample)">Edit</button></div></div></div>`,
+    amount: s => `
+      <h1>Amount</h1>
+      <label class="sketch-field">Recipient gets <span class="sketch-input-group sp_money sp_ring"><span class="sketch-addon" aria-hidden="true">$</span><input class="sketch-input" inputmode="decimal" value="1,240.00" data-amount></span></label>
+      <div class="sketch-field">Send from
+        <button class="sp_select sp_turn" type="button" data-sketch-popover="from_${s}" data-field="Send from"><span data-shown>Main account<small>$48,200.00</small></span>${chevron}</button></div>
+      <div class="sketch-menu sp_wide" id="from_${s}" role="listbox" aria-label="Send from">${options([['Main account', '$48,200.00'], ['Savings', '$12,000.00'], ['Tax reserve', '$6,400.00']], 'Main account')}</div>
+      <div class="sketch-field">Send on
+        <button class="sp_select" type="button" data-sketch-popover="date_${s}" data-field="Send on"><span data-shown>Today</span></button>
+        <span class="sp_hint">The payment arrives in 0 to 1 business days.</span></div>
+      <div class="sketch-popover sp_cal" id="date_${s}" role="dialog" aria-label="Send on">
+        <div class="sp_cal_head"><input class="sketch-input sp_ring" aria-label="Date" value="Today"><b>December 2026</b>
+          <button class="sketch-icon-button" type="button" aria-label="Month before" disabled><i data-icon="arrow-left"></i></button><button class="sketch-icon-button" type="button" aria-label="Next month" data-sketch-toast="January 2027 shows (sample)"><i data-icon="arrow-right"></i></button></div>
+        <div class="sp_days">${days()}</div>
+      </div>
+      <label class="sketch-switch"><input type="checkbox" role="switch">Repeat this payment</label>`,
+    purpose: s => `
+      <h1>Purpose</h1>
+      <div class="sketch-field">Who or what is this payment for?
+        <button class="sp_select sp_turn" type="button" data-sketch-popover="purpose_${s}" data-field="Purpose"><span data-shown>Supplier</span>${chevron}</button></div>
+      <div class="sketch-menu sp_wide" id="purpose_${s}" role="listbox" aria-label="Purpose">${options([['Employee'], ['Contractor'], ['Supplier'], ['Landlord'], ['Own company in another country'], ['Other']], 'Supplier')}</div>
+      <label class="sketch-field">Description of the goods or services <textarea class="sketch-input" maxlength="113" style="min-height:64px" aria-describedby="why_${s}" data-counted>Paper stock</textarea>
+        <span class="sketch-counter"><span data-count>11</span>/113 characters</span>
+        <span class="sp_hint" id="why_${s}">A specific description helps the bank to process the wire. The recipient and their bank can see it.</span></label>
+      <label class="sketch-choice"><input type="checkbox">Add more information about this payment</label>`,
+    details: s => `
+      <h1>Details</h1>
+      <label class="sketch-field">Memo (optional) <textarea class="sketch-input" maxlength="127" style="min-height:64px" data-counted>Invoice 204</textarea>
+        <span class="sketch-counter"><span data-count>11</span>/127 characters</span>
+        <span class="sp_hint">The recipient sees this text.</span></label>
+      <div class="sketch-field"><span id="to_${s}">Send the receipt to (optional)</span>
+        <div class="sp_tokens" role="group" aria-labelledby="to_${s}"><span data-tokens><button class="sketch-chip" type="button" aria-label="Remove accounts at Northwind Supply" data-token>accounts at Northwind Supply<i data-icon="close"></i></button></span>
+          <button class="sketch-icon-button" type="button" aria-label="Choose who gets the receipt" data-sketch-toast="A list of the known addresses opens (sample)">${chevron}</button></div></div>
+      <label class="sketch-choice"><input type="checkbox">Include attachments</label>
+      <hr class="sp_line">
+      <details class="sp_group"><summary><span class="sketch-disc"><i data-glyph="document"></i></span><span>Bill details<small>Add an invoice number or a due date.</small></span>${chevron}</summary>
+        <div class="sketch-stack"><label class="sketch-field">Invoice number <input class="sketch-input"></label><label class="sketch-field">Due date <input class="sketch-input" placeholder="Day, month, year"></label></div></details>
+      <label class="sketch-field">Internal note (optional) <textarea class="sketch-input" style="min-height:64px"></textarea></label>
+      <div class="sketch-field">Attachments (optional) <button class="sp_drop" type="button" data-sketch-toast="A file choice opens (sample)"><i data-glyph="document-up"></i>Drop a file here, or click to choose</button></div>`,
+    review: () => `
+      <h1>Review</h1>
+      <div class="sp_dots" role="status" aria-label="The review loads" hidden><i></i><i></i><i></i></div>
+      <div class="sketch-stack" data-loaded>
+        <div class="sp_box"><span class="sp_hint">Payment to Northwind Supply</span><span class="sp_total">$1,240.00</span></div>
+        <dl class="sketch-facts sp_facts"><dt>Recipient</dt><dd>Northwind Supply</dd><dt>Method</dt><dd>Wire</dd><dt>Bank</dt><dd>Harbor Bank</dd><dt>Account number</dt><dd>0001 2345 4821</dd><dt>Routing number</dt><dd>110 000 019</dd></dl>
+        <dl class="sketch-facts sp_facts"><dt>From</dt><dd>[Company]</dd><dt>Account</dt><dd>Main account</dd><dt>Sent on</dt><dd>1 December 2026</dd></dl>
+        <dl class="sketch-facts sp_facts"><dt>Memo for the recipient</dt><dd>Invoice 204</dd></dl>
+        <dl class="sketch-facts sp_facts"><dt>Receipt to</dt><dd>accounts at Northwind Supply</dd></dl>
+        <p class="sp_hint">With a click on Send wire, you allow [Product] to make the payment above.</p>
+      </div>`,
+  };
+
+  function fill(section) {
+    const id = section.dataset.state, step = section.dataset.step, at = steps.findIndex(s => s[0] === step);
+    section.innerHTML = `
+      <header class="sp_top"><strong>[Product]</strong><span class="sketch-spacer"></span><button class="sketch-icon-button" type="button" aria-label="Close and stop the payment" data-sketch-toast="The payment closes, and nothing is sent (sample)"><i data-icon="close"></i></button></header>
+      <div class="sp_frame">
+        <ol class="sp_steps" aria-label="Steps">${steps.map((s, i) => `<li ${i === at ? 'aria-current="step"' : ''}>${i < at ? `<button type="button" data-go="${s[0]}">${s[1]}</button>` : s[1]}</li>`).join('')}</ol>
+        <main class="sp_body">${body[step](id)}</main>
+      </div>
+      <footer class="sp_foot"><div>
+        <button class="sketch-button secondary" type="button" ${at ? `data-go="${steps[at - 1][0]}"` : 'data-sketch-toast="The recipient picker returns (sample)"'} data-back>${at ? '<i data-icon="chevron-left"></i>Back' : 'Go back'}</button>
+        <button class="sketch-button" type="button" ${at < steps.length - 1 ? `data-go="${steps[at + 1][0]}"` : 'data-sketch-toast="The wire is sent (sample)"'} data-next>${at < steps.length - 1 ? 'Next<i data-icon="chevron-right"></i>' : 'Send wire'}</button>
+      </div></footer>`;
+    if (section.dataset.pop) section.querySelector(`#${section.dataset.pop}_${id}`).setAttribute('data-open', '');
+
+    section.addEventListener('click', e => {
+      const go = e.target.closest('[data-go]'), option = e.target.closest('[role="option"]'), day = e.target.closest('[data-day]');
+      if (go) { arriving = `steps-${go.dataset.go}`; location.hash = arriving; }
+      if (option) {
+        const list = option.closest('[role="listbox"]'), field = section.querySelector(`[data-sketch-popover="${list.id}"]`);
+        list.querySelectorAll('[role="option"]').forEach(o => o.setAttribute('aria-selected', String(o === option)));
+        const side = option.querySelector('span:last-child:not(:first-child):not(.sketch-badge)')?.textContent;
+        field.querySelector('[data-shown]').innerHTML = option.dataset.value + (list.id.startsWith('from') ? `<small>${side}</small>` : '');
+        if (list.id.startsWith('method')) section.querySelector('[data-speed]').textContent = `Arrives in ${side}. No fee.`;
+      }
+      if (day) {
+        section.querySelectorAll('[data-day]').forEach(d => d.setAttribute('aria-pressed', String(d === day)));
+        const text = day.dataset.day === '1' ? 'Today' : `${day.dataset.day} December 2026`;
+        section.querySelector('.sp_cal_head input').value = text;
+        section.querySelector('[data-field="Send on"] [data-shown]').textContent = text;
+      }
+    });
+    section.querySelector('[data-counted]')?.addEventListener('input', e => { section.querySelector('[data-count]').textContent = e.target.value.length; });
+    section.querySelector('[data-token]')?.addEventListener('click', e => { const box = e.currentTarget.parentNode; e.currentTarget.remove(); box.closest('.sp_tokens').querySelector('.sketch-icon-button').focus(); });
+  }
+
+  let arriving = null;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  addEventListener('hashchange', () => {
+    const section = document.querySelector(`[data-state="${location.hash.slice(1)}"]`);
+    if (!section || arriving !== section.dataset.state) return;
+    arriving = null;
+    scrollTo(0, 0);
+    if (!calm.matches) section.querySelector('.sp_body').animate([{transform: 'translateY(12px)'}, {transform: 'none'}], {duration: 500, easing: 'cubic-bezier(0.32, 0.72, 0, 1)'});
+    const dots = section.querySelector('.sp_dots'), loaded = section.querySelector('[data-loaded]');
+    if (dots) {
+      dots.hidden = false; loaded.hidden = true;
+      setTimeout(() => { dots.hidden = true; loaded.hidden = false; }, 600);
+    }
+    section.querySelector('h1').setAttribute('tabindex', '-1');
+    section.querySelector('h1').focus({preventScroll: true});
+  });
+
+  document.querySelectorAll('[data-state^="steps-"]').forEach(fill);
+})();
+</script>
+<script>
+/* Variation live-preview, sub-variation steps. */
+(() => {
+  function fill(section) {
+    section.innerHTML = document.getElementById('page').innerHTML.replaceAll('__s__', section.dataset.state);
+    section.querySelectorAll('[data-combo]').forEach(slot => { slot.outerHTML = document.getElementById('combo').innerHTML.replaceAll('__id__', slot.dataset.combo); });
+    const q = sel => section.querySelector(sel);
+    const all = sel => [...section.querySelectorAll(sel)];
+    const editor = q('[data-step="editor"]');
+    const currency = q('[name="currency"]');
+    const bar = '<span class="sketch-skeleton"></span>';
+    let step = 'start';
+    let customer = '';
+    let lines = [{ item: '', quantity: '1', price: '' }];
+    let loading_timer = 0;
+
+    const number_of = text => Number(String(text).replace(/[^0-9.]/g, '')) || 0;
+    const money = amount => currency.value + amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const show = (key, html) => { q(`[data-p="${key}"]`).innerHTML = html; };
+    const safe = text => text.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+    function render_lines() {
+      q('[data-lines]').innerHTML = lines.map((line, i) => `<div class="ci_line" data-line="${i}">
+        <button class="sketch-grip" type="button" aria-label="Move item ${i + 1}. Drag it, or use the up and down arrow keys." data-grip ${lines.length === 1 ? 'disabled' : ''}><i data-glyph="grip"></i></button>
+        <input class="sketch-input" data-field="item" placeholder="Line item" aria-label="Item ${i + 1}" value="${safe(line.item)}">
+        <input class="sketch-input" data-field="quantity" inputmode="numeric" aria-label="Quantity of item ${i + 1}" value="${safe(line.quantity)}">
+        <span class="lp_input_group"><span class="lp_addon" aria-hidden="true">${currency.value}</span><input data-field="price" inputmode="decimal" placeholder="0.00" aria-label="Unit price of item ${i + 1}" value="${safe(line.price)}"></span>
+        <button class="sketch-icon-button quiet" type="button" aria-label="Remove item ${i + 1}" data-remove ${lines.length === 1 ? 'disabled' : ''}><i data-icon="close"></i></button>
+      </div>`).join('');
+      if (window.initSketch) initSketch();
+    }
+    function render_preview() {
+      const total = lines.reduce((sum, line) => sum + number_of(line.quantity) * number_of(line.price), 0);
+      const ready = customer && total > 0;
+      q('[data-total]').textContent = money(total);
+      show('to', customer ? safe(customer) : `${bar}<br><span class="sketch-skeleton" style="width:130px"></span>`);
+      show('mail_to', customer ? safe(customer) : bar);
+      show('items', lines.map(line => {
+        const price = number_of(line.price);
+        return `<tr><td>${line.item ? safe(line.item) : bar}</td><td>${number_of(line.quantity)}</td><td>${price ? money(price) : bar}</td><td>${price ? money(price * number_of(line.quantity)) : bar}</td></tr>`;
+      }).join(''));
+      ['total', 'payer_total', 'mail_total', 'mail_box_total'].forEach(key => show(key, money(total)));
+      show('memo', q('[name="memo"]').value.trim() ? safe(q('[name="memo"]').value) : '<span class="sketch-skeleton wide"></span>');
+      q('[data-next]').disabled = step === 'editor' && !ready;
+    }
+    function show_step(name) {
+      step = name;
+      all('[data-step]').forEach(el => { el.hidden = el.dataset.step !== step; });
+      q('[data-tabs]').toggleAttribute('data-off', step === 'start');
+      if (step === 'start') show_tab('doc');
+      render_preview();
+    }
+    function show_tab(name) {
+      all('[data-tab]').forEach(tab => tab.setAttribute('aria-selected', tab.dataset.tab === name));
+      all('[data-panel]').forEach(panel => { panel.hidden = panel.dataset.panel !== name; });
+    }
+    function set_menu(combo, open) {
+      all('.ci_combo').forEach(el => {
+        const on = open && el === combo;
+        el.querySelector('.ci_menu').hidden = !on;
+        el.querySelector('.ci_select').setAttribute('aria-expanded', on);
+      });
+    }
+    function open_combo() { return all('.ci_combo').find(el => !el.querySelector('.ci_menu').hidden); }
+    function pulse_preview() {
+      q('.ci_right').classList.remove('ci_loading');
+      void q('.ci_right').offsetWidth;
+      q('.ci_right').classList.add('ci_loading');
+      clearTimeout(loading_timer);
+      loading_timer = setTimeout(() => q('.ci_right').classList.remove('ci_loading'), 2100);
+    }
+    function move_line(from, to) {
+      if (to < 0 || to >= lines.length || to === from) return false;
+      lines.splice(to, 0, lines.splice(from, 1)[0]);
+      render_lines(); render_preview();
+      return true;
+    }
+
+    q('[data-step="start"] fieldset').addEventListener('change', pulse_preview);
+    all('.ci_combo').forEach(combo => {
+      combo.querySelector('.ci_select').addEventListener('click', () => set_menu(combo, combo.querySelector('.ci_menu').hidden));
+      combo.querySelector('.ci_menu').addEventListener('click', e => {
+        const option = e.target.closest('[data-customer]');
+        if (option) {
+          customer = option.dataset.customer;
+          all('[data-customer-value]').forEach(el => { el.textContent = customer; });
+          all('.ci_select').forEach(el => el.removeAttribute('data-empty'));
+          all('[data-customer]').forEach(el => el.setAttribute('aria-selected', el.dataset.customer === customer));
+          render_preview();
+        }
+        set_menu(combo, false);
+        combo.querySelector('.ci_select').focus();
+      });
+    });
+    section.addEventListener('keydown', e => {
+      const combo = open_combo();
+      if (e.key === 'Escape' && combo) { set_menu(combo, false); combo.querySelector('.ci_select').focus(); }
+    });
+    section.addEventListener('click', e => { if (!e.target.closest('.ci_combo')) set_menu(null, false); });
+
+    const drop = q('[data-drop]');
+    drop.addEventListener('click', e => sketchToast('The file picker opens (sample)', e.currentTarget));
+    drop.addEventListener('dragover', e => { e.preventDefault(); drop.setAttribute('data-over', ''); });
+    drop.addEventListener('dragleave', () => drop.removeAttribute('data-over'));
+    drop.addEventListener('drop', e => { e.preventDefault(); drop.removeAttribute('data-over'); sketchToast('The assistant reads the file (sample)', drop); });
+
+    editor.addEventListener('input', e => {
+      const row = e.target.closest('[data-line]');
+      if (row) lines[Number(row.dataset.line)][e.target.dataset.field] = e.target.value;
+      if (e.target === currency) render_lines();
+      render_preview();
+    });
+    q('[data-add-line]').addEventListener('click', () => {
+      lines.push({ item: '', quantity: '1', price: '' });
+      render_lines(); render_preview();
+      q(`[data-line="${lines.length - 1}"] [data-field="item"]`).focus();
+    });
+    const rows = q('[data-lines]');
+    rows.addEventListener('click', e => {
+      const remove = e.target.closest('[data-remove]');
+      if (!remove) return;
+      lines.splice(Number(remove.closest('[data-line]').dataset.line), 1);
+      render_lines(); render_preview();
+      q('[data-add-line]').focus();
+    });
+    /* A line moves with the arrow keys on its handle, or with a drag of the handle over another line. */
+    rows.addEventListener('keydown', e => {
+      const grip = e.target.closest('[data-grip]');
+      if (!grip || !['ArrowUp', 'ArrowDown'].includes(e.key)) return;
+      e.preventDefault();
+      const from = Number(grip.closest('[data-line]').dataset.line);
+      const to = from + (e.key === 'ArrowUp' ? -1 : 1);
+      if (move_line(from, to)) q(`[data-line="${to}"] [data-grip]`).focus();
+    });
+    rows.addEventListener('pointerdown', e => {
+      const grip = e.target.closest('[data-grip]');
+      if (!grip || grip.disabled) return;
+      e.preventDefault();
+      let from = Number(grip.closest('[data-line]').dataset.line);
+      const mark = () => q(`[data-line="${from}"]`).setAttribute('data-moving', '');
+      const drag = ev => {
+        const to = all('[data-line]').findIndex(row => { const box = row.getBoundingClientRect(); return ev.clientY >= box.top && ev.clientY < box.bottom; });
+        if (to > -1 && move_line(from, to)) { from = to; mark(); }
+      };
+      const end = () => {
+        document.removeEventListener('pointermove', drag);
+        document.removeEventListener('pointerup', end);
+        q(`[data-line="${from}"]`).removeAttribute('data-moving');
+        q(`[data-line="${from}"] [data-grip]`).focus();
+      };
+      mark();
+      document.addEventListener('pointermove', drag);
+      document.addEventListener('pointerup', end);
+    });
+    all('[data-tab]').forEach(tab => tab.addEventListener('click', () => show_tab(tab.dataset.tab)));
+    q('[data-next]').addEventListener('click', e => {
+      if (step === 'start') { show_step('editor'); q('[data-step="editor"] .ci_select').focus(); } else sketchToast('The review step opens (sample)', e.currentTarget);
+    });
+    q('[data-back]').addEventListener('click', e => {
+      if (step === 'editor') { show_step('start'); q('[data-step="start"] .ci_select').focus(); } else sketchToast('The flow closes (sample)', e.currentTarget);
+    });
+
+    const preset = section.dataset.preset;
+    if (preset === 'option') all('[data-step="start"] input')[1].checked = true;
+    if (['price', 'payer', 'email'].includes(preset)) lines = [{ item: '', quantity: '1', price: '120' }, { item: '', quantity: '1', price: '' }];
+    render_lines();
+    show_step(preset && preset !== 'option' ? 'editor' : 'start');
+    if (preset === 'menu') set_menu(q('[data-step="editor"] .ci_combo'), true);
+    if (preset === 'payer' || preset === 'email') show_tab(preset);
+  }
+
+  [...document.querySelectorAll('[data-state]')].filter(section => section.dataset.state.startsWith('live-preview-steps-')).forEach(fill);
+})();
+</script>
+<script>
+/* Variation live-preview, sub-variation one-form. */
+(() => {
+function fill(section) {
+    section.innerHTML = document.getElementById('page_one_form').innerHTML.replaceAll('__s__', section.dataset.state);
+    const form = section.querySelector('form');
+    const field = name => form.elements[name] || form.elements[`${name}-${section.dataset.state}`];
+    const show = (key, text) => { section.querySelector(`[data-p="${key}"]`).textContent = text; };
+
+    function render_preview() {
+      const kind = `${field('form').value} ${field('funding').value.toLowerCase()}`;
+      const usage = [field('single').checked && 'single-use', field('agent').checked && 'agent card'].filter(Boolean);
+      const limit_name = `${field('limit_type').value} spending limit`;
+      const amount = Number(field('limit').value.replace(/[^0-9.]/g, '')) || 0;
+      show('type', [kind, ...usage].join(', '));
+      show('holder_face', field('holder').value);
+      show('nickname', field('nickname').value.trim() || 'Not set');
+      show('limit_name', limit_name);
+      section.querySelector('[data-limit-label]').textContent = limit_name;
+      show('limit', '$' + amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+      /* The date field keeps its space while it is hidden, so the parts below do not move. */
+      section.querySelector('[data-expiry-field]').style.visibility = field('custom_expiry').checked ? 'visible' : 'hidden';
+      show('expiry', field('custom_expiry').checked && field('expiry').value
+        ? new Date(field('expiry').value + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+        : 'December 2031');
+    }
+
+    form.addEventListener('input', render_preview);
+    form.addEventListener('change', render_preview);
+    /* A sandboxed frame blocks the submit event of a form, so the button and the Enter key do the work. */
+    form.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input:not([type="checkbox"], [type="radio"])')) { e.preventDefault(); section.querySelector('[data-create]').click(); } });
+    section.querySelector('[data-create]').addEventListener('click', e => sketchToast(`Card created for ${field('holder').value} (sample)`, e.currentTarget));
+
+    const preset = section.dataset.preset;
+    if (preset === 'choices' || preset === 'expiry') {
+      field('holder').value = 'Theo Park';
+      field('nickname').value = 'Conference travel';
+      field('funding').value = 'Debit';
+      field('form').value = 'Physical';
+      field('limit_type').value = 'Monthly';
+      field('limit').value = '1,800.00';
+    }
+    if (preset === 'choices') field('single').checked = true;
+    if (preset === 'expiry') field('custom_expiry').checked = true;
+    render_preview();
+  }
+
+  [...document.querySelectorAll('[data-state]')].filter(section => section.dataset.state.startsWith('live-preview-one-form-')).forEach(fill);
+})();
+</script>
+<script src="../../../assets/sketch.js"></script>

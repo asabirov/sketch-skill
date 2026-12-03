@@ -3,7 +3,7 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a money product where a business has a few accounts, and a person checks the balance of each, moves money between them, and sets rules that move money on a schedule.
 Row opens: on the record's own page, as `data/record-page` shows.
-Related: `analytics/account-list` is the short list of accounts on an overview page. `tasks/task-form` is the form behind Transfer funds. `pickers/rule-start-dialog` is the dialog behind Create rule. `analytics/usage-overview` is the page of a credit line. `pickers/option-row-cards` has the same icon in a round wash.
+Related: `analytics/account-list` is the short list of accounts on an overview page. `data/new-item` is the form behind Transfer funds, in its variation form. `pickers/rule-start-dialog` is the dialog behind Create rule. `analytics/usage-overview` is the page of a credit line. `pickers/option-row-cards` has the same icon in a round wash.
 
 ## States
 
@@ -44,7 +44,7 @@ Best for: a business that pays the same parties again and again, where a person 
 
 Row opens: on the record's own page. The capture opened no row, so this value is the designer's choice.
 
-Related: `tasks/task-form` is the form behind Create recipient. `pickers/record-picker` chooses one recipient for a payment. `settings/members-list` lists the people of a workspace.
+Related: `data/new-item` is the form behind Create recipient, in its variation form. `pickers/record-picker` chooses one recipient for a payment. `settings/members-list` lists the people of a workspace.
 
 #### States
 
