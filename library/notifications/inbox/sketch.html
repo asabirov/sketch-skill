@@ -508,10 +508,13 @@
     if (state === 'more-menu') open_menu(section, 'more', section.querySelector('[data-menu="more"]'), false);
     if (state === 'tab-chosen') choose_tab(section);
     if (state === 'all-read') {
-      section.querySelectorAll('.inbox_row[data-unread]').forEach(row => replay(row, () => row.classList.remove('is-read'), () => row.classList.add('is-read')));
-      count.hidden = false;
-      leave(count);
-      later(() => { count.hidden = true; }, 120);
+      // Each row takes the look of its record. A record that is read plays the read motion, and the count leaves only when no record is unread.
+      section.querySelectorAll('.inbox_row[data-unread]').forEach(row => { if (records[row.dataset.id].read) replay(row, () => row.classList.remove('is-read'), () => row.classList.add('is-read')); });
+      if (count.dataset.unread === '0') {
+        count.hidden = false;
+        leave(count);
+        later(() => { count.hidden = true; }, 120);
+      }
     }
     if (state === 'view-archived') { count.hidden = false; count.firstElementChild.textContent = '3'; leave(count); later(() => { count.hidden = true; }, 120); }
     if (state === 'preferences') {
