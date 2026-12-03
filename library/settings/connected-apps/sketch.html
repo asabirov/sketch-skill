@@ -5,8 +5,9 @@
   Row opens: on the record's own page. The app name opens a page with the access of the app.
   Related: account/oauth-consent is the consent page and a short list of clients in a settings window. settings/settings is the window form of settings.
   The list page has the title, a bar with a search and Add app, and one row for each connected app. Each row has the app picture at the top left, the name with a verified mark, a line of what the app can do, and a line with the maker, the connect date and the last use. A Disconnect button is at the right of the row. On a phone it is below the facts.
-  The page of an app has a head with the picture, the name, the maker and a Connected badge. Below a line, the description, the access list and the account box with Disconnect are on the left, and the facts are in a column on the right.
-  Transition values, from transitions.json: none. The confirmation, the row that goes and the toast show at once. 0 ms, estimated.
+  The page of an app has a head with the picture, the name, the maker and a Connected badge. Below a line, the description, the access list and the account box are on the left, and the facts are in a column on the right. The account box has Disconnect for a connected app and Connect for an app that is not connected.
+  The sketch has each step of a disconnect and of a connect: the question, the wait, the error and the result. Each Disconnect button works. A click on a control keeps the apps of the visit. A state that opens from its address starts from the sample apps again.
+  Transition values, from transitions.json: the grey blocks of the loading list fade in and out in 2000 ms, linear, each block 90 ms after the block before. measured. The confirmation, the row that goes and the toast show at once. 0 ms, estimated.
   No value in this file is a design-system token.
 -->
 <html lang="en">
@@ -19,7 +20,8 @@
   [data-sketch] .apps_bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   [data-sketch] .apps_bar > .sketch-input { flex: 1 1 220px; min-width: 0; }
   [data-sketch] .apps_bar > :is(.sketch-input, .sketch-button) { align-self: stretch; }
-  [data-sketch] .sketch-main > a:first-child { margin-bottom: -12px; }
+  /* The back link of an app page is a plain text button at the left. */
+  [data-sketch] .apps_back { display: inline-flex; align-items: center; gap: 6px; justify-self: start; min-height: 44px; margin-bottom: -12px; padding: 0; border: 0; background: none; cursor: pointer; text-decoration: underline; text-decoration-color: var(--sketch-muted); }
   /* The kit stack sets the gaps, so the headings and paragraphs inside these parts have no own margin. */
   [data-sketch] :is(.sketch-dialog, .apps_empty, .apps_head > div, .apps_body > div) > :is(h1, h2, p) { margin: 0; }
   [data-sketch] .apps_body > div > h2 { margin-top: 16px; }
@@ -28,8 +30,8 @@
   [data-sketch] .apps_list > li { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: start; gap: 2px 12px; padding-block: 10px; }
   [data-sketch] .apps_list > li > div { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
   /* The name is a text link in a line of text, so it does not need the 44 px target of the kit. */
-  [data-sketch] .sketch-main .apps_list a:not(.sketch-button) { justify-self: start; justify-content: start; min-height: 0; padding: 0; font-weight: 600; text-decoration: none; }
-  [data-sketch] .apps_list a:hover { text-decoration: underline; }
+  [data-sketch] .apps_open { justify-self: start; padding: 0; border: 0; background: none; font-weight: 600; text-align: left; cursor: pointer; }
+  [data-sketch] .apps_open:hover { text-decoration: underline; }
   [data-sketch] .apps_name { display: inline-flex; align-items: center; gap: 6px; }
   /* Each fact is its own span, and a line breaks only between facts. */
   [data-sketch] .apps_meta { display: flex; flex-wrap: wrap; gap: 0 12px; color: var(--sketch-muted); font-size: 14px; }
@@ -39,7 +41,7 @@
   [data-sketch] .apps_head > .sketch-avatar { width: 48px; height: 48px; }
   [data-sketch] .apps_head > div { flex: 1 1 200px; display: grid; gap: 2px; min-width: 0; }
   [data-sketch] .apps_head h1 { overflow-wrap: anywhere; }
-  [data-sketch] .apps_badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border: 1px solid var(--sketch-ink); border-radius: var(--sketch-wobble); }
+  [data-sketch] .apps_badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border: 1px solid var(--sketch-ink); border-radius: 0; }
   /* The body of the app page: the main part and a column of facts. On a phone, the facts go below. */
   [data-sketch] .apps_body { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 32px 48px; align-items: start; }
   [data-sketch] .apps_body > div { display: grid; gap: 16px; min-width: 0; }
@@ -50,8 +52,19 @@
   [data-sketch] .apps_facts dd { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; overflow-wrap: anywhere; }
   [data-sketch] .apps_facts .apps_badge { padding: 0 6px; }
   /* The account box: what is connected, and Disconnect. */
-  [data-sketch] .apps_account { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); }
+  [data-sketch] .apps_account { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 0; }
   [data-sketch] .apps_account > span { flex: 1 1 160px; }
+  /* New component: apps_alert. One line that says what failed, with a warning icon, directly above the action that tries again. */
+  [data-sketch] .apps_alert { display: flex; align-items: start; gap: 8px; margin: 0; padding: 8px 12px; background: var(--sketch-wash); }
+  [data-sketch] .apps_alert .sketch-icon { flex: none; margin-top: 2px; }
+  [data-sketch] .apps_account > .apps_alert { flex: 1 1 100%; }
+  /* While the list loads, each row is 3 grey blocks. */
+  [data-sketch] .apps_block { display: block; height: 12px; background: color-mix(in srgb, var(--sketch-ink) 14%, var(--sketch-page)); }
+  [data-sketch] .apps_block.picture { width: 36px; height: 36px; }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .apps_block { animation: apps_pulse 2000ms linear infinite; animation-delay: calc(var(--at, 0) * 90ms); }
+  }
+  @keyframes apps_pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
   [data-sketch] .apps_empty { display: grid; gap: 8px; justify-items: center; padding: 48px 16px; text-align: center; }
   @media (max-width: 719px) {
     [data-sketch] .apps_body { grid-template-columns: minmax(0, 1fr); }
@@ -63,144 +76,190 @@
   }
 </style>
 <body data-sketch>
-<!-- The page script copies a template into each state. data-hide names the rows that the state leaves out. -->
-<section data-state="list" data-page="apps"></section>
-<section data-state="confirm" data-page="apps" data-open-part="confirm_notes"></section>
-<section data-state="disconnected" data-page="apps" data-hide="notes" data-toast="Notes Sync is disconnected. It can no longer use your account."></section>
-<section data-state="empty" data-page="apps" data-hide="notes calendar deploy"></section>
-<section data-state="app" data-page="app"></section>
-
-<template id="frame">
-  <main class="sketch-main sketch-stack" style="max-width:960px"></main>
-</template>
-
-<template id="apps">
-  <h1>Connected apps</h1>
-  <div class="apps_bar">
-    <input class="sketch-input" type="search" placeholder="Search" aria-label="Search connected apps" data-search>
-    <button class="sketch-button" type="button" data-sketch-toast="Opens the catalog of apps. Not a part of this pattern."><i data-icon="plus"></i>Add app</button>
-  </div>
-  <ul class="apps_list">
-    <li data-row="notes">
-      <span class="sketch-avatar square">NS</span>
-      <div>
-        <a href="#app"><span class="apps_name">Notes Sync<i data-icon="check" aria-label="Verified"></i></span></a>
-        <span>Reads your profile and your email address</span>
-        <span class="apps_meta"><span>By Studio North</span><span>Connected 3 Mar 2025</span><span>Used today</span></span>
-      </div>
-      <button class="sketch-button secondary" type="button" aria-label="Disconnect Notes Sync" data-sketch-open="confirm_notes___state__">Disconnect</button>
-    </li>
-    <li data-row="calendar">
-      <span class="sketch-avatar square">CB</span>
-      <div>
-        <a href="#app"><span class="apps_name">Calendar Bridge<i data-icon="check" aria-label="Verified"></i></span></a>
-        <span>Reads and changes your events</span>
-        <span class="apps_meta"><span>By Bridge Tools</span><span>Connected 18 Jan 2024</span><span>Used 10 months ago</span></span>
-      </div>
-      <button class="sketch-button secondary" type="button" aria-label="Disconnect Calendar Bridge" data-sketch-toast="Calendar Bridge works the same as Notes Sync in this sketch.">Disconnect</button>
-    </li>
-    <li data-row="deploy">
-      <span class="sketch-avatar square">DH</span>
-      <div>
-        <a href="#app">Deploy Helper with a very long name for a narrow screen</a>
-        <span>Reads your profile</span>
-        <span class="apps_meta"><span>By sample-user-1</span><span>Connected 2 Nov 2026</span><span>Never used</span></span>
-      </div>
-      <button class="sketch-button secondary" type="button" aria-label="Disconnect Deploy Helper" data-sketch-toast="Deploy Helper works the same as Notes Sync in this sketch.">Disconnect</button>
-    </li>
-  </ul>
-  <p class="sketch-muted" data-no-match hidden>No connected app matches your search.</p>
-  <div class="apps_empty" data-empty hidden>
-    <i data-icon="link"></i>
-    <p><b>No app uses your account.</b></p>
-    <p class="sketch-muted">An app shows here after you connect it.</p>
-  </div>
-  <dialog class="sketch-dialog" id="confirm_notes___state__" aria-labelledby="confirm_notes_title___state__">
-    <h2 id="confirm_notes_title___state__">Disconnect Notes Sync?</h2>
-    <p>Notes Sync can no longer read your profile or your email address. To use it again, connect it again.</p>
-    <div class="sketch-row">
-      <a class="sketch-button" href="#disconnected">Disconnect</a>
-      <button class="sketch-button secondary" type="button" data-sketch-close autofocus>Cancel</button>
-    </div>
-  </dialog>
-</template>
-
-<template id="app">
-  <a href="#list"><i data-icon="arrow-left"></i>Connected apps</a>
-  <div class="apps_head">
-    <span class="sketch-avatar square">NS</span>
-    <div><h1>Notes Sync</h1><span class="sketch-muted">By Studio North</span><span class="sketch-muted">Keeps your notes in step with your account</span></div>
-    <span class="apps_badge"><i data-icon="check"></i>Connected</span>
-  </div>
-  <div class="apps_body">
-    <div>
-      <p>Notes Sync keeps your notes in step with your account. It reads your profile to show your name, and it reads your email address to send you a copy of each note.</p>
-      <h2>What Notes Sync can do</h2>
-      <ul class="apps_access">
-        <li>Read your profile</li>
-        <li>Read your email address</li>
-      </ul>
-      <div class="apps_account">
-        <i data-icon="check"></i><span>Your account is connected to Notes Sync.</span>
-        <a class="sketch-button secondary" href="#confirm">Disconnect</a>
-      </div>
-    </div>
-    <dl class="apps_facts">
-      <div><dt>Developer</dt><dd>Studio North <span class="apps_badge"><i data-icon="check"></i>Verified</span></dd></div>
-      <div><dt>Sends data to</dt><dd>api.notes-sync.example</dd></div>
-      <div><dt>Connected</dt><dd>3 March 2025</dd></div>
-      <div><dt>Last used</dt><dd>Today</dd></div>
-    </dl>
-  </div>
-</template>
+<!-- The page script draws each state. data-view names the page: the list, the page of a connected app, or the page of an app that is not connected. -->
+<section data-state="list" data-view="list"></section>
+<section data-state="loading" data-view="list" data-part="loading"></section>
+<section data-state="no-match" data-view="list" data-search="invoice"></section>
+<section data-state="confirm" data-view="list" data-dialog="ask"></section>
+<section data-state="disconnecting" data-view="list" data-dialog="busy"></section>
+<section data-state="disconnect-error" data-view="list" data-dialog="error"></section>
+<section data-state="disconnected" data-view="list" data-part="gone"></section>
+<section data-state="empty" data-view="list" data-part="none"></section>
+<section data-state="app" data-view="app"></section>
+<section data-state="connect" data-view="offer" data-step="ask"></section>
+<section data-state="connecting" data-view="offer" data-step="busy"></section>
+<section data-state="connect-error" data-view="offer" data-step="error"></section>
+<section data-state="connected" data-view="offer" data-step="done"></section>
 
 <script src="../../../assets/sketch.js"></script>
 <script>
-  // transitions.json is empty: each change in this pattern shows at once.
-  window.__sketchTransitions = [];
+  // transitions.json has one record: the grey blocks of the loading list. Each other change in this pattern shows at once.
+  window.__sketchTransitions = [{ label: 'loading', element: 'grey block of a row', animation: 'apps_pulse', duration: 2000, delay: 90, easing: 'linear', measurement: 'measured' }];
 
-  document.querySelectorAll('[data-state]').forEach(section => {
-    const state = section.dataset.state;
-    section.innerHTML = document.getElementById('frame').innerHTML;
-    section.querySelector('main').innerHTML = document.getElementById(section.dataset.page).innerHTML.replaceAll('__state__', state);
-    (section.dataset.hide || '').split(' ').filter(Boolean).forEach(row => section.querySelector(`[data-row="${row}"]`)?.remove());
-    if (section.dataset.page === 'apps' && !section.querySelector('[data-row]')) {
-      section.querySelectorAll('.apps_list, [data-search]').forEach(part => part.remove());
-      section.querySelector('[data-empty]').hidden = false;
-    }
-    if (section.dataset.openPart) section.querySelector(`#${section.dataset.openPart}_${state}`)?.setAttribute('data-open', '');
-  });
+  // The sample apps. The first 3 are connected. Mail Digest is the app that the reader connects.
+  const apps = {
+    notes: { name: 'Notes Sync', initials: 'NS', maker: 'Studio North', verified: true, does: 'Reads your profile and your email address', can: ['Read your profile', 'Read your email address'], stops: 'read your profile or your email address', since: '3 March 2025', used: 'Used today', line: 'Keeps your notes in step with your account', about: 'Notes Sync keeps your notes in step with your account. It reads your profile to show your name, and it reads your email address to send you a copy of each note.', host: 'api.notes-sync.example' },
+    calendar: { name: 'Calendar Bridge', initials: 'CB', maker: 'Bridge Tools', verified: true, does: 'Reads and changes your events', can: ['Read your events', 'Change your events'], stops: 'read or change your events', since: '18 January 2024', used: 'Used 10 months ago', line: 'Copies your events to a second calendar', about: 'Calendar Bridge copies each event of your account to a second calendar, and it copies each change back.', host: 'sync.calendar-bridge.example' },
+    deploy: { name: 'Deploy Helper with a very long name for a narrow screen', short: 'Deploy Helper', initials: 'DH', maker: 'sample-user-1', verified: false, does: 'Reads your profile', can: ['Read your profile'], stops: 'read your profile', since: '2 November 2026', used: 'Never used', line: 'Shows your name on a deploy', about: 'Deploy Helper reads your profile to show your name next to each deploy.', host: 'deploy-helper.example' },
+    digest: { name: 'Mail Digest', initials: 'MD', maker: 'Post Room', verified: true, does: 'Reads your email address', can: ['Read your email address'], stops: 'read your email address', since: 'Today', used: 'Never used', line: 'Sends you one summary of the week', about: 'Mail Digest sends you one summary of your account each week. It reads your email address to send the summary.', host: 'api.mail-digest.example' },
+  };
+  const name_of = key => apps[key].short || apps[key].name;
+  const short_date = text => text.replace(/([A-Z][a-z]{2})[a-z]+/, '$1');
+  // The apps of this visit. chosen is the app of the confirmation and of the app page. gone holds each app that the reader disconnected.
+  // added says that the reader connected Mail Digest.
+  const fresh = () => ({ chosen: 'notes', gone: [], added: false });
+  let visit = fresh();
+  const rows_of = () => [...(visit.added ? ['digest'] : []), 'notes', 'calendar', 'deploy'].filter(key => !visit.gone.includes(key));
+  const verified = '<i data-icon="check" aria-label="Verified"></i>';
+
+  function row_html(key) {
+    const app = apps[key];
+    return `<li data-row="${key}">
+      <span class="sketch-avatar square">${app.initials}</span>
+      <div>
+        <button class="apps_open" type="button" data-do="open" data-app="${key}"><span class="apps_name">${app.name}${app.verified ? verified : ''}</span></button>
+        <span>${app.does}</span>
+        <span class="apps_meta"><span>By ${app.maker}</span><span>Connected ${short_date(app.since).replace('Today', 'today')}</span><span>${app.used}</span></span>
+      </div>
+      <button class="sketch-button secondary" type="button" aria-label="Disconnect ${name_of(key)}" data-do="ask" data-app="${key}">Disconnect</button>
+    </li>`;
+  }
+  const loading_row = at => `<li><span class="apps_block picture" style="--at:${at * 3}"></span><div><span class="apps_block" style="width:38%;--at:${at * 3 + 1}"></span><span class="apps_block" style="width:64%;margin-top:8px;--at:${at * 3 + 2}"></span></div></li>`;
+
+  // The confirmation has 3 forms: the question, the wait and the error. The error line is directly above Try again.
+  function dialog_html(state, form) {
+    const name = name_of(visit.chosen);
+    const buttons = {
+      ask: '<button class="sketch-button" type="button" data-do="disconnect">Disconnect</button><button class="sketch-button secondary" type="button" data-sketch-close autofocus>Cancel</button>',
+      busy: '<button class="sketch-button" type="button" disabled aria-busy="true">Disconnecting…</button><button class="sketch-button secondary" type="button" disabled>Cancel</button>',
+      error: '<button class="sketch-button" type="button" data-do="disconnect" autofocus>Try again</button><button class="sketch-button secondary" type="button" data-sketch-close>Cancel</button>',
+    }[form];
+    return `<dialog class="sketch-dialog" id="confirm_${state}" aria-labelledby="confirm_title_${state}" data-open data-form="${form}">
+      <h2 id="confirm_title_${state}">Disconnect ${name}?</h2>
+      <p>${name} can no longer ${apps[visit.chosen].stops}. To use it again, connect it again.</p>
+      ${form === 'error' ? `<p class="apps_alert" role="alert"><i data-icon="warning"></i><span>The disconnect did not work. ${name} is still connected.</span></p>` : ''}
+      <div class="sketch-row">${buttons}</div>
+    </dialog>`;
+  }
+
+  function list_html(section) {
+    const part = section.dataset.part;
+    const rows = part === 'none' ? [] : part === 'gone' ? rows_of().filter(key => key !== visit.chosen) : rows_of();
+    const list = part === 'loading'
+      ? `<ul class="apps_list" aria-busy="true" aria-label="The connected apps load">${[0, 1, 2].map(loading_row).join('')}</ul>`
+      : rows.length ? `<ul class="apps_list">${rows.map(row_html).join('')}</ul><p class="sketch-muted" data-no-match hidden>No connected app matches your search.</p>`
+      : '<div class="apps_empty"><i data-icon="link"></i><p><b>No app uses your account.</b></p><p class="sketch-muted">An app shows here after you connect it.</p></div>';
+    return `<h1 tabindex="-1">Connected apps</h1>
+      <div class="apps_bar">
+        ${rows.length || part === 'loading' ? `<input class="sketch-input" type="search" placeholder="Search" aria-label="Search connected apps" data-search ${part === 'loading' ? 'disabled' : ''}>` : ''}
+        <button class="sketch-button" type="button" data-do="add"><i data-icon="plus"></i>Add app</button>
+      </div>
+      ${list}
+      ${section.dataset.dialog ? dialog_html(section.dataset.state, section.dataset.dialog) : ''}`;
+  }
+
+  // The page of one app. step is "on" for a connected app. For the app that the reader connects, it is the question, the wait, the error or the result.
+  function app_html(key, step) {
+    const app = apps[key], name = name_of(key), on = step === 'on' || step === 'done';
+    const account = {
+      on: `<i data-icon="check"></i><span>Your account is connected to ${name}.</span><button class="sketch-button secondary" type="button" data-do="leave" data-app="${key}">Disconnect</button>`,
+      ask: `<span>${name} is not connected to your account.</span><button class="sketch-button" type="button" data-do="connect">Connect</button>`,
+      busy: `<span>${name} is not connected to your account.</span><button class="sketch-button" type="button" disabled aria-busy="true">Connecting…</button>`,
+      error: `<p class="apps_alert" role="alert"><i data-icon="warning"></i><span>${name} did not connect, because the app did not answer. Your account did not change.</span></p><span>${name} is not connected to your account.</span><button class="sketch-button" type="button" data-do="connect">Try again</button>`,
+    };
+    account.done = account.on;
+    return `<button class="apps_back" type="button" data-do="back"><i data-icon="arrow-left"></i>Connected apps</button>
+      <div class="apps_head">
+        <span class="sketch-avatar square">${app.initials}</span>
+        <div><h1 tabindex="-1">${app.name}</h1><span class="sketch-muted">By ${app.maker}</span><span class="sketch-muted">${app.line}</span></div>
+        ${on ? '<span class="apps_badge"><i data-icon="check"></i>Connected</span>' : ''}
+      </div>
+      <div class="apps_body">
+        <div>
+          <p>${app.about}</p>
+          <h2>${on ? `What ${name} can do` : `What ${name} asks for`}</h2>
+          <ul class="apps_access">${app.can.map(right => `<li>${right}</li>`).join('')}</ul>
+          <div class="apps_account" tabindex="-1" data-account>${account[step]}</div>
+        </div>
+        <dl class="apps_facts">
+          <div><dt>Developer</dt><dd>${app.maker}${app.verified ? ' <span class="apps_badge"><i data-icon="check"></i>Verified</span>' : ''}</dd></div>
+          <div><dt>Sends data to</dt><dd>${app.host}</dd></div>
+          ${on ? `<div><dt>Connected</dt><dd>${app.since}</dd></div><div><dt>Last used</dt><dd>${app.used.replace('Used t', 'T').replace('Used ', '')}</dd></div>` : ''}
+        </dl>
+      </div>`;
+  }
+
+  const sections = [...document.querySelectorAll('[data-state]')];
+  const shown_section = () => sections.find(section => section.dataset.state === location.hash.slice(1)) || sections[0];
+  // Draw each state from the apps of the visit. by_control is true when a control of the sketch opened the state.
+  function draw(by_control, focus) {
+    sections.forEach(section => {
+      const view = section.dataset.view;
+      const inner = view === 'list' ? list_html(section) : view === 'app' ? app_html(visit.chosen, 'on') : app_html('digest', section.dataset.step);
+      section.innerHTML = `<main class="sketch-main sketch-stack" style="max-width:960px">${inner}</main>`;
+      const search = section.querySelector('[data-search]');
+      if (search && section.dataset.search) { search.value = section.dataset.search; filter_rows(search); }
+      const dialog = section.querySelector('dialog');
+      // Cancel and Escape close the question and the error, and the list shows again. During the wait, Escape does nothing.
+      dialog?.addEventListener('close', () => { if (dialog.isConnected && section === shown_section() && dialog.dataset.form !== 'busy') go('list', { focus: 'row' }); });
+      if (dialog?.dataset.form === 'busy') dialog.addEventListener('cancel', event => event.preventDefault());
+    });
+    initSketch();
+    const section = shown_section(), state = section.dataset.state, title = section.querySelector('h1');
+    // The result of a disconnect and of a connect shows in a toast. A state without a toast closes the toast of the state before.
+    if (state === 'disconnected' || (state === 'empty' && by_control)) sketchToast(`${name_of(visit.chosen)} is disconnected. It can no longer use your account.`, title);
+    else if (state === 'connected') sketchToast('Mail Digest is connected.', title);
+    else document.querySelectorAll('.sketch-toast').forEach(toast => { toast.hidden = true; });
+    if (!by_control || section.querySelector('dialog')) return;
+    // The focus goes to the part that changed: the button of the row after Cancel, the account box after a connect step, or the title.
+    const target = focus === 'row' ? section.querySelector(`[data-row="${visit.chosen}"] [data-do="ask"]`)
+      : section.dataset.step && section.dataset.step !== 'ask' ? section.querySelector('[data-do="connect"]') || section.querySelector('[data-account]') : null;
+    (target || title).focus({ preventScroll: true });
+  }
 
   // The search shows only the rows whose text has the typed words, at once.
-  document.addEventListener('input', event => {
-    const search = event.target.closest('[data-search]');
-    if (!search) return;
-    const section = search.closest('[data-state]');
-    const words = search.value.trim().toLowerCase();
+  function filter_rows(search) {
+    const section = search.closest('[data-state]'), words = search.value.trim().toLowerCase();
     let shown = 0;
     section.querySelectorAll('[data-row]').forEach(row => {
       row.hidden = !row.textContent.toLowerCase().includes(words);
       if (!row.hidden) shown += 1;
     });
     section.querySelector('[data-no-match]').hidden = shown > 0;
-  });
+  }
+  document.addEventListener('input', event => { const search = event.target.closest('[data-search]'); if (search) filter_rows(search); });
 
-  initSketch();
+  // A control opens a state and keeps the apps of the visit. A wait ends by itself: step.then gives the state after step.ms.
+  // A state that opens from its address starts from the sample apps again.
+  let step = null, wait_timer = 0;
+  function go(state, options = {}) {
+    step = options;
+    if (shown_section().dataset.state === state && location.hash) on_address(); else location.hash = state;
+  }
+  function on_address() {
+    clearTimeout(wait_timer);
+    const now = step;
+    step = null;
+    if (!now) visit = fresh();
+    draw(Boolean(now), now?.focus);
+    if (now?.then) wait_timer = setTimeout(() => go(now.then()), now.ms);
+  }
+  addEventListener('hashchange', on_address);
 
-  // A confirmation that opens with its state has no opener. On close, it gives the focus to the Disconnect button of its row.
-  document.querySelectorAll('dialog[id^="confirm"]').forEach(dialog => {
-    dialog.addEventListener('close', () => {
-      if (dialog.sketchOpener?.checkVisibility()) return;
-      dialog.closest('[data-state]').querySelector('[data-row="notes"] .sketch-button')?.focus();
-    });
-  });
-
-  // A state with a toast shows it when the state opens. A state without a toast closes the toast of the state before.
-  const show_toast = () => {
-    const section = [...document.querySelectorAll('[data-state]')].find(item => !item.hidden);
-    if (section?.dataset.toast) sketchToast(section.dataset.toast, section.querySelector('h1'));
-    else document.querySelectorAll('.sketch-toast').forEach(toast => { toast.hidden = true; });
+  const disconnect_ms = 900, connect_ms = 1200;
+  const actions = {
+    open: app => { visit.chosen = app; go('app'); },
+    ask: app => { visit.chosen = app; go('confirm'); },
+    leave: app => { visit.chosen = app; if (app === 'digest') visit.added = true; go('confirm'); },
+    disconnect: () => go('disconnecting', { ms: disconnect_ms, then: () => { visit.gone.push(visit.chosen); return rows_of().length ? 'disconnected' : 'empty'; } }),
+    add: () => go('connect'),
+    connect: () => go('connecting', { ms: connect_ms, then: () => { visit.added = true; visit.gone = visit.gone.filter(key => key !== 'digest'); return 'connected'; } }),
+    back: () => go('list'),
   };
-  addEventListener('hashchange', show_toast);
-  show_toast();
+  document.addEventListener('click', event => {
+    const control = event.target.closest('[data-do]');
+    if (control) actions[control.dataset.do](control.dataset.app);
+  });
+
+  draw(false);
 </script>
