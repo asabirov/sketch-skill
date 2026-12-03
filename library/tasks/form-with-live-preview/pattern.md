@@ -3,7 +3,7 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a product that lets a business ask its customers for money, where a person writes an invoice and must see the document, the page that the payer opens and the e-mail before anything is sent.
 Row opens: no rows
-Related: `account/live-preview-signup` shows a live preview beside a sign-up form. `tasks/form-with-live-preview` uses the same split window with a preview for a card. `onboarding/feature-tour` is the page that starts this flow. `data/document-inbox` collects the bills that a business gets, and this flow makes the invoice that a business sends.
+Related: `account/live-preview-signup` shows a live preview beside a sign-up form. `tasks/form-with-live-preview` uses the same split window with a preview for a card. `onboarding/feature-tour` is the page that starts this flow. `data/filterable-list` collects the bills that a business gets, in its variation stage-tabs, and this flow makes the invoice that a business sends.
 
 ## States
 

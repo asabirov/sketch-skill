@@ -1,17 +1,18 @@
 <!doctype html>
 <!--
-  Best for: a business tool that asks its people for small actions, such as an approval, a missing receipt or a document to sign. One page lists each action that waits for this person, with its due date.
+  Best for: a business tool that asks its people for small actions, such as an approval, a missing receipt or a document to sign. One page lists each action that waits for this person, with its due date. The variation fixed-groups is a list of tickets in groups by who must act next. The variation stage-tabs is an inbox with one tab for each stage of a record, such as a bill.
   Row opens: on the record's own page. The row opens the list page of the records that the task is about, with a filter for these records.
   Related: notifications/updates-panel lists the news of the product, and no item of it asks for an action. layouts/app-frame holds the link of this page and its count. data/table-cell-edit is a page that a row opens. analytics/report-controls is the bar of filters above a report.
   Variations, for the owner to confirm: "flat" is one list in the order of the sort button. "grouped" has one heading for each kind or each area.
   Transition values, from transitions.json: the arrow of a filter button turns in 200 ms, cubic-bezier(0.35, 0, 0.25, 1), measured. Each menu, the rows and the groups change at once, 0 ms, estimated.
-  New components, for a later kit issue: none. Glyphs: document, group, sort.
+  Variation fixed-groups: a ticket list in 3 groups by who must act next. Variation stage-tabs: a bill inbox with one tab for each stage of a bill, and an upload popover. Its popover shows at once, 0 ms.
+  New components, for a later kit issue: sketch-button quiet and sketch-tooltip, in the variation stage-tabs. Glyphs: document, group, sort, mail, gear.
   No value in this file is a design-system token.
 -->
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Task list</title>
+<title>Filterable list</title>
 <link rel="stylesheet" href="../../../assets/sketch.css">
 <script>
   window.sketchGlyphs = {
@@ -22,6 +23,8 @@
     clock: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M12 7v5l3 2',
     reply: 'M10 8l-5 4 5 4M5 12h9a5 5 0 0 1 5 5v1',
     'check-circle': 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M8 12.5l3 3l5-6',
+    mail: 'M3 6h18v12H3zM3 7l9 6 9-6',
+    gear: 'M10.1 5L10.7 2.6L13.3 2.6L13.9 5L15.6 5.8L17.7 4.4L19.6 6.3L18.2 8.4L19 10.1L21.4 10.7L21.4 13.3L19 13.9L18.2 15.6L19.6 17.7L17.7 19.6L15.6 18.2L13.9 19L13.3 21.4L10.7 21.4L10.1 19L8.4 18.2L6.3 19.6L4.4 17.7L5.8 15.6L5 13.9L2.6 13.3L2.6 10.7L5 10.1L5.8 8.4L4.4 6.3L6.3 4.4L8.4 5.8zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0 -6z',
   };
 </script>
 <style>
@@ -127,6 +130,7 @@
       [data-sketch] .tl_split.open .tl_tools > * { flex: none; }
       [data-sketch] .tl_split.open .tl_box { overflow: clip; border-right: 0; border-radius: 0; }
       [data-sketch] .tl_split.open .tl_table { width: 960px; }
+    }
     /* The table. A group row is one button with the full width of the table. */
     [data-sketch] .tl_box { border: 1px solid var(--sketch-muted); border-radius: var(--sketch-wobble); }
     [data-sketch] .tl_table th { font-size: 13px; font-weight: 400; border-bottom: 1px solid var(--sketch-muted); }
@@ -139,6 +143,7 @@
       [data-sketch] .tl_table thead th:is(:nth-child(4), :nth-child(5)) { width: 12%; }
       [data-sketch] .tl_table thead th:nth-child(6) { width: 13%; }
       [data-sketch] .tl_table td { overflow: hidden; text-overflow: ellipsis; }
+    }
     /* A tab keeps the width of its bold form, so a change of the tab moves no tab. */
     [data-sketch] .tl_page .sketch-tabs [role="tab"] { display: inline-grid; align-content: center; justify-items: center; }
     [data-sketch] .tl_page .sketch-tabs [role="tab"]::after { content: attr(data-text); height: 0; overflow: hidden; visibility: hidden; font-weight: 600; }
@@ -157,6 +162,7 @@
     [data-sketch] .tl_row:hover { background: var(--sketch-wash); }
     [data-sketch] .tl_row[aria-current="true"] { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: calc(var(--sketch-stroke) * -1); }
     [data-sketch] .tl_row button { min-height: 44px; margin: -10px 0; padding: 0; background: none; border: 0; text-align: left; cursor: pointer; }
+    @media (max-width: 599px) {
       [data-sketch] .tl_tools .sketch-spacer { display: none; }
       [data-sketch] .tl_tools > :first-child { flex: 1 1 100%; }
       [data-sketch] .tl_tools > :last-child { flex: 1; }
@@ -165,6 +171,56 @@
       [data-sketch] .tl_table .tl_row { gap: 6px 12px; padding: 12px; }
       [data-sketch] .tl_table .tl_title { width: 100%; }
       [data-sketch] .tl_row button { margin: 0; }
+    }
+
+  /* Variation stage-tabs */
+  /* New component: sketch-button quiet. A text button with no outline and no fill. */
+  [data-sketch] .sketch-button.quiet { padding-inline: 10px; background: none; border-color: transparent; color: var(--sketch-ink); }
+  [data-sketch] .sketch-button.quiet:hover:not(:disabled) { background: var(--sketch-wash); }
+  /* New component: sketch-tooltip. One filled line above its control. It shows on hover and on keyboard focus, and it takes no room in the layout. */
+  [data-sketch] .sketch-tooltip-anchor { position: relative; display: inline-flex; }
+  [data-sketch] .sketch-tooltip { position: absolute; z-index: 3; bottom: calc(100% + 8px); left: 50%; translate: -50% 0; width: max-content; max-width: min(260px, calc(100vw - 32px)); padding: 6px 12px; border-radius: var(--sketch-wobble); background: var(--sketch-ink); color: var(--sketch-page); font-size: 13px; font-weight: 400; visibility: hidden; }
+  [data-sketch] .sketch-tooltip::after { content: ""; position: absolute; top: 100%; left: 50%; translate: -50% 0; border: 6px solid transparent; border-top-color: var(--sketch-ink); border-bottom: 0; }
+  [data-sketch] .sketch-tooltip.end { left: auto; right: 0; translate: none; }
+  [data-sketch] .sketch-tooltip.end::after { left: auto; right: 16px; translate: none; }
+  /* The form below puts the line below its control. Here the buttons of the title are above the gear, and the tooltip must not cover them. */
+  [data-sketch] .sketch-tooltip.below { bottom: auto; top: calc(100% + 8px); }
+  [data-sketch] .sketch-tooltip.below::after { top: auto; bottom: 100%; border-top: 0; border-bottom: 6px solid var(--sketch-ink); }
+  [data-sketch] .sketch-tooltip-anchor:is(:hover, :focus-within) .sketch-tooltip { visibility: visible; }
+  [data-sketch] .st_page { max-width: 960px; }
+  /* The kit makes the chosen tab bold, so the next tabs move when the choice changes. Here each tab keeps one weight, and the other tabs are muted. */
+  [data-sketch] .st_page .sketch-tabs [role="tab"][aria-selected="true"] { font-weight: inherit; }
+  [data-sketch] .st_page .sketch-tabs [role="tab"]:not([aria-selected="true"]) { color: var(--sketch-muted); }
+  [data-sketch] .st_head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  [data-sketch] .st_head h1 { margin: 0; margin-right: auto; }
+  [data-sketch] .st_pop { width: min(400px, calc(100vw - 16px)); max-width: none; gap: 16px; }
+  [data-sketch] .st_pop :is(h2, p) { margin: 0; }
+  [data-sketch] .st_pop h2 { font-size: 15px; }
+  [data-sketch] .st_pop hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--sketch-muted); }
+  [data-sketch] .st_address { display: flex; align-items: center; gap: 4px; font-weight: 600; overflow-wrap: anywhere; }
+  [data-sketch] .st_drop { display: grid; justify-items: center; gap: 4px; width: 100%; padding: 24px 12px; background: none; cursor: pointer;
+    border: var(--sketch-stroke) dashed var(--sketch-muted); border-radius: 0; }
+  [data-sketch] .st_drop small, [data-sketch] .st_empty p { color: var(--sketch-muted); font-size: 13px; }
+  [data-sketch] .st_empty { display: grid; justify-items: center; gap: 6px; padding: 56px 16px; text-align: center; }
+  [data-sketch] .st_empty :is(h2, p) { margin: 0; }
+  [data-sketch] .st_empty h2 { font-size: 16px; }
+  [data-sketch] .st_table td:first-child, [data-sketch] .st_table th:first-child { width: 44px; }
+  [data-sketch] .st_table a { justify-content: flex-start; color: inherit; }
+  /* The kit sets each head cell to the left with 2 classes and 1 type. This rule has 3 classes, so the head of a number column goes to the right. */
+  [data-sketch] .sketch-table :is(th, td).st_num { text-align: right; font-variant-numeric: tabular-nums; }
+  [data-sketch] .st_tabrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+  [data-sketch] .st_tabrow .st_tabs { flex: 1 1 320px; min-width: 0; }
+  [data-sketch] .st_chip { max-width: 100%; }
+  [data-sketch] .st_chip .sketch-icon { width: 16px; height: 16px; }
+  [data-sketch] .st_tabs { overflow-x: auto; flex-wrap: nowrap; }
+  @media (max-width: 599px) {
+    [data-sketch] .st_table thead { display: none; }
+    [data-sketch] .st_table tr { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; }
+    [data-sketch] .st_table td:nth-child(1) { grid-row: span 2; }
+    [data-sketch] .st_table td:nth-child(2) { grid-column: 2; color: var(--sketch-muted); }
+    [data-sketch] .st_table td:nth-child(4) { grid-column: 2; }
+    [data-sketch] .st_table td:nth-child(n + 6) { display: none; }
+  }
 </style>
 <body data-sketch>
 <!-- The page script copies the template into each state. -->
@@ -190,6 +246,11 @@
 <section data-state="fixed-groups-row-open">
   <div data-screen="part" data-show="row-open"></div>
 </section>
+
+<!-- Variation stage-tabs: its script fills these states. -->
+<section data-state="stage-tabs-inbox-empty"></section>
+<section data-state="stage-tabs-upload-open" data-open></section>
+<section data-state="stage-tabs-bills" data-bills></section>
 
 <template id="page">
   <div class="task_frame">
@@ -348,6 +409,57 @@
     event.target.selectedIndex = Math.max(0, [...event.target.options].findIndex(option => option.defaultSelected));
     location.hash = to;
   });
+})();
+</script>
+<script>
+/* Variation stage-tabs. This script fills the 3 states of the variation before the kit script runs. */
+(() => {
+    const bills = [
+      ['28 Nov', 'Overdue', 'Northwind Supply', 'INV-204', '$1,240.00', '20 Nov'],
+      ['12 Dec', 'Ready for review', 'Harbor Print', 'HP-0098', '$320.00', '30 Nov'],
+      ['', 'Reading the file', 'scan-december.pdf', '', '', '1 Dec'],
+    ];
+
+    function fill(section) {
+      const id = section.dataset.state, has = 'bills' in section.dataset;
+      section.innerHTML = `
+        <main class="sketch-main st_page">
+          <div class="st_head">
+            <h1>Payments</h1>
+            <button class="sketch-button quiet" type="button" data-sketch-toast="The steps to send a payment open (sample)"><i data-icon="send"></i>Send money</button>
+            <button class="sketch-button secondary" type="button" data-sketch-popover="upload_${id}"><i data-icon="upload"></i>Upload bill</button>
+            <div class="sketch-popover st_pop" id="upload_${id}" role="dialog" aria-label="Upload bill">
+              <h2>Forward a bill by e-mail</h2>
+              <p>Send bills to the address of your inbox. The recipient, the amount and the due date are read from each bill.</p>
+              <p class="st_address"><span>[address of your bill inbox]</span><button class="sketch-icon-button" type="button" aria-label="Copy the address" data-sketch-toast="The address is copied (sample)"><i data-icon="copy"></i></button></p>
+              <hr>
+              <h2>Upload a bill</h2>
+              <button class="st_drop" type="button" data-sketch-toast="A file choice opens (sample)"><i data-icon="upload"></i><b>Drop a file here, or click to choose</b><small>Pictures, PDF files or spreadsheets</small></button>
+            </div>
+          </div>
+          <div class="st_tabrow"><div class="sketch-tabs st_tabs" aria-label="Stages of a bill">
+            <button type="button" role="tab" aria-selected="true" aria-controls="inbox_${id}">Inbox${has ? ' <span class="sketch-badge">3</span>' : ''}</button>
+            <button type="button" role="tab" aria-controls="approval_${id}">Needs approval</button>
+            <button type="button" role="tab" aria-controls="scheduled_${id}">Scheduled</button>
+            <button type="button" role="tab" aria-controls="paid_${id}">Paid</button>
+          </div>
+            <button class="sketch-chip st_chip" type="button" aria-label="Copy the address of your bill inbox" data-sketch-toast="The address is copied (sample)"><i data-glyph="mail"></i>[address of your bill inbox]</button>
+            <span class="sketch-tooltip-anchor"><button class="sketch-icon-button" type="button" aria-label="Bill inbox settings" data-sketch-toast="The settings of the bill inbox open (sample)"><i data-glyph="gear"></i></button><span class="sketch-tooltip end below" aria-hidden="true">Bill inbox settings</span></span></div>
+          <div id="inbox_${id}" role="tabpanel">
+            <div class="sketch-table-box"><table class="sketch-table st_table">
+              <thead><tr><th><input type="checkbox" aria-label="Select all bills" ${has ? '' : 'disabled'}></th><th>Due date</th><th>Status</th><th>Recipient</th><th class="st_num">Amount</th><th>Invoice no.</th><th>Last updated</th></tr></thead>
+              <tbody>${has ? bills.map(b => `<tr><td><input type="checkbox" aria-label="Select the bill of ${b[2]}"></td><td>${b[0] || 'Not read yet'}</td><td><span class="sketch-badge${b[1] === 'Overdue' ? ' strong' : ''}">${b[1]}</span></td><td><a href="#${id}" data-sketch-toast="The page of the bill opens, with the file beside its fields (sample)">${b[2]}</a></td><td class="st_num">${b[4]}</td><td>${b[3]}</td><td>${b[5]}</td></tr>`).join('') : ''}</tbody>
+            </table></div>
+            ${has ? '' : `<div class="st_empty"><h2>Your inbox is empty</h2><p>Drop a bill on this page, or forward it to [address of your bill inbox].</p></div>`}
+          </div>
+          <div id="approval_${id}" role="tabpanel" hidden><div class="st_empty"><h2>No bill needs approval</h2><p>A bill comes here after a person checks its fields.</p></div></div>
+          <div id="scheduled_${id}" role="tabpanel" hidden><div class="st_empty"><h2>No bill is scheduled</h2><p>An approved bill waits here for its payment date.</p></div></div>
+          <div id="paid_${id}" role="tabpanel" hidden><div class="st_empty"><h2>No bill is paid yet</h2><p>A paid bill stays here with its payment.</p></div></div>
+        </main>`;
+      if ('open' in section.dataset) section.querySelector(`#upload_${id}`).setAttribute('data-open', '');
+    }
+
+    document.querySelectorAll('[data-state^="stage-tabs-"]').forEach(fill);
 })();
 </script>
 <script src="../../../assets/sketch.js"></script>

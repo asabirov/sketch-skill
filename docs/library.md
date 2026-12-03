@@ -1,6 +1,6 @@
 # Pattern library
 
-The library has 163 patterns in 15 categories. A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`.
+The library has 162 patterns in 15 categories. A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`.
 
 Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits the screen. A pattern value is a proposal to the designer, not a design-system token.
 
@@ -75,13 +75,12 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`data/card-strips`](../library/data/card-strips/) | a team product where a member wants a look at each group of records before a choice. |
 | [`data/catalog`](../library/data/catalog/) | a product with one set of records that people scan by picture, compare by field and follow by status. The variation with-sets is a large public catalog of offers or items, with ready sets above the table of all items. |
 | [`data/date-range-picker`](../library/data/date-range-picker/) | a popover or a strip that sets a start date and an end date. |
-| [`data/document-inbox`](../library/data/document-inbox/) | a business that gets bills from suppliers, where a person collects the bills in one place and moves each bill from received to approved, scheduled and paid. |
 | [`data/document-library`](../library/data/document-library/) | a business product that makes many documents for a customer over the years, such as statements, tax forms, agreements and letters. The customer comes a few times a year to get one file fast. |
 | [`data/document-match`](../library/data/document-match/) | a finance product where a person matches a bank transaction with an invoice, and checks the data read from the invoice against the document, one decision at a time. |
 | [`data/empty-state`](../library/data/empty-state/) | a list, a pane or a group with no record to show says why, and gives the next action. |
 | [`data/fact-cards`](../library/data/fact-cards/) | a team product where a member scans many records by their main numbers, and then opens one record. |
 | [`data/filter-bar`](../library/data/filter-bar/) | a long list of payments, where a person narrows the list by date, by words or by amount, and sometimes by a less common field. |
-| [`data/filterable-list`](../library/data/filterable-list/) | a business tool that asks its people for small actions, such as an approval, a missing receipt or a document to sign. One page lists each action that waits for this person, with its due date. |
+| [`data/filterable-list`](../library/data/filterable-list/) | a business tool that asks its people for small actions, such as an approval, a missing receipt or a document to sign. One page lists each action that waits for this person, with its due date. The variation fixed-groups is a list of tickets in groups by who must act next. The variation stage-tabs is an inbox with one tab for each stage of a record, such as a bill. |
 | [`data/form-add-rows`](../library/data/form-add-rows/) | rows that a person adds and removes in a form, with a total below them. |
 | [`data/kanban`](../library/data/kanban/) | a team product where a member compares the groups of its records, such as the stages, and then opens one record. |
 | [`data/leaderboard`](../library/data/leaderboard/) | a team product where a member compares many records by their rank in one number, and then opens one record. |
