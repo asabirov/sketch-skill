@@ -7,7 +7,7 @@ Related: `communication/message-box` is the field where the person writes. `layo
 
 ## States
 
-One file holds the full flow. The page, the past conversations and the small window are one assistant with one conversation. A question, its answer and the list of past conversations stay the same from state to state.
+One file holds the full flow. The page, the past conversations and the small window are one assistant with one conversation. A question, its answer and the list of past conversations stay the same from state to state. Each state of the page below is for a narrow screen. From 1000 px, the page has a wide layout: the past conversations are a side list at the left, 300 px wide, that stays open. It has the search field and one row for each conversation, and the open conversation has a wash. The history button is gone. The column of the conversation is at the right of the list and takes up to 1040 px, so a table has room for its columns. The field of an empty page is 720 px wide. A click on a row opens that conversation in the column. The `history`, `history-filtered` and `history-empty` states show this list in place of the popover.
 
 - `empty`: the page has no title. A history button is at the top left. A pale "Beta" badge and a button that makes the page a window are at the top right. In the middle of the page, a heading asks where to start. Below it, the field is one frame with an attach button, the input and a round send button with an arrow up. Below the field, one muted line and 5 example questions. The field has the focus. Opens on: the link of the assistant, the button "New conversation", and the button "Open as a page" of an empty window.
 - `thinking`: the heading and the example questions are gone. The question is the message of the person at the right, and the field is at the foot of the page. Below the question, the steps of the work show one after one. A done step has a check. The step that runs has a still mark. The send button is a stop button. Opens on: a click on an example question, the Enter key in the field, the send button, and the button "Try again".
@@ -36,6 +36,7 @@ Each motion with a name is a motion of the kit's motion library. With reduced mo
 - `thinking` or `answering` to `answered`. Trigger: the stop button. Moves: the text that came stays, and one muted line says that the person stopped the answer, at once. 0 ms, none. estimated.
 - Each state of the page to `history`. Trigger: a click on the history button. Moves: the list shows with `open`, and the focus goes to the search field. estimated. The frame of the question field goes from its focus look to its rest look, because the field loses the focus (border-color 200 ms, ease-in-out). measured.
 - `history` to `history-filtered`. Trigger: each typed letter. Moves: the rows that do not match go at once. 0 ms, none. estimated.
+- A page that crosses 1000 px. Trigger: a change of the width of the window. Moves: the past conversations change at once between the popover and the side list, and the popover is closed. 0 ms, none. estimated.
 - `history` to the state before. Trigger: the Escape key, a click outside, or a second click on the button. Moves: the list goes with `close`. estimated.
 - `history` to `answered` or `long`. Trigger: a click on a row. Moves: the list goes at once, and the conversation of the row settles with `layout`. estimated.
 - `launcher` to `window` or `window-conversation`. Trigger: a click on the assistant button. Moves: the window fades in and rises (opacity 200 ms, ease, and transform 200 ms, ease), and the assistant button gets smaller until it is gone (transform 400 ms, cubic-bezier(0.5, 0, 0.3, 1)). measured.
@@ -44,6 +45,7 @@ Each motion with a name is a motion of the kit's motion library. With reduced mo
 
 ## Hard cases
 
+- Wide screen: a page that is one narrow column has large empty areas at its sides. The owner marked them on a laptop width. So from 1000 px the side list takes the left area, and the column takes the rest. The small window does not change, and it has no side list.
 - Narrow screen: on the page, the heading wraps and the example questions wrap to more lines. The small window takes the width of the screen, with a strip of the page above it.
 - Long work: a table needs the full width of the column. This is the reason for the page, and the window has a button that opens it.
 - A long conversation: the column of messages scrolls, and the field stays at the foot, so the person can write from each place of the conversation.
@@ -71,6 +73,7 @@ Each motion with a name is a motion of the kit's motion library. With reduced mo
 - The field is in the middle of an empty page and at the foot of a page with a message. An empty conversation has nothing above the field to read.
 - The word "Beta" sets the right level of trust for the answers.
 - The attach button opens the file window of the system. It opens no menu.
+- The owner marked the empty areas at the left and the right of the page at a laptop width in round `rev_f0aa489babfa`. The side list uses the left area. The past conversations are a place that a person goes back to, so they stay open when there is room.
 - The window has no history button. The past conversations need the page, and the window has a button that opens it.
 - The steps of the work, the stop button, the stopped answer and the second button of the error are the designer's choices, because the capture sent no question.
 - Local components: `sketch-chip soft` is the pale chip of an example question. `sketch-badge soft` is the "Beta" badge. `sketch-icon-button soft` is the round send button. `sketch-input-group` with `sketch-addon` is the field with the attach button before the input. The list of past conversations and the error block are local frames. Glyphs: `prompt`, `collapse`, `expand`, `history`, `arrow-up`, `stop`, `document`, `chart`.

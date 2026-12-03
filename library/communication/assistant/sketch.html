@@ -54,6 +54,10 @@
 
   /* The assistant is one surface. As a page it fills the screen. As a window it lies at the bottom right, over a page of the product. */
   [data-sketch] .assistant_surface { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100dvh; }
+  [data-sketch] .assistant_surface > .assistant_bar { grid-row: 1; grid-column: 1 / -1; }
+  [data-sketch] .assistant_surface > :is(.assistant_anchor, .assistant_body) { grid-row: 2; grid-column: 1; }
+  /* On a narrow screen the past conversations are a popover. This anchor has no height, and the popover hangs from the top of the body. */
+  [data-sketch] .assistant_anchor { position: relative; z-index: 3; height: 0; }
   [data-sketch] .assistant_bar { position: relative; gap: 4px; padding: 8px 16px; }
   [data-sketch] .assistant_bar strong { margin-left: 4px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 1 auto; min-width: 0; }
   [data-sketch] .assistant_bar .sketch-badge { margin-right: 4px; }
@@ -88,7 +92,7 @@
   [data-sketch] .assistant_field { width: 100%; border-color: var(--sketch-muted); }
   [data-sketch] .assistant_field:focus-within { border-color: var(--sketch-ink); outline: 0; }
   /* The past conversations: a small list below the history button, over the page. */
-  [data-sketch] .sketch-frame.assistant_history { position: absolute; top: calc(100% - 4px); left: 8px; z-index: 3; display: grid; width: min(340px, calc(100vw - 16px)); }
+  [data-sketch] .sketch-frame.assistant_history { position: absolute; top: -4px; left: 8px; z-index: 3; display: grid; width: min(340px, calc(100vw - 16px)); }
   [data-sketch] .assistant_history > .sketch-outline path { fill: var(--sketch-page); }
   [data-sketch] .assistant_search { display: flex; align-items: center; gap: 8px; margin: 2px 2px 0; padding: 0 12px; border-bottom: 1px solid var(--sketch-wash); color: var(--sketch-muted); }
   [data-sketch] .assistant_search .sketch-icon { width: 16px; height: 16px; }
@@ -102,6 +106,17 @@
   [data-sketch] .assistant_row > time { flex: none; color: var(--sketch-muted); font-size: 13px; }
   [data-sketch] .assistant_none { padding: 12px 14px; color: var(--sketch-muted); }
   [data-sketch] .assistant_bar [aria-expanded="true"] { background: var(--sketch-wash); }
+  /* A wide page (1000 px and more): the past conversations are a side list that stays open, and the column of the conversation is wider. */
+  @media (min-width: 1000px) {
+    [data-sketch] [data-surface="page"] .assistant_surface { grid-template-columns: 300px minmax(0, 1fr); }
+    [data-sketch] [data-surface="page"] .assistant_surface > .assistant_anchor { height: auto; min-height: 0; }
+    [data-sketch] [data-surface="page"] .assistant_surface > .assistant_body { grid-column: 2; max-width: 1040px; padding: 0 32px 24px; }
+    [data-sketch] [data-surface="page"][data-mode="start"] .assistant_body { max-width: 1040px; }
+    [data-sketch] [data-surface="page"][data-mode="start"] .assistant_field { width: min(720px, 100%); }
+    [data-sketch] [data-surface="page"] .sketch-frame.assistant_history { position: relative; top: 0; left: 0; width: auto; height: 100%; margin: 0 0 16px 16px; grid-template-rows: auto minmax(0, 1fr); align-content: start; }
+    [data-sketch] [data-surface="page"] .assistant_rows { align-content: start; max-height: none; }
+    [data-sketch] [data-surface="page"] .assistant_history .assistant_none { margin: 0; }
+  }
   /* The small window and the assistant button. On a phone, the window takes the width of the screen. */
   [data-sketch] .assistant_launcher { position: fixed; right: 16px; bottom: 16px; width: 52px; height: 52px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 16px; background: var(--sketch-page); }
   [data-sketch] [data-surface="page"] .assistant_surface > .sketch-outline { display: none; }
@@ -140,12 +155,6 @@
     <header class="sketch-row assistant_bar">
       <button type="button" class="sketch-icon-button" aria-label="Past conversations" aria-expanded="false" aria-controls="assistant_history" data-part="history_button" data-history><i data-glyph="history"></i></button>
       <button type="button" class="sketch-icon-button" aria-label="New conversation" data-part="new_button" data-new hidden><i data-icon="plus"></i></button>
-      <!-- The past conversations. The list is drawn by the page script, so a new conversation shows in it. -->
-      <div class="sketch-frame assistant_history" id="assistant_history" role="dialog" aria-label="Past conversations" data-part="history" hidden>
-        <label class="assistant_search"><i data-icon="search"></i><input type="search" placeholder="Search past conversations" aria-label="Search past conversations" data-part="search"></label>
-        <ul class="assistant_rows" aria-label="Past conversations" data-part="rows"></ul>
-        <p class="assistant_none" role="status" data-part="none" hidden></p>
-      </div>
       <strong data-part="title" hidden>New conversation</strong>
       <span class="sketch-spacer"></span>
       <span class="sketch-badge soft">Beta</span>
@@ -153,6 +162,14 @@
       <button type="button" class="sketch-icon-button" aria-label="Open as a page" data-part="to_page" data-swap hidden><i data-glyph="expand"></i></button>
       <button type="button" class="sketch-icon-button" aria-label="Minimise" data-part="minimise" data-minimise hidden><i data-icon="minus"></i></button>
     </header>
+    <div class="assistant_anchor">
+      <!-- The past conversations. The list is drawn by the page script, so a new conversation shows in it. On a wide page it is a side list. -->
+      <div class="sketch-frame assistant_history" id="assistant_history" role="dialog" aria-label="Past conversations" data-part="history" hidden>
+        <label class="assistant_search"><i data-icon="search"></i><input type="search" placeholder="Search past conversations" aria-label="Search past conversations" data-part="search"></label>
+        <ul class="assistant_rows" aria-label="Past conversations" data-part="rows"></ul>
+        <p class="assistant_none" role="status" data-part="none" hidden></p>
+      </div>
+    </div>
     <div class="assistant_body">
       <h1 data-part="heading">Where do you want to start?</h1>
       <!-- The conversation. The page script adds each question and each answer here. -->
@@ -184,6 +201,9 @@
   const markers = [...document.querySelectorAll('[data-state]')];
   const states = markers.map(marker => marker.dataset.state);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  // From 1000 px a page has the past conversations as a side list that stays open. A window never has it.
+  const wide = matchMedia('(min-width: 1000px)');
+  const side = () => surface === 'page' && wide.matches;
   const thread = part('thread'), field = part('field'), input = part('input'), panel = part('history'), search_field = part('search'), surface_box = part('surface');
   // The load times of the sketch. They stand for the work of the assistant, and they are no motion values.
   const step_ms = 650, word_ms = 45;
@@ -216,7 +236,7 @@
   function state_of() {
     if (surface === 'launcher') return 'launcher';
     if (surface === 'window') return open_one.turns.length ? 'window-conversation' : 'window';
-    if (history_open) return !conversations.length ? 'history-empty' : search_field.value.trim() ? 'history-filtered' : 'history';
+    if (history_open && !side()) return !conversations.length ? 'history-empty' : search_field.value.trim() ? 'history-filtered' : 'history';
     const last = open_one.turns.at(-1);
     if (!last) return 'empty';
     return last.status === 'answered' && open_one.turns.length > 3 ? 'long' : last.status;
@@ -360,6 +380,7 @@
 
   // show draws each part that is not a message, for the state of the model. It also puts the state in the address.
   function show() {
+    if (side()) history_open = false;
     const state = state_of(), talk = open_one.turns.length > 0, last = open_one.turns.at(-1), page = surface === 'page';
     const busy = last?.status === 'thinking' || last?.status === 'answering';
     current = state;
@@ -372,7 +393,7 @@
     surface_box.hidden = surface === 'launcher';
     ['heading', 'hint', 'starts'].forEach(name => { part(name).hidden = talk; });
     thread.hidden = !talk;
-    part('history_button').hidden = !page;
+    part('history_button').hidden = !page || side();
     part('new_button').hidden = !page || !talk;
     part('title').hidden = page;
     part('title').textContent = open_one.title || 'New conversation';
@@ -380,9 +401,9 @@
     part('to_page').hidden = part('minimise').hidden = page;
     part('send').hidden = busy;
     part('stop').hidden = !busy;
-    panel.hidden = !history_open;
+    panel.hidden = !history_open && !side();
     part('history_button').setAttribute('aria-expanded', history_open);
-    if (history_open) draw_rows();
+    if (!panel.hidden) draw_rows();
   }
   function draw_rows() {
     const rows = listed(), none = part('none');
@@ -523,6 +544,8 @@
     }
   });
   search_field.addEventListener('input', show);
+  // A change of the width moves the past conversations between the popover and the side list.
+  wide.addEventListener('change', () => { history_open = false; show(); });
   // The address changed by the person, or by the Back button of the browser.
   addEventListener('hashchange', () => { const state = location.hash.slice(1); if (state !== current) load(states.includes(state) ? state : states[0]); });
   load(states.includes(location.hash.slice(1)) ? location.hash.slice(1) : states[0]);
