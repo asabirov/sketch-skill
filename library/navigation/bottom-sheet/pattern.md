@@ -8,7 +8,7 @@ Related: `navigation/bottom-sheet` opens at half of the screen height and can be
 ## States
 
 - `closed`: the screen with a Menu button at the bottom. No sheet shows. A plain box stands for the screen. Opens on: Close, a press outside the sheet, Escape, or the release of a long drag.
-- `open`: a sheet covers the lower part of the screen. It has a grab handle, a title and a Close button. A plain box stands for its content. The screen behind is dimmed and takes no input. Opens on: tap on the Menu button.
+- `open`: a sheet covers the whole screen. It has a grab handle, a title and a Close button. A list of choices stands for its content. The screen behind is dimmed and takes no input. Opens on: tap on the Menu button.
 - `dragging`: the sheet is under the finger, lower than its open position. The dimmed screen does not change. Opens on: a drag down that starts on the head of the sheet.
 
 ## Transitions
@@ -22,7 +22,7 @@ Related: `navigation/bottom-sheet` opens at half of the screen height and can be
 
 ## Hard cases
 
-- Tall content: the sheet stops 48 px below the top of the screen. Its content scrolls inside the sheet.
+- Tall content: the sheet covers the whole screen. Its content scrolls inside the sheet.
 - Drag on the content: only the head of the sheet starts the drag. Thus a drag on the content scrolls the content.
 - Keyboard: Escape closes the sheet, and Tab stays in the sheet.
 - Wide screen: from 736 px, the source shows the sheet as a dialog in the centre, with no grab handle.
@@ -36,7 +36,7 @@ Related: `navigation/bottom-sheet` opens at half of the screen height and can be
 - Keep the drag under the finger with no delay. The person can then stop and let the sheet go back.
 - The spring moves the sheet 16% past its end position and then back. Keep one such curve for the sheet and for each screen change.
 - The sketch leaves out the rows of the source menu, their count badge and the account button of the screen behind. Only that app needs them.
-- The content of the sheet and the screen behind are not part of this pattern. The sketch draws each as a plain box.
+- The content of the sheet is not part of this pattern. The sketch draws an example list of choices, and the screen behind as a plain box. The owner asked in round `rev_0461b7890abe` that the sheet open on the whole screen and show example content.
 
 ## Variations
 
