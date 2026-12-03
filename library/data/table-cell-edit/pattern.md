@@ -3,15 +3,14 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a money product where a person reads each payment in and out, and sorts each payment into a category without leaving the list.
 Row opens: in a pane. `data/list-with-pane` shows the pane.
-Related: `data/filter-bar` and `data/table-view-menus` show the bar above this table. `data/bulk-action-bar` is the bar for the checked rows. `data/sort-heads` is a table head that sorts. `analytics/table-summary-graphs` shows the totals above the table. `analytics/breakdown-table` shows sums for each group, not single payments.
+Related: `data/filter-bar` and `data/table-view-menus` show the bar above such a table. `data/bulk-action-bar` shows the check boxes and the bar for the checked rows. `data/sort-heads` is a table head that sorts. `analytics/table-summary-graphs` shows the totals above such a table. `data/empty-state` shows a list with no match. `analytics/breakdown-table` shows sums for each group, not single payments.
 
 ## States
 
-- `table`: one row for each payment, newest first. A row has a check box, the date, the other party with a round mark of initials and a status word, the amount, the account, the method with a glyph, the category and the attachment. The head of the date column has an arrow, because the table is sorted by the date. A cell with no attachment holds a small round plus button. A cell with an attachment holds a document glyph with a currency sign. A category that the product suggests shows as a dashed chip with 2 buttons: accept and change. Opens on: the address of the page.
+- `table`: one row for each payment, newest first. A row has the date, the other party with a round mark of initials and a status word, the amount, the account, the method with a glyph, the category and the attachment. The head of the date column has an arrow, because the table is sorted by the date. A cell with no attachment holds a small round plus button. A cell with an attachment holds a document glyph with a currency sign. A category that the product suggests shows as a dashed chip with 2 buttons: accept and change. Opens on: the address of the page.
 - `row-hover`: the row under the pointer has a wash. The source picture shows the pointer on a column head and no row hover, so this state is drawn. Opens on: the pointer on a row.
 - `category-open`: the list of one row is open, and the row has a wash. The row has a suggested category, so its change button opened the list. The list is below the button. The first choice is the suggested category. It has an outline and a second line with a glyph that says the product suggests it. A field with a normal value shows a chevron that points up while its list is open. Opens on: a click on the category field of a row, or on the change button of a suggestion.
 - `suggestion-accepted`: the first row after a click on its accept button. The dashed chip is now a normal field with the value and a clear button. The source shows no accept button. The sketch draws this state. Opens on: a click on the accept button of a suggestion.
-- `empty`: the column heads stay, and one line says that no payment matches. One button clears the filters. The source shows no empty state. The sketch draws this state. Opens on: filters that match no payment.
 
 ## Transitions
 
@@ -29,7 +28,6 @@ Related: `data/filter-bar` and `data/table-view-menus` show the bar above this t
 - No attachment: the cell has a round plus button. A row with an attachment has a document button.
 - Long name: the name keeps one line and is cut. The status word stays visible.
 - Narrow screen: at 390 px each row becomes a small block with the name and the amount on its first line. The agent drew this layout. The source capture is only of a wide screen.
-- Empty: the source shows no empty state. The sketch keeps the column heads and gives one action.
 
 ## Notes
 
@@ -41,4 +39,5 @@ Related: `data/filter-bar` and `data/table-view-menus` show the bar above this t
 - The dashed chip is a local form of the category field, because the kit has no chip that holds buttons. The focus goes to the value when the accept button goes.
 - New component in this sketch: `sketch-icon-button soft`. New glyphs: `receipt` (a document with a currency sign), `card`, `sparkle` and `arrow-down`.
 - The source field also takes typed text that filters the list. The sketch has only the list.
+- The sketch draws only the parts of the edit in a cell. The owner asked for this, because a part with no use here reads as a part of the pattern. So the sketch has no check boxes, no filter bar, no totals and no state for filters that match nothing. The related patterns draw them.
 - Left out, because only the source has them: the ledger code column and the product notices above the table.
