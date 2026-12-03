@@ -10,7 +10,7 @@ Related: `notifications/subscribe-popover` lets a person with no account follow 
 - `follow`: the head of the page of a product. It has the mark and the name of the product, the count of its followers, and a Follow button with a bell and an arrow. Under the head, the feed of the product, as a plain box with the name `communication/update-feed`. Opens on: the page of a product that the member does not follow.
 - `menu`: a menu under the button, with one row for each level. A row has an icon, a name and one short line. The levels are "All updates", "Custom", "Mentions only" and "Mute". The level of the member has a check and a bold name. Opens on: a click on the button.
 - `following`: the button is an outline button with a bell that rings and the word "Following". A toast confirms the level. Opens on: the level "All updates".
-- `custom`: a popover in the place of the menu. It has a back button and the name "Custom", one check box for each kind of event, Cancel and Apply. The events are releases, posts, comments and security alerts. Apply is off when no event has a check. Opens on: the level "Custom".
+- `custom`: a popover in the place of the menu. It has a back control that reads "< Custom" and is one clickable button, one check box for each kind of event, Cancel and Apply. The events are releases, posts, comments and security alerts. Apply is off when no event has a check. Opens on: the level "Custom".
 - `custom-set`: the button has a sliders icon and the word "Custom". A toast confirms the save. Opens on: Apply.
 - `muted`: the button has a bell with a line across it and the word "Muted". A toast confirms the level. Opens on: the level "Mute".
 
@@ -22,7 +22,7 @@ The source is a documentation page, and it shows no motion. So the sketch plays 
 - `menu` to `following`. Trigger: a click on "All updates". Moves: not seen.
 - `menu` to `custom`. Trigger: a click on "Custom". Moves: not seen.
 - `custom` to `custom-set`. Trigger: a click on Apply. Moves: not seen.
-- `custom` to `menu`. Trigger: a click on the back button or on Cancel. Moves: not seen.
+- `custom` to `menu`. Trigger: a click on the back control or on Cancel. Moves: not seen.
 - `menu` to `muted`. Trigger: a click on "Mute". Moves: not seen.
 - `menu` to `follow`. Trigger: a click on "Mentions only". Moves: not seen.
 
