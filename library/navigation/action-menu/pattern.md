@@ -3,7 +3,7 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a money product with a few ways to move money, where a person starts any of them from each page.
 Row opens: no rows.
-Related: `navigation/action-row` shows the same actions as a row of buttons on an overview page. `navigation/account-menu` is the menu of the person's account in the same top bar. `layouts/app-frame` holds the top bar with this button. `pickers/record-picker` and `tasks/task-form` are the first screens of two of the actions.
+Related: `navigation/action-row` shows the same actions as a row of buttons on an overview page. `navigation/account-menu` is the menu of the person's account in the same top bar. `layouts/app-frame` holds the top bar with this button. `pickers/record-picker` and `data/new-item` are the first screens of two of the actions.
 
 ## States
 
@@ -39,7 +39,7 @@ Best for: a customer portal of a support team with more than one kind of request
 
 Row opens: no rows. A row of the menu opens the page of its form.
 
-Related: `tasks/task-form` is the page that a row opens. `data/filterable-list` is the list with this button in its tool line. `navigation/action-menu` is a button in a top bar with a menu of money actions.
+Related: `data/new-item` is the page that a row opens. `data/filterable-list` is the list with this button in its tool line. `navigation/action-menu` is a button in a top bar with a menu of money actions.
 
 #### States
 
