@@ -128,6 +128,20 @@ Add `sketch-slide-in` to a panel that opens at the right edge, such as a thread 
 
 To start a sketch, choose a category and copy one template to the project. Then change the words and the rows. Run the inlining command before you open the sketch.
 
+## Motion
+
+The kit has seven named motions, one per job. Each motion is a CSS class `sketch-motion-<name>` and a call `sketch.motion(element, name)`, with `--sketch-motion-<name>-duration` and `--sketch-motion-<name>-easing` variables. With reduced motion, each motion ends at once.
+
+- `open` fades a surface in, such as a dialog, a menu or a scrim.
+- `close` fades a surface out.
+- `dismiss` is a stronger close: the surface fades out and drops down. Use it for a sheet or a toast that a person swipes away.
+- `move-in` slides a page or a panel in from the right edge, as a pushed screen does.
+- `move-out` slides it out to the right edge.
+- `layout` settles content into a new layout: it fades in and rises a little. Use it after a grid or an accordion changes.
+- `push` is the press of a button: it presses down and back.
+
+Example: `sketch.motion(button, "push")` presses a button and returns a promise that resolves when the press ends.
+
 ## Start from a template
 
 A sketch that starts from an empty page becomes a stack of text. The human cannot approve the layout of a stack of text. So do these steps before you draw:

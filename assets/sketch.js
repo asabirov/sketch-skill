@@ -347,6 +347,47 @@
   };
   addEventListener('hashchange', showState);
 
+  /* The seven named motions. sketch.motion(element, name) runs one and returns the promise of its
+     end. The duration and the easing are the --sketch-motion-<name> custom properties in sketch.css,
+     so the script and the CSS classes run the same motion. With reduced motion, the motion ends at once. */
+  const motions = {
+    open: [{opacity: 0}, {opacity: 1}],
+    close: [{opacity: 1}, {opacity: 0}],
+    dismiss: [{opacity: 1, translate: '0 0'}, {opacity: 0, translate: '0 24px'}],
+    'move-in': [{transform: 'translateX(100%)'}, {transform: 'none'}],
+    'move-out': [{transform: 'none'}, {transform: 'translateX(100%)'}],
+    layout: [{opacity: 0, transform: 'translateY(8px)'}, {opacity: 1, transform: 'none'}],
+    push: [{transform: 'scale(1)'}, {transform: 'scale(0.96)'}, {transform: 'scale(1)'}],
+  };
+  /* A CSS time such as "120ms", "0.5s" or "300" becomes milliseconds. */
+  const toMilliseconds = value => {
+    const text = String(value).trim();
+    if (text.endsWith('ms')) return parseFloat(text) || 0;
+    if (text.endsWith('s')) return (parseFloat(text) || 0) * 1000;
+    return parseFloat(text) || 0;
+  };
+  window.sketch = window.sketch || {};
+  window.sketch.motion = (element, name) => {
+    const keyframes = motions[name];
+    if (!keyframes) return Promise.reject(new Error(`No sketch motion named "${name}"`));
+    const style = getComputedStyle(element);
+    const duration = toMilliseconds(style.getPropertyValue(`--sketch-motion-${name}-duration`));
+    const easing = style.getPropertyValue(`--sketch-motion-${name}-easing`).trim() || 'ease';
+    element.sketchMotion?.cancel();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const end = keyframes[keyframes.length - 1];
+      Object.entries(end).forEach(([property, value]) => { element.style[property] = value; });
+      return Promise.resolve();
+    }
+    /* CSS applies the easing to each pair of keyframes, so copy it onto each keyframe and keep the
+       whole animation linear. This gives a motion with three keyframes, such as push, the same
+       timing in the script as in its CSS class. */
+    const eased = keyframes.map((keyframe, index) =>
+      index < keyframes.length - 1 ? { ...keyframe, easing } : keyframe);
+    element.sketchMotion = element.animate(eased, { duration, easing: 'linear', fill: 'forwards' });
+    return element.sketchMotion.finished;
+  };
+
   window.initSketch = () => {
     page.querySelectorAll('i[data-icon]').forEach(drawIcon);
     page.querySelectorAll('i[data-glyph]').forEach(drawGlyph);
