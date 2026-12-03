@@ -30,18 +30,13 @@
   /* A pressed row or button shrinks and takes a soft fill while the finger is down. */
   [data-sketch] .phone_press:active { background-color: var(--sketch-wash); transform: scale(0.96); }
   @media (prefers-reduced-motion: no-preference) { [data-sketch] .phone_press { transition: transform 120ms var(--phone_out), background-color 120ms var(--phone_out); } }
-  /* A screen that opens comes in from the right, and the screen before it leaves to the left. Back plays the opposite. */
-  [data-sketch] .phone_ghost { pointer-events: none; }
+  /* A screen that opens comes in from the right. Back comes in from the left. The screen before it leaves at once. */
   @media (prefers-reduced-motion: no-preference) {
-    [data-sketch] .phone_screen.enter_push { animation: push-enter 520ms var(--phone_spring); }
-    [data-sketch] .phone_screen.exit_push { animation: push-exit 520ms var(--phone_spring) forwards; }
-    [data-sketch] .phone_screen.enter_back { animation: back-enter 520ms var(--phone_spring); }
-    [data-sketch] .phone_screen.exit_back { animation: back-exit 520ms var(--phone_spring) forwards; }
+    [data-sketch] .phone_screen.enter_push { animation: push-enter 300ms var(--phone_out); }
+    [data-sketch] .phone_screen.enter_back { animation: back-enter 300ms var(--phone_out); }
   }
   @keyframes push-enter { from { transform: translateX(100%); } }
-  @keyframes push-exit { to { transform: translateX(-100%); } }
   @keyframes back-enter { from { transform: translateX(-100%); } }
-  @keyframes back-exit { to { transform: translateX(100%); } }
   /* A row shows one line of the last message. A longer line ends with an ellipsis. */
   [data-sketch] .sketch-list > li.sketch-conversation p { -webkit-line-clamp: 1; }
   [data-sketch] .list_pill { color: var(--sketch-muted); }
@@ -82,7 +77,6 @@
     <!-- The list of chats. -->
     <header class="phone_bar" data-part="!search !chat">
       <h1>Chats</h1>
-      <button class="sketch-icon-button phone_round" type="button" aria-label="New chat" data-sketch-toast="A new chat opens (sample)"><i data-icon="plus"></i></button>
     </header>
     <div class="phone_body" data-part="!search !chat !empty">
       <ul class="sketch-list">
@@ -133,7 +127,6 @@
     <!-- The list of chats. -->
     <header class="phone_bar" data-part="!filter-in-place-chat">
       <h1>Chats</h1>
-      <button class="sketch-icon-button phone_round" type="button" aria-label="New chat" data-sketch-toast="A new chat opens (sample)"><i data-icon="plus"></i></button>
     </header>
     <div class="phone_body" data-part="!filter-in-place-chat !filter-in-place-empty">
       <ul class="sketch-list">
@@ -167,7 +160,6 @@
     <!-- The list of chats. -->
     <header class="phone_bar" data-part="!in-tab-bar-search !in-tab-bar-chat">
       <h1>Chats</h1>
-      <button class="sketch-icon-button phone_round" type="button" aria-label="New chat" data-sketch-toast="A new chat opens (sample)"><i data-icon="plus"></i></button>
     </header>
     <div class="phone_body" data-part="!in-tab-bar-search !in-tab-bar-chat !in-tab-bar-empty">
       <a class="phone_search list_pill list_search_top" href="#in-tab-bar-search" data-move="push" data-focus><i data-icon="search"></i>Search</a>
@@ -308,16 +300,9 @@
     if (target) target.focus({preventScroll: true});
   }));
 })();
-/* push and back: a copy of the screen that the reader leaves moves out, while the new screen moves in. */
+/* push and back: the screen that opens comes in from the right, or from the left on Back. The screen before it leaves at once. */
 (() => {
   const slide = kind => (from, to) => {
-    const ghost = from.querySelector('.phone_screen:not([hidden])').cloneNode(true);
-    ghost.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
-    ghost.classList.add('phone_ghost');
-    ghost.inert = true;
-    ghost.setAttribute('aria-hidden', 'true');
-    to.querySelector('.phone').append(ghost);
-    pattern_play(ghost, `exit_${kind}`, () => ghost.remove());
     pattern_play(to.querySelector('.phone_screen:not([hidden])'), `enter_${kind}`);
   };
   pattern_moves.push = slide('push');
