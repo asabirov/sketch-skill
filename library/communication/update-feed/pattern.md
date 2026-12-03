@@ -10,11 +10,11 @@ Row opens: in place. The row already shows the full post, and a click on the row
 - `feed-number`: the same feed. The comment button shows the count as a number, the form `number`. The source shows no such form. Opens on: no action. The product chooses one form.
 - `feed-faces`: the same feed. The comment button shows the small avatars of the members who commented, and the count as words, the form `faces`. The source shows no such form. Opens on: no action. The product chooses one form.
 - `tab-popular`: the same column with the second tab selected, another order and no date labels. Opens on: a click on the tab.
-- `comments-open`: the comment thread stands under the row, and the rows below move down. The thread is the pattern `comment-comment-thread`, so the sketch draws a plain box with that name. Opens on: a click on the comment button.
+- `comments-open`: the comment thread stands under the row, and the rows below move down. The thread is the pattern `communication/comment-thread`, so the sketch draws a plain box with that name. Opens on: a click on the comment button.
 - `comment-sent`: the same row and the same box. The comment button shows the count of 1. Opens on: a comment that the member sends in the thread.
 - `reaction-picker`: a popover next to the add reaction button, with a search field and a grid of often used reactions. Opens on: a click on the add reaction button.
 - `reaction-added`: the chosen reaction is a pressed chip with a count, between the comment button and the add reaction button. A click on the chip removes the reaction. Opens on: a choice in the picker.
-- `post`: the page of one post. A back link to the feed, then the title with a more button, the author and the age, the full text, the reaction chips and an add reaction button. Under them, the comment thread, as a plain box with the name `comment-comment-thread`. Opens on: a click on the line under the title of a row.
+- `post`: the page of one post. A back link to the feed, then the title with a more button, the author and the age, the full text, the reaction chips and an add reaction button. Under them, the comment thread, as a plain box with the name `communication/comment-thread`. Opens on: a click on the line under the title of a row.
 - `row-menu`: a menu with 3 items: open the update in its group, copy the link, and stop the updates from this group. Opens on: a click on the more button of a row.
 - `compose`: a dialog over the dimmed page with a group chooser, a text field, an attach button and a post button. Opens on: a click on the new update button.
 - `custom-feed`: a panel under the tabs, as wide as the column. Its first line has a name field, Cancel and Create view. Its second line has the chosen filters as chips, and an add filter button at the right. The feed below shows the filtered updates at once. The add filter button opens a menu with 3 kinds of filter: author, date and group. Opens on: a click on the add button after the tabs.
@@ -42,8 +42,8 @@ Row opens: in place. The row already shows the full post, and a click on the row
 - Empty: the `empty` state. The source shows it before the first update.
 - Long text: the row shows the full text with its lists. The source does not cut it, and no row has a "show more" control. At 1280 px the text column is 717 px wide.
 - Row with no comment and no reaction: the comment button shows the icon only.
-- Post with no comment: in the source, the page of the post shows one comment field with an attach button and a send button under the heading. The state `empty` of `comment-comment-thread` draws a thread with no comment.
-- Many comments: the capture saw 2 comments in one box. It did not see a page with more boxes, or a control that shows more comments. The state `thread-long` of `comment-comment-thread` draws a long thread.
+- Post with no comment: in the source, the page of the post shows one comment field with an attach button and a send button under the heading. The state `empty` of `communication/comment-thread` draws a thread with no comment.
+- Many comments: the capture saw 2 comments in one box. It did not see a page with more boxes, or a control that shows more comments. The state `thread-long` of `communication/comment-thread` draws a long thread.
 - End of the feed: with 3 updates the source shows no end mark.
 - Narrow screen: at 390 px the side nav of the source becomes a button in its bar. The tabs stay in one row, and each row takes the full width. At 820 px the layout is the same. The sketch has no nav and no bar, so it is one column at 1280, 768 and 390 px. When the tabs are wider than the column, the tab row scrolls sideways. At 390 px the source puts the attach button and the send button under the reply field.
 - Failed load, slow network, and more tabs than the row holds: not seen.

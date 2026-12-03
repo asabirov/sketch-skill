@@ -174,7 +174,7 @@ class LibraryCheckTests(unittest.TestCase):
             (repo / "templates" / "sample.html").write_text(
                 "<!-- Patterns: data/catalog_typo -->", encoding="utf-8")
             findings = self.module.check_names(repo / "library")
-        self.assertTrue(any("malformed Patterns entry data/catalog_typo" in finding for finding in findings))
+        self.assertTrue(any("malformed Pattern entry data/catalog_typo" in finding for finding in findings))
 
     def test_rejects_a_patterns_entry_with_two_slashes(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -184,7 +184,25 @@ class LibraryCheckTests(unittest.TestCase):
             (repo / "templates" / "sample.html").write_text(
                 "<!-- Patterns: data/catalog/extra -->", encoding="utf-8")
             findings = self.module.check_names(repo / "library")
-        self.assertTrue(any("malformed Patterns entry data/catalog/extra" in finding for finding in findings))
+        self.assertTrue(any("malformed Pattern entry data/catalog/extra" in finding for finding in findings))
+
+    def test_rejects_a_pattern_annotation_with_an_underscore(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            (root / "data" / "sample").mkdir(parents=True)
+            (root / "data" / "sample" / "sketch.html").write_text(
+                "<span>Pattern: data/catalog_typo</span>", encoding="utf-8")
+            findings = self.module.check_names(root)
+        self.assertTrue(any("malformed Pattern entry data/catalog_typo" in finding for finding in findings))
+
+    def test_rejects_a_pattern_annotation_with_two_slashes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            (root / "data" / "sample").mkdir(parents=True)
+            (root / "data" / "sample" / "sketch.html").write_text(
+                "<span>Pattern: data/catalog/extra</span>", encoding="utf-8")
+            findings = self.module.check_names(root)
+        self.assertTrue(any("malformed Pattern entry data/catalog/extra" in finding for finding in findings))
 
     def test_rejects_a_related_reference_with_an_underscore(self):
         with tempfile.TemporaryDirectory() as directory:

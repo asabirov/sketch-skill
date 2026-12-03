@@ -20,8 +20,8 @@ MARKUP = str.maketrans("", "", "*_~")
 # as library/account/email-code-signup/sketch.html. The pattern part may hold
 # a digit, which marks a malformed name such as data/catalog2.
 NAME = re.compile(r"(?<![\w/-])([a-z][a-z-]*)/([a-z0-9][a-z0-9-]*)(?![\w/-])")
-# A Patterns entry names the patterns that a template or a part box uses.
-PATTERNS = re.compile(r"Patterns:\s*([^\n<]+)")
+# A Pattern or Patterns annotation names the patterns that a part box uses.
+PATTERNS = re.compile(r"Patterns?:\s*([^<\n\"']+)")
 # A complete Patterns entry is category/name, with an optional #state suffix.
 ENTRY = re.compile(r"[a-z][a-z-]*/[a-z0-9][a-z0-9-]*")
 # A backtick span in a Related line names a pattern only when its text holds
@@ -125,17 +125,19 @@ def backticked_related(text):
 
 
 def patterns_entries(value):
-    """Split a Patterns value into entries; return (names, malformed).
+    """Split a Pattern annotation value into entries; return (names, malformed).
 
-    An entry is category/name with an optional #state suffix. A parenthetical
-    note such as (slot tabs) and an HTML comment closer are not entries. The
-    separators are whitespace, semicolons, commas and the word "and".
+    An entry is category/name with an optional #state suffix. An HTML tag such
+    as a filled placeholder, a parenthetical note such as (sample), and an HTML
+    comment closer are not entries. The separators are whitespace, semicolons,
+    commas and the words "and" and "or".
     """
+    value = TAG.sub(" ", value)
     value = re.sub(r"\([^)]*\)", " ", value)
     value = value.replace("<!--", " ").replace("-->", " ")
     names = []
     malformed = []
-    for token in re.split(r"\s+and\s+|[\s;,]+", value):
+    for token in re.split(r"\s+(?:and|or)\s+|[\s;,]+", value):
         token = token.strip(".")
         if not token:
             continue
@@ -185,7 +187,7 @@ def check_names(root):
             entry_names, malformed = patterns_entries(value)
             names.update(entry_names)
             for bad in malformed:
-                findings.append(f"{rel}: malformed Patterns entry {bad}")
+                findings.append(f"{rel}: malformed Pattern entry {bad}")
         for full in sorted(names):
             if not known_name(full, name_map, root):
                 findings.append(f"{rel}: unknown name {full}")
