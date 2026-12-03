@@ -3,7 +3,7 @@
 Captured: 2026-11-20, from public pictures.
 Best for: a product where members post short messages many times a day and the feed has no end. A member sees what happens now and decides on each post in a few seconds.
 Row opens: on the record's own page. A click on a row opens the page of the post. The reply button of a row opens a reply field of one line under the row.
-Related: `communication/forum-list` has a card with a title for each post, and its card opens the post in a pane. `communication/comment-thread` draws the replies. `communication/message-box` is the field where the member writes a post.
+Related: `communication/forum` has a card with a title for each post, and its card opens the page of the post. `communication/comment-thread` draws the replies. `communication/message-box` is the field where the member writes a post.
 
 ## States
 
