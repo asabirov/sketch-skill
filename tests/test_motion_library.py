@@ -6,9 +6,9 @@ ROOT = pathlib.Path(__file__).parents[1]
 
 MOTIONS = ("open", "close", "dismiss", "move-in", "move-out", "layout", "push")
 
-# The three flows that the review of PR 91 asked to calm: the feed page, the forum
+# The two flows that the review of PR 91 asked to calm: the forum
 # page and the assistant question must use a motion whose easing never passes 1.
-FLOW_SKETCHES = ("communication/feed/sketch.html", "communication/forum/sketch.html", "communication/assistant/sketch.html")
+FLOW_SKETCHES = ("communication/forum/sketch.html", "communication/assistant/sketch.html")
 
 
 def easing_of(css, name):
@@ -118,7 +118,7 @@ class MotionLibraryTest(unittest.TestCase):
         self.assertIn("index < keyframes.length - 1", self.js)
         self.assertIn("easing: 'linear'", self.js)
 
-    def test_the_assistant_forum_and_feed_flows_use_a_calm_motion(self):
+    def test_the_assistant_and_forum_flows_use_a_calm_motion(self):
         bad = []
         for rel in FLOW_SKETCHES:
             html = (ROOT / "library" / rel).read_text(encoding="utf-8")

@@ -3,7 +3,7 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a business product where an admin checks who did what and when, for a review or after a problem. A strip of days shows when the account was busy, and the list below gives each action as a sentence.
 Row opens: on the record's own page. A row about a record opens that record. The designer chose it, because the capture did not press a row.
-Related: this log is a permanent record, and no row can be cleared. `settings/settings` is the settings page that holds this page. `communication/feed` is a line of events of one record. `analytics/report-controls` is a row of filters with more parts. `data/date-range-picker` has the same strip of days in its variation day-strip.
+Related: this log is a permanent record, and no row can be cleared. `settings/settings` is the settings page that holds this page. `analytics/report-controls` is a row of filters with more parts. `data/date-range-picker` has the same strip of days in its variation day-strip.
 
 ## States
 

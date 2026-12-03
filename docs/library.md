@@ -1,6 +1,6 @@
 # Pattern library
 
-The library has 158 patterns in 15 categories. A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation.
+The library has 157 patterns in 15 categories. A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation.
 
 Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits the screen. A pattern value is a proposal to the designer, not a design-system token.
 
@@ -56,7 +56,6 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`communication/comment-sort`](../library/communication/comment-sort/) | a product where a post gets many comments, and a reader chooses the order: the oldest first, the newest first, or the most votes first. |
 | [`communication/comment-thread`](../library/communication/comment-thread/) | a product where members discuss one post. A reader follows each line of talk, answers in the right place and reacts without a new comment. |
 | [`communication/conversation-pane`](../library/communication/conversation-pane/) | a chat app where one-to-one and small group conversations get their own page. Use it for a list of conversations beside the open conversation, with a reading pane and a composer. |
-| [`communication/feed`](../library/communication/feed/) | a product where members post short messages many times a day and the feed has no end. A member sees what happens now and decides on each post in a few seconds. |
 | [`communication/forum`](../library/communication/forum/) | a product where each post starts a discussion that members come back to. A member finds a discussion, reads it, answers in it, or starts a new one. |
 | [`communication/message-box`](../library/communication/message-box/) | A person writes a message or a reply in a chat, comment thread, or support conversation. |
 | [`communication/messenger`](../library/communication/messenger/) | an app where a person talks with people, groups and agents in separate chats. The person picks one chat from all their chats, reads it, answers, and goes back to the list. |
