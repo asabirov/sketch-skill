@@ -22,6 +22,10 @@ MARKUP = str.maketrans("", "", "*_~")
 NAME = re.compile(r"(?<![\w/-])([a-z][a-z-]*)/([a-z0-9][a-z0-9-]*)(?![\w/-])")
 # A Patterns entry names the patterns that a template or a part box uses.
 PATTERNS = re.compile(r"Patterns:\s*([^\n<]+)")
+# A complete Patterns entry is category/name, with an optional #state suffix.
+ENTRY = re.compile(r"[a-z][a-z-]*/[a-z0-9][a-z0-9-]*")
+# A backticked name in a Related line names a pattern outright.
+BACKTICKED_NAME = re.compile(r"`([a-z][a-z-]*)/([a-z0-9][a-z0-9-]*)`")
 
 
 def has_source_note(text):
@@ -96,6 +100,38 @@ def names_in_text(text, categories):
             yield f"{match.group(1)}/{match.group(2)}"
 
 
+def backticked_related_names(text):
+    """Yield each backticked category/name in a Related line. A backtick marks
+    a name as a pattern reference, so its category need not be known."""
+    for line in text.splitlines():
+        if line.lstrip().startswith("Related:"):
+            for match in BACKTICKED_NAME.finditer(line):
+                yield f"{match.group(1)}/{match.group(2)}"
+
+
+def patterns_entries(value):
+    """Split a Patterns value into entries; return (names, malformed).
+
+    An entry is category/name with an optional #state suffix. A parenthetical
+    note such as (slot tabs) and an HTML comment closer are not entries. The
+    separators are whitespace, semicolons, commas and the word "and".
+    """
+    value = re.sub(r"\([^)]*\)", " ", value)
+    value = value.replace("<!--", " ").replace("-->", " ")
+    names = []
+    malformed = []
+    for token in re.split(r"\s+and\s+|[\s;,]+", value):
+        token = token.strip(".")
+        if not token:
+            continue
+        core = token.split("#", 1)[0]
+        if not core or not ENTRY.fullmatch(core):
+            malformed.append(token)
+        else:
+            names.append(core)
+    return names, malformed
+
+
 def check_names(root):
     """Fail on a name that has no folder and no map entry.
 
@@ -125,10 +161,13 @@ def check_names(root):
             text = path.read_text(encoding="utf-8")
         except UnicodeDecodeError:
             continue
-        names = set()
+        names = set(names_in_text(text, categories))
+        names.update(backticked_related_names(text))
         for value in PATTERNS.findall(text):
-            names.update(match.group(1) + "/" + match.group(2) for match in NAME.finditer(value))
-        names.update(names_in_text(text, categories))
+            entry_names, malformed = patterns_entries(value)
+            names.update(entry_names)
+            for bad in malformed:
+                findings.append(f"{rel}: malformed Patterns entry {bad}")
         for full in sorted(names):
             if not known_name(full, name_map, root):
                 findings.append(f"{rel}: unknown name {full}")

@@ -154,3 +154,34 @@ class LibraryCheckTests(unittest.TestCase):
                 "Related: `data/nothing` shows a count.\n", encoding="utf-8")
             unmapped = self.module.check_names(repo / "library")
             self.assertTrue(any("unknown name data/nothing" in finding for finding in unmapped))
+
+    def test_rejects_a_backticked_name_with_an_unknown_category_in_a_related_line(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo = pathlib.Path(directory)
+            (repo / "library" / "data" / "sample").mkdir(parents=True)
+            (repo / "library" / "data" / "sample" / "pattern.md").write_text(
+                "Related: `zzz/none` and `chat/chat-list` show a count.\n",
+                encoding="utf-8")
+            findings = self.module.check_names(repo / "library")
+        self.assertTrue(any("unknown name zzz/none" in finding for finding in findings))
+        self.assertTrue(any("unknown name chat/chat-list" in finding for finding in findings))
+
+    def test_rejects_a_patterns_entry_with_an_underscore(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo = pathlib.Path(directory)
+            (repo / "library" / "data").mkdir(parents=True)
+            (repo / "templates").mkdir()
+            (repo / "templates" / "sample.html").write_text(
+                "<!-- Patterns: data/catalog_typo -->", encoding="utf-8")
+            findings = self.module.check_names(repo / "library")
+        self.assertTrue(any("malformed Patterns entry data/catalog_typo" in finding for finding in findings))
+
+    def test_rejects_a_patterns_entry_with_two_slashes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo = pathlib.Path(directory)
+            (repo / "library" / "data").mkdir(parents=True)
+            (repo / "templates").mkdir()
+            (repo / "templates" / "sample.html").write_text(
+                "<!-- Patterns: data/catalog/extra -->", encoding="utf-8")
+            findings = self.module.check_names(repo / "library")
+        self.assertTrue(any("malformed Patterns entry data/catalog/extra" in finding for finding in findings))
