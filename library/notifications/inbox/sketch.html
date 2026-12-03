@@ -60,7 +60,7 @@
   [data-sketch] .inbox_scroll.is-gone { opacity: 0; transform: scale(.98); }
   [data-sketch] .inbox_list { margin: 0; padding: 0; list-style: none; }
   [data-sketch] .inbox_row { position: relative; }
-  [data-sketch] .inbox_row + .inbox_row { border-top: 1px solid var(--sketch-wash); }
+  [data-sketch] .inbox_row:not([hidden]) ~ .inbox_row:not([hidden]) { border-top: 1px solid var(--sketch-wash); }
   [data-sketch] .inbox_row.is-gone { height: 0 !important; opacity: 0; }
   [data-sketch] .inbox_in { display: grid; grid-template-columns: auto minmax(0, 1fr) 8px; align-items: start; gap: 12px; padding: 10px 14px 10px 16px; }
   [data-sketch] .inbox_in > div { display: grid; justify-items: start; gap: 4px; min-width: 0; }
@@ -82,6 +82,9 @@
   [data-sketch] .inbox_row:is(:hover, .is-hover, :focus-within) .inbox_acts { opacity: 1; transform: none; pointer-events: auto; }
   [data-sketch] .inbox_acts :is(.when-unread, .when-read) { display: grid; }
   [data-sketch] .inbox_row.is-read .when-unread, [data-sketch] .inbox_row:not(.is-read) .when-read { display: none; }
+  /* Each row holds the buttons of every view, and the view of its record shows its own set. */
+  [data-sketch] .inbox_set { display: contents; }
+  [data-sketch] .inbox_row:not([data-view="inbox"]) [data-set="inbox"], [data-sketch] .inbox_row:not([data-view="snoozed"]) [data-set="snoozed"], [data-sketch] .inbox_row:not([data-view="archived"]) [data-set="archived"] { display: none; }
   /* The buttons of the bar are small for a pointer, so the bar is as high as the first line. */
   @media (hover: hover) { [data-sketch] .inbox_acts .sketch-icon-button { width: 28px; height: 28px; } }
   /* A touch screen has no pointer, so it shows the bar under the text of each row at all times, with buttons of the full size. */
@@ -202,20 +205,18 @@
       </div>
       <div class="inbox_scroll">
         <ol class="inbox_list">
-          <li class="inbox_row" data-id="access" data-view="inbox" data-kind="request" data-unread data-only="arrival arrival-closed"><div class="inbox_in"><span class="sketch-avatar" aria-hidden="true">AN</span>
-            <div><p class="inbox_title"><button type="button" class="inbox_link" data-sketch-toast="Opens the page of the record (sample)">Access to Reports</button><time class="sketch-muted">Now</time></p><p>Ada Novak asked for access</p><p class="inbox_buttons"><button type="button" class="sketch-button" data-sketch-toast="Gives the access (sample)">Give access</button><button type="button" class="sketch-button secondary" data-sketch-toast="Refuses the request (sample)">Refuse</button></p></div></div></li>
-          <li class="inbox_row" data-id="plan" data-view="inbox" data-kind="mention" data-unread data-not="row-snoozed empty"><div class="inbox_in"><span class="sketch-avatar" aria-hidden="true">ML</span>
+          <li class="inbox_row" data-id="access" data-kind="request" data-unread><div class="inbox_in"><span class="sketch-avatar" aria-hidden="true">AN</span>
+            <div><p class="inbox_title"><button type="button" class="inbox_link" data-sketch-toast="Opens the page of the record (sample)">Access to Reports</button><time class="sketch-muted">Now</time></p><p>Ada Novak asked for access</p><p class="inbox_buttons"><button type="button" class="sketch-button" data-sketch-toast="Gives the access (sample)">Give access</button><button type="button" class="sketch-button secondary" data-sketch-toast="Refuses the request (sample)">Refuse</button></p><p class="sketch-muted inbox_until" data-until hidden><i data-glyph="clock"></i><span></span></p></div></div></li>
+          <li class="inbox_row" data-id="plan" data-kind="mention" data-unread><div class="inbox_in"><span class="sketch-avatar" aria-hidden="true">ML</span>
             <div><p class="inbox_title"><button type="button" class="inbox_link" data-sketch-toast="Opens the page of the record (sample)">Plan for June</button><time class="sketch-muted">3 min</time></p><p>Mara Lindqvist mentioned you</p><p class="sketch-muted inbox_until" data-until hidden><i data-glyph="clock"></i><span></span></p></div></div></li>
-          <li class="inbox_row" data-id="nord" data-view="inbox" data-kind="request" data-unread data-not="empty"><div class="inbox_in"><span class="sketch-avatar" aria-hidden="true">TV</span>
+          <li class="inbox_row" data-id="nord" data-kind="request" data-unread><div class="inbox_in"><span class="sketch-avatar" aria-hidden="true">TV</span>
             <div><p class="inbox_title"><button type="button" class="inbox_link" data-sketch-toast="Opens the page of the record (sample)">Order of Nord Print</button><time class="sketch-muted">12 min</time></p><p>Tomas Vidal asked you to approve it</p><p class="inbox_buttons"><button type="button" class="sketch-button" data-sketch-toast="Approves the order (sample)">Approve</button><button type="button" class="sketch-button secondary" data-sketch-toast="Opens the order (sample)">Open the order</button></p><p class="sketch-muted inbox_until" data-until hidden><i data-glyph="clock"></i><span></span></p></div></div></li>
-          <li class="inbox_row" data-id="may" data-view="inbox" data-kind="job" data-unread data-not="empty"><div class="inbox_in"><span class="sketch-avatar square" aria-hidden="true">EX</span>
+          <li class="inbox_row" data-id="may" data-kind="job" data-unread><div class="inbox_in"><span class="sketch-avatar square" aria-hidden="true">EX</span>
             <div><p class="inbox_title"><button type="button" class="inbox_link" data-sketch-toast="Opens the page of the record (sample)">Orders of May</button><time class="sketch-muted">1 h</time></p><p>The export is ready</p><p class="inbox_buttons"><button type="button" class="sketch-button" data-sketch-toast="Downloads the file (sample)">Download</button></p><p class="sketch-muted inbox_until" data-until hidden><i data-glyph="clock"></i><span></span></p></div></div></li>
-          <li class="inbox_row" data-id="days" data-view="inbox" data-kind="request" data-not="empty"><div class="inbox_in"><span class="sketch-avatar" aria-hidden="true">JB</span>
+          <li class="inbox_row" data-id="days" data-kind="request"><div class="inbox_in"><span class="sketch-avatar" aria-hidden="true">JB</span>
             <div><p class="inbox_title"><button type="button" class="inbox_link" data-sketch-toast="Opens the page of the record (sample)">3 days off</button><time class="sketch-muted">Yesterday</time></p><p>Jonas Berg approved your request</p><p class="sketch-muted inbox_until" data-until hidden><i data-glyph="clock"></i><span></span></p></div></div></li>
-          <li class="inbox_row" data-id="plan-snoozed" data-view="snoozed" data-kind="mention" data-unread data-only="view-snoozed"><div class="inbox_in"><span class="sketch-avatar" aria-hidden="true">ML</span>
-            <div><p class="inbox_title"><button type="button" class="inbox_link" data-sketch-toast="Opens the page of the record (sample)">Plan for June</button></p><p>Mara Lindqvist mentioned you</p><p class="sketch-muted inbox_until"><i data-glyph="clock"></i>Snoozed for 56 min</p></div></div></li>
-          <li class="inbox_row" data-id="domain" data-view="archived" data-kind="request" data-only="view-archived"><div class="inbox_in"><span class="sketch-avatar" aria-hidden="true">AN</span>
-            <div><p class="inbox_title"><button type="button" class="inbox_link" data-sketch-toast="Opens the page of the record (sample)">Renew the domain</button><time class="sketch-muted">2 days</time></p><p>Ada Novak gave you this task</p></div></div></li>
+          <li class="inbox_row" data-id="domain" data-kind="request"><div class="inbox_in"><span class="sketch-avatar" aria-hidden="true">AN</span>
+            <div><p class="inbox_title"><button type="button" class="inbox_link" data-sketch-toast="Opens the page of the record (sample)">Renew the domain</button><time class="sketch-muted">2 days</time></p><p>Ada Novak gave you this task</p><p class="sketch-muted inbox_until" data-until hidden><i data-glyph="clock"></i><span></span></p></div></div></li>
         </ol>
         <div class="inbox_none" hidden><div class="inbox_ghosts" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div><p class="sketch-muted">No notifications here</p></div>
       </div>
@@ -237,13 +238,13 @@
     </div>
     <div class="sketch-frame inbox_menu" data-name="view" role="menu" aria-label="View" hidden>
       <button type="button" class="inbox_item" role="menuitemradio" data-view="inbox" data-go="panel-open">Unread and read<span class="sketch-spacer"></span><i data-icon="check"></i></button>
-      <button type="button" class="inbox_item" role="menuitemradio" data-view="unread" data-act="unread-only">Unread only<span class="sketch-spacer"></span><i data-icon="check"></i></button>
+      <button type="button" class="inbox_item" role="menuitemradio" data-view="unread" data-go="panel-open">Unread only<span class="sketch-spacer"></span><i data-icon="check"></i></button>
       <button type="button" class="inbox_item" role="menuitemradio" data-view="snoozed" data-go="view-snoozed">Snoozed<span class="sketch-spacer"></span><i data-icon="check"></i></button>
       <button type="button" class="inbox_item" role="menuitemradio" data-view="archived" data-go="view-archived">Archived<span class="sketch-spacer"></span><i data-icon="check"></i></button>
     </div>
     <div class="sketch-frame inbox_menu" data-name="more" role="menu" aria-label="More actions" hidden>
-      <button type="button" class="inbox_item" role="menuitem" data-go="all-read"><i data-glyph="check-all"></i>Mark all as read</button>
-      <button type="button" class="inbox_item" role="menuitem" data-go="empty"><i data-icon="archive"></i>Archive all</button>
+      <button type="button" class="inbox_item" role="menuitem" data-act="read-all" data-go="all-read"><i data-glyph="check-all"></i>Mark all as read</button>
+      <button type="button" class="inbox_item" role="menuitem" data-act="archive-all" data-go="empty"><i data-icon="archive"></i>Archive all</button>
       <button type="button" class="inbox_item" role="menuitem" data-act="archive-read"><i data-icon="archive"></i>Archive read</button>
     </div>
     <div class="sketch-frame inbox_menu" data-name="snooze" role="menu" aria-label="Snooze" hidden>
@@ -270,29 +271,49 @@
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const ms = value => still.matches ? 0 : value;
   const view_of = state => ({'view-snoozed': 'snoozed', 'view-archived': 'archived'})[state] || 'inbox';
-  // The buttons of a row, for each view.
-  const row_buttons = {
-    inbox: '<button type="button" class="sketch-icon-button" data-act="read"><span class="when-unread"><i data-icon="check"></i></span><span class="when-read"><i data-glyph="unread"></i></span></button><button type="button" class="sketch-icon-button" aria-label="Snooze" data-tip="Snooze" aria-haspopup="menu" aria-expanded="false" data-menu="snooze"><i data-glyph="clock"></i></button><button type="button" class="sketch-icon-button" aria-label="Archive" data-tip="Archive" data-act="remove"><i data-icon="archive"></i></button>',
-    snoozed: '<button type="button" class="sketch-icon-button" aria-label="Unsnooze" data-tip="Unsnooze" data-act="remove"><i data-glyph="unsnooze"></i></button>',
-    archived: '<button type="button" class="sketch-icon-button" aria-label="Unarchive" data-tip="Unarchive" data-act="remove"><i data-glyph="unarchive"></i></button>',
+  // The buttons of a row: each view shows its own set.
+  const set = (view, buttons) => `<span class="inbox_set" data-set="${view}">${buttons}</span>`;
+  const row_buttons =
+    set('inbox', '<button type="button" class="sketch-icon-button" data-act="read"><span class="when-unread"><i data-icon="check"></i></span><span class="when-read"><i data-glyph="unread"></i></span></button><button type="button" class="sketch-icon-button" aria-label="Snooze" data-tip="Snooze" aria-haspopup="menu" aria-expanded="false" data-menu="snooze"><i data-glyph="clock"></i></button><button type="button" class="sketch-icon-button" aria-label="Archive" data-tip="Archive" data-act="remove"><i data-icon="archive"></i></button>')
+    + set('snoozed', '<button type="button" class="sketch-icon-button" aria-label="Unsnooze" data-tip="Unsnooze" data-act="remove"><i data-glyph="unsnooze"></i></button>')
+    + set('archived', '<button type="button" class="sketch-icon-button" aria-label="Unarchive" data-tip="Unarchive" data-act="remove"><i data-glyph="unarchive"></i></button>');
+  // One list of records is the source of truth. A record has its own fields: arrived, view ("inbox", "snoozed" or "archived"), read and until.
+  // Each view, each filter, the count and the dot of the inbox button are drawn from the list. An action changes only the fields of the records, then each state is drawn again.
+  const start_records = () => ({
+    access: {arrived: false, view: 'inbox', read: false},
+    plan: {arrived: true, view: 'inbox', read: false},
+    nord: {arrived: true, view: 'inbox', read: false},
+    may: {arrived: true, view: 'inbox', read: false},
+    days: {arrived: true, view: 'inbox', read: true},
+    domain: {arrived: true, view: 'archived', read: true},
+  });
+  // The filters sit beside the records: the tab, and the unread-only choice of the view menu.
+  const start_filters = () => ({kind: '', unread_only: false});
+  let records = start_records(), filters = start_filters();
+  const each_record = run => Object.entries(records).forEach(([id, record]) => run(record, id));
+  const snooze = (record, until) => { record.view = 'snoozed'; record.until = until; };
+  const read_all = () => each_record(record => { if (record.arrived && record.view === 'inbox') record.read = true; });
+  const archive_all = () => each_record(record => { if (record.arrived && record.view === 'inbox') record.view = 'archived'; });
+  const archive_read = () => each_record(record => { if (record.arrived && record.view === 'inbox' && record.read) record.view = 'archived'; });
+  // A state that a person opens from outside the page starts from its own records. A control of the page keeps the records.
+  const scenarios = {
+    'row-read': () => { records.plan.read = true; },
+    'row-snoozed': () => snooze(records.plan, 'Snoozed until Thu 10:10'),
+    'view-snoozed': () => snooze(records.plan, 'Snoozed for 56 min'),
+    'all-read': read_all,
+    'closed-read': read_all,
+    empty: archive_all,
+    arrival: () => { records.access.arrived = true; },
+    'arrival-closed': () => { records.access.arrived = true; },
+    'tab-chosen': () => { filters.kind = 'mention'; },
   };
-  // A row keeps its view in every state, so archiving or snoozing it in one state moves it in the others too.
-  // The view of a row is "inbox", "snoozed" or "archived". A snoozed row also keeps the time until which it sleeps.
-  const row_views = {};
-  const row_until = {};
-  document.getElementById('inbox_page').content.querySelectorAll('.inbox_row[data-id]').forEach(row => { row_views[row.dataset.id] = row.dataset.view; });
-  const render_row = row => {
-    if (!row.dataset.id) return;
-    row.dataset.view = row_views[row.dataset.id] || row.dataset.view;
-    const until = row.querySelector('[data-until]'), time = row.querySelector('.inbox_title time');
-    if (row.dataset.view === 'snoozed' && until) {
-      until.hidden = false;
-      until.querySelector('span').textContent = row_until[row.dataset.id] || 'Snoozed';
-      if (time) time.hidden = true;
-    } else if (until) {
-      until.hidden = true;
-      if (time) time.hidden = false;
-    }
+  const start_state = state => { records = start_records(); filters = start_filters(); scenarios[state]?.(); };
+  // A control of the page opens a state with open_state, so the records stay.
+  let opened = '';
+  const open_state = state => {
+    if (shown_section().dataset.state === state) return;
+    opened = state;
+    location.hash = state;
   };
   // replay(part, before, after): the part takes the look of before() with no motion, then the look of after() with its motion.
   const replay = (part, before, after) => { part.classList.add('is-still'); before(); void part.offsetWidth; part.classList.remove('is-still'); after(); };
@@ -307,64 +328,67 @@
     button.setAttribute('aria-label', name);
     button.dataset.tip = name;
   };
-  // The count on the first tab, the dot on the inbox button and the empty list follow the rows.
+  // Draw one section from the records: the fields of each row, the filter of the view, the count on the first tab, the dot on the inbox button and the empty list.
   const sync = (section, moves = true) => {
-    const tab = section.querySelector('.inbox_tabs [aria-selected="true"]'), kind = tab ? tab.dataset.kind : '';
-    const view = view_of(section.dataset.state), unread_only = section.dataset.unreadOnly === 'on';
-    const rows = [...section.querySelectorAll('.inbox_row')];
-    rows.forEach(row => { row.hidden = row.dataset.view !== view || (Boolean(kind) && row.dataset.kind !== kind) || (unread_only && row.classList.contains('is-read')); });
-    const unread = rows.filter(row => row.dataset.view === view && !row.classList.contains('is-read')).length;
+    const view = view_of(section.dataset.state), rows = [...section.querySelectorAll('.inbox_row')];
+    section.querySelectorAll('.inbox_tabs [role="tab"]').forEach(tab => tab.setAttribute('aria-selected', String(tab.dataset.kind === filters.kind)));
+    rows.forEach(row => {
+      const record = records[row.dataset.id], until = row.querySelector('[data-until]'), time = row.querySelector('.inbox_title time');
+      row.dataset.view = record.view;
+      row.classList.toggle('is-read', record.read);
+      name_read(row);
+      if (record.view === 'snoozed') until.querySelector('span').textContent = record.until || 'Snoozed';
+      until.hidden = record.view !== 'snoozed';
+      if (time) time.hidden = record.view === 'snoozed';
+      row.hidden = !record.arrived || record.view !== view || (Boolean(filters.kind) && row.dataset.kind !== filters.kind) || (filters.unread_only && record.read);
+    });
+    const unread_in = name => Object.values(records).filter(record => record.arrived && record.view === name && !record.read).length;
+    const unread = unread_in(view);
     const count = section.querySelector('.inbox_count'), digit = count.firstElementChild;
-    if (count.dataset.unread !== String(unread)) {
+    // Without motion the count takes its final look at once. With motion it rolls or leaves.
+    if (!moves) {
+      count.dataset.unread = unread;
+      if (unread) digit.textContent = unread;
+      count.hidden = !unread;
+      count.classList.remove('is-gone');
+    } else if (count.dataset.unread !== String(unread)) {
       count.dataset.unread = unread;
       if (unread) {
         digit.textContent = unread;
         count.hidden = false;
         count.classList.remove('is-gone');
-        if (moves) come(digit);
-      } else if (moves && !count.hidden) {
+        come(digit);
+      } else if (!count.hidden) {
         count.classList.add('is-gone');
-        later(() => { count.hidden = true; }, 120);
+        setTimeout(() => { if (count.dataset.unread === '0') count.hidden = true; }, ms(120));
       } else count.hidden = true;
     }
-    if (view_of(section.dataset.state) === 'inbox') {
-      section.querySelector('.inbox_mark').hidden = !unread;
-      section.querySelector('.inbox_button').setAttribute('aria-label', unread ? 'Inbox, unread' : 'Inbox');
-    }
+    section.querySelector('.inbox_mark').hidden = !unread_in('inbox');
+    section.querySelector('.inbox_button').setAttribute('aria-label', unread_in('inbox') ? 'Inbox, unread' : 'Inbox');
     const none = section.querySelector('.inbox_none'), empty = !rows.some(row => !row.hidden);
     if (empty && none.hidden && moves) { none.hidden = false; come(none.firstElementChild); come(none.lastElementChild); }
     none.hidden = !empty;
+    sync_view(section);
   };
   // The check mark of the view menu follows the view of the section, or the unread-only filter when it is on.
   const sync_view = section => {
-    const unread = section.dataset.unreadOnly === 'on';
-    section.querySelectorAll('[data-view]').forEach(item => item.setAttribute('aria-checked', String(unread ? item.dataset.view === 'unread' : item.dataset.view === view_of(section.dataset.state))));
+    section.querySelectorAll('.inbox_item[data-view]').forEach(item => item.setAttribute('aria-checked', String(filters.unread_only ? item.dataset.view === 'unread' : item.dataset.view === view_of(section.dataset.state))));
   };
-  // A moved row keeps its new view in every state, and each section filters again.
-  const apply_views = () => state_sections.forEach(section => {
-    section.querySelectorAll('.inbox_row').forEach(render_row);
-    sync(section, section === shown_section());
-    sync_view(section);
-  });
+  // Each action changes the records and then draws each state again. Only the shown state moves.
+  const apply_views = (moves = true) => state_sections.forEach(section => sync(section, moves && section === shown_section()));
   // Copy the template into each state, and give each row its dot and its buttons.
   state_sections.forEach(section => {
-    const state = section.dataset.state, view = view_of(state);
+    const state = section.dataset.state;
     section.innerHTML = document.getElementById('inbox_page').innerHTML.replaceAll('__state__', state);
     section.querySelectorAll('[data-only], [data-not]').forEach(part => {
       if (part.dataset.only ? !names(part.dataset.only).includes(state) : names(part.dataset.not).includes(state)) part.remove();
     });
     const box = section.querySelector('.inbox_box');
     if (names(box.dataset.openIn).includes(state)) { box.setAttribute('data-open', ''); section.dataset.panel = ''; }
-    section.querySelectorAll('.inbox_row').forEach((row, at) => {
-      const read = !row.hasAttribute('data-unread') || ['all-read', 'closed-read'].includes(state) || (state === 'row-read' && at === 0);
-      row.classList.toggle('is-read', read);
+    section.querySelectorAll('.inbox_row').forEach(row => {
       row.querySelector('.inbox_in').insertAdjacentHTML('beforeend', '<span class="inbox_dot" role="img" aria-label="Unread"></span>');
-      row.insertAdjacentHTML('beforeend', `<div class="inbox_acts">${row_buttons[view]}</div>`);
-      name_read(row);
-      render_row(row);
+      row.insertAdjacentHTML('beforeend', `<div class="inbox_acts">${row_buttons}</div>`);
     });
-    sync_view(section);
-    if (state === 'tab-chosen') section.querySelectorAll('[role="tab"]').forEach((tab, at) => tab.setAttribute('aria-selected', String(at === 1)));
     // The month of the custom time: 30 days, and the first day is a Wednesday.
     section.querySelector('.inbox_days').innerHTML = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(day => `<span class="sketch-muted" aria-hidden="true">${day}</span>`).join('') + '<span></span><span></span>'
       + Array.from({length: 30}, (_, day) => `<button type="button" aria-pressed="false">${day + 1}</button>`).join('');
@@ -401,13 +425,13 @@
   const choose_tab = section => {
     const scroll = section.querySelector('.inbox_list_page .inbox_scroll');
     scroll.classList.add('is-gone');
-    later(() => { sync(section, false); scroll.classList.remove('is-gone'); }, 120);
+    later(() => { apply_views(false); scroll.classList.remove('is-gone'); }, 120);
   };
   // The panel that closes in place sends the sketch to the closed state. The inbox button of a closed state opens the state with the panel.
   const sync_panel = () => {
     const section = shown_section(), box = section.querySelector('.inbox_box');
-    if ('panel' in section.dataset && box.hidden) later(() => { location.hash = section.dataset.back || 'closed'; }, 150);
-    else if (!('panel' in section.dataset) && !box.hidden) location.hash = section.dataset.opens || 'panel-open';
+    if ('panel' in section.dataset && box.hidden) later(() => open_state(section.dataset.back || 'closed'), 150);
+    else if (!('panel' in section.dataset) && !box.hidden) open_state(section.dataset.opens || 'panel-open');
   };
   document.addEventListener('click', event => {
     const section = shown_section(), target = event.target;
@@ -424,29 +448,29 @@
       return;
     }
     if (act && act.dataset.act === 'custom') { open_menu(section, 'custom', menu.opener); return; }
+    // A choice of the view menu sets the unread-only filter. "Unread and read" and "Unread only" open the inbox view.
+    const view_item = target.closest('.inbox_item[data-view]');
+    if (view_item) filters.unread_only = view_item.dataset.view === 'unread';
+    // Each action below changes only the fields of the records. Then each state is drawn again.
+    const kind = act && act.dataset.act;
+    if (kind === 'read-all') read_all();
+    if (kind === 'archive-all') archive_all();
+    if (kind === 'archive-read') archive_read();
+    if (kind === 'read') { const record = records[row.dataset.id]; record.read = !record.read; }
+    if (row && ['remove', 'snooze-to'].includes(kind)) {
+      const record = records[row.dataset.id], until = act.querySelector('.sketch-muted')?.textContent;
+      if (kind === 'snooze-to') snooze(record, until ? `Snoozed until ${until}` : 'Snoozed');
+      else { record.view = record.view === 'inbox' ? 'archived' : 'inbox'; delete record.until; }
+    }
     if (go) {
-      // "Unread and read" opens the inbox view. In the inbox view it also turns the unread-only filter off.
-      if (go.dataset.go === section.dataset.state) { delete section.dataset.unreadOnly; sync(section); sync_view(section); close_menus(section); }
-      else location.hash = go.dataset.go;
+      close_menus(section, false);
+      apply_views();
+      open_state(go.dataset.go);
       return;
     }
-    if (act && act.dataset.act === 'read') { row.classList.toggle('is-read'); name_read(row); sync(section); return; }
-    if (act && act.dataset.act === 'unread-only') { section.dataset.unreadOnly = 'on'; sync(section); sync_view(section); }
-    if (act && act.dataset.act === 'archive-read') section.querySelectorAll('.inbox_row.is-read').forEach(read => { if (read.dataset.id) row_views[read.dataset.id] = 'archived'; else read.remove(); });
-    if (act && ['remove', 'snooze-to'].includes(act.dataset.act) && row) {
-      const view = view_of(section.dataset.state);
-      const dest = act.dataset.act === 'snooze-to' ? 'snoozed' : (view === 'inbox' ? 'archived' : 'inbox');
-      if (row.dataset.id) {
-        row_views[row.dataset.id] = dest;
-        const until = act.querySelector('.sketch-muted')?.textContent;
-        if (dest === 'snoozed') row_until[row.dataset.id] = until ? `Snoozed until ${until}` : 'Snoozed';
-        else delete row_until[row.dataset.id];
-        apply_views();
-      } else row.remove();
-    }
     if (act || target.closest('[data-close]') || !menu) close_menus(section, Boolean(menu));
-    if (act && !['remove', 'snooze-to'].includes(act.dataset.act)) sync(section);
-    if (target.closest('.inbox_tabs [role="tab"]')) choose_tab(section);
+    if (target.closest('.inbox_tabs [role="tab"]')) { filters.kind = target.closest('[role="tab"]').dataset.kind; choose_tab(section); }
+    else apply_views();
     sync_panel();
   });
   // Escape closes an open menu first. Then the kit closes the panel. The arrow keys move in a menu.
@@ -468,7 +492,11 @@
     last_state = state;
     timers.forEach(clearTimeout);
     timers = [];
-    const box = section.querySelector('.inbox_box'), first = section.querySelector('.inbox_row'), count = section.querySelector('.inbox_count');
+    // A state that the person opens from outside starts from its own records.
+    if (opened !== state) start_state(state);
+    opened = '';
+    apply_views(false);
+    const box = section.querySelector('.inbox_box'), first = section.querySelector('.inbox_row:not([hidden])'), count = section.querySelector('.inbox_count');
     const row_button = name => first.querySelector(`[data-menu="${name}"]`);
     if (state === 'panel-open' && was_closed) come(box);
     if (state === 'row-hover') replay(first, () => first.classList.remove('is-hover'), () => first.classList.add('is-hover'));
@@ -504,6 +532,5 @@
   };
   addEventListener('hashchange', play_state);
   initSketch();
-  state_sections.forEach(section => sync(section, false));
   play_state();
 </script>
