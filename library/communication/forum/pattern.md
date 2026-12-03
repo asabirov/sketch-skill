@@ -42,6 +42,7 @@ Each motion with a name is a motion of the kit's motion library. The source is a
 - Long title: the title wraps on a card and on the page.
 - Picture and video: a card shows a small box for a picture, and a small box with a play mark for a video. The page shows the picture at the width of the text.
 - Many comments: the page shows the 3 newest comments and loads the earlier ones in groups of 10. The focus goes to the same button, or to the first comment after the last group.
+- An unsent comment: each post keeps its own unsent comment. The comment stays when the member goes back to the list and opens the same post again, and only Send clears it.
 - A tag with no post: a heading names the tag, and a button starts the first post.
 - The form of a new post: the owner found a message field that was wider than the form in round `rev_8b8c32be5ec2`. Each field now has a visible label and its own frame inside the frame of the form.
 - Narrow screen: at 390 px the search field and the New post button share one line, the sort control and the tags wrap to two rows, and each card takes the full width. The page of the post takes the place of the list at every width, so the member reads one thing at a time.

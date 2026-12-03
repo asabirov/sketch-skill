@@ -275,6 +275,7 @@
       <div class="sketch-row"><span class="sketch-avatar" aria-hidden="true">${safe(initials(post.author))}</span><b>${safe(post.author)}</b><span class="sketch-muted">${age(post.posted)}</span></div>
       <div class="forum_text">${post.text.map(line => `<p>${safe(line)}</p>`).join('')}</div>
       ${post.media ? `<div class="sketch-placeholder forum_media" role="img" aria-label="${post.media}">${post.media === 'Video' ? '<i data-glyph="play"></i>' : 'Picture'}</div>` : ''}`;
+    comment_text.value = post.draft || '';
     follow.setAttribute('aria-pressed', Boolean(post.followed));
     follow.lastElementChild.textContent = post.followed ? 'Following' : 'Follow';
     part('send_hint').textContent = `${mac ? 'Cmd' : 'Ctrl'}+Enter sends`;
@@ -300,7 +301,6 @@
   function go_to_post(id) {
     view = { ...view, page: 'post', post: id, note: '', top: scrollY };
     open_post().fresh = 0;
-    comment_text.value = '';
     show();
     scrollTo(0, 0);
     play_motion(part('post'), 'layout');
@@ -346,7 +346,7 @@
     post.active = 0;
     post.followed = true;
     view.note = 'comment';
-    comment_text.value = '';
+    post.draft = '';
     show();
     const row = part('comments').lastElementChild;
     play_motion(row, 'layout');
@@ -389,6 +389,7 @@
       const post = open_post();
       if (post.thread.at(-1).author !== me) post.thread.push({ author: me, age: 0, text: 'I can take the 6 stops in the north on Friday.' });
       post.followed = true;
+      post.draft = '';
       view.note = 'comment';
     }
     if (state === 'new-post') view.page = 'new';
@@ -417,12 +418,12 @@
     else if (on('earlier')) load_earlier();
     else if (on('send')) send_comment();
     else if (on('like')) { const row = on('like').closest('li'), comment = row.comment; comment.liked = !comment.liked; on('like').setAttribute('aria-pressed', comment.liked); on('like').lastElementChild.textContent = (comment.likes || 0) + (comment.liked ? 1 : 0) || ''; play_motion(on('like'), 'push'); }
-    else if (on('reply')) { comment_text.value = `@${on('reply').dataset.reply} ` + comment_text.value; app.querySelector('[data-send]').disabled = !comment_text.value.trim(); comment_text.focus(); }
+    else if (on('reply')) { comment_text.value = `@${on('reply').dataset.reply} ` + comment_text.value; open_post().draft = comment_text.value; app.querySelector('[data-send]').disabled = !comment_text.value.trim(); comment_text.focus(); }
   });
   app.addEventListener('input', event => {
     if (event.target === search_field) change_list({ query: search_field.value });
     if (event.target === new_title) part('new').querySelector('[data-post]').disabled = !new_title.value.trim();
-    if (event.target === comment_text) part('post').querySelector('[data-send]').disabled = !comment_text.value.trim();
+    if (event.target === comment_text) { open_post().draft = comment_text.value; part('post').querySelector('[data-send]').disabled = !comment_text.value.trim(); }
   });
   sort_field.addEventListener('change', () => change_list({ sort: sort_field.value }));
   // A sandboxed frame does not send the submit event. So each button and each key calls its code direct.
