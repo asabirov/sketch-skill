@@ -3,8 +3,12 @@
   Best for: a business account that needs several steps over days or weeks before a change is complete, where some steps wait for the provider and not for the person. A card on the home page says what is done, what happens now and what comes next.
   Row opens: no rows. The card holds steps, and it holds no records.
   Related: account/email-code-signup and account/live-preview-signup are the steps of a sign-up in one sitting. analytics/dashboard-grid is the home page that holds the card above its other cards.
-  Transition values, from transitions.json: the file has no record. The tooltip and the body of the card show and go at once, 0 ms. estimated.
-  New components, for a later kit issue: sketch-tooltip, sketch-button quiet, glyphs bank and arrow-to-bar.
+  The card has each end of a step: the provider works, the provider needs the person, the person acts, the action runs, the action fails, each step is done, and the card is removed.
+  It also has the load of the steps and a load that fails. The sketch cannot fail, so needs-action, step-error and load-error open only from their address.
+  Transition values, from transitions.json. The capture has one still picture, so each value is the designer's choice.
+  - loading: each grey block fades in and out, steps_pulse 1600 ms, ease-in-out. estimated. With reduced motion, the blocks stay still.
+  - The tooltip, the body of the card and each other change show and go at once, 0 ms. estimated.
+  New components, for a later kit issue: sketch-tooltip, sketch-button quiet, steps_alert, glyphs bank and arrow-to-bar.
   No value in this file is a design-system token.
 -->
 <html lang="en">
@@ -44,42 +48,61 @@
   [data-sketch] .steps_detail ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
   [data-sketch] .steps_detail li { display: flex; gap: 12px; }
   [data-sketch] .steps_detail li .sketch-icon { flex: none; color: var(--sketch-muted); }
+  /* A step that needs the person has a warning icon in its mark. */
+  [data-sketch] .steps_list li[data-step="problem"] .sketch-icon { width: 16px; height: 16px; }
+  [data-sketch] .steps_detail:focus-visible { outline-offset: 8px; }
+  /* A text with the class steps_quiet is only for a screen reader. */
+  [data-sketch] .steps_quiet { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* New component: steps_alert. One line that says what failed, with a warning icon, directly above the action that repairs it. */
+  [data-sketch] .steps_alert { display: flex; align-items: start; gap: 8px; margin: 0; padding: 8px 12px; background: var(--sketch-wash); }
+  [data-sketch] .steps_alert .sketch-icon { flex: none; margin-top: 2px; }
+  /* The load of the steps: grey blocks in the places of the steps and of the text. */
+  [data-sketch] .steps_block { display: block; height: 12px; background: color-mix(in srgb, var(--sketch-ink) 14%, var(--sketch-page)); }
+  [data-sketch] .steps_list .steps_block:first-child { flex: none; width: 26px; height: 26px; border-radius: 50%; }
+  [data-sketch] .steps_list .steps_block:last-child { flex: 1; max-width: 140px; margin-top: 7px; }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .steps_block { animation: steps_pulse 1600ms ease-in-out infinite; }
+  }
+  @keyframes steps_pulse { 50% { opacity: .4; } }
   @media (min-width: 820px) {
     [data-sketch] .steps_body { grid-template-columns: 200px minmax(0, 1fr); gap: 0; }
     [data-sketch] .steps_detail { padding: 0 0 0 40px; border-top: 0; border-left: 1px solid var(--sketch-wash); }
   }
 </style>
 <body data-sketch>
-<!-- The page script copies the template into each state. -->
+<!-- The page script copies the template into each state. A part with data-only stays only in the states that it names. -->
 <section data-state="current-step" data-template="page"></section>
 <section data-state="info-open" data-template="page"></section>
 <section data-state="hidden" data-template="page"></section>
+<section data-state="needs-action" data-template="page"></section>
+<section data-state="your-step" data-template="page"></section>
+<section data-state="step-running" data-template="page"></section>
+<section data-state="step-error" data-template="page"></section>
 <section data-state="all-done" data-template="page"></section>
+<section data-state="removed" data-template="page"></section>
+<section data-state="loading" data-template="page"></section>
+<section data-state="load-error" data-template="page"></section>
 
 <template id="page">
-  <main class="sketch-main">
+  <main class="sketch-main" tabindex="-1">
     <div class="sketch-placeholder" style="min-height:44px">Top bar. Pattern: layouts/app-frame</div>
-    <section class="sketch-panel sketch-frame steps_card" aria-labelledby="steps_title___state__">
+    <section class="sketch-panel sketch-frame steps_card" aria-labelledby="steps_title___state__" data-only="current-step info-open hidden needs-action your-step step-running step-error all-done loading load-error">
       <div class="steps_head">
         <h2><span id="steps_title___state__">Move to the new payment partner</span>
-          <span class="sketch-tooltip-anchor" data-only="current-step info-open hidden">
+          <span class="sketch-tooltip-anchor" data-only="current-step info-open hidden needs-action your-step step-running step-error loading load-error">
             <button type="button" class="sketch-icon-button" aria-label="About this change" aria-describedby="info___state__" data-sketch-toast="Opens the help page (sample)"><i data-icon="info"></i></button>
             <span class="sketch-tooltip" role="tooltip" id="info___state__" data-open-in="info-open">Click to read about the move</span>
           </span>
         </h2>
-        <span class="sketch-muted" data-only="hidden">Step 2 of 4</span>
+        <span class="sketch-muted" data-only="hidden" data-fold-line>Step 2 of 4</span>
         <span class="sketch-spacer"></span>
-        <button type="button" class="sketch-button quiet" data-go="hidden" aria-expanded="true" data-only="current-step info-open all-done">Hide<i data-icon="chevron-up"></i></button>
-        <button type="button" class="sketch-button quiet" data-go="current-step" aria-expanded="false" data-only="hidden">Show<i data-icon="chevron-down"></i></button>
+        <button type="button" class="sketch-button quiet" data-do="hide" aria-expanded="true" data-only="current-step info-open needs-action your-step step-running step-error all-done loading load-error">Hide<i data-icon="chevron-up"></i></button>
+        <button type="button" class="sketch-button quiet" data-do="show" aria-expanded="false" data-only="hidden">Show<i data-icon="chevron-down"></i></button>
       </div>
+      <!-- The provider works on step 2. The person has nothing to do, so the text has no button. -->
       <div class="steps_body" data-only="current-step info-open">
-        <ol class="steps_list" aria-label="Steps">
-          <li data-step="done"><span><i data-icon="check"></i></span><span>Get started</span></li>
-          <li aria-current="step"><span>2</span><span>We check your details</span></li>
-          <li><span>3</span><span>Move open payments</span></li>
-          <li><span>4</span><span>Move the rest</span></li>
-        </ol>
-        <div class="steps_detail">
+        <ol class="steps_list" aria-label="Steps" data-current="2"></ol>
+        <div class="steps_detail" tabindex="-1">
           <p>We are checking your details now. When the check is complete (2 to 3 weeks), we will:</p>
           <ul>
             <li><i data-glyph="bank"></i><span>Open your first account at the new partner.</span></li>
@@ -87,16 +110,51 @@
           </ul>
         </div>
       </div>
+      <!-- The provider cannot complete step 2 without the person. -->
+      <div class="steps_body" data-only="needs-action">
+        <ol class="steps_list" aria-label="Steps" data-current="2" data-problem></ol>
+        <div class="steps_detail" tabindex="-1">
+          <p class="steps_alert" role="alert"><i data-icon="warning"></i><span>We could not check your details. The company address does not match the public register.</span></p>
+          <p>The check starts again when you update the address. It then takes 2 to 3 weeks.</p>
+          <div><button type="button" class="sketch-button" data-sketch-toast="Opens the company details (sample)">Update the address</button></div>
+        </div>
+      </div>
+      <!-- Step 4 waits for the person. One button starts it. The same text stays while the step runs and after it fails. -->
+      <div class="steps_body" data-only="your-step step-running step-error">
+        <ol class="steps_list" aria-label="Steps" data-current="4"></ol>
+        <div class="steps_detail" tabindex="-1">
+          <p>Your open payments are at the new partner. Move your other accounts to complete the change. The move takes about 1 minute, and no payment stops.</p>
+          <p class="steps_alert" role="alert" data-only="step-error"><i data-icon="warning"></i><span>The move did not complete. Your other accounts are still at the old partner, and no payment stopped.</span></p>
+          <div data-only="your-step"><button type="button" class="sketch-button" data-do="move">Move the rest</button></div>
+          <div data-only="step-running"><button type="button" class="sketch-button" disabled>Moving…</button></div>
+          <div data-only="step-error"><button type="button" class="sketch-button" data-do="move">Try again</button></div>
+        </div>
+      </div>
       <div class="steps_body" data-only="all-done">
-        <ol class="steps_list" aria-label="Steps">
-          <li data-step="done"><span><i data-icon="check"></i></span><span>Get started</span></li>
-          <li data-step="done"><span><i data-icon="check"></i></span><span>We check your details</span></li>
-          <li data-step="done"><span><i data-icon="check"></i></span><span>Move open payments</span></li>
-          <li data-step="done"><span><i data-icon="check"></i></span><span>Move the rest</span></li>
-        </ol>
-        <div class="steps_detail">
+        <ol class="steps_list" aria-label="Steps" data-current="5"></ol>
+        <div class="steps_detail" tabindex="-1">
           <p>The move is complete. Each account and each payment is at the new partner.</p>
-          <div><button type="button" class="sketch-button" data-sketch-toast="Removes the card from Home (sample)">Remove this card</button></div>
+          <div><button type="button" class="sketch-button" data-do="remove">Remove this card</button></div>
+        </div>
+      </div>
+      <div class="steps_body" data-only="loading" aria-busy="true">
+        <span class="steps_quiet" role="status">The steps load.</span>
+        <ul class="steps_list" aria-hidden="true">
+          <li><span class="steps_block"></span><span class="steps_block"></span></li>
+          <li><span class="steps_block"></span><span class="steps_block"></span></li>
+          <li><span class="steps_block"></span><span class="steps_block"></span></li>
+          <li><span class="steps_block"></span><span class="steps_block"></span></li>
+        </ul>
+        <div class="steps_detail" aria-hidden="true">
+          <span class="steps_block" style="width:min(420px, 90%)"></span>
+          <span class="steps_block" style="width:min(300px, 70%)"></span>
+          <span class="steps_block" style="width:min(340px, 80%)"></span>
+        </div>
+      </div>
+      <div class="steps_body" data-only="load-error" style="grid-template-columns:minmax(0, 1fr)">
+        <div class="steps_detail" tabindex="-1" style="padding:0;border:0">
+          <p class="steps_alert" role="alert"><i data-icon="warning"></i><span>The steps did not load. The move goes on as before.</span></p>
+          <div><button type="button" class="sketch-button secondary" data-do="reload">Try again</button></div>
         </div>
       </div>
     </section>
@@ -112,7 +170,16 @@
 </script>
 <script src="../../../assets/sketch.js"></script>
 <script>
+  // The values of transitions.json.
+  window.__sketchTransitions = [{ label: 'loading', element: 'grey block', animation: 'steps_pulse', duration: 1600, delay: 0, easing: 'ease-in-out', measurement: 'estimated' }];
+
+  const step_names = ['Get started', 'We check your details', 'Move open payments', 'Move the rest'];
+  // The words of the folded head for each state that the card folds from.
+  const fold_lines = { 'needs-action': 'Step 2 of 4 needs your action', 'your-step': 'Step 4 of 4', 'step-running': 'Step 4 of 4', 'step-error': 'Step 4 of 4 did not complete', 'all-done': 'Complete', loading: '', 'load-error': '' };
+  // The sketch waits this long for the move and for the load. A product waits for its server.
+  const move_ms = 1200, load_ms = 900;
   const state_sections = [...document.querySelectorAll('[data-state]')];
+  const shown_section = () => state_sections.find(section => !section.hidden);
   // Copy the template into each state that names one. A part with data-only stays only in the states that it names.
   state_sections.forEach(section => {
     const state = section.dataset.state;
@@ -120,11 +187,53 @@
     section.innerHTML = document.getElementById(section.dataset.template).innerHTML.replaceAll('__state__', state);
     section.querySelectorAll('[data-only]').forEach(part => { if (!part.dataset.only.split(' ').includes(state)) part.remove(); });
     section.querySelectorAll('[data-open-in]').forEach(layer => { if (layer.dataset.openIn.split(' ').includes(state)) layer.setAttribute('data-open', ''); });
+    // A list with data-current="n" has each step before n done, and step n current. data-problem puts a warning icon on step n.
+    section.querySelectorAll('.steps_list[data-current]').forEach(list => {
+      const current = Number(list.dataset.current);
+      list.innerHTML = step_names.map((name, index) => {
+        const at = index + 1;
+        if (at < current) return `<li data-step="done"><span><i data-icon="check"></i></span><span>${name}<span class="steps_quiet"> (done)</span></span></li>`;
+        if (at > current) return `<li><span>${at}</span><span>${name}</span></li>`;
+        if ('problem' in list.dataset) return `<li aria-current="step" data-step="problem"><span><i data-icon="warning"></i></span><span>${name}<span class="steps_quiet"> (needs your action)</span></span></li>`;
+        return `<li aria-current="step"><span>${at}</span><span>${name}</span></li>`;
+      }).join('');
+    });
   });
-  // A control with data-go opens a state. In the state "info-open", Escape or a click outside the info button closes the tooltip.
+
+  // A control opens a state, and the focus goes to the part that changed. A wait state that a control opens goes on after its time.
+  // A wait state that opens from its address stays, so a reader can look at it.
+  let folded_from = 'current-step', after_open = null, timer = 0;
+  const go = (state, focus, next) => {
+    clearTimeout(timer);
+    after_open = { focus, next };
+    if (location.hash === `#${state}`) on_open(); else location.hash = state;
+  };
+  function on_open() {
+    const section = shown_section(), state = section.dataset.state, opened = after_open;
+    after_open = null;
+    clearTimeout(timer);
+    if (state === 'hidden') {
+      if (!opened) folded_from = 'current-step';
+      section.querySelector('[data-fold-line]').textContent = fold_lines[folded_from] ?? 'Step 2 of 4';
+    }
+    // The toast belongs to the state "removed". It goes when a different state opens.
+    const toast = document.querySelector('.sketch-toast');
+    if (state === 'removed') sketchToast('The card is removed from Home'); else if (toast) toast.hidden = true;
+    if (!opened) return;
+    section.querySelector(opened.focus)?.focus();
+    if (opened.next) timer = setTimeout(opened.next, state === 'loading' ? load_ms : move_ms);
+  }
+  const actions = {
+    hide: () => { folded_from = shown_section().dataset.state.replace('info-open', 'current-step'); go('hidden', '[data-do="show"]'); },
+    show: () => go(folded_from, '[data-do="hide"]'),
+    move: () => go('step-running', '.steps_detail', () => go('all-done', '.steps_detail')),
+    remove: () => go('removed', 'main'),
+    reload: () => go('loading', '[data-do="hide"]', () => go('current-step', '.steps_detail')),
+  };
+  // In the state "info-open", Escape or a click outside the info button closes the tooltip.
   document.addEventListener('click', event => {
-    const opener = event.target.closest('[data-go]');
-    if (opener) location.hash = opener.dataset.go;
+    const control = event.target.closest('[data-do]');
+    if (control) actions[control.dataset.do]();
     else if (location.hash === '#info-open' && !event.target.closest('.sketch-tooltip-anchor')) location.hash = 'current-step';
   });
   document.addEventListener('keydown', event => {
@@ -138,5 +247,7 @@
       anchor.addEventListener('focusout', reopen, { once: true });
     });
   });
+  addEventListener('hashchange', on_open);
   initSketch();
+  on_open();
 </script>
