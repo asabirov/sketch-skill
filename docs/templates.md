@@ -1,10 +1,10 @@
 # Templates
 
-The skill has 40 page templates in 19 categories. Copy the file at the path of an entry to start a sketch. A click on a picture opens it at its full size.
+The skill has 39 page templates in 18 categories. Copy the file at the path of an entry to start a sketch. A click on a picture opens it at its full size.
 
 Run `python3 docs/render.py` from the repository root to refresh these pictures after a template changes. It needs Python 3 with Pillow and the `agent-browser` CLI.
 
-[Board](#board), [Chart](#chart), [Checkout](#checkout), [Conversation](#conversation), [Dashboard](#dashboard), [Empty](#empty), [Form](#form), [Home](#home), [List](#list), [Marketing](#marketing), [Menu](#menu), [Mobile](#mobile), [Notes](#notes), [Onboarding](#onboarding), [Project](#project), [Projects](#projects), [Settings](#settings), [Sign in](#sign-in), [Support](#support)
+[Board](#board), [Chart](#chart), [Checkout](#checkout), [Conversation](#conversation), [Dashboard](#dashboard), [Empty](#empty), [Form](#form), [Home](#home), [List](#list), [Marketing](#marketing), [Menu](#menu), [Mobile](#mobile), [Notes](#notes), [Onboarding](#onboarding), [Project](#project), [Projects](#projects), [Settings](#settings), [Sign in](#sign-in)
 
 ## Board
 
@@ -249,14 +249,5 @@ Run `python3 docs/render.py` from the repository root to refresh these pictures 
 <tr>
 <td width="460"><a href="templates/sign-in/email.png"><img src="templates/sign-in/email.png" width="440" alt="Sign in: Email"></a></td>
 <td><b>Email</b><br>A sign-in with an email address and a password.<br><a href="../templates/sign-in/email.html"><code>templates/sign-in/email.html</code></a></td>
-</tr>
-</table>
-
-## Support
-
-<table>
-<tr>
-<td width="460"><a href="templates/support/portal.png"><img src="templates/support/portal.png" width="440" alt="Support: Portal"></a></td>
-<td><b>Portal</b><br>A support portal where a person works through one group of tickets at a time and answers one ticket in a pane.<br><a href="../templates/support/portal.html"><code>templates/support/portal.html</code></a></td>
 </tr>
 </table>

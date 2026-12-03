@@ -37,7 +37,7 @@ An early mockup that looks finished gets feedback about colours and fonts. A ske
 
 ## How it works
 
-1. The agent chooses a category and starts from one of its 40 templates.
+1. The agent chooses a category and starts from one of its 39 templates.
 2. The kit in `assets/` gives the marks, controls, themes and focus states.
 3. The agent changes the template words and rows for the screen.
 
@@ -73,7 +73,6 @@ An early mockup that looks finished gets feedback about colours and fonts. A ske
 | Projects | 1 | Opening workspaces |
 | Settings | 7 | Product preferences |
 | Sign in | 1 | Signing in |
-| Support | 1 | Working through tickets |
 
 ## Pattern library
 

@@ -33,7 +33,7 @@ FONT_SHA256 = "28258d0621216948416a859d32487ab6ad1c9effa0d08795698e70be3c917630"
 CATEGORY_ORDER = [
     "board", "chart", "checkout", "conversation", "dashboard", "empty",
     "form", "home", "list", "marketing", "menu", "mobile", "notes",
-    "onboarding", "project", "projects", "settings", "sign-in", "support",
+    "onboarding", "project", "projects", "settings", "sign-in",
 ]
 
 # Wait for the page and every same-origin iframe to finish loading and fonts.
