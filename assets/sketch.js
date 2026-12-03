@@ -359,12 +359,19 @@
     layout: [{opacity: 0, transform: 'translateY(8px)'}, {opacity: 1, transform: 'none'}],
     push: [{transform: 'scale(1)'}, {transform: 'scale(0.96)'}, {transform: 'scale(1)'}],
   };
+  /* A CSS time such as "120ms", "0.5s" or "300" becomes milliseconds. */
+  const toMilliseconds = value => {
+    const text = String(value).trim();
+    if (text.endsWith('ms')) return parseFloat(text) || 0;
+    if (text.endsWith('s')) return (parseFloat(text) || 0) * 1000;
+    return parseFloat(text) || 0;
+  };
   window.sketch = window.sketch || {};
   window.sketch.motion = (element, name) => {
     const keyframes = motions[name];
     if (!keyframes) return Promise.reject(new Error(`No sketch motion named "${name}"`));
     const style = getComputedStyle(element);
-    const duration = parseFloat(style.getPropertyValue(`--sketch-motion-${name}-duration`)) || 0;
+    const duration = toMilliseconds(style.getPropertyValue(`--sketch-motion-${name}-duration`));
     const easing = style.getPropertyValue(`--sketch-motion-${name}-easing`).trim() || 'ease';
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const end = keyframes[keyframes.length - 1];

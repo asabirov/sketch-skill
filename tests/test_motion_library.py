@@ -36,3 +36,8 @@ class MotionLibraryTest(unittest.TestCase):
     def test_motion_reads_the_elements_computed_style(self):
         self.assertIn("const style = getComputedStyle(element)", self.js)
         self.assertNotIn("getComputedStyle(page)", self.js)
+
+    def test_duration_accepts_css_time_units(self):
+        self.assertIn("endsWith('ms')", self.js)
+        self.assertIn("endsWith('s')", self.js)
+        self.assertIn("* 1000", self.js)
