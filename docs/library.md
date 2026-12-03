@@ -82,7 +82,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`data/document-inbox`](../library/data/document-inbox/) | a business that gets bills from suppliers, where a person collects the bills in one place and moves each bill from received to approved, scheduled and paid. |
 | [`data/document-library`](../library/data/document-library/) | a business product that makes many documents for a customer over the years, such as statements, tax forms, agreements and letters. The customer comes a few times a year to get one file fast. |
 | [`data/document-match`](../library/data/document-match/) | a finance product where a person matches a bank transaction with an invoice, and checks the data read from the invoice against the document, one decision at a time. |
-| [`data/empty-state`](../library/data/empty-state/) | a tool with many list pages that are empty for a new account. Each empty page says what shows there later and gives the first action, with as much help as the list needs. |
+| [`data/empty-state`](../library/data/empty-state/) | a list, a pane or a group with no record to show says why, and gives the next action. |
 | [`data/fact-cards`](../library/data/fact-cards/) | a team product where a member scans many records by their main numbers, and then opens one record. |
 | [`data/filter-bar`](../library/data/filter-bar/) | a long list of payments, where a person narrows the list by date, by words or by amount, and sometimes by a less common field. |
 | [`data/filterable-list`](../library/data/filterable-list/) | a business tool that asks its people for small actions, such as an approval, a missing receipt or a document to sign. One page lists each action that waits for this person, with its due date. |
