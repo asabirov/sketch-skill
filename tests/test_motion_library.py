@@ -32,3 +32,7 @@ class MotionLibraryTest(unittest.TestCase):
     def test_the_present_slide_in_motion_still_works(self):
         self.assertIn("@keyframes sketch-slide-in", self.css)
         self.assertIn(".sketch-slide-in", self.css)
+
+    def test_motion_reads_the_elements_computed_style(self):
+        self.assertIn("const style = getComputedStyle(element)", self.js)
+        self.assertNotIn("getComputedStyle(page)", self.js)

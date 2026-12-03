@@ -363,7 +363,7 @@
   window.sketch.motion = (element, name) => {
     const keyframes = motions[name];
     if (!keyframes) return Promise.reject(new Error(`No sketch motion named "${name}"`));
-    const style = getComputedStyle(page);
+    const style = getComputedStyle(element);
     const duration = parseFloat(style.getPropertyValue(`--sketch-motion-${name}-duration`)) || 0;
     const easing = style.getPropertyValue(`--sketch-motion-${name}-easing`).trim() || 'ease';
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
