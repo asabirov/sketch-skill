@@ -40,7 +40,7 @@ Related: `pickers/record-picker` puts the search field below the title. `pickers
 - The search field is at the bottom, where the thumb reaches it. It stays in view while the rows scroll.
 - One action button on each row is the shortest way to the result. The person does not open the record first.
 - The chips are one choice. "All" takes the filter away. Use the sheet of `navigation/bottom-sheet` with other content for other records.
-- The sketch draws people as sample records. The source lists the assistants of that app, with their pictures and marks. The marks are in `communication/avatar-badges`.
+- The sketch draws people as sample records. The source lists the assistants of that app, with their pictures and marks. The marks are in `communication/chat-list`.
 - The screen behind the sheet is not part of this pattern. The sketch draws it as a plain box.
 
 ## Variations
@@ -90,7 +90,7 @@ Related: `pickers/record-picker` has one action button on each row. `pickers/rec
 - The button at the bottom is where the thumb reaches it. It stays in view while the rows scroll.
 - One button acts on each checked row. Its label shows the number, so the person knows the size of the action.
 - The chips are one choice. "All" takes the filter away. Use the sheet of `navigation/bottom-sheet` with other content for other records.
-- The sketch draws people as sample records. The source lists the assistants of that app, with their pictures and marks. The marks are in `communication/avatar-badges`.
+- The sketch draws people as sample records. The source lists the assistants of that app, with their pictures and marks. The marks are in `communication/chat-list`.
 - The screen behind the sheet is not part of this pattern. The sketch draws it as a plain box.
 - The designer drew this pattern from `pickers/record-picker`. The source has one action button on each row.
 
@@ -137,7 +137,7 @@ Related: `pickers/record-picker` keeps the search field at the bottom of the she
 - The search field is the first control below the title. Use this layout when the sheet is a dialog on a wide screen, where no thumb must reach the field.
 - One action button on each row is the shortest way to the result. The person does not open the record first.
 - The chips are one choice. "All" takes the filter away. Use the sheet of `navigation/bottom-sheet` with other content for other records.
-- The sketch draws people as sample records. The source lists the assistants of that app, with their pictures and marks. The marks are in `communication/avatar-badges`.
+- The sketch draws people as sample records. The source lists the assistants of that app, with their pictures and marks. The marks are in `communication/chat-list`.
 - The screen behind the sheet is not part of this pattern. The sketch draws it as a plain box.
 - The designer drew this pattern from `pickers/record-picker`. The source keeps the search field at the bottom of the sheet.
 

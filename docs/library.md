@@ -1,6 +1,6 @@
 # Pattern library
 
-The library has 167 patterns in 15 categories. A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`.
+The library has 166 patterns in 15 categories. A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`.
 
 Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits the screen. A pattern value is a proposal to the designer, not a design-system token.
 
@@ -47,7 +47,6 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`communication/assistant-dock`](../library/communication/assistant-dock/) | a business tool with an assistant that answers questions about the person's own data. The assistant is a small window on each page, so a question does not take the person away from the page. |
 | [`communication/assistant-history`](../library/communication/assistant-history/) | an assistant where a person starts many short conversations and sometimes needs an old answer again. One button of the assistant page opens the past conversations with a search, and the page keeps its place. |
 | [`communication/assistant-page`](../library/communication/assistant-page/) | a business tool with an assistant that answers questions about the person's own data and does commands. The assistant has its own page for long work, and the empty page gives the person one clear place to start. |
-| [`communication/avatar-badges`](../library/communication/avatar-badges/) | a chat product where a person sees at a glance which chat is the main one and which chats have new messages. |
 | [`communication/channel-thread-panel`](../library/communication/channel-thread-panel/) | a team chat with busy channels, where a person sees which message has a thread, reads its last reply without leaving the channel, and reads and answers the thread while the channel keeps its place. |
 | [`communication/chat-list`](../library/communication/chat-list/) | a phone app where a person picks one chat from all their chats, or finds a chat by its text. |
 | [`communication/comment-row`](../library/communication/comment-row/) | a product where members write comments on a post or a question, and a reader sees who wrote each comment, when, and with which role. |

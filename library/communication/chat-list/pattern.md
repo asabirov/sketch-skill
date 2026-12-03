@@ -3,7 +3,7 @@
 Captured: 2026-11-20, recorded by an agent
 Best for: a phone app where a person picks one chat from all their chats, or finds a chat by its text.
 Row opens: on the record's own page
-Related: `communication/chat-list` has a tab bar in place of the Menu button. `communication/chat-list` filters the list with no search screen. `communication/avatar-badges` draws the marks on the avatars.
+Related: `communication/chat-list` has a tab bar in place of the Menu button. `communication/chat-list` filters the list with no search screen. The marks on the avatars are the variation avatar-rail.
 
 ## States
 
@@ -36,7 +36,7 @@ Related: `communication/chat-list` has a tab bar in place of the Menu button. `c
 - A row shows only what helps the person choose: who, the last line and when. Keep the row at one line of text for each.
 - The whole row is the target. The press feedback starts when the finger goes down, before the chat opens.
 - The owner asked in round `rev_0461b7890abe` for no New chat button on the list, and for a cleaner open. The chat comes in with `push-enter` and the list with `back-enter`, and the screen before it leaves at once. 300 ms, cubic-bezier(0.23, 1, 0.32, 1). estimated. The earlier sketch slid both screens at once with a 520 ms spring.
-- The sketch leaves out the account button of the source and the marks on the avatars. The marks are in `communication/avatar-badges`. The Menu button opens the sheet of `navigation/bottom-sheet`.
+- The sketch leaves out the account button of the source and the marks on the avatars. The marks are in the variation avatar-rail. The Menu button opens the sheet of `navigation/bottom-sheet`.
 - The sketch adds the title "Chats". The source shows no title on this screen.
 - The page of a chat is not part of this pattern. The sketch draws it as a plain box.
 
@@ -48,7 +48,7 @@ Best for: a phone app with a short list of chats, where a search finds only chat
 
 Row opens: on the record's own page
 
-Related: `communication/chat-list` opens a search screen. `communication/chat-list` has a tab bar in place of the Menu button. `communication/avatar-badges` draws the marks on the avatars.
+Related: `communication/chat-list` opens a search screen. `communication/chat-list` has a tab bar in place of the Menu button. The marks on the avatars are the variation avatar-rail.
 
 #### States
 
@@ -80,7 +80,7 @@ Related: `communication/chat-list` opens a search screen. `communication/chat-li
 - The Search field and the Menu button are at the bottom, where the thumb reaches them. Keep them there when the look changes.
 - A row shows only what helps the person choose: who, the last line and when. Keep the row at one line of text for each.
 - The whole row is the target. The press feedback starts when the finger goes down, before the chat opens.
-- The sketch leaves out the account button of the source and the marks on the avatars. The marks are in `communication/avatar-badges`. The Menu button opens the sheet of `navigation/bottom-sheet`.
+- The sketch leaves out the account button of the source and the marks on the avatars. The marks are in the variation avatar-rail. The Menu button opens the sheet of `navigation/bottom-sheet`.
 - The sketch adds the title "Chats". The source shows no title on this screen.
 - The page of a chat is not part of this pattern. The sketch draws it as a plain box.
 - The designer drew this pattern from `communication/chat-list`. The source opens a search screen.
@@ -91,7 +91,7 @@ Best for: a phone app with 3 to 5 sections that a person changes between many ti
 
 Row opens: on the record's own page
 
-Related: `communication/chat-list` has a Menu button, and its Search field is at the bottom. `communication/chat-list` filters the list with no search screen. `communication/avatar-badges` draws the marks on the avatars.
+Related: `communication/chat-list` has a Menu button, and its Search field is at the bottom. `communication/chat-list` filters the list with no search screen. The marks on the avatars are the variation avatar-rail.
 
 #### States
 
@@ -124,7 +124,41 @@ Related: `communication/chat-list` has a Menu button, and its Search field is at
 - The tab bar is at the bottom, where the thumb reaches it. The Search field moves to the top of the list.
 - A row shows only what helps the person choose: who, the last line and when. Keep the row at one line of text for each.
 - The whole row is the target. The press feedback starts when the finger goes down, before the chat opens.
-- The sketch leaves out the account button of the source and the marks on the avatars. The marks are in `communication/avatar-badges`.
+- The sketch leaves out the account button of the source and the marks on the avatars. The marks are in the variation avatar-rail.
 - The sketch adds the title "Chats". The source shows no title on this screen.
 - The page of a chat is not part of this pattern. The sketch draws it as a plain box.
 - The designer drew this pattern from `communication/chat-list`. The source shows a Menu button in place of the tab bar, and its Search field is at the bottom.
+
+### `avatar-rail` — Chat list with a rail of avatars
+
+Best for: a wide chat screen where a person knows each chat or bot by its avatar, and a narrow rail of avatars leaves the full width for the open chat. Each mark says which chat is the main one and which chats have new messages. For the owner to confirm.
+
+Row opens: on the record's own page
+
+Related: `communication/chat-list` draws the rows of the list on a narrow screen. `navigation/bottom-sheet` is the sheet that the Menu button opens.
+
+#### States
+
+- `avatar-rail-list`: a wide screen. A narrow rail of avatars stands at the left, one for each chat or bot. The avatar of the main assistant has a star at its bottom right. A plain box stands for the open chat at the right. Opens on: the start of the app on a wide screen.
+- `avatar-rail-new-messages`: the avatar of a person with new messages has a dot at its bottom right. The avatar of a group has a count at its top right. Opens on: a new message.
+- `avatar-rail-over-limit`: a count of more than 99 shows as "99+". Opens on: the 100th new message.
+
+#### Transitions
+
+- `avatar-rail-list` to `avatar-rail-new-messages`. Trigger: a new message. Moves: the mark shows at once. 0 ms, none. estimated.
+- `avatar-rail-new-messages` to `avatar-rail-list`. Trigger: tap on an avatar that has a mark. Moves: while the finger is down, the avatar shrinks to `scale(0.96)` and its `background-color` becomes a soft fill. 120 ms, cubic-bezier(0.23, 1, 0.32, 1). measured. The mark goes away at once when the chat opens.
+
+#### Hard Cases
+
+- Large count: a count of more than 99 shows as "99+", and the badge becomes wider. This case is drawn.
+- Star and dot together: keep the star at the bottom right and the dot or the count at the top right. The sketch shows no avatar with the two marks.
+- Narrow screen: below 736 px the rail becomes the full list of `communication/chat-list`. The marks keep their corners.
+- Colour: the dot and the count have one accent colour. The star has the colour of the avatar ring.
+
+#### Notes
+
+- Each mark has one meaning and one corner. The star says which chat is the main one. The dot and the count say that messages wait. Keep the two corners when the look changes.
+- A dot is enough for one person. A count is for a group, where the number helps the person choose.
+- The rail holds one avatar for each chat or bot. A click on an avatar opens the chat, and the mark goes away.
+- The sketch leaves out the face picture and the colours. It shows initials.
+- This variation takes the marks from the earlier pattern avatar-badges, which this merge removes.

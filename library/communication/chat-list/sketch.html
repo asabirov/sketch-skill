@@ -51,6 +51,21 @@
     [data-sketch] .list_tabs :is(a, button) { display: grid; justify-items: center; gap: 2px; min-height: 48px; padding: 4px; background: none; border: 0; border-radius: var(--sketch-wobble); font-size: 12px; text-decoration: none; cursor: pointer; }
     [data-sketch] .list_tabs :is(a, button):hover { background: var(--sketch-wash); }
     [data-sketch] .list_tabs [aria-current] { font-weight: 600; background: var(--sketch-wash); }
+
+  /* Variation avatar-rail: a wide screen with a narrow rail of avatars, one for each chat or bot. */
+    [data-sketch] .rail_shell { display: grid; grid-template-columns: 96px minmax(0, 1fr); height: 100%; max-width: 1280px; margin: 0 auto; }
+    [data-sketch] .rail_avatars { display: grid; align-content: start; justify-items: center; gap: 8px; min-height: 0; padding: 12px 8px; border-right: var(--sketch-stroke) solid var(--sketch-muted); overflow-y: auto; }
+    [data-sketch] .rail_avatar { display: grid; justify-items: center; gap: 4px; width: 100%; padding: 4px; background: none; border: 0; border-radius: var(--sketch-wobble); cursor: pointer; }
+    [data-sketch] .rail_avatar:hover { background: var(--sketch-wash); }
+    [data-sketch] .rail_avatar .sketch-avatar { position: relative; width: 44px; height: 44px; font-size: 15px; }
+    [data-sketch] .rail_label { max-width: 100%; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    [data-sketch] .rail_main { min-height: 0; padding: 0 16px 16px; overflow-y: auto; }
+    /* The marks of the rail. A star and a dot are at the bottom right of an avatar. A count is at the top right. */
+    [data-sketch] .badge_star, [data-sketch] .badge_dot, [data-sketch] .badge_count { position: absolute; box-shadow: 0 0 0 2px var(--sketch-page); }
+    [data-sketch] .badge_star { right: -5px; bottom: -5px; display: grid; place-items: center; width: 16px; height: 16px; border: 1.5px solid var(--sketch-ink); border-radius: 50%; background: var(--sketch-page); box-shadow: none; }
+    [data-sketch] .badge_star::before { content: ""; width: 10px; height: 10px; background: var(--sketch-ink); clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+    [data-sketch] .badge_dot { right: -2px; bottom: -2px; width: 11px; height: 11px; border-radius: 50%; background: var(--sketch-ink); }
+    [data-sketch] .badge_count { top: -7px; right: -9px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--sketch-ink); color: var(--sketch-page); font-size: 11px; font-style: normal; font-weight: 600; line-height: 18px; text-align: center; letter-spacing: 0; }
 </style>
 <body data-sketch>
 
@@ -204,6 +219,20 @@
   </main>
 </div>
 </template>
+<template id="chat_list_avatar-rail">
+<main class="rail_shell">
+  <nav class="rail_avatars" aria-label="Chats">
+    <button class="rail_avatar phone_press" type="button" aria-label="Main assistant" data-sketch-toast="The chat opens (sample)"><span class="sketch-avatar">AS<i class="badge_star" role="img" aria-label="Main assistant"></i></span><span class="rail_label">Assistant</span></button>
+    <button class="rail_avatar phone_press" type="button" aria-label="Mara Lind" data-sketch-toast="The chat opens (sample)"><span class="sketch-avatar">ML<i class="badge_dot" role="img" aria-label="New messages" data-part="new many"></i></span><span class="rail_label">Mara</span></button>
+    <button class="rail_avatar phone_press" type="button" aria-label="Tom Okafor" data-sketch-toast="The chat opens (sample)"><span class="sketch-avatar">TO</span><span class="rail_label">Tom</span></button>
+    <button class="rail_avatar phone_press" type="button" aria-label="Garden club" data-sketch-toast="The chat opens (sample)"><span class="sketch-avatar square">GC<i class="badge_count" role="img" aria-label="4 new messages" data-part="new">4</i><i class="badge_count" role="img" aria-label="More than 99 new messages" data-part="many">99+</i></span><span class="rail_label">Garden club</span></button>
+  </nav>
+  <main class="rail_main">
+    <header class="phone_bar"><h1>Chats</h1></header>
+    <div class="part_box fill"><strong>Chat page</strong><span class="sketch-muted">The open chat</span></div>
+  </main>
+</main>
+</template>
 
 
 <section data-state="filter-in-place-list">
@@ -235,6 +264,15 @@
 </section>
 <section data-state="in-tab-bar-empty">
 <div data-screen="chat_list_in-tab-bar" data-show="in-tab-bar-empty"></div>
+</section>
+<section data-state="avatar-rail-list">
+<div data-screen="chat_list_avatar-rail"></div>
+</section>
+<section data-state="avatar-rail-new-messages">
+<div data-screen="chat_list_avatar-rail" data-show="new"></div>
+</section>
+<section data-state="avatar-rail-over-limit">
+<div data-screen="chat_list_avatar-rail" data-show="many"></div>
 </section>
 
 <script>
@@ -326,5 +364,13 @@ document.addEventListener('click', event => {
   const row = event.target.closest('.sketch-conversation a[data-move="push"]');
   if (row) document.querySelectorAll('[data-chat-title]').forEach(title => { title.textContent = row.textContent; });
 }, true);
+</script>
+<script>
+/* A tap on a rail avatar opens its chat. The marks of new messages on that avatar go away. The star stays. */
+document.addEventListener('click', event => {
+  const avatar = event.target.closest('.rail_avatar');
+  if (!avatar) return;
+  avatar.querySelectorAll('.badge_dot, .badge_count').forEach(mark => { mark.hidden = true; });
+});
 </script>
 <script src="../../../assets/sketch.js"></script>
