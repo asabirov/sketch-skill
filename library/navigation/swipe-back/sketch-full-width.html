@@ -17,6 +17,11 @@ body[data-sketch] { display: flex; flex-direction: column; height: 100%; overflo
 [data-sketch] .phone_body { grid-row: 2; min-height: 0; padding: 4px 16px 16px; overflow-y: auto; }
 [data-sketch] .phone_body > p { margin: 0 0 12px; }
 @media (min-width: 600px) { [data-sketch] .phone { border-inline: var(--sketch-stroke) solid var(--sketch-muted); } }
+@media (min-width: 736px) {
+    [data-sketch] .phone { width: 100%; display: flex; }
+    [data-sketch] .phone_screen { position: static; flex: 1 1 0; min-width: 0; }
+    [data-sketch] .phone_screen + .phone_screen { border-inline-start: var(--sketch-stroke) solid var(--sketch-muted); }
+  }
 /* A plain box stands for a part that this pattern does not draw. It names the part, and the pattern that draws it. */
   [data-sketch] .part_box { display: grid; place-content: center; justify-items: center; gap: 2px; min-height: 88px; padding: 12px; border: var(--sketch-stroke) solid var(--sketch-muted); border-radius: var(--sketch-wobble); text-align: center; text-decoration: none; }
 [data-sketch] .part_box.fill { height: 100%; }
@@ -143,7 +148,11 @@ body[data-sketch] { display: flex; flex-direction: column; height: 100%; overflo
     const shown = parts_of(block);
     ['id', 'for', 'name', 'aria-controls', 'aria-labelledby', 'aria-describedby'].forEach(name =>
       copy.querySelectorAll(`[${name}]`).forEach(node => node.setAttribute(name, `s${index}_${node.getAttribute(name)}`)));
-    copy.querySelectorAll('[data-part]').forEach(part => { part.hidden = !has_part(shown, part.dataset.part); });
+    copy.querySelectorAll('[data-part]').forEach(part => {
+      const spec = part.dataset.part;
+      const persistent = spec.split(' ').filter(Boolean).every(name => name.startsWith('!'));
+      part.hidden = (matchMedia('(min-width: 736px)').matches && persistent) ? false : !has_part(shown, spec);
+    });
     block.append(copy);
   });
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -188,6 +197,7 @@ body[data-sketch] { display: flex; flex-direction: column; height: 100%; overflo
 <script>
 (() => {
   const slide = kind => (from, to) => {
+    if (matchMedia('(min-width: 736px)').matches) return;
     const ghost = from.querySelector('.phone_screen:not([hidden])').cloneNode(true);
     ghost.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
     ghost.classList.add('phone_ghost');
