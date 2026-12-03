@@ -1,6 +1,6 @@
 # App frame
 
-Captured: 2026-12-01, recorded by an agent. The foot: 2026-12-02, recorded by an agent from a public page, signed out.
+Captured: 2026-12-01, recorded by an agent.
 Best for: a signed-in product with sections, where a person moves between the sections all day and each page keeps the same frame.
 Row opens: no rows. The frame holds links to pages, and it holds no records.
 Related: `navigation/side-list` fills the `side` slot, and `navigation/top-bar` fills the `top` slot. `communication/assistant-dock` can fill the `panel` slot. `layouts/task-page` is the page of one task, which leaves this frame. `settings/settings` is the page that the frame opens for the settings.
@@ -12,7 +12,7 @@ Related: `navigation/side-list` fills the `side` slot, and `navigation/top-bar` 
 - `top`: `navigation/top-bar`. One line above the page.
 - `panel` (optional): a panel at the right edge, such as an assistant or the details of a record. `communication/assistant-dock` or one region fills it. From 1000 px it is a column of 320 px beside the page. Below 1000 px it lies over the page.
 - `float` (optional): a round button at the bottom right that opens the panel. It needs the slot `panel`. With no float button, a control of the product opens the panel, and the sketch shows a button in the page for it.
-- `foot` (optional): a line at the end of the page, with a logo, a company line and 8 links. It scrolls with the page.
+- `foot` (optional): a line at the foot of the window, such as a status. No source, so the sketch draws a plain box. It scrolls with the page.
 - `tabs` (optional): a tab bar at the bottom edge of a phone screen, for 3 to 5 sections. It takes the place of the side list below 600 px. The menu button stays for a product with more than 5 sections.
 
 The sketch draws a slot as a plain box with its name. In a state that goes across 2 slots, the sketch draws the real parts. The function `set_slots` of the sketch turns each optional slot on or off, and the address can name the slots, such as `?slots=foot,tabs`. With no such value, the 4 slots are on.
@@ -37,15 +37,12 @@ The sketch draws a slot as a plain box with its name. In a state that goes acros
 - `panel-closed` to `panel-open` of each variation, and back. Trigger: the round button, or the close button of the panel. Moves: the panel shows at once, and the page gets narrower at once. The focus goes to the close button, and back to the round button. 0 ms, none. estimated. No source has this panel. A motion for it needs a round of its own.
 - `section-selected` of each variation. Trigger: a click on a link of the side list, of the top bar or of the tab bar. Moves: the mark and the title of the page change at once. 0 ms, none. estimated. The capture has no record for this change.
 - `section-selected` to `menu-open` of each variation, and back. Trigger: the menu button, the close button, or a click on a link of the open list. Moves: the side list shows at once. 0 ms, none. estimated.
-- Each state. Trigger: the pointer on a link of the foot. Moves: the link gets a line below it and a darker colour at once. 0 ms, none. measured.
-
 ## Hard cases
 
 - Many sections: `navigation/side-list` has groups, and a section with child pages opens in place. The tab bar shows only 3 to 5 sections, and the menu button shows the other sections.
 - Narrow screen: the page takes the full width. The side list and the panel lie over the page, one at a time.
 - Panel and float button: the round button goes when the panel is open, so it does not lie on the panel.
 - Tab bar and float button: on a phone, the round button stands above the tab bar.
-- Foot in a narrow column: below 800 px of column width, the links come first, centred on 2 or 3 lines, and the logo with the company line stands centred below them. The source changes at 1012 px of window width.
 - Foot and a short page: the foot stays at the bottom edge of the window, because the page takes the free height.
 - No optional slot: the frame is only the side list, the top bar and the page.
 - Keyboard: the menu button, the round button and each close button are links to a state, so Enter works on each. After a change, the focus is on the control that reverses it.
@@ -63,7 +60,6 @@ The 3 scenario sentences are for the owner to confirm.
 - The frame keeps one order on each page. Only the mark, the title and the page change.
 - The slot contract: a part in `main` and in `side` has the state `section-selected`. A part in `side` also has `narrow`. A part in `top` and in `panel` has `panel-open` and `panel-closed`.
 - The settings leave the frame. The frame opens `settings/settings`, which has its own side list.
-- The foot comes from a public page. In the source, each item is small muted text, one logo stands before the company line, and the last item opens the cookie choices. The sketch gives each link a target of 44 px. The company name and the year are sample content.
 - The tab bar is a kit `sketch-nav` with the layout of the phone tab bar of the kit shell. The round button is a kit icon button with a frame.
 - Drawn by the agent: the states `menu-open`, the panel with its title and close button, and the button "Open the panel" for a frame with no float button.
 - The parts of the first sketch of this frame are now in `navigation/side-list` and `navigation/top-bar`.
