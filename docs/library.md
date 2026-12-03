@@ -110,7 +110,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | Pattern | Best for |
 | --- | --- |
 | [`layouts/app-frame`](../library/layouts/app-frame/) | a signed-in product with sections, where a person moves between the sections all day and each page keeps the same frame. |
-| [`layouts/task-page`](../library/layouts/task-page/) | the full page of one task, where a person works from a top line through a body to a foot with Back and Next. |
+| [`layouts/focus-page`](../library/layouts/focus-page/) | the full page of one task, where a person sees only the task and one way out: a top line, a body, and a foot with Back and Next. |
 
 ## marketing
 

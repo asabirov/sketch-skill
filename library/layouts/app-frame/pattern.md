@@ -3,7 +3,7 @@
 Captured: 2026-12-01, recorded by an agent.
 Best for: a signed-in product with sections, where a person moves between the sections all day and each page keeps the same frame.
 Row opens: no rows. The frame holds links to pages, and it holds no records.
-Related: `navigation/side-list` fills the side slot, and `navigation/top-bar` fills the top slot. `communication/assistant-dock` can fill the panel slot. `layouts/task-page` is the page of one task, which leaves this frame. `settings/settings` is the page that the frame opens for the settings.
+Related: `navigation/side-list` fills the side slot, and `navigation/top-bar` fills the top slot. `communication/assistant-dock` can fill the panel slot. `layouts/focus-page` is the page of one task, which leaves this frame. `settings/settings` is the page that the frame opens for the settings.
 
 ## Slots
 
