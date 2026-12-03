@@ -8,7 +8,7 @@ Row opens: in a pane. The source opens the record in a dialog over the list and 
 
 - `card-view`: a toolbar with the name of the current view, Filter and Sort. Under it, one card for each record, with a picture, the name and labelled fields. A line gives the count of records. Opens on: a card view in the list of views. The source opens on a table view. The sketch opens on this state.
 - `table-view`: the same toolbar and the same records, with one row for each record and one column for each field. Opens on: a table view in the list of views.
-- `board-view`: the same toolbar and the same records, with one column for each status. Each column shows its count and one small card for each record. Opens on: a board view in the list of views.
+- `board-view`: the same toolbar and the same records, with one column for each status. Each column shows its name, then its count on a pale ground, and one small card for each record. Opens on: a board view in the list of views.
 - `view-list`: the list of views, open under the name of the current view. Each view has a mark for its kind, and the current view has a check. Opens on: a click on the name of the current view. The source list also has a search field and group names. The sketch leaves them out.
 - `filter-open`: the filter, open under the Filter button, with one condition on the Status field. Opens on: a click on Filter. The source shows one row for each condition, with a field, a rule, a value and a remove button. The sketch draws one condition as a choice of values.
 - `filtered`: the card view with only the records that match. The Filter button shows the count of conditions. Opens on: a view that has a filter, or a value in the filter.
@@ -58,4 +58,5 @@ Row opens: in a pane. The source opens the record in a dialog over the list and 
 - The source shows a loading placeholder in the toolbar for a view change and no motion for a menu, the filter, the sort or the dialog. Keep this difference when the look changes.
 - The source has a search button at the right of the toolbar, and buttons to group records and to hide fields. The sketch leaves them out.
 - The sketch draws its own marks for the card, table and board views and for Sort. The sketch kit has no icon for them.
+- Local component: `sketch-count` is the count of a column on a pale ground. So the count does not read as a part of the name. `data/kanban` has the same count.
 - For no match, a product needs a message and one action that removes the filter. The source gives neither, and the sketch copies the source.
