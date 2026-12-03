@@ -3,7 +3,7 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a business tool with an assistant that answers questions about the person's own data and does commands. The assistant has its own page for long work, and the empty page gives the person one clear place to start.
 Row opens: no rows. The page holds one conversation.
-Related: `communication/starter-prompts` are the example questions and hold their rules. This page draws the real questions, because a click on one starts the states that this page owns. `communication/message-box` is the field where the person writes. `layouts/app-frame` holds the link to this page.
+Related: the example questions are a part of this page, and this page holds their rules. A click on one starts the states that this page owns. `communication/message-box` is the field where the person writes. `layouts/app-frame` holds the link to this page.
 Opens: `communication/assistant-history`. The history button at the top left opens the past conversations.
 Opens: `communication/assistant-dock`. The button at the top right shows the same conversation as a small window on the page before.
 
@@ -48,6 +48,9 @@ Opens: `communication/assistant-dock`. The button at the top right shows the sam
 
 - The page is almost empty for a reason. The heading, the field and the examples are the 3 things that a new person needs, in the order in which the eye reads them.
 - The heading is a question or an offer to the person, not the name of the feature.
+- Each example is a real question or command that the assistant can do now, in the words of the person. It is not a topic name.
+- The first question is always "Show what the assistant can do". It answers the question that each new person has. One question leads out to human support, and it is the last one.
+- The icon of a chip says the kind of the result: the mark of the assistant, a document, a person, a help mark.
 - The field is in the middle of the page at the start, not at the bottom. An empty conversation has nothing above the field to read.
 - The page and the small window are one conversation. The button at the top right moves it to the window, and the button of the window moves it back.
 - The word "Beta" at the top right sets the right level of trust for the answers.

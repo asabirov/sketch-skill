@@ -3,7 +3,7 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a business tool with an assistant that answers questions about the person's own data. The assistant is a small window on each page, so a question does not take the person away from the page.
 Row opens: no rows. The assistant holds a talk, and it holds no records.
-Related: `communication/starter-prompts` are the example questions and hold their rules. This window draws the real questions, because a click on one starts the states that this window owns. `communication/message-box` is the field where a person writes. This sketch draws the field as one frame with an attach button and a send button. `communication/assistant-history` is the list of past conversations of the full page. `layouts/app-frame` holds the assistant button on each page and the link to the full page.
+Related: `communication/assistant-page` holds the example questions and their rules. This window draws its own real questions, because a click on one starts the states that this window owns. `communication/message-box` is the field where a person writes. This sketch draws the field as one frame with an attach button and a send button. `communication/assistant-history` is the list of past conversations of the full page. `layouts/app-frame` holds the assistant button on each page and the link to the full page.
 Opens: `communication/assistant-page`. The button in the head of the window opens the same conversation as a full page.
 
 ## States
