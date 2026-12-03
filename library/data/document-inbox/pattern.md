@@ -3,7 +3,7 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a business that gets bills from suppliers, where a person collects the bills in one place and moves each bill from received to approved, scheduled and paid.
 Row opens: on the record's own page. The source shows no bill, so this value is the designer's choice.
-Related: `data/document-match` puts an uploaded document beside the record that it becomes. `pickers/record-picker` starts a payment with no bill. `data/table-cell-edit` lists the payments after they leave. The template `list/rows-with-tabs` is a general list with tabs.
+Related: `data/document-match` puts an uploaded document beside the record that it becomes. `pickers/record-picker` starts a payment with no bill. `data/table-cell-edit` lists the payments after they leave.
 
 ## States
 
