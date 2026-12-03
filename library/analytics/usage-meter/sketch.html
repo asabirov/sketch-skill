@@ -3,8 +3,8 @@
   Best for: a meter of a used amount against a limit, with a box of details that opens.
   Row opens: no rows.
   Related: analytics/usage-overview and data/list-with-pane hold this meter.
-  The meter has a solid part for the posted amount and a hatched part for the pending amount. Show details opens a box with the limit and each amount. The box lies over the part below it, so no part moves.
-  Transition values, from transitions.json: the arrow of Show details turns in 350 ms, ease. The box opens with max-height and opacity in 350 ms, ease-out. The short limit text moves in 350 ms, ease, and its opacity changes in 350 ms, ease-out. measured, in the record of data/list-with-pane.
+  The meter has a solid part for the posted amount and a hatched part for the pending amount. Show details is one full-width square block. It opens the box with the limit and each amount in place, below the block, so the part below moves down.
+  Transition values, from transitions.json: the arrow of Show details turns in 350 ms, ease. The box opens in place with grid-template-rows in 350 ms, ease-out. The short limit text moves in 350 ms, ease, and its opacity changes in 350 ms, ease-out. measured, in the record of data/list-with-pane.
   No value in this file is a design-system token.
 -->
 <html lang="en">
@@ -21,28 +21,33 @@
   [data-sketch] .meter_bar i.pending, [data-sketch] .meter_mark.pending { background: repeating-linear-gradient(135deg, var(--sketch-ink) 0 2px, transparent 2px 5px); }
   [data-sketch] .meter_mark { display: inline-block; flex: none; width: 10px; height: 10px; border: 1.5px solid var(--sketch-ink); border-radius: 2px; background: var(--sketch-ink); }
   [data-sketch] .meter_mark.open { background: none; }
-  /* The control and the short limit text share one line. The box of details lies over the part below, so no part moves. */
-  [data-sketch] .meter_under { position: relative; margin-top: -8px; }
-  [data-sketch] .meter_more > summary { display: flex; align-items: center; gap: 6px; width: max-content; max-width: 100%; list-style: none; font-size: 13px; line-height: 1.5; }
-  [data-sketch] .meter_more > summary::-webkit-details-marker { display: none; }
-  [data-sketch] .meter_more > summary .sketch-icon { width: 16px; height: 16px; }
-  [data-sketch] .meter_more[open] > summary .sketch-icon { transform: rotate(90deg); }
-  [data-sketch] .meter_short { position: absolute; top: 0; right: 0; display: flex; align-items: center; min-height: 44px; font-size: 13px; color: var(--sketch-muted); font-variant-numeric: tabular-nums; pointer-events: none; }
-  [data-sketch] .meter_under:has([open]) .meter_short { opacity: 0; transform: translateY(-4px); }
-  [data-sketch] .meter_box { position: absolute; z-index: 2; top: 100%; left: 0; right: 0; max-height: 240px; overflow: hidden; border-radius: var(--sketch-wobble); }
+  /* The control is one full-width square block. Its label is at the start, and the short limit text is at the end. */
+  [data-sketch] .meter_more { border: var(--sketch-stroke) solid var(--sketch-ink); }
+  [data-sketch] .meter_more h3 { margin: 0; }
+  [data-sketch] .meter_more > h3 > button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 8px 12px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  [data-sketch] .meter_more > h3 > button:hover { background: var(--sketch-wash); }
+  [data-sketch] .meter_more > h3 > button > .meter_label { flex: none; }
+  [data-sketch] .meter_more > h3 > button > .meter_short { flex: 1; min-width: 0; text-align: right; font-size: 13px; color: var(--sketch-muted); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  [data-sketch] .meter_more > h3 > button > .sketch-icon { flex: none; width: 18px; height: 18px; }
+  [data-sketch] .meter_more > h3 > [aria-expanded="true"] > .sketch-icon:last-child { transform: rotate(90deg); }
+  [data-sketch] .meter_more:has([aria-expanded="true"]) .meter_short { opacity: 0; transform: translateY(-4px); }
+  /* A part opens and closes in place. The height comes from the grid row. A closed part takes no focus. */
+  [data-sketch] .collapse { display: grid; grid-template-rows: 0fr; }
+  [data-sketch] .collapse > div { min-height: 0; overflow: hidden; }
+  [data-sketch] h3:has([aria-expanded="true"]) + .collapse { grid-template-rows: 1fr; }
+  [data-sketch] h3:has([aria-expanded="false"]) + .collapse > div { visibility: hidden; }
+  [data-sketch] .meter_box { border-top: 1px solid var(--sketch-muted); }
   [data-sketch] .meter_box dl { display: grid; margin: 0; padding: 8px 16px; }
   [data-sketch] .meter_box dl > div { display: flex; align-items: center; gap: 8px; min-height: 40px; }
   [data-sketch] .meter_box dl > div:first-child { border-bottom: 1px solid var(--sketch-muted); }
   [data-sketch] .meter_box dt { display: flex; align-items: center; gap: 8px; flex: 1; }
   [data-sketch] .meter_box dd { margin: 0; font-variant-numeric: tabular-nums; }
-  @media (max-width: 479px) { [data-sketch] .meter_short { position: static; min-height: 0; } [data-sketch] .meter_under:has([open]) .meter_short { display: none; } }
   /* Each motion value below comes from transitions.json. */
   @media (prefers-reduced-motion: no-preference) {
-    [data-sketch] .meter_more > summary .sketch-icon { transition: transform 350ms ease; }
+    [data-sketch] .meter_more > h3 > button > .sketch-icon:last-child { transition: transform 350ms ease; }
     [data-sketch] .meter_short { transition: transform 350ms ease, opacity 350ms ease-out; }
-    html[data-moves] [data-sketch] .meter_more[open] .meter_box { animation: meter_open 350ms ease-out; }
+    [data-sketch] .sketch-disclosure-body { transition: grid-template-rows 350ms ease-out; }
   }
-  @keyframes meter_open { from { max-height: 0; opacity: 0; } }
 </style>
 <body data-sketch>
 <section data-state="meter" data-template="page"></section>
@@ -52,19 +57,18 @@
   <main class="sketch-narrow" style="--width:400px">
     <div class="meter_head"><span>Spent today</span><b>$182.40</b></div>
     <div class="sketch-meter meter_bar" role="meter" aria-label="Daily limit" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="182.4" aria-valuetext="$182.40 of $1,000.00 is in use: $120.00 posted and $62.40 pending"><i style="width:12%"></i><i class="pending" style="width:6%"></i></div>
-    <div class="meter_under">
-    <details class="meter_more" data-open-in="details">
-      <summary><i data-icon="chevron-right"></i><span data-words>Show details</span></summary>
-      <div class="meter_box sketch-ground">
-        <dl>
-          <div><dt>Daily limit</dt><dd>$1,000.00</dd></div>
-          <div><dt><i class="meter_mark"></i>Posted</dt><dd>$120.00</dd></div>
-          <div><dt><i class="meter_mark pending"></i>Pending</dt><dd>$62.40</dd></div>
-          <div><dt><i class="meter_mark open"></i>Available</dt><dd>$817.60</dd></div>
-        </dl>
-      </div>
-    </details>
-    <span class="meter_short">$817.60 of $1,000.00 available</span>
+    <div class="meter_more">
+      <h3><button type="button" data-toggle data-open-in="details" aria-expanded="false" aria-controls="meter_box___state__"><span class="meter_label">Show details</span><span class="meter_short">$817.60 of $1,000.00 available</span><i data-icon="chevron-right"></i></button></h3>
+      <div class="collapse sketch-disclosure-body" id="meter_box___state__"><div>
+        <div class="meter_box sketch-ground">
+          <dl>
+            <div><dt>Daily limit</dt><dd>$1,000.00</dd></div>
+            <div><dt><i class="meter_mark"></i>Posted</dt><dd>$120.00</dd></div>
+            <div><dt><i class="meter_mark pending"></i>Pending</dt><dd>$62.40</dd></div>
+            <div><dt><i class="meter_mark open"></i>Available</dt><dd>$817.60</dd></div>
+          </dl>
+        </div>
+      </div></div>
     </div>
     <div class="sketch-placeholder" style="min-height:200px">The part below the meter</div>
   </main>
@@ -72,17 +76,37 @@
 
 <script src="../../../assets/sketch.js"></script>
 <script>
-  document.querySelectorAll('[data-state][data-template]').forEach(section => {
+  const sections = [...document.querySelectorAll('[data-state][data-template]')];
+  const shown_section = () => sections.find(section => !section.hidden);
+  const is_open = button => button.getAttribute('aria-expanded') === 'true';
+  const set_open = (button, open) => {
+    button.setAttribute('aria-expanded', String(open));
+    const box = document.getElementById(button.getAttribute('aria-controls'));
+    if (box) box.inert = !open;
+  };
+  // The words of the control say what the next click does.
+  const show_words = section => {
+    const button = section.querySelector('[data-toggle]');
+    if (!button) return;
+    button.querySelector('.meter_label').textContent = is_open(button) ? 'Hide details' : 'Show details';
+  };
+  const reset = section => {
+    section.querySelectorAll('[data-toggle]').forEach(button => set_open(button, button.dataset.openIn === section.dataset.state));
+    show_words(section);
+  };
+  sections.forEach(section => {
     const state = section.dataset.state;
-    section.innerHTML = document.getElementById(section.dataset.template).innerHTML;
-    const more = section.querySelector('.meter_more');
-    more.open = more.dataset.openIn === state;
-    // The words of the control say what the next click does.
-    const show_words = () => { more.querySelector('[data-words]').textContent = more.open ? 'Hide details' : 'Show details'; };
-    more.addEventListener('toggle', show_words);
-    // The box moves only after a click. A state that opens from its address shows the box at once.
-    more.querySelector('summary').addEventListener('click', () => document.documentElement.setAttribute('data-moves', ''));
-    show_words();
+    section.innerHTML = document.getElementById(section.dataset.template).innerHTML.replaceAll('__state__', state);
+    reset(section);
   });
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-toggle]');
+    if (!button) return;
+    set_open(button, !is_open(button));
+    show_words(shown_section());
+  });
+  addEventListener('hashchange', () => reset(shown_section()));
   initSketch();
 </script>
+</body>
+</html>
