@@ -10,7 +10,7 @@ Related: `notifications/updates-panel` lists the news of the product, and no ite
 Each variation is for the owner to confirm.
 
 - `flat`: the states `list`, `row-hover` and the 5 menu states. One list in the order of the sort button, with no heading. It is better when a person has fewer than about 10 tasks, because the person sees the most urgent task first. File: sketch.html.
-- `grouped`: the state `grouped`. One heading for each kind or each area. It is better when a person has many tasks and does the tasks of one kind in one sitting, such as all receipts. File: sketch.html.
+- `grouped`: the state `grouped`. One heading for each kind or each area. It is better when a person has many tasks and does the tasks of one kind in one sitting, such as all receipts. File: sketch-grouped.html.
 
 ### `fixed-groups` — Ticket list by turn
 File: sketch-fixed-groups.html

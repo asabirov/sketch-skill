@@ -293,8 +293,9 @@ def check_names(root):
 def variation_names(md_text):
     """Return the ordered variation names of a pattern.md.
 
-    A `###` subsection names a variation. When the section has no such
-    subsection, each top-level bullet names a variation.
+    A `###` subsection and a top-level bullet each name a variation. A bullet
+    can introduce a subsection, so the names are de-duplicated in document
+    order. A bullet under a subsection describes a state, not a variation.
     """
     m = re.search(r'^## Variations\s*$', md_text, re.M)
     if not m:
@@ -302,23 +303,22 @@ def variation_names(md_text):
     rest = md_text[m.end():]
     n = re.search(r'^## ', rest, re.M)
     section = rest[:n.start()] if n else rest
-    top_bullets = []
-    subs = []
-    cur_h3 = None
+    names = []
+    current = None
     for raw in section.splitlines():
         line = raw.rstrip()
-        m3 = re.match(r'^###\s+`([^`]+)`', line)
-        if m3:
-            cur_h3 = m3.group(1)
-            if cur_h3 not in subs:
-                subs.append(cur_h3)
+        heading = re.match(r'^###\s+`([^`]+)`', line)
+        if heading:
+            current = heading.group(1)
+            if current not in names:
+                names.append(current)
             continue
-        mbul = re.match(r'^-\s+`([^`]+)`\s*:', line)
-        if mbul and cur_h3 is None:
-            name = mbul.group(1)
-            if name not in top_bullets:
-                top_bullets.append(name)
-    return subs if subs else top_bullets
+        if current is not None:
+            continue
+        bullet = re.match(r'^-\s+`([^`]+)`\s*:', line)
+        if bullet and bullet.group(1) not in names:
+            names.append(bullet.group(1))
+    return names
 
 
 STYLE_BLOCK = re.compile(r"<style\b[^>]*>.*?</style\s*>", re.DOTALL)
@@ -345,9 +345,10 @@ def owns(name, state):
 def check_variation_files(root):
     """Fail when a pattern's variation files do not match its variations.
 
-    Each state-owning variation has its own sketch file. A state stays in one
-    file only. The base sketch holds the base states, or the first variation
-    when the pattern has no base states.
+    Each state-owning variation has its own sketch file. A state of a
+    variation sits in one file only; a base state can repeat in each file.
+    The base sketch holds the base states, or the first variation when the
+    pattern has no base states.
     """
     findings = []
     for pattern_md in sorted(root.glob("*/*/pattern.md")):
@@ -361,20 +362,6 @@ def check_variation_files(root):
         if "sketch.html" not in sketch_files:
             findings.append(f"{rel}: has variations but no sketch.html")
             continue
-        for fname in sketch_files:
-            if fname == "sketch.html":
-                continue
-            stem = fname[len("sketch-"):-len(".html")]
-            if stem not in names:
-                findings.append(f"{rel}: {fname} names no variation")
-        state_file = {}
-        for fname, states in sketch_files.items():
-            for state in states:
-                if state in state_file:
-                    findings.append(f"{rel}: state {state} is in both {state_file[state]} and {fname}")
-                else:
-                    state_file[state] = fname
-        all_states = set(state_file)
 
         def owner(state):
             for name in names:
@@ -382,22 +369,39 @@ def check_variation_files(root):
                     return name
             return None
 
+        # A state of a variation sits in one file only. A base state can
+        # repeat, so it is not counted here.
+        state_file = {}
+        for fname, states in sketch_files.items():
+            for state in states:
+                variation = owner(state)
+                if variation is None:
+                    continue
+                if state in state_file:
+                    findings.append(f"{rel}: state {state} is in both {state_file[state]} and {fname}")
+                else:
+                    state_file[state] = fname
+
+        # A variation file holds only the states of its own variation.
         for fname, states in sketch_files.items():
             if fname == "sketch.html":
                 continue
             stem = fname[len("sketch-"):-len(".html")]
+            if stem not in names:
+                findings.append(f"{rel}: {fname} names no variation")
             for state in states:
-                if owner(state) != stem:
+                variation = owner(state)
+                if variation is not None and variation != stem:
                     findings.append(f"{rel}: {fname} holds state {state}")
+
+        # The base sketch holds the base states, or the first variation when
+        # the pattern has no base states.
         first = names[0]
-        sketch_states = sketch_files["sketch.html"]
-        base_in = {s for s in sketch_states if owner(s) is None}
-        var_in = {s for s in sketch_states if owner(s) is not None}
-        if base_in and var_in:
-            findings.append(f"{rel}: sketch.html mixes base and variation states")
+        var_in = {s for s in sketch_files["sketch.html"] if owner(s) is not None}
         for state in var_in:
             if owner(state) != first:
                 findings.append(f"{rel}: sketch.html holds state {state} of a non-first variation")
+        all_states = set(state_file)
         has_base = any(owner(s) is None for s in all_states)
         for idx, name in enumerate(names):
             if not any(owner(s) == name for s in all_states):

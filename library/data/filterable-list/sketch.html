@@ -231,7 +231,6 @@
 <section data-state="row-opens" data-template="opened"></section>
 <section data-state="done" data-template="page"></section>
 <section data-state="side-count" data-template="page"></section>
-<section data-state="grouped" data-template="page"></section>
 <section data-state="empty" data-template="page"></section>
 <template id="page">
   <div class="task_frame">
@@ -478,7 +477,7 @@
 });
 </script>
 <script>
-const state_sections = [...document.querySelectorAll('[data-state]')].filter(section => ['list','status-menu','area-menu','kind-menu','group-menu','sort-menu','row-hover','row-opens','done','side-count','grouped','empty'].includes(section.dataset.state));
+const state_sections = [...document.querySelectorAll('[data-state]')].filter(section => ['list','status-menu','area-menu','kind-menu','group-menu','sort-menu','row-hover','row-opens','done','side-count','empty'].includes(section.dataset.state));
 </script>
 <script>
 const shown_section = () => state_sections.find(section => !section.hidden);
@@ -547,22 +546,19 @@ function show_tasks(section) {
     });
     section.querySelector('[data-none]').hidden = shown.length > 0;
   }
-  // The state "grouped" has headings, and each other state has none.
+  // A choice of Kind or Area adds the headings in place. No state changes.
   function settle() {
     const section = shown_section();
     if (!section) return;
-    if (section.dataset.state === 'grouped' && !heads()) view.group = 'kind';
-    if (section.dataset.state !== 'grouped' && heads()) view.group = 'urgency';
     show_tasks(section);
   }
-  // A choice in a menu changes the words of its button and the rows. "Done" opens the done tasks, and a group with headings opens the state "grouped".
+  // A choice in a menu changes the words of its button and the rows. "Done" opens the done tasks, and a choice of the group renders its headings in place.
   function choose(item) {
     const key = item.parentElement.dataset.menu, section = shown_section(), state = section.dataset.state;
     let next = section.dataset.back || state;
     if (key === 'status') next = item.dataset.value === 'done' ? 'done' : state === 'done' ? 'list' : next;
     else {
       view[key] = item.dataset.value;
-      if (key === 'group') next = heads() ? 'grouped' : next === 'grouped' ? 'list' : next;
     }
     if (next !== state) location.hash = next; else show_tasks(section);
   }
