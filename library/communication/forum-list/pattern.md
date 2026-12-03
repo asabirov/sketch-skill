@@ -3,7 +3,7 @@
 Captured: 2026-11-20, from public pictures.
 Best for: a product where each post starts a discussion that members come back to. A member finds a discussion or starts one.
 Row opens: the pane of the post takes the place of the list. A back link or a close button returns to the list.
-Related: `communication/update-feed` has a full post in each row, and its row opens in place. `communication/short-post-feed` has short posts with a row of counts, and its row opens the page of the post. `communication/comment-thread` draws the comments, and `notifications/follow-menu` draws the follow menu.
+Related: `communication/update-feed` has a full post in each row, and its row opens in place. `communication/doom-scrolling-feed` has short posts with a row of counts, and its row opens the page of the post. `communication/comment-thread` draws the comments, and `notifications/follow-menu` draws the follow menu.
 
 ## States
 
