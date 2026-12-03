@@ -18,7 +18,11 @@ SOURCE = re.compile(r"(?<![a-z])source\s*:", re.IGNORECASE)
 TAG = re.compile(r"<[^>]*>")
 MARKUP = str.maketrans("", "", "*_~")
 # A label that opens a list of component references.
-LABEL = re.compile(r"(?:Patterns?|Related):")
+PATTERN_LABEL = re.compile(r"Patterns?:")
+RELATED_LABEL = re.compile(r"Related:")
+# A valid name: one category segment and one pattern segment, each of lowercase
+# letters and digits joined by single hyphens.
+NAME_GRAMMAR = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*/[a-z0-9]+(-[a-z0-9]+)*$")
 # One path segment of a name: letters, digits, underscore, hyphen, dot.
 SEGMENT = r"[A-Za-z0-9_.-]+"
 # A name word starts with a letter or a digit. A path such as ../sketch.html
@@ -99,11 +103,17 @@ def categories_of(root, name_map):
 
 
 def known_name(full, name_map, root):
-    """Return True when a name is a folder in the library or a mapped name."""
-    category, _, pattern = full.partition("/")
-    if (root / category / pattern).is_dir():
+    """Return True when a name is a folder in the library or a mapped name.
+
+    The name grammar is checked before any file system call, so a parent
+    segment such as data/../../etc never reaches the file system.
+    """
+    if full in name_map["library"] or full in name_map["templates"]:
         return True
-    return full in name_map["library"] or full in name_map["templates"]
+    if not NAME_GRAMMAR.fullmatch(full):
+        return False
+    category, _, pattern = full.partition("/")
+    return (root / category / pattern).is_dir()
 
 
 def name_regex(categories):
@@ -117,6 +127,53 @@ def name_regex(categories):
         return re.compile(r"(?!)")
     alts = "|".join(re.escape(c) for c in sorted(categories, key=len, reverse=True))
     return re.compile(r"(?<![" + NAME_CHAR + r"])(?:" + alts + r")(?:/" + SEGMENT + r")+")
+
+
+def pattern_entry_findings(rel, plain, name_map, root):
+    """Return findings for the entries that follow a Pattern or Patterns label.
+
+    The label value is split on commas, spaces, "and", "or" and semicolons.
+    The first part must be one complete name, so a suffix such as +typo and a
+    part without a slash both fail. A later part that holds a slash is also a
+    name; a later word without a slash is prose from the next placeholder and
+    is left alone. A note in brackets is stripped first. The value ends at a
+    quote, which closes a script string that mentions the label.
+    """
+    findings = set()
+    for line in plain.splitlines():
+        for label in PATTERN_LABEL.finditer(line):
+            value = line[label.end():]
+            value = re.split(r"['\"]", value, maxsplit=1)[0]
+            value = re.sub(r"\([^)]*\)", " ", value)
+            parts = [part for part in re.split(r"\s+(?:and|or)\s+|[\s,;]+", value) if part]
+            if not parts:
+                continue
+            first = parts[0].split("#", 1)[0].rstrip(".,")
+            if not known_name(first, name_map, root):
+                findings.add(f"{rel}: unknown name {first}")
+            for part in parts[1:]:
+                token = part.split("#", 1)[0].rstrip(".,")
+                if "/" not in token:
+                    continue
+                if not known_name(token, name_map, root):
+                    findings.add(f"{rel}: unknown name {token}")
+    return findings
+
+
+def related_findings(rel, plain, name_map, root):
+    """Return findings for the backticked references in a Related line.
+
+    A Related line is prose, so only its slash-joined tokens are names; a form
+    name without a slash is left alone.
+    """
+    findings = set()
+    for line in plain.splitlines():
+        for label in RELATED_LABEL.finditer(line):
+            for match in SLASH_TOKEN.finditer(line, label.end()):
+                token = match.group(0).rstrip(".,")
+                if not known_name(token, name_map, root):
+                    findings.add(f"{rel}: unknown name {token}")
+    return findings
 
 
 def check_names(root):
@@ -155,15 +212,8 @@ def check_names(root):
             token = match.group(0).rstrip(".,")
             if not known_name(token, name_map, root):
                 findings.add(f"{rel}: unknown name {token}")
-        # A token that follows a Pattern, Patterns or Related label must name a
-        # pattern whatever its first segment is, so an unknown category such as
-        # dtaa/catalog fails here.
-        for line in plain.splitlines():
-            for label in LABEL.finditer(line):
-                for match in SLASH_TOKEN.finditer(line, label.end()):
-                    token = match.group(0).rstrip(".,")
-                    if not known_name(token, name_map, root):
-                        findings.add(f"{rel}: unknown name {token}")
+        findings.update(pattern_entry_findings(rel, plain, name_map, root))
+        findings.update(related_findings(rel, plain, name_map, root))
     return sorted(findings)
 
 

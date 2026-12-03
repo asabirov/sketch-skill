@@ -267,3 +267,34 @@ class LibraryCheckTests(unittest.TestCase):
                 "<span>Pattern: <code>dtaa/catalog</code></span>", encoding="utf-8")
             findings = self.module.check_names(root)
         self.assertTrue(any("unknown name dtaa/catalog" in finding for finding in findings))
+
+    def test_rejects_a_patterns_entry_with_a_plus_suffix(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo = pathlib.Path(directory)
+            (repo / "library" / "navigation" / "account-menu").mkdir(parents=True)
+            (repo / "templates").mkdir()
+            (repo / "templates" / "sample.html").write_text(
+                "<!-- Patterns: navigation/account-menu+typo -->", encoding="utf-8")
+            findings = self.module.check_names(repo / "library")
+        self.assertTrue(any("unknown name navigation/account-menu+typo" in finding for finding in findings))
+
+    def test_rejects_a_pattern_annotation_without_a_category(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            (root / "communication" / "comment-row").mkdir(parents=True)
+            (root / "communication" / "comment-thread").mkdir()
+            (root / "communication" / "comment-thread" / "sketch.html").write_text(
+                "<span>Pattern: comment-comment-thread</span>", encoding="utf-8")
+            findings = self.module.check_names(root)
+        self.assertTrue(any("unknown name comment-comment-thread" in finding for finding in findings))
+
+    def test_rejects_a_parent_segment_in_a_name(self):
+        with tempfile.TemporaryDirectory() as directory:
+            outer = pathlib.Path(directory)
+            root = outer / "library"
+            (root / "data" / "sample").mkdir(parents=True)
+            (outer / "etc").mkdir()
+            (root / "data" / "sample" / "sketch.html").write_text(
+                "<span>data/../../etc</span>", encoding="utf-8")
+            findings = self.module.check_names(root)
+        self.assertTrue(any("unknown name data/../../etc" in finding for finding in findings))
