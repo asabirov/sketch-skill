@@ -163,6 +163,20 @@ class NotificationPatternsBrowserTest(unittest.TestCase):
         expect(opened.locator(".panel_bell")).to_have_attribute("aria-label", "Notifications, 4")
         self.assertEqual(self.errors, [])
 
+    def test_a_paused_off_channel_keeps_its_off_status(self):
+        page = self.open(SETTINGS, "overview")
+        page.locator('section[data-state="overview"]').get_by_role("link", name="Email").click()
+        expect(page).to_have_url(f"{SETTINGS}#channel")
+        page.get_by_role("switch", name="Send email").click()
+        page.locator('section[data-state="channel"]').get_by_role("link", name="Notifications").click()
+        overview = page.locator('section[data-state="overview"]')
+        expect(overview).to_be_visible()
+        overview.get_by_role("switch", name="Pause notifications").click()
+        summary = overview.locator('[data-summary]')
+        expect(summary).to_have_text("Off")
+        expect(summary).to_be_visible()
+        self.assertEqual(self.errors, [])
+
 
 if __name__ == "__main__":
     unittest.main()

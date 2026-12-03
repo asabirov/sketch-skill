@@ -571,9 +571,10 @@
     const on = page.querySelector('[data-pauses]').checked;
     page.querySelector('.settings_pause').hidden = !on;
     page.querySelectorAll('[data-find-group] [data-paused]').forEach(line => {
+      const channel_on = line.previousElementSibling.textContent.trim() !== 'Off';
       line.textContent = `Paused until ${page.querySelector('[data-pause-until]').value}`;
-      line.hidden = !on;
-      line.previousElementSibling.hidden = on;
+      line.hidden = !on || !channel_on;
+      line.previousElementSibling.hidden = on && channel_on;
     });
   };
   document.querySelectorAll('[data-overview]').forEach(write_pause);
@@ -599,6 +600,8 @@
   const write_summary = event => {
     const state = location.hash.slice(1), page = document.querySelector(`[data-state="${state}"] [data-channel]`);
     if (!page || !shown_locks(page).length) return;
+    // A change in the list (for example the pause switch) does not change what the channel sends.
+    if (event?.type === 'change' && !event.target.closest('[data-channel]')) return;
     const kind = page_kind(page), with_list = parts(page.closest('[data-screen]')).includes('list');
     if (with_list && event?.type !== 'change') return;
     document.querySelectorAll('[data-summary-row]').forEach(row => {
@@ -606,6 +609,7 @@
       if (!with_list) row.setAttribute('href', `#${state}`);
       row.querySelector('[data-summary]').textContent = summary(page);
     });
+    document.querySelectorAll('[data-overview]').forEach(write_pause);
   };
   document.addEventListener('change', write_summary);
   addEventListener('hashchange', write_summary);
