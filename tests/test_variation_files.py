@@ -71,6 +71,37 @@ class VariationFilesTest(unittest.TestCase):
             findings = self.module.check_variation_files(root)
         self.assertTrue(any("holds state" in finding for finding in findings))
 
+    def test_a_required_file_that_is_deleted_is_flagged(self):
+        # The record requires a file even when its states are gone. A deleted
+        # file must fail the check.
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            pattern = root / "data" / "empty-state"
+            pattern.mkdir(parents=True)
+            (pattern / "pattern.md").write_text(
+                "## Variations\n\n- `plain`: one form. States: `plain`. File: sketch.html.\n\n"
+                "- `filtered`: another form. States: `filtered`. File: sketch-filtered.html.\n",
+                encoding="utf-8")
+            (pattern / "sketch.html").write_text(
+                '<body><section data-state="plain"></section></body>', encoding="utf-8")
+            findings = self.module.check_variation_files(root)
+        self.assertTrue(any("which is missing" in finding for finding in findings))
+
+    def test_an_extra_file_without_variations_is_flagged(self):
+        # A pattern with no Variations section has one sketch.html only.
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            pattern = root / "data" / "sample"
+            pattern.mkdir(parents=True)
+            (pattern / "pattern.md").write_text(
+                "## Notes\n\nA pattern with no variations.\n", encoding="utf-8")
+            (pattern / "sketch.html").write_text(
+                '<body><section data-state="sample"></section></body>', encoding="utf-8")
+            (pattern / "sketch-extra.html").write_text(
+                '<body><section data-state="extra"></section></body>', encoding="utf-8")
+            findings = self.module.check_variation_files(root)
+        self.assertTrue(any("no variations" in finding for finding in findings))
+
 
 if __name__ == "__main__":
     unittest.main()

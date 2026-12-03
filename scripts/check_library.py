@@ -325,6 +325,46 @@ STYLE_BLOCK = re.compile(r"<style\b[^>]*>.*?</style\s*>", re.DOTALL)
 SCRIPT_BLOCK = re.compile(r"<script\b[^>]*>.*?</script\s*>", re.DOTALL)
 
 
+FILE_RE = re.compile(r"File:\s*(sketch[a-z0-9.-]*\.html)")
+
+
+def variation_file_map(md_text):
+    """Return the ordered (variation, file) pairs that the File lines name.
+
+    A `###` subsection names its file in a File line right after its heading.
+    A top-level bullet names its file inline. A bullet with no File line
+    introduces a subsection, which names the file.
+    """
+    m = re.search(r'^## Variations\s*$', md_text, re.M)
+    if not m:
+        return []
+    rest = md_text[m.end():]
+    n = re.search(r'^## ', rest, re.M)
+    section = rest[:n.start()] if n else rest
+    result = []
+    current = None
+    for raw in section.splitlines():
+        line = raw.rstrip()
+        heading = re.match(r'^###\s+`([^`]+)`', line)
+        if heading:
+            current = heading.group(1)
+            continue
+        found = FILE_RE.search(line)
+        if not found:
+            continue
+        filename = found.group(1)
+        if current is not None:
+            if not any(name == current for name, _ in result):
+                result.append((current, filename))
+            continue
+        bullet = re.match(r'^-\s+`([^`]+)`', line)
+        if bullet:
+            name = bullet.group(1)
+            if not any(nm == name for nm, _ in result):
+                result.append((name, filename))
+    return result
+
+
 def state_ids(html_text):
     """Return the set of data-state values that name a state.
 
@@ -343,25 +383,44 @@ def owns(name, state):
 
 
 def check_variation_files(root):
-    """Fail when a pattern's variation files do not match its variations.
+    """Fail when a pattern's variation files do not match its record.
 
-    Each state-owning variation has its own sketch file. A state of a
-    variation sits in one file only; a base state can repeat in each file.
-    The base sketch holds the base states, or the first variation when the
-    pattern has no base states.
+    The record is the Variations section of pattern.md: its bullets and its
+    subsections name the variations, and its File lines name the file of each.
+    A state belongs to a variation when its id equals the name or starts with
+    the name and a hyphen. A variation file holds only its own states. The
+    base sketch holds the base states and the states of a variation whose File
+    line names sketch.html.
     """
     findings = []
     for pattern_md in sorted(root.glob("*/*/pattern.md")):
         rel = str(pattern_md.parent.relative_to(root))
-        names = variation_names(pattern_md.read_text(encoding="utf-8"))
-        if not names:
-            continue
+        md_text = pattern_md.read_text(encoding="utf-8")
+        names = variation_names(md_text)
+        file_map = variation_file_map(md_text)
         sketch_files = {}
         for path in sorted(pattern_md.parent.glob("sketch*.html")):
             sketch_files[path.name] = state_ids(path.read_text(encoding="utf-8"))
+
+        if not names:
+            for fname in sketch_files:
+                if fname != "sketch.html":
+                    findings.append(f"{rel}: {fname} in a pattern with no variations")
+            continue
+
         if "sketch.html" not in sketch_files:
             findings.append(f"{rel}: has variations but no sketch.html")
-            continue
+
+        # The files that the record requires stay required even when their
+        # states are gone. A sketch file that the record does not name is
+        # extra.
+        record_files = {file for _, file in file_map}
+        for name, file in file_map:
+            if file != "sketch.html" and file not in sketch_files:
+                findings.append(f"{rel}: variation {name} names {file}, which is missing")
+        for fname in sketch_files:
+            if fname != "sketch.html" and fname not in record_files:
+                findings.append(f"{rel}: {fname} names no variation")
 
         def owner(state):
             for name in names:
@@ -387,28 +446,18 @@ def check_variation_files(root):
             if fname == "sketch.html":
                 continue
             stem = fname[len("sketch-"):-len(".html")]
-            if stem not in names:
-                findings.append(f"{rel}: {fname} names no variation")
             for state in states:
                 variation = owner(state)
                 if variation is not None and variation != stem:
                     findings.append(f"{rel}: {fname} holds state {state}")
 
-        # The base sketch holds the base states, or the first variation when
-        # the pattern has no base states.
-        first = names[0]
-        var_in = {s for s in sketch_files["sketch.html"] if owner(s) is not None}
-        for state in var_in:
-            if owner(state) != first:
-                findings.append(f"{rel}: sketch.html holds state {state} of a non-first variation")
-        all_states = set(state_file)
-        has_base = any(owner(s) is None for s in all_states)
-        for idx, name in enumerate(names):
-            if not any(owner(s) == name for s in all_states):
-                continue
-            expected = "sketch.html" if (idx == 0 and not has_base) else f"sketch-{name}.html"
-            if expected not in sketch_files:
-                findings.append(f"{rel}: variation {name} has no {expected}")
+        # The base sketch holds the base states and the states of a variation
+        # whose File line names sketch.html.
+        base_owners = {name for name, file in file_map if file == "sketch.html"}
+        for state in sketch_files.get("sketch.html", set()):
+            variation = owner(state)
+            if variation is not None and variation not in base_owners:
+                findings.append(f"{rel}: sketch.html holds state {state} of {variation}")
     return findings
 
 
