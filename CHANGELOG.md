@@ -14,7 +14,7 @@
 
 ### Changed
 
-- The pattern library is restructured into 14 categories by job: 160 patterns (was 86 in 9 categories). Each old name maps to its new name in `scripts/name_map.json`. The template library has 40 templates in 19 categories (was 48 in 23), and each template now has a `Patterns` line.
+- The pattern library is restructured into 14 categories by job: 160 patterns (was 86 in 9 categories). Each old name maps to its new name in `scripts/name_map.json`. The template library has 37 templates in 18 categories (was 48 in 23), and each template now has a `Patterns` line.
 - The pattern [`layouts/app-frame`](library/layouts/app-frame/sketch.html) has the 3 variations `side-list`, `top-bar` and `side-list-and-top-bar`, and the 4 optional slots `panel`, `foot`, `float` and `tabs`. It draws each slot as a plain box with the name of its pattern.
 - The template [`support/portal`](templates/support/portal.html) is complete: a list of tickets in groups, the pane of one ticket, the form of a new ticket with help articles, and the help window.
 - The patterns [`communication/assistant-dock`](library/communication/assistant-dock/sketch.html) and [`communication/assistant-page`](library/communication/assistant-page/sketch.html) own the states from a click on an example question to the answer, `prompt-clicked` and `answered`, and draw the real questions. `Opens` lines and transition lines link the window, the page and [`communication/assistant-history`](library/communication/assistant-history/sketch.html). The state `sent` of the example questions, now a part of [`communication/assistant-page`](library/communication/assistant-page/sketch.html), has the name `prompt-clicked`.
