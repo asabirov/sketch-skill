@@ -3,7 +3,7 @@
 Captured: 2026-11-21, from the signed-in web app, recorded by an agent in a browser
 Best for: a signed-in reader sees each outside app that uses their account, with its access, the connect date and the last use, and disconnects one app after a confirmation. For a short list of the clients of a workspace inside a settings window, use `account/oauth-consent`.
 Row opens: on the record's own page. The app name opens a page with the access of the app. The source opens such a page from the name.
-Related: `account/oauth-consent`, the consent page that adds an app to this list, and a short list of clients in a settings window. `settings/settings`, the window form of settings. `navigation/account-menu`, the menu that opens the account pages.
+Related: `account/oauth-consent`, the consent page that adds an app to this list, and a short list of clients in a settings window. `settings/settings`, the window form of settings. `navigation/account-menu`, the menu that opens the account pages. `settings/add-ons`, the catalog that Add app opens, with the page of an app and its connect step.
 
 ## States
 
@@ -17,13 +17,11 @@ The agent recorded the list of the reader's own apps, the page of a connected ap
 - `disconnect-error`: the confirmation stays open. One line with a warning icon, directly above the buttons, says that the disconnect did not work and that the app is still connected. The buttons are Try again and Cancel, and the focus starts on Try again. Opens on: a disconnect that fails. The source shows no such state.
 - `disconnected`: the list without the app, and a toast that names it. Opens on: the end of the wait. The source shows no such state.
 - `empty`: one line says that no app uses the account, and that an app shows after a connect. The search goes, because there is nothing to search. Add app stays. Opens on: the disconnect of the last app. The source shows no empty list.
+- `catalog`: a back link to the list, the title "Add an app", a search, and one row for each app that the reader can add, in 2 columns on a wide screen. A row has the app picture, the name with a verified mark, one line of what the app does, and the maker. An app of an unchecked maker has a Community badge. A row has no button. Opens on: Add app. The name of a row opens the page of the app in the catalog, which is the pattern `settings/add-ons`. The reader connects the app there.
+- `catalog-no-match`: the search holds a word, no row shows, and one line says that no app matches. Opens on: a word in the search that no row has.
 - `app`: the page of one connected app. A head has the picture, the name, the maker with a short description and a Connected badge, with a line below. On the left are the description, the list of what the app can do, and a box that says the account is connected, with Disconnect. On the right is a column of facts: developer with a Verified badge, where the app sends data, the connect date and the last use. Opens on: the app name. The source shows the head, the description, the box with Disconnect and the facts column. The access list, the connect date and the last use are drawn.
-- `connect`: the page of an app that is not connected. The head has no badge. The list says what the app asks for. The box says that the app is not connected, with a Connect button. The facts column has only the developer and where the app sends data. Opens on: Add app. The source has a catalog between Add app and this page, and the sketch does not draw it.
-- `connecting`: the same page. The button says "Connecting…" and is off. Opens on: Connect, or Try again. In a product, the consent page of `account/oauth-consent` comes between the click and this state.
-- `connect-error`: the same page. One line with a warning icon in the box says that the app did not connect and that the account did not change. The button is Try again. Opens on: a connect that fails. The source shows no such state.
-- `connected`: the page with the Connected badge, the box with Disconnect, the connect date and "Never used", and a toast that names the app. The list has the new app as its first row. Opens on: the end of the wait.
 
-A click on a control keeps the apps of the visit, so each Disconnect button works, and the last disconnect gives `empty`. A state that opens from its address starts from the 3 sample apps again. The sketch cannot fail, so `disconnect-error` and `connect-error` open only from their address.
+A click on a control keeps the apps of the visit, so each Disconnect button works, and the last disconnect gives `empty`. A state that opens from its address starts from the 3 sample apps again. The sketch cannot fail, so `disconnect-error` opens only from its address.
 
 ## Transitions
 
@@ -37,11 +35,7 @@ The agent read each transition in the signed-in browser. It started a recorder o
 - `disconnecting` to `disconnected`, or to `empty` after the last app. Trigger: the disconnect ends. Moves: the confirmation closes, the row goes, and the toast shows. 0 ms, none. estimated.
 - `disconnecting` to `disconnect-error`. Trigger: the disconnect fails. Moves: the error line shows above the buttons at once. 0 ms, none. estimated.
 - `disconnect-error` to `disconnecting`. Trigger: Try again.
-- `list` to `connect`. Trigger: Add app. Moves: the page content. 0 ms, none. estimated.
-- `connect` to `connecting`. Trigger: Connect. Moves: the words of the button change at once. 0 ms, none. estimated. The sketch waits 1200 ms.
-- `connecting` to `connected`. Trigger: the connect ends. Moves: the badge, the box and the toast show at once. 0 ms, none. estimated.
-- `connecting` to `connect-error`. Trigger: the connect fails. Moves: the error line shows in the box at once. 0 ms, none. estimated.
-- `connect-error` to `connecting`. Trigger: Try again.
+- `list` to `catalog`, and back. Trigger: Add app, and the back link. Moves: the page content. 0 ms, none. estimated. The focus goes to the title.
 - `list` to `app`, and back. Trigger: a click on the app name, or on the back link. Moves: the page content. 0 ms, none. measured. While the page loads, the source shows grey blocks that fade in and out in 2000 ms, linear, with 90 ms between blocks. The sketch draws the load of the list in `loading`. It draws no load of an app page.
 
 ## Hard cases
@@ -51,21 +45,21 @@ The agent read each transition in the signed-in browser. It started a recorder o
 - Never used: an app that is connected but not used shows "Never used" in place of a last use.
 - Maker: an app of a company and an app of a person both show a maker. A verified mark shows only for a checked maker. A reader decides on trust from this line.
 - Failed disconnect: the `disconnect-error` state. The row stays, and the confirmation says that the app is still connected, with Try again.
-- Failed connect: the `connect-error` state. The line says that the account did not change, so the reader knows that a second try is safe.
-- A second click during a wait: the button is off in `disconnecting` and `connecting`, so one click starts one action.
+- A second click during a wait: the button is off in `disconnecting`, so one click starts one action.
 - No match: the `no-match` state.
 - Facts line: each fact is its own part. On a narrow screen a line breaks between facts, never inside one.
-- Keyboard: Tab goes to the app name, then to Disconnect. Escape closes the confirmation, and the focus goes back to the Disconnect button. After a page change, the focus goes to the title. After a connect step, the focus goes to the account box, or to Try again.
+- Keyboard: Tab goes to the app name, then to Disconnect. Escape closes the confirmation, and the focus goes back to the Disconnect button. After a page change, the focus goes to the title.
 - Screen reader: each Disconnect button has the app name in its label, such as "Disconnect Notes Sync". The verified mark has the label "Verified".
 - Narrow screen: at 390 px the facts of a row wrap below the name. A long app name wraps, and the Disconnect button goes below the facts. On the app page, the badge goes below the name, and the facts column goes below the box. Each state fits at 320 px. The agent recorded only a wide window, so the phone width is drawn.
 - Long list: not seen. The list scrolls with the page, and the search makes it short.
-- Slow network: the `loading` state stays until the list arrives. The 2 wait states stay until the answer arrives.
+- Slow network: the `loading` state stays until the list arrives. The wait state stays until the answer arrives.
 
 ## Notes
 
 - The 3 facts that the reader needs before a disconnect are the access, the connect date and the last use. The source shows the access only on the page of an app. The sketch puts a short line of what the app can do on each row, so that a reader can decide from the list.
-- The owner said that the pattern missed states. So the sketch has each step of a disconnect and of a connect: the question, the wait, the error and the result. It also has the load of the list and a search with no match.
+- The owner said that the pattern missed states. So the sketch has each step of a disconnect: the question, the wait, the error and the result. It also has the load of the list and a search with no match.
 - The error line is the local component `apps_alert`. It stands directly above the button that tries again. The badge, the account box and the error line have square corners, as the owner asked.
+- The owner asked that Add app opens a catalog of apps, and that the page of an app with a Connect button goes. So this pattern only shows and disconnects the connected apps. The catalog, the page of an app that is not connected and the connect step are the pattern `settings/add-ons`. The state `catalog` draws only the list of that catalog, so that Add app opens a real page.
 - A row with one action shows that action as a direct button. Use a row menu only when a row has more than one action.
 - Keep these parts when the look changes: the Disconnect button of each row, the maker line with the verified mark, a confirmation that names the app, and a page of each app with its access facts.
 - Left out to make the pattern general: the catalog sections around the list, the kind filter (all, connectors, skills), the filter menu (verified, community), the items of the Add menu, the group of included skills, the connector box with its address, tools and menu, the More menu of the app page, the related apps, the share button, the category, the listed date and the developer links. A product with more than one kind of app can add a kind filter above the list.

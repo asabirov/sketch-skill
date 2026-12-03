@@ -1,4 +1,4 @@
-# Catalog base view
+# Catalog views
 
 Captured: 2026-11-20, recorded by an agent
 Best for: a product with one set of records that people scan by picture, compare by field and follow by status. The variation with-sets is a large public catalog of offers or items, with ready sets above the table of all items.
@@ -7,24 +7,24 @@ Related: these patterns are near the variation with-sets. `data/table-pager` is 
 
 ## States
 
-- `card-view`: a toolbar with the name of the current view, Filter and Sort. Under it, one card for each record, with a picture, the name and labelled fields. A line gives the count of records. Opens on: a card view in the list of views. The source opens on a table view. The sketch opens on this state.
+- `card-view`: a toolbar with one tab for each view, an All views button after the tabs, and Filter and Sort as icon buttons at the right. The tab of the current view has a mark. Under the toolbar, one card for each record, with a picture, the name and labelled fields. A line gives the count of records. Opens on: a card view in the list of views. The source opens on a table view. The sketch opens on this state.
 - `table-view`: the same toolbar and the same records, with one row for each record and one column for each field. Opens on: a table view in the list of views.
 - `board-view`: the same toolbar and the same records, with one column for each status. Each column shows its name, then its count on a pale ground, and one small card for each record. Opens on: a board view in the list of views.
-- `view-list`: the list of views, open under the name of the current view. Each view has a mark for its kind, and the current view has a check. Opens on: a click on the name of the current view. The source list also has a search field and group names. The sketch leaves them out.
+- `view-list`: the list of views, open under the All views button. Each view has a mark for its kind, and the current view has a check. Opens on: a click on the All views button. The source list also has a search field and group names. The sketch leaves them out.
 - `filter-open`: the filter, open under the Filter button, with one condition on the Status field. Opens on: a click on Filter. The source shows one row for each condition, with a field, a rule, a value and a remove button. The sketch draws one condition as a choice of values.
-- `filtered`: the card view with only the records that match. The Filter button shows the count of conditions. Opens on: a view that has a filter, or a value in the filter.
+- `filtered`: the card view with only the records that match. The Filter button has a mark, and a chip under the tabs names the condition and removes it. Opens on: a view that has a filter, or a value in the filter.
 - `sort-open`: the sort, open under the Sort button, with the field and the direction. Opens on: a click on Sort.
 - `record-open`: one record in a dialog over the list, with all its fields, Previous and Next buttons and a close button. Opens on: a click on a card or on the name in a row.
-- `no-match`: the toolbar with the filter mark, no records, and a count line that reads none. Opens on: a search term or a filter value that no record has. The source shows no message and no action that removes the term.
+- `no-match`: the toolbar with the filter mark and the chip, no records, and a count line that reads none. Opens on: a search term or a filter value that no record has. The source shows no message and no action that removes the term.
 
 ## Transitions
 
-- `view-list` to `card-view`. Trigger: click a card view in the list of views. Moves: a placeholder for the view name pulses in the toolbar while the view loads. 1200 ms, ease-in-out. measured.
-- `view-list` to `table-view`. Trigger: click a table view in the list of views. Moves: a placeholder for the view name pulses in the toolbar while the view loads. 1200 ms, ease-in-out. measured.
-- `view-list` to `board-view`. Trigger: click a board view in the list of views. Moves: a placeholder for the view name pulses in the toolbar while the view loads. 1200 ms, ease-in-out. measured.
+- `view-list` to `card-view`. Trigger: click a card view in the list of views, or its tab. Moves: a placeholder for the view name pulses in the toolbar while the view loads. 1200 ms, ease-in-out. measured.
+- `view-list` to `table-view`. Trigger: click a table view in the list of views, or its tab. Moves: a placeholder for the view name pulses in the toolbar while the view loads. 1200 ms, ease-in-out. measured.
+- `view-list` to `board-view`. Trigger: click a board view in the list of views, or its tab. Moves: a placeholder for the view name pulses in the toolbar while the view loads. 1200 ms, ease-in-out. measured.
 - `view-list` to `filtered`. Trigger: click a view that has a filter in the list of views. Moves: a placeholder for the view name pulses in the toolbar while the view loads. 1200 ms, ease-in-out. measured.
 - `filter-open` to `filtered`. Trigger: choose a value in the filter. Moves: the same pulse of the view name. 1200 ms, ease-in-out. estimated. The capture changed no condition, so the sketch uses the value of a view change.
-- `card-view`, `table-view`, `board-view` or `filtered` to `view-list`. Trigger: click the name of the current view. Moves: the list of views shows at once. 0 ms, none. measured.
+- `card-view`, `table-view`, `board-view` or `filtered` to `view-list`. Trigger: click the All views button. Moves: the list of views shows at once. 0 ms, none. measured.
 - `card-view` or `filtered` to `filter-open`. Trigger: click Filter. Moves: the filter shows at once. 0 ms, none. measured.
 - `table-view` to `sort-open`. Trigger: click Sort. Moves: the sort shows at once. 0 ms, none. measured.
 - `card-view` to `record-open`. Trigger: click a card. Moves: the dialog shows at once over the list. 0 ms, none. measured.
@@ -38,14 +38,13 @@ Related: these patterns are near the variation with-sets. `data/table-pager` is 
 - Many views: the list of views has a search field at its top, and group names between the views.
 - Applied filter or sort: the button shows the count, such as 2 filters, and takes a mark. The view keeps the filter and the sort when the person leaves it.
 - Wide board: the columns keep their width, and the board scrolls sideways in its own area. The page does not scroll sideways.
-- 390 px screen: the toolbar buttons show only their icons, and the name of the view stays. The table scrolls sideways. In the sketch, each row of the table stacks.
+- 390 px screen: the toolbar shows only the tab of the current view, and the All views button lists the other views. The table of the source scrolls sideways. In the sketch, each row of the table stacks.
 - Long name: not seen. Let the name wrap in a card and in a row.
 - Empty board column: not seen. Keep the column and its count.
 
 ## Variations
 
-- `base`: the layout of the source. File: sketch.html.
-- `view-tabs`: each view is a tab in a row over the records, so one click changes the view. Filter and Sort are icon buttons at the right. A More button opens the list of all views. A filter shows as a chip under the tabs. Use it when the product has few views, and people change the view often. File: sketch-view-tabs.html.
+- `view-tabs`: each view is a tab in a row over the records, so one click changes the view. Filter and Sort are icon buttons at the right. A More button opens the list of all views. A filter shows as a chip under the tabs. Use it when the product has few views, and people change the view often. File: sketch.html.
 - `display-panel`: one Display button at the right opens a panel with the choice of view and the sort. `view-list` and `sort-open` show this panel. Filter stays a button at the left. Use it when people set the view one time and seldom change it. File: sketch-display-panel.html.
 - `side-list`: the views are a list beside the records, and the toolbar has only Filter and Sort. Below 1000 px, a Views button shows the list, and `view-list` shows it open. Use it when each view is a place that people name and go back to. File: sketch-side-list.html.
 - `with-sets`: a public catalog with ready sets of items above the table of all items. It has its own states, and the text below describes them.
@@ -55,7 +54,7 @@ File: sketch-with-sets.html
 
 Scenario: a person looks in a large public catalog for one item, or takes a ready set of items for a common need. This sentence is for the owner to confirm.
 
-Use it for a large catalog of offers or items, such as partner offers, courses, templates or goods. Row opens: on the record's own page. Each row of the source ends with an arrow. The capture did not press a row. This variation has no views, no sort and no dialog of a record. The 4 variations above change only the base states.
+Use it for a large catalog of offers or items, such as partner offers, courses, templates or goods. Row opens: on the record's own page. Each row of the source ends with an arrow. The capture did not press a row. This variation has no views, no sort and no dialog of a record. The 3 variations above change only the toolbar of the states without the prefix `with-sets-`.
 
 #### States
 
@@ -63,11 +62,14 @@ Use it for a large catalog of offers or items, such as partner offers, courses, 
 - `with-sets-filter-open`: a menu below "Add filters" lists the categories. Drawn by the agent, because the capture did not press the button. Opens on: "Add filters".
 - `with-sets-filtered`: a chip with the category and a close mark is in the place of "No filters applied", and the table has only the items of that category. The range and the pager change. Drawn by the agent, because the capture did not use the filter. Opens on: a category of the menu.
 - `with-sets-no-results`: one line in the place of the table says that no item matches, with a link that clears the search and the filter. Drawn by the agent, because the source pictures show no such state. Opens on: a search that matches nothing.
+- `with-sets-set-page`: the page of one set. A back link "Catalog" is at the top. The head has the icon of the set, its name as the title, and its line. Then a rule and the part "Items" with the count of the items at the right, and a table with the same rows as the catalog: the mark, the name, the fact, the category and an arrow. Then a rule and the part "More sets" with 3 other sets as cards. The page has no filter, no search and no pager, because a set holds a few items. Drawn by the agent, because the capture did not open a set. Opens on: "View set" on a card.
 
 #### Transitions
 
 - `with-sets-catalog` to `with-sets-filter-open`, and back. Trigger: a click on "Add filters", a click outside, or Escape. Moves: the menu shows and goes at once. 0 ms, none. estimated.
 - `with-sets-filter-open` to `with-sets-filtered`, and `with-sets-filtered` to `with-sets-catalog`. Trigger: a category of the menu, or the close mark of the chip. Moves: the rows change at once. 0 ms, none. estimated. The capture did not use the filter.
+- `with-sets-catalog` to `with-sets-set-page`, and back. Trigger: "View set" on a card, and the back link "Catalog". Moves: the page content. 0 ms, none. estimated. The page of the set starts at its top, and the focus goes to the name of the set.
+- `with-sets-set-page` to `with-sets-set-page` of another set. Trigger: "View set" on a card of "More sets". Moves: the head, the items and the 3 cards change at once. 0 ms, none. estimated.
 
 #### Hard Cases
 
@@ -76,13 +78,17 @@ Use it for a large catalog of offers or items, such as partner offers, courses, 
 - Long fact: the line below the name stays one line, such as "20% off until 30 June". The conditions are on the page of the item.
 - A person who is not signed in: the catalog is public. The page of an item asks for the sign-in before the person takes the item.
 - Narrow screen: the cards of the sets are one column, and the category goes below the value of its row.
+- A set with many items: the page of a set gets the pager of the catalog table from 11 items. The sample sets have 3 to 5 items.
+- An item in 2 sets: each set page shows the item with the same row. The row opens the same page of the item.
+- A set with no items: the catalog hides the set. Its page is not reachable.
 
 #### Notes
 
 - The one fact of an item is directly below its name. A person scans the facts, and does not open 10 rows to compare.
 - The sets come before the full table. A new person takes a set for their need and does not need to know each item. A set is a choice of the product, such as the first items, the most opened items or the new items.
 - The filter and the search are in the same line as the range. The person sees at once how many items stay.
-- Each control works in place in each state: the menu of the filter, the chip, the search, and the link that clears them.
+- Each control works in place in each state: the menu of the filter, the chip, the search, and the link that clears them. Each "View set" link opens the page of its own set.
+- The owner asked for the page of a set. The page has the same row as the catalog table, so a person learns one row and reads it in 2 places. "More sets" at the end lets a person compare sets with no step back to the catalog.
 - What moves: a filter or a search changes the rows, so the pager below the table goes up. The chip takes the place of the words "No filters applied", and no other part of that line moves.
 - Local components: `sketch-button soft` is the lighter button of "View all sets" and of "Add filters". `sketch-badge soft` is the pale badge of a category. `sketch-input-group` with a `sketch-addon` is the search field with its icon. The glyph `star-four` is the mark of a new item and the icon of the set of new items.
 - The source is a catalog of partner offers, with sets for kinds of business. The sketch has general words, general sets and sample items of many kinds, so the pattern fits each catalog. The layout and the controls are those of the source.
@@ -91,6 +97,7 @@ Use it for a large catalog of offers or items, such as partner offers, courses, 
 ## Notes
 
 - Keep one set of records behind all views. A view changes only the layout, the filter and the sort.
+- The owner removed the layout of the source, which had one button with the name of the current view, then Filter and Sort. The 3 layouts that stay show the choice of views more plainly. `view-tabs` is the first layout, and the text of the states describes it.
 - Show the kind of the current view and its name in the toolbar. The person must see which view is open before they change it.
 - Keep the filter and the sort with each view. Mark the Filter button when a filter is set, because a filter hides records.
 - Show the count of records in each view, and the count of each column in the board.

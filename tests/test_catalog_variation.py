@@ -6,11 +6,12 @@ import unittest
 ROOT = pathlib.Path(__file__).parents[1]
 CATALOG = ROOT / "library" / "data" / "catalog"
 
-# Each chrome variation of the catalog has its own file. A file keeps its own
-# chrome template plus the shared layers and the shared base states.
+# Each chrome variation of the catalog has its own file, except the first,
+# which stays in sketch.html. A file keeps its own chrome template plus the
+# shared layers and the shared base states. The owner removed the variation
+# base, so view-tabs is the first layout.
 FILES = {
-    "base": "sketch.html",
-    "view-tabs": "sketch-view-tabs.html",
+    "view-tabs": "sketch.html",
     "display-panel": "sketch-display-panel.html",
     "side-list": "sketch-side-list.html",
 }

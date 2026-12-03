@@ -3,7 +3,7 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a table of payments that a person reads in a few fixed ways, such as by month for the books or by recipient for a review.
 Row opens: no rows.
-Related: `data/filter-bar` has the filter buttons of the same bar, and it sets the filters that a view saves. `data/table-cell-edit` is the table that these menus change. `data/catalog` has a view name with Filter and Sort for a set of records. `data/sort-heads` sorts by a click on a column head. `data/catalog` is a panel for the display of a set of records.
+Related: `data/filter-bar` has the filter buttons of the same bar, and it sets the filters that a view saves. `data/table-cell-edit` is the table that these menus change. `data/catalog` has the views with Filter and Sort for a set of records. `data/sort-heads` sorts by a click on a column head. `data/catalog` is a panel for the display of a set of records.
 
 ## States
 
