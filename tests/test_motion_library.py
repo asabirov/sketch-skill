@@ -1,9 +1,56 @@
 import pathlib
+import re
 import unittest
 
 ROOT = pathlib.Path(__file__).parents[1]
 
 MOTIONS = ("open", "close", "dismiss", "move-in", "move-out", "layout", "push")
+
+# The three flows that the review of PR 91 asked to calm: the feed page, the forum
+# page and the assistant question must use a motion whose easing never passes 1.
+FLOW_SKETCHES = ("communication/feed/sketch.html", "communication/forum/sketch.html", "communication/assistant/sketch.html")
+
+
+def easing_of(css, name):
+    match = re.search(rf"--sketch-motion-{name}-easing:\s*([^;]+);", css)
+    return match.group(1).strip() if match else None
+
+
+def max_of_easing(value, css):
+    seen = set()
+    while value.startswith("var(--"):
+        if value in seen:
+            return None
+        seen.add(value)
+        inner = value[len("var("):-1]
+        name = inner[len("--sketch-motion-"):-len("-easing")]
+        value = easing_of(css, name)
+        if value is None:
+            return None
+    value = value.strip()
+    if value.startswith("cubic-bezier("):
+        numbers = [float(number) for number in re.findall(r"-?\d*\.?\d+", value)]
+        if len(numbers) < 4:
+            return None
+        y1, y2 = numbers[1], numbers[3]
+        peak = 0.0
+        for step in range(1001):
+            t = step / 1000
+            peak = max(peak, 3 * (1 - t) ** 2 * t * y1 + 3 * (1 - t) * t ** 2 * y2 + t ** 3)
+        return peak
+    if value.startswith("linear("):
+        points = [float(pair) for pair in re.findall(r"(-?\d*\.?\d+)\s+[\d.]+%", value)]
+        return max(points) if points else None
+    return None
+
+
+def used_motions(html):
+    names = set()
+    for name in MOTIONS:
+        pattern = rf"play_motion\([^;]*['\"]{name}['\"]\)|sketch\.motion\([^;]*['\"]{name}['\"]\)"
+        if re.search(pattern, html):
+            names.add(name)
+    return names
 
 
 class MotionLibraryTest(unittest.TestCase):
@@ -70,3 +117,14 @@ class MotionLibraryTest(unittest.TestCase):
         self.assertIn("{ ...keyframe, easing }", self.js)
         self.assertIn("index < keyframes.length - 1", self.js)
         self.assertIn("easing: 'linear'", self.js)
+
+    def test_the_assistant_forum_and_feed_flows_use_a_calm_motion(self):
+        bad = []
+        for rel in FLOW_SKETCHES:
+            html = (ROOT / "library" / rel).read_text(encoding="utf-8")
+            for name in sorted(used_motions(html)):
+                easing = easing_of(self.css, name)
+                peak = max_of_easing(easing, self.css) if easing is not None else None
+                if peak is None or peak > 1 + 1e-6:
+                    bad.append(f"{rel} uses {name} (max {peak})")
+        self.assertEqual(bad, [])

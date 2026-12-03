@@ -24,7 +24,7 @@ One file holds the full flow. The list, the search, the form of a new post and t
 
 Each motion with a name is a motion of the kit's motion library. The source is a picture, and a picture shows no motion. So each value is estimated. With reduced motion, each change shows at once.
 
-- `list` to `post`. Trigger: a click on a card. Moves: the page of the post comes in from the right with `move-in`. The page starts at its top, and the focus goes to the back link.
+- `list` to `post`. Trigger: a click on a card. Moves: the page of the post settles with `layout`. The page starts at its top, and the focus goes to the back link.
 - `post` to `list`. Trigger: the back link. Moves: the list settles with `layout` at the place where the member left it, and the focus goes to the card of the post.
 - `list` to `sorted`, `tag-filter`, `search` or `search-none`. Trigger: a choice in the sort control, a click on a tag chip, or a letter in the search field. Moves: the cards settle with `layout`.
 - `list` to `new-post`. Trigger: the New post button. Moves: the form settles with `layout` in the place of the search field.

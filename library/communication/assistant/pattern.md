@@ -26,7 +26,7 @@ One file holds the full flow. The page, the past conversations and the small win
 
 Each motion with a name is a motion of the kit's motion library. With reduced motion, each change shows at once, and the answer shows in one piece.
 
-- `empty` to `thinking`. Trigger: a click on an example question, the Enter key or the send button. Moves: the send button plays `push`. The message of the person comes in from the right with `move-in`. The heading and the examples go at once, and the field settles at the foot with `layout`. A click on an example sends it with no second step. estimated.
+- `empty` to `thinking`. Trigger: a click on an example question, the Enter key or the send button. Moves: the send button plays `push`. The message of the person settles with `layout`. The heading and the examples go at once, and the field settles at the foot with `layout`. A click on an example sends it with no second step. estimated.
 - `thinking`. Trigger: each step of the work starts. Moves: the new step settles with `layout`. The mark of the step that runs settles with `layout` once and stays still. estimated. The sketch shows each step for 650 ms. That time is a sample load time, and it is not a motion value.
 - `thinking` to `answering`. Trigger: the last step ends. Moves: the steps go at once. Each word of the answer comes in with `open`. The sketch adds one word each 45 ms, as a sample load time. estimated.
 - `answering` to `answered`. Trigger: the last word. Moves: the caret goes. The table or the picture settles with `layout`, and then the action button settles with `layout`, 120 ms later. estimated.
@@ -62,7 +62,7 @@ Each motion with a name is a motion of the kit's motion library. With reduced mo
 ## Notes
 
 - The owner asked for one flow in round `rev_8b8c32be5ec2`. This pattern holds what the 3 patterns for the page, the small window and the past conversations of the assistant held before.
-- The owner asked for an answer that adds the message and plays a response with a strong motion of the kit. The message of the person uses `move-in`, because it is the motion of the kit with a spring.
+- The message of the person settles with `layout`, a calm motion with no overshoot. The owner asked for a calm motion after the spring of `move-in` passed its endpoint.
 - The owner found the error state empty. The error block now names the failure, shows the step that failed, says what is safe and gives 2 ways on.
 - The empty page is almost empty for a reason. The heading, the field and the examples are the 3 things that a new person needs, in the order in which the eye reads them.
 - The heading is a question to the person, not the name of the feature.

@@ -21,7 +21,7 @@ One file holds the full flow. The feed and the page of a post are one product wi
 
 Each motion with a name is a motion of the kit's motion library. The source is a set of pictures, and a picture shows no motion. So each value is estimated. With reduced motion, each change shows at once.
 
-- `feed` to `post`. Trigger: a click on a row, or on the reply button of a row. Moves: the page of the post comes in from the right with `move-in`. The page starts at its top.
+- `feed` to `post`. Trigger: a click on a row, or on the reply button of a row. Moves: the page of the post settles with `layout`. The page starts at its top.
 - `post` to `feed`. Trigger: the back link. Moves: the feed settles with `layout` at the place where the member left it. The row of the post shows the new counts, and it has the focus.
 - `feed` to `text-open`. Trigger: a click on "Show more". Moves: the full text settles with `layout`.
 - `feed` to `liked`. Trigger: a click on the like button or a reaction chip. Moves: the button or the chip plays `push`, and its count changes at once.
