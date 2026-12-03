@@ -411,6 +411,13 @@ def check_variation_files(root):
         if "sketch.html" not in sketch_files:
             findings.append(f"{rel}: has variations but no sketch.html")
 
+        # Every recorded variation names its file. A variation whose File
+        # line is gone has no file to check, so the checker cannot pass it.
+        named = {name for name, _ in file_map}
+        for name in names:
+            if name not in named:
+                findings.append(f"{rel}: variation {name} has no File line")
+
         # The files that the record requires stay required even when their
         # states are gone. A sketch file that the record does not name is
         # extra.
