@@ -15,6 +15,7 @@
 
 ### Changed
 
+- In the pattern [`navigation/site-mega-menu`](library/navigation/site-mega-menu/sketch-drilldown.html), the phone menu keeps its Menu, Product, Back, Close and Escape controls, and a browser test checks them.
 - The pattern library is restructured into 14 categories by job: 160 patterns (was 86 in 9 categories). Each old name maps to its new name in `scripts/name_map.json`. The template library has 37 templates in 18 categories (was 48 in 23), and each template now has a `Patterns` line.
 - The pattern [`layouts/app-frame`](library/layouts/app-frame/sketch.html) has the 3 variations `side-list`, `top-bar` and `side-list-and-top-bar`, and the 3 optional slots `panel`, `foot` and `tabs`. It draws each slot as a plain box with the name of its pattern.
 - The patterns [`communication/assistant-dock`](library/communication/assistant-dock/sketch.html) and [`communication/assistant-page`](library/communication/assistant-page/sketch.html) own the states from a click on an example question to the answer. The dock owns `prompt-clicked` and `answered`; the page owns `asking`, `answering` and `answer-action`, and its `empty` state draws the real questions. `Opens` lines and transition lines link the window, the page and [`communication/assistant-history`](library/communication/assistant-history/sketch.html).
