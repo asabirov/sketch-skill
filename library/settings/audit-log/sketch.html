@@ -2,10 +2,10 @@
 <!--
   Best for: a business product where an admin checks who did what and when, for a review or after a problem. A strip of days shows when the account was busy, and the list below gives each action as a sentence.
   Row opens: on the record's own page. A row about a record opens that record. The designer chose it.
-  Related: settings/settings is the settings page that holds this page.
-  Each bar of the strip is a day. A click on a first day and a click on a second day set a range, and the list shows only that range. A drag sets the same range.
-  The arrow keys move between the days, and Shift with an arrow key makes the range longer. One chip names the range and clears it. The 2 round buttons move the strip in time.
-  Transition values, from transitions.json: the file has no record. The strip and the list change at once, 0 ms. estimated.
+  Related: settings/settings is the settings page that holds this page. data/date-range-picker has the same strip in its variation day-strip.
+  Each bar of the strip is a day. A click on a day chooses that one day at once, and the list shows only that day. A press on a first day and a drag to a last day choose a range.
+  Shift with a click sets the other end of the range. The arrow keys move between the days, and Shift with an arrow key makes the range longer. One chip names the range and clears it. The 2 round buttons move the strip in time.
+  Transition values, from transitions.json: the file has no record. The strip follows the pointer in a drag, and the list changes at the release, 0 ms. estimated.
   New components, for a later kit issue: sketch-segmented light, sketch-disc, sketch-button soft, sketch-badge soft, sketch-tooltip, glyph gear.
   No value in this file is a design-system token.
 -->
@@ -101,7 +101,7 @@
     </div>
     <div class="log_strip_box">
       <span class="sketch-tooltip-anchor"><button type="button" class="sketch-icon-button" data-move="-1" data-key="earlier"><i data-icon="chevron-left"></i></button><span class="sketch-tooltip" aria-hidden="true"></span></span>
-      <div class="log_strip" role="group" aria-label="Actions on each day. Choose a first day and a last day."><span class="sketch-tooltip log_tip" aria-hidden="true"></span></div>
+      <div class="log_strip" role="group" aria-label="Actions on each day. Choose one day or a range of days."><span class="sketch-tooltip log_tip" aria-hidden="true"></span></div>
       <span class="sketch-tooltip-anchor"><button type="button" class="sketch-icon-button" data-move="1" data-key="later"><i data-icon="chevron-right"></i></button><span class="sketch-tooltip end" aria-hidden="true"></span></span>
       <div class="log_months" aria-hidden="true"></div>
     </div>
@@ -160,14 +160,14 @@
   const wide = matchMedia('(min-width: 900px)');
   // The choices of the person. Each state of the sketch is one set of choices.
   // choice.from and choice.to are the 2 end days of the range. choice.anchor is the day that the range grows from.
-  // choice.pending is true after the first click of a range. choice.focus is the day that takes the Tab key.
-  const no_range = { from: null, to: null, anchor: null, pending: false, focus: null };
+  // choice.focus is the day that takes the Tab key.
+  const no_range = { from: null, to: null, anchor: null, focus: null };
   const choice = { scope: 'company', filtered: false, back: 0, ...no_range };
   const presets = {
     log: { scope: 'company', filtered: false, ...no_range },
     personal: { scope: 'personal', filtered: false, ...no_range },
-    'day-chosen': { scope: 'company', filtered: false, back: 0, from: CHOSEN_DAY, to: CHOSEN_DAY, anchor: CHOSEN_DAY, pending: true, focus: CHOSEN_DAY },
-    'range-chosen': { scope: 'company', filtered: false, back: 0, from: RANGE_START, to: RANGE_END, anchor: RANGE_START, pending: false, focus: RANGE_END },
+    'day-chosen': { scope: 'company', filtered: false, back: 0, from: CHOSEN_DAY, to: CHOSEN_DAY, anchor: CHOSEN_DAY, focus: CHOSEN_DAY },
+    'range-chosen': { scope: 'company', filtered: false, back: 0, from: RANGE_START, to: RANGE_END, anchor: RANGE_START, focus: RANGE_END },
     empty: { scope: 'company', filtered: true, ...no_range },
   };
   const one_day = () => Boolean(choice.from) && choice.from === choice.to;
@@ -293,39 +293,50 @@
   });
   wide.addEventListener('change', () => show_all());
 
-  // The first click sets a range of one day. The next click sets the other end.
-  function pick(day) {
+  // A click chooses one day at once. With Shift, or in a drag, the range goes from the day of the first press to this day.
+  function pick(day, extend) {
     choice.focus = day;
-    if (choice.pending) set_range(choice.anchor, day);
-    else { choice.anchor = day; choice.from = choice.to = day; }
-    choice.pending = !choice.pending;
+    if (!extend || !choice.anchor) choice.anchor = day;
+    set_range(choice.anchor, day);
   }
   const clear_range = () => Object.assign(choice, no_range);
-  // A drag sets the same range as 2 clicks: the range goes from the first day to the day below the pointer.
-  // The page script draws the days again after each change, so it also moves the focus. The mousedown rule stops the focus change of the browser.
-  let drag = false, moved = false;
+  // From the press to the release, the days of the strip keep their place and follow the pointer. So a drag keeps its strip.
+  function paint_range(strip) {
+    strip.querySelectorAll('.log_day').forEach(day => {
+      const at = day.dataset.day, inside = at >= choice.from && at <= choice.to;
+      day.setAttribute('aria-pressed', inside);
+      day.toggleAttribute('data-end', inside && (at === choice.from || at === choice.to));
+    });
+  }
+  // drag is the strip that has the press. The release shows the state of the choice: the chip, the list and the focus on the last day.
+  // The mousedown rule stops the focus change and the text selection of the browser.
+  let drag = null;
   document.addEventListener('mousedown', event => { if (event.target.closest?.('.log_day')) event.preventDefault(); });
   document.addEventListener('pointerdown', event => {
     const day = event.target.closest?.('.log_day');
     if (!day || event.button) return;
-    pick(day.dataset.day);
-    drag = choice.pending; moved = false;
-    apply(day.dataset.key);
+    pick(day.dataset.day, event.shiftKey);
+    drag = day.parentElement;
+    paint_range(drag);
   });
   document.addEventListener('pointermove', event => {
-    if (!drag) return;
-    const day = document.elementFromPoint(event.clientX, event.clientY)?.closest('.log_day');
-    if (!day || day.dataset.day === choice.focus) return;
-    moved = true; choice.focus = day.dataset.day;
-    set_range(choice.anchor, day.dataset.day);
-    apply(day.dataset.key);
+    const day = drag && document.elementFromPoint(event.clientX, event.clientY)?.closest('.log_day');
+    if (!day || day.parentElement !== drag || day.dataset.day === choice.focus) return;
+    pick(day.dataset.day, true);
+    paint_range(drag);
   });
-  addEventListener('pointerup', () => { if (drag && moved) choice.pending = false; drag = false; });
+  function end_drag() {
+    if (!drag) return;
+    drag = null;
+    apply(`day-${choice.focus}`);
+  }
+  addEventListener('pointerup', end_drag);
+  addEventListener('pointercancel', end_drag);
 
   document.addEventListener('click', event => {
     const day = event.target.closest('.log_day'), move = event.target.closest('[data-move]');
     // Enter and Space on a day send a click with no pointer. A pointer click is already done in pointerdown.
-    if (day) { if (event.detail === 0) { pick(day.dataset.day); apply(day.dataset.key); } }
+    if (day) { if (event.detail === 0) { pick(day.dataset.day, false); apply(day.dataset.key); } }
     else if (move) {
       if (move.getAttribute('aria-disabled') === 'true') return;
       choice.back -= Number(move.dataset.move) * (wide.matches ? 3 : 1);
@@ -352,7 +363,6 @@
       // Shift with an arrow key makes the range longer. The range grows from its other end. A day outside the range starts a new range.
       const at = day.dataset.day;
       choice.anchor = !choice.from ? at : at === choice.to ? choice.from : at === choice.from ? choice.to : at;
-      choice.pending = false;
       set_range(choice.anchor, next.dataset.day);
       apply(next.dataset.key);
       return;
