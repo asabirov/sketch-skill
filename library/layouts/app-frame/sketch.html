@@ -4,13 +4,13 @@
   Row opens: no rows. The frame holds links to pages, and it holds no records.
   Related: navigation/side-list fills the side slot, and navigation/top-bar fills the top slot. communication/assistant-dock can fill the panel slot. layouts/task-page is the page of one task, which leaves this frame. settings/settings is the page that the frame opens for the settings.
   Variations: side-list-and-top-bar has a list beside the page and a bar above it. side-list has only the list. top-bar has only the bar, with the sections in it.
-  Slots: main is one region. side is navigation/side-list. top is navigation/top-bar. The 4 optional slots are panel, foot, float and tabs.
-  set_slots(names) turns each optional slot on or off. The address can also name the slots, such as ?slots=foot,tabs. With no such value, the 4 slots are on.
+  Slots: main is one region. side is navigation/side-list. top is navigation/top-bar. The 3 optional slots are panel, foot and tabs.
+  set_slots(names) turns each optional slot on or off. The address can also name the slots, such as ?slots=foot,tabs. With no such value, the 3 slots are on.
   A slot is a plain box with its name. In a state that goes across 2 slots, the sketch draws the real parts.
   Transition values, from transitions.json: the file has no record. The panel, the side list and the section change at once, 0 ms. estimated.
   No value in this file is a design-system token.
 -->
-<html lang="en" data-slots="panel foot float tabs">
+<html lang="en" data-slots="panel foot tabs">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>App frame</title>
@@ -70,22 +70,15 @@
     [data-sketch] [data-state$="-panel-open"] .frame_panel { position: sticky; top: 0; flex: 0 0 320px; width: auto; height: 100vh; }
   }
 
-  /* float: a round button at the bottom right. It goes when the panel is open, because the panel has its own close button. */
-  [data-sketch] .frame_float { position: fixed; z-index: 2; right: 16px; bottom: 16px; width: 52px; height: 52px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 50%; background: var(--sketch-page); }
-  [data-sketch] [data-state$="-panel-open"] .frame_float { display: none; }
-
   /* foot: a line at the foot of the window, such as a status. The sketch draws a plain box until a signed-in footer is captured. */
   [data-sketch] .frame_foot { padding: 24px 16px; }
 
   /* tabs: a tab bar at the bottom edge of a phone screen. The float button stands above it. */
   [data-sketch] .frame_tabs { position: sticky; bottom: 0; z-index: 1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 4px; background: var(--sketch-page); border-top: var(--sketch-stroke) solid var(--sketch-ink); }
   [data-sketch] .frame_tabs a { flex-direction: column; gap: 2px; padding: 4px; font-size: 12px; }
-  @media (max-width: 599px) { html[data-slots~="tabs"] [data-sketch] .frame_float { bottom: 80px; } }
 
-  /* A slot that is off is not on the page. The float button needs the panel. With no float button, a button of the page opens the panel. */
-  html:not([data-slots~="panel"]) [data-sketch] :is(.frame_panel, .frame_float, .frame_open_panel),
-  html:not([data-slots~="float"]) [data-sketch] .frame_float,
-  html[data-slots~="float"] [data-sketch] .frame_open_panel,
+  /* A slot that is off is not on the page. A button of the page opens the panel. */
+  html:not([data-slots~="panel"]) [data-sketch] :is(.frame_panel, .frame_open_panel),
   html:not([data-slots~="foot"]) [data-sketch] .frame_foot,
   html:not([data-slots~="tabs"]) [data-sketch] .frame_tabs { display: none; }
 </style>
@@ -178,12 +171,11 @@
     <div class="frame_panel_head"><strong>Panel</strong><span class="sketch-spacer"></span><a class="sketch-icon-button" href="#__v__-panel-closed" aria-label="Close the panel" data-first="panel-open"><i data-icon="close"></i></a></div>
     <div class="sketch-placeholder">panel: communication/assistant-dock, or one region</div>
   </aside>
-  <a class="sketch-icon-button frame_float" href="#__v__-panel-open" aria-label="Open the panel" data-first="panel-closed"><i data-icon="comment"></i></a>
 </template>
 
 <script>
   // The optional slots. set_slots is the place where the shared switch of the kit turns a slot on or off.
-  const slot_names = ['panel', 'foot', 'float', 'tabs'];
+  const slot_names = ['panel', 'foot', 'tabs'];
   function set_slots(names) {
     document.documentElement.dataset.slots = String(names || '').split(/[\s,]+/).filter(name => slot_names.includes(name)).join(' ');
   }
