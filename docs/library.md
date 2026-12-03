@@ -54,7 +54,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`communication/comment-sort`](../library/communication/comment-sort/) | a product where a post gets many comments, and a reader chooses the order: the oldest first, the newest first, or the most votes first. |
 | [`communication/comment-thread`](../library/communication/comment-thread/) | a product where members discuss one post. A reader follows each line of talk, answers in the right place and reacts without a new comment. |
 | [`communication/conversation-pane`](../library/communication/conversation-pane/) | a chat app where one-to-one and small group conversations get their own page. Use it for a list of conversations beside the open conversation, with a reading pane and a composer. |
-| [`communication/create-a-chat`](../library/communication/create-a-chat/) | a phone app where a person makes a new chat and gives it an avatar that tells it apart from the other chats. |
+| [`communication/create-an-agent`](../library/communication/create-an-agent/) | a phone app where a person makes a new agent and gives it an avatar that tells it apart from the other agents. |
 | [`communication/forum-list`](../library/communication/forum-list/) | a product where each post starts a discussion that members come back to. A member finds a discussion or starts one. |
 | [`communication/message-box`](../library/communication/message-box/) | A person writes a message or a reply in a chat, comment thread, or support conversation. |
 | [`communication/reaction-bar`](../library/communication/reaction-bar/) | a product where a member answers a post or a comment with one mark, and sees which marks other members gave, without a new comment. |

@@ -3,7 +3,7 @@
 Captured: 2026-11-20, recorded by an agent
 Best for: a phone app shows a short set of choices over the screen, and the person goes back to the screen with one move.
 Row opens: no rows. The content of the sheet is not part of this pattern.
-Related: `navigation/bottom-sheet` opens at half of the screen height and can become tall. `navigation/bottom-sheet` has no scrim, and its closed sheet shows a handle. `pickers/record-picker` and `communication/create-a-chat` put content in this sheet.
+Related: `navigation/bottom-sheet` opens at half of the screen height and can become tall. `navigation/bottom-sheet` has no scrim, and its closed sheet shows a handle. `pickers/record-picker` and `communication/create-an-agent` put content in this sheet.
 
 ## States
 
@@ -31,7 +31,7 @@ Related: `navigation/bottom-sheet` opens at half of the screen height and can be
 
 ## Notes
 
-- The sheet is a holder. Put a menu, a list or a form in it. `pickers/record-picker` and `communication/create-a-chat` use it.
+- The sheet is a holder. Put a menu, a list or a form in it. `pickers/record-picker` and `communication/create-an-agent` use it.
 - Keep the three ways to close: the Close button, the press outside and the drag. Each one fits a different grip of the phone.
 - Keep the drag under the finger with no delay. The person can then stop and let the sheet go back.
 - The spring moves the sheet 16% past its end position and then back. Keep one such curve for the sheet and for each screen change.
