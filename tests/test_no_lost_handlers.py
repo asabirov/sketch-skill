@@ -52,13 +52,13 @@ OLD_PATHS = old_paths()
 # (pattern, selector) pair, and each value names the change. The test still
 # fails for a missing handler that is not listed here.
 INTENTIONAL_LOSSES = {
-    ("library/communication/create-an-agent", ".create_sheet"): "create-a-chat became create-an-agent in rev_0461b7890abe",
-    ("library/communication/create-an-agent", ".phone_sheet"): "create-a-chat became create-an-agent in rev_0461b7890abe",
-    ("library/communication/create-an-agent", ":disabled"): "create-a-chat became create-an-agent in rev_0461b7890abe",
-    ("library/communication/create-an-agent", "[data-screen]"): "create-a-chat became create-an-agent in rev_0461b7890abe",
-    ("library/communication/create-an-agent", "[data-sheet-drag]"): "create-a-chat became create-an-agent in rev_0461b7890abe",
-    ("library/communication/create-an-agent", "[hidden]"): "create-a-chat became create-an-agent in rev_0461b7890abe",
-    ("library/communication/create-an-agent", "button, a, input"): "create-a-chat became create-an-agent in rev_0461b7890abe",
+    ("library/agents/new-agent", ".create_sheet"): "create-a-chat became new-agent in rev_0461b7890abe",
+    ("library/agents/new-agent", ".phone_sheet"): "create-a-chat became new-agent in rev_0461b7890abe",
+    ("library/agents/new-agent", ":disabled"): "create-a-chat became new-agent in rev_0461b7890abe",
+    ("library/agents/new-agent", "[data-screen]"): "create-a-chat became new-agent in rev_0461b7890abe",
+    ("library/agents/new-agent", "[data-sheet-drag]"): "create-a-chat became new-agent in rev_0461b7890abe",
+    ("library/agents/new-agent", "[hidden]"): "create-a-chat became new-agent in rev_0461b7890abe",
+    ("library/agents/new-agent", "button, a, input"): "create-a-chat became new-agent in rev_0461b7890abe",
     ("library/communication/voice-message", "[data-rewind]"): "the owner removed the rewind button in rev_8b8c32be5ec2",
     ("library/settings/notification-settings", ".settings_list [aria-current]"): "the round r10 redraw replaced settings_list with settings_nav",
 }
