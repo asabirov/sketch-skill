@@ -373,12 +373,14 @@
     const style = getComputedStyle(element);
     const duration = toMilliseconds(style.getPropertyValue(`--sketch-motion-${name}-duration`));
     const easing = style.getPropertyValue(`--sketch-motion-${name}-easing`).trim() || 'ease';
+    element.sketchMotion?.cancel();
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const end = keyframes[keyframes.length - 1];
       Object.entries(end).forEach(([property, value]) => { element.style[property] = value; });
       return Promise.resolve();
     }
-    return element.animate(keyframes, {duration, easing, fill: 'forwards'}).finished;
+    element.sketchMotion = element.animate(keyframes, {duration, easing, fill: 'forwards'});
+    return element.sketchMotion.finished;
   };
 
   window.initSketch = () => {

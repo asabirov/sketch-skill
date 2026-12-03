@@ -41,3 +41,6 @@ class MotionLibraryTest(unittest.TestCase):
         self.assertIn("endsWith('ms')", self.js)
         self.assertIn("endsWith('s')", self.js)
         self.assertIn("* 1000", self.js)
+
+    def test_a_new_motion_cancels_the_previous_one(self):
+        self.assertIn("element.sketchMotion?.cancel()", self.js)
