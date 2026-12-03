@@ -8,6 +8,7 @@ every pattern with a Variations section.
 The comparison reads ed6b164 from git history. A shallow clone without that commit
 skips the test.
 """
+import json
 import pathlib
 import re
 import subprocess
@@ -35,29 +36,46 @@ def event_names(text):
     return {match[1] for match in re.findall(r"addEventListener\(([\'\"])(\w+)\1", text)}
 
 
-def ed6b164_text(pattern):
-    """Return the sketch.html of a pattern at ed6b164, or None without git history."""
-    result = subprocess.run(
-        ["git", "show", f"{ED}:{pattern}/sketch.html"],
-        capture_output=True,
-        text=True,
-    )
-    if result.returncode != 0:
-        return None
-    return result.stdout
+def old_paths():
+    """Map a current pattern path to the paths it had at ed6b164."""
+    name_map = json.loads((ROOT / "scripts" / "name_map.json").read_text(encoding="utf-8"))
+    result = {}
+    for old, new in name_map.get("library", {}).items():
+        if new:
+            result.setdefault(f"library/{new}", []).append(f"library/{old}")
+    return result
+
+
+OLD_PATHS = old_paths()
+
+
+def ed6b164_texts(pattern):
+    """Return the sketch.html texts of a pattern at ed6b164, through its old paths."""
+    texts = []
+    for path in dict.fromkeys([pattern] + OLD_PATHS.get(pattern, [])):
+        result = subprocess.run(
+            ["git", "show", f"{ED}:{path}/sketch.html"],
+            capture_output=True,
+            text=True,
+        )
+        if result.returncode == 0:
+            texts.append(result.stdout)
+    return texts
 
 
 class NoLostHandlersTest(unittest.TestCase):
     def test_each_control_of_ed6b164_keeps_its_handler(self):
+        if subprocess.run(["git", "cat-file", "-e", ED], capture_output=True).returncode != 0:
+            self.skipTest("git history of ed6b164 is not available here")
         missing = []
         for pattern_md in sorted(LIBRARY.glob("*/*/pattern.md")):
             if not re.search(r"^## Variations\s*$", pattern_md.read_text(encoding="utf-8"), re.M):
                 continue
             pattern = str(pattern_md.parent.relative_to(ROOT))
-            original = ed6b164_text(pattern)
-            if original is None:
-                self.skipTest("git history of ed6b164 is not available here")
-            original = KIT.sub("", original)
+            originals = ed6b164_texts(pattern)
+            if not originals:
+                continue  # the pattern did not exist at ed6b164, so it has no handlers to keep
+            original = KIT.sub("", "\n".join(originals))
             want_selectors = selectors(original)
             want_events = event_names(original)
             have_selectors = set()
