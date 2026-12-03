@@ -74,7 +74,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`data/bulk-action-bar`](../library/data/bulk-action-bar/) | a work tool where a person gives many records of a list the same change, such as a status, an owner or a date, in one step, and then goes on with the same records. |
 | [`data/card-strips`](../library/data/card-strips/) | a team product where a member wants a look at each group of records before a choice. |
 | [`data/catalog`](../library/data/catalog/) | a product with one set of records that people scan by picture, compare by field and follow by status. The variation with-sets is a large public catalog of offers or items, with ready sets above the table of all items. |
-| [`data/date-range-picker`](../library/data/date-range-picker/) | a popover or a strip that sets a start date and an end date. |
+| [`data/date-range-picker`](../library/data/date-range-picker/) | a popover or a strip that sets a start date and an end date, in months or in days. |
 | [`data/document-library`](../library/data/document-library/) | a business product that makes many documents for a customer over the years, such as statements, tax forms, agreements and letters. The customer comes a few times a year to get one file fast. |
 | [`data/document-match`](../library/data/document-match/) | a finance product where a person matches a bank transaction with an invoice, and checks the data read from the invoice against the document, one decision at a time. |
 | [`data/edit-dialog`](../library/data/edit-dialog/) | a small window that changes one value, with one field, Cancel, Save and one error line. |

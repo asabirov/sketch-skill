@@ -1,10 +1,11 @@
 <!doctype html>
 <!--
-  Best for: a popover or a strip that sets a start date and an end date.
+  Best for: a popover or a strip that sets a start date and an end date, in months or in days.
   Row opens: no rows.
   Related: data/filter-bar and analytics/report-controls open this picker from a button. settings/audit-log has the strip of days above its list. analytics/range-brush sets a range on a chart.
-  Variations: one-year has the 12 months of one year. two-years has 2 years side by side. day-strip has one bar for each day of the last 6 weeks.
-  In each variation, a click on a cell chooses that one cell at once. A press on a first cell and a drag to a last cell choose a range. Shift with a click sets the other end. In day-strip, Shift with an arrow key makes the range longer.
+  Variations: one-year has the 12 months of one year. two-years has 2 years side by side. days has the days of 2 months. day-strip has one bar for each day of the last 6 weeks.
+  In one-year, two-years and days, the first click sets the start and the second click sets the end. The field of the end that the next click sets has a fill, and the To field is empty until the second click. A press and a drag set both ends in one move.
+  In day-strip, a click chooses one day, and a press and a drag choose a range. A drag on an end of the range moves that end.
   Transition values, from transitions.json: the chevron of the button turns 180 degrees in 200 ms, cubic-bezier(0.35, 0, 0.25, 1). measured, in the records of data/filter-bar and analytics/report-controls. The popover shows at once. measured. The range changes at once and follows the pointer in a drag, 0 ms. estimated.
   No value in this file is a design-system token.
 -->
@@ -16,26 +17,39 @@
 <style>
 [data-sketch] .range_chevron { display: inline-flex; }
 [data-sketch] [aria-expanded="true"] > .range_chevron { transform: rotate(180deg); }
-[data-sketch] .range_panel { width: min(336px, calc(100vw - 16px)); }
-[data-sketch] .range_panel.two { width: min(560px, calc(100vw - 16px)); max-width: none; }
+[data-sketch] .range_panel { width: min(336px, calc(100vw - 16px)); max-width: none; }
+[data-sketch] .range_panel.two-years { width: min(560px, calc(100vw - 16px)); }
+[data-sketch] .range_panel.days { width: min(360px, calc(100vw - 16px)); }
 [data-sketch] .range_panel .sketch-input { width: 100%; min-width: 0; }
-/* The start and the end of the range are 2 fields with a dash between them. */
-  [data-sketch] .range_fields { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: 8px; }
+/* The start and the end of the range are 2 fields with a dash between them. The field of the end that the next click sets has a fill, and its label is dark. */
+[data-sketch] .range_fields { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: 8px; }
 [data-sketch] .range_fields > span { display: grid; align-items: center; min-height: 44px; color: var(--sketch-muted); }
-[data-sketch] .range_years { display: grid; gap: 16px; }
-[data-sketch] .range_year_head { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; text-align: center; min-height: 44px; }
-[data-sketch] .range_year_head > strong { grid-column: 2; }
-/* A month is one square block of 44 px. The months of the range are filled. */
-  [data-sketch] .range_months { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; touch-action: none; user-select: none; -webkit-user-select: none; }
-[data-sketch] .range_month { min-height: 44px; padding: 0; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 0; background: none; cursor: pointer; }
-[data-sketch] .range_month:hover:not(:disabled) { background: var(--sketch-wash); }
-[data-sketch] .range_month[aria-pressed="true"] { background: var(--sketch-ink); color: var(--sketch-page); }
-[data-sketch] .range_month[aria-pressed="true"]:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 84%, transparent); }
-[data-sketch] .range_month:active:not(:disabled) { transform: translateY(1px); }
-[data-sketch] .range_month:disabled { opacity: .4; cursor: not-allowed; }
-@media (min-width: 600px) { [data-sketch] .range_panel.two .range_years { grid-template-columns: 1fr 1fr; gap: 24px; } }
+[data-sketch] .range_fields [data-active] { color: var(--sketch-ink); font-weight: 600; }
+[data-sketch] .range_fields [data-active] .sketch-input { background: var(--sketch-wash); font-weight: 400; }
+[data-sketch] .range_blocks { display: grid; gap: 16px; }
+[data-sketch] .range_block_head { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; text-align: center; min-height: 44px; }
+[data-sketch] .range_block_head > strong { grid-column: 2; }
+[data-sketch] .range_week { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 12px; color: var(--sketch-muted); }
+/* A cell is one month or one day, and it is one square block of 44 px. The first and the last cell of the range are filled, and the cells between them are one pale band. */
+[data-sketch] .range_cells { display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 4px; touch-action: none; user-select: none; -webkit-user-select: none; }
+[data-sketch] .range_cell { min-height: 44px; padding: 0; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 0; background: none; cursor: pointer; }
+[data-sketch] .range_cell:hover:not(:disabled) { background: var(--sketch-wash); }
+[data-sketch] .range_cell[data-preview], [data-sketch] .range_cell[data-preview]:hover { background: var(--sketch-wash); }
+[data-sketch] .range_cell[aria-pressed="true"], [data-sketch] .range_cell[aria-pressed="true"]:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+[data-sketch] .range_cell[data-edge] { background: var(--sketch-ink); color: var(--sketch-page); font-weight: 600; }
+[data-sketch] .range_cell[data-edge]:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 84%, transparent); }
+[data-sketch] .range_cell:active:not(:disabled) { transform: translateY(1px); }
+[data-sketch] .range_cell:disabled { opacity: .4; cursor: not-allowed; }
+[data-sketch] .range_cell:focus-visible { position: relative; z-index: 1; }
+/* The days have no frame and no gap, so the range is one band. */
+[data-sketch] .range_panel.days .range_cells { gap: 4px 0; }
+[data-sketch] .range_panel.days .range_cell { border: 0; }
+@media (min-width: 600px) {
+  [data-sketch] .range_panel.days { width: min(712px, calc(100vw - 16px)); }
+  [data-sketch] .range_blocks.pair { grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+}
 /* The strip has one button for each day. The bar of a day is darker when the day has more actions. */
-  [data-sketch] .range_chips { min-height: 44px; }
+[data-sketch] .range_chips { min-height: 44px; }
 [data-sketch] .range_strip { display: flex; height: 52px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 [data-sketch] .range_day { flex: 1 1 0; display: grid; justify-items: center; min-width: 0; height: 100%; padding: 6px 0; border: 0; border-radius: 2px; background: none; color: inherit; cursor: pointer; }
 [data-sketch] .range_day::before { content: ""; width: 2px; height: 100%; background: var(--sketch-wash); }
@@ -43,19 +57,20 @@
 [data-sketch] .range_day[data-level="2"]::before { background: var(--sketch-muted); }
 [data-sketch] .range_day[data-level="3"]::before { background: var(--sketch-ink); }
 [data-sketch] .range_day:hover { background: var(--sketch-wash); }
-/* The range is one band of wash. Its first day and its last day have a frame. */
-  [data-sketch] .range_day[aria-pressed="true"] { background: var(--sketch-wash); border-radius: 0; }
+/* The range is one band of wash. Its first day and its last day have a frame, and a drag moves each of them. */
+[data-sketch] .range_day[aria-pressed="true"] { background: var(--sketch-wash); border-radius: 0; }
 [data-sketch] .range_day[aria-pressed="true"]:not([data-level])::before { background: var(--sketch-page); }
 [data-sketch] .range_day[data-end] { outline: 2px solid var(--sketch-ink); outline-offset: -2px; border-radius: 2px; }
+[data-sketch] .range_day[data-end="move"] { cursor: ew-resize; }
 [data-sketch] .range_day:focus-visible { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 2px; position: relative; z-index: 1; }
 [data-sketch] .range_weeks { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; font-size: 12px; color: var(--sketch-muted); }
 [data-sketch] .range_day_line { min-height: 1.5em; margin: 0; font-size: 13px; }
 /* A phone shows the last 4 weeks. */
-  @media (max-width: 599px) { [data-sketch] .range_day:nth-child(-n+14), [data-sketch] .range_weeks > :nth-child(-n+2) { display: none; } }
+@media (max-width: 599px) { [data-sketch] .range_day:nth-child(-n+14), [data-sketch] .range_weeks > :nth-child(-n+2) { display: none; } }
 @media (prefers-reduced-motion: no-preference) {
-    /* From transitions.json: the chevron of the button, 200 ms. */
-    [data-sketch] .range_chevron { transition: transform 200ms cubic-bezier(0.35, 0, 0.25, 1); }
-  }
+  /* From transitions.json: the chevron of the button, 200 ms. */
+  [data-sketch] .range_chevron { transition: transform 200ms cubic-bezier(0.35, 0, 0.25, 1); }
+}
 </style>
 <body data-sketch>
 <section data-state="day-strip-open" data-template="strip" data-variation="day-strip"></section>
@@ -70,11 +85,11 @@
   <div class="sketch-popover range_panel" id="range___state__" aria-label="Date range" data-open>
     <label class="sketch-field">Range <select class="sketch-input" data-preset></select></label>
     <div class="range_fields">
-      <label class="sketch-field">From <input class="sketch-input" data-from autocomplete="off"></label>
+      <label class="sketch-field" data-end="from">From <input class="sketch-input" data-from autocomplete="off"></label>
       <span aria-hidden="true">–</span>
-      <label class="sketch-field">To <input class="sketch-input" data-to autocomplete="off"></label>
+      <label class="sketch-field" data-end="to">To <input class="sketch-input" data-to autocomplete="off"></label>
     </div>
-    <div class="range_years" data-years></div>
+    <div class="range_blocks" role="group" data-blocks></div>
   </div>
 </template>
 <template id="strip">
@@ -92,220 +107,311 @@
 </template>
 <script>
 const month_names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-</script>
-<script>
 const week_days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-</script>
-<script>
-const draw_kit = () => window.initSketch?.();
-</script>
-<script>
-const first_month = 2024 * 12, today_month = 2026 * 12 + 8;
-</script>
-<script>
-const month_of = text => { const [year, month] = text.split('-').map(Number); return year * 12 + month - 1; };
-</script>
-<script>
+// The sample day is 30 September 2026. A month is a count of months, and a day is a count of days.
+const day_ms = 86400000, day_no = (year, month, day) => Date.UTC(year, month, day) / day_ms;
+const day_parts = day => { const date = new Date(day * day_ms); return [date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()]; };
+const today_month = 2026 * 12 + 8, today_day = day_no(2026, 8, 30);
 const month_name = month => `${month_names[month % 12]} ${Math.floor(month / 12)}`;
-</script>
-<script>
-const months_name = (from, to) => from === to ? month_name(from)
-    : Math.floor(from / 12) === Math.floor(to / 12) ? `${month_names[from % 12]} – ${month_name(to)}` : `${month_name(from)} – ${month_name(to)}`;
-</script>
-<script>
+const full_day_name = day => { const [year, month, date] = day_parts(day); return `${date} ${month_names[month]} ${year}`; };
+const typed_parts = (text, shape) => { const parts = text.trim().match(shape); return parts && month_names.findIndex(name => name.toLowerCase() === parts.groups.month.toLowerCase()) >= 0 ? parts.groups : null; };
+const month_at = name => month_names.findIndex(item => item.toLowerCase() === name.toLowerCase());
+
+// A unit says how the picker counts, names and draws its cells. A block is the group of cells below one title: a year of months, or a month of days.
+const units = {
+  month: {
+    word: 'month', block_word: 'year', cols: 3, first: 2024 * 12, last: today_month,
+    read: text => { const [year, month] = text.split('-').map(Number); return year * 12 + month - 1; },
+    name: month_name,
+    range_name: (from, to) => from === to ? month_name(from) : Math.floor(from / 12) === Math.floor(to / 12) ? `${month_names[from % 12]} – ${month_name(to)}` : `${month_name(from)} – ${month_name(to)}`,
+    typed: text => { const parts = typed_parts(text, /^(?<month>[a-z]{3})[a-z]*\.?\s+(?<year>\d{4})$/i); return parts ? Number(parts.year) * 12 + month_at(parts.month) : null; },
+    block_of: month => Math.floor(month / 12),
+    block_name: year => String(year),
+    block_cells: year => month_names.map((name, place) => year * 12 + place),
+    cell_text: month => month_names[month % 12],
+    offset: () => 0
+  },
+  day: {
+    word: 'day', block_word: 'month', cols: 7, first: day_no(2025, 0, 1), last: today_day,
+    read: text => { const [year, month, day] = text.split('-').map(Number); return day_no(year, month - 1, day); },
+    name: full_day_name,
+    range_name: (from, to) => {
+      const [from_year, from_month, from_date] = day_parts(from), [to_year, to_month] = day_parts(to);
+      if (from === to) return full_day_name(from);
+      if (from_year !== to_year) return `${full_day_name(from)} – ${full_day_name(to)}`;
+      return from_month === to_month ? `${from_date} – ${full_day_name(to)}` : `${from_date} ${month_names[from_month]} – ${full_day_name(to)}`;
+    },
+    typed: text => { const parts = typed_parts(text, /^(?<day>\d{1,2})\s+(?<month>[a-z]{3})[a-z]*\.?\s+(?<year>\d{4})$/i); return parts ? day_no(Number(parts.year), month_at(parts.month), Number(parts.day)) : null; },
+    block_of: day => { const [year, month] = day_parts(day); return year * 12 + month; },
+    block_name: month => month_name(month),
+    block_cells: month => { const first = day_no(Math.floor(month / 12), month % 12, 1), count = day_no(Math.floor(month / 12), month % 12 + 1, 1) - first; return Array.from({ length: count }, (item, at) => first + at); },
+    cell_text: day => String(day_parts(day)[2]),
+    // The week starts on Monday.
+    offset: month => (new Date(Date.UTC(Math.floor(month / 12), month % 12, 1)).getUTCDay() + 6) % 7
+  }
+};
 const set_ranges = {
-    'This year': [2026 * 12, today_month], 'Last year': [2025 * 12, 2025 * 12 + 11],
-    'Last 12 months': [today_month - 11, today_month], 'All time': [first_month, today_month]
-  };
-</script>
-<script>
-function typed_month(text) {
-    const parts = text.trim().match(/^([a-z]{3})[a-z]*\.?\s+(\d{4})$/i);
-    const place = parts ? month_names.findIndex(name => name.toLowerCase() === parts[1].toLowerCase()) : -1;
-    const month = place < 0 ? null : Number(parts[2]) * 12 + place;
-    return month !== null && month >= first_month && month <= today_month ? month : null;
+  'one-year': { 'This year': [2026 * 12, today_month], 'Last year': [2025 * 12, 2025 * 12 + 11] },
+  'two-years': { 'Last 12 months': [today_month - 11, today_month], 'This year': [2026 * 12, today_month], 'Last year': [2025 * 12, 2025 * 12 + 11], 'All time': [2024 * 12, today_month] },
+  days: { 'Last 7 days': [today_day - 6, today_day], 'Last 30 days': [today_day - 29, today_day], 'This month': [day_no(2026, 8, 1), today_day], 'Last month': [day_no(2026, 7, 1), day_no(2026, 7, 31)] }
+};
+const wide = matchMedia('(min-width: 600px)');
+
+function start_picker(section) {
+  const variation = section.dataset.variation, unit = variation === 'days' ? units.day : units.month, ranges = set_ranges[variation];
+  const $ = name => section.querySelector(name), panel = $('.range_panel'), blocks = $('[data-blocks]');
+  const first_preset = Object.keys(ranges)[0];
+  // st.to is null after the first click, until the second click. st.end is the end that the next click sets.
+  // st.view is the last block that the grid shows. st.kept is the last whole range, which the button names.
+  const st = { preset: section.dataset.preset || 'Custom', focus: null, kept: null };
+  if (section.dataset.preset) [st.from, st.to] = ranges[st.preset];
+  else { st.from = unit.read(section.dataset.from); st.to = section.dataset.to ? unit.read(section.dataset.to) : null; }
+  st.end = st.to === null ? 'to' : 'from';
+  if (st.to === null) st.kept = { range: ranges[first_preset], preset: first_preset };
+  panel.classList.add(variation);
+  $('[data-preset]').innerHTML = [...Object.keys(ranges), 'Custom'].map(name => `<option>${name}</option>`).join('');
+  $('[data-to]').placeholder = `End ${unit.word}`;
+
+  // 2 blocks show side by side: 2 years at each width, and 2 months of days from 600 px.
+  const pair = () => variation === 'two-years' || (variation === 'days' && wide.matches);
+  // After the first click, the start is in the first of 2 blocks, so the end has room after it.
+  st.view = st.to === null ? unit.block_of(st.from) + (pair() ? 1 : 0) : unit.block_of(st.to);
+  const first_view = () => unit.block_of(unit.first) + (pair() ? 1 : 0), last_view = unit.block_of(unit.last);
+  const cells = () => [...blocks.querySelectorAll('[data-cell]')];
+  const cell_of = number => blocks.querySelector(`[data-cell="${number}"]`);
+  const cell_at = part => part?.closest?.('.range_cell:not(:disabled)');
+
+  // The 2 blocks and their arrows are drawn one time. Each change of the view writes the titles and the cells again.
+  const arrow = (step, label, icon) => `<button type="button" class="sketch-icon-button" aria-label="${label}" data-step="${step}"><i data-icon="${icon}"></i></button>`;
+  const week = unit === units.day ? `<div class="range_week" aria-hidden="true">${[1, 2, 3, 4, 5, 6, 0].map(day => `<span>${week_days[day]}</span>`).join('')}</div>` : '';
+  blocks.innerHTML = `<div role="group"><div class="range_block_head">${arrow(-1, `Earlier ${unit.block_word}`, 'chevron-left')}<strong></strong>${arrow(1, `Later ${unit.block_word}`, 'chevron-right')}</div>${week}<div class="range_cells" style="--cols:${unit.cols}"></div></div>`.repeat(2);
+  const [first_block, last_block] = blocks.children;
+  function draw_block(part, block, earlier, later) {
+    const [before, after] = part.querySelectorAll('[data-step]'), offset = unit.offset(block);
+    part.setAttribute('aria-label', unit.block_name(block));
+    part.querySelector('strong').textContent = unit.block_name(block);
+    before.hidden = !earlier; before.disabled = st.view <= first_view();
+    after.hidden = !later; after.disabled = st.view >= last_view;
+    part.querySelector('.range_cells').innerHTML = unit.block_cells(block).map((number, at) =>
+      `<button type="button" class="range_cell" data-cell="${number}" ${at === 0 && offset ? `style="grid-column-start:${offset + 1}"` : ''} ${number < unit.first || number > unit.last ? 'disabled' : ''}>${unit.cell_text(number)}</button>`).join('');
+  }
+  // The button names the last whole range. The 2 fields name the 2 ends, and the To field is empty after the first click. The cells keep their place, so a drag keeps its cell.
+  function paint() {
+    const whole = st.to !== null;
+    if (whole) st.kept = { range: [st.from, st.to], preset: st.preset };
+    $('[data-name]').textContent = st.kept.preset === 'Custom' ? unit.range_name(...st.kept.range) : st.kept.preset;
+    $('[data-preset]').value = st.preset;
+    $('[data-from]').value = unit.name(st.from);
+    $('[data-to]').value = whole ? unit.name(st.to) : '';
+    section.querySelectorAll('[data-end]').forEach(field => field.toggleAttribute('data-active', field.dataset.end === st.end));
+    blocks.setAttribute('aria-label', `Choose the ${st.end === 'from' ? 'start' : 'end'} ${unit.word}`);
+    const shown = cells(), stop = [st.focus, st.from].map(cell_of).find(cell => cell && !cell.disabled) || shown.find(cell => !cell.disabled);
+    shown.forEach(cell => {
+      const number = Number(cell.dataset.cell), edge = number === st.from ? 'start' : number === st.to ? 'end' : '';
+      cell.setAttribute('aria-pressed', String(number >= st.from && number <= (st.to ?? st.from)));
+      cell.toggleAttribute('data-edge', Boolean(edge));
+      cell.removeAttribute('data-preview');
+      cell.setAttribute('aria-label', `${unit.name(number)}${edge ? `, ${edge} of the range` : ''}`);
+      cell.tabIndex = cell === stop ? 0 : -1;
+    });
+  }
+  function show() {
+    st.view = Math.max(first_view(), Math.min(last_view, st.view));
+    const two = pair();
+    blocks.classList.toggle('pair', two);
+    first_block.hidden = !two;
+    first_block.querySelector('.range_cells').innerHTML = '';
+    if (two) draw_block(first_block, st.view - 1, true, false);
+    draw_block(last_block, st.view, !two, true);
+    paint();
+  }
+  // The first click sets the start, and the To field waits. The second click sets the end. A second click before the start sets a new start. With Shift, a click moves the nearer end of a whole range.
+  function pick(number, shift) {
+    if (shift && st.to !== null) { if (number < st.from) st.from = number; else st.to = number; st.end = 'from'; }
+    else if (st.end === 'from' || number < st.from) { st.from = number; st.to = null; st.end = 'to'; }
+    else { st.to = number; st.end = 'from'; }
+    st.preset = 'Custom';
+    st.focus = number;
+    paint();
+  }
+  // Before the second click, the cells from the start to the pointer or the focus show as a paler band.
+  function preview(number) {
+    const on = st.end === 'to' && number !== null && number > st.from;
+    cells().forEach(cell => cell.toggleAttribute('data-preview', on && Number(cell.dataset.cell) > st.from && Number(cell.dataset.cell) <= number && cell.getAttribute('aria-pressed') !== 'true'));
   }
 
-  function start_picker(section) {
-    const two = section.dataset.variation === 'two-years', $ = name => section.querySelector(name);
-    const names = two ? ['Last 12 months', 'This year', 'Last year', 'All time', 'Custom'] : ['This year', 'Last year', 'Custom'];
-    const [from, to] = section.dataset.preset ? set_ranges[section.dataset.preset] : [month_of(section.dataset.from), month_of(section.dataset.to)];
-    // st.anchor is the month that a range grows from. st.year is the last year that the grid shows.
-    const st = { from, to, anchor: from, preset: section.dataset.preset || 'Custom', year: Math.floor(to / 12) };
-    $('.range_panel').classList.toggle('two', two);
-    $('[data-preset]').innerHTML = names.map(name => `<option>${name}</option>`).join('');
-
-    function year_block(year, earlier, later) {
-      const arrow = (step, label, icon, off) => `<button type="button" class="sketch-icon-button" aria-label="${label}" data-step="${step}" ${off ? 'disabled' : ''}><i data-icon="${icon}"></i></button>`;
-      const cells = month_names.map((name, place) => {
-        const month = year * 12 + place;
-        return `<button type="button" class="range_month" data-month="${month}" aria-label="${month_name(month)}" aria-pressed="${month >= st.from && month <= st.to}" ${month > today_month ? 'disabled' : ''}>${name}</button>`;
-      }).join('');
-      return `<div role="group" aria-label="${year}"><div class="range_year_head">${earlier ? arrow(-1, 'Earlier year', 'chevron-left', (year - 1) * 12 < first_month) : ''}<strong>${year}</strong>${later ? arrow(1, 'Later year', 'chevron-right', year * 12 + 12 > today_month) : ''}</div><div class="range_months">${cells}</div></div>`;
-    }
-    // The button, the select and the 2 fields name the range, and the months of the range are filled. The months keep their place, so a drag keeps its month.
-    function paint() {
-      $('[data-name]').textContent = st.preset === 'Custom' ? months_name(st.from, st.to) : st.preset;
-      $('[data-preset]').value = st.preset;
-      $('[data-from]').value = month_name(st.from);
-      $('[data-to]').value = month_name(st.to);
-      section.querySelectorAll('[data-month]').forEach(cell => cell.setAttribute('aria-pressed', String(Number(cell.dataset.month) >= st.from && Number(cell.dataset.month) <= st.to)));
-    }
-    function show() {
-      years.innerHTML = two ? year_block(st.year - 1, true, false) + year_block(st.year, false, true) : year_block(st.year, true, true);
-      paint();
-      draw_kit();
-    }
-    // A click chooses one month at once. With Shift, or in a drag, the range goes from the month of the first press to this month.
-    function pick(month, extend) {
-      if (!extend) st.anchor = month;
-      [st.from, st.to] = st.anchor < month ? [st.anchor, month] : [month, st.anchor];
-      st.preset = 'Custom';
-      paint();
-    }
-    const years = $('[data-years]'), month_at = part => part?.closest?.('[data-month]:not(:disabled)');
-    let drag = false;
-    years.addEventListener('pointerdown', event => {
-      const cell = month_at(event.target);
-      if (!cell || event.button) return;
-      pick(Number(cell.dataset.month), event.shiftKey);
-      drag = true;
-    });
-    years.addEventListener('pointermove', event => {
-      const cell = drag && month_at(document.elementFromPoint(event.clientX, event.clientY));
-      if (cell && years.contains(cell)) pick(Number(cell.dataset.month), true);
-    });
-    addEventListener('pointerup', () => { drag = false; });
-    addEventListener('pointercancel', () => { drag = false; });
-    // Enter and Space on a month choose that month. Shift with Enter or Space sets the other end. A pointer click is already done in pointerdown.
-    years.addEventListener('keydown', event => {
-      const cell = month_at(event.target);
-      if (!cell || (event.key !== 'Enter' && event.key !== ' ')) return;
-      event.preventDefault();
-      pick(Number(cell.dataset.month), event.shiftKey);
-    });
-    section.addEventListener('click', event => {
-      const arrow = event.target.closest('[data-step]');
-      if (arrow) { st.year += Number(arrow.dataset.step); show(); ($(`[data-step="${arrow.dataset.step}"]:not(:disabled)`) || $('[data-step]:not(:disabled)')).focus(); }
-    });
-    section.addEventListener('change', event => {
-      if (event.target.matches('[data-preset]')) {
-        st.preset = event.target.value;
-        if (set_ranges[st.preset]) { [st.from, st.to] = set_ranges[st.preset]; st.anchor = st.from; st.year = Math.floor(st.to / 12); }
-      }
-      // A typed month that the data does not have changes nothing, and the field shows its old month again.
-      if (event.target.matches('[data-from], [data-to]')) {
-        const month = typed_month(event.target.value);
-        if (month !== null) {
-          if (event.target.matches('[data-from]')) st.from = month; else st.to = month;
-          if (st.from > st.to) [st.from, st.to] = [st.to, st.from];
-          st.anchor = st.from; st.preset = 'Custom'; st.year = Math.max(Math.floor(st.to / 12), two ? 2025 : 2024);
-        }
-      }
-      show();
-    });
-    show();
-  }
-
-  // The strip shows 42 days. The last day is the sample day, 30 September 2026. Each number is the count of actions on a day.
-  const day_ms = 86400000, last_day = Date.UTC(2026, 8, 30);
-</script>
-<script>
-const day_counts = [3, 1, 0, 0, 2, 4, 1, 0, 2, 0, 0, 1, 0, 3, 2, 5, 0, 1, 0, 2, 2, 1, 0, 0, 0, 6, 14, 9, 7, 3, 0, 0, 1, 2, 0, 2, 0, 0, 0, 3, 1, 2];
-</script>
-<script>
-const day_date = at => new Date(last_day - (day_counts.length - 1 - at) * day_ms);
-</script>
-<script>
-const day_name = at => `${day_date(at).getUTCDate()} ${month_names[day_date(at).getUTCMonth()]}`;
-</script>
-<script>
-const actions = count => count === 0 ? 'no actions' : count === 1 ? '1 action' : `${count} actions`;
-</script>
-<script>
-function start_strip(section) {
-    const $ = name => section.querySelector(name), strip = $('[data-strip]');
-    const set = section.dataset.from !== undefined;
-    // st.anchor is the day that a range grows from. st.focus is the day that takes the Tab key.
-    const st = { from: set ? Number(section.dataset.from) : null, to: set ? Number(section.dataset.to) : null, anchor: set ? Number(section.dataset.from) : null, focus: set ? Number(section.dataset.to) : day_counts.length - 1 };
-    strip.innerHTML = day_counts.map((count, at) =>
-      `<button type="button" class="range_day" data-day="${at}" ${count ? `data-level="${count < 3 ? 1 : count < 6 ? 2 : 3}"` : ''} aria-label="${week_days[day_date(at).getUTCDay()]} ${day_name(at)}, ${actions(count)}"></button>`).join('');
-    $('[data-weeks]').innerHTML = day_counts.map((count, at) => at % 7 ? '' : `<span>${day_name(at)}</span>`).join('');
-    const days = [...strip.children], day_at = part => part?.closest?.('.range_day') ? days.indexOf(part.closest('.range_day')) : -1;
-    const range_line = () => st.from === null ? '' : `${st.from === st.to ? day_name(st.from) : `${day_name(st.from)} – ${day_name(st.to)}`}: ${actions(day_counts.slice(st.from, st.to + 1).reduce((sum, count) => sum + count, 0))}`;
-
-    function show() {
-      days.forEach((day, at) => {
-        const inside = st.from !== null && at >= st.from && at <= st.to;
-        day.setAttribute('aria-pressed', String(inside));
-        day.toggleAttribute('data-end', inside && (at === st.from || at === st.to));
-        day.tabIndex = at === st.focus ? 0 : -1;
-      });
-      $('[data-clear]').hidden = st.from === null;
-      if (st.from !== null) {
-        const name = st.from === st.to ? day_name(st.from) : `${day_name(st.from)} – ${day_name(st.to)}`;
-        $('[data-name]').textContent = name;
-        $('[data-clear]').setAttribute('aria-label', `${name}. Clear the range.`);
-      }
-      $('[data-day_line]').textContent = range_line();
-    }
-    function set_range(first, last) { [st.from, st.to] = first < last ? [first, last] : [last, first]; }
-    // A click chooses one day at once. With Shift, or in a drag, the range goes from the day of the first press to this day.
-    function pick(at, extend) {
-      st.focus = at;
-      if (!extend || st.anchor === null) st.anchor = at;
-      set_range(st.anchor, at);
-      show();
-    }
-
-    let drag = false;
-    strip.addEventListener('pointerdown', event => {
-      const at = day_at(event.target);
-      if (at < 0 || event.button) return;
-      pick(at, event.shiftKey);
-      drag = true;
-    });
-    strip.addEventListener('pointermove', event => {
-      const at = drag ? day_at(document.elementFromPoint(event.clientX, event.clientY)) : -1;
-      if (at >= 0 && at !== st.focus) pick(at, true);
-    });
-    // After a drag, the focus goes to the day of the release.
-    addEventListener('pointerup', () => { if (drag) days[st.focus].focus(); drag = false; });
-    addEventListener('pointercancel', () => { drag = false; });
-    // Enter and Space on a day send a click with no pointer. A pointer click is already done in pointerdown.
-    strip.addEventListener('click', event => { const at = day_at(event.target); if (at >= 0 && event.detail === 0) pick(at, false); });
-
-    // The arrow keys move between the days. Home and End go to the first day and the last day. Shift with an arrow key makes the range longer.
-    strip.addEventListener('keydown', event => {
-      const at = day_at(event.target), shown = days.filter(day => day.offsetParent), first = days.indexOf(shown[0]), last = days.length - 1;
-      const next = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: first, End: last }[event.key];
-      if (at < 0 || next === undefined) return;
-      event.preventDefault();
-      const to = Math.max(first, Math.min(last, next));
-      if (event.shiftKey && event.key.startsWith('Arrow')) {
-        // The range grows from its other end. A day outside the range starts a new range.
-        const anchor = st.from === null ? at : at === st.to ? st.from : at === st.from ? st.to : at;
-        st.anchor = anchor;
-        set_range(anchor, to);
-      }
-      st.focus = to;
-      show();
-      days[to].focus();
-    });
-    $('[data-clear]').addEventListener('click', () => { st.from = st.to = st.anchor = null; show(); days[st.focus].focus(); });
-
-    // The line below the strip names the day below the pointer or the focus. With no such day, it names the range.
-    const show_day = event => { const at = day_at(event.target); if (at >= 0) $('[data-day_line]').textContent = `${week_days[day_date(at).getUTCDay()]} ${day_name(at)}: ${actions(day_counts[at])}`; };
-    const hide_day = event => { if (day_at(event.target) >= 0) $('[data-day_line]').textContent = range_line(); };
-    strip.addEventListener('mouseover', show_day); strip.addEventListener('focusin', show_day);
-    strip.addEventListener('mouseout', hide_day); strip.addEventListener('focusout', hide_day);
-    show();
-  }
-
-  // Copy the templates before the kit starts, so the kit opens the popover of each state.
-  document.querySelectorAll('[data-state][data-template]').forEach(section => {
-    section.innerHTML = document.getElementById(section.dataset.template).innerHTML.replaceAll('__state__', section.dataset.state);
-    if (section.dataset.template === 'picker') start_picker(section); else start_strip(section);
+  // A press on a first cell and a drag to a last cell set both ends in one move.
+  let press = null, dragged = false;
+  blocks.addEventListener('pointerdown', event => {
+    const cell = cell_at(event.target);
+    if (!cell || event.button) return;
+    press = Number(cell.dataset.cell);
+    dragged = false;
   });
+  blocks.addEventListener('pointermove', event => {
+    const cell = press === null ? null : cell_at(document.elementFromPoint(event.clientX, event.clientY));
+    if (!cell || !blocks.contains(cell)) return;
+    const number = Number(cell.dataset.cell);
+    if (number === press && !dragged) return;
+    dragged = true;
+    [st.from, st.to] = number < press ? [number, press] : [press, number];
+    st.end = 'from'; st.preset = 'Custom'; st.focus = number;
+    paint();
+  });
+  addEventListener('pointerup', () => { press = null; });
+  addEventListener('pointercancel', () => { press = null; });
+  blocks.addEventListener('click', event => {
+    const cell = cell_at(event.target), pressed = event.target.closest('[data-step]');
+    if (pressed) {
+      st.view += Number(pressed.dataset.step);
+      show();
+      const arrows = [...blocks.querySelectorAll('[data-step]')].filter(item => item.offsetParent && !item.disabled);
+      (arrows.find(item => item.dataset.step === pressed.dataset.step) || arrows[0]).focus();
+    } else if (dragged) dragged = false;
+    else if (cell) pick(Number(cell.dataset.cell), event.shiftKey);
+  });
+  blocks.addEventListener('mouseover', event => { const cell = cell_at(event.target); if (cell && press === null) preview(Number(cell.dataset.cell)); });
+  blocks.addEventListener('mouseleave', () => preview(null));
+  blocks.addEventListener('focusin', event => { const cell = cell_at(event.target); if (cell) preview(Number(cell.dataset.cell)); });
+  // One cell takes the Tab key. The arrow keys move between the cells, also into a block that the grid does not show.
+  blocks.addEventListener('keydown', event => {
+    const cell = cell_at(event.target), step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -unit.cols, ArrowDown: unit.cols }[event.key];
+    if (!cell || !step) return;
+    event.preventDefault();
+    const number = Math.max(unit.first, Math.min(unit.last, Number(cell.dataset.cell) + step)), block = unit.block_of(number);
+    st.focus = number;
+    if (cell_of(number)) paint();
+    else { st.view = block < st.view ? block + (pair() ? 1 : 0) : block; show(); }
+    cell_of(number).focus();
+  });
+  // A click in a field makes it the end that the next click on a cell sets.
+  $('.range_fields').addEventListener('click', event => {
+    const field = event.target.closest('[data-end]');
+    if (!field || st.end === field.dataset.end || (field.dataset.end === 'from' && st.to === null)) return;
+    st.end = field.dataset.end;
+    paint();
+  });
+  section.addEventListener('change', event => {
+    if (event.target.matches('[data-preset]')) {
+      st.preset = event.target.value;
+      if (ranges[st.preset]) { [st.from, st.to] = ranges[st.preset]; st.end = 'from'; st.view = unit.block_of(st.to); }
+    }
+    // A typed text that names no cell of the data changes nothing, and the field shows its old value again.
+    if (event.target.matches('[data-from], [data-to]')) {
+      const number = unit.typed(event.target.value);
+      if (number !== null && number >= unit.first && number <= unit.last) {
+        if (event.target.matches('[data-from]')) { st.from = number; if (st.to !== null && st.to < number) st.to = null; }
+        else if (number < st.from) { st.to = st.to === null ? st.from : st.to; st.from = number; }
+        else st.to = number;
+        st.end = st.to === null ? 'to' : 'from'; st.preset = 'Custom'; st.view = unit.block_of(st.to ?? st.from);
+      }
+    }
+    show();
+  });
+  // A popover that closes after the first click gives the fields the last whole range again.
+  new MutationObserver(() => {
+    if (!panel.hidden || section.hidden || st.to !== null) return;
+    [st.from, st.to] = st.kept.range; st.preset = st.kept.preset; st.end = 'from'; st.view = unit.block_of(st.to);
+    show();
+  }).observe(panel, { attributeFilter: ['hidden'] });
+  wide.addEventListener('change', () => { if (variation === 'days') show(); });
+  show();
+}
+
+// The strip shows 42 days. The last day is the sample day. Each number is the count of actions on a day.
+const day_counts = [3, 1, 0, 0, 2, 4, 1, 0, 2, 0, 0, 1, 0, 3, 2, 5, 0, 1, 0, 2, 2, 1, 0, 0, 0, 6, 14, 9, 7, 3, 0, 0, 1, 2, 0, 2, 0, 0, 0, 3, 1, 2];
+const day_date = at => new Date((today_day - (day_counts.length - 1 - at)) * day_ms);
+const day_name = at => `${day_date(at).getUTCDate()} ${month_names[day_date(at).getUTCMonth()]}`;
+const actions = count => count === 0 ? 'no actions' : count === 1 ? '1 action' : `${count} actions`;
+
+function start_strip(section) {
+  const $ = name => section.querySelector(name), strip = $('[data-strip]');
+  const set = section.dataset.from !== undefined;
+  // st.anchor is the day that a range grows from. st.focus is the day that takes the Tab key.
+  const st = { from: set ? Number(section.dataset.from) : null, to: set ? Number(section.dataset.to) : null, anchor: set ? Number(section.dataset.from) : null, focus: set ? Number(section.dataset.to) : day_counts.length - 1 };
+  strip.innerHTML = day_counts.map((count, at) =>
+    `<button type="button" class="range_day" data-day="${at}" ${count ? `data-level="${count < 3 ? 1 : count < 6 ? 2 : 3}"` : ''} aria-label="${week_days[day_date(at).getUTCDay()]} ${day_name(at)}, ${actions(count)}"></button>`).join('');
+  $('[data-weeks]').innerHTML = day_counts.map((count, at) => at % 7 ? '' : `<span>${day_name(at)}</span>`).join('');
+  const days = [...strip.children], day_at = part => part?.closest?.('.range_day') ? days.indexOf(part.closest('.range_day')) : -1;
+  // The chip above the strip names the range. So the line below the strip gives only the count of the range.
+  const range_line = () => st.from === null ? '' : actions(day_counts.slice(st.from, st.to + 1).reduce((sum, count) => sum + count, 0));
+
+  function show() {
+    days.forEach((day, at) => {
+      const inside = st.from !== null && at >= st.from && at <= st.to;
+      day.setAttribute('aria-pressed', String(inside));
+      if (inside && (at === st.from || at === st.to)) day.dataset.end = st.from === st.to ? 'one' : 'move'; else delete day.dataset.end;
+      day.tabIndex = at === st.focus ? 0 : -1;
+    });
+    $('[data-clear]').hidden = st.from === null;
+    if (st.from !== null) {
+      const name = st.from === st.to ? day_name(st.from) : `${day_name(st.from)} – ${day_name(st.to)}`;
+      $('[data-name]').textContent = name;
+      $('[data-clear]').setAttribute('aria-label', `${name}. Clear the range.`);
+    }
+    $('[data-day_line]').textContent = range_line();
+  }
+  function set_range(first, last) { [st.from, st.to] = first < last ? [first, last] : [last, first]; }
+  // A click chooses one day at once. With Shift, or in a drag, the range goes from the day of the first press to this day.
+  function pick(at, extend) {
+    st.focus = at;
+    if (!extend || st.anchor === null) st.anchor = at;
+    set_range(st.anchor, at);
+    show();
+  }
+
+  // A press on an end of a range holds that end. A drag then moves it, and a release with no drag chooses that one day.
+  let drag = false, held = null;
+  strip.addEventListener('pointerdown', event => {
+    const at = day_at(event.target);
+    if (at < 0 || event.button) return;
+    if (!event.shiftKey && st.from !== st.to && (at === st.from || at === st.to)) { held = at; st.anchor = at === st.from ? st.to : st.from; }
+    else pick(at, event.shiftKey);
+    drag = true;
+  });
+  strip.addEventListener('pointermove', event => {
+    const at = drag ? day_at(document.elementFromPoint(event.clientX, event.clientY)) : -1;
+    if (at < 0 || at === (held ?? st.focus)) return;
+    held = null;
+    pick(at, true);
+  });
+  // After a drag, the focus goes to the day of the release.
+  addEventListener('pointerup', () => { if (held !== null) pick(held, false); if (drag) days[st.focus].focus(); drag = false; held = null; });
+  addEventListener('pointercancel', () => { drag = false; held = null; });
+  // Enter and Space on a day send a click with no pointer. A pointer click is already done in pointerdown.
+  strip.addEventListener('click', event => { const at = day_at(event.target); if (at >= 0 && event.detail === 0) pick(at, false); });
+
+  // The arrow keys move between the days. Home and End go to the first day and the last day. Shift with an arrow key makes the range longer.
+  strip.addEventListener('keydown', event => {
+    const at = day_at(event.target), shown = days.filter(day => day.offsetParent), first = days.indexOf(shown[0]), last = days.length - 1;
+    const next = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: first, End: last }[event.key];
+    if (at < 0 || next === undefined) return;
+    event.preventDefault();
+    const to = Math.max(first, Math.min(last, next));
+    if (event.shiftKey && event.key.startsWith('Arrow')) {
+      // The range grows from its other end. A day outside the range starts a new range.
+      const anchor = st.from === null ? at : at === st.to ? st.from : at === st.from ? st.to : at;
+      st.anchor = anchor;
+      set_range(anchor, to);
+    }
+    st.focus = to;
+    show();
+    days[to].focus();
+  });
+  $('[data-clear]').addEventListener('click', () => { st.from = st.to = st.anchor = null; show(); days[st.focus].focus(); });
+
+  // The line below the strip names the day below the pointer or the focus. With no such day, it gives the count of the range.
+  const show_day = event => { const at = day_at(event.target); if (at >= 0) $('[data-day_line]').textContent = `${week_days[day_date(at).getUTCDay()]} ${day_name(at)}: ${actions(day_counts[at])}`; };
+  const hide_day = event => { if (day_at(event.target) >= 0) $('[data-day_line]').textContent = range_line(); };
+  strip.addEventListener('mouseover', show_day); strip.addEventListener('focusin', show_day);
+  strip.addEventListener('mouseout', hide_day); strip.addEventListener('focusout', hide_day);
+  show();
+}
+
+// Copy the templates before the kit starts, so the kit opens the popover of each state.
+document.querySelectorAll('[data-state][data-template]').forEach(section => {
+  section.innerHTML = document.getElementById(section.dataset.template).innerHTML.replaceAll('__state__', section.dataset.state);
+  if (section.dataset.template === 'picker') start_picker(section); else start_strip(section);
+});
 </script>
 <script src="../../../assets/sketch.js"></script>
