@@ -7,18 +7,6 @@ Related: `data/table-pager` pages a long list, but this grid scrolls. `analytics
 
 The grid opens scrolled to the newest end, at the right. Its own scrollbar under the grid always shows. A vertical mouse wheel scrolls the grid sideways.
 
-## Origin
-
-The owner asked for this pattern in the result round of `asabirov/github-board#76`. The owner approved the design in the decision round of that issue. In the round `rev_5542bef4964a`, decision d1, the owner asked for general sample content and a tooltip that a click opens. So the sample shows a neutral count of events, and the tooltip takes the place of the line under the grid that github-board shows. Its prototype is `design/prototypes/issue-76-day-grid-scroll.html` on the branch `design/76-day-grid-scroll` of `asabirov/github-board`. In the round `rev_e4fad649d632`, decision d1, the owner asked to show the tooltip on hover and to make a click do nothing. This record calls that tooltip the hint.
-
-The code is in `asabirov/github-board` pull request #79, on the branch `fix/76-day-grid-scroll`:
-
-- `board-frontend/src/flow-strip/DayScrollbar.tsx`: the track and the thumb.
-- `board-frontend/src/ui/sideways-wheel.ts`: the wheel rule.
-- `board-frontend/src/flow-strip/useNewestWeek.ts`: the open at the newest week.
-
-Pull request #79 was open on 2026-12-02. This record keeps no web address, because the library gate refuses one.
-
 ## States
 
 - `newest`: the title "Activity", the total of 52 weeks, such as "1,049 events in the last 52 weeks", the day grid, the bar under the grid, and the legend. The grid has 7 rows, Monday first, and one column for each week. Month names are above the first week of each month. The labels Mon, Wed, Fri and Sun stay at the left. The fill of a cell is the ink at one of 5 steps, from no fill with a dashed edge for 0 to full ink. The grid shows the newest week at the right edge. The thumb is at the right end of the track. Opens on: page load.
