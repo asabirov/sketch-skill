@@ -1,15 +1,28 @@
 # Filterable list
 
 Captured: 2026-12-01, recorded by an agent
-Best for: a business tool that asks its people for small actions, such as an approval, a missing receipt or a document to sign. One page lists each action that waits for this person, with its due date. The variation fixed-groups is a list of tickets in groups by who must act next. The variation stage-tabs is an inbox with one tab for each stage of a record, such as a bill.
+Best for: a list that a person narrows with filters, puts in groups and sorts, such as the page of a business tool with each action that waits for this person: an approval, a missing receipt or a document to sign, each with its due date. The variation fixed-groups is a list of tickets in groups by who must act next. The variation stage-tabs is an inbox with one tab for each stage of a record, such as a bill.
 Row opens: on the record's own page. The row opens the list page of the records that the task is about, with a filter for these records.
 Related: `notifications/updates-panel` lists the news of the product, and no item of it asks for an action. Each row of this list is an action with a due date, and it stays until the action is done. `layouts/app-frame` holds the link of this page and its count. `data/table-cell-edit` with `data/filter-bar` is a page that a row opens. `analytics/report-controls` is the bar of filters above a report, with a date range.
+
+## The need and the case
+
+The owner asked if this pattern covers the need and the case. The agent compared the 2 with the sketch.
+
+| | What it is | What the sketch has for it |
+| --- | --- | --- |
+| The need | A person has a list that is too long or too mixed to read from top to bottom. The person narrows it to the records that matter now, and sees that it is narrowed. | 3 filters, a group button and a sort button in one line. The states `filtered` and `no-match` show a set filter: the count in the button, the line with the count of the tasks that stay, and "Clear filters". |
+| The case | The tasks that wait for one person in a business tool. | The rows with a kind, a due date and a badge. The states `done`, `side-count`, `row-opens` and `empty`. |
+
+Before this review, the sketch had the controls of the need and no state with a set filter. A filter worked only in place, it had no way to clear each filter in one action, and no state showed a list with no match. These 3 parts are now in the sketch.
+
+The pattern does not cover a search by text and a saved set of filters. `data/filter-bar` has the filter buttons of a table, and `data/table-view-menus` has the saved views.
 
 ## Variations
 
 Each variation is for the owner to confirm.
 
-- `flat`: the states `list`, `row-hover` and the 5 menu states. One list in the order of the sort button, with no heading. It is better when a person has fewer than about 10 tasks, because the person sees the most urgent task first. File: sketch.html.
+- `flat`: the states `list`, `row-hover`, `filtered`, `no-match` and the 5 menu states. One list in the order of the sort button, with no heading. It is better when a person has fewer than about 10 tasks, because the person sees the most urgent task first. File: sketch.html.
 - `grouped`: the state `grouped`. One heading for each kind or each area. It is better when a person has many tasks and does the tasks of one kind in one sitting, such as all receipts. File: sketch-grouped.html.
 
 ### `fixed-groups` — Ticket list by turn
@@ -111,6 +124,8 @@ Related: `data/document-match` puts an uploaded document beside the record that 
 - `done`: only the status button stays in the line, with the value "Done". 2 arrow buttons for the pages stand at the right end, and both are off. A table has the columns "Description", "Received", "Completed on" and "Completed by". Each row starts with the icon of its kind. Opens on: "Done" in the status menu.
 - `side-count`: the link "Tasks" of the side list has the count of the tasks to do at its right end. Opens on: each page of the product, while a task waits.
 - `grouped`: the same rows below one heading for each kind. Drawn by the agent, because the capture opened the group menu and chose no value. The source shows no such state. Opens on: "Kind" or "Area" in the group menu.
+- `filtered`: one box of the kind menu is ticked. The kind button shows "Kind (1)". A line above the rows gives the count of the tasks that stay, such as "2 of 5 tasks", and a text button "Clear filters". The list shows only the tasks of that kind. Drawn by the agent, because the capture ticked no box. Opens on: a ticked box in the area menu or the kind menu.
+- `no-match`: the same line says that no task fits the filters, with "Clear filters". No row shows, and the 5 buttons stay. Drawn by the agent. Opens on: a set of ticked boxes that no task has.
 - `empty`: one line says that no task waits, and one line says when a task shows. The buttons go, because there is nothing to filter. Drawn by the agent, because the source shows no such state. Opens on: the last task done, or a new member.
 
 ## Transitions
@@ -119,6 +134,8 @@ Related: `data/document-match` puts an uploaded document beside the record that 
 - `status-menu` to `done`. Trigger: "Done" in the menu. Moves: the table takes the place of the rows at once. 0 ms, none. estimated. The arrow of the button turns back with the measured value of the line above. The sketch changes the full page at this step, so it does not play this turn.
 - `list` to `row-hover`. Trigger: the pointer on a row. Moves: the wash, the frame and the word "View" show at once. 0 ms, none. estimated. The record has no step with the pointer on a row.
 - `list` to `row-opens`. Trigger: a click on a row. Moves: nothing. The new page takes the place of this page. 0 ms, none. estimated. The record of this step has only the motions of the new page.
+- `list` to `filtered` or `no-match`. Trigger: a ticked box in the area menu or the kind menu. Moves: the rows change at once, and the line with the count shows above them at once. 0 ms, none. estimated. The menu stays open, so the person ticks more boxes.
+- `filtered` or `no-match` to `list`. Trigger: "Clear filters". Moves: each row shows again, and the line goes at once. 0 ms, none. estimated. The focus goes to the area button, because the button "Clear filters" goes.
 - `list` to `grouped`, and a choice in the area menu, the kind menu or the sort menu. Moves: the rows change at once. 0 ms, none. estimated. Drawn by the agent, because the capture chose no value.
 
 The capture read each measured value from the page with a getAnimations recorder. The record of the step that opens the page of tasks has 3 more values, on the link of the side list. Its wash, its icon and its text change in 160 ms, ease-out. They belong to `layouts/app-frame`.
@@ -129,7 +146,9 @@ The capture read each measured value from the page with a getAnimations recorder
 - Overdue task: the source shows only the date, also for a date that is past. The words "Overdue" and "Due" before the date are the choice of the agent.
 - No due date: not known. The sketch says "No due date" in the place of the date, so each row ends at the same edge.
 - Long text: the text about the task is cut after one line in the list and in the table of done tasks.
-- No task fits the filters: the capture ticked no box, so the source is not known. The sketch says so in one line in the place of the rows, and the buttons stay.
+- No task fits the filters: the state `no-match`. The capture ticked no box, so the source is not known. The line says so in the place of the rows, with "Clear filters", and the buttons stay.
+- A filter that the person forgot: the count in the button and the line above the rows stay while a filter is set. So a short list never looks like the full list.
+- A filter and a group: the headings of the groups with no task go. The line counts the tasks of each group together.
 - Many done tasks: the 2 arrow buttons change the page of the table. The source shows 14 rows with both arrows off, so the size of a page is not known.
 - An old task: the table shows a date of an earlier year with its year.
 - How the count changes: not known. The capture completed no task, because that changes the data of the account.
@@ -144,7 +163,8 @@ The capture read each measured value from the page with a getAnimations recorder
 - The status, the group and the sort take one value, so each is a menu with a check mark. The area and the kind take many values, so each is a menu of check boxes that stays open.
 - The done tasks are a table, not a list of rows. A done task has 3 facts to compare: when it came, when it was done and who did it.
 - A row does not open a page of the task. It opens the place where the person does the work, with the records of the task ready.
-- What moves: only the arrow of a button, the rows and the menu. Each button has room for its longest value, so a new value moves no other button. The word "View" and the due date lie in one cell, so the pointer moves no part.
+- A set filter shows in 3 places: the count in its button, the count of the tasks that stay, and "Clear filters". The line with the count is above the rows, where the person looks for the tasks.
+- What moves: only the arrow of a button, the rows, the menu and the line of a set filter. The line shows together with the change of the rows, so the rows move one time. Each button has room for its longest value, so a new value moves no other button. The word "View" and the due date lie in one cell, so the pointer moves no part.
 - The capture opened each menu and chose no value. So these parts are drawn by the agent: the count of ticked boxes in a button, such as "Area (2)", the rows that a filter hides, the order of each sort, and the headings of a group. The source shows no heading for the group "Urgency" with 2 rows. So the sketch draws no heading for "Urgency", and "None" looks the same.
 - Drawn by the agent: the side list in `side-count` is a plain box that names `layouts/app-frame`. Only the link and its count are drawn. The page in `row-opens` is a plain box that names `data/table-cell-edit`. The button "Back to Tasks" is a help of the sketch, and the source has no such button.
 - The capture did not click a row of the table of done tasks. So the rows of the table open nothing in the sketch.

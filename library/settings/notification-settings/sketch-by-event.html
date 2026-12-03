@@ -19,31 +19,25 @@
 [data-sketch] .sketch-main :is(a, button).settings_channel { display: flex; flex: 1; align-items: center; gap: 16px; min-height: 44px; padding: 0; background: none; border: 0; text-align: left; text-decoration: none; cursor: pointer; }
 [data-sketch] .settings_channel > span { display: grid; flex: 1; min-width: 0; }
 [data-sketch] .sketch-main a.settings_back { justify-self: start; margin-left: 4px; }
-/* No app shell. The list has a search field, a card of channels and a card of news switches.
-     The page of a channel has a card for the channel, a card for its hours and one card for each group of events.
-     Below 900 px there is one column: the list, or the page of one channel with a back link above its name.
-     From 900 px the list and the page are side by side, as the list of sections and the open section of settings/settings. */
+/* The frame is the frame of settings/settings. From 900 px its list of sections stands at the left, and the open section has the right side.
+     The right side shows one panel at a time, at each width: the list, or the page of one channel with a back link above its name.
+     Below 900 px the list of sections is a screen of its own, so a back link to it stands above the title of the list. */
   [data-sketch] .sketch-main.settings_split { gap: 12px 40px; max-width: 640px; padding-block: 24px 64px; }
 [data-sketch] .settings_split > h1 { margin: 0 16px 4px; font-size: 26px; }
 [data-sketch] .settings_groups { display: grid; gap: 12px; align-content: start; min-width: 0; }
 [data-sketch] .settings_head h2 { margin: 0 16px 4px; font-size: 26px; }
-@media (max-width: 899px) {
-    [data-sketch] [data-screen][data-show~="list"] .settings_page, [data-sketch] [data-screen]:not([data-show~="list"]) .settings_list { display: none; }
-    /* On the page of a channel, the name of the channel is the title in view. The title of the settings stays for a screen reader. */
-    [data-sketch] [data-screen]:not([data-show~="list"]) .settings_split > h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  }
+[data-sketch] [data-screen][data-show~="list"] .settings_page, [data-sketch] [data-screen]:not([data-show~="list"]) :is(.settings_list, .settings_up) { display: none; }
+/* On the page of a channel, the name of the channel is the title in view. The title of the settings stays for a screen reader. */
+[data-sketch] [data-screen]:not([data-show~="list"]) .settings_split > h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[data-sketch] .settings_nav { display: none; }
+[data-sketch] .settings_nav_group { padding: 12px 12px 4px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+[data-sketch] .settings_nav :is(a, button) { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--sketch-wobble); background: none; color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+[data-sketch] .settings_nav :is(a, button):hover, [data-sketch] .settings_nav [aria-current] { background: var(--sketch-wash); }
+[data-sketch] .settings_nav [aria-current] { font-weight: 600; }
 @media (min-width: 900px) {
-    [data-sketch] .sketch-main.settings_split { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); align-items: start; max-width: 1120px; }
-    [data-sketch] .settings_split > h1 { grid-column: 1 / -1; }
-    /* The list is in view, so the page needs no back link. The name of the channel is smaller than the title of the settings. */
-    [data-sketch] .sketch-main a.settings_back { display: none; }
-    [data-sketch] .settings_head h2 { font-size: 20px; }
-    /* The row of the open channel has a fill, as the open section of settings/settings. */
-    [data-sketch] .settings_card .sketch-list > .settings_row:has([aria-current]) { background: var(--sketch-wash); box-shadow: -12px 0 0 var(--sketch-wash), 12px 0 0 var(--sketch-wash); }
-  }
-/* The shorter side stays in view while the longer side scrolls. */
-  @media (min-width: 900px) and (min-height: 700px) {
-    [data-sketch] .settings_split > .settings_groups { position: sticky; top: 24px; }
+    [data-sketch] .settings_frame:not([hidden]) { display: grid; grid-template-columns: 264px minmax(0, 1fr); align-items: start; min-height: 100vh; }
+    [data-sketch] .settings_nav { position: sticky; top: 0; display: grid; align-content: start; gap: 2px; box-sizing: border-box; min-height: 100vh; padding: 8px 12px 24px; border-right: var(--sketch-stroke) solid var(--sketch-ink); }
+    [data-sketch] .sketch-main a.settings_up { display: none; }
   }
 [data-sketch] .settings_group_head { display: grid; gap: 4px; padding: 20px 16px 0; }
 [data-sketch] .settings_group_head :is(h2, h3, p) { margin: 0; }
@@ -182,6 +176,19 @@
 <section data-state="by-event-save-error">
   <div data-screen="by_event_settings" data-show="error"></div>
 </section>
+<template id="settings_nav">
+<nav class="settings_nav" aria-label="Settings sections">
+  <button type="button" data-sketch-toast="Back to the work of the app. Pattern: settings/settings"><i data-icon="arrow-left"></i>Back to app</button>
+  <span class="sketch-muted settings_nav_group">Account</span>
+  <button type="button" data-sketch-toast="Opens the section Account. Pattern: settings/settings"><i data-icon="user"></i>Account</button>
+  <a href="#" aria-current="page" data-nav-open><i data-icon="bell"></i>Notifications</a>
+  <span class="sketch-muted settings_nav_group">Interface</span>
+  <button type="button" data-sketch-toast="Opens the section General. Pattern: settings/settings"><i data-icon="settings"></i>General</button>
+  <button type="button" data-sketch-toast="Opens the section Appearance. Pattern: settings/settings"><i data-icon="eye"></i>Appearance</button>
+  <button type="button" data-sketch-toast="Opens the section Advanced. Pattern: settings/settings"><i data-icon="sliders"></i>Advanced</button>
+</nav>
+</template>
+<template id="settings_up"><a class="settings_back settings_up" href="#" data-sketch-toast="Opens the list of sections. Pattern: settings/settings"><i data-icon="chevron-left"></i>Settings</a></template>
 <template id="base_settings">
 <main class="sketch-main settings_split">
   <h1>Notifications</h1>
@@ -456,9 +463,8 @@
     mark.hidden = false;
   });
   /* The status line of the row with data-summary-row says what the page of that row sends. It follows the page that the reader saw
-     last, and the row opens that page again. A state with the list holds a page too. From 900 px that page is in view, so the status
-     line follows it. Below 900 px it is out of view, so the status line follows it only after a change of its own switches. */
-  const wide = matchMedia('(min-width: 900px)');
+     last, and the row opens that page again. A state with the list holds a page too. That page is out of view, so the status line
+     follows it only after a change. */
   const summary = page => {
     const on = shown_locks(page).filter(box => box.checked).map(box => box.getAttribute('aria-label'));
     if (!on.length) return 'Off';
@@ -476,22 +482,13 @@
     const state = location.hash.slice(1), page = document.querySelector(`[data-state="${state}"] [data-channel]`);
     if (!page || !shown_locks(page).length) return;
     const kind = page_kind(page), with_list = parts(page.closest('[data-screen]')).includes('list');
-    if (with_list && !wide.matches && event?.type !== 'change') return;
+    if (with_list && event?.type !== 'change') return;
     document.querySelectorAll('[data-summary-row]').forEach(row => {
       if (page_kind(row.closest('[data-screen]')) !== kind) return;
       if (!with_list) row.setAttribute('href', `#${state}`);
       row.querySelector('[data-summary]').textContent = summary(page);
     });
   };
-  /* From 900 px the row of the open page is the current row. Below 900 px the list shows without a page, so no row is current. */
-  const mark_open_rows = () => document.querySelectorAll('[data-screen]').forEach(block => {
-    const row = (parts(block).includes('blocked') && block.querySelector('.settings_list [data-blocked-row]')) || block.querySelector('.settings_list [data-summary-row]');
-    if (row) row.toggleAttribute('aria-current', wide.matches);
-  });
-  wide.addEventListener('change', mark_open_rows);
-  mark_open_rows();
-  /* The page of the current row is open, so a click on that row changes nothing. */
-  document.addEventListener('click', event => { if (event.target.closest('.settings_list [aria-current]')) event.preventDefault(); });
   document.addEventListener('change', write_summary);
   addEventListener('hashchange', write_summary);
   write_summary();
@@ -646,6 +643,16 @@ document.addEventListener('change', event => {
 </script>
 <script>
 addEventListener('hashchange', settle);
+</script>
+<script>
+/* Each state gets the frame of settings/settings: the list of sections before the page, and on a narrow screen a back link to that list.
+   The row Notifications opens the first state of this file. */
+document.querySelectorAll('main.sketch-main').forEach(main => {
+    main.parentElement.classList.add('settings_frame');
+    main.before(document.getElementById('settings_nav').content.cloneNode(true));
+    main.prepend(document.getElementById('settings_up').content.cloneNode(true));
+    main.parentElement.querySelector('[data-nav-open]').setAttribute('href', `#${document.querySelector('section[data-state]').dataset.state}`);
+  });
 </script>
 <script>
 initSketch();

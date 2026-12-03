@@ -1,8 +1,9 @@
 <!doctype html>
 <!--
-  Best for: a business tool that asks its people for small actions, such as an approval, a missing receipt or a document to sign. One page lists each action that waits for this person, with its due date. The variation fixed-groups is a list of tickets in groups by who must act next. The variation stage-tabs is an inbox with one tab for each stage of a record, such as a bill.
+  Best for: a list that a person narrows with filters, puts in groups and sorts, such as the page of a business tool with each action that waits for this person: an approval, a missing receipt or a document to sign, each with its due date. The variation fixed-groups is a list of tickets in groups by who must act next. The variation stage-tabs is an inbox with one tab for each stage of a record, such as a bill.
   Row opens: on the record's own page. The row opens the list page of the records that the task is about, with a filter for these records.
   Related: notifications/updates-panel lists the news of the product, and no item of it asks for an action. layouts/app-frame holds the link of this page and its count. data/table-cell-edit is a page that a row opens. analytics/report-controls is the bar of filters above a report.
+  A set filter shows in 3 places: the count in its button, such as "Kind (1)", the line "2 of 5 tasks" above the rows, and the button "Clear filters" in that line. With no task, the same line says so.
   Variations, for the owner to confirm: "flat" is one list in the order of the sort button. "grouped" has one heading for each kind or each area.
   Transition values, from transitions.json: the arrow of a filter button turns in 200 ms, cubic-bezier(0.35, 0, 0.25, 1), measured. Each menu, the rows and the groups change at once, 0 ms, estimated.
   Variation fixed-groups: a ticket list in 3 groups by who must act next. Variation stage-tabs: a bill inbox with one tab for each stage of a bill, and an upload popover. Its popover shows at once, 0 ms.
@@ -30,7 +31,8 @@
 <style>
 /* The page fills the screen, so a click below its content also closes a menu. */
   body[data-sketch] { min-height: 100dvh; }
-[data-sketch] .task_main { max-width: 912px; }
+/* The column never takes the width of a long row. The text of a row is cut in its own cell. */
+  [data-sketch] .task_main { grid-template-columns: minmax(0, 1fr); max-width: 912px; }
 [data-sketch] .task_bar { gap: 8px; }
 /* Each filter button has room for its longest value, so a new value moves no other button. */
   [data-sketch] .task_bar .sketch-button { justify-content: space-between; gap: 8px; min-height: 36px; padding: 4px 10px; font-size: 14px; font-weight: 400; }
@@ -52,7 +54,8 @@
 [data-sketch] .task_menu [aria-checked="false"] .sketch-icon { visibility: hidden; }
 [data-sketch] .task_menu .sketch-menu-item .sketch-icon { width: 16px; height: 16px; }
 /* A row is one link. The link takes the full row, so the pointer and the focus mark the full row. */
-  [data-sketch] .task_rows > li { position: relative; flex-wrap: nowrap; gap: 12px; }
+  [data-sketch] .task_rows { grid-template-columns: minmax(0, 1fr); }
+[data-sketch] .task_rows > li { position: relative; flex-wrap: nowrap; gap: 12px; }
 [data-sketch] .task_rows > li > .sketch-icon { flex: none; width: 16px; height: 16px; }
 [data-sketch] .sketch-list.task_rows > li > a { display: block; min-width: 0; min-height: 0; flex: 1; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 [data-sketch] .sketch-list.task_rows > li > a::after { content: ""; position: absolute; inset: 0; border-radius: var(--sketch-wobble); }
@@ -77,7 +80,10 @@
 [data-sketch] .task_rows > li:has(> a:focus-visible) time { visibility: hidden; }
 [data-sketch] .task_rows > li:has(> a:focus-visible) .task_view { visibility: visible; }
 [data-sketch] .task_group { margin: 16px 0 0; font-size: 16px; }
-[data-sketch] .task_none { margin: 16px 0 0; }
+/* The line of a set filter: the count of the tasks that stay, and one button that clears each filter. With no task, the same line says so. */
+  [data-sketch] .task_found { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin: 0; color: var(--sketch-muted); }
+[data-sketch] .task_found[hidden] { display: none; }
+[data-sketch] .task_clear { min-height: 44px; padding: 0; border: 0; background: none; color: var(--sketch-ink); font: inherit; text-decoration: underline; text-decoration-color: var(--sketch-muted); text-underline-offset: 3px; cursor: pointer; }
 [data-sketch] .task_done td:first-child { width: 100%; }
 [data-sketch] .task_done td:first-child .sketch-icon { width: 16px; height: 16px; margin-right: 8px; vertical-align: -3px; }
 [data-sketch] .task_done td { white-space: nowrap; }
@@ -90,6 +96,10 @@
 [data-sketch] .task_side a { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 10px; border-radius: var(--sketch-wobble); background: var(--sketch-wash); color: var(--sketch-ink); font-size: 15px; text-decoration: none; }
 [data-sketch] .task_side a .sketch-icon { width: 16px; height: 16px; }
 [data-sketch] .task_count { margin-left: auto; font-size: 13px; color: var(--sketch-muted); }
+/* Beside the side list, the line of buttons is less wide. So the group button and the sort button go below the 3 filters up to 999 px. */
+@media (max-width: 999px) {
+    [data-sketch] .task_frame:has(> .task_side) .task_bar .task_break { flex-basis: 100%; height: 0; }
+  }
 @media (max-width: 799px) {
     [data-sketch] .task_frame:has(> .task_side) { grid-template-columns: minmax(0, 1fr); }
     [data-sketch] .task_side { min-height: 0; margin: 16px 16px 0; }
@@ -238,26 +248,26 @@
   </aside>
   <main class="sketch-main task_main">
     <h1>Tasks</h1>
-    <div class="sketch-row task_bar" data-only="list status-menu area-menu kind-menu group-menu sort-menu row-hover done side-count grouped">
+    <div class="sketch-row task_bar" data-only="list status-menu area-menu kind-menu group-menu sort-menu row-hover done side-count grouped filtered no-match">
       <button type="button" class="sketch-button secondary" data-filter="status" data-sketch-popover="status___state__" aria-label="Status"><span data-value>To do</span><i data-icon="chevron-down"></i></button>
       <div class="sketch-menu task_menu" id="status___state__" aria-label="Status" data-menu="status" data-open-in="status-menu"><button type="button" class="sketch-menu-item" role="menuitemradio" aria-checked="true" data-value="todo">To do<span class="sketch-spacer"></span><i data-icon="check"></i></button><button type="button" class="sketch-menu-item" role="menuitemradio" aria-checked="false" data-value="done">Done<span class="sketch-spacer"></span><i data-icon="check"></i></button></div>
-      <button type="button" class="sketch-button secondary" data-filter="area" data-sketch-popover="area___state__" aria-label="Area" data-only="list status-menu area-menu kind-menu group-menu sort-menu row-hover side-count grouped"><span data-value>Area</span><i data-icon="chevron-down"></i></button>
-      <div class="sketch-menu task_menu" id="area___state__" role="group" aria-label="Area" data-menu="area" data-open-in="area-menu" data-only="list status-menu area-menu kind-menu group-menu sort-menu row-hover side-count grouped"><label class="sketch-choice"><input type="checkbox" value="Sales">Sales</label><label class="sketch-choice"><input type="checkbox" value="Books">Books</label><label class="sketch-choice"><input type="checkbox" value="Payroll">Payroll</label><label class="sketch-choice"><input type="checkbox" value="Stock">Stock</label><label class="sketch-choice"><input type="checkbox" value="Team">Team</label></div>
-      <button type="button" class="sketch-button secondary" data-filter="kind" data-sketch-popover="kind___state__" aria-label="Kind" data-only="list status-menu area-menu kind-menu group-menu sort-menu row-hover side-count grouped"><span data-value>Kind</span><i data-icon="chevron-down"></i></button>
-      <div class="sketch-menu task_menu" id="kind___state__" role="group" aria-label="Kind" data-menu="kind" data-open-in="kind-menu" data-only="list status-menu area-menu kind-menu group-menu sort-menu row-hover side-count grouped"><label class="sketch-choice"><input type="checkbox" value="Approvals">Approvals</label><label class="sketch-choice"><input type="checkbox" value="Receipts">Receipts</label><label class="sketch-choice"><input type="checkbox" value="Documents">Documents</label><label class="sketch-choice"><input type="checkbox" value="Requests">Requests</label><label class="sketch-choice"><input type="checkbox" value="Reviews">Reviews</label><label class="sketch-choice"><input type="checkbox" value="Renewals">Renewals</label><label class="sketch-choice"><input type="checkbox" value="Access">Access</label><label class="sketch-choice"><input type="checkbox" value="Account">Account</label></div>
-      <span class="sketch-spacer task_break" data-only="list status-menu area-menu kind-menu group-menu sort-menu row-hover side-count grouped"></span>
+      <button type="button" class="sketch-button secondary" data-filter="area" data-sketch-popover="area___state__" aria-label="Area" data-only="list status-menu area-menu kind-menu group-menu sort-menu row-hover side-count grouped filtered no-match"><span data-value>Area</span><i data-icon="chevron-down"></i></button>
+      <div class="sketch-menu task_menu" id="area___state__" role="group" aria-label="Area" data-menu="area" data-open-in="area-menu" data-only="list status-menu area-menu kind-menu group-menu sort-menu row-hover side-count grouped filtered no-match"><label class="sketch-choice"><input type="checkbox" value="Sales">Sales</label><label class="sketch-choice"><input type="checkbox" value="Books">Books</label><label class="sketch-choice"><input type="checkbox" value="Payroll">Payroll</label><label class="sketch-choice"><input type="checkbox" value="Stock">Stock</label><label class="sketch-choice"><input type="checkbox" value="Team">Team</label></div>
+      <button type="button" class="sketch-button secondary" data-filter="kind" data-sketch-popover="kind___state__" aria-label="Kind" data-only="list status-menu area-menu kind-menu group-menu sort-menu row-hover side-count grouped filtered no-match"><span data-value>Kind</span><i data-icon="chevron-down"></i></button>
+      <div class="sketch-menu task_menu" id="kind___state__" role="group" aria-label="Kind" data-menu="kind" data-open-in="kind-menu" data-only="list status-menu area-menu kind-menu group-menu sort-menu row-hover side-count grouped filtered no-match"><label class="sketch-choice"><input type="checkbox" value="Approvals">Approvals</label><label class="sketch-choice"><input type="checkbox" value="Receipts">Receipts</label><label class="sketch-choice"><input type="checkbox" value="Documents">Documents</label><label class="sketch-choice"><input type="checkbox" value="Requests">Requests</label><label class="sketch-choice"><input type="checkbox" value="Reviews">Reviews</label><label class="sketch-choice"><input type="checkbox" value="Renewals">Renewals</label><label class="sketch-choice"><input type="checkbox" value="Access">Access</label><label class="sketch-choice"><input type="checkbox" value="Account">Account</label></div>
+      <span class="sketch-spacer task_break" data-only="list status-menu area-menu kind-menu group-menu sort-menu row-hover side-count grouped filtered no-match"></span>
       <span class="sketch-spacer" data-only="done"></span>
-      <button type="button" class="sketch-button secondary" data-filter="group" data-sketch-popover="group___state__" aria-label="Group" data-only="list status-menu area-menu kind-menu group-menu sort-menu row-hover side-count grouped"><i data-glyph="group"></i><span data-value>Urgency</span><i data-icon="chevron-down"></i></button>
-      <div class="sketch-menu task_menu" id="group___state__" aria-label="Group" data-menu="group" data-open-in="group-menu" data-only="list status-menu area-menu kind-menu group-menu sort-menu row-hover side-count grouped"><button type="button" class="sketch-menu-item" role="menuitemradio" aria-checked="false" data-value="kind">Kind<span class="sketch-spacer"></span><i data-icon="check"></i></button><button type="button" class="sketch-menu-item" role="menuitemradio" aria-checked="false" data-value="area">Area<span class="sketch-spacer"></span><i data-icon="check"></i></button><button type="button" class="sketch-menu-item" role="menuitemradio" aria-checked="true" data-value="urgency">Urgency<span class="sketch-spacer"></span><i data-icon="check"></i></button><button type="button" class="sketch-menu-item" role="menuitemradio" aria-checked="false" data-value="none">None<span class="sketch-spacer"></span><i data-icon="check"></i></button></div>
-      <button type="button" class="sketch-button secondary" data-filter="sort" data-sketch-popover="sort___state__" aria-label="Sort" data-only="list status-menu area-menu kind-menu group-menu sort-menu row-hover side-count grouped"><i data-glyph="sort"></i><span data-value>Due: Soonest first</span><i data-icon="chevron-down"></i></button>
-      <div class="sketch-menu task_menu" id="sort___state__" aria-label="Sort" data-menu="sort" data-open-in="sort-menu" data-only="list status-menu area-menu kind-menu group-menu sort-menu row-hover side-count grouped"><button type="button" class="sketch-menu-item" role="menuitemradio" aria-checked="true" data-value="due-up">Due: Soonest first<span class="sketch-spacer"></span><i data-icon="check"></i></button><button type="button" class="sketch-menu-item" role="menuitemradio" aria-checked="false" data-value="due-down">Due: Latest first<span class="sketch-spacer"></span><i data-icon="check"></i></button><button type="button" class="sketch-menu-item" role="menuitemradio" aria-checked="false" data-value="got-new">Received: New to old<span class="sketch-spacer"></span><i data-icon="check"></i></button><button type="button" class="sketch-menu-item" role="menuitemradio" aria-checked="false" data-value="got-old">Received: Old to new<span class="sketch-spacer"></span><i data-icon="check"></i></button></div>
+      <button type="button" class="sketch-button secondary" data-filter="group" data-sketch-popover="group___state__" aria-label="Group" data-only="list status-menu area-menu kind-menu group-menu sort-menu row-hover side-count grouped filtered no-match"><i data-glyph="group"></i><span data-value>Urgency</span><i data-icon="chevron-down"></i></button>
+      <div class="sketch-menu task_menu" id="group___state__" aria-label="Group" data-menu="group" data-open-in="group-menu" data-only="list status-menu area-menu kind-menu group-menu sort-menu row-hover side-count grouped filtered no-match"><button type="button" class="sketch-menu-item" role="menuitemradio" aria-checked="false" data-value="kind">Kind<span class="sketch-spacer"></span><i data-icon="check"></i></button><button type="button" class="sketch-menu-item" role="menuitemradio" aria-checked="false" data-value="area">Area<span class="sketch-spacer"></span><i data-icon="check"></i></button><button type="button" class="sketch-menu-item" role="menuitemradio" aria-checked="true" data-value="urgency">Urgency<span class="sketch-spacer"></span><i data-icon="check"></i></button><button type="button" class="sketch-menu-item" role="menuitemradio" aria-checked="false" data-value="none">None<span class="sketch-spacer"></span><i data-icon="check"></i></button></div>
+      <button type="button" class="sketch-button secondary" data-filter="sort" data-sketch-popover="sort___state__" aria-label="Sort" data-only="list status-menu area-menu kind-menu group-menu sort-menu row-hover side-count grouped filtered no-match"><i data-glyph="sort"></i><span data-value>Due: Soonest first</span><i data-icon="chevron-down"></i></button>
+      <div class="sketch-menu task_menu" id="sort___state__" aria-label="Sort" data-menu="sort" data-open-in="sort-menu" data-only="list status-menu area-menu kind-menu group-menu sort-menu row-hover side-count grouped filtered no-match"><button type="button" class="sketch-menu-item" role="menuitemradio" aria-checked="true" data-value="due-up">Due: Soonest first<span class="sketch-spacer"></span><i data-icon="check"></i></button><button type="button" class="sketch-menu-item" role="menuitemradio" aria-checked="false" data-value="due-down">Due: Latest first<span class="sketch-spacer"></span><i data-icon="check"></i></button><button type="button" class="sketch-menu-item" role="menuitemradio" aria-checked="false" data-value="got-new">Received: New to old<span class="sketch-spacer"></span><i data-icon="check"></i></button><button type="button" class="sketch-menu-item" role="menuitemradio" aria-checked="false" data-value="got-old">Received: Old to new<span class="sketch-spacer"></span><i data-icon="check"></i></button></div>
       <button type="button" class="sketch-icon-button" aria-label="Newer tasks" disabled data-only="done"><i data-icon="chevron-left"></i></button>
       <button type="button" class="sketch-icon-button" aria-label="Older tasks" disabled data-only="done"><i data-icon="chevron-right"></i></button>
     </div>
-    <div data-rows data-only="list status-menu area-menu kind-menu group-menu sort-menu row-hover side-count grouped">
+    <p class="task_found" data-found data-only="list status-menu area-menu kind-menu group-menu sort-menu row-hover side-count grouped filtered no-match" hidden><span aria-live="polite" data-found_text></span><button type="button" class="task_clear" data-clear>Clear filters</button></p>
+    <div data-rows data-only="list status-menu area-menu kind-menu group-menu sort-menu row-hover side-count grouped filtered no-match">
       <ul class="sketch-list task_rows"><li data-kind="Approvals" data-area="Sales" data-due="1" data-got="6"><i data-icon="check"></i><a href="#row-opens"><strong>Approve a payment</strong>Pine Street Cafe, invoice 318</a><span class="sketch-badge">Expires in 12 days</span><span class="task_end"><time>Overdue, 9 May</time><span class="task_view" aria-hidden="true">View<i data-icon="chevron-right"></i></span></span></li><li data-kind="Receipts" data-area="Books" data-due="2" data-got="5"><i data-glyph="document"></i><a href="#row-opens"><strong>Add receipts</strong>3 card payments have no receipt</a><span class="task_end"><time>Due 14 May</time><span class="task_view" aria-hidden="true">View<i data-icon="chevron-right"></i></span></span></li><li data-kind="Documents" data-area="Stock" data-due="3" data-got="2"><i data-icon="edit"></i><a href="#row-opens"><strong>Sign a document</strong>Supplier agreement for 2026 with Lakeside Books and Stationery</a><span class="task_end"><time>Due 16 May</time><span class="task_view" aria-hidden="true">View<i data-icon="chevron-right"></i></span></span></li><li data-kind="Approvals" data-area="Books" data-due="4" data-got="4"><i data-icon="check"></i><a href="#row-opens"><strong>Approve an expense</strong>Travel to the trade fair, from Ines Okafor</a><span class="task_end"><time>Due 20 May</time><span class="task_view" aria-hidden="true">View<i data-icon="chevron-right"></i></span></span></li><li data-kind="Receipts" data-area="Books" data-due="9" data-got="1"><i data-glyph="document"></i><a href="#row-opens"><strong>Add a receipt</strong>Card payment at North Pier Parking, 2 May</a><span class="task_end"><time>No due date</time><span class="task_view" aria-hidden="true">View<i data-icon="chevron-right"></i></span></span></li></ul>
     </div>
-    <p class="sketch-muted task_none" data-none data-only="list status-menu area-menu kind-menu group-menu sort-menu row-hover side-count grouped" hidden>No task fits these filters.</p>
     <div class="sketch-table-box" data-only="done">
       <table class="sketch-table task_done">
         <thead><tr><th>Description</th><th>Received</th><th>Completed on</th><th>Completed by</th></tr></thead>
@@ -475,7 +485,7 @@
 });
 </script>
 <script>
-const state_sections = [...document.querySelectorAll('[data-state]')].filter(section => ['list','status-menu','area-menu','kind-menu','group-menu','sort-menu','row-hover','row-opens','done','side-count','grouped','empty'].includes(section.dataset.state));
+const state_sections = [...document.querySelectorAll('[data-state]')].filter(section => ['list','status-menu','area-menu','kind-menu','group-menu','sort-menu','row-hover','row-opens','done','side-count','grouped','empty','filtered','no-match'].includes(section.dataset.state));
 </script>
 <script>
 const shown_section = () => state_sections.find(section => !section.hidden);
@@ -542,12 +552,20 @@ function show_tasks(section) {
       list.append(...own);
       box.append(list);
     });
-    section.querySelector('[data-none]').hidden = shown.length > 0;
+    // A set filter shows the count of the tasks that stay, or says that no task fits. The same line has the button that clears each filter.
+    const found = section.querySelector('[data-found]');
+    found.hidden = !(view.area.length + view.kind.length);
+    found.querySelector('[data-found_text]').textContent = shown.length ? `${shown.length} of ${rows.length} tasks` : 'No task fits these filters.';
   }
+  // The states "filtered" and "no-match" open with a sample filter. The next state starts with no sample filter.
+  let sample = false;
   // The state "grouped" has headings, and each other state has none.
   function settle() {
     const section = shown_section();
     if (!section) return;
+    if (sample) { view.area = []; view.kind = []; sample = false; }
+    if (section.dataset.state === 'filtered' && !(view.area.length + view.kind.length)) { view.kind = ['Receipts']; sample = true; }
+    if (section.dataset.state === 'no-match') { view.area = ['Payroll']; view.kind = []; sample = true; }
     if (section.dataset.state === 'grouped' && !heads()) view.group = 'kind';
     if (section.dataset.state !== 'grouped' && heads()) view.group = 'urgency';
     show_tasks(section);
@@ -570,9 +588,18 @@ function show_tasks(section) {
     const layer = section.querySelector('[data-open]');
     if (layer && section.dataset.back && layer.hidden) location.hash = section.dataset.back;
   }
+  // "Clear filters" unticks each box. The focus goes to the first filter, because the button goes.
+  function clear_filters() {
+    view.area = [];
+    view.kind = [];
+    sample = false;
+    const land = () => shown_section().querySelector('[data-filter="area"]').focus({ preventScroll: true });
+    if (['filtered', 'no-match'].includes(shown_section().dataset.state)) { addEventListener('hashchange', land, { once: true }); location.hash = 'list'; }
+    else { show_tasks(shown_section()); land(); }
+  }
   document.addEventListener('click', event => {
     const item = event.target.closest('.task_menu button[data-value]'), opener = event.target.closest('[data-go]');
-    if (item) choose(item); else if (opener) location.hash = opener.dataset.go; else sync_address();
+    if (event.target.closest('[data-clear]')) clear_filters(); else if (item) choose(item); else if (opener) location.hash = opener.dataset.go; else sync_address();
   });
 </script>
 <script>

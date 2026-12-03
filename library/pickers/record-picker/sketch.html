@@ -1,11 +1,11 @@
 <!doctype html>
 <!--
-  Best for: a task where a person chooses records from a long set. The variation page chooses one record with a search field on a full page. The variation sheet-many chooses many records with checkboxes in a sheet on a phone.
+  Best for: a task where a person chooses records from a long set. The variation page chooses one record with a search field on a full page. The variation sheet-many chooses many records with checkboxes, in a sheet on a phone and in a dialog from 600 px.
   Row opens: no rows. A row is a choice, and it does not open its record.
   Related: navigation/bottom-sheet draws the sheet. Its variation browse is a sheet with one action on each row.
   Variations: page has the states with the prefix page-. sheet-many has the states with the prefix sheet-many-. The pattern has no other states.
   Transition values, from transitions.json: the 3 dots of page-loading move with rp_wave, 1500 ms, measured. The list of page-search-open moves 8 px in 500 ms, cubic-bezier(0.32, 0.72, 0, 1), measured duration and easing.
-  The sheet rises with directory-enter in 520 ms, and the scrim shows and goes in 120 ms, measured.
+  The sheet rises with directory-enter in 520 ms, and the scrim shows and goes in 120 ms, measured. From 600 px the picker is a dialog in the middle of the window, and it shows in 120 ms (opacity), estimated.
   No value in this file is a design-system token.
 -->
 <html lang="en">
@@ -73,6 +73,20 @@ body[data-sketch] { display: flex; flex-direction: column; height: 100%; overflo
     /* A row is one label with a checkbox, and one button acts on each checked row. */
     [data-sketch] .phone_sheet_foot .sketch-button { flex: 1; }
 [data-sketch] .catalogue_search_top { display: flex; margin-top: 4px; }
+/* From 600 px the picker is a dialog in the middle of the window, and the screen behind it takes the full window. The dialog has no grab handle and no drag. Its height is fixed, so a filter moves no edge. */
+    @media (min-width: 600px) {
+      [data-sketch] .phone.adaptive { width: 100%; border-inline: 0; }
+      [data-sketch] .adaptive .phone_sheet { inset: 50% auto auto 50%; translate: -50% -50%; width: min(560px, calc(100% - 48px)); height: min(680px, calc(100% - 64px)); max-height: none; border-bottom: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); }
+      [data-sketch] .adaptive .phone_grab { display: none; }
+      [data-sketch] .adaptive .phone_sheet_head { padding: 12px 12px 4px 24px; touch-action: auto; }
+      [data-sketch] .adaptive .phone_sheet_body { padding: 4px 24px 16px; }
+      [data-sketch] .adaptive .phone_sheet_foot { justify-content: flex-end; padding: 12px 24px 20px; border-top: 1px solid var(--sketch-wash); }
+      [data-sketch] .adaptive .phone_sheet_foot .sketch-button { flex: none; }
+      [data-sketch] .adaptive .phone_foot { justify-content: flex-end; padding: 8px 24px 24px; }
+    }
+@media (min-width: 600px) and (prefers-reduced-motion: no-preference) {
+      [data-sketch] .adaptive .phone_sheet.enter_sheet { animation: scrim-enter 120ms var(--phone_out); }
+    }
 [data-sketch] label.catalogue_pick { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; flex: 1; min-height: 44px; cursor: pointer; }
 /* Variation page */
     [data-sketch] .rp_top { display: flex; align-items: center; padding: 8px 16px; }
@@ -103,7 +117,7 @@ body[data-sketch] { display: flex; flex-direction: column; height: 100%; overflo
 <section data-state="page-results" data-show="list" data-typed="no"></section>
 <section data-state="page-no-match" data-show="list" data-typed="Quay Films"></section>
 <template id="catalogue_multi">
-<div class="phone">
+<div class="phone adaptive">
   <main class="phone_screen" data-inert-in="sheet">
     <div class="phone_body"><div class="part_box fill"><strong>Screen</strong></div></div>
     <footer class="phone_foot">
@@ -235,7 +249,8 @@ body[data-sketch] { display: flex; flex-direction: column; height: 100%; overflo
   let drag = null;
   document.addEventListener('pointerdown', event => {
     const head = event.target.closest('[data-sheet-drag]');
-    if (!head || event.button !== 0 || event.target.closest('button, a, input')) return;
+    /* The dialog of a wide window has no drag. */
+    if (!head || event.button !== 0 || event.target.closest('button, a, input') || head.closest('.adaptive') && matchMedia('(min-width: 600px)').matches) return;
     const sheet = head.closest('.phone_sheet'), held = offset(sheet);
     sheet.classList.remove('enter_sheet', 'settle');
     sheet.style.transform = `translateY(${held}px)`;
@@ -298,6 +313,8 @@ body[data-sketch] { display: flex; flex-direction: column; height: 100%; overflo
     const chosen = control.matches('[data-tag]') ? control : scope.querySelector('[data-tag=""]');
     scope.querySelectorAll('[data-tag]').forEach(chip => chip.setAttribute('aria-pressed', String(chip === chosen)));
     filter(scope);
+    /* Clear filters goes with its sentence, so the focus goes to the search field. */
+    if (control.matches('[data-clear]')) scope.querySelector('[data-filter]').focus({ preventScroll: true });
   }, true);
 })();
 </script>

@@ -4,6 +4,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bottom sheet sketch</title>
 <link rel="stylesheet" href="../../../assets/sketch.css">
+<script>
+  /* More glyphs for the kit: each is one path on the 24 px grid of the kit icons. */
+  window.sketchGlyphs = { apps: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM17 14v6M14 17h6', globe: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18', 'sign-out': 'M10 4H5v16h5M15 8l4 4-4 4M9 12h10' };
+</script>
 <style>
 /* A phone screen. The frame keeps the width of a phone in a wide window, so each part acts as it does on a phone. */
   html { height: 100%; }
@@ -35,6 +39,34 @@ body[data-sketch] { display: flex; flex-direction: column; height: 100%; overflo
   [data-sketch] .sheet_list { display: grid; gap: 4px; }
 [data-sketch] .sheet_item { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border: 0; border-radius: var(--sketch-wobble); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 [data-sketch] .sheet_item:hover { background: var(--sketch-wash); }
+[data-sketch] .sheet_end { margin-left: auto; }
+[data-sketch] .sheet_group { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--sketch-wash); }
+/* The menu of the base sheet. Its head names the account. On a phone, the avatar at the bottom of the screen opens it as a sheet. */
+  [data-sketch] .menu_who { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 4px 0; }
+[data-sketch] .menu_who > div { display: grid; min-width: 0; overflow-wrap: anywhere; }
+[data-sketch] .menu_rail { grid-row: 3; display: flex; align-items: center; gap: 8px; padding: 8px 16px 16px; }
+[data-sketch] .menu_avatar { width: 44px; height: 44px; padding: 0; background: var(--sketch-page); color: inherit; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+[data-sketch] .menu_avatar:hover { background: var(--sketch-wash); }
+[data-sketch] .menu_rail :is(.menu_wide, .menu_rail_gap) { display: none; }
+/* From 600 px the app has a narrow rail at the left. The avatar is at the foot of the rail, and the menu opens beside it, with no scrim, no grab handle and no drag. */
+@media (min-width: 600px) {
+    [data-sketch] .phone.menu_frame { width: 100%; border-inline: 0; }
+    [data-sketch] .menu_frame .phone_screen { grid-template: minmax(0, 1fr) / 64px minmax(0, 1fr); }
+    [data-sketch] .menu_frame .phone_body { grid-area: 1 / 2; padding: 16px; }
+    [data-sketch] .menu_rail { grid-area: 1 / 1; flex-direction: column; gap: 4px; padding: 12px 0 16px; border-right: var(--sketch-stroke) solid var(--sketch-ink); }
+    [data-sketch] .menu_rail .menu_wide { display: inline-grid; }
+    [data-sketch] .menu_rail .menu_rail_gap { display: block; flex: 1; }
+    [data-sketch] .menu_rail .menu_avatar { margin-top: 8px; }
+    [data-sketch] .menu_frame .phone_scrim { background: none; }
+    [data-sketch] .menu_frame:has(.phone_sheet:not([hidden])) .menu_avatar { background: var(--sketch-wash); }
+    [data-sketch] .menu_frame .phone_sheet.full { inset: auto auto 12px 72px; width: min(300px, calc(100% - 84px)); max-height: calc(100% - 24px); border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); transform: none; }
+    [data-sketch] .menu_frame .phone_sheet_head { padding: 8px 12px 4px; touch-action: auto; }
+    [data-sketch] .menu_frame .phone_sheet_head :is(.phone_grab, .sketch-icon-button) { display: none; }
+    [data-sketch] .menu_frame .phone_sheet_body { padding: 4px 8px 8px; }
+  }
+@media (min-width: 600px) and (prefers-reduced-motion: no-preference) {
+    [data-sketch] .menu_frame .phone_sheet.enter_sheet { animation: scrim-enter 120ms var(--phone_out); }
+  }
 [data-sketch] .exit_scrim { pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
     [data-sketch] .phone_scrim.enter_scrim { animation: scrim-enter 120ms var(--phone_out); }
@@ -99,27 +131,35 @@ body[data-sketch] { display: flex; flex-direction: column; height: 100%; overflo
   <div data-screen="base_sheet" data-show="sheet held"></div>
 </section>
 <template id="base_sheet">
-<div class="phone">
+<div class="phone menu_frame">
   <main class="phone_screen" data-inert-in="sheet">
     <div class="phone_body"><div class="part_box fill"><strong>Screen</strong></div></div>
-    <footer class="phone_foot">
-      <button class="sketch-icon-button phone_round" type="button" aria-label="Menu" data-go="open" data-move="sheet" data-focus="!sheet"><i data-icon="menu"></i></button>
-    </footer>
+    <nav class="menu_rail" aria-label="App">
+      <button class="sketch-icon-button menu_wide" type="button" aria-label="Home" data-sketch-toast="Sample link of the app. Pattern: layouts/app-frame"><i data-icon="home"></i></button>
+      <button class="sketch-icon-button menu_wide" type="button" aria-label="Search" data-sketch-toast="Sample link of the app. Pattern: layouts/app-frame"><i data-icon="search"></i></button>
+      <span class="menu_rail_gap"></span>
+      <button class="sketch-icon-button menu_wide" type="button" aria-label="New" data-sketch-toast="Sample action"><i data-icon="plus"></i></button>
+      <button class="sketch-icon-button menu_wide" type="button" aria-label="Apps" data-sketch-toast="Sample action"><i data-glyph="apps"></i></button>
+      <button class="sketch-avatar menu_avatar" type="button" aria-label="Account menu" aria-haspopup="dialog" data-go="open" data-move="sheet" data-focus="!sheet">ID</button>
+    </nav>
   </main>
-  <div class="phone_scrim" data-part="sheet" data-go="closed" data-move="close"></div>
-  <section class="phone_sheet full" role="dialog" aria-modal="true" aria-labelledby="sheet_title" data-part="sheet" data-closed="closed" data-rest="open">
+  <div class="phone_scrim" data-part="sheet" data-go="closed" data-move="close" data-escape></div>
+  <section class="phone_sheet full" role="dialog" aria-modal="true" aria-label="Account menu" data-part="sheet" data-closed="closed" data-rest="open">
     <header class="phone_sheet_head" data-sheet-drag>
       <span class="phone_grab"></span>
-      <h2 id="sheet_title">Menu</h2>
-      <button class="sketch-icon-button" type="button" aria-label="Close" data-go="closed" data-move="close" data-escape data-focus="sheet"><i data-icon="close"></i></button>
+      <div class="menu_who"><span class="sketch-avatar" aria-hidden="true">ID</span><div><strong>Ines Duarte</strong><span class="sketch-muted">Team plan</span></div></div>
+      <button class="sketch-icon-button" type="button" aria-label="Close" data-go="closed" data-move="close" data-focus="sheet"><i data-icon="close"></i></button>
     </header>
     <div class="phone_sheet_body">
       <div class="sheet_list" role="list">
-        <button class="sheet_item" type="button" data-sketch-toast="Sample choice"><i data-icon="home"></i>Home</button>
-        <button class="sheet_item" type="button" data-sketch-toast="Sample choice"><i data-icon="search"></i>Search</button>
-        <button class="sheet_item" type="button" data-sketch-toast="Sample choice"><i data-icon="comment"></i>Messages</button>
-        <button class="sheet_item" type="button" data-sketch-toast="Sample choice"><i data-icon="bell"></i>Notifications</button>
-        <button class="sheet_item" type="button" data-sketch-toast="Sample choice"><i data-icon="settings"></i>Settings</button>
+        <button class="sheet_item" type="button" data-sketch-toast="Sample choice" data-focus="sheet"><i data-icon="settings"></i>Settings</button>
+        <button class="sheet_item" type="button" data-sketch-toast="Sample choice"><i data-icon="check"></i>Tasks<span class="sketch-badge sheet_end">3</span></button>
+        <button class="sheet_item" type="button" data-sketch-toast="Sample choice"><i data-icon="box"></i>Files</button>
+        <button class="sheet_item" type="button" data-sketch-toast="Sample choice"><i data-glyph="globe"></i>Language<span class="sketch-muted sheet_end">English</span></button>
+      </div>
+      <div class="sheet_list sheet_group" role="list">
+        <button class="sheet_item" type="button" data-sketch-toast="Sample choice"><i data-icon="info"></i>Help</button>
+        <button class="sheet_item" type="button" data-sketch-toast="Sample choice"><i data-glyph="sign-out"></i>Sign out</button>
       </div>
     </div>
   </section>
@@ -302,7 +342,7 @@ body[data-sketch] { display: flex; flex-direction: column; height: 100%; overflo
   }, true);
   addEventListener('hashchange', () => requestAnimationFrame(() => {
     const block = shown_block();
-    const target = focus_next && block && [...block.querySelectorAll('[data-focus]')].find(node => !node.closest('[hidden]') && has_part(parts_of(block), node.dataset.focus));
+    const target = focus_next && block && [...block.querySelectorAll('[data-focus]')].find(node => node.checkVisibility() && has_part(parts_of(block), node.dataset.focus));
     focus_next = false;
     if (target) target.focus({preventScroll: true});
   }));
@@ -331,7 +371,8 @@ body[data-sketch] { display: flex; flex-direction: column; height: 100%; overflo
   let drag = null;
   document.addEventListener('pointerdown', event => {
     const head = event.target.closest('[data-sheet-drag]');
-    if (!head || event.button !== 0 || event.target.closest('button, a, input')) return;
+    /* The menu of a wide window has no drag. */
+    if (!head || event.button !== 0 || event.target.closest('button, a, input') || head.closest('.menu_frame') && matchMedia('(min-width: 600px)').matches) return;
     const sheet = head.closest('.phone_sheet'), held = offset(sheet);
     sheet.classList.remove('enter_sheet', 'settle');
     sheet.style.transform = `translateY(${held}px)`;
@@ -390,7 +431,8 @@ body[data-sketch] { display: flex; flex-direction: column; height: 100%; overflo
   let drag = null;
   document.addEventListener('pointerdown', event => {
     const head = event.target.closest('[data-sheet-drag]');
-    if (!head || event.button !== 0 || event.target.closest('button, a, input')) return;
+    /* The menu of a wide window has no drag. */
+    if (!head || event.button !== 0 || event.target.closest('button, a, input') || head.closest('.menu_frame') && matchMedia('(min-width: 600px)').matches) return;
     const sheet = head.closest('.phone_sheet'), held = offset(sheet);
     sheet.classList.remove('enter_sheet', 'settle');
     sheet.style.transform = `translateY(${held}px)`;

@@ -135,7 +135,7 @@ Related: `navigation/account-menu` is the menu of the member: the profile, the t
 
 - Long name: the head cuts the name with 3 dots. The menu shows the full name on up to 2 lines.
 - One business only: the group with "Add a business" and "Link a business" stays, because it is the only way to a second business.
-- Narrow screen: the menu is as wide as the screen allows, and it scrolls when it is taller than the screen.
+- Narrow screen: below 600 px the side list is not beside the page. Its head is a bar above the page, and the menu below it takes the width of the screen. The menu scrolls when it is taller than the screen.
 - Member without rights: a link to a part of the settings that the member cannot open does not show.
 
 #### Notes
@@ -144,6 +144,7 @@ Related: `navigation/account-menu` is the menu of the member: the profile, the t
 - The settings links are the short way to the 4 parts of the settings that people open most. The fifth link sells the referral reward at the place where a person looks at the business. The first link opens the full settings.
 - Sign out is the last row, after Help, with a line above the group. So a person does not hit it by mistake.
 - Local components: the glyph `gift` in the reward badge.
+- The owner found that this variation did not look good. The cause was an error in the sketch: the menu had no frame and no ground, it showed in the state `workspace-closed` too, and its rows lay over the side list. Now the menu is a framed layer that opens below the head, and the closed state shows no menu. On a phone, the page has its full width.
 - Drawn by the agent: the `workspace-signed-out` state. The capture did not sign out, because that ends the session.
 - Parts of the source that the sketch leaves out: the names of the source's own settings pages.
 

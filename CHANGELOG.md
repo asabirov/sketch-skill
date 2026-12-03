@@ -39,6 +39,13 @@
 - The pattern [`data/catalog`](library/data/catalog/sketch.html) has no layout `base`, the layout of the source with one button for the name of the view. The layout `view-tabs` is its first layout. The variation [`with-sets`](library/data/catalog/sketch-with-sets.html) has the new state `with-sets-set-page`, the page of one set, and each "View set" link opens the page of its set.
 - The pattern [`data/empty-state`](library/data/empty-state/sketch.html) has no variation `create-row`.
 - In the pattern [`settings/connected-apps`](library/settings/connected-apps/sketch.html), Add app opens the new state `catalog`, a catalog of the apps that a person can add. The states `connect`, `connecting`, `connect-error` and `connected` are removed, because `settings/add-ons` has the page of an app and its connect step.
+- The banner of [`onboarding/feature-banner`](library/onboarding/feature-banner/sketch.html) closes with a new motion: its content fades in 100 ms, then the box closes up in 300 ms and the page follows its edge.
+- In the pattern [`marketing/feature-preview`](library/marketing/feature-preview/sketch.html), the play buttons of the variations [`steps-carousel`](library/marketing/feature-preview/sketch-steps-carousel.html) and [`wide-slides`](library/marketing/feature-preview/sketch-wide-slides.html) now play: the tour goes through its steps, and a slide shows a line of time.
+- The pattern [`data/filterable-list`](library/data/filterable-list/sketch.html) has the new states `filtered` and `no-match`, a line with the count of the rows and a "Clear filters" button. Its record has the new section "The need and the case".
+- The variation [`sheet-many`](library/pickers/record-picker/sketch-sheet-many.html) of `pickers/record-picker` is a sheet on a phone and a dialog in the middle of the window from 600 px.
+- The menu of the variation [`workspace`](library/navigation/account-menu/sketch-workspace.html) of `navigation/account-menu` is a framed layer that opens below its head. Below 600 px the head is a bar above the page.
+- The 3 layouts of [`settings/notification-settings`](library/settings/notification-settings/sketch.html) show one panel at a time in the frame of `settings/settings`: its list of sections stands at the left from 900 px, and the page of a channel takes the place of the list.
+- The sheet of [`navigation/bottom-sheet`](library/navigation/bottom-sheet/sketch.html) holds the menu of an account. From 600 px the menu opens beside the foot of a narrow side rail.
 
 ## 0.26.0 — 2026-11-29
 

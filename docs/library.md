@@ -79,7 +79,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`data/empty-state`](../library/data/empty-state/) | a list, a pane or a group with no record to show says why, and gives the next action. |
 | [`data/fact-cards`](../library/data/fact-cards/) | a team product where a member scans many records by their main numbers, and then opens one record. |
 | [`data/filter-bar`](../library/data/filter-bar/) | a long list of payments, where a person narrows the list by date, by words or by amount, and sometimes by a less common field. |
-| [`data/filterable-list`](../library/data/filterable-list/) | a business tool that asks its people for small actions, such as an approval, a missing receipt or a document to sign. One page lists each action that waits for this person, with its due date. The variation fixed-groups is a list of tickets in groups by who must act next. The variation stage-tabs is an inbox with one tab for each stage of a record, such as a bill. |
+| [`data/filterable-list`](../library/data/filterable-list/) | a list that a person narrows with filters, puts in groups and sorts, such as the page of a business tool with each action that waits for this person: an approval, a missing receipt or a document to sign, each with its due date. The variation fixed-groups is a list of tickets in groups by who must act next. The variation stage-tabs is an inbox with one tab for each stage of a record, such as a bill. |
 | [`data/form-add-rows`](../library/data/form-add-rows/) | rows that a person adds and removes in a form, with a total below them. |
 | [`data/kanban`](../library/data/kanban/) | a team product where a member compares the groups of its records, such as the stages, and then opens one record. |
 | [`data/leaderboard`](../library/data/leaderboard/) | a team product where a member compares many records by their rank in one number, and then opens one record. |
@@ -147,7 +147,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`navigation/account-menu`](../library/navigation/account-menu/) | a team product where a signed-in member reaches their own account: who is signed in, their settings and the way out. |
 | [`navigation/action-menu`](../library/navigation/action-menu/) | a money product with a few ways to move money, where a person starts any of them from each page. |
 | [`navigation/action-row`](../library/navigation/action-row/) | the top of an overview page, where a person starts the most common jobs of the product without a menu. |
-| [`navigation/bottom-sheet`](../library/navigation/bottom-sheet/) | a phone app shows a short set of choices over the screen, and the person goes back to the screen with one move. |
+| [`navigation/bottom-sheet`](../library/navigation/bottom-sheet/) | a phone app shows a short set of choices over the screen, such as the menu of the account, and the person goes back to the screen with one move. On a tablet and a large screen, the same menu opens beside the foot of a narrow side rail. |
 | [`navigation/editorial-header`](../library/navigation/editorial-header/) | a reader of a publication with 10 to 15 topics goes to one topic, or searches all stories, from each page. |
 | [`navigation/global-search`](../library/navigation/global-search/) | a business tool with many kinds of record, where a person goes from any screen to a page or a record by its name, without the menus. |
 | [`navigation/product-switcher`](../library/navigation/product-switcher/) | a suite of 2 to 4 products under one sign-in, where a person changes the product many times a day and the frame stays the same. |
@@ -197,7 +197,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | --- | --- |
 | [`pickers/method-choice`](../library/pickers/method-choice/) | a money product where a person brings money in from outside, and must choose between a few ways that differ in speed and effort. |
 | [`pickers/option-row-cards`](../library/pickers/option-row-cards/) | a page where a person chooses one of a few ways to do a task, and each way opens its own screen. |
-| [`pickers/record-picker`](../library/pickers/record-picker/) | a task where a person chooses records from a long set. The variation page chooses one record with a search field on a full page. The variation sheet-many chooses many records with checkboxes in a sheet on a phone. |
+| [`pickers/record-picker`](../library/pickers/record-picker/) | a task where a person chooses records from a long set. The variation page chooses one record with a search field on a full page. The variation sheet-many chooses many records with checkboxes, in a sheet on a phone and in a dialog from 600 px. |
 | [`pickers/rule-start-dialog`](../library/pickers/rule-start-dialog/) | a product where a person sets an automation, and can start it from a ready-made rule, from an empty form, or from a sentence in their own words. |
 
 ## profile

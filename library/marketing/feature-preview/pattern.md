@@ -42,6 +42,7 @@ The section is split. The text column holds the title at its top and the list at
 - Keep one item open at each time. A click on the open title does not close it.
 - The dot, the bold title and the open text mark the same item. The source uses all 3.
 - The sketch has one part that the kit lacks: `sketch-media-button`. It adds the glyphs `play` and `pause`.
+- The owner found that the play did not work: the play buttons of `steps-carousel` and `wide-slides` changed only their icon. Now each play button starts a play with a line of time, and its pause button stops it.
 - The owner asked for a run that works and for a stronger motion of the preview. The run and its pause button are one feature. A list that moves with no pause button fails a person who reads slowly.
 - Keep the time of an item long enough to read its 3 lines. The line is the only sign of the time, so keep it on the open item.
 - In the sketch, the run changes the address of the page, because each item is a state. It adds no step to the history of the browser.
@@ -103,6 +104,7 @@ Related: `marketing/feature-preview` moves a row of wide slides. `marketing/feat
 
 - One step to a different step. Trigger: click on a step or on an arrow. Moves: the new number of the counter comes in from below, with the animation `P9cRfq_in-from-below`. 500 ms, cubic-bezier(0.33, 1, 0.68, 1). measured.
 - The capture did not measure the change of the preview. The sketch changes it at once.
+- The play. Trigger: the round play button of the preview. Moves: a line at the foot of the preview grows from the start to the end: `run_line`, 6000 ms, linear. estimated. Then the next step opens and its line starts, and the first step follows the third. The capture did not press the button, so the time is the designer's choice.
 - The text of the steps changes its ink at once.
 
 #### Hard Cases
@@ -110,9 +112,11 @@ Related: `marketing/feature-preview` moves a row of wide slides. `marketing/feat
 - No layout shift: the preview has a fixed ratio, and the 3 steps are always in view. Only the ink of the steps, the number and the preview change.
 - Ends: the arrow before is off on the first step. A picture of the source shows this. The sketch also turns the next arrow off on the last step. The capture has no picture that proves this.
 - Narrow screen: the 3 steps stack below the preview. The agent drew this, because the capture has no phone picture of this section.
-- Play: the round button starts the motion of the preview and changes to a pause button. The sketch changes only the button.
+- Play: the round button starts the play and changes to a pause button. The play goes through the 3 steps until the person stops it. A click on a step or on an arrow in the play opens that step, and its time starts again.
+- Pause: the pause button stops the play, the line goes, and the step stays. The play button starts the time of that step again.
+- The focus in the play: when the play changes the step, the focus stays on the same control, such as the pause button.
 - Keyboard: each step and each arrow is a button. The focus stays on the control after the change. When an arrow turns off, the focus goes to the other arrow.
-- Reduced motion: the new number shows at once.
+- Reduced motion: the new number shows at once. The play still changes the steps, with no line.
 - Slow network and errors: the section loads with the page. The source shows no loading state and no error state.
 
 #### Notes
@@ -140,7 +144,8 @@ Related: `marketing/feature-preview` keeps all steps in view below one preview. 
 
 #### Transitions
 
-- The capture measured no motion of the slides. `transitions.json` is empty. The sketch moves the row at once.
+- The capture measured no motion of the slides. The sketch moves the row at once.
+- The play. Trigger: the round play button of a preview. Moves: a line at the foot of that preview grows from the start to the end: `run_line`, 6000 ms, linear. estimated. At the end, the line goes and the button is a play button again. The capture did not press the button, so the time is the designer's choice.
 
 #### Hard Cases
 
@@ -148,6 +153,7 @@ Related: `marketing/feature-preview` keeps all steps in view below one preview. 
 - Ends: the arrow before is off on the first slide. A picture of the source shows this. The sketch also turns the next arrow off on the last slide. The capture has no picture that proves this.
 - Narrow screen: the claim is above the preview in the slide. The next slide still shows at the edge. The agent drew this, because the capture has no phone picture of this section.
 - Slides out of view: a slide that is not the shown slide takes no focus and no click.
+- Play: the button plays the preview of its own slide one time and changes to a pause button. The pause button stops the play, and the line goes. An arrow to another slide also stops the play, so a preview out of view never plays.
 - Extra button: one page of the source puts a main button to the demo at the end of the row of the counter.
 - Title at the start: one page of the source puts the title and the lead at the start, not in the middle.
 - Slow network and errors: the section loads with the page. The source shows no loading state and no error state.
