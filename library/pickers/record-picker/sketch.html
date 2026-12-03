@@ -1,8 +1,17 @@
 <!doctype html>
+<!--
+  Best for: a task where a person chooses records from a long set. The variation page chooses one record with a search field on a full page. The variation sheet-many chooses many records with checkboxes in a sheet on a phone.
+  Row opens: no rows. A row is a choice, and it does not open its record.
+  Related: navigation/bottom-sheet draws the sheet. Its variation browse is a sheet with one action on each row.
+  Variations: page has the states with the prefix page-. sheet-many has the states with the prefix sheet-many-. The pattern has no other states.
+  Transition values, from transitions.json: the 3 dots of page-loading move with rp_wave, 1500 ms, measured. The list of page-search-open moves 8 px in 500 ms, cubic-bezier(0.32, 0.72, 0, 1), measured duration and easing.
+  The sheet rises with directory-enter in 520 ms, and the scrim shows and goes in 120 ms, measured.
+  No value in this file is a design-system token.
+-->
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Catalogue sheet sketch</title>
+<title>Record picker</title>
 <link rel="stylesheet" href="../../../assets/sketch.css">
 <script>
   /* More glyphs for the kit: each is one path on the 24 px grid of the kit icons. */
@@ -56,109 +65,49 @@
   [data-sketch] .catalogue_unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   [data-sketch] .catalogue_chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 0 4px; }
   [data-sketch] .catalogue_group h3 { margin: 16px 0 0; font-size: 16px; }
-  /* A row: an avatar, a name with one line below it, and the action of the row. */
-  [data-sketch] .sketch-list > li.catalogue_row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; }
   [data-sketch] .catalogue_who p { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   [data-sketch] .catalogue_who { display: grid; gap: 2px; min-width: 0; }
   [data-sketch] .catalogue_none { display: grid; justify-items: start; gap: 12px; padding-top: 16px; }
   [data-sketch] .catalogue_none p { margin: 0; }
-  /* A row is one label with a checkbox, and one button acts on each checked row. */
-  [data-sketch] .phone_sheet_foot .sketch-button { flex: 1; }
 
   /* Variation sheet-many */
+    /* A row is one label with a checkbox, and one button acts on each checked row. */
+    [data-sketch] .phone_sheet_foot .sketch-button { flex: 1; }
     [data-sketch] .catalogue_search_top { display: flex; margin-top: 4px; }
     [data-sketch] label.catalogue_pick { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; flex: 1; min-height: 44px; cursor: pointer; }
-  /* Variation sheet-search-first */
-    [data-sketch] .catalogue_search_top { display: flex; margin-top: 4px; }
 
   /* Variation page */
     [data-sketch] .rp_top { display: flex; align-items: center; padding: 8px 16px; }
     [data-sketch] .rp_drop { display: grid; justify-items: center; gap: 4px; width: 100%; padding: 28px 16px; background: none; cursor: pointer;
-      border: var(--sketch-stroke) dashed var(--sketch-muted); border-radius: var(--sketch-wobble); }
+      border: var(--sketch-stroke) dashed var(--sketch-muted); border-radius: 0; }
     [data-sketch] .rp_drop small { color: var(--sketch-muted); font-size: 13px; }
     [data-sketch] .rp_or { display: flex; align-items: center; gap: 12px; color: var(--sketch-muted); }
     [data-sketch] .rp_or::before, [data-sketch] .rp_or::after { content: ""; flex: 1; border-top: 1px solid var(--sketch-muted); }
     [data-sketch] .rp_box { position: relative; }
     [data-sketch] .rp_list { position: absolute; z-index: 10; left: 0; right: 0; top: calc(100% + 8px); max-height: 300px; overflow-y: auto; padding: 8px; display: grid;
-      background: var(--sketch-page); border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 12px 8px 14px 9px; }
+      background: var(--sketch-page); border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 0; }
     [data-sketch] .rp_list .sketch-avatar { width: 28px; height: 28px; font-size: 11px; }
     [data-sketch] .rp_dots { display: flex; justify-content: center; gap: 6px; padding: 16px; }
     [data-sketch] .rp_dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--sketch-ink); }
     @keyframes rp_wave { 0%, 40%, 100% { transform: none; } 20% { transform: translateY(-8px); } }
+    @media (prefers-reduced-motion: no-preference) {
       [data-sketch] .rp_dots i { animation: rp_wave 1500ms cubic-bezier(.05, .2, .35, 1) infinite; }
       [data-sketch] .rp_dots i:nth-child(2) { animation-delay: 100ms; }
       [data-sketch] .rp_dots i:nth-child(3) { animation-delay: 200ms; }
+    }
     [data-sketch] .rp_actions > * { flex: 1 1 0; }
     @media (max-width: 599px) { [data-sketch] .rp_actions > * { flex: 1 1 100%; } }
 </style>
 <body data-sketch>
 
-<section data-state="closed">
-  <div data-screen="catalogue_base"></div>
-</section>
-<section data-state="catalogue">
-  <div data-screen="catalogue_base" data-show="sheet"></div>
-</section>
-<section data-state="filtered">
-  <div data-screen="catalogue_base" data-show="sheet online"></div>
-</section>
-<section data-state="search">
-  <div data-screen="catalogue_base" data-show="sheet found"></div>
-</section>
-<section data-state="no-match">
-  <div data-screen="catalogue_base" data-show="sheet none"></div>
-</section>
+<!-- Variation page: one record, with a search field on a full page. The page script fills these states. -->
+<section data-state="page-start"></section>
+<section data-state="page-loading" data-show="loading"></section>
+<section data-state="page-search-open" data-show="list"></section>
+<section data-state="page-results" data-show="list" data-typed="no"></section>
+<section data-state="page-no-match" data-show="list" data-typed="Quay Films"></section>
 
-<!-- The sheet has the full height. Each row has one action. The search field stays at the bottom of the sheet. -->
-<template id="catalogue_base">
-<div class="phone">
-  <main class="phone_screen" data-inert-in="sheet">
-    <div class="phone_body"><div class="part_box fill"><strong>Screen</strong></div></div>
-    <footer class="phone_foot">
-      <button class="sketch-icon-button phone_round" type="button" aria-label="People" data-go="catalogue" data-move="sheet" data-focus="!sheet"><i data-icon="user"></i></button>
-    </footer>
-  </main>
-  <div class="phone_scrim" data-part="sheet" data-go="closed" data-move="close"></div>
-  <section class="phone_sheet full" role="dialog" aria-modal="true" aria-labelledby="catalogue_title" data-part="sheet" data-closed="closed" data-filter-scope>
-    <header class="phone_sheet_head" data-sheet-drag>
-      <span class="phone_grab"></span>
-      <div class="catalogue_title"><h2 id="catalogue_title">People</h2><span class="sketch-badge"><span data-count>6</span><span class="catalogue_unseen"> people in the list</span></span></div>
-      <button class="sketch-icon-button" type="button" aria-label="Close" data-go="closed" data-move="close" data-escape data-focus="sheet"><i data-icon="close"></i></button>
-    </header>
-    <div class="phone_sheet_body">
-      <div class="catalogue_chips" role="group" aria-label="Filter">
-        <button class="sketch-chip phone_press" type="button" data-tag="" data-pressed-in="!online">All</button>
-        <button class="sketch-chip phone_press" type="button" data-tag="online" data-pressed-in="online">Online</button>
-      </div>
-      <section class="catalogue_group" data-group aria-labelledby="catalogue_team">
-        <h3 id="catalogue_team">Your team</h3>
-        <ul class="sketch-list">
-          <li class="catalogue_row" data-row="online"><span class="sketch-avatar">ID</span><span class="catalogue_who"><span>Ines Duarte</span><p class="sketch-muted">Design</p></span><a class="sketch-button secondary phone_press" href="#closed" data-move="close" data-toast="The chat with Ines Duarte opens (sample)" aria-label="Message Ines Duarte">Message</a></li>
-          <li class="catalogue_row" data-row=""><span class="sketch-avatar">JP</span><span class="catalogue_who"><span>Jonas Petit</span><p class="sketch-muted">Sales</p></span><a class="sketch-button secondary phone_press" href="#closed" data-move="close" data-toast="The chat with Jonas Petit opens (sample)" aria-label="Message Jonas Petit">Message</a></li>
-          <li class="catalogue_row" data-row="online"><span class="sketch-avatar">NS</span><span class="catalogue_who"><span>Noor Sayed</span><p class="sketch-muted">Support</p></span><a class="sketch-button secondary phone_press" href="#closed" data-move="close" data-toast="The chat with Noor Sayed opens (sample)" aria-label="Message Noor Sayed">Message</a></li>
-        </ul>
-      </section>
-      <section class="catalogue_group" data-group aria-labelledby="catalogue_other">
-        <h3 id="catalogue_other">Other teams</h3>
-        <ul class="sketch-list">
-          <li class="catalogue_row" data-row=""><span class="sketch-avatar">AB</span><span class="catalogue_who"><span>Ada Brandt</span><p class="sketch-muted">Finance, Lisbon</p></span><a class="sketch-button secondary phone_press" href="#closed" data-move="close" data-toast="The chat with Ada Brandt opens (sample)" aria-label="Message Ada Brandt">Message</a></li>
-          <li class="catalogue_row" data-row="online"><span class="sketch-avatar">CN</span><span class="catalogue_who"><span>Chidi Nwosu</span><p class="sketch-muted">Operations, Lagos</p></span><a class="sketch-button secondary phone_press" href="#closed" data-move="close" data-toast="The chat with Chidi Nwosu opens (sample)" aria-label="Message Chidi Nwosu">Message</a></li>
-          <li class="catalogue_row" data-row=""><span class="sketch-avatar">YT</span><span class="catalogue_who"><span>Yuki Tanaka</span><p class="sketch-muted">Legal, Osaka</p></span><a class="sketch-button secondary phone_press" href="#closed" data-move="close" data-toast="The chat with Yuki Tanaka opens (sample)" aria-label="Message Yuki Tanaka">Message</a></li>
-        </ul>
-      </section>
-      <div class="catalogue_none" data-none hidden>
-        <p>No person matches.</p>
-        <button class="sketch-button secondary phone_press" type="button" data-clear>Clear filters</button>
-      </div>
-    </div>
-    <footer class="phone_sheet_foot">
-      <label class="phone_search"><i data-icon="search"></i><input type="search" aria-label="Search people" placeholder="Search" data-filter data-value-in="found=in|none=zq"></label>
-    </footer>
-  </section>
-</div>
-</template>
-
-
+<!-- Variation sheet-many: many records, with a checkbox on each row of a sheet. -->
 <template id="catalogue_multi">
 <div class="phone">
   <main class="phone_screen" data-inert-in="sheet">
@@ -207,53 +156,6 @@
   </section>
 </div>
 </template>
-<template id="catalogue_top">
-<div class="phone">
-  <main class="phone_screen" data-inert-in="sheet">
-    <div class="phone_body"><div class="part_box fill"><strong>Screen</strong></div></div>
-    <footer class="phone_foot">
-      <button class="sketch-icon-button phone_round" type="button" aria-label="People" data-go="sheet-search-first-catalogue" data-move="sheet" data-focus="!sheet"><i data-icon="user"></i></button>
-    </footer>
-  </main>
-  <div class="phone_scrim" data-part="sheet" data-go="sheet-search-first-closed" data-move="close"></div>
-  <section class="phone_sheet full" role="dialog" aria-modal="true" aria-labelledby="catalogue_title" data-part="sheet" data-closed="sheet-search-first-closed" data-filter-scope>
-    <header class="phone_sheet_head" data-sheet-drag>
-      <span class="phone_grab"></span>
-      <div class="catalogue_title"><h2 id="catalogue_title">People</h2><span class="sketch-badge"><span data-count>6</span><span class="catalogue_unseen"> people in the list</span></span></div>
-      <button class="sketch-icon-button" type="button" aria-label="Close" data-go="sheet-search-first-closed" data-move="close" data-escape data-focus="sheet"><i data-icon="close"></i></button>
-    </header>
-    <div class="phone_sheet_body">
-      <label class="phone_search catalogue_search_top"><i data-icon="search"></i><input type="search" aria-label="Search people" placeholder="Search" data-filter data-value-in="found=in|none=zq"></label>
-      <div class="catalogue_chips" role="group" aria-label="Filter">
-        <button class="sketch-chip phone_press" type="button" data-tag="" data-pressed-in="!online">All</button>
-        <button class="sketch-chip phone_press" type="button" data-tag="online" data-pressed-in="online">Online</button>
-      </div>
-      <section class="catalogue_group" data-group aria-labelledby="catalogue_team">
-        <h3 id="catalogue_team">Your team</h3>
-        <ul class="sketch-list">
-          <li class="catalogue_row" data-row="online"><span class="sketch-avatar">ID</span><span class="catalogue_who"><span>Ines Duarte</span><p class="sketch-muted">Design</p></span><a class="sketch-button secondary phone_press" href="#sheet-search-first-closed" data-move="close" data-toast="The chat with Ines Duarte opens (sample)" aria-label="Message Ines Duarte">Message</a></li>
-          <li class="catalogue_row" data-row=""><span class="sketch-avatar">JP</span><span class="catalogue_who"><span>Jonas Petit</span><p class="sketch-muted">Sales</p></span><a class="sketch-button secondary phone_press" href="#sheet-search-first-closed" data-move="close" data-toast="The chat with Jonas Petit opens (sample)" aria-label="Message Jonas Petit">Message</a></li>
-          <li class="catalogue_row" data-row="online"><span class="sketch-avatar">NS</span><span class="catalogue_who"><span>Noor Sayed</span><p class="sketch-muted">Support</p></span><a class="sketch-button secondary phone_press" href="#sheet-search-first-closed" data-move="close" data-toast="The chat with Noor Sayed opens (sample)" aria-label="Message Noor Sayed">Message</a></li>
-        </ul>
-      </section>
-      <section class="catalogue_group" data-group aria-labelledby="catalogue_other">
-        <h3 id="catalogue_other">Other teams</h3>
-        <ul class="sketch-list">
-          <li class="catalogue_row" data-row=""><span class="sketch-avatar">AB</span><span class="catalogue_who"><span>Ada Brandt</span><p class="sketch-muted">Finance, Lisbon</p></span><a class="sketch-button secondary phone_press" href="#sheet-search-first-closed" data-move="close" data-toast="The chat with Ada Brandt opens (sample)" aria-label="Message Ada Brandt">Message</a></li>
-          <li class="catalogue_row" data-row="online"><span class="sketch-avatar">CN</span><span class="catalogue_who"><span>Chidi Nwosu</span><p class="sketch-muted">Operations, Lagos</p></span><a class="sketch-button secondary phone_press" href="#sheet-search-first-closed" data-move="close" data-toast="The chat with Chidi Nwosu opens (sample)" aria-label="Message Chidi Nwosu">Message</a></li>
-          <li class="catalogue_row" data-row=""><span class="sketch-avatar">YT</span><span class="catalogue_who"><span>Yuki Tanaka</span><p class="sketch-muted">Legal, Osaka</p></span><a class="sketch-button secondary phone_press" href="#sheet-search-first-closed" data-move="close" data-toast="The chat with Yuki Tanaka opens (sample)" aria-label="Message Yuki Tanaka">Message</a></li>
-        </ul>
-      </section>
-      <div class="catalogue_none" data-none hidden>
-        <p>No person matches.</p>
-        <button class="sketch-button secondary phone_press" type="button" data-clear>Clear filters</button>
-      </div>
-    </div>
-  </section>
-</div>
-</template>
-
-
 <section data-state="sheet-many-closed">
 <div data-screen="catalogue_multi"></div>
 </section>
@@ -269,28 +171,6 @@
 <section data-state="sheet-many-no-match">
 <div data-screen="catalogue_multi" data-show="sheet none"></div>
 </section>
-<section data-state="sheet-search-first-closed">
-<div data-screen="catalogue_top"></div>
-</section>
-<section data-state="sheet-search-first-catalogue">
-<div data-screen="catalogue_top" data-show="sheet"></div>
-</section>
-<section data-state="sheet-search-first-filtered">
-<div data-screen="catalogue_top" data-show="sheet online"></div>
-</section>
-<section data-state="sheet-search-first-search">
-<div data-screen="catalogue_top" data-show="sheet found"></div>
-</section>
-<section data-state="sheet-search-first-no-match">
-<div data-screen="catalogue_top" data-show="sheet none"></div>
-</section>
-
-<section data-state="page-start"></section>
-<section data-state="page-loading" data-show="loading"></section>
-<section data-state="page-search-open" data-show="list"></section>
-<section data-state="page-results" data-show="list" data-typed="no"></section>
-<section data-state="page-no-match" data-show="list" data-typed="Quay Films"></section>
-
 <script>
 /* The screens of a pattern sketch. This script runs before the kit script.
    A block with data-screen takes a copy of the <template> with that id. Its data-show names the parts that the state shows.
@@ -453,92 +333,6 @@
 </script>
 
 <script>
-/* sheet: the sheet rises and the scrim shows. close: the sheet leaves at once, and a copy of the scrim fades out.
-   A drag on the head of a sheet moves the sheet with the pointer. A release after a third of the height, or after a fast flick,
-   closes the sheet. A shorter drag returns it. data-closed on the sheet names the state that a long drag opens. */
-(() => {
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  pattern_moves.sheet = (from, to) => {
-    to.querySelectorAll('.phone_sheet:not([hidden])').forEach(sheet => pattern_play(sheet, 'enter_sheet'));
-    to.querySelectorAll('.phone_scrim:not([hidden])').forEach(scrim => pattern_play(scrim, 'enter_scrim'));
-  };
-  pattern_moves.close = (from, to) => {
-    if (!from.querySelector('.phone_scrim:not([hidden])')) return;
-    const ghost = document.createElement('div');
-    ghost.className = 'phone_scrim';
-    to.querySelector('.phone').append(ghost);
-    pattern_play(ghost, 'exit_scrim', () => ghost.remove());
-  };
-  const offset = sheet => new DOMMatrix(getComputedStyle(sheet).transform).m42;
-  let drag = null;
-  document.addEventListener('pointerdown', event => {
-    const head = event.target.closest('[data-sheet-drag]');
-    if (!head || event.button !== 0 || event.target.closest('button, a, input')) return;
-    const sheet = head.closest('.phone_sheet'), held = offset(sheet);
-    sheet.classList.remove('enter_sheet', 'settle');
-    sheet.style.transform = `translateY(${held}px)`;
-    head.setPointerCapture(event.pointerId);
-    drag = {sheet, start: event.clientY - held, last: event.clientY, time: event.timeStamp, velocity: 0, distance: held};
-  });
-  document.addEventListener('pointermove', event => {
-    if (!drag) return;
-    const elapsed = event.timeStamp - drag.time;
-    if (elapsed > 0) drag.velocity = (event.clientY - drag.last) / elapsed;
-    drag.last = event.clientY;
-    drag.time = event.timeStamp;
-    drag.distance = Math.max(0, event.clientY - drag.start);
-    drag.sheet.style.transform = `translateY(${drag.distance}px)`;
-  });
-  const release = event => {
-    if (!drag) return;
-    const {sheet, distance, velocity, time} = drag, block = sheet.closest('[data-screen]');
-    drag = null;
-    const closes = event.type !== 'pointercancel' && (distance >= sheet.offsetHeight / 3 || distance > 24 && velocity > .5 && event.timeStamp - time < 120);
-    const finish = () => {
-      sheet.classList.remove('settle');
-      if (closes) pattern_go(sheet.dataset.closed, 'close', block);
-      sheet.style.transform = '';
-    };
-    if (reduced.matches || !closes && distance < 1) { finish(); return; }
-    const done = ended => {
-      if (ended.target !== sheet) return;
-      sheet.removeEventListener('transitionend', done);
-      finish();
-    };
-    sheet.addEventListener('transitionend', done);
-    sheet.classList.add('settle');
-    sheet.style.transform = closes ? 'translateY(100%)' : 'translateY(0px)';
-  };
-  document.addEventListener('pointerup', release);
-  document.addEventListener('pointercancel', release);
-})();
-/* In a region with data-filter-scope, the shown search field with data-filter and the pressed chip with data-tag filter the rows with
-   data-row. data-count takes the number of the rows that show. A group with data-group hides when none of its rows shows. data-none
-   shows when no row shows. A button with data-clear takes the text and the chip away. */
-(() => {
-  const filter = scope => {
-    const field = [...scope.querySelectorAll('[data-filter]')].find(input => !input.closest('[hidden]')), chip = scope.querySelector('[data-tag][aria-pressed="true"]');
-    const text = field ? field.value.trim().toLowerCase() : '', tag = chip ? chip.dataset.tag : '';
-    const rows = [...scope.querySelectorAll('[data-row]')];
-    rows.forEach(row => { row.hidden = !row.textContent.toLowerCase().includes(text) || Boolean(tag) && !row.dataset.row.split(' ').includes(tag); });
-    const shown = rows.filter(row => !row.hidden).length;
-    scope.querySelectorAll('[data-group]').forEach(group => { group.hidden = !group.querySelector('[data-row]:not([hidden])'); });
-    scope.querySelectorAll('[data-count]').forEach(count => { count.textContent = shown; });
-    scope.querySelectorAll('[data-none]').forEach(none => { none.hidden = shown > 0; });
-  };
-  document.querySelectorAll('[data-screen] [data-filter-scope]').forEach(filter);
-  document.addEventListener('input', event => { if (event.target.matches('[data-filter]')) filter(event.target.closest('[data-filter-scope]')); });
-  /* The capture phase keeps the kit from changing the chip a second time. */
-  document.addEventListener('click', event => {
-    const control = event.target.closest('[data-tag], [data-clear]'), scope = control && control.closest('[data-filter-scope]');
-    if (!scope) return;
-    event.stopPropagation();
-    if (control.matches('[data-clear]')) scope.querySelectorAll('[data-filter]').forEach(field => { field.value = ''; });
-    const chosen = control.matches('[data-tag]') ? control : scope.querySelector('[data-tag=""]');
-    scope.querySelectorAll('[data-tag]').forEach(chip => chip.setAttribute('aria-pressed', String(chip === chosen)));
-    filter(scope);
-  }, true);
-})();
 /* The button at the bottom shows the number of the checked rows. With no checked row, the button is not in use. */
 (() => {
   const count = sheet => {
@@ -555,10 +349,6 @@
 </script>
 
 <script>
-/* More glyphs for the kit: each is one path on the 24 px grid of the kit icons. */
-  window.sketchGlyphs = {
-    mail: 'M3 6h18v12H3zM3 7l9 6 9-6',
-  };
   const recipients = ['Northwind Supply', 'Harbor Print', 'Lena Ortiz', 'Nordic Paper', 'City Tax Office', 'Cloud Hosting'];
   const initials = name => name.split(' ').map(w => w[0]).join('').slice(0, 2);
 

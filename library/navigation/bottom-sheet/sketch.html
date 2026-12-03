@@ -66,6 +66,28 @@
       [data-sketch] .phone_sheet.half { transition: height 520ms var(--phone_spring); }
       [data-sketch] .phone_sheet.half.settle { transition: transform 520ms var(--phone_spring), height 520ms var(--phone_spring); }
     }
+  /* Variation browse */
+    /* The sheet stops 48 px below the top of the screen. Its rows scroll inside it. */
+    [data-sketch] .phone_sheet.browse { height: calc(100% - 48px); }
+    [data-sketch] .phone_sheet_foot { display: flex; align-items: center; gap: 8px; padding: 8px 16px 16px; }
+    [data-sketch] .phone_search { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 44px; padding: 0 14px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 22px 20px 23px 19px / 20px 23px 19px 22px; text-decoration: none; }
+    [data-sketch] .phone_search input { flex: 1; min-width: 0; min-height: 40px; padding: 0; background: none; border: 0; outline: 0; }
+    [data-sketch] .phone_search:has(input:focus-visible) { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 2px; }
+    /* A pressed chip or button shrinks and takes a soft fill while the finger is down. */
+    [data-sketch] .phone_press:active { background-color: var(--sketch-wash); transform: scale(0.96); }
+    @media (prefers-reduced-motion: no-preference) { [data-sketch] .phone_press { transition: transform 120ms var(--phone_out), background-color 120ms var(--phone_out); } }
+    /* The head: the title, and the number of the rows that show. */
+    [data-sketch] .browse_title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    [data-sketch] .browse_unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    [data-sketch] .browse_chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 0 4px; }
+    [data-sketch] .browse_group h3 { margin: 16px 0 0; font-size: 16px; }
+    /* A row: an avatar, a name with one line below it, and the action of the row. */
+    [data-sketch] .sketch-list > li.browse_row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+    [data-sketch] .browse_who { display: grid; gap: 2px; min-width: 0; }
+    [data-sketch] .browse_who p { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    [data-sketch] .browse_none { display: grid; justify-items: start; gap: 12px; padding-top: 16px; }
+    [data-sketch] .browse_none p { margin: 0; }
+    [data-sketch] .browse_search_top { display: flex; margin-top: 4px; }
 </style>
 <body data-sketch>
 
@@ -165,6 +187,132 @@
 <section data-state="two-heights-dragging">
 <div data-screen="tall_sheet" data-show="sheet held"></div>
 </section>
+
+<!-- Variation browse: a sheet with a set of records. Each row has one action. The search field stays at the bottom of the sheet. -->
+<section data-state="browse-closed">
+<div data-screen="browse_sheet"></div>
+</section>
+<section data-state="browse-catalogue">
+<div data-screen="browse_sheet" data-show="sheet"></div>
+</section>
+<section data-state="browse-filtered">
+<div data-screen="browse_sheet" data-show="sheet online"></div>
+</section>
+<section data-state="browse-search">
+<div data-screen="browse_sheet" data-show="sheet found"></div>
+</section>
+<section data-state="browse-no-match">
+<div data-screen="browse_sheet" data-show="sheet none"></div>
+</section>
+<!-- The same sheet with the search field below the title. -->
+<section data-state="browse-search-first-closed">
+<div data-screen="browse_top_sheet"></div>
+</section>
+<section data-state="browse-search-first-catalogue">
+<div data-screen="browse_top_sheet" data-show="sheet"></div>
+</section>
+<section data-state="browse-search-first-filtered">
+<div data-screen="browse_top_sheet" data-show="sheet online"></div>
+</section>
+<section data-state="browse-search-first-search">
+<div data-screen="browse_top_sheet" data-show="sheet found"></div>
+</section>
+<section data-state="browse-search-first-no-match">
+<div data-screen="browse_top_sheet" data-show="sheet none"></div>
+</section>
+
+<template id="browse_sheet">
+<div class="phone">
+  <main class="phone_screen" data-inert-in="sheet">
+    <div class="phone_body"><div class="part_box fill"><strong>Screen</strong></div></div>
+    <footer class="phone_foot">
+      <button class="sketch-icon-button phone_round" type="button" aria-label="People" data-go="browse-catalogue" data-move="sheet" data-focus="!sheet"><i data-icon="user"></i></button>
+    </footer>
+  </main>
+  <div class="phone_scrim" data-part="sheet" data-go="browse-closed" data-move="close"></div>
+  <section class="phone_sheet browse" role="dialog" aria-modal="true" aria-labelledby="browse_title" data-part="sheet" data-closed="browse-closed" data-rest="browse-catalogue" data-filter-scope>
+    <header class="phone_sheet_head" data-sheet-drag>
+      <span class="phone_grab"></span>
+      <div class="browse_title"><h2 id="browse_title">People</h2><span class="sketch-badge"><span data-count>6</span><span class="browse_unseen"> people in the list</span></span></div>
+      <button class="sketch-icon-button" type="button" aria-label="Close" data-go="browse-closed" data-move="close" data-escape data-focus="sheet"><i data-icon="close"></i></button>
+    </header>
+    <div class="phone_sheet_body">
+      <div class="browse_chips" role="group" aria-label="Filter">
+        <button class="sketch-chip phone_press" type="button" data-tag="">All</button>
+        <button class="sketch-chip phone_press" type="button" data-tag="online">Online</button>
+      </div>
+      <section class="browse_group" data-group aria-labelledby="browse_team">
+        <h3 id="browse_team">Your team</h3>
+        <ul class="sketch-list">
+          <li class="browse_row" data-row="online"><span class="sketch-avatar">ID</span><span class="browse_who"><span>Ines Duarte</span><p class="sketch-muted">Design</p></span><a class="sketch-button secondary phone_press" href="#browse-closed" data-move="close" data-toast="The chat with Ines Duarte opens (sample)" aria-label="Message Ines Duarte">Message</a></li>
+          <li class="browse_row" data-row=""><span class="sketch-avatar">JP</span><span class="browse_who"><span>Jonas Petit</span><p class="sketch-muted">Sales</p></span><a class="sketch-button secondary phone_press" href="#browse-closed" data-move="close" data-toast="The chat with Jonas Petit opens (sample)" aria-label="Message Jonas Petit">Message</a></li>
+          <li class="browse_row" data-row="online"><span class="sketch-avatar">NS</span><span class="browse_who"><span>Noor Sayed</span><p class="sketch-muted">Support</p></span><a class="sketch-button secondary phone_press" href="#browse-closed" data-move="close" data-toast="The chat with Noor Sayed opens (sample)" aria-label="Message Noor Sayed">Message</a></li>
+        </ul>
+      </section>
+      <section class="browse_group" data-group aria-labelledby="browse_other">
+        <h3 id="browse_other">Other teams</h3>
+        <ul class="sketch-list">
+          <li class="browse_row" data-row=""><span class="sketch-avatar">AB</span><span class="browse_who"><span>Ada Brandt</span><p class="sketch-muted">Finance, Lisbon</p></span><a class="sketch-button secondary phone_press" href="#browse-closed" data-move="close" data-toast="The chat with Ada Brandt opens (sample)" aria-label="Message Ada Brandt">Message</a></li>
+          <li class="browse_row" data-row="online"><span class="sketch-avatar">CN</span><span class="browse_who"><span>Chidi Nwosu</span><p class="sketch-muted">Operations, Lagos</p></span><a class="sketch-button secondary phone_press" href="#browse-closed" data-move="close" data-toast="The chat with Chidi Nwosu opens (sample)" aria-label="Message Chidi Nwosu">Message</a></li>
+          <li class="browse_row" data-row=""><span class="sketch-avatar">YT</span><span class="browse_who"><span>Yuki Tanaka</span><p class="sketch-muted">Legal, Osaka</p></span><a class="sketch-button secondary phone_press" href="#browse-closed" data-move="close" data-toast="The chat with Yuki Tanaka opens (sample)" aria-label="Message Yuki Tanaka">Message</a></li>
+        </ul>
+      </section>
+      <div class="browse_none" data-none hidden>
+        <p>No person matches.</p>
+        <button class="sketch-button secondary phone_press" type="button" data-clear>Clear filters</button>
+      </div>
+    </div>
+    <footer class="phone_sheet_foot">
+      <label class="phone_search"><i data-icon="search"></i><input type="search" aria-label="Search people" placeholder="Search" data-filter></label>
+    </footer>
+  </section>
+</div>
+</template>
+<template id="browse_top_sheet">
+<div class="phone">
+  <main class="phone_screen" data-inert-in="sheet">
+    <div class="phone_body"><div class="part_box fill"><strong>Screen</strong></div></div>
+    <footer class="phone_foot">
+      <button class="sketch-icon-button phone_round" type="button" aria-label="People" data-go="browse-search-first-catalogue" data-move="sheet" data-focus="!sheet"><i data-icon="user"></i></button>
+    </footer>
+  </main>
+  <div class="phone_scrim" data-part="sheet" data-go="browse-search-first-closed" data-move="close"></div>
+  <section class="phone_sheet browse" role="dialog" aria-modal="true" aria-labelledby="browse_title" data-part="sheet" data-closed="browse-search-first-closed" data-rest="browse-search-first-catalogue" data-filter-scope>
+    <header class="phone_sheet_head" data-sheet-drag>
+      <span class="phone_grab"></span>
+      <div class="browse_title"><h2 id="browse_title">People</h2><span class="sketch-badge"><span data-count>6</span><span class="browse_unseen"> people in the list</span></span></div>
+      <button class="sketch-icon-button" type="button" aria-label="Close" data-go="browse-search-first-closed" data-move="close" data-escape data-focus="sheet"><i data-icon="close"></i></button>
+    </header>
+    <div class="phone_sheet_body">
+      <label class="phone_search browse_search_top"><i data-icon="search"></i><input type="search" aria-label="Search people" placeholder="Search" data-filter></label>
+      <div class="browse_chips" role="group" aria-label="Filter">
+        <button class="sketch-chip phone_press" type="button" data-tag="">All</button>
+        <button class="sketch-chip phone_press" type="button" data-tag="online">Online</button>
+      </div>
+      <section class="browse_group" data-group aria-labelledby="browse_team">
+        <h3 id="browse_team">Your team</h3>
+        <ul class="sketch-list">
+          <li class="browse_row" data-row="online"><span class="sketch-avatar">ID</span><span class="browse_who"><span>Ines Duarte</span><p class="sketch-muted">Design</p></span><a class="sketch-button secondary phone_press" href="#browse-search-first-closed" data-move="close" data-toast="The chat with Ines Duarte opens (sample)" aria-label="Message Ines Duarte">Message</a></li>
+          <li class="browse_row" data-row=""><span class="sketch-avatar">JP</span><span class="browse_who"><span>Jonas Petit</span><p class="sketch-muted">Sales</p></span><a class="sketch-button secondary phone_press" href="#browse-search-first-closed" data-move="close" data-toast="The chat with Jonas Petit opens (sample)" aria-label="Message Jonas Petit">Message</a></li>
+          <li class="browse_row" data-row="online"><span class="sketch-avatar">NS</span><span class="browse_who"><span>Noor Sayed</span><p class="sketch-muted">Support</p></span><a class="sketch-button secondary phone_press" href="#browse-search-first-closed" data-move="close" data-toast="The chat with Noor Sayed opens (sample)" aria-label="Message Noor Sayed">Message</a></li>
+        </ul>
+      </section>
+      <section class="browse_group" data-group aria-labelledby="browse_other">
+        <h3 id="browse_other">Other teams</h3>
+        <ul class="sketch-list">
+          <li class="browse_row" data-row=""><span class="sketch-avatar">AB</span><span class="browse_who"><span>Ada Brandt</span><p class="sketch-muted">Finance, Lisbon</p></span><a class="sketch-button secondary phone_press" href="#browse-search-first-closed" data-move="close" data-toast="The chat with Ada Brandt opens (sample)" aria-label="Message Ada Brandt">Message</a></li>
+          <li class="browse_row" data-row="online"><span class="sketch-avatar">CN</span><span class="browse_who"><span>Chidi Nwosu</span><p class="sketch-muted">Operations, Lagos</p></span><a class="sketch-button secondary phone_press" href="#browse-search-first-closed" data-move="close" data-toast="The chat with Chidi Nwosu opens (sample)" aria-label="Message Chidi Nwosu">Message</a></li>
+          <li class="browse_row" data-row=""><span class="sketch-avatar">YT</span><span class="browse_who"><span>Yuki Tanaka</span><p class="sketch-muted">Legal, Osaka</p></span><a class="sketch-button secondary phone_press" href="#browse-search-first-closed" data-move="close" data-toast="The chat with Yuki Tanaka opens (sample)" aria-label="Message Yuki Tanaka">Message</a></li>
+        </ul>
+      </section>
+      <div class="browse_none" data-none hidden>
+        <p>No person matches.</p>
+        <button class="sketch-button secondary phone_press" type="button" data-clear>Clear filters</button>
+      </div>
+    </div>
+  </section>
+</div>
+</template>
 
 <script>
 /* The screens of a pattern sketch. This script runs before the kit script.
@@ -380,6 +528,46 @@
     start = null;
   });
   addEventListener('hashchange', () => document.querySelectorAll('.phone_sheet.tall').forEach(sheet => set_tall(sheet, false)));
+})();
+</script>
+
+<script>
+/* Variation browse. The part "online" presses the chip Online, and the parts "found" and "none" fill the search field.
+   In a region with data-filter-scope, the shown search field with data-filter and the pressed chip with data-tag filter the rows with
+   data-row. data-count takes the number of the rows that show. A group with data-group hides when none of its rows shows. data-none
+   shows when no row shows. A button with data-clear takes the text and the chip away. The action of a row shows a message. */
+(() => {
+  const typed = {found: 'in', none: 'zq'};
+  const filter = scope => {
+    const field = [...scope.querySelectorAll('[data-filter]')].find(input => !input.closest('[hidden]')), chip = scope.querySelector('[data-tag][aria-pressed="true"]');
+    const text = field ? field.value.trim().toLowerCase() : '', tag = chip ? chip.dataset.tag : '';
+    const rows = [...scope.querySelectorAll('[data-row]')];
+    rows.forEach(row => { row.hidden = !row.textContent.toLowerCase().includes(text) || Boolean(tag) && !row.dataset.row.split(' ').includes(tag); });
+    const shown = rows.filter(row => !row.hidden).length;
+    scope.querySelectorAll('[data-group]').forEach(group => { group.hidden = !group.querySelector('[data-row]:not([hidden])'); });
+    scope.querySelectorAll('[data-count]').forEach(count => { count.textContent = shown; });
+    scope.querySelectorAll('[data-none]').forEach(none => { none.hidden = shown > 0; });
+  };
+  document.querySelectorAll('[data-screen] [data-filter-scope]').forEach(scope => {
+    const shown = (scope.closest('[data-screen]').dataset.show || '').split(' ');
+    scope.querySelectorAll('[data-tag]').forEach(chip => chip.setAttribute('aria-pressed', String(chip.dataset.tag === (shown.includes('online') ? 'online' : ''))));
+    const text = typed[shown.find(name => typed[name])];
+    if (text) scope.querySelectorAll('[data-filter]').forEach(field => field.setAttribute('value', text));
+    filter(scope);
+  });
+  document.addEventListener('input', event => { if (event.target.matches('[data-filter]')) filter(event.target.closest('[data-filter-scope]')); });
+  /* The capture phase keeps the kit from changing the chip a second time. */
+  document.addEventListener('click', event => {
+    const action = event.target.closest('[data-filter-scope] [data-toast]');
+    if (action) sketchToast(action.dataset.toast);
+    const control = event.target.closest('[data-tag], [data-clear]'), scope = control && control.closest('[data-filter-scope]');
+    if (!scope) return;
+    event.stopPropagation();
+    if (control.matches('[data-clear]')) scope.querySelectorAll('[data-filter]').forEach(field => { field.value = ''; });
+    const chosen = control.matches('[data-tag]') ? control : scope.querySelector('[data-tag=""]');
+    scope.querySelectorAll('[data-tag]').forEach(chip => chip.setAttribute('aria-pressed', String(chip === chosen)));
+    filter(scope);
+  }, true);
 })();
 </script>
 

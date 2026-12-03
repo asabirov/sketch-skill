@@ -197,7 +197,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | --- | --- |
 | [`pickers/method-choice`](../library/pickers/method-choice/) | a money product where a person brings money in from outside, and must choose between a few ways that differ in speed and effort. |
 | [`pickers/option-row-cards`](../library/pickers/option-row-cards/) | a page where a person chooses one of a few ways to do a task, and each way opens its own screen. |
-| [`pickers/record-picker`](../library/pickers/record-picker/) | a phone app where a person looks through a set of records, makes the set smaller, and does one action on a record. |
+| [`pickers/record-picker`](../library/pickers/record-picker/) | a task where a person chooses records from a long set. The variation page chooses one record with a search field on a full page. The variation sheet-many chooses many records with checkboxes in a sheet on a phone. |
 | [`pickers/rule-start-dialog`](../library/pickers/rule-start-dialog/) | a product where a person sets an automation, and can start it from a ready-made rule, from an empty form, or from a sentence in their own words. |
 
 ## profile
