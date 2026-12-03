@@ -42,10 +42,6 @@ INLINE_OPEN = re.compile(
 # A text-only HTML element: an opening tag, text with no angle brackets, then
 # a closing tag. A nested element does not match this rule.
 ELEMENT_TEXT = re.compile(r"<[^>]*>([^<>]+)</[^>]*>")
-# One token of the form word/word. A word is letters and digits with
-# hyphens, so a placeholder such as two bullets joined by a slash is not a
-# word and the token has exactly one slash.
-WORD_SLASH_WORD = re.compile(r"^[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9][A-Za-z0-9-]*$")
 
 
 def strip_markup(text):
@@ -229,18 +225,20 @@ def pattern_element_findings(rel, text, name_map, root):
 
 
 def element_text_findings(rel, text, name_map, root):
-    """Return findings for an element whose whole text is one word/word token.
+    """Return findings for an element whose whole text is a standalone label.
 
-    In the HTML files of the library and the templates, such a token must be a
-    valid name whatever its first part is. Comments are blanked first, so a
-    comment is not treated as element text.
+    In the HTML files of the library and the templates, a standalone label is
+    the trimmed text of one element with a slash and no whitespace inside it.
+    Its whole text, after one final punctuation mark, must be a valid name
+    whatever its first part is. Comments are blanked first.
     """
     findings = set()
     blanked = COMMENT.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), text)
     for element in ELEMENT_TEXT.finditer(blanked):
-        token = strip_final_punct(element.group(1))
-        if not WORD_SLASH_WORD.match(token):
+        token = element.group(1).strip()
+        if not token or "/" not in token or any(ch.isspace() for ch in token):
             continue
+        token = strip_final_punct(token)
         if not known_name(token, name_map, root):
             findings.add(f"{rel}: unknown name {token}")
     return findings
