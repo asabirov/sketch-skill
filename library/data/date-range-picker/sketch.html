@@ -25,8 +25,14 @@
   [data-sketch] .range_years { display: grid; gap: 16px; }
   [data-sketch] .range_year_head { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; text-align: center; min-height: 44px; }
   [data-sketch] .range_year_head > strong { grid-column: 2; }
-  [data-sketch] .range_months { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 4px; padding-block: 6px; }
-  [data-sketch] .range_months .sketch-chip { justify-content: center; }
+  /* A month is one square block of 44 px. The months of the range are filled. */
+  [data-sketch] .range_months { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  [data-sketch] .range_month { min-height: 44px; padding: 0; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 0; background: none; cursor: pointer; }
+  [data-sketch] .range_month:hover:not(:disabled) { background: var(--sketch-wash); }
+  [data-sketch] .range_month[aria-pressed="true"] { background: var(--sketch-ink); color: var(--sketch-page); }
+  [data-sketch] .range_month[aria-pressed="true"]:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 84%, transparent); }
+  [data-sketch] .range_month:active:not(:disabled) { transform: translateY(1px); }
+  [data-sketch] .range_month:disabled { opacity: .4; cursor: not-allowed; }
   @media (min-width: 600px) { [data-sketch] .range_panel.two .range_years { grid-template-columns: 1fr 1fr; gap: 24px; } }
 
   /* The strip has one button for each day. The bar of a day is darker when the day has more actions. */
@@ -131,7 +137,7 @@
       const arrow = (step, label, icon, off) => `<button type="button" class="sketch-icon-button" aria-label="${label}" data-step="${step}" ${off ? 'disabled' : ''}><i data-icon="${icon}"></i></button>`;
       const cells = month_names.map((name, place) => {
         const month = year * 12 + place;
-        return `<button type="button" class="sketch-chip" data-month="${month}" aria-label="${month_name(month)}" aria-pressed="${month >= st.from && month <= st.to}" ${month > today_month ? 'disabled' : ''}>${name}</button>`;
+        return `<button type="button" class="range_month" data-month="${month}" aria-label="${month_name(month)}" aria-pressed="${month >= st.from && month <= st.to}" ${month > today_month ? 'disabled' : ''}>${name}</button>`;
       }).join('');
       return `<div role="group" aria-label="${year}"><div class="range_year_head">${earlier ? arrow(-1, 'Earlier year', 'chevron-left', (year - 1) * 12 < first_month) : ''}<strong>${year}</strong>${later ? arrow(1, 'Later year', 'chevron-right', year * 12 + 12 > today_month) : ''}</div><div class="range_months">${cells}</div></div>`;
     }
