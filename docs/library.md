@@ -50,7 +50,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`communication/comment-sort`](../library/communication/comment-sort/) | a product where a post gets many comments, and a reader chooses the order: the oldest first, the newest first, or the most votes first. |
 | [`communication/comment-thread`](../library/communication/comment-thread/) | a product where members discuss one post. A reader follows each line of talk, answers in the right place and reacts without a new comment. |
 | [`communication/conversation-pane`](../library/communication/conversation-pane/) | a chat app where one-to-one and small group conversations get their own page. Use it for a list of conversations beside the open conversation, with a reading pane and a composer. |
-| [`communication/create-an-agent`](../library/communication/create-an-agent/) | a phone app where a person makes a new agent and gives it an avatar that tells it apart from the other agents. |
+| [`communication/create-an-agent`](../library/communication/create-an-agent/) | an app where a person makes a new agent and gives it an avatar that tells it apart from the other agents. |
 | [`communication/feed`](../library/communication/feed/) | a product where members post short messages many times a day and the feed has no end. A member sees what happens now and decides on each post in a few seconds. |
 | [`communication/forum`](../library/communication/forum/) | a product where each post starts a discussion that members come back to. A member finds a discussion, reads it, answers in it, or starts a new one. |
 | [`communication/message-box`](../library/communication/message-box/) | A person writes a message or a reply in a chat, comment thread, or support conversation. |
