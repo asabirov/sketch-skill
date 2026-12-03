@@ -11,6 +11,14 @@
   --sketch-stroke: 1.7px; --sketch-space: 8px;
   /* A drawn box: four unequal corner radii, so no edge looks machine-made. */
   --sketch-wobble: 18px 5px 14px 7px / 6px 16px 5px 17px;
+  /* The seven named motions, one per job, taken from the measured transitions. */
+  --sketch-motion-open-duration: 120ms; --sketch-motion-open-easing: cubic-bezier(0.23, 1, 0.32, 1);
+  --sketch-motion-close-duration: 100ms; --sketch-motion-close-easing: cubic-bezier(0.4, 0, 1, 1);
+  --sketch-motion-dismiss-duration: 120ms; --sketch-motion-dismiss-easing: cubic-bezier(0.23, 1, 0.32, 1);
+  --sketch-motion-move-in-duration: 520ms; --sketch-motion-move-in-easing: linear(0 0%, 0.009 1.05%, 0.035 2.1%, 0.141 4.4%, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017 18.6%, 1.077 20.5%, 1.121 22.4%, 1.149 24.3%, 1.159 25.7%, 1.163 27.1%, 1.161 28.5%, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991 47.05%, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1 100%);
+  --sketch-motion-move-out-duration: 520ms; --sketch-motion-move-out-easing: var(--sketch-motion-move-in-easing);
+  --sketch-motion-layout-duration: 300ms; --sketch-motion-layout-easing: cubic-bezier(0, 0, 0.2, 1);
+  --sketch-motion-push-duration: 120ms; --sketch-motion-push-easing: cubic-bezier(0.23, 1, 0.32, 1);
   margin: 0; color: var(--sketch-ink); background: var(--sketch-page);
   font: 14px/1.5 Geist, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
@@ -313,6 +321,32 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 @keyframes sketch-slide-in { from { transform: translateX(100%); } }
 [data-sketch] .sketch-slide-in { background: var(--sketch-page); box-shadow: calc(-1 * var(--sketch-stroke)) 0 0 var(--sketch-ink); }
 @media (prefers-reduced-motion: no-preference) { [data-sketch] .sketch-slide-in { animation: sketch-slide-in 300ms cubic-bezier(0.2, 0, 0, 1); } }
+/* The seven named motions. Add one class to an element, or call sketch.motion(element, name). Each
+   duration and easing is a custom property above, so the class and the script run the same motion.
+   open fades in, close fades out, dismiss fades out and drops, move-in and move-out slide a page or
+   a panel in from or out to the right edge, layout settles reflowed content, and push is a press. */
+@keyframes sketch-motion-open { from { opacity: 0; } }
+@keyframes sketch-motion-close { to { opacity: 0; } }
+@keyframes sketch-motion-dismiss { to { opacity: 0; transform: translateY(24px); } }
+@keyframes sketch-motion-move-in { from { transform: translateX(100%); } }
+@keyframes sketch-motion-move-out { to { transform: translateX(100%); } }
+@keyframes sketch-motion-layout { from { opacity: 0; transform: translateY(8px); } }
+@keyframes sketch-motion-push { 50% { transform: scale(0.96); } }
+@media (prefers-reduced-motion: no-preference) {
+  [data-sketch] .sketch-motion-open { animation: sketch-motion-open var(--sketch-motion-open-duration) var(--sketch-motion-open-easing) both; }
+  [data-sketch] .sketch-motion-close { animation: sketch-motion-close var(--sketch-motion-close-duration) var(--sketch-motion-close-easing) both; }
+  [data-sketch] .sketch-motion-dismiss { animation: sketch-motion-dismiss var(--sketch-motion-dismiss-duration) var(--sketch-motion-dismiss-easing) both; }
+  [data-sketch] .sketch-motion-move-in { animation: sketch-motion-move-in var(--sketch-motion-move-in-duration) var(--sketch-motion-move-in-easing) both; }
+  [data-sketch] .sketch-motion-move-out { animation: sketch-motion-move-out var(--sketch-motion-move-out-duration) var(--sketch-motion-move-out-easing) both; }
+  [data-sketch] .sketch-motion-layout { animation: sketch-motion-layout var(--sketch-motion-layout-duration) var(--sketch-motion-layout-easing) both; }
+  [data-sketch] .sketch-motion-push { animation: sketch-motion-push var(--sketch-motion-push-duration) var(--sketch-motion-push-easing) both; }
+}
+/* With reduced motion, the three exit motions end at once: the element is gone. */
+@media (prefers-reduced-motion: reduce) {
+  [data-sketch] .sketch-motion-close { opacity: 0; }
+  [data-sketch] .sketch-motion-dismiss { opacity: 0; transform: translateY(24px); }
+  [data-sketch] .sketch-motion-move-out { transform: translateX(100%); }
+}
 /* A board scrolls inside its own box until its columns fit. */
 [data-sketch] .sketch-board { display: grid; grid-auto-flow: column; grid-auto-columns: 85%; gap: 16px; align-items: start; overflow-x: auto; scroll-snap-type: x mandatory; }
 [data-sketch] .sketch-board > * { scroll-snap-align: start; } [data-sketch] .sketch-board .sketch-frame { padding: 12px 16px; }

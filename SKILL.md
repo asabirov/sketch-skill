@@ -32,3 +32,7 @@ Never give a sketch value to a builder as a value to build.
 Before you draw a sketch, look in `library/` for a pattern that fits the screen. [docs/library.md](docs/library.md) lists each pattern with its "Best for" line. A name check runs in a private flow before a pattern reaches this repository.
 
 Before you draw a sketch, choose the category that fits the screen. Then copy one template whose "Best for" line fits it. Read "Start from a template" in [references/sketch-prototypes.md](references/sketch-prototypes.md). Never start a sketch from an empty page.
+
+## Motion
+
+The kit has seven named motions: `open`, `close`, `dismiss`, `move-in`, `move-out`, `layout` and `push`. Each one is a CSS class `sketch-motion-<name>` and a call `sketch.motion(element, name)`. Read "Motion" in [references/sketch-prototypes.md](references/sketch-prototypes.md) for the names, what each one is for, and an example.

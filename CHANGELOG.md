@@ -4,6 +4,8 @@
 
 ### Added
 
+- The kit has seven named motions, one per job: `open`, `close`, `dismiss`, `move-in`, `move-out`, `layout` and `push`. Each one is a CSS class `sketch-motion-<name>` and a call `sketch.motion(element, name)`, with `--sketch-motion-<name>-duration` and `--sketch-motion-<name>-easing` variables in `assets/sketch.css`. With reduced motion, each motion ends at once.
+
 - The pattern [`analytics/day-grid-scroller`](library/analytics/day-grid-scroller/sketch.html) covers a day grid that scrolls sideways and opens at the newest end, with its own scrollbar that always shows, sticky weekday labels, a wheel that scrolls the grid sideways until an end, and a hint with the date and the count of a day that shows on hover and on keyboard focus. A click on a day does nothing.
 - A browser test in headless Chromium checks the day grid scroller, and the library check in CI runs it. The `focused` state takes its focus only after the kit hides the other states, so the first Tab in another state goes to the grid.
 - The pattern [`data/bulk-action-bar`](library/data/bulk-action-bar/sketch.html) covers a bar for the selected rows of a list, with one picker for each field, Duplicate, Archive, Delete and More.

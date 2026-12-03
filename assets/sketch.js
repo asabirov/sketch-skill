@@ -347,6 +347,33 @@
   };
   addEventListener('hashchange', showState);
 
+  /* The seven named motions. sketch.motion(element, name) runs one and returns the promise of its
+     end. The duration and the easing are the --sketch-motion-<name> custom properties in sketch.css,
+     so the script and the CSS classes run the same motion. With reduced motion, the motion ends at once. */
+  const motions = {
+    open: [{opacity: 0}, {opacity: 1}],
+    close: [{opacity: 1}, {opacity: 0}],
+    dismiss: [{opacity: 1, transform: 'translateY(0)'}, {opacity: 0, transform: 'translateY(24px)'}],
+    'move-in': [{transform: 'translateX(100%)'}, {transform: 'none'}],
+    'move-out': [{transform: 'none'}, {transform: 'translateX(100%)'}],
+    layout: [{opacity: 0, transform: 'translateY(8px)'}, {opacity: 1, transform: 'none'}],
+    push: [{transform: 'scale(1)'}, {transform: 'scale(0.96)'}, {transform: 'scale(1)'}],
+  };
+  window.sketch = window.sketch || {};
+  window.sketch.motion = (element, name) => {
+    const keyframes = motions[name];
+    if (!keyframes) return Promise.reject(new Error(`No sketch motion named "${name}"`));
+    const style = getComputedStyle(page);
+    const duration = parseFloat(style.getPropertyValue(`--sketch-motion-${name}-duration`)) || 0;
+    const easing = style.getPropertyValue(`--sketch-motion-${name}-easing`).trim() || 'ease';
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const end = keyframes[keyframes.length - 1];
+      Object.entries(end).forEach(([property, value]) => { element.style[property] = value; });
+      return Promise.resolve();
+    }
+    return element.animate(keyframes, {duration, easing, fill: 'forwards'}).finished;
+  };
+
   window.initSketch = () => {
     page.querySelectorAll('i[data-icon]').forEach(drawIcon);
     page.querySelectorAll('i[data-glyph]').forEach(drawGlyph);

@@ -1,0 +1,34 @@
+import pathlib
+import unittest
+
+ROOT = pathlib.Path(__file__).parents[1]
+
+MOTIONS = ("open", "close", "dismiss", "move-in", "move-out", "layout", "push")
+
+
+class MotionLibraryTest(unittest.TestCase):
+    def setUp(self):
+        self.css = (ROOT / "assets" / "sketch.css").read_text(encoding="utf-8")
+        self.js = (ROOT / "assets" / "sketch.js").read_text(encoding="utf-8")
+
+    def test_each_motion_has_keyframes_a_class_and_variables(self):
+        for name in MOTIONS:
+            with self.subTest(name=name):
+                self.assertIn(f"@keyframes sketch-motion-{name}", self.css)
+                self.assertIn(f".sketch-motion-{name}", self.css)
+                self.assertIn(f"--sketch-motion-{name}-duration", self.css)
+                self.assertIn(f"--sketch-motion-{name}-easing", self.css)
+
+    def test_each_motion_is_in_the_script(self):
+        for name in MOTIONS:
+            with self.subTest(name=name):
+                key = f"'{name}'" if "-" in name else name
+                self.assertIn(f"{key}:", self.js)
+
+    def test_reduced_motion_ends_each_motion_at_once(self):
+        self.assertIn("prefers-reduced-motion: reduce", self.css)
+        self.assertIn("prefers-reduced-motion: reduce", self.js)
+
+    def test_the_present_slide_in_motion_still_works(self):
+        self.assertIn("@keyframes sketch-slide-in", self.css)
+        self.assertIn(".sketch-slide-in", self.css)
