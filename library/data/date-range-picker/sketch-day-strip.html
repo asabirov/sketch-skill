@@ -141,7 +141,7 @@ const units = {
       if (from_year !== to_year) return `${full_day_name(from)} – ${full_day_name(to)}`;
       return from_month === to_month ? `${from_date} – ${full_day_name(to)}` : `${from_date} ${month_names[from_month]} – ${full_day_name(to)}`;
     },
-    typed: text => { const parts = typed_parts(text, /^(?<day>\d{1,2})\s+(?<month>[a-z]{3})[a-z]*\.?\s+(?<year>\d{4})$/i); return parts ? day_no(Number(parts.year), month_at(parts.month), Number(parts.day)) : null; },
+    typed: text => { const parts = typed_parts(text, /^(?<day>\d{1,2})\s+(?<month>[a-z]{3})[a-z]*\.?\s+(?<year>\d{4})$/i); if (!parts) return null; const year = Number(parts.year), month = month_at(parts.month), day = Number(parts.day), number = day_no(year, month, day), [check_year, check_month, check_day] = day_parts(number); return check_year === year && check_month === month && check_day === day ? number : null; },
     block_of: day => { const [year, month] = day_parts(day); return year * 12 + month; },
     block_name: month => month_name(month),
     block_cells: month => { const first = day_no(Math.floor(month / 12), month % 12, 1), count = day_no(Math.floor(month / 12), month % 12 + 1, 1) - first; return Array.from({ length: count }, (item, at) => first + at); },
