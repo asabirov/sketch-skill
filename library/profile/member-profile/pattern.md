@@ -3,7 +3,7 @@
 Captured: 2026-11-20, recorded by an agent.
 Best for: a product where each member has a public page. A visitor decides who a member is, reads what the member posted and goes to the pages of the member on other sites.
 Row opens: no rows. The posts of the member are a part of the pattern `communication/short-post-feed`, and that pattern says how a post opens.
-Related: `profile/portfolio-profile` puts the work of a member in a grid beside the identity. `profile/profile-card` is a card over a conversation. `communication/short-post-feed` draws the posts of the member.
+Related: `profile/profile-card` is a card over a conversation. `communication/short-post-feed` draws the posts of the member.
 
 ## States
 
@@ -29,7 +29,7 @@ Related: `profile/portfolio-profile` puts the work of a member in a grid beside 
 ## Notes
 
 - Job: the visitor decides in a few seconds who this is. The order serves that job: picture and name, then the bio, then the links, then the posts. The profile is a feed with a header, so the rows of posts are the rows of a feed.
-- The owner chose in round `rev_e93e264e511e` that each layout is its own pattern and that the sketch has no variation buttons. The earlier variations `portfolio` and `card` are now the patterns `profile/portfolio-profile` and `profile/profile-card`. This pattern is the identity and the posts of the source, without the parts that only the source has.
+- The owner chose in round `rev_e93e264e511e` that each layout is its own pattern and that the sketch has no variation buttons. The earlier variation `card` is now the pattern `profile/profile-card`. The owner removed the earlier variation `portfolio`. This pattern is the identity and the posts of the source, without the parts that only the source has.
 - In the source, each row carries the name of the member. So the visitor knows whose posts these are at each point of the stream. The source also keeps the name in a bar at the top.
 - Keep these parts when the look changes: the order of the header, and the posts under it.
 - Facts that the earlier notes took from a phone picture, checked in the real web app, signed out: the order of the header and the row of counts as links (confirmed). The tabs are words, not icons. No icon buttons stand next to the avatar, and two wide buttons are the only actions of the source. No "Followed by" line and no "Follows you" chip show to a guest. The join date has no chevron.
@@ -44,6 +44,6 @@ Related: `profile/portfolio-profile` puts the work of a member in a grid beside 
 - So the record has no state for a tab and no state for the popover of the mark. The sign-in wall and the sign-in prompt stay, because the owner's marks do not cover them. A product that shows each post to a guest does not need them.
 - Not checked, because each needs a sign-in: the change of a tab, the follow change, the join detail and the "Followed by" line.
 - The owner chose one pattern for each part of a screen in round `rev_e93e264e511e`. So the rows of posts and the page of a post are the pattern `communication/short-post-feed`, which has the same source app and the same row. The sketch draws a plain box in their place, and the record has no state for the page of a post. Facts of the source that the sketch no longer draws: a row has the avatar, the name, the age, the text, a picture if the post has one, and a comment count and a like count. The page of a post has a link back to the profile and the title "Post". For a guest, a block with one sign-in button stands after the second reply. For a guest at 1280 px the wall covers the rows, so the capture opened the address of the row link and saw no transition.
-- The sign-in prompt belongs to this pattern. The patterns `profile/portfolio-profile` and `profile/profile-card` do not draw it.
+- The sign-in prompt belongs to this pattern. The pattern `profile/profile-card` does not draw it.
 - The capture never signed in, posted or followed.
 - The sketch keeps no brand, colour, text or picture of a source. The sample member is fabricated. The frames are not committed.

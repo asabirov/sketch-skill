@@ -3,7 +3,7 @@
 Captured: 2026-11-20, from public pictures.
 Best for: a product where members meet in a conversation. A visitor needs a short answer to "who is this" and then continues the conversation.
 Row opens: no rows.
-Related: `profile/member-profile` is a public page with the posts of a member under the identity. `profile/portfolio-profile` puts the work of a member in a grid beside the identity.
+Related: `profile/member-profile` is a public page with the posts of a member under the identity.
 
 ## States
 

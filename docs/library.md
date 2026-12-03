@@ -1,6 +1,6 @@
 # Pattern library
 
-The library has 168 patterns in 15 categories. A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`.
+The library has 167 patterns in 15 categories. A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`.
 
 Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits the screen. A pattern value is a proposal to the designer, not a design-system token.
 
@@ -211,7 +211,6 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | --- | --- |
 | [`profile/character-builder`](../library/profile/character-builder/) | a mobile character or avatar builder where the user picks parts and sees the result at once, then saves to a profile. Use it for a profile avatar maker or a game character maker. |
 | [`profile/member-profile`](../library/profile/member-profile/) | a product where each member has a public page. A visitor decides who a member is, reads what the member posted and goes to the pages of the member on other sites. |
-| [`profile/portfolio-profile`](../library/profile/portfolio-profile/) | a product where the value of a member is the work that the member published. A visitor finds the work of a member and decides whether to follow or hire the member. |
 | [`profile/profile-card`](../library/profile/profile-card/) | a product where members meet in a conversation. A visitor needs a short answer to "who is this" and then continues the conversation. |
 
 ## settings

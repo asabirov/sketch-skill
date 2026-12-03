@@ -77,7 +77,7 @@ An early mockup that looks finished gets feedback about colours and fonts. A ske
 
 ## Pattern library
 
-The library has 168 patterns in 15 categories. Each pattern holds a record, its transitions and a sketch. See each pattern and its "Best for" line in [`docs/library.md`](docs/library.md).
+The library has 167 patterns in 15 categories. Each pattern holds a record, its transitions and a sketch. See each pattern and its "Best for" line in [`docs/library.md`](docs/library.md).
 
 | Category | Patterns | Holds |
 | --- | ---: | --- |
@@ -93,7 +93,7 @@ The library has 168 patterns in 15 categories. Each pattern holds a record, its 
 | Notifications | 3 | Follow menu, subscribe popover and updates panel |
 | Onboarding | 11 | Feature intro, tours, referrals and setup |
 | Pickers | 4 | Method choice and record picker |
-| Profile | 4 | Member, portfolio and character pages |
+| Profile | 3 | Member page, profile card and character builder |
 | Settings | 19 | Settings page and its sections |
 | Tasks | 4 | Task form, task steps and their parts |
 

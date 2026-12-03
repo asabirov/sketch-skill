@@ -14,13 +14,14 @@
 
 ### Changed
 
-- The pattern library is restructured into 15 categories by job: 168 patterns (was 86 in 9 categories). Each old name maps to its new name in `scripts/name_map.json`. The template library has 40 templates in 19 categories (was 48 in 23), and each template now has a `Patterns` line.
+- The pattern library is restructured into 15 categories by job: 167 patterns (was 86 in 9 categories). Each old name maps to its new name in `scripts/name_map.json`. The template library has 40 templates in 19 categories (was 48 in 23), and each template now has a `Patterns` line.
 - The pattern [`layouts/app-frame`](library/layouts/app-frame/sketch.html) has the 3 variations `side-list`, `top-bar` and `side-list-and-top-bar`, and the 4 optional slots `panel`, `foot`, `float` and `tabs`. It draws each slot as a plain box with the name of its pattern.
 - The template [`support/portal`](templates/support/portal.html) is complete: a list of tickets in groups, the pane of one ticket, the form of a new ticket with help articles, and the help window.
 - The patterns [`communication/assistant-dock`](library/communication/assistant-dock/sketch.html) and [`communication/assistant-page`](library/communication/assistant-page/sketch.html) own the states from a click on an example question to the answer, `prompt-clicked` and `answered`, and draw the real questions. `Opens` lines and transition lines link the window, the page and [`communication/assistant-history`](library/communication/assistant-history/sketch.html). The state `sent` of [`communication/starter-prompts`](library/communication/starter-prompts/sketch.html) has the name `prompt-clicked`.
 - In the pattern [`data/table-cell-edit`](library/data/table-cell-edit/sketch.html), a suggested category shows as a dashed chip with a button to accept it and a button to change it.
 - In the pattern [`settings/audit-log`](library/settings/audit-log/sketch.html), the strip of days chooses a range of days with 2 clicks, a drag, or Shift with an arrow key.
 - The sketch of the pager under a table draws 5 rows of a page of 100 records, with no bar above the table.
+- The pattern `profile/portfolio-profile` is removed, and the library has 167 patterns. The owner did not want the pattern.
 - 12 sketches draw their pattern with no top bar and no side list, because [`layouts/app-frame`](library/layouts/app-frame/sketch.html) draws the frame around a page.
 - The pattern [`data/empty-state`](library/data/empty-state/sketch.html) uses the tabs of the kit, and the template [`list/rows-with-tabs`](templates/list/rows-with-tabs.html) shows orders with general tab names.
 - The pattern [`communication/message-box`](library/communication/message-box/sketch.html) shows attachments as small tiles above the text: a square image thumbnail, and a file tile with a file icon and a shortened name, such as "...13508.pdf". Each tile has a round remove button at its top-right corner. The new states `mixed-attached` and `long-name` show an image with a file, and a long file name.
