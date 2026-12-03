@@ -67,3 +67,66 @@ Related: `tasks/task-form` is the page that a row opens. `data/filterable-list` 
 - The menu is the menu of the sketch kit. Escape, a click on a row, and a click out of the menu close it.
 - Parts of other patterns are plain boxes: the filters (`data/filter-bar`) and the list (`data/filterable-list`).
 - Local components: none.
+
+### `in-action-row` — More menu in an action row
+
+Best for: an overview page with more actions than fit on one line. A More button at the right end of the action row holds the actions that do not fit, in the same order. For the owner to confirm.
+
+Row opens: no rows. A row of the menu starts its action.
+
+Related: `navigation/action-row` shows the same row of actions and the same More menu. `navigation/action-menu` is the menu of money actions in a top bar.
+
+#### States
+
+- `in-action-row-closed`: a row of actions. One filled main action comes first, then the outlined actions that fit, then a More button with a chevron, then a page action at the right end. Opens on: the address of the page.
+- `in-action-row-menu-open`: the menu below the More button. It lists the actions that did not fit, in the same order, each with its icon. Opens on: a click on More.
+
+#### Transitions
+
+- `in-action-row-closed` to `in-action-row-menu-open`. Trigger: a click on More. Moves: nothing. The menu shows at once. 0 ms, none. estimated. The capture of the source read no transition for the menu.
+
+#### Hard Cases
+
+- Long labels: the row measures the real widths, so a long label moves more actions into More.
+- One action only: the row shows no More.
+- Narrow screen: the row holds only the main action, More and the page action. The menu lists every outlined action.
+- Keyboard: the arrow keys move through the rows, and Escape closes the menu.
+
+#### Notes
+
+- Only the main action is filled, so the eye finds the main job first. The main action never goes into More.
+- The row moves actions into More from the end. Put the actions in the order of use.
+- The page action, such as Customize, is not a job. It stays apart, at the right end.
+- The menu is the menu of the sketch kit. Escape, a click on a row, and a click out of the menu close it.
+- Local components: none.
+
+### `in-pane` — More menu in a detail pane
+
+Best for: a detail pane of a record with a few actions. The actions that a person uses less often stand behind a More button in the row of text actions. For the owner to confirm.
+
+Row opens: no rows. A row of the menu starts its action or opens its part.
+
+Related: `data/list-with-pane` is the pane that holds this row of actions and its More menu. `navigation/action-menu` is the menu of money actions in a top bar.
+
+#### States
+
+- `in-pane-closed`: the foot of a detail pane. One row of 3 text actions stands above the facts: Freeze, Transactions and More. The More button has a chevron. Opens on: the pane of a record.
+- `in-pane-menu-open`: the menu below the More button. It lists the actions of the record, each with a glyph: Edit nickname, Restrict to merchant, Restrict merchant types, Edit limit and Reset PIN. Opens on: a click on More.
+
+#### Transitions
+
+- `in-pane-closed` to `in-pane-menu-open`. Trigger: a click on More. Moves: nothing. The menu shows at once. 0 ms, none. estimated. The capture of the source read no transition for the menu.
+
+#### Hard Cases
+
+- Narrow screen: the pane takes the full width, and the 3 text actions stay in one row.
+- Long label: the menu grows down and keeps its right edge.
+- Keyboard: the arrow keys move through the rows, and Escape closes the menu.
+
+#### Notes
+
+- The text actions sit at the foot of the pane, above the facts. Freeze is a direct action, and More holds the actions that a person uses less often.
+- Each row has its own glyph, so a person finds an action by its mark as well as its name.
+- The menu is the menu of the sketch kit. Escape, a click on a row, and a click out of the menu close it.
+- The pane itself is a part of `data/list-with-pane`, so this sketch draws it as a plain box with that name.
+- Local components: the glyphs `snow`, `list`, `store`, `tag` and `lock`.
