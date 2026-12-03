@@ -162,7 +162,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`navigation/site-mega-menu`](../library/navigation/site-mega-menu/) | a visitor of a large public site finds a product, a use case, a resource or a company page from the header. |
 | [`navigation/swipe-back`](../library/navigation/swipe-back/) | a phone app where a person goes into a record and comes back with one thumb, without a reach to the top of the screen. |
 | [`navigation/top-bar`](../library/navigation/top-bar/) | a signed-in product where a person reaches the search, the main action, the news and the account from a bar at the top of the frame. |
-| [`navigation/topics-tree`](../library/navigation/topics-tree/) | a chat product that sorts the messages of a channel into topics, where a person goes to one topic of one channel. |
+| [`navigation/channel-threads`](../library/navigation/channel-threads/) | a chat product that sorts the messages of a channel into threads, where a person goes to one thread of one channel. |
 
 ## notices
 

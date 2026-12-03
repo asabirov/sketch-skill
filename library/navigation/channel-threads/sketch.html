@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Topics tree sketch</title>
+<title>Channel threads sketch</title>
 <link rel="stylesheet" href="../../../assets/sketch.css">
 <style>
   /* A phone screen. The frame keeps the width of a phone in a wide window, so each part acts as it does on a phone. */
@@ -37,8 +37,8 @@
   @keyframes push-exit { to { transform: translateX(-100%); } }
   @keyframes back-enter { from { transform: translateX(-100%); } }
   @keyframes back-exit { to { transform: translateX(100%); } }
-  /* The tree: each topic hangs from a line that starts under the mark of its channel. */
-  [data-sketch] :is(.tree_channels, .tree_topics) { margin: 0; padding: 0; list-style: none; }
+  /* The tree: each thread hangs from a line that starts under the mark of its channel. */
+  [data-sketch] :is(.tree_channels, .tree_threads) { margin: 0; padding: 0; list-style: none; }
   [data-sketch] .tree_channels > li { margin-bottom: 12px; }
   [data-sketch] .tree_line { display: flex; align-items: center; }
   [data-sketch] .tree_row { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 44px; padding: 4px 8px; border-radius: var(--sketch-wobble); text-decoration: none; }
@@ -46,24 +46,24 @@
   [data-sketch] .tree_row[aria-current] { background: var(--sketch-wash); font-weight: 600; }
   [data-sketch] .tree_mark { flex: none; width: 20px; text-align: center; font-size: 18px; font-weight: 600; }
   [data-sketch] .tree_name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  [data-sketch] .tree_topics { position: relative; margin-left: 17px; padding-left: 16px; border-left: var(--sketch-stroke) solid var(--sketch-muted); }
-  [data-sketch] .tree_topics > li { position: relative; }
-  [data-sketch] .tree_topics > li::before { content: ""; position: absolute; left: -16px; top: 50%; width: 12px; border-top: var(--sketch-stroke) solid var(--sketch-muted); }
-  /* The line stops at the last topic. */
-  [data-sketch] .tree_topics > li:last-child::after { content: ""; position: absolute; left: -19px; top: calc(50% + var(--sketch-stroke)); bottom: 0; width: 5px; background: var(--sketch-page); }
+  [data-sketch] .tree_threads { position: relative; margin-left: 17px; padding-left: 16px; border-left: var(--sketch-stroke) solid var(--sketch-muted); }
+  [data-sketch] .tree_threads > li { position: relative; }
+  [data-sketch] .tree_threads > li::before { content: ""; position: absolute; left: -16px; top: 50%; width: 12px; border-top: var(--sketch-stroke) solid var(--sketch-muted); }
+  /* The line stops at the last thread. */
+  [data-sketch] .tree_threads > li:last-child::after { content: ""; position: absolute; left: -19px; top: calc(50% + var(--sketch-stroke)); bottom: 0; width: 5px; background: var(--sketch-page); }
   [data-sketch] .tree_count { flex: none; min-width: 24px; padding: 1px 7px; border-radius: 12px; text-align: center; }
 
   /* Variation collapsible */
-    /* A button before the channel hides and shows its topics. */
+    /* A button before the channel hides and shows its threads. */
     [data-sketch] .tree_fold { margin-left: -8px; }
     [data-sketch] .tree_fold[aria-expanded] { background: none; }
     [data-sketch] .tree_fold[aria-expanded]:hover { background: var(--sketch-wash); }
     [data-sketch] .tree_fold[aria-expanded="false"] svg { transform: rotate(-90deg); }
-    [data-sketch] .tree_folding .tree_topics { margin-left: 53px; }
+    [data-sketch] .tree_folding .tree_threads { margin-left: 53px; }
     [data-sketch] .tree_gap { flex: none; width: 36px; }
   /* Variation side-pane */
     [data-sketch] { --phone_out: cubic-bezier(0.23, 1, 0.32, 1); }
-    /* The tree stays beside the page of the topic. */
+    /* The tree stays beside the page of the thread. */
     [data-sketch] .phone.tree_panes { display: grid; grid-template: minmax(0, 1fr) / minmax(150px, 44%) minmax(0, 1fr); width: min(100%, 860px); }
     [data-sketch] .tree_panes > .phone_screen { position: static; min-width: 0; }
     [data-sketch] .tree_panes > .phone_screen + .phone_screen { border-left: var(--sketch-stroke) solid var(--sketch-muted); }
@@ -76,62 +76,62 @@
 <body data-sketch>
 
 <section data-state="tree">
-  <div data-screen="topic_tree"></div>
+  <div data-screen="thread_tree"></div>
 </section>
-<section data-state="topic">
-  <div data-screen="topic_tree" data-show="topic"></div>
+<section data-state="thread">
+  <div data-screen="thread_tree" data-show="thread"></div>
 </section>
 <section data-state="tree-selected">
-  <div data-screen="topic_tree" data-show="selected"></div>
+  <div data-screen="thread_tree" data-show="selected"></div>
 </section>
 <section data-state="empty">
-  <div data-screen="topic_tree" data-show="empty"></div>
+  <div data-screen="thread_tree" data-show="empty"></div>
 </section>
 
-<!-- The tree is one screen of the phone, and a row opens the page of its topic. -->
-<template id="topic_tree">
+<!-- The tree is one screen of the phone, and a row opens the page of its thread. -->
+<template id="thread_tree">
 <div class="phone">
-  <main class="phone_screen" data-part="!topic">
+  <main class="phone_screen" data-part="!thread">
     <header class="phone_bar"><h1>Channels</h1></header>
     <div class="phone_body" data-part="empty"><p>You are in no channel. A channel that you join shows here.</p></div>
     <nav class="phone_body" aria-label="Channels" data-part="!empty">
       <ul class="tree_channels">
         <li>
           <div class="tree_line">
-            <a class="tree_row phone_press" href="#topic" data-move="push" data-focus="!topic"><span class="tree_mark" aria-hidden="true">#</span><span class="tree_name">weekend-market</span><span class="sketch-badge strong tree_count" aria-label="4 new messages">4</span></a>
+            <a class="tree_row phone_press" href="#thread" data-move="push" data-focus="!thread"><span class="tree_mark" aria-hidden="true">#</span><span class="tree_name">weekend-market</span><span class="sketch-badge strong tree_count" aria-label="4 new messages">4</span></a>
           </div>
-          <ul class="tree_topics">
-            <li><a class="tree_row phone_press" href="#topic" data-move="push" data-current-in="selected"><span class="tree_name">Stall plan</span><span class="sketch-badge strong tree_count" aria-label="1 new message">1</span></a></li>
-            <li><a class="tree_row phone_press" href="#topic" data-move="push"><span class="tree_name">Price list</span></a></li>
+          <ul class="tree_threads">
+            <li><a class="tree_row phone_press" href="#thread" data-move="push" data-current-in="selected"><span class="tree_name">Stall plan</span><span class="sketch-badge strong tree_count" aria-label="1 new message">1</span></a></li>
+            <li><a class="tree_row phone_press" href="#thread" data-move="push"><span class="tree_name">Price list</span></a></li>
           </ul>
         </li>
         <li>
           <div class="tree_line">
-            <a class="tree_row phone_press" href="#topic" data-move="push"><span class="tree_mark" aria-hidden="true">#</span><span class="tree_name">neighbourhood-association-2026</span></a>
+            <a class="tree_row phone_press" href="#thread" data-move="push"><span class="tree_mark" aria-hidden="true">#</span><span class="tree_name">neighbourhood-association-2026</span></a>
           </div>
-          <ul class="tree_topics">
-            <li><a class="tree_row phone_press" href="#topic" data-move="push"><span class="tree_name">Street repairs</span></a></li>
+          <ul class="tree_threads">
+            <li><a class="tree_row phone_press" href="#thread" data-move="push"><span class="tree_name">Street repairs</span></a></li>
           </ul>
         </li>
         <li>
           <div class="tree_line">
-            <a class="tree_row phone_press" href="#topic" data-move="push"><span class="tree_mark" aria-hidden="true">#</span><span class="tree_name">summer-trip</span></a>
+            <a class="tree_row phone_press" href="#thread" data-move="push"><span class="tree_mark" aria-hidden="true">#</span><span class="tree_name">summer-trip</span></a>
           </div>
-          <ul class="tree_topics">
-            <li><a class="tree_row phone_press" href="#topic" data-move="push"><span class="tree_name">Train tickets</span></a></li>
+          <ul class="tree_threads">
+            <li><a class="tree_row phone_press" href="#thread" data-move="push"><span class="tree_name">Train tickets</span></a></li>
           </ul>
         </li>
         <li>
           <div class="tree_line">
-            <a class="tree_row phone_press" href="#topic" data-move="push"><span class="tree_mark" aria-hidden="true">#</span><span class="tree_name">car-share</span></a>
+            <a class="tree_row phone_press" href="#thread" data-move="push"><span class="tree_mark" aria-hidden="true">#</span><span class="tree_name">car-share</span></a>
           </div>
         </li>
       </ul>
     </nav>
   </main>
-  <main class="phone_screen" data-part="topic">
+  <main class="phone_screen" data-part="thread">
     <header class="phone_bar">
-      <a class="sketch-icon-button" href="#tree-selected" data-move="back" aria-label="Back" data-focus="topic"><i data-icon="chevron-left"></i></a>
+      <a class="sketch-icon-button" href="#tree-selected" data-move="back" aria-label="Back" data-focus="thread"><i data-icon="chevron-left"></i></a>
       <h1 data-page-title>Stall plan</h1>
     </header>
     <div class="phone_body"><div class="part_box fill"><strong>Chat page</strong></div></div>
@@ -140,60 +140,60 @@
 </template>
 
 
-<template id="topic_tree_collapsible">
+<template id="thread_tree_collapsible">
 <div class="phone">
-  <main class="phone_screen" data-part="!collapsible-topic">
+  <main class="phone_screen" data-part="!collapsible-thread">
     <header class="phone_bar"><h1>Channels</h1></header>
     <div class="phone_body" data-part="collapsible-empty"><p>You are in no channel. A channel that you join shows here.</p></div>
     <nav class="phone_body" aria-label="Channels" data-part="!collapsible-empty">
       <ul class="tree_channels tree_folding">
         <li>
           <div class="tree_line">
-            <button class="sketch-icon-button tree_fold" type="button" aria-expanded="true" aria-label="Topics of weekend-market"><i data-icon="chevron-down"></i></button>
-            <a class="tree_row phone_press" href="#collapsible-topic" data-move="push" data-focus="!collapsible-topic"><span class="tree_mark" aria-hidden="true">#</span><span class="tree_name">weekend-market</span><span class="sketch-badge strong tree_count" aria-label="4 new messages">4</span></a>
+            <button class="sketch-icon-button tree_fold" type="button" aria-expanded="true" aria-label="Threads of weekend-market"><i data-icon="chevron-down"></i></button>
+            <a class="tree_row phone_press" href="#collapsible-thread" data-move="push" data-focus="!collapsible-thread"><span class="tree_mark" aria-hidden="true">#</span><span class="tree_name">weekend-market</span><span class="sketch-badge strong tree_count" aria-label="4 new messages">4</span></a>
           </div>
-          <ul class="tree_topics">
-            <li><a class="tree_row phone_press" href="#collapsible-topic" data-move="push" data-current-in="selected"><span class="tree_name">Stall plan</span><span class="sketch-badge strong tree_count" aria-label="1 new message">1</span></a></li>
-            <li><a class="tree_row phone_press" href="#collapsible-topic" data-move="push"><span class="tree_name">Price list</span></a></li>
+          <ul class="tree_threads">
+            <li><a class="tree_row phone_press" href="#collapsible-thread" data-move="push" data-current-in="selected"><span class="tree_name">Stall plan</span><span class="sketch-badge strong tree_count" aria-label="1 new message">1</span></a></li>
+            <li><a class="tree_row phone_press" href="#collapsible-thread" data-move="push"><span class="tree_name">Price list</span></a></li>
           </ul>
         </li>
         <li>
           <div class="tree_line">
-            <button class="sketch-icon-button tree_fold" type="button" aria-expanded="true" aria-label="Topics of neighbourhood-association-2026" data-folded><i data-icon="chevron-down"></i></button>
-            <a class="tree_row phone_press" href="#collapsible-topic" data-move="push"><span class="tree_mark" aria-hidden="true">#</span><span class="tree_name">neighbourhood-association-2026</span></a>
+            <button class="sketch-icon-button tree_fold" type="button" aria-expanded="true" aria-label="Threads of neighbourhood-association-2026" data-folded><i data-icon="chevron-down"></i></button>
+            <a class="tree_row phone_press" href="#collapsible-thread" data-move="push"><span class="tree_mark" aria-hidden="true">#</span><span class="tree_name">neighbourhood-association-2026</span></a>
           </div>
-          <ul class="tree_topics">
-            <li><a class="tree_row phone_press" href="#collapsible-topic" data-move="push"><span class="tree_name">Street repairs</span></a></li>
+          <ul class="tree_threads">
+            <li><a class="tree_row phone_press" href="#collapsible-thread" data-move="push"><span class="tree_name">Street repairs</span></a></li>
           </ul>
         </li>
         <li>
           <div class="tree_line">
-            <button class="sketch-icon-button tree_fold" type="button" aria-expanded="true" aria-label="Topics of summer-trip"><i data-icon="chevron-down"></i></button>
-            <a class="tree_row phone_press" href="#collapsible-topic" data-move="push"><span class="tree_mark" aria-hidden="true">#</span><span class="tree_name">summer-trip</span></a>
+            <button class="sketch-icon-button tree_fold" type="button" aria-expanded="true" aria-label="Threads of summer-trip"><i data-icon="chevron-down"></i></button>
+            <a class="tree_row phone_press" href="#collapsible-thread" data-move="push"><span class="tree_mark" aria-hidden="true">#</span><span class="tree_name">summer-trip</span></a>
           </div>
-          <ul class="tree_topics">
-            <li><a class="tree_row phone_press" href="#collapsible-topic" data-move="push"><span class="tree_name">Train tickets</span></a></li>
+          <ul class="tree_threads">
+            <li><a class="tree_row phone_press" href="#collapsible-thread" data-move="push"><span class="tree_name">Train tickets</span></a></li>
           </ul>
         </li>
         <li>
           <div class="tree_line">
             <span class="tree_gap"></span>
-            <a class="tree_row phone_press" href="#collapsible-topic" data-move="push"><span class="tree_mark" aria-hidden="true">#</span><span class="tree_name">car-share</span></a>
+            <a class="tree_row phone_press" href="#collapsible-thread" data-move="push"><span class="tree_mark" aria-hidden="true">#</span><span class="tree_name">car-share</span></a>
           </div>
         </li>
       </ul>
     </nav>
   </main>
-  <main class="phone_screen" data-part="collapsible-topic">
+  <main class="phone_screen" data-part="collapsible-thread">
     <header class="phone_bar">
-      <a class="sketch-icon-button" href="#collapsible-tree-selected" data-move="back" aria-label="Back" data-focus="collapsible-topic"><i data-icon="chevron-left"></i></a>
+      <a class="sketch-icon-button" href="#collapsible-tree-selected" data-move="back" aria-label="Back" data-focus="collapsible-thread"><i data-icon="chevron-left"></i></a>
       <h1 data-page-title>Stall plan</h1>
     </header>
     <div class="phone_body"><div class="part_box fill"><strong>Chat page</strong></div></div>
   </main>
 </div>
 </template>
-<template id="topic_panes">
+<template id="thread_panes">
 <div class="phone tree_panes">
   <nav class="phone_screen" aria-label="Channels">
     <header class="phone_bar"><h1>Channels</h1></header>
@@ -201,58 +201,58 @@
     <div class="phone_body" data-part="!side-pane-empty">
       <ul class="tree_channels">
         <li>
-          <a class="tree_row phone_press" href="#side-pane-topic"><span class="tree_mark" aria-hidden="true">#</span><span class="tree_name">weekend-market</span><span class="sketch-badge strong tree_count" aria-label="4 new messages">4</span></a>
-          <ul class="tree_topics">
-            <li><a class="tree_row phone_press" href="#side-pane-topic" data-current-in="side-pane-topic"><span class="tree_name">Stall plan</span><span class="sketch-badge strong tree_count" aria-label="1 new message">1</span></a></li>
-            <li><a class="tree_row phone_press" href="#side-pane-topic"><span class="tree_name">Price list</span></a></li>
+          <a class="tree_row phone_press" href="#side-pane-thread"><span class="tree_mark" aria-hidden="true">#</span><span class="tree_name">weekend-market</span><span class="sketch-badge strong tree_count" aria-label="4 new messages">4</span></a>
+          <ul class="tree_threads">
+            <li><a class="tree_row phone_press" href="#side-pane-thread" data-current-in="side-pane-thread"><span class="tree_name">Stall plan</span><span class="sketch-badge strong tree_count" aria-label="1 new message">1</span></a></li>
+            <li><a class="tree_row phone_press" href="#side-pane-thread"><span class="tree_name">Price list</span></a></li>
           </ul>
         </li>
         <li>
-          <a class="tree_row phone_press" href="#side-pane-topic"><span class="tree_mark" aria-hidden="true">#</span><span class="tree_name">neighbourhood-association-2026</span></a>
-          <ul class="tree_topics">
-            <li><a class="tree_row phone_press" href="#side-pane-topic"><span class="tree_name">Street repairs</span></a></li>
+          <a class="tree_row phone_press" href="#side-pane-thread"><span class="tree_mark" aria-hidden="true">#</span><span class="tree_name">neighbourhood-association-2026</span></a>
+          <ul class="tree_threads">
+            <li><a class="tree_row phone_press" href="#side-pane-thread"><span class="tree_name">Street repairs</span></a></li>
           </ul>
         </li>
         <li>
-          <a class="tree_row phone_press" href="#side-pane-topic"><span class="tree_mark" aria-hidden="true">#</span><span class="tree_name">summer-trip</span></a>
-          <ul class="tree_topics">
-            <li><a class="tree_row phone_press" href="#side-pane-topic"><span class="tree_name">Train tickets</span></a></li>
+          <a class="tree_row phone_press" href="#side-pane-thread"><span class="tree_mark" aria-hidden="true">#</span><span class="tree_name">summer-trip</span></a>
+          <ul class="tree_threads">
+            <li><a class="tree_row phone_press" href="#side-pane-thread"><span class="tree_name">Train tickets</span></a></li>
           </ul>
         </li>
-        <li><a class="tree_row phone_press" href="#side-pane-topic"><span class="tree_mark" aria-hidden="true">#</span><span class="tree_name">car-share</span></a></li>
+        <li><a class="tree_row phone_press" href="#side-pane-thread"><span class="tree_mark" aria-hidden="true">#</span><span class="tree_name">car-share</span></a></li>
       </ul>
     </div>
   </nav>
   <main class="phone_screen">
-    <header class="phone_bar" data-part="side-pane-topic"><h2 data-page-title>Stall plan</h2></header>
-    <div class="phone_body" data-part="side-pane-topic"><div class="part_box fill"><strong>Chat page</strong></div></div>
-    <header class="phone_bar" data-part="!side-pane-topic"></header>
-    <div class="phone_body" data-part="!side-pane-topic"><p>No topic is open.</p></div>
+    <header class="phone_bar" data-part="side-pane-thread"><h2 data-page-title>Stall plan</h2></header>
+    <div class="phone_body" data-part="side-pane-thread"><div class="part_box fill"><strong>Chat page</strong></div></div>
+    <header class="phone_bar" data-part="!side-pane-thread"></header>
+    <div class="phone_body" data-part="!side-pane-thread"><p>No thread is open.</p></div>
   </main>
 </div>
 </template>
 
 
 <section data-state="collapsible-tree">
-<div data-screen="topic_tree_collapsible"></div>
+<div data-screen="thread_tree_collapsible"></div>
 </section>
-<section data-state="collapsible-topic">
-<div data-screen="topic_tree_collapsible" data-show="collapsible-topic"></div>
+<section data-state="collapsible-thread">
+<div data-screen="thread_tree_collapsible" data-show="collapsible-thread"></div>
 </section>
 <section data-state="collapsible-tree-selected">
-<div data-screen="topic_tree_collapsible" data-show="selected"></div>
+<div data-screen="thread_tree_collapsible" data-show="selected"></div>
 </section>
 <section data-state="collapsible-empty">
-<div data-screen="topic_tree_collapsible" data-show="collapsible-empty"></div>
+<div data-screen="thread_tree_collapsible" data-show="collapsible-empty"></div>
 </section>
 <section data-state="side-pane-tree">
-<div data-screen="topic_panes"></div>
+<div data-screen="thread_panes"></div>
 </section>
-<section data-state="side-pane-topic">
-<div data-screen="topic_panes" data-show="side-pane-topic"></div>
+<section data-state="side-pane-thread">
+<div data-screen="thread_panes" data-show="side-pane-thread"></div>
 </section>
 <section data-state="side-pane-empty">
-<div data-screen="topic_panes" data-show="side-pane-empty"></div>
+<div data-screen="thread_panes" data-show="side-pane-empty"></div>
 </section>
 
 <script>
@@ -345,7 +345,7 @@
   }, true);
   const fold = (button, open) => {
     button.setAttribute('aria-expanded', String(open));
-    button.closest('li').querySelector('.tree_topics').hidden = !open;
+    button.closest('li').querySelector('.tree_threads').hidden = !open;
   };
   document.querySelectorAll('[data-screen] button.tree_fold').forEach(button => {
     if (button.hasAttribute('data-folded')) fold(button, false);

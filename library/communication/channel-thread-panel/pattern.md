@@ -3,7 +3,7 @@
 Captured: 2026-11-24, recorded by the owner
 Best for: a team chat with busy channels, where a person sees which message has a thread, reads its last reply without leaving the channel, and reads and answers the thread while the channel keeps its place.
 Row opens: in a pane. The thread of a card opens in a pane at the right of the channel. In a window below 1000 px, the pane takes the place of the channel.
-Related: `communication/conversation-pane` shows a list of conversations with the open conversation next to it. `communication/comment-thread` shows the replies in place under a comment, with no pane. `navigation/topics-tree` lists the topics of a channel in the navigation. `notifications/follow-menu` is the notification choice that the bell of a thread opens. `navigation/swipe-back` is the drag that the phone layout reuses: a drag to the right from the left edge takes the thread away.
+Related: `communication/conversation-pane` shows a list of conversations with the open conversation next to it. `communication/comment-thread` shows the replies in place under a comment, with no pane. `navigation/channel-threads` lists the topics of a channel in the navigation. `notifications/follow-menu` is the notification choice that the bell of a thread opens. `navigation/swipe-back` is the drag that the phone layout reuses: a drag to the right from the left edge takes the thread away.
 
 ## States
 
