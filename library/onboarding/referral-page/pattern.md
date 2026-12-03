@@ -3,7 +3,7 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a product that grows through its customers, where a customer shares one link, sees the reward for each side, and follows each invited company until the reward is paid.
 Row opens: no rows. A row of the list is the status of one invite, and it does not open. The designer chose it, because the source pictures show no row.
-Related: `account/waitlist` gives a person a link to share before they have an account. This page is for a customer with an account, and it follows each invite to its reward. `data/empty-state` holds the forms of an empty list, and this page uses its form `ghost-rows`. `data/sort-heads` has the column heads that sort.
+Related: `account/waitlist` gives a person a link to share before they have an account. This page is for a customer with an account, and it follows each invite to its reward. `data/empty-state` holds the forms of an empty list, and this page uses its form ghost-rows. `data/sort-heads` has the column heads that sort.
 
 ## States
 

@@ -17,24 +17,26 @@ URL = re.compile(r"\b(?:https?|ftp)://\S+|\bwww\.\S+", re.IGNORECASE)
 SOURCE = re.compile(r"(?<![a-z])source\s*:", re.IGNORECASE)
 TAG = re.compile(r"<[^>]*>")
 MARKUP = str.maketrans("", "", "*_~")
-# A label that opens a list of component references.
+# Labels that open a list of component references.
 PATTERN_LABEL = re.compile(r"Patterns?:")
 RELATED_LABEL = re.compile(r"Related:")
 # A valid name: one category segment and one pattern segment, each of lowercase
 # letters and digits joined by single hyphens.
 NAME_GRAMMAR = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*/[a-z0-9]+(-[a-z0-9]+)*$")
-# One path segment of a name: letters, digits, underscore, hyphen, dot.
+# One path segment of a name in the loose token rule: letters, digits,
+# underscore, hyphen, dot.
 SEGMENT = r"[A-Za-z0-9_.-]+"
-# A name word starts with a letter or a digit. A path such as ../sketch.html
-# is not a word, so it does not count as a component reference.
-WORD = r"[A-Za-z0-9][A-Za-z0-9_.-]*"
 # The characters that continue a name token. The hyphen sits last so it stays
 # literal inside the class.
 NAME_CHAR = r"A-Za-z0-9_./-"
-# A slash-joined component reference with two or more words. The word must
-# not continue an earlier segment, so ../message-box/sketch.html yields no
-# token.
-SLASH_TOKEN = re.compile(r"(?<![" + NAME_CHAR + r"])" + WORD + r"(?:/" + WORD + r")+")
+# An HTML comment, matched across lines.
+COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
+# A backticked span in a Related line.
+BACKTICK = re.compile(r"`([^`]*)`")
+# Inline tags that may open a Pattern label value in a sketch.
+INLINE_OPEN = re.compile(
+    r"^\s*(?:<(?:code|b|i|em|strong|span|small|a|mark|u|s)\b[^>]*>)+\s*"
+)
 
 
 def strip_markup(text):
@@ -129,50 +131,83 @@ def name_regex(categories):
     return re.compile(r"(?<![" + NAME_CHAR + r"])(?:" + alts + r")(?:/" + SEGMENT + r")+")
 
 
-def pattern_entry_findings(rel, plain, name_map, root):
-    """Return findings for the entries that follow a Pattern or Patterns label.
+def clean_part(part):
+    """Return a name from one label part, without a state suffix or a final
+    punctuation mark."""
+    return part.split("#", 1)[0].strip().rstrip(".,")
 
-    The label value is split on commas, spaces, "and", "or" and semicolons.
-    The first part must be one complete name, so a suffix such as +typo and a
-    part without a slash both fail. A later part that holds a slash is also a
-    name; a later word without a slash is prose from the next placeholder and
-    is left alone. A note in brackets is stripped first. The value ends at a
-    quote, which closes a script string that mentions the label.
-    """
+
+def split_label_value(value):
+    """Split a label value into parts, dropping a note in brackets first."""
+    value = re.sub(r"\([^)]*\)", " ", value)
+    return [part for part in re.split(r"\s+(?:and|or)\s+|[\s,;]+", value) if part]
+
+
+def validate_parts(rel, value, name_map, root):
+    """Validate each part of a label value and return the findings."""
     findings = set()
-    for line in plain.splitlines():
-        for label in PATTERN_LABEL.finditer(line):
-            value = line[label.end():]
-            value = re.split(r"['\"]", value, maxsplit=1)[0]
-            value = re.sub(r"\([^)]*\)", " ", value)
-            parts = [part for part in re.split(r"\s+(?:and|or)\s+|[\s,;]+", value) if part]
-            if not parts:
-                continue
-            first = parts[0].split("#", 1)[0].rstrip(".,")
-            if not known_name(first, name_map, root):
-                findings.add(f"{rel}: unknown name {first}")
-            for part in parts[1:]:
-                token = part.split("#", 1)[0].rstrip(".,")
-                if "/" not in token:
-                    continue
-                if not known_name(token, name_map, root):
-                    findings.add(f"{rel}: unknown name {token}")
+    for part in split_label_value(value):
+        token = clean_part(part)
+        if not token:
+            continue
+        if not known_name(token, name_map, root):
+            findings.add(f"{rel}: unknown name {token}")
     return findings
 
 
-def related_findings(rel, plain, name_map, root):
-    """Return findings for the backticked references in a Related line.
+def related_findings(rel, text, name_map, root):
+    """Return findings for the backticked values in a Related line.
 
-    A Related line is prose, so only its slash-joined tokens are names; a form
-    name without a slash is left alone.
+    Each backticked value must name a pattern. The prose between the backticks
+    is not checked.
     """
     findings = set()
-    for line in plain.splitlines():
-        for label in RELATED_LABEL.finditer(line):
-            for match in SLASH_TOKEN.finditer(line, label.end()):
-                token = match.group(0).rstrip(".,")
-                if not known_name(token, name_map, root):
-                    findings.add(f"{rel}: unknown name {token}")
+    for line in text.splitlines():
+        label = RELATED_LABEL.search(line)
+        if not label:
+            continue
+        for match in BACKTICK.finditer(line, label.end()):
+            token = clean_part(match.group(1))
+            if not token:
+                continue
+            if not known_name(token, name_map, root):
+                findings.add(f"{rel}: unknown name {token}")
+    return findings
+
+
+def patterns_comment_findings(rel, text, name_map, root):
+    """Return findings for the entries in a Patterns comment in a template.
+
+    The value runs from the label to the end of the comment and is split into
+    names.
+    """
+    findings = set()
+    for comment in COMMENT.finditer(text):
+        block = comment.group(0)
+        for label in PATTERN_LABEL.finditer(block):
+            value = block[label.end():]
+            if value.endswith("-->"):
+                value = value[:-3]
+            findings.update(validate_parts(rel, value, name_map, root))
+    return findings
+
+
+def pattern_element_findings(rel, text, name_map, root):
+    """Return findings for the entries in a Pattern label in a sketch.
+
+    Inline tags right after the label are skipped, and the value then runs to
+    the next tag or quote. Comments are blanked first, so a label inside a
+    comment is handled by the comment rule alone.
+    """
+    findings = set()
+    blanked = COMMENT.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), text)
+    for label in PATTERN_LABEL.finditer(blanked):
+        rest = INLINE_OPEN.sub("", blanked[label.end():])
+        end = 0
+        while end < len(rest) and rest[end] not in "<'\"":
+            end += 1
+        value = rest[:end]
+        findings.update(validate_parts(rel, value, name_map, root))
     return findings
 
 
@@ -212,8 +247,9 @@ def check_names(root):
             token = match.group(0).rstrip(".,")
             if not known_name(token, name_map, root):
                 findings.add(f"{rel}: unknown name {token}")
-        findings.update(pattern_entry_findings(rel, plain, name_map, root))
-        findings.update(related_findings(rel, plain, name_map, root))
+        findings.update(related_findings(rel, text, name_map, root))
+        findings.update(patterns_comment_findings(rel, text, name_map, root))
+        findings.update(pattern_element_findings(rel, text, name_map, root))
     return sorted(findings)
 
 

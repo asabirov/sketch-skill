@@ -224,7 +224,7 @@ class LibraryCheckTests(unittest.TestCase):
             findings = self.module.check_names(repo / "library")
         self.assertTrue(any("unknown name data/catalog/extra" in finding for finding in findings))
 
-    def test_allows_a_form_name_without_a_slash_in_a_related_line(self):
+    def test_rejects_a_backticked_word_without_a_slash_in_a_related_line(self):
         with tempfile.TemporaryDirectory() as directory:
             repo = pathlib.Path(directory)
             (repo / "library" / "data").mkdir(parents=True)
@@ -234,7 +234,7 @@ class LibraryCheckTests(unittest.TestCase):
                 encoding="utf-8")
             findings = self.module.check_names(repo / "library")
         self.assertTrue(any("unknown name data/empty-state" in finding for finding in findings))
-        self.assertFalse(any("ghost-rows" in finding for finding in findings))
+        self.assertTrue(any("unknown name ghost-rows" in finding for finding in findings))
 
     def test_rejects_a_component_label_with_an_underscore(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -298,3 +298,31 @@ class LibraryCheckTests(unittest.TestCase):
                 "<span>data/../../etc</span>", encoding="utf-8")
             findings = self.module.check_names(root)
         self.assertTrue(any("unknown name data/../../etc" in finding for finding in findings))
+
+    def test_rejects_a_related_entry_with_a_plus_suffix(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo = pathlib.Path(directory)
+            (repo / "library" / "navigation" / "account-menu").mkdir(parents=True)
+            (repo / "library" / "navigation" / "account-menu" / "pattern.md").write_text(
+                "Related: `navigation/account-menu+typo` shows a count.\n", encoding="utf-8")
+            findings = self.module.check_names(repo / "library")
+        self.assertTrue(any("unknown name navigation/account-menu+typo" in finding for finding in findings))
+
+    def test_rejects_a_related_entry_without_a_category(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo = pathlib.Path(directory)
+            (repo / "library" / "communication" / "comment-thread").mkdir(parents=True)
+            (repo / "library" / "communication" / "comment-thread" / "pattern.md").write_text(
+                "Related: `comment-comment-thread` shows a count.\n", encoding="utf-8")
+            findings = self.module.check_names(repo / "library")
+        self.assertTrue(any("unknown name comment-comment-thread" in finding for finding in findings))
+
+    def test_rejects_a_patterns_comment_with_a_word_without_a_slash(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo = pathlib.Path(directory)
+            (repo / "library" / "data" / "catalog").mkdir(parents=True)
+            (repo / "templates").mkdir()
+            (repo / "templates" / "sample.html").write_text(
+                "<!-- Patterns: data/catalog, comment-comment-thread -->", encoding="utf-8")
+            findings = self.module.check_names(repo / "library")
+        self.assertTrue(any("unknown name comment-comment-thread" in finding for finding in findings))

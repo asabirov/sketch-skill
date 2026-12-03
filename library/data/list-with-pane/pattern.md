@@ -51,7 +51,7 @@ Best for: a product that gives payment cards to the people of a business, where 
 
 Row opens: in a pane
 
-Related: `data/list-with-pane` is the pane that a row opens, and this sketch draws it as a plain box. `onboarding/feature-banner` is the banner above the tabs. The state `ghost-rows` of `data/empty-state` is the form of the empty second tab. `tasks/form-with-live-preview` is the form behind Create card. `data/filter-bar` is the menu that Add filter opens. `settings/members-list` lists people, and its row opens the page of the person.
+Related: `data/list-with-pane` is the pane that a row opens, and this sketch draws it as a plain box. `onboarding/feature-banner` is the banner above the tabs. The state ghost-rows of `data/empty-state` is the form of the empty second tab. `tasks/form-with-live-preview` is the form behind Create card. `data/filter-bar` is the menu that Add filter opens. `settings/members-list` lists people, and its row opens the page of the person.
 
 #### States
 
