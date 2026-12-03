@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Check that the pattern library holds no source identifiers.
 
-The checker fails on a Source note or a web address in a library file.
+The checker fails on a Source note or a web address in a library file, and on
+a component reference that names no pattern.
 """
 
 import argparse
@@ -16,17 +17,29 @@ URL = re.compile(r"\b(?:https?|ftp)://\S+|\bwww\.\S+", re.IGNORECASE)
 SOURCE = re.compile(r"(?<![a-z])source\s*:", re.IGNORECASE)
 TAG = re.compile(r"<[^>]*>")
 MARKUP = str.maketrans("", "", "*_~")
-# A name is category/pattern, and a name stands alone: not inside a path such
-# as library/account/email-code-signup/sketch.html. The pattern part may hold
-# a digit, which marks a malformed name such as data/catalog2.
-NAME = re.compile(r"(?<![\w/-])([a-z][a-z-]*)/([a-z0-9][a-z0-9-]*)(?![\w/-])")
-# A Pattern or Patterns annotation names the patterns that a part box uses.
-PATTERNS = re.compile(r"Patterns?:\s*([^<\n\"']+)")
-# A complete Patterns entry is category/name, with an optional #state suffix.
-ENTRY = re.compile(r"[a-z][a-z-]*/[a-z0-9][a-z0-9-]*")
-# A backtick span in a Related line names a pattern only when its text holds
-# a slash. A span without a slash is a form name, not a pattern name.
-BACKTICK = re.compile(r"`([^`]*)`")
+# A label that opens a list of component references.
+LABEL = re.compile(r"(?:Patterns?|Related):")
+# One path segment of a name: letters, digits, underscore, hyphen, dot.
+SEGMENT = r"[A-Za-z0-9_.-]+"
+# A name word starts with a letter or a digit. A path such as ../sketch.html
+# is not a word, so it does not count as a component reference.
+WORD = r"[A-Za-z0-9][A-Za-z0-9_.-]*"
+# The characters that continue a name token. The hyphen sits last so it stays
+# literal inside the class.
+NAME_CHAR = r"A-Za-z0-9_./-"
+# A slash-joined component reference with two or more words. The word must
+# not continue an earlier segment, so ../message-box/sketch.html yields no
+# token.
+SLASH_TOKEN = re.compile(r"(?<![" + NAME_CHAR + r"])" + WORD + r"(?:/" + WORD + r")+")
+
+
+def strip_markup(text):
+    """Remove HTML comment markers and tags, keeping the content.
+
+    A comment such as <!-- Patterns: data/kanban --> holds content that must
+    stay visible, so its delimiters are dropped before the tags are.
+    """
+    return TAG.sub(" ", text.replace("<!--", " ").replace("-->", " "))
 
 
 def has_source_note(text):
@@ -93,64 +106,21 @@ def known_name(full, name_map, root):
     return full in name_map["library"] or full in name_map["templates"]
 
 
-def names_in_text(text, categories):
-    """Yield each name whose category is known. A slash pair whose first part
-    is not a category, such as a date or a unit, is not a name."""
-    for match in NAME.finditer(text):
-        if match.group(1) in categories:
-            yield f"{match.group(1)}/{match.group(2)}"
+def name_regex(categories):
+    """Return a regex that matches a token that starts with a known category.
 
-
-def backticked_related(text):
-    """Parse each backticked reference in a Related line; return (names, malformed).
-
-    A backtick marks a pattern name only when its text holds a slash, so a form
-    name such as `box` is left out. A reference with a slash must be one
-    complete category/name entry with an optional #state suffix.
+    A token is a run of name segments joined by slashes. The token must not
+    continue an earlier segment, so a path such as library/data/table-pager
+    does not yield data/table-pager.
     """
-    names = []
-    malformed = []
-    for line in text.splitlines():
-        if not line.lstrip().startswith("Related:"):
-            continue
-        for span in BACKTICK.findall(line):
-            if "/" not in span:
-                continue
-            core = span.split("#", 1)[0].strip()
-            if not core or not ENTRY.fullmatch(core):
-                malformed.append(span)
-            else:
-                names.append(core)
-    return names, malformed
-
-
-def patterns_entries(value):
-    """Split a Pattern annotation value into entries; return (names, malformed).
-
-    An entry is category/name with an optional #state suffix. An HTML tag such
-    as a filled placeholder, a parenthetical note such as (sample), and an HTML
-    comment closer are not entries. The separators are whitespace, semicolons,
-    commas and the words "and" and "or".
-    """
-    value = TAG.sub(" ", value)
-    value = re.sub(r"\([^)]*\)", " ", value)
-    value = value.replace("<!--", " ").replace("-->", " ")
-    names = []
-    malformed = []
-    for token in re.split(r"\s+(?:and|or)\s+|[\s;,]+", value):
-        token = token.strip(".")
-        if not token:
-            continue
-        core = token.split("#", 1)[0]
-        if not core or not ENTRY.fullmatch(core):
-            malformed.append(token)
-        else:
-            names.append(core)
-    return names, malformed
+    if not categories:
+        return re.compile(r"(?!)")
+    alts = "|".join(re.escape(c) for c in sorted(categories, key=len, reverse=True))
+    return re.compile(r"(?<![" + NAME_CHAR + r"])(?:" + alts + r")(?:/" + SEGMENT + r")+")
 
 
 def check_names(root):
-    """Fail on a name that has no folder and no map entry.
+    """Fail on a component reference that names no pattern.
 
     root is the library directory to check. Template, reference and index files
     are read from the repository that holds root. The name map comes from the
@@ -159,7 +129,8 @@ def check_names(root):
     name_map = load_map(root)
     repo = root.parent
     categories = categories_of(root, name_map)
-    findings = []
+    regex = name_regex(categories)
+    findings = set()
     seen = {}
     for path in sorted(root.rglob("*")):
         if path.is_file() and path.suffix in (".md", ".html", ".json", ".py"):
@@ -178,20 +149,22 @@ def check_names(root):
             text = path.read_text(encoding="utf-8")
         except UnicodeDecodeError:
             continue
-        names = set(names_in_text(text, categories))
-        related, bad_refs = backticked_related(text)
-        names.update(related)
-        for bad in bad_refs:
-            findings.append(f"{rel}: malformed Related reference {bad}")
-        for value in PATTERNS.findall(text):
-            entry_names, malformed = patterns_entries(value)
-            names.update(entry_names)
-            for bad in malformed:
-                findings.append(f"{rel}: malformed Pattern entry {bad}")
-        for full in sorted(names):
-            if not known_name(full, name_map, root):
-                findings.append(f"{rel}: unknown name {full}")
-    return findings
+        plain = strip_markup(text)
+        # A token that starts with a known category must name a pattern.
+        for match in regex.finditer(plain):
+            token = match.group(0).rstrip(".,")
+            if not known_name(token, name_map, root):
+                findings.add(f"{rel}: unknown name {token}")
+        # A token that follows a Pattern, Patterns or Related label must name a
+        # pattern whatever its first segment is, so an unknown category such as
+        # dtaa/catalog fails here.
+        for line in plain.splitlines():
+            for label in LABEL.finditer(line):
+                for match in SLASH_TOKEN.finditer(line, label.end()):
+                    token = match.group(0).rstrip(".,")
+                    if not known_name(token, name_map, root):
+                        findings.add(f"{rel}: unknown name {token}")
+    return sorted(findings)
 
 
 def main(argv=None):

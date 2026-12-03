@@ -174,7 +174,7 @@ class LibraryCheckTests(unittest.TestCase):
             (repo / "templates" / "sample.html").write_text(
                 "<!-- Patterns: data/catalog_typo -->", encoding="utf-8")
             findings = self.module.check_names(repo / "library")
-        self.assertTrue(any("malformed Pattern entry data/catalog_typo" in finding for finding in findings))
+        self.assertTrue(any("unknown name data/catalog_typo" in finding for finding in findings))
 
     def test_rejects_a_patterns_entry_with_two_slashes(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -184,7 +184,7 @@ class LibraryCheckTests(unittest.TestCase):
             (repo / "templates" / "sample.html").write_text(
                 "<!-- Patterns: data/catalog/extra -->", encoding="utf-8")
             findings = self.module.check_names(repo / "library")
-        self.assertTrue(any("malformed Pattern entry data/catalog/extra" in finding for finding in findings))
+        self.assertTrue(any("unknown name data/catalog/extra" in finding for finding in findings))
 
     def test_rejects_a_pattern_annotation_with_an_underscore(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -193,7 +193,7 @@ class LibraryCheckTests(unittest.TestCase):
             (root / "data" / "sample" / "sketch.html").write_text(
                 "<span>Pattern: data/catalog_typo</span>", encoding="utf-8")
             findings = self.module.check_names(root)
-        self.assertTrue(any("malformed Pattern entry data/catalog_typo" in finding for finding in findings))
+        self.assertTrue(any("unknown name data/catalog_typo" in finding for finding in findings))
 
     def test_rejects_a_pattern_annotation_with_two_slashes(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -202,7 +202,7 @@ class LibraryCheckTests(unittest.TestCase):
             (root / "data" / "sample" / "sketch.html").write_text(
                 "<span>Pattern: data/catalog/extra</span>", encoding="utf-8")
             findings = self.module.check_names(root)
-        self.assertTrue(any("malformed Pattern entry data/catalog/extra" in finding for finding in findings))
+        self.assertTrue(any("unknown name data/catalog/extra" in finding for finding in findings))
 
     def test_rejects_a_related_reference_with_an_underscore(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -212,7 +212,7 @@ class LibraryCheckTests(unittest.TestCase):
             (repo / "library" / "data" / "sample" / "pattern.md").write_text(
                 "Related: `data/catalog_typo` shows a count.\n", encoding="utf-8")
             findings = self.module.check_names(repo / "library")
-        self.assertTrue(any("malformed Related reference data/catalog_typo" in finding for finding in findings))
+        self.assertTrue(any("unknown name data/catalog_typo" in finding for finding in findings))
 
     def test_rejects_a_related_reference_with_two_slashes(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -222,7 +222,7 @@ class LibraryCheckTests(unittest.TestCase):
             (repo / "library" / "data" / "sample" / "pattern.md").write_text(
                 "Related: `data/catalog/extra` shows a count.\n", encoding="utf-8")
             findings = self.module.check_names(repo / "library")
-        self.assertTrue(any("malformed Related reference data/catalog/extra" in finding for finding in findings))
+        self.assertTrue(any("unknown name data/catalog/extra" in finding for finding in findings))
 
     def test_allows_a_form_name_without_a_slash_in_a_related_line(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -235,3 +235,35 @@ class LibraryCheckTests(unittest.TestCase):
             findings = self.module.check_names(repo / "library")
         self.assertTrue(any("unknown name data/empty-state" in finding for finding in findings))
         self.assertFalse(any("ghost-rows" in finding for finding in findings))
+
+    def test_rejects_a_component_label_with_an_underscore(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            (root / "communication" / "chat-list").mkdir(parents=True)
+            (root / "communication" / "avatar-badges").mkdir()
+            (root / "communication" / "avatar-badges" / "sketch.html").write_text(
+                "<span class=\"sketch-muted\">communication/chat-list_typo</span>",
+                encoding="utf-8")
+            findings = self.module.check_names(root)
+        self.assertTrue(any("unknown name communication/chat-list_typo" in finding for finding in findings))
+
+    def test_rejects_a_component_label_with_an_extra_segment(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            (root / "communication" / "chat-list").mkdir(parents=True)
+            (root / "communication" / "avatar-badges").mkdir()
+            (root / "communication" / "avatar-badges" / "sketch.html").write_text(
+                "<span class=\"sketch-muted\">communication/chat-list/extra</span>",
+                encoding="utf-8")
+            findings = self.module.check_names(root)
+        self.assertTrue(any("unknown name communication/chat-list/extra" in finding for finding in findings))
+
+    def test_rejects_a_pattern_label_with_an_unknown_category_in_inline_markup(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            (root / "communication" / "chat-list").mkdir(parents=True)
+            (root / "communication" / "avatar-badges").mkdir()
+            (root / "communication" / "avatar-badges" / "sketch.html").write_text(
+                "<span>Pattern: <code>dtaa/catalog</code></span>", encoding="utf-8")
+            findings = self.module.check_names(root)
+        self.assertTrue(any("unknown name dtaa/catalog" in finding for finding in findings))
