@@ -3,7 +3,7 @@
 Captured: 2026-11-20, from public pictures.
 Best for: a product where each post starts a discussion that members come back to. A member finds a discussion, reads it, answers in it, or starts a new one.
 Row opens: on the record's own page. The page of the post takes the place of the list. A back link returns to the list, at the place where the member left it.
-Related: `communication/doom-scrolling-feed` has short posts with no title. `communication/comment-thread` draws comments with replies in one level. `notifications/follow-menu` draws a follow menu with more than 2 levels. `communication/reaction-bar` holds the rules of the reactions.
+Related: `communication/feed` has short posts with no title. `communication/comment-thread` draws comments with replies in one level. `notifications/follow-menu` draws a follow menu with more than 2 levels. `communication/reaction-bar` holds the rules of the reactions.
 
 ## States
 

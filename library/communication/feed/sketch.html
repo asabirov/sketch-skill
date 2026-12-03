@@ -1,0 +1,437 @@
+<!doctype html>
+<!--
+  Best for: a product where members post short messages many times a day and the feed has no end. A member sees what happens now and decides on each post in a few seconds.
+  Row opens: on the record's own page. A click on a row opens the page of the post. The reply button of a row opens the same page with the focus in the reply field.
+  Related: communication/forum has a card with a title for each post. communication/message-box is the field where the member writes a post. communication/comment-thread draws replies below a reply.
+  One flow: the feed and the page of a post are one product with one set of posts. The address names the state, and the page script draws the feed or the page for that state. So a new post, a like and a reply stay when the member goes on.
+  The feed is one centred column. Each post is a row with a hairline border under it. More posts load on their own when the reader reaches the end.
+  Transition values, from transitions.json:
+  - The page of a post comes in with the kit motion move-in. The feed comes back with the kit motion layout.
+  - A new post, a new reply, an opened long text and each loaded post settle with the kit motion layout.
+  - A like button and a repost button play the kit motion push. A hidden post goes with the kit motion dismiss.
+  New components, for a later kit issue: a count button with an icon, a number and no frame, and a row that opens a page with its whole area. Glyphs: pin, heart, repost, views, play, pause.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feed</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<script>
+  window.sketchGlyphs = {
+    pin: 'M9 4h6l-1 6 3 3H7l3-3zM11.5 13h1v6.5h-1z', heart: 'M12 20c-4-3-7-6-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 4-3 7-7 10z',
+    repost: 'M7 7h9a2 2 0 0 1 2 2v6M15 12l3 3 3-3M17 17H8a2 2 0 0 1-2-2V9M9 12L6 9l-3 3', views: 'M6 20v-6M12 20V4M18 20v-9',
+    play: 'M8 5l11 7-11 7z', pause: 'M8 5h3v14H8zM13 5h3v14h-3z',
+  };
+</script>
+<style>
+  /* A title that only a screen reader reads. It names a page that has no drawn title. */
+  [data-sketch] .feed_hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* The message box of communication/message-box. The field is a drawn frame with a borderless text area, a picture button and a Post button. */
+  [data-sketch] .composer { position: relative; display: grid; gap: 12px; padding: 16px; }
+  [data-sketch] .message-input { width: 100%; min-height: 56px; max-height: 240px; resize: none; border: 0; padding: 8px 0; background: none; line-height: 1.5; overflow-y: auto; }
+  [data-sketch] .message-input:focus-visible { outline: 2px dashed var(--sketch-ink); outline-offset: 3px; }
+  [data-sketch] .composer-controls { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+  /* The feed is one centred column at each width. The page of a post comes in from the right edge, and the column cuts it at its own edge. */
+  [data-sketch] .feed_main { max-width: 640px; overflow-x: clip; }
+  [data-sketch] .feed_composer { margin-bottom: 4px; }
+  /* A post is a row: the avatar at the left, then the name line, the text, the picture, and one line of counts. */
+  [data-sketch] .sketch-list.feed_list > .feed_post { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 0 12px; align-items: start; margin: 0; padding: 16px 0; border-radius: 0; border-bottom: 1px solid var(--sketch-muted); }
+  [data-sketch] .feed_post > .sketch-avatar { width: 44px; height: 44px; margin-top: 2px; }
+  [data-sketch] .feed_body { display: grid; gap: 6px; min-width: 0; }
+  [data-sketch] .feed_body p { margin: 0; overflow-wrap: anywhere; }
+  [data-sketch] .feed_line { display: flex; align-items: center; gap: 0 8px; min-width: 0; }
+  [data-sketch] .feed_line > :is(b, span) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  [data-sketch] .feed_line > b { flex: 0 1 auto; }
+  [data-sketch] .feed_line .sketch-icon-button { margin-left: auto; margin-right: -8px; }
+  [data-sketch] .feed_pin { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--sketch-muted); }
+  [data-sketch] .feed_pin .sketch-icon { width: 16px; height: 16px; fill: currentColor; stroke: none; }
+  /* The whole row opens the page of the post. A link with no text covers the row, and each control stands above it. */
+  [data-sketch] .feed_post a.feed_open { position: absolute; inset: 0; min-height: 0; border-radius: 0; }
+  [data-sketch] .feed_post:has(> .feed_open:hover) { background: var(--sketch-wash); }
+  [data-sketch] .feed_post :is(.feed_acts, .feed_line .sketch-icon-button, .feed_more, .feed_play) { position: relative; z-index: 1; }
+  /* A plain box stands for a picture or a video. */
+  [data-sketch] .feed_media { position: relative; min-height: 180px; }
+  [data-sketch] .feed_media > span { padding: 0 8px; background: var(--sketch-page); }
+  [data-sketch] .feed_media .feed_play { position: absolute; inset: 50% auto auto 50%; translate: -50% -50%; width: 56px; height: 56px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 50%; background: var(--sketch-page); color: var(--sketch-ink); }
+  [data-sketch] .feed_media .feed_play:hover { background: var(--sketch-wash); }
+  [data-sketch] .feed_media .feed_play .sketch-icon { fill: currentColor; }
+  [data-sketch] .feed_media .feed_length { position: absolute; right: 8px; bottom: 8px; font-size: 14px; color: var(--sketch-ink); }
+  /* A long text shows its first lines. Show more opens the rest in place. */
+  [data-sketch] .feed_cut { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+  [data-sketch] .feed_more { justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-left: -12px; padding: 0 12px; border: 0; border-radius: var(--sketch-wobble); background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+  [data-sketch] .feed_more:hover { background: var(--sketch-wash); }
+  /* The counts. Each one is an icon and a number, with no frame and no word. A pressed count has its icon filled and its number bold. */
+  [data-sketch] .feed_acts { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
+  [data-sketch] .feed_act { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 8px; border: 0; border-radius: var(--sketch-wobble); background: none; color: inherit; font: inherit; font-size: 14px; }
+  [data-sketch] button.feed_act { cursor: pointer; }
+  [data-sketch] button.feed_act:hover { background: var(--sketch-wash); }
+  [data-sketch] .feed_act[aria-pressed="true"] { font-weight: 700; }
+  [data-sketch] .feed_act[aria-pressed="true"] .sketch-icon { fill: currentColor; }
+  /* The page of a post: the post in a larger size, the reply field, and the replies. */
+  [data-sketch] .feed_page_text { font-size: 20px; }
+  [data-sketch] .feed_page p { margin: 0; overflow-wrap: anywhere; }
+  [data-sketch] .feed_page_post > .feed_acts { margin: 0; padding: 4px 0; border-block: 1px solid var(--sketch-muted); }
+  [data-sketch] .feed_page > a { justify-self: start; }
+  /* The reply field grows with its text. It is on the page of the post only. */
+  [data-sketch] .reply_row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: flex-end; gap: 8px; }
+  [data-sketch] .reply_row textarea.sketch-input { flex: 1 1 160px; width: auto; min-width: 0; min-height: 44px; max-height: 196px; resize: none; }
+  [data-sketch] .reply_row > .sketch-avatar { align-self: flex-start; width: 44px; height: 44px; }
+  [data-sketch] .sketch-list.feed_list > .feed_reply { grid-template-columns: 36px minmax(0, 1fr); padding: 12px 0; }
+  [data-sketch] .feed_reply > .sketch-avatar { width: 36px; height: 36px; font-size: 13px; }
+  [data-sketch] .feed_reply .feed_acts { justify-content: flex-start; margin: 0 0 0 -8px; }
+  /* The mark at the end of the list. More posts load when the reader reaches it. */
+  [data-sketch] .sketch-list.feed_list > .feed_sentinel { display: grid; place-items: center; min-height: 72px; margin: 0; padding: 0; color: var(--sketch-muted); border-radius: 0; }
+  [data-sketch] .feed_none { justify-items: center; padding: 48px 0; text-align: center; }
+  [data-sketch] .feed_none p { max-width: 44ch; }
+</style>
+<body data-sketch>
+<!-- Each marker is one state, and the address names it: #feed, #post and so on. The page script draws the feed or the page of a post for the state in the address. -->
+<div data-state="feed"></div>
+<div data-state="text-open"></div>
+<div data-state="liked"></div>
+<div data-state="posted"></div>
+<div data-state="post"></div>
+<div data-state="reply-sent"></div>
+<div data-state="empty"></div>
+
+<main class="sketch-main feed_main" id="feed">
+  <!-- The feed: the field for a new post, and the posts. -->
+  <section class="sketch-stack" aria-labelledby="feed_title" data-part="feed">
+    <h1 class="feed_hidden" id="feed_title">Feed</h1>
+    <form class="sketch-frame composer feed_composer">
+      <textarea class="message-input" rows="2" aria-label="New post" placeholder="What is happening?" data-part="new_text"></textarea>
+      <div class="composer-controls">
+        <button type="button" class="sketch-icon-button" aria-label="Add a picture" data-sketch-toast="Opens the file window of the system (sample)"><i data-icon="image"></i></button>
+        <button type="button" class="sketch-button" disabled data-send-post>Post</button>
+      </div>
+    </form>
+    <div class="sketch-stack feed_none" data-part="none" hidden>
+      <h2>No posts yet</h2>
+      <p>The posts of the members that you follow show here.</p>
+    </div>
+    <ul class="sketch-list feed_list" aria-label="Posts" data-part="rows"><li class="feed_sentinel" aria-live="polite" data-part="sentinel"></li></ul>
+  </section>
+
+  <!-- The page of one post. The reply field is here, and the feed has none. -->
+  <article class="sketch-stack feed_page" aria-labelledby="feed_page_title" data-part="page" hidden>
+    <h1 class="feed_hidden" id="feed_page_title" data-part="page_title"></h1>
+    <a href="#feed" data-back><i data-icon="arrow-left"></i>Feed</a>
+    <div class="sketch-stack feed_page_post" data-part="page_post"></div>
+    <form class="reply_row" data-part="reply_form">
+      <span class="sketch-avatar" aria-hidden="true">NB</span>
+      <textarea class="sketch-input" rows="1" placeholder="Post your reply" data-part="reply_text"></textarea>
+      <button class="sketch-button" type="button" disabled data-send-reply>Reply</button>
+    </form>
+    <h2 class="feed_hidden">Replies</h2>
+    <ul class="sketch-list feed_list" aria-label="Replies" aria-live="polite" data-part="replies"></ul>
+    <p class="sketch-muted" data-part="no_replies" hidden>No replies yet. Write the first one.</p>
+    <button class="sketch-button secondary" type="button" style="justify-self:start" data-more-replies data-part="more_replies" hidden>Show more replies</button>
+  </article>
+
+  <!-- The menu of a post. Each more button opens this one menu, at its own row. -->
+  <div class="sketch-menu" id="feed_menu" aria-label="Post actions">
+    <button class="sketch-menu-item" type="button" data-menu-act="hide">Hide the post</button>
+    <button class="sketch-menu-item" type="button" data-menu-act="mute" data-part="menu_mute">Mute the member</button>
+    <button class="sketch-menu-item" type="button" data-menu-act="report">Report the post</button>
+  </div>
+</main>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+(() => {
+  const app = document.getElementById('feed');
+  const part = name => app.querySelector(`[data-part="${name}"]`);
+  const markers = [...document.querySelectorAll('[data-state]')];
+  const states = markers.map(marker => marker.dataset.state);
+  const safe = text => String(text).replace(/[&<>"]/g, sign => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[sign]));
+  const new_text = part('new_text'), reply_text = part('reply_text'), sentinel = part('sentinel'), rows = part('rows');
+  // The load time of the sketch for the next posts. It is no motion value.
+  const load_ms = 700, batch = 3;
+
+  // The sample data. The member who reads is Noa Berg. The times are minutes before now.
+  const me = 'Noa Berg';
+  const initials = name => name.split(' ').map(word => word[0]).join('').toUpperCase();
+  const long_text = 'All 14 night lines keep their first and last trip in the new timetable. Lines 3 and 9 leave the depot four minutes later, so that they meet the last train from the north. Line 11 has one more trip at 1:40 on Friday and on Saturday. The stop at the old market moves across the street until the road work ends. The paper timetable is at each stop from Monday, and the app has the new times from tonight.';
+  const sample_posts = () => [
+    { id: 'stops', author: 'City depot', group: true, pinned: true, age: 30240, text: 'From 1 December, lines 7 and 12 use the new stops on the east side. The map is on each stop.', replies: 18, reposts: 44, likes: 210, views: 9800 },
+    { id: 'alerts', author: 'Ada Park', age: 120, text: 'Two phone networks hold the text alerts for ten minutes. We test the app message next.', replies: 4, reposts: 2, likes: 31, views: 1200,
+      thread: [{ author: 'Maria Tan', age: 10, text: 'Thanks. The riders asked about this today.', likes: 2 }, { author: 'City depot', group: true, age: 30, text: 'A notice is on the board until the test ends.', likes: 5 }, { author: 'Lee Ortiz', age: 50, text: 'The app message arrived in 4 seconds in my test.', likes: 3 }, { author: 'Sam Kim', age: 60, text: 'Which networks? The depot phones use the first one.', likes: 0 }] },
+    { id: 'night', author: 'City depot', group: true, age: 180, text: 'The first night bus with the new signs left the depot at 23:10.', media: 'Picture', replies: 12, reposts: 8, likes: 96, views: 4100 },
+    { id: 'board', author: 'Sam Kim', age: 240, text: 'How to read the new board at the depot, in less than a minute.', media: 'Video', replies: 3, reposts: 5, likes: 40, views: 2300 },
+    { id: 'times', author: 'Lee Ortiz', age: 300, text: long_text, long: true, replies: 1, reposts: 0, likes: 7, views: 310 },
+  ];
+  // The posts that load at the end of the feed, and the replies that load on the page of a post. A product reads them from the server.
+  const more_posts = [['Maria Tan', 'The lost and found box at the main stop is full. Collect your things before Friday.', 2, 1, 19, 860], ['City depot', 'The ticket machines on the east line take cards again from 9:00.', 6, 3, 54, 1900], ['Lee Ortiz', 'Reminder: the last train from the north leaves five minutes earlier on Sundays.', 0, 0, 11, 402]];
+  const more_replies = [['Sam Kim', 'Thanks for the news.'], ['Maria Tan', 'Good to know. I tell the riders at the main stop.'], ['Lee Ortiz', 'Does this also apply on Sunday?'], ['Ada Park', 'The map at stop 14 is not there yet.'], ['Sam Kim', 'We check this today.']];
+  const age = minutes => minutes < 1 ? 'Now' : minutes < 60 ? `${minutes} min` : minutes < 1440 ? `${Math.floor(minutes / 60)} h` : minutes < 10080 ? `${Math.floor(minutes / 1440)} ${minutes < 2880 ? 'day' : 'days'}` : '12 Nov';
+  const short = count => count < 1000 ? String(count) : `${(count / 1000).toFixed(1).replace('.0', '')}k`;
+  const many = (count, word) => `${short(count)} ${count === 1 ? word : word === 'reply' ? 'replies' : `${word}s`}`;
+
+  // The model: the posts, and what the member looks at now.
+  let posts = [], view = {}, current = '', loaded = 0, menu_post = '';
+  const new_view = () => ({ page: 'feed', post: '', note: '', top: 0 });
+  const post_of = id => posts.find(post => post.id === id);
+  const open_post = () => post_of(view.post);
+  function state_of() {
+    if (view.page === 'post') return view.note === 'reply' ? 'reply-sent' : 'post';
+    if (!posts.length) return 'empty';
+    if (view.note === 'posted') return 'posted';
+    if (posts.some(post => post.open)) return 'text-open';
+    return posts.some(post => post.liked) ? 'liked' : 'feed';
+  }
+  // The kit motions. A motion that ends leaves no style on its element, also with reduced motion.
+  const play_motion = (element, name) => window.sketch.motion(element, name).then(() => {
+    element.sketchMotion?.cancel();
+    ['opacity', 'transform', 'translate'].forEach(property => element.style.removeProperty(property));
+  }).catch(() => {});
+
+  // The counts of a post. The reply button of a row opens the page of the post, because the reply field is there.
+  const acts = post => `<div class="feed_acts">
+      <button class="feed_act" type="button" aria-label="Reply, ${many(post.replies, 'reply')}" data-reply><i data-icon="comment"></i><span>${short(post.replies)}</span></button>
+      <button class="feed_act" type="button" aria-pressed="${Boolean(post.reposted)}" aria-label="Repost, ${many(post.reposts, 'repost')}" data-repost><i data-glyph="repost"></i><span>${short(post.reposts)}</span></button>
+      <button class="feed_act" type="button" aria-pressed="${Boolean(post.liked)}" aria-label="Like, ${many(post.likes, 'like')}" data-like><i data-glyph="heart"></i><span>${short(post.likes)}</span></button>
+      <span class="feed_act" role="img" aria-label="${many(post.views, 'view')}"><i data-glyph="views"></i>${short(post.views)}</span>
+      <button class="feed_act" type="button" aria-label="Share" data-sketch-toast="Link copied"><i data-icon="upload"></i></button>
+    </div>`;
+  const media = post => !post.media ? '' : post.media === 'Picture'
+    ? '<div class="sketch-placeholder feed_media" role="img" aria-label="Picture"><span>Picture</span></div>'
+    : `<div class="sketch-placeholder feed_media" role="group" aria-label="Video, 48 seconds"><button class="sketch-icon-button feed_play" type="button" aria-label="${post.playing ? 'Pause the video' : 'Play the video'}" data-play><i data-glyph="${post.playing ? 'pause' : 'play'}"></i></button><span class="feed_length">0:48</span></div>`;
+  const avatar = one => `<span class="sketch-avatar${one.group ? ' square' : ''}" aria-hidden="true">${safe(initials(one.author))}</span>`;
+  const more_button = one => `<button class="sketch-icon-button" type="button" aria-label="Actions for the post of ${safe(one.author)}" data-sketch-popover="feed_menu"><i data-icon="more"></i></button>`;
+  const row = post => `<li class="feed_post" data-row="${post.id}">
+      <a class="feed_open" href="#post" aria-label="Open the post of ${safe(post.author)}" data-show-post></a>
+      ${avatar(post)}
+      <div class="feed_body">
+        ${post.pinned ? '<div class="feed_line"><p class="feed_pin"><i data-glyph="pin"></i>Pinned</p></div>' : ''}
+        <div class="feed_line"><b>${safe(post.author)}</b><span class="sketch-muted">${age(post.age)}</span>${more_button(post)}</div>
+        <p${post.long && !post.open ? ' class="feed_cut"' : ''}>${safe(post.text)}</p>
+        ${post.long ? `<button class="feed_more" type="button" aria-expanded="${Boolean(post.open)}" data-text>${post.open ? 'Show less<i data-icon="chevron-up"></i>' : 'Show more<i data-icon="chevron-down"></i>'}</button>` : ''}
+        ${media(post)}
+        ${acts(post)}
+      </div>
+    </li>`;
+  const reply_row = reply => `<li class="feed_post feed_reply">
+      ${avatar(reply)}
+      <div class="feed_body">
+        <div class="feed_line"><b>${safe(reply.author)}</b><span class="sketch-muted">${age(reply.age)}</span></div>
+        <p>${safe(reply.text)}</p>
+        <div class="feed_acts"><button class="feed_act" type="button" aria-pressed="${Boolean(reply.liked)}" aria-label="Like, ${many(reply.likes, 'like')}" data-like-reply><i data-glyph="heart"></i><span>${short(reply.likes)}</span></button></div>
+      </div>
+    </li>`;
+  // A post has its first replies. The other replies load in groups of 5.
+  function thread_of(post) {
+    if (!post.thread) post.thread = Array.from({ length: Math.min(3, post.replies) }, (unused, index) => { const [author, text] = more_replies[index % more_replies.length]; return { author, text, age: Math.max(1, Math.round(post.age * (index + 1) / 5)), likes: index }; });
+    return post.thread;
+  }
+
+  function draw_row(post) {
+    const old = rows.querySelector(`[data-row="${post.id}"]`);
+    if (old) old.outerHTML = row(post);
+    initSketch();
+    return rows.querySelector(`[data-row="${post.id}"]`);
+  }
+  function draw_feed() {
+    rows.querySelectorAll('.feed_post').forEach(one => one.remove());
+    sentinel.insertAdjacentHTML('beforebegin', posts.map(row).join(''));
+    initSketch();
+  }
+  function draw_page() {
+    const post = open_post(), thread = thread_of(post);
+    part('page_title').textContent = `Post of ${post.author}`;
+    part('page_post').innerHTML = `
+      <div class="sketch-row">${avatar(post)}<b>${safe(post.author)}</b><span class="sketch-muted">${age(post.age)}</span><span class="sketch-spacer"></span>${more_button(post)}</div>
+      <p class="feed_page_text">${safe(post.text)}</p>
+      ${media(post)}
+      ${acts(post)}`;
+    reply_text.setAttribute('aria-label', `Reply to ${post.author}`);
+    part('replies').innerHTML = thread.map(reply_row).join('');
+    [...part('replies').children].forEach((one, index) => { one.reply = thread[index]; });
+    part('no_replies').hidden = post.replies > 0;
+    part('more_replies').hidden = post.replies <= thread.length;
+    initSketch();
+  }
+  // show puts the state of the model in the address and shows the feed or the page of the post.
+  function show() {
+    const state = state_of();
+    current = state;
+    markers.forEach(marker => { marker.hidden = marker.dataset.state !== state; });
+    if (location.hash.slice(1) !== state && (location.hash || state !== states[0])) location.hash = state;
+    part('feed').hidden = view.page === 'post';
+    part('page').hidden = view.page !== 'post';
+    part('none').hidden = posts.length > 0;
+    rows.hidden = !posts.length;
+    app.querySelector('[data-send-post]').disabled = !new_text.value.trim();
+    app.querySelector('[data-send-reply]').disabled = !reply_text.value.trim();
+  }
+  const fit = field => { field.style.height = 'auto'; field.style.height = field.value ? `${field.scrollHeight + field.offsetHeight - field.clientHeight}px` : ''; };
+
+  // The steps of the flow.
+  function go_to_post(id, to_reply) {
+    view = { page: 'post', post: id, note: '', top: scrollY };
+    reply_text.value = '';
+    fit(reply_text);
+    draw_page();
+    show();
+    scrollTo(0, 0);
+    play_motion(part('page'), 'move-in');
+    (to_reply ? reply_text : app.querySelector('[data-back]')).focus({ preventScroll: true });
+  }
+  function go_to_feed() {
+    const post = open_post(), top = view.top;
+    view = new_view();
+    const now = post && draw_row(post);
+    show();
+    scrollTo(0, top);
+    play_motion(part('feed'), 'layout');
+    (now?.querySelector('.feed_open') || new_text).focus({ preventScroll: true });
+  }
+  function send_post() {
+    const text = new_text.value.trim();
+    if (!text) return;
+    const post = { id: `own${Date.now()}`, author: me, age: 0, text, replies: 0, reposts: 0, likes: 0, views: 0 };
+    posts.splice(posts.filter(one => one.pinned).length, 0, post);
+    new_text.value = '';
+    fit(new_text);
+    view.note = 'posted';
+    draw_feed();
+    show();
+    const now = rows.querySelector(`[data-row="${post.id}"]`);
+    play_motion(now, 'layout');
+    now.querySelector('.feed_open').focus();
+    sketchToast('Post sent (sample)');
+  }
+  function send_reply() {
+    const post = open_post(), text = reply_text.value.trim();
+    if (!text) return;
+    thread_of(post).unshift({ author: me, age: 0, text, likes: 0 });
+    post.replies += 1;
+    view.note = 'reply';
+    reply_text.value = '';
+    fit(reply_text);
+    draw_page();
+    show();
+    play_motion(part('replies').firstElementChild, 'layout');
+    reply_text.focus();
+    sketchToast('Reply sent (sample)');
+  }
+  function load_replies() {
+    const post = open_post(), thread = thread_of(post), count = Math.min(5, post.replies - thread.length), last = thread.at(-1)?.age || 0;
+    for (let index = 0; index < count; index += 1) { const [author, text] = more_replies[(thread.length + 2) % more_replies.length]; thread.push({ author, text, age: Math.min(post.age, last + (index + 1) * 20), likes: 0 }); }
+    draw_page();
+    const now = [...part('replies').children].slice(-count);
+    now.forEach(one => play_motion(one, 'layout'));
+    (part('more_replies').hidden ? now[0].querySelector('button') : part('more_replies')).focus();
+  }
+  // A count button changes in its place, so the focus and the row stay.
+  function press(button, pressed, count, word) {
+    button.setAttribute('aria-pressed', pressed);
+    button.setAttribute('aria-label', `${word[0].toUpperCase()}${word.slice(1)}, ${many(count, word)}`);
+    button.lastElementChild.textContent = short(count);
+    play_motion(button, 'push');
+  }
+  function hide_post(id) {
+    const post = post_of(id);
+    if (view.page === 'post') go_to_feed();
+    const old = rows.querySelector(`[data-row="${id}"]`), next = old.nextElementSibling;
+    play_motion(old, 'dismiss').then(() => {
+      posts = posts.filter(one => one !== post);
+      old.remove();
+      show();
+      (next.querySelector('.feed_open') || new_text).focus({ preventScroll: true });
+    });
+    sketchToast('Post hidden. You see fewer posts of this kind (sample)');
+  }
+  // More posts load on their own when the reader reaches the mark at the end of the list. The feed has no end.
+  const at_end = new IntersectionObserver(entries => {
+    if (!entries[0].isIntersecting || sentinel.textContent || view.page !== 'feed' || !posts.length) return;
+    sentinel.textContent = 'Loading more posts';
+    setTimeout(() => {
+      sentinel.textContent = '';
+      const next = Array.from({ length: batch }, () => { const [author, text, replies, reposts, likes, views] = more_posts[loaded % more_posts.length]; loaded += 1; return { id: `more${loaded}`, author, group: author === 'City depot', age: 300 + loaded * 60, text, replies, reposts, likes, views }; });
+      posts.push(...next);
+      sentinel.insertAdjacentHTML('beforebegin', next.map(row).join(''));
+      initSketch();
+      next.forEach(post => play_motion(rows.querySelector(`[data-row="${post.id}"]`), 'layout'));
+      // The observer looks at the mark again. Without this, a tall screen that still shows the mark loads no more posts.
+      at_end.unobserve(sentinel);
+      at_end.observe(sentinel);
+    }, load_ms);
+  });
+
+  // A state that opens from its address shows a sample. The posts, the likes and the replies of the visit stay when the address changes.
+  // When they do not fit the state of the address, such as a like in the state "feed", the sample posts come back.
+  function load(state, fresh) {
+    if (fresh || !posts.length || state === 'empty') { posts = state === 'empty' ? [] : sample_posts(); loaded = 0; }
+    view = new_view();
+    new_text.value = reply_text.value = '';
+    posts.forEach(post => { post.open = false; });
+    if (state === 'text-open') post_of('times').open = true;
+    if (state === 'liked') { const post = post_of('alerts'); if (!post.liked) { post.liked = true; post.likes += 1; } }
+    if (state === 'posted') {
+      if (!posts.some(post => post.author === me)) posts.splice(1, 0, { id: 'own', author: me, age: 0, text: 'Line 7 stops at the new east stop from today. The old stop has a sign with the way.', replies: 0, reposts: 0, likes: 0, views: 0 });
+      view.note = 'posted';
+    }
+    if (state === 'post' || state === 'reply-sent') { view.page = 'post'; view.post = 'alerts'; }
+    if (state === 'reply-sent') {
+      const post = open_post(), thread = thread_of(post);
+      if (thread[0].author !== me) { thread.unshift({ author: me, age: 0, text: 'The second network is also slow at the east station.', likes: 0 }); post.replies += 1; }
+      view.note = 'reply';
+    }
+    if (state_of() !== state && !fresh) { load(state, true); return; }
+    draw_feed();
+    if (view.page === 'post') draw_page();
+    show();
+    scrollTo(0, 0);
+    at_end.unobserve(sentinel);
+    at_end.observe(sentinel);
+  }
+
+  document.addEventListener('click', event => {
+    const on = name => event.target.closest(`[data-${name}]`);
+    const in_row = event.target.closest('[data-row]'), post = in_row ? post_of(in_row.dataset.row) : open_post();
+    if (on('sketch-popover') && post) { menu_post = post.id; part('menu_mute').textContent = `Mute ${post.author}`; }
+    else if (on('show-post')) { event.preventDefault(); go_to_post(post.id); }
+    else if (on('back')) { event.preventDefault(); go_to_feed(); }
+    else if (on('reply')) { if (in_row) go_to_post(post.id, true); else reply_text.focus(); }
+    else if (on('like')) { post.liked = !post.liked; post.likes += post.liked ? 1 : -1; press(on('like'), post.liked, post.likes, 'like'); if (in_row) show(); }
+    else if (on('repost')) { post.reposted = !post.reposted; post.reposts += post.reposted ? 1 : -1; press(on('repost'), post.reposted, post.reposts, 'repost'); }
+    else if (on('like-reply')) { const reply = on('like-reply').closest('li').reply; reply.liked = !reply.liked; reply.likes += reply.liked ? 1 : -1; press(on('like-reply'), reply.liked, reply.likes, 'like'); }
+    else if (on('text')) { post.open = !post.open; const now = draw_row(post); show(); play_motion(now.querySelector('p:not(.feed_pin)'), 'layout'); now.querySelector('[data-text]').focus(); }
+    else if (on('play')) { post.playing = !post.playing; const box = on('play').closest('.feed_media'); box.outerHTML = media(post); initSketch(); (in_row || part('page_post')).querySelector('[data-play]').focus(); }
+    else if (on('send-post')) send_post();
+    else if (on('send-reply')) send_reply();
+    else if (on('more-replies')) load_replies();
+    else if (on('menu-act')) {
+      const act = on('menu-act').dataset.menuAct, target = post_of(menu_post);
+      if (act === 'hide') hide_post(menu_post);
+      else sketchToast(act === 'mute' ? `You see no more posts of ${target.author} (sample)` : 'Report sent (sample)');
+    }
+  });
+  app.addEventListener('input', event => {
+    if (event.target === new_text) { fit(new_text); app.querySelector('[data-send-post]').disabled = !new_text.value.trim(); }
+    if (event.target === reply_text) { fit(reply_text); app.querySelector('[data-send-reply]').disabled = !reply_text.value.trim(); }
+  });
+  // A sandboxed frame does not send the submit event. So each button and each key calls its code direct.
+  app.addEventListener('submit', event => event.preventDefault());
+  app.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' || !(event.metaKey || event.ctrlKey)) return;
+    if (event.target === new_text) { event.preventDefault(); send_post(); }
+    if (event.target === reply_text) { event.preventDefault(); send_reply(); }
+  });
+  // The menu of a post moves with its post when the page scrolls.
+  document.addEventListener('scroll', () => {
+    const trigger = app.querySelector('[data-sketch-popover][aria-expanded="true"]'), menu = document.getElementById('feed_menu');
+    if (!trigger || menu.hidden) return;
+    const box = trigger.getBoundingClientRect(), wide = menu.offsetWidth, tall = menu.offsetHeight;
+    const below = box.bottom + 8, above = box.top - tall - 8;
+    menu.style.top = `${Math.max(8, Math.min(below + tall > innerHeight - 8 && above > 8 ? above : below, innerHeight - tall - 8))}px`;
+    menu.style.left = `${Math.max(8, Math.min(box.left + wide > innerWidth - 8 ? box.right - wide : box.left, innerWidth - wide - 8))}px`;
+  }, true);
+  // The address changed by the member, or by the Back button of the browser.
+  addEventListener('hashchange', () => { const state = location.hash.slice(1); if (state !== current) load(states.includes(state) ? state : states[0], false); });
+  load(states.includes(location.hash.slice(1)) ? location.hash.slice(1) : states[0], true);
+})();
+</script>
+</body>
+</html>
