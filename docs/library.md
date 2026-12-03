@@ -1,6 +1,6 @@
 # Pattern library
 
-The library has 160 patterns in 14 categories. A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation.
+The library has 158 patterns in 14 categories. A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation.
 
 Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits the screen. A pattern value is a proposal to the designer, not a design-system token.
 
@@ -44,9 +44,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`communication/answer-excerpt`](../library/communication/answer-excerpt/) | a question forum with long threads, where a reader gets the accepted answer directly under the question and does not read each comment. |
 | [`communication/answered-mark`](../library/communication/answered-mark/) | a question forum where a reader wants to know first if a question has an accepted answer, and who gave it. |
 | [`communication/app-in-a-chat`](../library/communication/app-in-a-chat/) | an assistant that puts a small working app into a conversation. Use it when a person does a short task in an app without leaving the chat, and a longer task needs the whole screen. |
-| [`communication/assistant-dock`](../library/communication/assistant-dock/) | a business tool with an assistant that answers questions about the person's own data. The assistant is a small window on each page, so a question does not take the person away from the page. |
-| [`communication/assistant-history`](../library/communication/assistant-history/) | an assistant where a person starts many short conversations and sometimes needs an old answer again. One button of the assistant page opens the past conversations with a search, and the page keeps its place. |
-| [`communication/assistant-page`](../library/communication/assistant-page/) | a business tool with an assistant that answers questions about the person's own data and does commands. The assistant has its own page for long work, and the empty page gives the person one clear place to start. |
+| [`communication/assistant`](../library/communication/assistant/) | a business tool with an assistant that answers questions about the person's own data and does commands. One conversation shows as a full page for long work, and as a small window on each other page for a short question. |
 | [`communication/channel-thread-panel`](../library/communication/channel-thread-panel/) | a team chat with busy channels, where a person sees which message has a thread, reads its last reply without leaving the channel, and reads and answers the thread while the channel keeps its place. |
 | [`communication/chat-list`](../library/communication/chat-list/) | a phone app where a person picks one chat from all their chats, or finds a chat by its text. |
 | [`communication/comment-row`](../library/communication/comment-row/) | a product where members write comments on a post or a question, and a reader sees who wrote each comment, when, and with which role. |
