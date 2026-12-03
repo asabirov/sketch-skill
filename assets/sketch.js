@@ -379,7 +379,12 @@
       Object.entries(end).forEach(([property, value]) => { element.style[property] = value; });
       return Promise.resolve();
     }
-    element.sketchMotion = element.animate(keyframes, {duration, easing, fill: 'forwards'});
+    /* CSS applies the easing to each pair of keyframes, so copy it onto each keyframe and keep the
+       whole animation linear. This gives a motion with three keyframes, such as push, the same
+       timing in the script as in its CSS class. */
+    const eased = keyframes.map((keyframe, index) =>
+      index < keyframes.length - 1 ? { ...keyframe, easing } : keyframe);
+    element.sketchMotion = element.animate(eased, { duration, easing: 'linear', fill: 'forwards' });
     return element.sketchMotion.finished;
   };
 

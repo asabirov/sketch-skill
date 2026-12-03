@@ -63,3 +63,10 @@ class MotionLibraryTest(unittest.TestCase):
             self.css,
         )
         self.assertNotIn("transform: translateY(24px)", self.css)
+
+    def test_easing_applies_to_each_keyframe_interval(self):
+        # CSS applies the timing function to each pair of keyframes, so the script
+        # copies the easing onto each keyframe and keeps the whole animation linear.
+        self.assertIn("{ ...keyframe, easing }", self.js)
+        self.assertIn("index < keyframes.length - 1", self.js)
+        self.assertIn("easing: 'linear'", self.js)
