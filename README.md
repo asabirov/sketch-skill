@@ -84,7 +84,7 @@ The library has 168 patterns in 15 categories. Each pattern holds a record, its 
 | Account | 7 | Sign-up, waitlist, OAuth consent |
 | Analytics | 15 | Reports, dashboards, totals and charts |
 | Communication | 29 | Chats, feeds, threads, replies and reactions |
-| Data | 24 | Lists, catalogs, tables, panes and their parts |
+| Data | 25 | Lists, catalogs, tables, panes and their parts |
 | Docs | 5 | Help centre and API references |
 | Layouts | 2 | App frame and task page |
 | Marketing | 23 | Public pages, previews and price tables |
@@ -95,7 +95,7 @@ The library has 168 patterns in 15 categories. Each pattern holds a record, its 
 | Pickers | 4 | Method choice and record picker |
 | Profile | 4 | Member, portfolio and character pages |
 | Settings | 19 | Settings page and its sections |
-| Tasks | 5 | Task form, task steps and their parts |
+| Tasks | 4 | Task form, task steps and their parts |
 
 ## Run and verify
 

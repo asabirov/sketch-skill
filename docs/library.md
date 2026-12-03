@@ -86,6 +86,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`data/fact-cards`](../library/data/fact-cards/) | a team product where a member scans many records by their main numbers, and then opens one record. |
 | [`data/filter-bar`](../library/data/filter-bar/) | a long list of payments, where a person narrows the list by date, by words or by amount, and sometimes by a less common field. |
 | [`data/filterable-list`](../library/data/filterable-list/) | a business tool that asks its people for small actions, such as an approval, a missing receipt or a document to sign. One page lists each action that waits for this person, with its due date. |
+| [`data/form-add-rows`](../library/data/form-add-rows/) | rows that a person adds and removes in a form, with a total below them. |
 | [`data/kanban`](../library/data/kanban/) | a team product where a member compares the groups of its records, such as the stages, and then opens one record. |
 | [`data/leaderboard`](../library/data/leaderboard/) | a team product where a member compares many records by their rank in one number, and then opens one record. |
 | [`data/list-with-pane`](../library/data/list-with-pane/) | a product that gives payment cards to the people of a business, where a cardholder or an admin checks one card: its spend against its limit, its number, and the controls to freeze it or change the limit. |
@@ -243,7 +244,6 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | --- | --- |
 | [`tasks/edit-dialog`](../library/tasks/edit-dialog/) | a small window that changes one value, with one field, Cancel, Save and one error line. |
 | [`tasks/form-with-live-preview`](../library/tasks/form-with-live-preview/) | a product that lets a business ask its customers for money, where a person writes an invoice and must see the document, the page that the payer opens and the e-mail before anything is sent. |
-| [`tasks/line-items`](../library/tasks/line-items/) | rows that a person adds and removes in a form, with a total below them. |
 | [`tasks/task-form`](../library/tasks/task-form/) | a customer portal of a support team, where a customer sends a new ticket with a subject, a description and a few fields that the team chose, and sees help articles before the customer sends it. |
 | [`tasks/task-steps`](../library/tasks/task-steps/) | a payment to another party, where a person must set the method, the amount, the date and the notes, and check each fact before the money leaves. |
 

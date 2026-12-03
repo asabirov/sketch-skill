@@ -1,4 +1,4 @@
-# Line items
+# Form add rows
 
 Captured: 2026-12-02, recorded by an agent from the record of `tasks/form-with-live-preview`. The agent read no new page.
 Best for: rows that a person adds and removes in a form, with a total below them.

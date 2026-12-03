@@ -10,7 +10,7 @@
 - A browser test in headless Chromium checks the day grid scroller, and the library check in CI runs it. The `focused` state takes its focus only after the kit hides the other states, so the first Tab in another state goes to the grid.
 - The pattern [`data/bulk-action-bar`](library/data/bulk-action-bar/sketch.html) covers a bar for the selected rows of a list, with one picker for each field, Duplicate, Archive, Delete and More.
 - The pattern [`data/table-pager`](library/data/table-pager/sketch.html) covers a pager under a table, with the total, and Previous page and Next page.
-- 7 small patterns have a record, a sketch and transitions: [`navigation/side-list`](library/navigation/side-list/sketch.html), [`navigation/top-bar`](library/navigation/top-bar/sketch.html), [`layouts/task-page`](library/layouts/task-page/sketch.html), [`tasks/edit-dialog`](library/tasks/edit-dialog/sketch.html), [`tasks/line-items`](library/tasks/line-items/sketch.html), [`data/date-range-picker`](library/data/date-range-picker/sketch.html) and [`analytics/usage-meter`](library/analytics/usage-meter/sketch.html).
+- 7 small patterns have a record, a sketch and transitions: [`navigation/side-list`](library/navigation/side-list/sketch.html), [`navigation/top-bar`](library/navigation/top-bar/sketch.html), [`layouts/task-page`](library/layouts/task-page/sketch.html), [`tasks/edit-dialog`](library/tasks/edit-dialog/sketch.html), [`data/form-add-rows`](library/data/form-add-rows/sketch.html), [`data/date-range-picker`](library/data/date-range-picker/sketch.html) and [`analytics/usage-meter`](library/analytics/usage-meter/sketch.html).
 
 ### Changed
 
