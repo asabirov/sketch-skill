@@ -143,18 +143,24 @@ body[data-sketch] { display: flex; flex-direction: column; height: 100%; overflo
     return list.every(name => name[0] !== '!' || !shown.includes(name.slice(1))) && (!wanted.length || wanted.some(name => shown.includes(name)));
   };
   const parts_of = block => (block.dataset.show || '').split(' ');
+  const wide = matchMedia('(min-width: 736px)');
   document.querySelectorAll('[data-screen]').forEach((block, index) => {
     const copy = document.getElementById(block.dataset.screen).content.cloneNode(true);
-    const shown = parts_of(block);
     ['id', 'for', 'name', 'aria-controls', 'aria-labelledby', 'aria-describedby'].forEach(name =>
       copy.querySelectorAll(`[${name}]`).forEach(node => node.setAttribute(name, `s${index}_${node.getAttribute(name)}`)));
-    copy.querySelectorAll('[data-part]').forEach(part => {
-      const spec = part.dataset.part;
-      const persistent = spec.split(' ').filter(Boolean).every(name => name.startsWith('!'));
-      part.hidden = (matchMedia('(min-width: 736px)').matches && persistent) ? false : !has_part(shown, spec);
-    });
     block.append(copy);
   });
+  /* A part shows or hides with the state and the breakpoint. The breakpoint can change after the load, so the parts are applied again on each change. */
+  const apply_parts = () => {
+    document.querySelectorAll('[data-screen] [data-part]').forEach(part => {
+      const block = part.closest('[data-screen]');
+      const spec = part.dataset.part;
+      const persistent = spec.split(' ').filter(Boolean).every(name => name.startsWith('!'));
+      part.hidden = (wide.matches && persistent) ? false : !has_part(parts_of(block), spec);
+    });
+  };
+  apply_parts();
+  wide.addEventListener('change', apply_parts);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const shown_block = () => document.querySelector('[data-state]:not([hidden]) [data-screen]');
   /* A move plays one transition of transitions.json. play adds the class that holds the animation, and takes it away at the end. */

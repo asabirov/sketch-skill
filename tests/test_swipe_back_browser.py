@@ -84,6 +84,21 @@ class SwipeBackBrowserTest(unittest.TestCase):
                     else:
                         expect(screen).to_be_hidden()
 
+    def test_a_resize_updates_the_visible_screens(self):
+        # At a phone width only the detail shows. A resize to a wide window
+        # shows the list beside it, and a resize back hides the list again.
+        page, section = self.open("detail", 390)
+        chats = self.screen(section, "Chats")
+        detail = self.screen(section, "Mara Lind")
+        expect(chats).to_be_hidden()
+        expect(detail).to_be_visible()
+        page.set_viewport_size({"width": 1280, "height": 844})
+        expect(chats).to_be_visible()
+        expect(detail).to_be_visible()
+        page.set_viewport_size({"width": 390, "height": 844})
+        expect(chats).to_be_hidden()
+        expect(detail).to_be_visible()
+
 
 if __name__ == "__main__":
     unittest.main()

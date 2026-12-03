@@ -15,6 +15,7 @@
 
 ### Changed
 
+- In the pattern [`navigation/swipe-back`](library/navigation/swipe-back/sketch.html), the visible screens update when the window crosses the 736 px breakpoint, in each direction, and a browser test checks the resize.
 - The library check reads the variations that are top-level bullets and the variations that are `###` subsections. It requires the file that each `File:` line names, even when that file has no states, and it flags a `sketch-*.html` file in a pattern with no variations.
 - In the pattern [`navigation/site-mega-menu`](library/navigation/site-mega-menu/sketch-drilldown.html), the phone menu keeps its Menu, Product, Back, Close and Escape controls, and a browser test checks them.
 - The pattern library is restructured into 14 categories by job: 160 patterns (was 86 in 9 categories). Each old name maps to its new name in `scripts/name_map.json`. The template library has 37 templates in 18 categories (was 48 in 23), and each template now has a `Patterns` line.
