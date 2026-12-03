@@ -1,6 +1,6 @@
 """Browser checks of the notification patterns, in the headless Chromium of Playwright.
 
-These cover the six findings of the first review of PR 93, and the nine findings of the second review.
+These cover the six findings of the first review of PR 93, the nine findings of the second review, and the two findings of the third review.
 Each sketch keeps one list of records, and each state draws itself from that list. The tests of the second
 review change a record in one state and read the result in another state.
 
@@ -9,6 +9,7 @@ Without Playwright or its browser, these tests skip. With REQUIRE_BROWSER_TESTS=
 """
 import os
 import pathlib
+import re
 import unittest
 
 try:
@@ -50,10 +51,12 @@ class NotificationPatternsBrowserTest(unittest.TestCase):
         cls.browser.close()
         cls.playwright.stop()
 
-    def open(self, url, state):
+    def open(self, url, state, clock=False):
         context = self.browser.new_context(viewport={"width": 390, "height": 844})
         self.addCleanup(context.close)
         page = context.new_page()
+        if clock:
+            page.clock.install()
         self.errors = []
         page.on("pageerror", lambda error: self.errors.append(str(error)))
         page.goto(f"{url}#{state}")
@@ -319,6 +322,56 @@ class NotificationPatternsBrowserTest(unittest.TestCase):
         expect(done.locator(".panel_list > li")).to_have_count(0)
         expect(done.locator(".panel_bell")).to_have_attribute("aria-label", "Notifications")
         self.assertEqual(self.errors, [])
+
+    # The third review of PR 93.
+    def test_third_review_finding_1_a_row_marked_unread_stays_unread_when_all_read_reopens(self):
+        page = self.open(INBOX, "panel-open")
+        section = page.locator('section[data-state="panel-open"]')
+        section.locator('[data-menu="more"]').click()
+        section.locator('.inbox_menu[data-name="more"] [data-act="read-all"]').click()
+        all_read = page.locator('section[data-state="all-read"]')
+        expect(all_read).to_be_visible()
+        self.act_on_row(all_read, "plan", "Mark as unread")
+        expect(all_read.locator(".inbox_count")).to_have_text("1")
+        page.keyboard.press("Escape")
+        closed = page.locator('section[data-state="closed-read"]')
+        expect(closed).to_be_visible()
+        closed.locator(".inbox_button").click()
+        reopened = page.locator('section[data-state="all-read"]')
+        expect(reopened).to_be_visible()
+        expect(reopened.locator('.inbox_row[data-id="plan"]')).not_to_have_class(re.compile(r"\bis-read\b"))
+        expect(reopened.locator('.inbox_row[data-id="nord"]')).to_have_class(re.compile(r"\bis-read\b"))
+        expect(reopened.locator(".inbox_count")).to_be_visible()
+        expect(reopened.locator(".inbox_count")).to_have_text("1")
+        self.assertEqual(self.errors, [])
+
+    def archive_invoice_1042(self, page):
+        page.locator('section[data-state="none"] li', has_text="Invoice 1042").get_by_role("button", name="Archive").click()
+        undo = page.locator('section[data-state="undo"]')
+        expect(undo).to_be_visible()
+        return undo
+
+    def assert_stack_without_the_archived_toast(self, page, undo):
+        undo.get_by_role("button", name="Copy link").click()
+        stack = page.locator('section[data-state="stack"]')
+        expect(stack).to_be_visible()
+        expect(stack.locator(".toast_was_front")).to_be_hidden()
+        expect(stack.locator(".toast_count")).to_have_text("+1")
+        self.assertEqual(self.errors, [])
+
+    def test_third_review_finding_2_a_toast_closed_outside_the_stack_stays_closed(self):
+        page = self.open(TOAST, "none")
+        undo = self.archive_invoice_1042(page)
+        undo.get_by_role("button", name="Close").click()
+        expect(undo.locator(".toast_note")).to_be_hidden()
+        self.assert_stack_without_the_archived_toast(page, undo)
+
+    def test_third_review_finding_2_a_toast_that_times_out_stays_closed(self):
+        page = self.open(TOAST, "none", clock=True)
+        undo = self.archive_invoice_1042(page)
+        page.clock.run_for(11000)
+        expect(undo.locator(".toast_note")).to_be_hidden()
+        self.assert_stack_without_the_archived_toast(page, undo)
 
     def test_a_paused_off_channel_keeps_its_off_status(self):
         page = self.open(SETTINGS, "overview")
