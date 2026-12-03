@@ -45,6 +45,35 @@ Related: `analytics/report-controls` sets the range and the direction. `analytic
 - Touch screen: a tap on a period shows its tooltip. The bars and the points are not the targets. The whole period is.
 - Colour: the source marks the series by colour. The sketch uses a filled bar and a lighter bar, a solid line and a dashed line, and round and square points, and names each in the key.
 
+## Variations
+
+### `projected-line` — Net line with projected months
+
+Scenario: a person plans the next 3 months, and needs to see where the net cash flow goes after today. This sentence is for the owner to confirm.
+
+#### States
+
+- `projected-line`: the net cash flow of each month as one line, with zero in the middle of the scale. The line is solid to the month of today, and that month has the note "to date". After it, the line is dashed, each point has a dashed outline, and each month has the note "proj.". The value of the last projected month stands above its point, with "~" before it. 2 totals stand above the chart: the net of the months to today, and the projected net with "~". A key names the solid line "Actual" and the dashed line "Projected". This view has no group button and no switch. Opens on: the address of the page.
+- `projected-line-hover`: a projected month has a ground and the tooltip. Its first row has the note "proj.", and each value has "~". Opens on: the pointer on a period.
+
+#### Transitions
+
+- The chart fades in (opacity), 300 ms, ease-out, and its points grow from nothing (scale) in 160 ms, ease-out, about 153 ms apart. These are the values of the base views. estimated, because no source shows this view.
+- `projected-line` to `projected-line-hover`. Trigger: the pointer on a period. Moves: nothing. The ground and the tooltip show at once.
+
+#### Hard Cases
+
+- No projected month: the line is solid to its end, and the key has only "Actual".
+- A projected value outside the scale: the scale grows to the largest value, actual or projected, so no point leaves the chart.
+- Narrow screen: at 390 px the 2 totals wrap, and each month keeps its name and its note on 2 lines.
+- Colour: the projected part differs by its dashed line, its dashed points, the note "proj." and the "~", not by a colour.
+
+#### Notes
+
+- The projected part is drawn as in the template `templates/chart/line-over-time.html`: a dashed line that starts at the point of today.
+- Say how the product makes the projection next to the chart. The sketch does not draw that text.
+- The months and the amounts are sample content.
+
 ## Notes
 
 - Money in above the zero line and money out below it, with the net as a line, answers "did this month earn or burn money" at one look.
