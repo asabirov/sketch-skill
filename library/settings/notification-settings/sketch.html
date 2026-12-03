@@ -19,14 +19,35 @@
   [data-sketch] .sketch-main :is(a, button).settings_channel { display: flex; flex: 1; align-items: center; gap: 16px; min-height: 44px; padding: 0; background: none; border: 0; text-align: left; text-decoration: none; cursor: pointer; }
   [data-sketch] .settings_channel > span { display: grid; flex: 1; min-width: 0; }
   [data-sketch] .sketch-main a.settings_back { justify-self: start; margin-left: 4px; }
-  /* One column with no app shell. The overview has a search field, a card of channels and a card of news switches.
-     The page of a channel has a back link, a card for the channel, a card for its hours and one card for each group of events. */
-  [data-sketch] .sketch-main.settings_column { max-width: 640px; padding-block: 24px 64px; }
-  [data-sketch] .settings_groups { display: grid; gap: 12px; }
-  [data-sketch] .settings_groups h1 { margin: 0 16px 4px; font-size: 26px; }
+  /* No app shell. The list has a search field, a card of channels and a card of news switches.
+     The page of a channel has a card for the channel, a card for its hours and one card for each group of events.
+     Below 900 px there is one column: the list, or the page of one channel with a back link above its name.
+     From 900 px the list and the page are side by side, as the list of sections and the open section of settings/settings. */
+  [data-sketch] .sketch-main.settings_split { gap: 12px 40px; max-width: 640px; padding-block: 24px 64px; }
+  [data-sketch] .settings_split > h1 { margin: 0 16px 4px; font-size: 26px; }
+  [data-sketch] .settings_groups { display: grid; gap: 12px; align-content: start; min-width: 0; }
+  [data-sketch] .settings_head h2 { margin: 0 16px 4px; font-size: 26px; }
+  @media (max-width: 899px) {
+    [data-sketch] [data-screen][data-show~="list"] .settings_page, [data-sketch] [data-screen]:not([data-show~="list"]) .settings_list { display: none; }
+    /* On the page of a channel, the name of the channel is the title in view. The title of the settings stays for a screen reader. */
+    [data-sketch] [data-screen]:not([data-show~="list"]) .settings_split > h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  }
+  @media (min-width: 900px) {
+    [data-sketch] .sketch-main.settings_split { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); align-items: start; max-width: 1120px; }
+    [data-sketch] .settings_split > h1 { grid-column: 1 / -1; }
+    /* The list is in view, so the page needs no back link. The name of the channel is smaller than the title of the settings. */
+    [data-sketch] .sketch-main a.settings_back { display: none; }
+    [data-sketch] .settings_head h2 { font-size: 20px; }
+    /* The row of the open channel has a fill, as the open section of settings/settings. */
+    [data-sketch] .settings_card .sketch-list > .settings_row:has([aria-current]) { background: var(--sketch-wash); box-shadow: -12px 0 0 var(--sketch-wash), 12px 0 0 var(--sketch-wash); }
+  }
+  /* The shorter side stays in view while the longer side scrolls. */
+  @media (min-width: 900px) and (min-height: 700px) {
+    [data-sketch] .settings_split > .settings_groups { position: sticky; top: 24px; }
+  }
   [data-sketch] .settings_group_head { display: grid; gap: 4px; padding: 20px 16px 0; }
-  [data-sketch] .settings_group_head :is(h2, p) { margin: 0; }
-  [data-sketch] .settings_group_head h2 { font-size: 17px; }
+  [data-sketch] .settings_group_head :is(h2, h3, p) { margin: 0; }
+  [data-sketch] .settings_group_head :is(h2, h3) { font-size: 17px; }
   [data-sketch] .settings_card .settings_row p { font-size: 14px; color: var(--sketch-muted); }
   [data-sketch] .settings_status, [data-sketch] .settings_saved { font-size: 14px; }
   [data-sketch] .settings_saved { flex: none; }
@@ -73,7 +94,7 @@
   [data-sketch] .settings_lead { margin: 0 16px 8px; }
   [data-sketch] .settings_about { font-size: 14px; color: var(--sketch-muted); }
   [data-sketch] .settings_from legend { padding: 20px 16px 12px; }
-  [data-sketch] .settings_from h2 { margin: 0; font-size: 17px; }
+  [data-sketch] .settings_from h3 { margin: 0; font-size: 17px; }
   [data-sketch] .settings_from .sketch-choice { margin: 0 -12px; }
   [data-sketch] .settings_from .settings_saved { margin-left: auto; }
 
@@ -147,13 +168,13 @@
 <body data-sketch>
 
 <section data-state="overview">
-  <div data-screen="base_settings"></div>
+  <div data-screen="base_settings" data-show="list page"></div>
 </section>
 <section data-state="find">
-  <div data-screen="base_settings" data-typed="repl"></div>
+  <div data-screen="base_settings" data-show="list page" data-typed="repl"></div>
 </section>
 <section data-state="find-none">
-  <div data-screen="base_settings" data-typed="replzz"></div>
+  <div data-screen="base_settings" data-show="list page" data-typed="replzz"></div>
 </section>
 <section data-state="channel">
   <div data-screen="base_settings" data-show="page"></div>
@@ -175,25 +196,25 @@
 </section>
 
 <section data-state="by-event-overview">
-  <div data-screen="by_event_settings"></div>
+  <div data-screen="by_event_settings" data-show="list"></div>
 </section>
 <section data-state="by-event-event">
-  <div data-screen="by_event_settings" data-show="page"></div>
+  <div data-screen="by_event_settings"></div>
 </section>
 <section data-state="by-event-channel-off">
-  <div data-screen="by_event_settings" data-show="page eventoff"></div>
+  <div data-screen="by_event_settings" data-show="eventoff"></div>
 </section>
 <section data-state="by-event-all-off">
-  <div data-screen="by_event_settings" data-show="page eventoff off"></div>
+  <div data-screen="by_event_settings" data-show="eventoff off"></div>
 </section>
 <section data-state="by-event-from-choice">
-  <div data-screen="by_event_settings" data-show="page follows"></div>
+  <div data-screen="by_event_settings" data-show="follows"></div>
 </section>
 <section data-state="by-event-channel-unavailable">
-  <div data-screen="by_event_settings" data-show="page blocked"></div>
+  <div data-screen="by_event_settings" data-show="blocked"></div>
 </section>
 <section data-state="by-event-save-error">
-  <div data-screen="by_event_settings" data-show="page error"></div>
+  <div data-screen="by_event_settings" data-show="error"></div>
 </section>
 
 <section data-state="by-group-overview" data-template="by_group_settings"></section>
@@ -206,18 +227,20 @@
 <section data-state="by-group-address-error" data-template="by_group_settings" data-back="by-group-overview"></section>
 
 <!-- A search field, a list of channels and the switches for news. Each channel row says what the channel sends and
-     opens the page of that channel. The page has the channel switch, the format, the hours and each kind of event in its group. -->
+     opens the page of that channel. The page has the channel switch, the format, the hours and each kind of event in its group.
+     Each state holds the list and one page. A state with the part "list" shows the list on a narrow screen, and each other state shows the page.
+     The by-event template has no part "page", because each of its states shows the full page of the kind. -->
 <template id="base_settings">
-<main class="sketch-main settings_column">
-  <div class="settings_groups" data-part="!page !blocked" data-overview>
-    <h1>Notifications</h1>
+<main class="sketch-main settings_split">
+  <h1>Notifications</h1>
+  <div class="settings_groups settings_list" data-overview>
     <input class="sketch-input settings_find" type="search" aria-label="Find a setting" placeholder="Find a setting" data-find>
     <div class="settings_groups" data-find-group>
       <div class="settings_group_head"><h2>Channels</h2><p>Each event still shows in the app.</p></div>
       <div class="sketch-frame settings_card"><ul class="sketch-list">
-        <li class="settings_row"><a class="settings_channel" href="#channel-unavailable"><span><b>Desktop push</b><span class="settings_status">Needs the desktop app</span></span><i data-icon="chevron-right"></i></a></li>
-        <li class="settings_row"><button class="settings_channel" type="button" data-sketch-toast="This sample opens the page of Email only"><span><b>Phone push</b><span class="settings_status">On for each event</span></span><i data-icon="chevron-right"></i></button></li>
         <li class="settings_row"><a class="settings_channel" href="#channel" data-summary-row><span><b>Email</b><span class="settings_status" data-summary>On for each event</span></span><i data-icon="chevron-right"></i></a></li>
+        <li class="settings_row"><button class="settings_channel" type="button" data-sketch-toast="This sample opens the page of Email only"><span><b>Phone push</b><span class="settings_status">On for each event</span></span><i data-icon="chevron-right"></i></button></li>
+        <li class="settings_row"><a class="settings_channel" href="#channel-unavailable" data-blocked-row><span><b>Desktop push</b><span class="settings_status">Needs the desktop app</span></span><i data-icon="chevron-right"></i></a></li>
         <li class="settings_row"><button class="settings_channel" type="button" data-sketch-toast="This sample opens the page of Email only"><span><b>Chat app</b><span class="settings_status">Off</span></span><i data-icon="chevron-right"></i></button></li>
       </ul></div>
     </div>
@@ -235,11 +258,11 @@
     </div>
     <p class="settings_none" role="status" data-none hidden></p>
   </div>
-  <div class="settings_groups" data-part="page blocked" data-channel>
+  <div class="settings_groups settings_page" data-channel>
     <div class="settings_head">
       <a class="settings_back" href="#overview"><i data-icon="chevron-left"></i>Notifications</a>
-      <h1 data-part="page">Email</h1>
-      <h1 data-part="blocked">Desktop push</h1>
+      <h2 data-part="page">Email</h2>
+      <h2 data-part="blocked">Desktop push</h2>
     </div>
     <div class="sketch-frame settings_card" data-part="blocked"><ul class="sketch-list">
       <li class="settings_row"><div><p>Desktop push needs the desktop app.</p></div><button class="sketch-button secondary" type="button">Get the app</button></li>
@@ -249,7 +272,7 @@
         <li class="settings_row"><div><b>Send email</b><p>To [your address]</p></div><span class="settings_saved" role="status" data-part="off">Saved</span><label class="sketch-switch"><input class="settings_master" type="checkbox" role="switch" aria-label="Send email" checked data-locks data-off-in="off"></label></li>
         <li class="settings_row"><div><b>Format</b><p>One digest for several events, or one email for each event.</p></div><button class="sketch-button secondary" type="button" data-sketch-popover="format">Digest<i data-icon="chevron-down"></i></button></li>
       </ul></div>
-      <div class="settings_group_head" data-part="page"><h2>Hours</h2></div>
+      <div class="settings_group_head" data-part="page"><h3>Hours</h3></div>
       <div class="sketch-frame settings_card" data-part="page">
         <ul class="sketch-list">
           <li class="settings_row"><div><b>Send only in set hours</b><p>An email outside these hours waits for the next start time.</p></div><label class="sketch-switch"><input type="checkbox" role="switch" aria-label="Send only in set hours" checked data-frees="hours"></label></li>
@@ -260,21 +283,21 @@
         </div>
       </div>
       <p class="sketch-error" role="alert" data-part="error" style="margin:0">The change to "Mentions" was not saved. The switch shows the saved value. <button class="sketch-button secondary" type="button" data-go="channel">Try again</button></p>
-      <div class="settings_group_head"><h2>Conversations</h2></div>
+      <div class="settings_group_head"><h3>Conversations</h3></div>
       <div class="sketch-frame settings_card"><ul class="sketch-list" data-events>
         <li class="settings_row"><div><b>Mentions</b><p>A member names you in a post or a comment.</p></div><label class="sketch-switch"><input type="checkbox" role="switch" aria-label="Mentions" checked></label></li>
         <li class="settings_row"><div><b>Replies</b><p>A member answers your post or your comment.</p></div><label class="sketch-switch"><input type="checkbox" role="switch" aria-label="Replies" checked></label></li>
         <li class="settings_row"><div><b>Direct messages</b><p>A member writes to you.</p></div><label class="sketch-switch"><input type="checkbox" role="switch" aria-label="Direct messages" checked></label></li>
         <li class="settings_row"><div><b>Reactions</b><p>A member reacts to your post or your comment.</p></div><label class="sketch-switch"><input type="checkbox" role="switch" aria-label="Reactions" checked></label></li>
       </ul></div>
-      <div class="settings_group_head"><h2>Groups and events</h2></div>
+      <div class="settings_group_head"><h3>Groups and events</h3></div>
       <div class="sketch-frame settings_card"><ul class="sketch-list" data-events>
         <li class="settings_row"><div><b>New posts in your groups</b><p>A group that you joined gets a post.</p></div><span class="settings_saved" role="status" data-part="eventoff !off">Saved</span><label class="sketch-switch"><input type="checkbox" role="switch" aria-label="New posts in your groups" class="settings_event" checked data-off-in="eventoff"></label></li>
         <li class="settings_row"><div><b>Invitations</b><p>A member invites you to a group or an event.</p></div><label class="sketch-switch"><input type="checkbox" role="switch" aria-label="Invitations" checked></label></li>
         <li class="settings_row"><div><b>Event reminders</b><p>An event that you joined starts soon.</p></div><label class="sketch-switch"><input type="checkbox" role="switch" aria-label="Event reminders" checked></label></li>
         <li class="settings_row"><div><b>New followers</b><p>A member starts to follow you.</p></div><label class="sketch-switch"><input type="checkbox" role="switch" aria-label="New followers" checked></label></li>
       </ul></div>
-      <div class="settings_group_head"><h2>Account</h2></div>
+      <div class="settings_group_head"><h3>Account</h3></div>
       <div class="sketch-frame settings_card"><ul class="sketch-list" data-events>
         <li class="settings_row"><div><b>Sign-in alerts</b><p>A new device signs in to your account.</p></div><label class="sketch-switch"><input type="checkbox" role="switch" aria-label="Sign-in alerts" checked></label></li>
         <li class="settings_row"><div><b>Billing</b><p>A payment succeeds or fails.</p></div><label class="sketch-switch"><input type="checkbox" role="switch" aria-label="Billing" checked></label></li>
@@ -288,9 +311,9 @@
 </main>
 </template>
 <template id="by_event_settings">
-<main class="sketch-main settings_column">
-  <div class="settings_groups" data-part="!page">
-    <h1>Notifications</h1>
+<main class="sketch-main settings_split">
+  <h1>Notifications</h1>
+  <div class="settings_groups settings_list">
     <div class="settings_group_head"><h2>Conversations</h2></div>
     <div class="sketch-frame settings_card"><ul class="sketch-list">
       <li class="settings_row"><a class="settings_channel" href="#by-event-event" data-summary-row><span><b>Mentions</b><span class="settings_about">A member names you in a post or a comment.</span><span class="settings_status" data-summary>Push, in the app, email, from everyone</span></span><i data-icon="chevron-right"></i></a></li>
@@ -311,14 +334,14 @@
       <li class="settings_row"><button class="settings_channel" type="button" data-sketch-toast="This sample opens the page of Mentions only"><span><b>Billing</b><span class="settings_about">A payment succeeds or fails.</span><span class="settings_status">In the app, email</span></span><i data-icon="chevron-right"></i></button></li>
     </ul></div>
   </div>
-  <div class="settings_groups" data-part="page" data-channel>
+  <div class="settings_groups settings_page" data-channel>
     <div class="settings_head">
       <a class="settings_back" href="#by-event-overview"><i data-icon="chevron-left"></i>Notifications</a>
-      <h1>Mentions</h1>
+      <h2>Mentions</h2>
       <p class="settings_lead">A member names you in a post or a comment.</p>
     </div>
     <p class="sketch-error" role="alert" data-part="error" style="margin:0 16px">The change to "Push" was not saved. The switch shows the saved value. <button class="sketch-button secondary" type="button" data-go="by-event-event">Try again</button></p>
-    <div class="settings_group_head"><h2>Channels</h2></div>
+    <div class="settings_group_head"><h3>Channels</h3></div>
     <div class="sketch-frame settings_card"><ul class="sketch-list">
       <li class="settings_row" data-part="!blocked"><div><b>Push</b><p>On your phone and your desktop.</p></div><span class="settings_saved" role="status" data-part="eventoff !off">Saved</span><label class="sketch-switch"><input type="checkbox" role="switch" aria-label="Push" checked data-locks data-off-in="eventoff"></label></li>
       <li class="settings_row" data-part="blocked"><div><b>Push</b><p>Push needs the phone app. <a href="#">Get the app</a></p></div><label class="sketch-switch"><input type="checkbox" role="switch" aria-label="Push" disabled></label></li>
@@ -326,7 +349,7 @@
       <li class="settings_row"><div><b>Email</b><p>To [your address]</p></div><span class="settings_saved" role="status" data-part="off">Saved</span><label class="sketch-switch"><input type="checkbox" role="switch" aria-label="Email" checked data-locks data-off-in="off"></label></li>
     </ul></div>
     <fieldset class="settings_from" data-locked-in="">
-      <legend><h2>From</h2></legend>
+      <legend><h3>From</h3></legend>
       <div class="sketch-frame settings_card">
         <label class="sketch-choice"><input type="radio" name="from" checked>Everyone</label>
         <label class="sketch-choice"><input type="radio" name="from" data-on-in="follows">Members that you follow<span class="settings_saved" role="status" data-part="follows">Saved</span></label>
@@ -490,7 +513,9 @@
     mark.hidden = false;
   });
   /* The status line of the row with data-summary-row says what the page of that row sends. It follows the page that the reader saw
-     last, and the row opens that page again. */
+     last, and the row opens that page again. A state with the list holds a page too. From 900 px that page is in view, so the status
+     line follows it. Below 900 px it is out of view, so the status line follows it only after a change of its own switches. */
+  const wide = matchMedia('(min-width: 900px)');
   const summary = page => {
     const on = shown_locks(page).filter(box => box.checked).map(box => box.getAttribute('aria-label'));
     if (!on.length) return 'Off';
@@ -504,16 +529,26 @@
     if (!sent.length) return 'On for no event';
     return `On for ${sent.length > 3 ? `${sent.slice(0, 2).join(', ')}, ${sent.length - 2} others` : sent.join(', ')}`;
   };
-  const write_summary = () => {
+  const write_summary = event => {
     const state = location.hash.slice(1), page = document.querySelector(`[data-state="${state}"] [data-channel]`);
-    if (!page || page.hidden || !shown_locks(page).length) return;
-    const kind = page_kind(page);
+    if (!page || !shown_locks(page).length) return;
+    const kind = page_kind(page), with_list = parts(page.closest('[data-screen]')).includes('list');
+    if (with_list && !wide.matches && event?.type !== 'change') return;
     document.querySelectorAll('[data-summary-row]').forEach(row => {
       if (page_kind(row.closest('[data-screen]')) !== kind) return;
-      row.setAttribute('href', `#${state}`);
+      if (!with_list) row.setAttribute('href', `#${state}`);
       row.querySelector('[data-summary]').textContent = summary(page);
     });
   };
+  /* From 900 px the row of the open page is the current row. Below 900 px the list shows without a page, so no row is current. */
+  const mark_open_rows = () => document.querySelectorAll('[data-screen]').forEach(block => {
+    const row = (parts(block).includes('blocked') && block.querySelector('.settings_list [data-blocked-row]')) || block.querySelector('.settings_list [data-summary-row]');
+    if (row) row.toggleAttribute('aria-current', wide.matches);
+  });
+  wide.addEventListener('change', mark_open_rows);
+  mark_open_rows();
+  /* The page of the current row is open, so a click on that row changes nothing. */
+  document.addEventListener('click', event => { if (event.target.closest('.settings_list [aria-current]')) event.preventDefault(); });
   document.addEventListener('change', write_summary);
   addEventListener('hashchange', write_summary);
   write_summary();
@@ -535,7 +570,7 @@
       row.hidden = false;
       row.querySelector('b').textContent = name;
       row.querySelector('.settings_status').textContent = channel;
-      row.querySelectorAll('[data-summary-row], [data-summary]').forEach(node => ['data-summary-row', 'data-summary'].forEach(key => node.removeAttribute(key)));
+      row.querySelectorAll('[data-summary-row], [data-summary], [data-blocked-row]').forEach(node => ['data-summary-row', 'data-summary', 'data-blocked-row', 'aria-current'].forEach(key => node.removeAttribute(key)));
       return row;
     }));
     results.querySelector('ul').replaceChildren(...rows);
