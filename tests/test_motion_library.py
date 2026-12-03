@@ -44,3 +44,22 @@ class MotionLibraryTest(unittest.TestCase):
 
     def test_a_new_motion_cancels_the_previous_one(self):
         self.assertIn("element.sketchMotion?.cancel()", self.js)
+
+    def test_dismiss_preserves_the_horizontal_transform(self):
+        # The script moves the element down with the translate property, so an
+        # existing transform such as translateX(-50%) stays in place.
+        self.assertIn(
+            "dismiss: [{opacity: 1, translate: '0 0'}, {opacity: 0, translate: '0 24px'}]",
+            self.js,
+        )
+        self.assertNotIn("translateY(24px)", self.js)
+        # The CSS class does the same.
+        self.assertIn(
+            "@keyframes sketch-motion-dismiss { to { opacity: 0; translate: 0 24px; } }",
+            self.css,
+        )
+        self.assertIn(
+            "[data-sketch] .sketch-motion-dismiss { opacity: 0; translate: 0 24px; }",
+            self.css,
+        )
+        self.assertNotIn("transform: translateY(24px)", self.css)

@@ -353,7 +353,7 @@
   const motions = {
     open: [{opacity: 0}, {opacity: 1}],
     close: [{opacity: 1}, {opacity: 0}],
-    dismiss: [{opacity: 1, transform: 'translateY(0)'}, {opacity: 0, transform: 'translateY(24px)'}],
+    dismiss: [{opacity: 1, translate: '0 0'}, {opacity: 0, translate: '0 24px'}],
     'move-in': [{transform: 'translateX(100%)'}, {transform: 'none'}],
     'move-out': [{transform: 'none'}, {transform: 'translateX(100%)'}],
     layout: [{opacity: 0, transform: 'translateY(8px)'}, {opacity: 1, transform: 'none'}],
