@@ -1,6 +1,6 @@
 # Pattern library
 
-The library has 165 patterns in 15 categories. A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`.
+The library has 164 patterns in 15 categories. A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`.
 
 Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits the screen. A pattern value is a proposal to the designer, not a design-system token.
 
@@ -64,7 +64,6 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`communication/support-widget`](../library/communication/support-widget/) | a product whose support team answers its customers inside the product. A customer starts a chat, opens an earlier conversation or sends a ticket form, and stays on the page of the product. |
 | [`communication/thread-card`](../library/communication/thread-card/) | a team chat with busy channels. In the channel, a person sees which message has a thread, how active the thread is, and its last reply. |
 | [`communication/thread-closed-note`](../library/communication/thread-closed-note/) | a product where a thread can stop: it goes quiet and is put away, or a moderator stops it. A reader sees at the message field why they cannot write, and what opens the thread again. |
-| [`communication/update-feed`](../library/communication/update-feed/) | a product where groups post updates, and a member keeps up with them in one stream. The member reads each post in full and answers without leaving the stream. |
 | [`communication/voice-message`](../library/communication/voice-message/) | a chat where a person listens to a spoken message, and records one in place of text. |
 | [`communication/vote-control`](../library/communication/vote-control/) | a product where members sort the comments of a post by their worth, and a reader gives one vote to a comment or a question. |
 

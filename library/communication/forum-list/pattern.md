@@ -3,7 +3,7 @@
 Captured: 2026-11-20, from public pictures.
 Best for: a product where each post starts a discussion that members come back to. A member finds a discussion or starts one.
 Row opens: the pane of the post takes the place of the list. A back link or a close button returns to the list.
-Related: `communication/update-feed` has a full post in each row, and its row opens in place. `communication/doom-scrolling-feed` has short posts with a row of counts, and its row opens the page of the post. `communication/comment-thread` draws the comments, and `notifications/follow-menu` draws the follow menu.
+Related: `communication/doom-scrolling-feed` has short posts with a row of counts, and its row opens the page of the post. `communication/comment-thread` draws the comments, and `notifications/follow-menu` draws the follow menu.
 
 ## States
 
@@ -39,9 +39,9 @@ The source is a picture, and a picture shows no motion. So the sketch plays no t
 ## Notes
 
 - Job: the member finds a discussion or starts one. The title and the tag carry the subject, so a card needs only two lines of the text. The pane takes the place of the list, so the reader reads one discussion and then returns to the list.
-- Until round `rev_e93e264e511e` this pattern was the variation `forum` of `communication/update-feed`. In that round the owner chose that each layout is its own pattern.
-- The owner chose one pattern for each part of a screen in round `rev_e93e264e511e`. So the comments are the pattern `communication/comment-thread`. The row menu and the reaction picker are parts of the pattern `communication/update-feed`, and the follow menu is the pattern `notifications/follow-menu`. The sketch draws a plain box for each. The more button of a card opens a menu with a box, and the add reaction button and the follow button each open a popover with a box.
-- A post of a forum needs a title and tags, so this pattern has its own form of a new post. It opens in the place of the field. The picture does not show the open form. The composer of `communication/update-feed` is a dialog with a group chooser and no title.
+- Until round `rev_e93e264e511e` this pattern was the variation forum of the full-post feed. In that round the owner chose that each layout is its own pattern.
+- The owner chose one pattern for each part of a screen in round `rev_e93e264e511e`. So the comments are the pattern `communication/comment-thread`. The row menu and the reaction picker are parts of the pattern `communication/doom-scrolling-feed`, and the follow menu is the pattern `notifications/follow-menu`. The sketch draws a plain box for each. The more button of a card opens a menu with a box, and the add reaction button and the follow button each open a popover with a box.
+- A post of a forum needs a title and tags, so this pattern has its own form of a new post. It opens in the place of the field. The picture does not show the open form. The composer of the full-post feed is a dialog with a group chooser and no title.
 - The owner asked for these changes in round `rev_4b4cb0185c58`: a better post row from the references, reactions as emoji with no word, and a pinned post at the top. The earlier card had the counts as words, such as "5 reactions" and "12 comments". The card now follows the picture: an emoji with a count, a comment icon with a count, and the age. The sketch has one ink, so it draws each emoji in grey.
 - The picture shows the cards with their tags, the field with its button and the sort control. These parts are the designer's choice: the tag filter, the pressed reaction, the fields of the open form and the empty state.
 - The owner asked in round `rev_7719a47974c2` for a post with a picture and a post with a video, an answer for a long text, and a way to leave a comment from the feed. A card is a summary of a post, so the member leaves a comment in the pane. The comment field is a part of the pattern `communication/comment-thread`, and the plain box in the pane names it. The other 2 feed patterns open a comment field under the row.
@@ -88,8 +88,8 @@ The source is a picture, and a picture shows no motion. So the sketch plays no t
 #### Notes
 
 - Job: the member finds a discussion or starts one. The title and the tag carry the subject, so a card needs only two lines of the text. The pane takes the place of the list, so the reader reads one discussion and then returns to the list.
-- The owner chose one pattern for each part of a screen in round `rev_e93e264e511e`. So the comments are the pattern `communication/comment-thread`. The row menu, the composer and the reaction picker are parts of the pattern `communication/update-feed`. The sketch draws a plain box for each. The more button of a card opens a menu with a box, and the New post button and the add reaction button each open a popover with a box.
-- A post of a forum needs a title and tags. The composer of `communication/update-feed` has a group chooser and a text field. A product that uses this pattern adds a title field and the tags to that composer.
+- The owner chose one pattern for each part of a screen in round `rev_e93e264e511e`. So the comments are the pattern `communication/comment-thread`. The row menu, the composer and the reaction picker are parts of the pattern `communication/doom-scrolling-feed`. The sketch draws a plain box for each. The more button of a card opens a menu with a box, and the New post button and the add reaction button each open a popover with a box.
+- A post of a forum needs a title and tags. The composer of the full-post feed has a group chooser and a text field. A product that uses this pattern adds a title field and the tags to that composer.
 - The picture shows the cards with their tags, the field with its button and the sort control. These parts are the designer's choice: the tag filter, the pressed reaction and the empty state.
 - No fact of this pattern was checked in a real app.
 - Keep these parts when the look changes: the title and the tag on each card, the field that searches and starts a post, and the "Row opens" value.

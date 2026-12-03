@@ -3,11 +3,11 @@
 Captured: 2026-11-20, from a documentation page. The capture did not open the menu in the real app, because the menu needs a sign-in.
 Best for: a product where a member follows a product, a topic or a person with one button, and sets how many alerts come.
 Row opens: no rows.
-Related: `notifications/subscribe-popover` lets a person with no account follow a product. `settings/notification-settings` and `settings/notification-settings` set where the alerts go. `communication/update-feed` draws the feed under the head.
+Related: `notifications/subscribe-popover` lets a person with no account follow a product. `settings/notification-settings` and `settings/notification-settings` set where the alerts go. `communication/doom-scrolling-feed` draws the feed under the head.
 
 ## States
 
-- `follow`: the head of the page of a product. It has the mark and the name of the product, the count of its followers, and a Follow button with a bell and an arrow. Under the head, the feed of the product, as a plain box with the name `communication/update-feed`. Opens on: the page of a product that the member does not follow.
+- `follow`: the head of the page of a product. It has the mark and the name of the product, the count of its followers, and a Follow button with a bell and an arrow. Under the head, the feed of the product, as a plain box with the name `communication/doom-scrolling-feed`. Opens on: the page of a product that the member does not follow.
 - `menu`: a menu under the button, with one row for each level. A row has an icon, a name and one short line. The levels are "All updates", "Custom", "Mentions only" and "Mute". The level of the member has a check and a bold name. Opens on: a click on the button.
 - `following`: the button is an outline button with a bell that rings and the word "Following". A toast confirms the level. Opens on: the level "All updates".
 - `custom`: a popover in the place of the menu. It has a back control that reads "< Custom" and is one clickable button, one check box for each kind of event, Cancel and Apply. The events are releases, posts, comments and security alerts. Apply is off when no event has a check. Opens on: the level "Custom".
@@ -43,7 +43,7 @@ The source is a documentation page, and it shows no motion. So the sketch plays 
   - Product 3: a person follows a person. It has a Follow button, then a bell next to it for alerts on the new posts of that person. It needs an account.
   - Product 4: a person follows the public status page of a product. It has one button that opens a popover with one tab for each channel, and no levels. It needs no account. It is the source of `notifications/subscribe-popover`.
   - Product 5: a person follows a product. A follower gets a notification of the next launches of the product. The designer found no official help page, so the control, the levels and the need for an account are not known.
-  - Product 6: a person follows a project. It has a row menu item that unsubscribes from a project, and a bell that sets how often a summary comes. It has no levels for one project. It needs an account. It is the source of `communication/update-feed`.
+  - Product 6: a person follows a project. It has a row menu item that unsubscribes from a project, and a bell that sets how often a summary comes. It has no levels for one project. It needs an account. It is the source of the full-post feed.
 - What the designer reads in these facts: 4 of the 7 products use one button that shows the follow state, with a menu or a bell for the level. The source, product 1 and product 2 have 3 to 5 named levels, and each of the 3 has a level for all alerts and a level for no alerts. Only product 4 lets a person follow with no account.
 - The menu of the sketch is the menu of the source, with the words of a product in place of the words of a repository.
 - The source names the levels "Participating and @mentions", "All Activity", "Ignore" and "Custom". Its custom events are issues, pull requests, releases, discussions and security alerts. The sketch uses the words of a product: "Mentions only", "All updates", "Mute", and the events releases, posts, comments and security alerts.

@@ -3,7 +3,7 @@
 Captured: 2026-11-20, recorded by an agent. An agent split this part from the library record on 2026-12-01.
 Best for: a product where a member answers a post or a comment with one mark, and sees which marks other members gave, without a new comment.
 Row opens: no rows. A reaction changes its chip in place, and the picker opens at its button.
-Related: `communication/update-feed` is the library pattern that this part comes from. It draws the reaction picker. `communication/comment-thread` shows the same chips in the foot line of a comment. `communication/vote-control` gives one kind of mark and sorts the comments by it.
+Related: `communication/doom-scrolling-feed` is the library pattern that this part comes from. It draws the reaction picker. `communication/comment-thread` shows the same chips in the foot line of a comment. `communication/vote-control` gives one kind of mark and sorts the comments by it.
 
 ## States
 
@@ -15,7 +15,7 @@ Related: `communication/update-feed` is the library pattern that this part comes
 ## Transitions
 
 - `bar` to `reacted`, and back. Trigger: a click on a chip. Moves: the chip fills and its count changes at once. 0 ms, none. estimated. The library record has no value for the chip.
-- `bar` to `picker-open`. Trigger: a click on the add button. Moves: the picker shows. Its values are in `communication/update-feed`.
+- `bar` to `picker-open`. Trigger: a click on the add button. Moves: the picker shows. Its values are in `communication/doom-scrolling-feed`.
 - `picker-open` to `reaction-added`. Trigger: a choice in the picker. Moves: the new chip shows at once after the last chip, and the add button moves one chip to the right. 0 ms, none. estimated.
 
 ## Hard cases
