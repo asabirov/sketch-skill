@@ -117,7 +117,7 @@
   <main class="sketch-main sketch-stack toast_page">
     <div class="sketch-row"><h1>Invoices</h1><span class="sketch-spacer"></span><button type="button" class="sketch-button secondary" data-go="plain" data-go-in-undo="stack" data-go-in-stack="stack" data-go-in-stack-open="stack"><i data-icon="link"></i>Copy link</button></div>
     <div class="sketch-frame toast_card"><ul class="sketch-list">
-      <li class="toast_row_back" data-record="row" data-only="none plain undone error loading loading-done stack stack-open"><span><b>Invoice 1042</b> for Harbour Cafe</span><button type="button" class="sketch-button secondary" data-go="undo">Archive</button></li>
+      <li class="toast_row_back" data-record="row"><span><b>Invoice 1042</b> for Harbour Cafe</span><button type="button" class="sketch-button secondary" data-go="undo">Archive</button></li>
       <li><span><b>Invoice 1041</b> for Linde Studio</span><button type="button" class="sketch-button secondary" data-go="error">Archive</button></li>
       <li><span><b>Invoice 1040</b> for Nord Print</span><button type="button" class="sketch-button secondary" data-go="loading" data-then="loading-done">Send</button></li>
     </ul></div>
@@ -155,10 +155,22 @@
     // While Undo shows, a second action makes a stack. In a stack, the same action keeps the stack.
     section.querySelectorAll('[data-go-in-' + state + ']').forEach(opener => { opener.dataset.go = opener.getAttribute('data-go-in-' + state); });
   });
-  // One list of records is the source of truth of the stack: a toast is on while its record is on, and the row of the archived invoice is on after its Undo.
-  // Each state of the stack shows these records, so the stack can open and close, and a toast stays dismissed.
+  // One list of records is the source of truth: a toast of the stack is on while its record is on, and the row of Invoice 1042 is on until the person archives it and again after its Undo.
+  // Each state draws the row from these records, and each state of the stack draws its toasts too, so the stack can open and close, and a toast stays dismissed.
   const stack_start = () => ({copy: true, archived: true, paid: true, row: false});
-  let records = stack_start();
+  const rest_start = () => ({copy: false, archived: false, paid: false, row: true});
+  // A state that a person opens from outside the page starts from its own records. A control of the page keeps the records.
+  const scenarios = {stack: stack_start, 'stack-open': stack_start, undo: stack_start};
+  let records = rest_start();
+  // A control of the page opens a state with open_state, so the records stay.
+  let opened = '';
+  const open_state = state => {
+    if (shown_section().dataset.state === state) return;
+    opened = state;
+    location.hash = state;
+  };
+  // Each state shows the row of Invoice 1042 as its record says.
+  const render_row = section => section.querySelectorAll('[data-record="row"]').forEach(row => { row.hidden = !records.row; });
   // The count on the front toast is the number of toasts behind it that are still on.
   const render_stack = section => {
     section.querySelectorAll('[data-record]').forEach(part => { part.hidden = !records[part.dataset.record] && !part.classList.contains('is-leaving'); });
@@ -199,50 +211,51 @@
       note.classList.remove('is-leaving');
       const next = [...stack.querySelectorAll('button')].find(button => button.checkVisibility());
       if (had_focus && (next || stack.querySelector('.toast_note:not([hidden])'))) (next || stack).focus({preventScroll: true});
-      if (then) location.hash = then; else measure_stack();
+      if (then) open_state(then); else measure_stack();
     }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 200);
   };
   // A control with data-go opens a state. A control with data-leave makes its toast leave first.
-  // In a stack, each button acts on its own toast, and the other toasts stay. Undo puts its own row back.
+  // In a stack, each button acts on its own toast, and the other toasts stay. Undo puts its own row back, in a stack and outside it.
   let result_timer = 0;
-  // In a stack, a button changes only the records: a close turns its toast off, and Undo also turns the row on.
+  // A button changes the records: a close turns its toast off, Undo also turns the row on, and Archive on the row starts the toast of the archived invoice.
   document.addEventListener('click', event => {
     const closer = event.target.closest('[data-leave]');
-    if (closer && in_stack(shown_section().dataset.state)) {
+    if (closer) {
       const note = closer.closest('.toast_note');
-      records[note.dataset.record] = false;
+      if (note.dataset.record) records[note.dataset.record] = false;
       if (closer.matches('.toast_action')) records.row = true;
+      if (!in_stack(shown_section().dataset.state)) return leave(note, closer.dataset.leave);
       render_stack(shown_section());
       measure_stack();
       return leave(note);
     }
-    if (closer) return leave(closer.closest('.toast_note'), closer.dataset.leave);
     const opener = event.target.closest('[data-go]');
     if (!opener) return;
     clearTimeout(result_timer);
+    if (opener.dataset.go === 'undo') records = stack_start();
     // A click that repeats the open state shows the confirmation again and restarts its time.
-    if (location.hash.slice(1) === opener.dataset.go) play_state(); else location.hash = opener.dataset.go;
+    if (location.hash.slice(1) === opener.dataset.go) play_state(); else open_state(opener.dataset.go);
     // The sample action ends after 2 s, and the toast turns into its result.
-    if (opener.dataset.then) result_timer = setTimeout(() => { if (shown_section().dataset.state === opener.dataset.go) location.hash = opener.dataset.then; }, 2000);
+    if (opener.dataset.then) result_timer = setTimeout(() => { if (shown_section().dataset.state === opener.dataset.go) open_state(opener.dataset.then); }, 2000);
   });
   // A closed stack opens under the pointer, on a tap and when the focus comes to it. It closes when the pointer leaves it.
   document.addEventListener('pointerover', event => {
-    if (event.pointerType === 'mouse' && event.target.closest('[data-state="stack"] .toast_note')) location.hash = 'stack-open';
+    if (event.pointerType === 'mouse' && event.target.closest('[data-state="stack"] .toast_note')) open_state('stack-open');
   });
   document.addEventListener('pointerout', event => {
     const stack = event.target.closest('[data-state="stack-open"] .toast_stack');
-    if (stack && event.pointerType === 'mouse' && !stack.contains(event.relatedTarget)) location.hash = 'stack';
+    if (stack && event.pointerType === 'mouse' && !stack.contains(event.relatedTarget)) open_state('stack');
   });
   // A tap outside an open stack closes it again.
   document.addEventListener('click', event => {
-    if (event.target.closest('[data-state="stack"] .toast_note') && !event.target.closest('button')) location.hash = 'stack-open';
-    else if (shown_section().dataset.state === 'stack-open' && !event.target.closest('.toast_stack, [data-go]')) location.hash = 'stack';
+    if (event.target.closest('[data-state="stack"] .toast_note') && !event.target.closest('button')) open_state('stack-open');
+    else if (shown_section().dataset.state === 'stack-open' && !event.target.closest('.toast_stack, [data-go]')) open_state('stack');
   });
   let focus_stack = false;
   document.addEventListener('focusin', event => {
     if (!event.target.closest('[data-state="stack"] .toast_stack')) return;
     focus_stack = true;
-    location.hash = 'stack-open';
+    open_state('stack-open');
   });
   // Alt and T moves the focus to the toasts. Escape closes the toast with the focus. With no toast in focus, Escape closes an open stack.
   document.addEventListener('keydown', event => {
@@ -252,7 +265,7 @@
     }
     if (event.key !== 'Escape') return;
     const closer = document.activeElement.closest('.toast_note')?.querySelector('.toast_close');
-    if (closer) closer.click(); else if (shown_section().dataset.state === 'stack-open') location.hash = 'stack';
+    if (closer) closer.click(); else if (shown_section().dataset.state === 'stack-open') open_state('stack');
   });
   // A toast with data-stays leaves after that time. Its clock stops while the pointer or the focus is in the stack.
   let clock_stop = () => {};
@@ -287,10 +300,11 @@
     const section = shown_section(), state = section.dataset.state;
     clock_stop();
     clock_stop = () => {};
-    // A fresh archive opens the toast of the archived invoice, so it starts the records again.
-    if (state === 'undo') records = stack_start();
+    // A state that the person opens from outside starts from its own records.
+    if (opened !== state) records = (scenarios[state] || rest_start)();
+    opened = '';
     section.querySelectorAll('.toast_note').forEach(note => { note.hidden = false; });
-    if (in_stack(state)) render_stack(section);
+    if (in_stack(state)) render_stack(section); else render_row(section);
     measure_stack();
     const parts = [...section.querySelectorAll('[data-enter]')].filter(part => !part.dataset.enter || part.dataset.enter.split(' ').includes(state) || in_stack(state));
     parts.forEach(part => part.classList.add('is-before'));

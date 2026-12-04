@@ -418,6 +418,64 @@ class NotificationPatternsBrowserTest(unittest.TestCase):
         expect(summary).to_be_visible()
         self.assertEqual(self.errors, [])
 
+    # The fifth review of PR 93.
+    def row_1042(self, page, state):
+        return page.locator(f'section[data-state="{state}"] li', has_text="Invoice 1042")
+
+    def test_fifth_review_an_archived_invoice_stays_archived_in_error(self):
+        page = self.open(TOAST, "none")
+        undo = self.archive_invoice_1042(page)
+        expect(self.row_1042(page, "undo")).to_be_hidden()
+        undo.locator("li", has_text="Invoice 1041").get_by_role("button", name="Archive").click()
+        expect(page.locator('section[data-state="error"]')).to_be_visible()
+        expect(self.row_1042(page, "error")).to_be_hidden()
+        expect(page.locator('section[data-state="error"] li', has_text="Invoice 1041")).to_be_visible()
+        self.assertEqual(self.errors, [])
+
+    def test_fifth_review_an_archived_invoice_stays_archived_while_a_send_works(self):
+        page = self.open(TOAST, "none")
+        undo = self.archive_invoice_1042(page)
+        undo.locator("li", has_text="Invoice 1040").get_by_role("button", name="Send").click()
+        expect(page.locator('section[data-state="loading"]')).to_be_visible()
+        expect(self.row_1042(page, "loading")).to_be_hidden()
+        expect(page.locator('section[data-state="loading-done"]')).to_be_visible(timeout=4000)
+        expect(self.row_1042(page, "loading-done")).to_be_hidden()
+        self.assertEqual(self.errors, [])
+
+    def test_fifth_review_an_archived_invoice_stays_archived_after_its_toast_closes(self):
+        page = self.open(TOAST, "none")
+        undo = self.archive_invoice_1042(page)
+        undo.get_by_role("button", name="Close").click()
+        expect(undo.locator(".toast_note")).to_be_hidden()
+        expect(self.row_1042(page, "undo")).to_be_hidden()
+        undo.locator("li", has_text="Invoice 1041").get_by_role("button", name="Archive").click()
+        expect(page.locator('section[data-state="error"]')).to_be_visible()
+        expect(self.row_1042(page, "error")).to_be_hidden()
+        page.locator('section[data-state="error"]').get_by_role("button", name="Close").click()
+        expect(page.locator('section[data-state="none"]')).to_be_visible()
+        expect(self.row_1042(page, "none")).to_be_hidden()
+        self.assertEqual(self.errors, [])
+
+    def test_fifth_review_an_undone_invoice_is_in_every_state_that_follows(self):
+        page = self.open(TOAST, "none")
+        undo = self.archive_invoice_1042(page)
+        undo.get_by_role("button", name="Undo").click()
+        expect(page.locator('section[data-state="undone"]')).to_be_visible()
+        expect(self.row_1042(page, "undone")).to_be_visible()
+        page.locator('section[data-state="undone"] li', has_text="Invoice 1041").get_by_role("button", name="Archive").click()
+        expect(page.locator('section[data-state="error"]')).to_be_visible()
+        expect(self.row_1042(page, "error")).to_be_visible()
+        self.assertEqual(self.errors, [])
+
+    def test_fifth_review_a_state_opened_from_outside_starts_from_its_own_records(self):
+        page = self.open(TOAST, "error")
+        expect(self.row_1042(page, "error")).to_be_visible()
+        page.goto(f"{TOAST}#loading-done")
+        expect(self.row_1042(page, "loading-done")).to_be_visible()
+        page.goto(f"{TOAST}#undo")
+        expect(self.row_1042(page, "undo")).to_be_hidden()
+        self.assertEqual(self.errors, [])
+
 
 if __name__ == "__main__":
     unittest.main()
