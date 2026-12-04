@@ -3,7 +3,7 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a product that changes often, where the people who use it each day learn what is new without a visit to a different site. A panel below its own button in the top bar lists the news of the product, the newest first. Use it for news that the maker of the product sends to each person. Do not use it for notifications, which are the events of a person's own work.
 Row opens: on the record's own page. The link of a news item opens the page of the new part.
-Related: `data/filterable-list` holds the things that a person must do. `settings/notification-settings` sets which events reach a person. This panel holds the news of the product, and each person gets the same list. `notices/inline-notice` gives one fact on the page that it is about, and this panel lists the news of all pages. `layouts/app-frame` holds the button of this panel.
+Related: `data/filterable-list` holds the things that a person must do. `settings/notification-settings` sets which events reach a person. This panel holds the news of the product, and each person gets the same list. `notifications/notification-panel` lists the events of one person's own work, and each row has the same look. `notices/inline-notice` gives one fact on the page that it is about, and this panel lists the news of all pages. `layouts/app-frame` holds the button of this panel.
 
 ## States
 

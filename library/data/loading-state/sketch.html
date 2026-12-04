@@ -1,0 +1,110 @@
+<!doctype html>
+<!--
+  Best for: a product that reads each list from a server, where a read is fast most times and slow some times. The place of the content shows quiet rows while the read runs, and it says so when the read is slow or fails. A button that works shows it in the button, and work with a known total shows a bar.
+  Row opens: no rows.
+  Related: data/empty-state fills the same place when the read gives no records. notices/toast gives the result of an action. notices/inline-notice gives a fact that stays on the page.
+  Transition values, from transitions.json: a light band moves along each quiet line and each end block (loading_shimmer 1500 ms, ease-in-out, with no end). measured. The 3 dots of a button that works, and of a row of work, go up and down in turn (loading_dot 1000 ms, ease-in-out, with no end, 150 ms from one dot to the next). estimated. The quiet rows show after 1000 ms with no answer (loading_wait 1000 ms). estimated. The content, the slow notice, the failed sentence and each step of the bar show at once, 0 ms.
+  New parts, for a later kit issue: loading_line and loading_end are the quiet rows. loading_dots is the mark of 3 dots.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loading state</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  [data-sketch] .loading_page { max-width: 640px; }
+  [data-sketch] .loading_page h1 { margin: 0; font-size: 26px; }
+  [data-sketch] .loading_card { padding: 4px 16px; }
+  [data-sketch] .loading_card li > span:first-child { flex: 1; min-width: 0; }
+  /* The quiet rows have the height of a real row, so the page does not jump when the content comes. */
+  [data-sketch] .loading_row { display: flex; align-items: center; gap: 12px; min-height: 56px; }
+  [data-sketch] .loading_line, [data-sketch] .loading_end { height: 16px; border-radius: var(--sketch-wobble); background: var(--sketch-wash) linear-gradient(90deg, transparent 30%, var(--sketch-page) 50%, transparent 70%) 100% 0 / 300% 100% no-repeat; }
+  [data-sketch] .loading_end { flex: none; width: 72px; height: 24px; margin-left: auto; }
+  [data-sketch] .loading_slow, [data-sketch] .loading_failed { margin: 0; }
+  [data-sketch] .loading_failed .sketch-button { margin-left: 8px; }
+  /* A button that works shows 3 dots before its word. It turns quiet, it keeps its word, and it takes no second press.
+     It has the same look under the pointer and under a press, and the pointer keeps its default shape. */
+  [data-sketch] .sketch-button.loading_busy, [data-sketch] .sketch-button.loading_busy:is(:hover, :active):not(:disabled) { gap: 8px; cursor: default; color: var(--sketch-muted); background: var(--sketch-wash); transform: none; }
+  [data-sketch] .loading_busy > .sketch-outline { opacity: 0.4; }
+  [data-sketch] .loading_dots { display: inline-flex; flex: none; align-items: center; gap: 3px; height: 16px; vertical-align: middle; }
+  [data-sketch] .loading_dots > span { width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+  [data-sketch] .loading_work .loading_dots { margin-right: 8px; }
+  /* Work with a known total: the words name the work and the units, and the bar shows the part that is done. */
+  [data-sketch] .sketch-list > li.loading_work { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 14px 8px; }
+    /* Each value below comes from transitions.json. */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] [data-state="loading"] .loading_rows { animation: loading_wait 1000ms step-end both; }
+    [data-sketch] .loading_line, [data-sketch] .loading_end { animation: loading_shimmer 1500ms ease-in-out infinite; }
+    [data-sketch] .loading_dots > span { animation: loading_dot 1000ms ease-in-out infinite; }
+    [data-sketch] .loading_dots > span:nth-child(2) { animation-delay: 150ms; }
+    [data-sketch] .loading_dots > span:nth-child(3) { animation-delay: 300ms; }
+  }
+  @keyframes loading_wait { from { visibility: hidden; } to { visibility: visible; } }
+  @keyframes loading_shimmer { to { background-position: 0 0; } }
+  @keyframes loading_dot { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-4px); } }
+</style>
+<body data-sketch>
+<!-- The page script copies the template into each state. -->
+<section data-state="loading" data-template="page"></section>
+<section data-state="slow" data-template="page"></section>
+<section data-state="loaded" data-template="page"></section>
+<section data-state="failed" data-template="page"></section>
+<section data-state="button-working" data-template="page"></section>
+<section data-state="progress" data-template="page"></section>
+
+<template id="page">
+  <main class="sketch-main sketch-stack loading_page">
+    <div class="sketch-row"><h1>Exports</h1><span class="sketch-spacer"></span>
+      <button type="button" class="sketch-button" data-go="button-working" data-then="progress" data-only="loading slow loaded failed progress">Export</button>
+      <button type="button" class="sketch-button loading_busy" aria-disabled="true" data-only="button-working"><span class="loading_dots" role="status" aria-label="Working"><span></span><span></span><span></span></span>Export</button>
+    </div>
+    <p class="loading_slow" role="status" data-only="slow">Still reading the exports. This takes longer than usual.</p>
+    <div class="loading_rows" role="status" aria-busy="true" aria-label="Reading the exports" data-only="loading slow">
+      <div class="sketch-frame loading_card" aria-hidden="true">
+        <div class="loading_row"><span class="loading_line" style="width:62%"></span><span class="loading_end"></span></div>
+        <div class="loading_row"><span class="loading_line" style="width:48%"></span><span class="loading_end"></span></div>
+        <div class="loading_row"><span class="loading_line" style="width:70%"></span><span class="loading_end"></span></div>
+      </div>
+    </div>
+    <div class="sketch-frame loading_card" data-only="loaded button-working progress"><ul class="sketch-list">
+      <li class="loading_work" data-only="progress">
+        <span><span class="loading_dots" aria-hidden="true"><span></span><span></span><span></span></span><b>Orders of June</b>, <span data-rows>361 of 1,204 rows</span></span>
+        <div class="sketch-meter" role="progressbar" aria-label="Export of the orders of June" aria-valuemin="0" aria-valuemax="1204" aria-valuenow="361"><i style="width:30%"></i></div>
+      </li>
+      <li><span><b>Orders of May</b>, 1,204 rows</span><span class="sketch-badge">Done</span></li>
+      <li><span><b>Customers</b>, 318 rows</span><span class="sketch-badge">Done</span></li>
+      <li><span><b>Orders of April</b>, 1,087 rows</span><span class="sketch-badge">Done</span></li>
+    </ul></div>
+    <p class="sketch-error loading_failed" role="alert" data-only="failed">The exports could not be read, so this list is not current.<button type="button" class="sketch-button secondary" data-go="loading">Retry</button></p>
+  </main>
+</template>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+  const state_sections = [...document.querySelectorAll('[data-state]')];
+  const shown_state = () => state_sections.find(section => !section.hidden).dataset.state;
+  // Copy the template into each state. A part with data-only stays only in the states that it names.
+  state_sections.forEach(section => {
+    section.innerHTML = document.getElementById(section.dataset.template).innerHTML;
+    section.querySelectorAll('[data-only]').forEach(part => { if (!part.dataset.only.split(' ').includes(section.dataset.state)) part.remove(); });
+  });
+  // A control with data-go opens a state. A button that works takes no second press.
+  let next_timer = 0;
+  const go_after = (from, to, ms) => {
+    clearTimeout(next_timer);
+    next_timer = setTimeout(() => { if (shown_state() === from) location.hash = to; }, ms);
+  };
+  document.addEventListener('click', event => {
+    const opener = event.target.closest('[data-go]');
+    if (!opener) return;
+    location.hash = opener.dataset.go;
+    // The sample export knows its total after 3 s, and the page then shows the bar.
+    if (opener.dataset.then) go_after(opener.dataset.go, opener.dataset.then, 3000);
+  });
+  // A read with no answer for 10 s shows the slow notice. The quiet rows stay.
+  const watch_read = () => { if (shown_state() === 'loading') go_after('loading', 'slow', 10000); };
+  addEventListener('hashchange', watch_read);
+  initSketch();
+  watch_read();
+</script>

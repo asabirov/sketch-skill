@@ -1,0 +1,330 @@
+<!doctype html>
+<!--
+  Best for: a product where an action of the person takes effect at once, and the person can take it back for a short time. One short message at the foot of the screen says what just happened on this page. A failed action gets a message that stays, and an action that takes time gets one message that turns into its result.
+  Row opens: no rows.
+  Related: notices/inline-notice gives a fact that stays on the page. notifications/notification-panel shows a toast about an event in a different place. data/loading-state shows the wait for content.
+  Transition values, from transitions.json: a toast comes from below and fades in (transform 400 ms, ease, and opacity 400 ms, ease). It leaves with the same values, and it is gone 200 ms after the start. In a stack, each toast moves to its place (transform 400 ms, ease), takes its height when the stack opens (height 400 ms, ease) and shows or hides its words (opacity 400 ms, ease). Each of these values is measured. The ring of the Undo button goes from full to empty in the time of the toast (toast_ring 10000 ms, linear). estimated. The 3 circles of a toast that works go up and down in turn (toast_dot 1000 ms, ease-in-out, with no end, 150 ms from one circle to the next). estimated. At the result, the circles fade out (toast_mark_out 200 ms, ease) and the result mark fades in (toast_mark_in 300 ms, ease). measured.
+  The stack: a closed stack is a pile. The newest toast is in front, and it shows the count of the toasts behind it, such as "+2". Each toast behind is 26 px higher and 5% smaller. It has a wash, and its first line shows above the toast in front of it. The pointer or the focus opens the pile into a column, and each toast then has its own buttons. The pile shows on each screen. On a screen with no pointer, a tap opens it.
+  The Undo toast: one sentence, the Undo button with a ring that shows the time left, and a close button. The text has no seconds. The ring and the time stop while the pointer or the focus is in the stack. With reduced motion the ring moves one step each second, and the circles do not move.
+  Times: a toast stays 4 s. measured. A toast with Undo stays 10 s in the sketch. estimated. An error stays until the person closes it. measured. A toast that works stays until its result.
+  New glyphs: done, failed. New parts: toast_ring is the ring of the Undo button. toast_dots is the mark of 3 circles.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toast</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<script>
+  window.sketchGlyphs = {
+    done: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM8 12.5l3 3l5-6',
+    failed: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM9 9l6 6M15 9l-6 6',
+  };
+</script>
+<style>
+  body[data-sketch] { min-height: 100dvh; }
+  [data-sketch] .toast_page { max-width: 640px; padding-bottom: 120px; }
+  [data-sketch] .toast_page h1 { margin: 0; font-size: 26px; }
+  [data-sketch] .toast_card { padding: 4px 16px; }
+  [data-sketch] .toast_card li > span:first-child { flex: 1; min-width: 0; }
+  /* One stack in the end corner at the foot of the screen, 24 px from each edge. On a narrow screen it is as wide as the screen, less 16 px on each side. */
+  [data-sketch] .toast_stack { position: fixed; z-index: 40; right: 24px; bottom: 24px; width: 356px; height: var(--front, 56px); pointer-events: none; }
+  [data-sketch] .toast_stack:focus-visible { outline: 2px solid var(--sketch-ink); outline-offset: 6px; }
+  /* Each toast stands on the foot of the stack. The newest toast is in front. */
+  [data-sketch] .toast_stack > .sketch-toast { position: absolute; left: 0; right: 0; bottom: 0; transform: none; box-sizing: border-box; min-height: 56px; max-width: none; pointer-events: auto; z-index: calc(3 - var(--at, 0)); }
+  [data-sketch] .toast_note { gap: 8px; }
+  [data-sketch] .toast_note > span:not(.toast_mark, .toast_count) { flex: 1; min-width: 0; }
+  /* The Undo button starts with a ring. The ring is full when the toast comes, and it is empty when the time of the toast ends. */
+  [data-sketch] .toast_action { flex: none; gap: 8px; min-height: 36px; padding-inline: 12px; }
+  @media (hover: none) { [data-sketch] .toast_action { min-height: 44px; } }
+  [data-sketch] .toast_ring { flex: none; width: 16px; height: 16px; transform: rotate(-90deg); }
+  [data-sketch] .toast_ring circle { fill: none; stroke: currentColor; stroke-width: 2; }
+  [data-sketch] .toast_ring_track { opacity: 0.25; }
+  [data-sketch] .toast_ring_arc { stroke-dasharray: 100; }
+  /* In a stack of the sketch no toast leaves on its own, so the ring stands at the time that is left. */
+  [data-sketch] :is(.is-deck, .is-open) .toast_ring_arc { stroke-dashoffset: -35; }
+  [data-sketch] [data-state="undo"] .toast_ring_arc { animation: toast_ring 10000ms linear forwards; }
+  [data-sketch] .toast_stack:is(:hover, :focus-within) .toast_ring_arc { animation-play-state: paused; }
+  [data-sketch] .toast_close { flex: none; margin-right: -8px; }
+  /* A second line gives a detail of the event. */
+  [data-sketch] .toast_more { display: block; margin-top: 4px; }
+  [data-sketch] .toast_note > .sketch-icon, [data-sketch] .toast_mark { flex: none; }
+  /* The mark of a toast that works, and the result mark, share one place. */
+  [data-sketch] .toast_mark { position: relative; display: grid; width: 24px; height: 24px; place-items: center; }
+  [data-sketch] .toast_mark > * { grid-area: 1 / 1; }
+  /* The mark of a toast that works: 3 circles. */
+  [data-sketch] .toast_dots { display: inline-flex; align-items: center; gap: 3px; height: 16px; }
+  [data-sketch] .toast_dots > span { width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+  /* A closed stack is a pile: each toast behind the front one is 26 px higher and 5% smaller, and it has the height of the front one.
+     Its first line shows above the toast in front of it, and its other parts do not show.
+     Each toast behind has a wash, so it reads as a card. The front toast shows the count of the toasts behind it. */
+  [data-sketch] .toast_count { display: none; flex: none; }
+  [data-sketch] .toast_stack.is-deck .toast_count { display: inline-flex; }
+  [data-sketch] .toast_stack.is-deck > .toast_back > .sketch-outline path { fill: color-mix(in srgb, var(--sketch-page), var(--sketch-ink) calc(5% + var(--at) * 5%)); }
+  [data-sketch] .toast_stack.is-deck > .toast_back { height: var(--front, 56px); min-height: 0; overflow: hidden; transform: translateY(calc(var(--at) * -26px)) scale(calc(1 - var(--at) * 0.05)); }
+  [data-sketch] .toast_stack.is-deck > .toast_back > :not(.sketch-outline, [role="status"]), [data-sketch] .toast_stack.is-deck > .toast_back .toast_more { display: none; }
+  [data-sketch] .toast_stack.is-deck > .toast_back > [role="status"] { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; transform: translateY(-13px); }
+  /* An open stack is a column: each toast shows in full, 14 px above the toast in front of it. */
+  [data-sketch] .toast_stack.is-open { height: var(--all, 196px); pointer-events: auto; }
+  [data-sketch] .toast_stack.is-open > .toast_back { height: var(--own, 56px); transform: translateY(calc(var(--lift, 0px) * -1)); }
+  /* Each value below comes from transitions.json. A part with the class is-before has the look from which its motion starts. */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .toast_note { transition: transform 400ms ease, opacity 400ms ease, height 400ms ease; }
+    [data-sketch] .toast_note > :not(.sketch-outline) { transition: opacity 400ms ease, transform 400ms ease; }
+    [data-sketch] .toast_back > .sketch-outline path { transition: fill 400ms ease; }
+    [data-sketch] [data-state="loading"] .toast_dots > span { animation: toast_dot 1000ms ease-in-out infinite; }
+    [data-sketch] [data-state="loading"] .toast_dots > span:nth-child(2) { animation-delay: 150ms; }
+    [data-sketch] [data-state="loading"] .toast_dots > span:nth-child(3) { animation-delay: 300ms; }
+    [data-sketch] [data-state="loading-done"] .toast_dots { animation: toast_mark_out 200ms ease both; }
+    [data-sketch] [data-state="loading-done"] .toast_mark > .sketch-icon { animation: toast_mark_in 300ms ease both; }
+  }
+  /* With reduced motion the ring moves one step each second. */
+  @media (prefers-reduced-motion: reduce) {
+    [data-sketch] [data-state="undo"] .toast_ring_arc { animation-timing-function: steps(10, end); }
+  }
+  @keyframes toast_ring { to { stroke-dashoffset: -100; } }
+  @keyframes toast_dot { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-4px); } }
+  @keyframes toast_mark_out { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes toast_mark_in { from { opacity: 0; } }
+  [data-sketch] [data-state="loading-done"] .toast_dots { opacity: 0; }
+  [data-sketch] .toast_note.is-before, [data-sketch] .toast_note.is-before > * { transition: none; }
+  [data-sketch] .toast_stack > .toast_note:is(.is-before, .is-leaving) { opacity: 0; transform: translateY(100%); }
+  /* In a stack, the front toast is new. The toasts behind it start from the look of the stack before the change. */
+  [data-sketch] [data-state="stack"] .is-deck > .toast_back.is-before { opacity: 1; transform: translateY(calc((var(--at) - 1) * -26px)) scale(calc(1.05 - var(--at) * 0.05)); }
+  [data-sketch] [data-state="stack"] .is-deck > .toast_was_front.is-before > [role="status"] { transform: none; }
+  [data-sketch] [data-state="stack-open"] .toast_back.is-before { opacity: 1; height: var(--front, 56px); transform: translateY(calc(var(--at) * -26px)) scale(calc(1 - var(--at) * 0.05)); }
+  [data-sketch] [data-state="stack-open"] .toast_back.is-before > :not(.sketch-outline, [role="status"]), [data-sketch] [data-state="stack-open"] .toast_back.is-before .toast_more { opacity: 0; }
+  [data-sketch] [data-state="stack-open"] .toast_back.is-before > [role="status"] { transform: translateY(-13px); }
+  [data-sketch] [data-state="stack-open"] .toast_front.is-before { opacity: 1; transform: none; }
+  @media (max-width: 600px) {
+    [data-sketch] .toast_stack { left: 16px; right: 16px; bottom: 16px; width: auto; }
+  }
+</style>
+<body data-sketch>
+<!-- The page script copies the template into each state. -->
+<!-- The stack is the first state, so the sketch opens with it. -->
+<section data-state="stack" data-template="page"></section>
+<section data-state="stack-open" data-template="page"></section>
+<section data-state="none" data-template="page"></section>
+<section data-state="plain" data-template="page"></section>
+<section data-state="undo" data-template="page"></section>
+<section data-state="undone" data-template="page"></section>
+<section data-state="error" data-template="page"></section>
+<section data-state="loading" data-template="page"></section>
+<section data-state="loading-done" data-template="page"></section>
+
+<template id="page">
+  <main class="sketch-main sketch-stack toast_page">
+    <div class="sketch-row"><h1>Invoices</h1><span class="sketch-spacer"></span><button type="button" class="sketch-button secondary" data-go="plain" data-go-in-undo="stack" data-go-in-stack="stack" data-go-in-stack-open="stack"><i data-icon="link"></i>Copy link</button></div>
+    <div class="sketch-frame toast_card"><ul class="sketch-list">
+      <li class="toast_row_back" data-record="row"><span><b>Invoice 1042</b> for Harbour Cafe</span><button type="button" class="sketch-button secondary" data-go="undo">Archive</button></li>
+      <li><span><b>Invoice 1041</b> for Linde Studio</span><button type="button" class="sketch-button secondary" data-go="error">Archive</button></li>
+      <li><span><b>Invoice 1040</b> for Nord Print</span><button type="button" class="sketch-button secondary" data-go="loading" data-then="loading-done">Send</button></li>
+    </ul></div>
+  </main>
+  <div class="toast_stack" role="region" aria-label="Notices, Alt and T" tabindex="-1" data-only="plain undo error loading loading-done stack stack-open">
+    <div class="sketch-toast toast_note toast_front" data-record="copy" data-only="plain stack stack-open" data-enter="plain stack" data-stays="4000" data-stays-in="plain"><span role="status">Link copied</span><span class="sketch-badge toast_count" role="img" aria-label="2 more notices">+2</span></div>
+    <div class="sketch-toast toast_note toast_was_front" data-record="archived" data-back="1" data-only="undo stack stack-open" data-enter data-stays="10000" data-stays-in="undo"><span role="status">Invoice 1042 archived</span><button type="button" class="sketch-button secondary toast_action" data-leave="undone"><svg class="toast_ring" viewBox="0 0 16 16" aria-hidden="true"><circle class="toast_ring_track" cx="8" cy="8" r="6"></circle><circle class="toast_ring_arc" cx="8" cy="8" r="6" pathLength="100"></circle></svg>Undo</button><button type="button" class="sketch-icon-button toast_close" aria-label="Close" data-leave><i data-icon="close"></i></button></div>
+    <div class="sketch-toast toast_note" data-record="paid" data-back="2" data-only="stack stack-open" data-enter><i data-glyph="done"></i><span role="status">Invoice 1039 paid<span class="sketch-muted toast_more">By card, on 2 June</span></span></div>
+    <div class="sketch-toast toast_note" data-only="error" data-enter><i data-glyph="failed"></i><span class="sketch-error" role="alert">Invoice 1041 was not archived. Try again.</span><button type="button" class="sketch-icon-button toast_close" aria-label="Close" data-leave="none"><i data-icon="close"></i></button></div>
+    <div class="sketch-toast toast_note" data-only="loading" data-enter aria-busy="true"><span class="toast_mark" aria-hidden="true"><span class="toast_dots"><span></span><span></span><span></span></span></span><span role="status">Sending Invoice 1040</span></div>
+    <div class="sketch-toast toast_note" data-only="loading-done" data-stays="4000"><span class="toast_mark" aria-hidden="true"><span class="toast_dots"><span></span><span></span><span></span></span><i data-glyph="done"></i></span><span role="status">Invoice 1040 sent</span></div>
+  </div>
+</template>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+  const state_sections = [...document.querySelectorAll('[data-state]')];
+  const shown_section = () => state_sections.find(section => !section.hidden);
+  const in_stack = state => state === 'stack' || state === 'stack-open';
+  // Copy the template into each state. A part with data-only stays only in the states that it names.
+  state_sections.forEach(section => {
+    const state = section.dataset.state;
+    section.innerHTML = document.getElementById(section.dataset.template).innerHTML;
+    section.querySelectorAll('[data-only]').forEach(part => { if (!part.dataset.only.split(' ').includes(state)) part.remove(); });
+    section.querySelector('.toast_stack')?.classList.toggle('is-deck', state === 'stack');
+    section.querySelector('.toast_stack')?.classList.toggle('is-open', state === 'stack-open');
+    // Tab moves the focus to a stack, because a pile has no button of its own.
+    if (in_stack(state)) section.querySelector('.toast_stack').tabIndex = 0;
+    // In a stack, each toast behind the front one knows its place.
+    section.querySelectorAll('[data-back]').forEach(note => {
+      if (!in_stack(state)) return;
+      note.classList.add('toast_back');
+      note.setAttribute('style', `--at:${note.dataset.back}`);
+    });
+    // While Undo shows, a second action makes a stack. In a stack, the same action keeps the stack.
+    section.querySelectorAll('[data-go-in-' + state + ']').forEach(opener => { opener.dataset.go = opener.getAttribute('data-go-in-' + state); });
+  });
+  // One list of records is the source of truth: a toast of the stack is on while its record is on, and the row of Invoice 1042 is on until the person archives it and again after its Undo.
+  // Each state draws the row from these records, and each state of the stack draws its toasts too, so the stack can open and close, and a toast stays dismissed.
+  const stack_start = () => ({copy: true, archived: true, paid: true, row: false});
+  const rest_start = () => ({copy: false, archived: false, paid: false, row: true});
+  // A state that a person opens from outside the page starts from its own records. A control of the page keeps the records.
+  const scenarios = {stack: stack_start, 'stack-open': stack_start, undo: stack_start};
+  let records = rest_start();
+  // A control of the page opens a state with open_state, so the records stay.
+  let opened = '';
+  const open_state = state => {
+    if (shown_section().dataset.state === state) return;
+    opened = state;
+    location.hash = state;
+  };
+  // Each state shows the row of Invoice 1042 as its record says.
+  const render_row = section => section.querySelectorAll('[data-record="row"]').forEach(row => { row.hidden = !records.row; });
+  // The count on the front toast is the number of toasts behind it that are still on.
+  const render_stack = section => {
+    section.querySelectorAll('[data-record]').forEach(part => { part.hidden = !records[part.dataset.record] && !part.classList.contains('is-leaving'); });
+    const behind = ['archived', 'paid'].filter(name => records[name]).length, badge = section.querySelector('.toast_count');
+    if (!badge) return;
+    badge.textContent = `+${behind}`;
+    badge.setAttribute('aria-label', `${behind} more ${behind === 1 ? 'notice' : 'notices'}`);
+    badge.hidden = !behind;
+  };
+  // The stack takes the height of its front toast. An open stack gives each toast the place above the toasts in front of it.
+  const measure_stack = () => {
+    const stack = shown_section().querySelector('.toast_stack');
+    if (!stack || !in_stack(shown_section().dataset.state)) return;
+    const notes = [...stack.querySelectorAll('.toast_note')].filter(note => !note.hidden);
+    let lift = 0;
+    notes.forEach((note, at) => {
+      note.style.height = 'auto';
+      const height = note.offsetHeight;
+      note.style.height = '';
+      note.style.setProperty('--own', height + 'px');
+      note.style.setProperty('--lift', lift + 'px');
+      if (at === 0) stack.style.setProperty('--front', height + 'px');
+      lift += height + 14;
+    });
+    stack.style.setProperty('--all', lift - 14 + 'px');
+  };
+  addEventListener('resize', measure_stack);
+  // A toast leaves with the values of its entry. It is gone 200 ms after the start.
+  // When the toast with the focus leaves, the focus stays in the stack: on the next button, or on the stack when no toast has a button.
+  // The other toasts of a stack close the gap.
+  const leave = (note, then) => {
+    const stack = note.parentElement, had_focus = note.contains(document.activeElement);
+    note.classList.add('is-leaving');
+    // A toast that leaves clears its record, so a stack never draws it again.
+    if (note.dataset.record) records[note.dataset.record] = false;
+    setTimeout(() => {
+      note.hidden = true;
+      note.classList.remove('is-leaving');
+      const next = [...stack.querySelectorAll('button')].find(button => button.checkVisibility());
+      if (had_focus && (next || stack.querySelector('.toast_note:not([hidden])'))) (next || stack).focus({preventScroll: true});
+      if (then) open_state(then); else measure_stack();
+    }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 200);
+  };
+  // A control with data-go opens a state. A control with data-leave makes its toast leave first.
+  // In a stack, each button acts on its own toast, and the other toasts stay. Undo puts its own row back, in a stack and outside it.
+  let result_timer = 0;
+  // A button changes the records: a close turns its toast off, Undo also turns the row on, and Archive on the row starts the toast of the archived invoice.
+  document.addEventListener('click', event => {
+    const closer = event.target.closest('[data-leave]');
+    if (closer) {
+      const note = closer.closest('.toast_note');
+      if (note.dataset.record) records[note.dataset.record] = false;
+      if (closer.matches('.toast_action')) records.row = true;
+      if (!in_stack(shown_section().dataset.state)) return leave(note, closer.dataset.leave);
+      render_stack(shown_section());
+      measure_stack();
+      return leave(note);
+    }
+    const opener = event.target.closest('[data-go]');
+    if (!opener) return;
+    clearTimeout(result_timer);
+    if (opener.dataset.go === 'undo') records = stack_start();
+    // A click that repeats the open state shows the confirmation again and restarts its time.
+    if (shown_section().dataset.state === opener.dataset.go) replay_state(); else open_state(opener.dataset.go);
+    // The sample action ends after 2 s, and the toast turns into its result.
+    if (opener.dataset.then) result_timer = setTimeout(() => { if (shown_section().dataset.state === opener.dataset.go) open_state(opener.dataset.then); }, 2000);
+  });
+  // A closed stack opens under the pointer, on a tap and when the focus comes to it. It closes when the pointer leaves it.
+  document.addEventListener('pointerover', event => {
+    if (event.pointerType === 'mouse' && event.target.closest('[data-state="stack"] .toast_note')) open_state('stack-open');
+  });
+  document.addEventListener('pointerout', event => {
+    const stack = event.target.closest('[data-state="stack-open"] .toast_stack');
+    if (stack && event.pointerType === 'mouse' && !stack.contains(event.relatedTarget)) open_state('stack');
+  });
+  // A tap outside an open stack closes it again.
+  document.addEventListener('click', event => {
+    if (event.target.closest('[data-state="stack"] .toast_note') && !event.target.closest('button')) open_state('stack-open');
+    else if (shown_section().dataset.state === 'stack-open' && !event.target.closest('.toast_stack, [data-go]')) open_state('stack');
+  });
+  let focus_stack = false;
+  document.addEventListener('focusin', event => {
+    if (!event.target.closest('[data-state="stack"] .toast_stack')) return;
+    focus_stack = true;
+    open_state('stack-open');
+  });
+  // Alt and T moves the focus to the toasts. Escape closes the toast with the focus. With no toast in focus, Escape closes an open stack.
+  document.addEventListener('keydown', event => {
+    if (event.altKey && event.code === 'KeyT') {
+      event.preventDefault();
+      shown_section().querySelector('.toast_stack')?.focus({preventScroll: true});
+    }
+    if (event.key !== 'Escape') return;
+    const closer = document.activeElement.closest('.toast_note')?.querySelector('.toast_close');
+    if (closer) closer.click(); else if (shown_section().dataset.state === 'stack-open') open_state('stack');
+  });
+  // A toast with data-stays leaves after that time. Its clock stops while the pointer or the focus is in the stack.
+  let clock_stop = () => {};
+  const start_clock = note => {
+    const stack = note.parentElement;
+    let left = Number(note.dataset.stays), since = 0, timer = 0, held = true;
+    const run = () => {
+      if (!held || stack.matches(':hover, :focus-within')) return;
+      held = false;
+      since = Date.now();
+      timer = setTimeout(() => leave(note), left);
+    };
+    const hold = () => {
+      if (held) return;
+      held = true;
+      clearTimeout(timer);
+      left -= Date.now() - since;
+    };
+    // The focus leaves the stack after the event, so the clock looks again in the next task.
+    const later = () => setTimeout(run);
+    ['pointerenter', 'focusin'].forEach(name => stack.addEventListener(name, hold));
+    ['pointerleave', 'focusout'].forEach(name => stack.addEventListener(name, later));
+    run();
+    return () => {
+      clearTimeout(timer);
+      ['pointerenter', 'focusin'].forEach(name => stack.removeEventListener(name, hold));
+      ['pointerleave', 'focusout'].forEach(name => stack.removeEventListener(name, later));
+    };
+  };
+  // A state that opens plays its motion: each part with data-enter starts from its look before the change.
+  const play_state = () => {
+    const section = shown_section(), state = section.dataset.state;
+    clock_stop();
+    clock_stop = () => {};
+    // A state that the person opens from outside starts from its own records.
+    if (opened !== state) records = (scenarios[state] || rest_start)();
+    opened = '';
+    section.querySelectorAll('.toast_note').forEach(note => { note.hidden = false; });
+    if (in_stack(state)) render_stack(section); else render_row(section);
+    measure_stack();
+    const parts = [...section.querySelectorAll('[data-enter]')].filter(part => !part.dataset.enter || part.dataset.enter.split(' ').includes(state) || in_stack(state));
+    parts.forEach(part => part.classList.add('is-before'));
+    const marks = [...section.querySelectorAll('.toast_mark > *, .toast_ring_arc')];
+    marks.forEach(mark => { mark.style.animation = 'none'; });
+    void section.offsetWidth;
+    parts.forEach(part => part.classList.remove('is-before'));
+    marks.forEach(mark => { mark.style.animation = ''; });
+    const timed = [...section.querySelectorAll('[data-stays]')].find(note => !note.dataset.staysIn || note.dataset.staysIn === state);
+    if (timed) clock_stop = start_clock(timed);
+    // The focus goes with the stack when the focus opened it.
+    if (focus_stack && state === 'stack-open') section.querySelector('.toast_stack').focus({preventScroll: true});
+    focus_stack = false;
+  };
+  // A click that repeats the open state plays its motion again and keeps the records.
+  const replay_state = () => {
+    opened = shown_section().dataset.state;
+    play_state();
+  };
+  addEventListener('hashchange', play_state);
+  initSketch();
+  play_state();
+</script>

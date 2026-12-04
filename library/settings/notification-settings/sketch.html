@@ -51,15 +51,57 @@
 [data-sketch] .settings_head { display: grid; gap: 4px; }
 [data-sketch] .settings_find { margin: 0 0 4px; }
 [data-sketch] .settings_none { margin: 12px 16px 0; }
-/* The hours of a channel: a switch frees the days and the 2 times. */
-  [data-sketch] .settings_hours { display: grid; gap: 12px; padding: 12px 0; border-top: var(--sketch-stroke) solid var(--sketch-wash); }
-[data-sketch] .settings_hours legend { margin-bottom: 6px; font-size: 14px; }
-[data-sketch] .settings_hours .sketch-row { gap: 6px; }
-[data-sketch] .settings_hours .sketch-chip { min-width: 52px; min-height: 44px; justify-content: center; }
-[data-sketch] .settings_hours .sketch-field { font-size: 14px; }
-[data-sketch] .settings_hours .sketch-input { width: 96px; }
-[data-sketch] .settings_hours .sketch-row:last-child { gap: 16px; }
-[data-sketch] .settings_hours :disabled { opacity: .4; cursor: not-allowed; }
+/* Hours: a card that opens with a caret. Its first row has the name, the switch of the schedule and the caret. */
+  [data-sketch] .hours_card { position: relative; }
+[data-sketch] .sketch-list > .hours_head { gap: 4px; }
+[data-sketch] .hours_caret[aria-expanded="true"] .sketch-icon { transform: rotate(180deg); }
+/* The caret shows the open card by its direction, so it has no wash. */
+[data-sketch] .hours_caret[aria-expanded="true"]:not(:hover) { background: none; }
+/* The body clips its content only while it opens or closes, so it cuts no tooltip. */
+[data-sketch] .hours_body.is-moving { overflow: clip; }
+[data-sketch] .hours_body.is-gone { height: 0 !important; opacity: 0; }
+[data-sketch] .hours_body > p { margin: 0; padding: 12px 0; font-size: 14px; }
+/* The table of days: a switch, the name of the day, a copy button and 2 times. On a narrow screen the times go under the name. */
+[data-sketch] .hours_days { display: grid; margin: 0; padding: 0; list-style: none; }
+[data-sketch] .hours_days li { display: grid; grid-template-columns: auto minmax(0, 1fr) 44px 92px 92px; align-items: center; gap: 0 8px; min-height: 52px; border-top: 1px solid var(--sketch-wash); }
+[data-sketch] .hours_days .hours_names { min-height: 32px; border: 0; font-size: 14px; font-weight: 600; }
+[data-sketch] .hours_days .hours_names span:nth-child(2) { grid-column: 4; }
+[data-sketch] .hours_days .sketch-input { width: 92px; padding-inline: 8px; text-align: center; cursor: pointer; }
+[data-sketch] .hours_days .sketch-input:hover:not(:disabled) { background: var(--sketch-wash); }
+[data-sketch] .hours_days .sketch-input:disabled, [data-sketch] .hours_days .is-dim { color: var(--sketch-muted); border-color: var(--sketch-muted); cursor: not-allowed; }
+[data-sketch] .hours_times { display: contents; }
+@media (max-width: 479px) {
+    [data-sketch] .hours_days li { grid-template-columns: auto minmax(0, 1fr) 44px; padding-bottom: 8px; }
+    [data-sketch] .hours_days .hours_names { display: none; }
+    [data-sketch] .hours_times { display: flex; gap: 8px; grid-column: 2 / -1; }
+  }
+/* The copy button of a day shows under the pointer and with the focus. A touch screen shows it at all times. */
+[data-sketch] .hours_copy { opacity: 0; }
+[data-sketch] .hours_days li:is(:hover, :focus-within, .is-hover) .hours_copy { opacity: 1; }
+@media (hover: none) { [data-sketch] .hours_copy { opacity: 1; } }
+[data-sketch] .hours_copy[hidden] { display: grid !important; visibility: hidden; }
+/* A tooltip says the name of an icon button under the pointer and with the focus. */
+[data-sketch] [data-tip] { position: relative; }
+[data-sketch] [data-tip]::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 2px); right: 0; z-index: 2; padding: 4px 8px; border-radius: 6px; background: var(--sketch-ink); color: var(--sketch-page); font-size: 12px; white-space: nowrap; opacity: 0; pointer-events: none; }
+[data-sketch] [data-tip]:is(:hover, :focus-visible)::after { opacity: 1; }
+/* A menu of the hours opens under its button, and the chosen time has a wash. */
+[data-sketch] .hours_menu { position: absolute; z-index: 3; display: grid; padding: 8px; transform-origin: top; }
+[data-sketch] .hours_menu > .sketch-outline path { fill: var(--sketch-page); }
+[data-sketch] .hours_menu.is-gone { opacity: 0; transform: translateY(-4px) scale(.96); }
+/* The list of times scrolls in the menu. Its scroll bar is thin and has no track. */
+[data-sketch] .hours_list { display: grid; width: 120px; max-height: 232px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--sketch-muted) transparent; }
+[data-sketch] .hours_list button { min-height: 44px; padding: 8px 12px; background: none; border: 0; border-radius: var(--sketch-wobble); text-align: left; cursor: pointer; }
+[data-sketch] .hours_list button:is(:hover, :focus-visible) { background: var(--sketch-wash); outline: 0; }
+[data-sketch] .hours_list button[aria-selected="true"] { background: var(--sketch-wash); font-weight: 600; }
+[data-sketch] .hours_to { gap: 0; min-width: 220px; padding: 12px; }
+[data-sketch] .hours_to b { padding-bottom: 4px; }
+[data-sketch] .hours_to label { display: flex; align-items: center; gap: 10px; min-height: 36px; cursor: pointer; }
+@media (hover: none) { [data-sketch] .hours_to label { min-height: 44px; } }
+[data-sketch] .hours_to .sketch-row { padding-top: 8px; }
+/* Do not disturb: a switch pauses each channel, and one control says until when. */
+[data-sketch] .settings_pause { padding: 12px 0; border-top: var(--sketch-stroke) solid var(--sketch-wash); }
+[data-sketch] .settings_pause .sketch-field { font-size: 14px; }
+[data-sketch] .settings_pause select { width: min(240px, 100%); }
 @media (max-width: 599px) {
     [data-sketch] .sketch-list > .settings_row:has(> .sketch-button) { flex-wrap: wrap; gap: 8px; }
     [data-sketch] .settings_row:has(> .sketch-button) > div { flex-basis: 100%; }
@@ -72,15 +114,32 @@
 [data-sketch] [data-state="channel-off"] .settings_locked :disabled { animation: settings_dim 150ms ease-out; }
 [data-sketch] .sketch-menu:not([hidden]) { animation: settings_fade_in 50ms linear, settings_grow 230ms ease-out; }
 /* A click on a switch plays the values of the state that shows the same change. */
-  [data-sketch] .sketch-switch input[type="checkbox"] { transition: background-color 150ms ease-out, opacity 150ms ease-out; }
-[data-sketch] .sketch-switch input[type="checkbox"]::before { transition: left 150ms ease-out, background-color 150ms ease-out; }
-[data-sketch] .sketch-switch input[type="checkbox"]:checked::before { left: 19px; transform: none; }
+  [data-sketch] .sketch-switch input[type="checkbox"]:not(.hours_all, .hours_day) { transition: background-color 150ms ease-out, opacity 150ms ease-out; }
+[data-sketch] .sketch-switch input[type="checkbox"]:not(.hours_all, .hours_day)::before { transition: left 150ms ease-out, background-color 150ms ease-out; }
+[data-sketch] .sketch-switch input[type="checkbox"]:not(.hours_all, .hours_day):checked::before { left: 19px; transform: none; }
 [data-sketch] [data-locked-in] :is(button, .sketch-input) { transition: opacity 150ms ease-out; }
+[data-sketch] [data-state="do-not-disturb"] .settings_pause_switch { animation: settings_switch_on 150ms ease-out; }
+[data-sketch] [data-state="do-not-disturb"] .settings_pause_switch::before { animation: settings_thumb_on 150ms ease-out; }
 @keyframes settings_fade_in { from { opacity: 0; } }
 @keyframes settings_grow { from { transform: scale(0.98); } }
 @keyframes settings_switch_off { from { background-color: var(--sketch-ink); } }
 @keyframes settings_thumb_off { from { left: 19px; } }
 @keyframes settings_dim { from { opacity: 1; } }
+@keyframes settings_switch_on { from { background-color: transparent; } }
+@keyframes settings_thumb_on { from { left: 3px; } }
+/* The hours. A part with the class is-gone has the look from which it comes and to which it leaves. */
+@media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .hours_body { transition: height 220ms cubic-bezier(0.2, 0, 0, 1), opacity 220ms cubic-bezier(0.2, 0, 0, 1); }
+    [data-sketch] .hours_caret .sketch-icon { transition: transform 160ms cubic-bezier(0.2, 0, 0, 1); }
+    [data-sketch] .hours_card .sketch-switch input { transition: background-color 160ms cubic-bezier(0.2, 0, 0, 1); }
+    [data-sketch] .hours_card .sketch-switch input::before { transition: transform 160ms cubic-bezier(0.2, 0, 0, 1); }
+    [data-sketch] .hours_days :is(.sketch-input, b) { transition: color 160ms cubic-bezier(0.2, 0, 0, 1); }
+    [data-sketch] .hours_copy { transition: opacity 160ms cubic-bezier(0.2, 0, 0, 1); }
+    [data-sketch] .hours_menu { transition: opacity 160ms cubic-bezier(0.16, 1, 0.3, 1), transform 160ms cubic-bezier(0.16, 1, 0.3, 1); }
+    [data-sketch] .hours_menu.is-gone { transition: opacity 120ms cubic-bezier(0.4, 0, 1, 1), transform 120ms cubic-bezier(0.4, 0, 1, 1); }
+    [data-sketch] [data-tip]::after { transition: opacity 120ms cubic-bezier(0.16, 1, 0.3, 1); }
+  }
+[data-sketch] .is-still.is-still, [data-sketch] .is-still.is-still * { transition: none !important; }
 /* The by-event record lists no motion, so a switch changes at once. */
   [data-sketch] [data-screen="by_event_settings"] .sketch-switch input[type="checkbox"],
   [data-sketch] [data-screen="by_event_settings"] .sketch-switch input[type="checkbox"]::before { transition: none; }
@@ -182,6 +241,27 @@
 <section data-state="save-error">
   <div data-screen="base_settings" data-show="page error"></div>
 </section>
+<section data-state="do-not-disturb">
+  <div data-screen="base_settings" data-show="list page quiet"></div>
+</section>
+<section data-state="hours-off">
+  <div data-screen="base_settings" data-show="list page"></div>
+</section>
+<section data-state="hours-off-open">
+  <div data-screen="base_settings" data-show="list page"></div>
+</section>
+<section data-state="hours-on">
+  <div data-screen="base_settings" data-show="list page"></div>
+</section>
+<section data-state="hours-time-menu">
+  <div data-screen="base_settings" data-show="list page"></div>
+</section>
+<section data-state="hours-copy-menu">
+  <div data-screen="base_settings" data-show="list page"></div>
+</section>
+<section data-state="hours-off-with-times">
+  <div data-screen="base_settings" data-show="list page"></div>
+</section>
 <template id="settings_nav">
 <nav class="settings_nav" aria-label="Settings sections">
   <button type="button" data-sketch-toast="Back to the work of the app. Pattern: settings/settings"><i data-icon="arrow-left"></i>Back to app</button>
@@ -201,10 +281,40 @@
   <div class="settings_groups settings_list" data-overview>
     <input class="sketch-input settings_find" type="search" aria-label="Find a setting" placeholder="Find a setting" data-find>
     <div class="settings_groups" data-find-group>
+      <div class="settings_group_head"><h2>Do not disturb</h2></div>
+      <div class="sketch-frame settings_card">
+        <ul class="sketch-list">
+          <li class="settings_row"><div><b>Pause notifications</b><p>No channel sends an event during the pause. Each event waits in the notification list of the app.</p></div><span class="settings_saved" role="status" data-part="quiet">Saved</span><label class="sketch-switch"><input class="settings_pause_switch" type="checkbox" role="switch" aria-label="Pause notifications" data-on-in="quiet" data-pauses></label></li>
+        </ul>
+        <div class="settings_pause" data-part="quiet"><label class="sketch-field">Until<select class="sketch-input" data-pause-until><option>18:00 today</option><option selected>08:00 tomorrow</option><option>08:00 on Monday</option><option>I turn it off</option></select></label></div>
+      </div>
+    </div>
+    <div class="settings_groups" data-find-group>
+      <div class="settings_group_head"><h2>Hours</h2></div>
+      <div class="sketch-frame settings_card hours_card">
+        <ul class="sketch-list">
+          <li class="settings_row hours_head"><div><b>Allowed hours</b></div><label class="sketch-switch"><input type="checkbox" role="switch" aria-label="Allowed hours" class="hours_all"></label><button type="button" class="sketch-icon-button hours_caret" aria-label="Days and times" aria-expanded="false" aria-controls="hours_body"><i data-icon="chevron-down"></i></button></li>
+        </ul>
+        <div class="hours_body" id="hours_body">
+          <ul class="hours_days">
+            <li class="hours_names sketch-muted" aria-hidden="true"><span>Day</span><span>From</span><span>To</span></li>
+          </ul>
+          <p class="sketch-muted">Urgent notifications and notifications in the app arrive at all hours.</p>
+        </div>
+        <div class="sketch-frame hours_menu" data-name="time" hidden><div class="hours_list" role="listbox" aria-label="Time"></div></div>
+        <div class="sketch-frame hours_menu hours_to" data-name="copy" role="dialog" aria-label="Copy times to" hidden>
+          <b></b>
+          <label><input type="checkbox" data-all>All days</label>
+          <div class="hours_targets"></div>
+          <div class="sketch-row"><span class="sketch-spacer"></span><button type="button" class="sketch-button" data-apply>Apply</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="settings_groups" data-find-group>
       <div class="settings_group_head"><h2>Channels</h2><p>Each event still shows in the app.</p></div>
       <div class="sketch-frame settings_card"><ul class="sketch-list">
-        <li class="settings_row"><a class="settings_channel" href="#channel" data-summary-row><span><b>Email</b><span class="settings_status" data-summary>On for each event</span></span><i data-icon="chevron-right"></i></a></li>
-        <li class="settings_row"><button class="settings_channel" type="button" data-sketch-toast="This sample opens the page of Email only"><span><b>Phone push</b><span class="settings_status">On for each event</span></span><i data-icon="chevron-right"></i></button></li>
+        <li class="settings_row"><a class="settings_channel" href="#channel" data-summary-row><span><b>Email</b><span class="settings_status" data-summary>On for each event</span><span class="settings_status" data-paused hidden></span></span><i data-icon="chevron-right"></i></a></li>
+        <li class="settings_row"><button class="settings_channel" type="button" data-sketch-toast="This sample opens the page of Email only"><span><b>Phone push</b><span class="settings_status">On for each event</span><span class="settings_status" data-paused hidden></span></span><i data-icon="chevron-right"></i></button></li>
         <li class="settings_row"><a class="settings_channel" href="#channel-unavailable" data-blocked-row><span><b>Desktop push</b><span class="settings_status">Needs the desktop app</span></span><i data-icon="chevron-right"></i></a></li>
         <li class="settings_row"><button class="settings_channel" type="button" data-sketch-toast="This sample opens the page of Email only"><span><b>Chat app</b><span class="settings_status">Off</span></span><i data-icon="chevron-right"></i></button></li>
       </ul></div>
@@ -237,16 +347,6 @@
         <li class="settings_row"><div><b>Send email</b><p>To [your address]</p></div><span class="settings_saved" role="status" data-part="off">Saved</span><label class="sketch-switch"><input class="settings_master" type="checkbox" role="switch" aria-label="Send email" checked data-locks data-off-in="off"></label></li>
         <li class="settings_row"><div><b>Format</b><p>One digest for several events, or one email for each event.</p></div><button class="sketch-button secondary" type="button" data-sketch-popover="format">Digest<i data-icon="chevron-down"></i></button></li>
       </ul></div>
-      <div class="settings_group_head" data-part="page"><h3>Hours</h3></div>
-      <div class="sketch-frame settings_card" data-part="page">
-        <ul class="sketch-list">
-          <li class="settings_row"><div><b>Send only in set hours</b><p>An email outside these hours waits for the next start time.</p></div><label class="sketch-switch"><input type="checkbox" role="switch" aria-label="Send only in set hours" checked data-frees="hours"></label></li>
-        </ul>
-        <div class="settings_hours" data-needs="hours">
-          <fieldset><legend>Days</legend><div class="sketch-row"><button class="sketch-chip" type="button" aria-pressed="true">Mon</button><button class="sketch-chip" type="button" aria-pressed="true">Tue</button><button class="sketch-chip" type="button" aria-pressed="true">Wed</button><button class="sketch-chip" type="button" aria-pressed="true">Thu</button><button class="sketch-chip" type="button" aria-pressed="true">Fri</button><button class="sketch-chip" type="button" aria-pressed="false">Sat</button><button class="sketch-chip" type="button" aria-pressed="false">Sun</button></div></fieldset>
-          <div class="sketch-row"><label class="sketch-field">From<input class="sketch-input" value="08:00" inputmode="numeric"></label><label class="sketch-field">To<input class="sketch-input" value="18:00" inputmode="numeric"></label></div>
-        </div>
-      </div>
       <p class="sketch-error" role="alert" data-part="error" style="margin:0">The change to "Mentions" was not saved. The switch shows the saved value. <button class="sketch-button secondary" type="button" data-go="channel">Try again</button></p>
       <div class="settings_group_head"><h3>Conversations</h3></div>
       <div class="sketch-frame settings_card"><ul class="sketch-list" data-events>
@@ -444,10 +544,7 @@
     if (page_kind(page) === 'event') {
       group.querySelectorAll('input').forEach(control => { control.disabled = off; });
     } else {
-      group.querySelectorAll('input:not([data-locks]), button').forEach(control => {
-        const needs = control.closest('[data-needs]');
-        control.disabled = off || Boolean(needs && !page.querySelector(`[data-frees="${needs.dataset.needs}"]`).checked);
-      });
+      group.querySelectorAll('input:not([data-locks]), button').forEach(control => { control.disabled = off; });
     }
   };
   document.querySelectorAll('[data-screen]').forEach(block => {
@@ -468,6 +565,22 @@
     }
     mark.hidden = false;
   });
+  /* Do not disturb: the switch with data-pauses pauses each channel that is on. The control under it says until when.
+     The status line of a paused channel then says "Paused until" and that time, in place of what the channel sends. */
+  const write_pause = page => {
+    const on = page.querySelector('[data-pauses]').checked;
+    page.querySelector('.settings_pause').hidden = !on;
+    page.querySelectorAll('[data-find-group] [data-paused]').forEach(line => {
+      const channel_on = line.previousElementSibling.textContent.trim() !== 'Off';
+      line.textContent = `Paused until ${page.querySelector('[data-pause-until]').value}`;
+      line.hidden = !on || !channel_on;
+      line.previousElementSibling.hidden = on && channel_on;
+    });
+  };
+  document.querySelectorAll('[data-overview]').forEach(write_pause);
+  document.addEventListener('change', event => {
+    if (event.target.matches('[data-pauses], [data-pause-until]')) write_pause(event.target.closest('[data-overview]'));
+  });
   /* The status line of the row with data-summary-row says what the page of that row sends. It follows the page that the reader saw
      last, and the row opens that page again. A state with the list holds a page too. That page is out of view, so the status line
      follows it only after a change. */
@@ -487,6 +600,8 @@
   const write_summary = event => {
     const state = location.hash.slice(1), page = document.querySelector(`[data-state="${state}"] [data-channel]`);
     if (!page || !shown_locks(page).length) return;
+    // A change in the list (for example the pause switch) does not change what the channel sends.
+    if (event?.type === 'change' && !event.target.closest('[data-channel]')) return;
     const kind = page_kind(page), with_list = parts(page.closest('[data-screen]')).includes('list');
     if (with_list && event?.type !== 'change') return;
     document.querySelectorAll('[data-summary-row]').forEach(row => {
@@ -494,6 +609,7 @@
       if (!with_list) row.setAttribute('href', `#${state}`);
       row.querySelector('[data-summary]').textContent = summary(page);
     });
+    document.querySelectorAll('[data-overview]').forEach(write_pause);
   };
   document.addEventListener('change', write_summary);
   addEventListener('hashchange', write_summary);
@@ -517,6 +633,8 @@
       row.querySelector('b').textContent = name;
       row.querySelector('.settings_status').textContent = channel;
       row.querySelectorAll('[data-summary-row], [data-summary], [data-blocked-row]').forEach(node => ['data-summary-row', 'data-summary', 'data-blocked-row', 'aria-current'].forEach(key => node.removeAttribute(key)));
+      row.querySelectorAll('[data-paused]').forEach(line => line.remove());
+      row.querySelector('.settings_status').hidden = false;
       return row;
     }));
     results.querySelector('ul').replaceChildren(...rows);
@@ -530,6 +648,15 @@
     find(field);
   });
 })();
+</script>
+<script>
+window.sketchGlyphs = { 'copy-to': 'M9 9h10v10H9zM5 15V5h10' };
+/* The card of the hours gets a row for each day of the week, before the kit draws the icons. */
+const day_names = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+document.querySelectorAll('.hours_days').forEach(list => list.insertAdjacentHTML('beforeend', day_names.map(day => `<li data-day="${day}">
+  <label class="sketch-switch"><input type="checkbox" role="switch" aria-label="${day}" class="hours_day"></label><b>${day}</b>
+  <button type="button" class="sketch-icon-button hours_copy" aria-label="Copy the times of ${day}" data-tip="Copy times to" aria-haspopup="dialog" aria-expanded="false"><i data-glyph="copy-to"></i></button>
+  <span class="hours_times"><button type="button" class="sketch-input" data-edge="from" data-time="09:00" aria-haspopup="listbox" aria-expanded="false"></button><button type="button" class="sketch-input" data-edge="to" data-time="17:00" aria-haspopup="listbox" aria-expanded="false"></button></span></li>`).join('')));
 </script>
 <script src="../../../assets/sketch.js"></script>
 <script>
@@ -665,4 +792,136 @@ initSketch();
 </script>
 <script>
 settle();
+</script>
+<script>
+/* The hours. This script runs after the kit script, so a state that opens is in view when its menu takes its place. */
+(() => {
+  const state_sections = [...document.querySelectorAll('[data-state]')];
+  const shown_section = () => state_sections.find(section => !section.hidden);
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const ms = value => still.matches ? 0 : value;
+  const times = Array.from({length: 48}, (_, at) => `${String(Math.floor(at / 2)).padStart(2, '0')}:${at % 2 ? '30' : '00'}`);
+  const replay = (part, before, after) => { part.classList.add('is-still'); before(); void part.offsetWidth; part.classList.remove('is-still'); after(); };
+  const sync = section => {
+    const on = section.querySelector('.hours_all').checked;
+    section.querySelectorAll('.hours_days li[data-day]').forEach(row => {
+      const day = row.querySelector('.hours_day'), day_on = day.checked;
+      day.disabled = !on;
+      row.querySelector('b').classList.toggle('is-dim', !on || !day_on);
+      row.querySelector('.hours_copy').hidden = !on || !day_on;
+      row.querySelectorAll('.sketch-input').forEach(time => {
+        time.disabled = !on || !day_on;
+        time.textContent = day_on ? time.dataset.time : '-';
+        time.setAttribute('aria-label', `${row.dataset.day}, ${time.dataset.edge}${day_on ? ` ${time.dataset.time}` : ', no time'}`);
+      });
+    });
+  };
+  const fill = section => section.querySelectorAll('.hours_days li[data-day]').forEach((row, at) => { if (!('filled' in section.dataset) && at < 5) row.querySelector('.hours_day').checked = true; });
+  const set_all = (section, on) => { if (on) { fill(section); section.dataset.filled = ''; } section.querySelector('.hours_all').checked = on; sync(section); };
+  const set_open = (section, open, moves = true) => {
+    const body = section.querySelector('.hours_body'), caret = section.querySelector('.hours_caret');
+    caret.setAttribute('aria-expanded', String(open));
+    clearTimeout(body.timer);
+    if (!moves) { body.hidden = !open; body.classList.toggle('is-gone', !open); body.classList.remove('is-moving'); body.style.height = ''; return; }
+    body.hidden = false;
+    body.classList.add('is-moving');
+    replay(body, () => { body.classList.toggle('is-gone', open); body.style.height = open ? '' : `${body.scrollHeight}px`; }, () => {
+      if (open) { body.style.height = `${body.scrollHeight}px`; body.classList.remove('is-gone'); } else body.classList.add('is-gone');
+    });
+    body.timer = setTimeout(() => { body.style.height = ''; body.hidden = !open; body.classList.remove('is-moving'); }, ms(220));
+  };
+  const open_menus = section => [...section.querySelectorAll('.hours_menu:not([hidden]):not(.is-gone)')];
+  const close_menus = (section, focus = true) => open_menus(section).forEach(menu => {
+    menu.opener.setAttribute('aria-expanded', 'false');
+    menu.opener.closest('li').classList.remove('is-hover');
+    menu.classList.add('is-gone');
+    menu.timer = setTimeout(() => { menu.hidden = true; }, ms(120));
+    if (focus) menu.opener.focus();
+  });
+  const open_menu = (section, name, opener, focus = true) => {
+    close_menus(section, false);
+    const card = section.querySelector('.hours_card'), menu = section.querySelector(`.hours_menu[data-name="${name}"]`), row = opener.closest('li');
+    clearTimeout(menu.timer);
+    menu.hidden = false;
+    menu.opener = opener;
+    row.classList.add('is-hover');
+    if (name === 'time') {
+      menu.querySelector('.hours_list').innerHTML = times.map(time => `<button type="button" role="option" aria-selected="${time === opener.dataset.time}">${time}</button>`).join('');
+    } else {
+      menu.querySelector('b').textContent = `Copy the times of ${row.dataset.day} to`;
+      menu.querySelector('[data-all]').checked = false;
+      menu.querySelector('.hours_targets').innerHTML = day_names.map(day => `<label><input type="checkbox" value="${day}"${day === row.dataset.day ? ' checked disabled' : ''}>${day}</label>`).join('');
+    }
+    const frame = card.getBoundingClientRect(), from = opener.getBoundingClientRect();
+    menu.style.top = `${Math.max(8, Math.min(from.bottom + 4, innerHeight - 8 - menu.offsetHeight)) - frame.top}px`;
+    menu.style.left = `${Math.max(8, Math.min(from.left - frame.left, frame.width - menu.offsetWidth - 8))}px`;
+    if (name === 'time') {
+      const list = menu.querySelector('.hours_list'), chosen = list.querySelector('[aria-selected="true"]');
+      list.scrollTop += chosen.getBoundingClientRect().top - list.getBoundingClientRect().top - (list.clientHeight - chosen.offsetHeight) / 2;
+    }
+    opener.setAttribute('aria-expanded', 'true');
+    replay(menu, () => menu.classList.add('is-gone'), () => menu.classList.remove('is-gone'));
+    if (focus) menu.querySelector(name === 'time' ? '[aria-selected="true"]' : 'input:not(:disabled)').focus({preventScroll: name === 'time'});
+  };
+  state_sections.filter(section => section.querySelector('.hours_card')).forEach(section => {
+    const state = section.dataset.state;
+    if (['hours-time-menu', 'hours-copy-menu', 'hours-off-with-times'].includes(state)) set_all(section, true);
+    if (state === 'hours-off-with-times') set_all(section, false);
+    sync(section);
+    set_open(section, state.startsWith('hours-') && state !== 'hours-off', false);
+  });
+  document.addEventListener('change', event => {
+    const section = shown_section(), target = event.target;
+    if (target.matches('.hours_all')) {
+      set_all(section, target.checked);
+      if (target.checked && section.querySelector('.hours_body').hidden) set_open(section, true);
+    }
+    if (target.matches('.hours_day')) sync(section);
+    if (target.matches('[data-all]')) section.querySelectorAll('.hours_targets input:not(:disabled)').forEach(day => { day.checked = target.checked; });
+  });
+  document.addEventListener('click', event => {
+    const section = shown_section(), target = event.target, menu = target.closest('.hours_menu');
+    const caret = target.closest('.hours_caret'), time = target.closest('.hours_days .sketch-input'), copy = target.closest('.hours_copy');
+    if (caret) set_open(section, caret.getAttribute('aria-expanded') !== 'true');
+    if (time || copy) {
+      const name = time ? 'time' : 'copy', wanted = section.querySelector(`.hours_menu[data-name="${name}"]`);
+      if (open_menus(section).includes(wanted) && wanted.opener === (time || copy)) close_menus(section); else open_menu(section, name, time || copy);
+      return;
+    }
+    if (target.closest('[role="option"]')) { menu.opener.dataset.time = target.textContent; sync(section); close_menus(section); return; }
+    if (target.closest('[data-apply]')) {
+      const from = menu.opener.closest('li');
+      menu.querySelectorAll('.hours_targets input:checked:not(:disabled)').forEach(day => {
+        const row = section.querySelector(`li[data-day="${day.value}"]`);
+        row.querySelector('.hours_day').checked = true;
+        row.querySelectorAll('.sketch-input').forEach(part => { part.dataset.time = from.querySelector(`[data-edge="${part.dataset.edge}"]`).dataset.time; });
+      });
+      sync(section);
+      close_menus(section);
+      return;
+    }
+    if (!menu) close_menus(section, false);
+  });
+  document.addEventListener('keydown', event => {
+    const section = shown_section(), menu = open_menus(section)[0];
+    if (!menu) return;
+    if (event.key === 'Escape') { event.preventDefault(); close_menus(section); }
+    if (['ArrowDown', 'ArrowUp'].includes(event.key) && menu.dataset.name === 'time') {
+      const items = [...menu.querySelectorAll('[role="option"]')], at = items.indexOf(document.activeElement) + (event.key === 'ArrowDown' ? 1 : -1);
+      items[(at + items.length) % items.length].focus();
+      event.preventDefault();
+    }
+  });
+  const play_state = () => {
+    const section = shown_section(), state = section.dataset.state, row = section.querySelector('li[data-day]');
+    close_menus(section, false);
+    if (state === 'hours-off-open') { set_all(section, false); set_open(section, false, false); void section.offsetWidth; set_open(section, true); }
+    if (state === 'hours-on') { replay(section.querySelector('.hours_card'), () => { delete section.dataset.filled; section.querySelectorAll('.hours_day').forEach(day => { day.checked = false; }); set_all(section, false); }, () => set_all(section, true)); }
+    if (state === 'hours-off-with-times') { replay(section.querySelector('.hours_card'), () => set_all(section, true), () => set_all(section, false)); }
+    if (state === 'hours-time-menu') open_menu(section, 'time', row.querySelector('[data-edge="from"]'), false);
+    if (state === 'hours-copy-menu') open_menu(section, 'copy', row.querySelector('.hours_copy'), false);
+  };
+  addEventListener('hashchange', play_state);
+  play_state();
+})();
 </script>

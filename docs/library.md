@@ -1,6 +1,6 @@
 # Pattern library
 
-The library has 156 patterns in 15 categories. A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation.
+The library has 160 patterns in 15 categories. A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation.
 
 Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits the screen. A pattern value is a proposal to the designer, not a design-system token.
 
@@ -88,6 +88,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`data/kanban`](../library/data/kanban/) | a team product where a member compares the groups of its records, such as the stages, and then opens one record. |
 | [`data/leaderboard`](../library/data/leaderboard/) | a team product where a member compares many records by their rank in one number, and then opens one record. |
 | [`data/list-with-pane`](../library/data/list-with-pane/) | a list of records where a person checks one record after the other in a pane, and keeps the place in the list. |
+| [`data/loading-state`](../library/data/loading-state/) | a product that reads each list from a server, where a read is fast most times and slow some times. The place of the content shows quiet rows while the read runs, and it says so when the read is slow or fails. A button that works shows it in the button, and work with a known total shows a bar. |
 | [`data/new-item`](../library/data/new-item/) | a product where a person makes a new record, such as a ticket, a recipient, a payment or an invoice. The variation form asks on one page. The variation steps asks in steps. The variation live-preview shows the result beside the form. |
 | [`data/ranked-groups`](../library/data/ranked-groups/) | a team product where a member compares groups of records by one number first, and then wants the best records of each group. |
 | [`data/record-page`](../library/data/record-page/) | a money product where a person opens one account to see what it holds, to get the numbers that a sender needs, and to check the last payments. |
@@ -170,12 +171,15 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`notices/cookie-consent-bar`](../library/notices/cookie-consent-bar/) | a visitor of a public site accepts, refuses or chooses the purposes for which the site stores data, without leaving the page. |
 | [`notices/full-page-notice`](../library/notices/full-page-notice/) | a product that changes something that each account must act on before a date, such as a move to a new provider. After the sign-in, one page with only the notice stands before the product. It gives the date, what the tool does, what happens without it, and one action to start. |
 | [`notices/inline-notice`](../library/notices/inline-notice/) | a page that tells the person one fact about this page, with at most one action. The fact helps, and the page works without it. Do not use it for an error that stops the work, or for the result of an action. |
+| [`notices/toast`](../library/notices/toast/) | a product where an action of the person takes effect at once, and the person can take it back for a short time. One short message at the foot of the screen says what just happened on this page. A failed action gets a message that stays, and an action that takes time gets one message that turns into its result. |
 
 ## notifications
 
 | Pattern | Best for |
 | --- | --- |
 | [`notifications/follow-menu`](../library/notifications/follow-menu/) | a product where a member follows a product, a topic or a person with one button, and sets how many alerts come. |
+| [`notifications/inbox`](../library/notifications/inbox/) | a product that sends a person many notifications each day, where the person works through them in one place: reads one, puts one off to a later time, puts one away, and comes back to the ones that were put off. |
+| [`notifications/notification-panel`](../library/notifications/notification-panel/) | a product where events of a person's own work arrive while the person does a different job: a mention, a request, an approval or a finished job. The person sees at once that an event came, reads the newest events without a change of page, and goes to the record of one event. |
 | [`notifications/subscribe-popover`](../library/notifications/subscribe-popover/) | a product that a person follows with no account. The person chooses where the alerts go: an email address, a phone number or a feed reader. |
 | [`notifications/updates-panel`](../library/notifications/updates-panel/) | a product that changes often, where the people who use it each day learn what is new without a visit to a different site. A panel below its own button in the top bar lists the news of the product, the newest first. Use it for news that the maker of the product sends to each person. Do not use it for notifications, which are the events of a person's own work. |
 

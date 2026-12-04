@@ -2,9 +2,14 @@
 
 ## Unreleased
 
+### Added
+
+- 4 patterns cover notifications and a loading state: [`notifications/notification-panel`](library/notifications/notification-panel/sketch.html), [`notifications/inbox`](library/notifications/inbox/sketch.html), [`notices/toast`](library/notices/toast/sketch.html) and [`data/loading-state`](library/data/loading-state/sketch.html).
+
 ### Changed
 
-- The pattern library has 156 patterns in 15 categories (was 160), and the template library has 36 templates in 18 categories (was 37), after the merges and removals of this entry.
+- The sketches of `notifications/inbox`, `notifications/notification-panel` and `notices/toast` keep one list of records for all their states. Each view, filter, count and empty list is drawn from that list, and an action changes only the records. A row that moves between views, a notification that the person archives or dismisses, and a toast that the person closes stay moved in each state.
+- The pattern library has 160 patterns in 15 categories (was 160), and the template library has 36 templates in 18 categories (was 37), after the merges, removals and additions of this entry.
 - The pattern [`agents/new-agent`](library/agents/new-agent/sketch.html) and its 2 variations work on each screen size. Below 600 px, the form is a sheet at the bottom of the screen. From 600 px, the form is a dialog in the centre, with no grab handle. Each file is one flow: the New agent button opens the form, the choices change the preview, a name in use shows an error line, and the new agent shows above the list. Until now, each file drew a phone column at each width. The pattern moved from the category `communication` to the new category `agents`, as the owner asked.
 - The pattern `communication/chat-list` has the new name [`communication/messenger`](library/communication/messenger/sketch.html), and one file holds the full flow of a messenger for each screen size: the list, a chat, a sent message, an answer and the way back. On a phone, the list or the chat fills the screen. From 600 px, the chat opens beside the list. The 3 variations are gone. The tab bar is removed, the filter in place is the search of the flow, and the rail of avatars is a state of the flow.
 - The pattern `communication/doom-scrolling-feed` is removed, and it has no new name. The owner chose the pattern [`communication/forum`](library/communication/forum/sketch.html) for the posts of a product. The old name maps to `communication/forum`.
@@ -25,6 +30,7 @@
 - The variation [`sheet-many`](library/pickers/record-picker/sketch-sheet-many.html) of `pickers/record-picker` is a sheet on a phone and a dialog in the middle of the window from 600 px.
 - The menu of the variation [`workspace`](library/navigation/account-menu/sketch-workspace.html) of `navigation/account-menu` is a framed layer that opens below its head. Below 600 px the head is a bar above the page.
 - The 3 layouts of [`settings/notification-settings`](library/settings/notification-settings/sketch.html) show one panel at a time in the frame of `settings/settings`: its list of sections stands at the left from 900 px, and the page of a channel takes the place of the list.
+- In the pattern [`settings/notification-settings`](library/settings/notification-settings/sketch.html), the list has the 2 new groups "Do not disturb" and "Hours". The group for do not disturb is one switch with an end time, and a paused channel shows "Paused until" and that time. The group for the hours is one card with a switch, a row for each day of the week, a menu of times in steps of 30 minutes, and a copy button that gives the times of one day to other days. The page of a channel has no hours group.
 - The sheet of [`navigation/bottom-sheet`](library/navigation/bottom-sheet/sketch.html) holds the menu of an account. From 600 px the menu opens beside the foot of a narrow side rail.
 
 ## 0.27.0 — 2026-12-03

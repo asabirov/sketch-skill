@@ -1,0 +1,544 @@
+<!doctype html>
+<!--
+  Best for: a product that sends a person many notifications each day, where the person works through them in one place: reads one, puts one off to a later time, puts one away, and comes back to the ones that were put off.
+  Row opens: on the record's own page. The source shows no row that opens, so this value is the choice of the designer.
+  Related: notifications/notification-panel is for a person who only reads the newest events. settings/notification-settings is the full settings page, and its group for the hours is the schedule in the preferences page.
+  Transition values, from transitions.json. Each value is measured, and the start look of each part is estimated.
+  The panel comes and leaves with opacity and transform 150 ms, ease.
+  A menu comes with opacity and transform 160 ms, cubic-bezier(0.16, 1, 0.3, 1), and leaves with 120 ms, cubic-bezier(0.4, 0, 1, 1).
+  The wash of a row and its button bar come with 160 ms, cubic-bezier(0.2, 0, 0, 1). The bar leaves with 120 ms after 60 ms.
+  The unread dot leaves with 120 ms and comes with 160 ms. The count rolls with top 220 ms, cubic-bezier(0.2, 0, 0, 1).
+  The preferences page: the list leaves with 120 ms, then the page comes with 160 ms after 120 ms. A tab changes the list with the same values.
+  A new row grows with height and opacity 220 ms, cubic-bezier(0.16, 1, 0.3, 1). The icon of the inbox button swings for 3000 ms, and its dot pulses each 1000 ms.
+  The empty list: the pale rows come with 600 ms after 300 ms, and the sentence comes with 700 ms after 600 ms, cubic-bezier(0.39, 0.24, 0.3, 1).
+  New components, for a later kit issue: sketch-button quiet, a menu inside a popover, a tooltip, a count that rolls. Glyphs: inbox, cog, check-all, archive, unarchive, unread, clock, unsnooze.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inbox</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<script>
+  window.sketchGlyphs = {
+    cog: 'M10.4 5.6L10.7 2.7L13.3 2.7L13.6 5.6L15.4 6.3L17.7 4.5L19.5 6.3L17.7 8.6L18.4 10.4L21.3 10.7L21.3 13.3L18.4 13.6L17.7 15.4L19.5 17.7L17.7 19.5L15.4 17.7L13.6 18.4L13.3 21.3L10.7 21.3L10.4 18.4L8.6 17.7L6.3 19.5L4.5 17.7L6.3 15.4L5.6 13.6L2.7 13.3L2.7 10.7L5.6 10.4L6.3 8.6L4.5 6.3L6.3 4.5L8.6 6.3zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z',
+    'check-all': 'M2 12.5l4.5 4.5L15.5 7M12 16l1 1L22 7',
+    unarchive: 'M4 5h16v4H4zM6 9v10h12V9M12 17v-5M10 14l2-2 2 2',
+    unread: 'M12 7.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9z',
+    clock: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 7v5l3 2',
+    unsnooze: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 7v5l3 2M4 4l16 16',
+  };
+</script>
+<style>
+  /* New component: sketch-button quiet. A text button with no outline and no fill. */
+  [data-sketch] .sketch-button.quiet { padding-inline: 10px; background: none; border-color: transparent; color: var(--sketch-ink); }
+  [data-sketch] .sketch-button.quiet:hover:not(:disabled) { background: var(--sketch-wash); }
+  /* The page fills the screen, so a click below its content also closes the panel. */
+  body[data-sketch] { min-height: 100dvh; }
+  [data-sketch] .inbox_bar { gap: 4px; }
+  /* The inbox button shows a dot while a notification is unread. Its words are in the accessible name of the button. */
+  [data-sketch] .inbox_button { position: relative; }
+  [data-sketch] .inbox_mark { position: absolute; top: 9px; right: 9px; width: 9px; height: 9px; border-radius: 50%; background: var(--sketch-ink); outline: 2px solid var(--sketch-page); }
+  /* The panel has a fixed height, so a menu of the panel has room under its button. The kit sets a taller limit in the style of the layer, so this limit is important. */
+  [data-sketch] .inbox_box { grid-template: minmax(0, 1fr) / minmax(0, 1fr); width: min(420px, calc(100vw - 16px)); max-width: none; height: min(600px, calc(100dvh - 76px)); max-height: calc(100dvh - 76px) !important; padding: 0; gap: 0; transform-origin: top right; }
+  /* On a narrow screen the panel is as high as the screen below the bar, so more rows show. */
+  @media (max-width: 600px) { [data-sketch] .inbox_box { height: calc(100dvh - 76px); } }
+  /* A closed panel keeps its box, so it can leave with its motion. */
+  [data-sketch] .inbox_box[hidden] { display: grid !important; visibility: hidden; pointer-events: none; }
+  [data-sketch] .inbox_box:is([hidden], .is-gone) { opacity: 0; transform: translateY(-6px) scale(.98); }
+  /* The list and the preferences are 2 pages in the same place. */
+  [data-sketch] .inbox_page { grid-area: 1 / 1; display: grid; grid-template-rows: auto auto minmax(0, 1fr); min-height: 0; }
+  [data-sketch] .inbox_prefs { grid-template-rows: auto minmax(0, 1fr); }
+  [data-sketch] .inbox_page.is-gone { opacity: 0; transform: scale(.98); pointer-events: none; }
+  [data-sketch] .inbox_head { gap: 0; padding: 8px 8px 0; }
+  [data-sketch] .inbox_head strong { font-size: 16px; }
+  [data-sketch] .inbox_view { font-size: 16px; font-weight: 600; }
+  [data-sketch] .inbox_view[aria-expanded="true"] .sketch-icon { transform: rotate(180deg); }
+  [data-sketch] .inbox_tabs { padding: 0 8px; border-bottom: 1px solid var(--sketch-wash); }
+  /* The scroll bar of a long list is thin and has no track, so it does not cover the line of the panel. */
+  [data-sketch] .inbox_scroll { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--sketch-muted) transparent; }
+  [data-sketch] .inbox_scroll.is-gone { opacity: 0; transform: scale(.98); }
+  [data-sketch] .inbox_list { margin: 0; padding: 0; list-style: none; }
+  [data-sketch] .inbox_row { position: relative; }
+  [data-sketch] .inbox_row:not([hidden]) ~ .inbox_row:not([hidden]) { border-top: 1px solid var(--sketch-wash); }
+  [data-sketch] .inbox_row.is-gone { height: 0 !important; opacity: 0; }
+  [data-sketch] .inbox_in { display: grid; grid-template-columns: auto minmax(0, 1fr) 8px; align-items: start; gap: 12px; padding: 10px 14px 10px 16px; }
+  [data-sketch] .inbox_in > div { display: grid; justify-items: start; gap: 4px; min-width: 0; }
+  [data-sketch] .inbox_in :is(p, time) { margin: 0; font-size: 14px; }
+  /* The first line of a row: the title, and the time at its end. The time keeps the room of the button bar, so the bar covers no text. */
+  [data-sketch] .inbox_title { display: flex; align-items: center; gap: 12px; justify-self: stretch; min-height: 24px; }
+  [data-sketch] .inbox_title time { flex: none; min-width: 76px; margin-left: auto; text-align: right; }
+  [data-sketch] .inbox_link { min-width: 0; padding: 0; background: none; border: 0; font-size: 16px; font-weight: 600; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+  [data-sketch] .inbox_link:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: 3px; }
+  [data-sketch] .inbox_buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+  [data-sketch] .inbox_until { display: flex; align-items: center; gap: 6px; }
+  [data-sketch] .inbox_row:is(:hover, .is-hover, :focus-within) { background: var(--sketch-wash); }
+  /* An unread row has a dot at the end of its first line. Its words are in the accessible name. */
+  [data-sketch] .inbox_dot { width: 8px; height: 8px; margin-top: 8px; border-radius: 50%; background: currentColor; }
+  [data-sketch] .inbox_row.is-read .inbox_dot, [data-sketch] .inbox_row:is(:hover, .is-hover, :focus-within) .inbox_dot { opacity: 0; transform: scale(.4); }
+  [data-sketch] .inbox_row:is(:hover, .is-hover, :focus-within) .inbox_title time { opacity: 0; }
+  /* The buttons of a row show in a small bar under the pointer and with the focus, in the place of the time and the dot. */
+  [data-sketch] .inbox_acts { position: absolute; top: 6px; right: 8px; display: flex; background: var(--sketch-page); border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); opacity: 0; transform: translateY(2px) scale(.96); pointer-events: none; }
+  [data-sketch] .inbox_row:is(:hover, .is-hover, :focus-within) .inbox_acts { opacity: 1; transform: none; pointer-events: auto; }
+  [data-sketch] .inbox_acts :is(.when-unread, .when-read) { display: grid; }
+  [data-sketch] .inbox_row.is-read .when-unread, [data-sketch] .inbox_row:not(.is-read) .when-read { display: none; }
+  /* Each row holds the buttons of every view, and the view of its record shows its own set. */
+  [data-sketch] .inbox_set { display: contents; }
+  [data-sketch] .inbox_row:not([data-view="inbox"]) [data-set="inbox"], [data-sketch] .inbox_row:not([data-view="snoozed"]) [data-set="snoozed"], [data-sketch] .inbox_row:not([data-view="archived"]) [data-set="archived"] { display: none; }
+  /* The buttons of the bar are small for a pointer, so the bar is as high as the first line. */
+  @media (hover: hover) { [data-sketch] .inbox_acts .sketch-icon-button { width: 28px; height: 28px; } }
+  /* A touch screen has no pointer, so it shows the bar under the text of each row at all times, with buttons of the full size. */
+  @media (hover: none) {
+    [data-sketch] .inbox_acts { position: static; width: max-content; margin: 0 0 12px 64px; opacity: 1; transform: none; pointer-events: auto; }
+    /* The doubled class makes these rules win over the rules of the pointer, so the time and the dot stay in view. */
+    [data-sketch] .inbox_row.inbox_row .inbox_dot { transform: none; }
+    [data-sketch] .inbox_row.inbox_row:not(.is-read) .inbox_dot, [data-sketch] .inbox_row.inbox_row .inbox_title time { opacity: 1; }
+  }
+  /* New component: a tooltip. It says the name of an icon button under the pointer and with the focus. */
+  [data-sketch] [data-tip]::after { content: attr(data-tip); position: absolute; top: calc(100% + 6px); right: 0; z-index: 2; padding: 4px 8px; border-radius: 6px; background: var(--sketch-ink); color: var(--sketch-page); font-size: 12px; font-weight: 400; white-space: nowrap; opacity: 0; pointer-events: none; }
+  [data-sketch] [data-tip] { position: relative; }
+  [data-sketch] [data-tip]:is(:hover, :focus-visible)::after { opacity: 1; }
+  /* New component: a menu inside a popover. The kit opens one layer at a time, so the panel draws its own menus. */
+  [data-sketch] .inbox_menu { position: absolute; z-index: 3; display: grid; min-width: 220px; max-width: calc(100% - 16px); padding: 8px; transform-origin: top; }
+  [data-sketch] .inbox_menu > .sketch-outline path { fill: var(--sketch-page); }
+  [data-sketch] .inbox_menu.is-gone { opacity: 0; transform: translateY(-4px) scale(.96); }
+  [data-sketch] .inbox_item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 8px 12px; background: none; border: 0; border-radius: var(--sketch-wobble); text-align: left; cursor: pointer; }
+  [data-sketch] .inbox_item:is(:hover, :focus-visible) { background: var(--sketch-wash); outline: 0; }
+  [data-sketch] .inbox_item[aria-checked="false"] .sketch-icon { visibility: hidden; }
+  [data-sketch] .inbox_item .sketch-muted { font-size: 14px; }
+  [data-sketch] .inbox_custom { width: min(316px, calc(100% - 16px)); gap: 8px; padding: 12px; }
+  [data-sketch] .inbox_days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+  [data-sketch] .inbox_days :is(button, span) { min-height: 36px; padding: 0; background: none; border: 0; border-radius: var(--sketch-wobble); font-size: 14px; text-align: center; line-height: 36px; }
+  [data-sketch] .inbox_days button { cursor: pointer; }
+  [data-sketch] .inbox_days button:hover { background: var(--sketch-wash); }
+  [data-sketch] .inbox_days button[aria-pressed="true"] { background: var(--sketch-ink); color: var(--sketch-page); }
+  [data-sketch] .inbox_custom label { display: flex; align-items: center; gap: 12px; }
+  [data-sketch] .inbox_custom .sketch-input { width: 120px; }
+  /* New component: a count that rolls. The new number comes from below. */
+  /* The count is quiet: plain grey text with no fill, so the name of the tab leads. */
+  [data-sketch] .inbox_count { display: inline-block; margin-left: 6px; overflow: hidden; vertical-align: middle; color: var(--sketch-muted); font-size: 13px; font-weight: 400; line-height: 1.5; }
+  [data-sketch] .inbox_count > span { position: relative; top: 0; display: inline-block; }
+  [data-sketch] .inbox_count > span.is-gone { top: 1.5em; }
+  [data-sketch] .inbox_count.is-gone { opacity: 0; transform: scale(.6); }
+  /* The empty list: 5 pale rows and one sentence. */
+  [data-sketch] .inbox_none { display: grid; gap: 16px; padding: 24px; text-align: center; }
+  [data-sketch] .inbox_none p { margin: 0; }
+  [data-sketch] .inbox_ghosts { display: grid; gap: 8px; padding: 0 24px; }
+  [data-sketch] .inbox_ghosts span { height: 40px; border-radius: var(--sketch-wobble); background: var(--sketch-wash); }
+  [data-sketch] .inbox_ghosts.is-gone { opacity: 0; transform: scale(.94); }
+  [data-sketch] .inbox_none p.is-gone { opacity: 0; }
+  /* The preferences page: a card for each group of settings. */
+  [data-sketch] .inbox_prefs .inbox_head { padding: 8px; border-bottom: 1px solid var(--sketch-wash); }
+  [data-sketch] .inbox_cards { display: grid; align-content: start; gap: 12px; padding: 12px; }
+  [data-sketch] .inbox_card { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 0 24px; padding: 4px 12px; border: 1px solid var(--sketch-muted); border-radius: var(--sketch-wobble); }
+  [data-sketch] .inbox_card :is(h3, .sketch-placeholder) { grid-column: 1 / -1; }
+  [data-sketch] .inbox_card h3 { margin: 0; padding: 10px 0 2px; font-size: 14px; }
+  [data-sketch] .inbox_card .sketch-switch { justify-content: space-between; }
+  [data-sketch] .inbox_card .sketch-placeholder { min-height: 64px; margin: 8px 0; padding: 8px; font-size: 14px; text-align: center; }
+  [data-sketch] .inbox_main { min-height: 240px; padding: 16px; text-align: center; }
+  /* Each value below comes from transitions.json. A part with the class is-gone has the look from which it comes and to which it leaves. */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .inbox_box { transition: opacity 150ms ease, transform 150ms ease, visibility 0s; }
+    [data-sketch] .inbox_box[hidden] { transition: opacity 150ms ease, transform 150ms ease, visibility 0s 150ms; }
+    [data-sketch] :is(.inbox_menu, .inbox_dot, .inbox_count, .inbox_title time) { transition: opacity 160ms cubic-bezier(0.16, 1, 0.3, 1), transform 160ms cubic-bezier(0.16, 1, 0.3, 1); }
+    [data-sketch] :is(.inbox_menu, .inbox_count).is-gone, [data-sketch] .inbox_row:is(.is-read, :hover, .is-hover, :focus-within) :is(.inbox_dot, .inbox_title time) { transition: opacity 120ms cubic-bezier(0.4, 0, 1, 1), transform 120ms cubic-bezier(0.4, 0, 1, 1); }
+    [data-sketch] :is(.inbox_page, .inbox_scroll) { transition: opacity 160ms cubic-bezier(0.16, 1, 0.3, 1), transform 160ms cubic-bezier(0.16, 1, 0.3, 1); }
+    [data-sketch] .inbox_page { transition-delay: 120ms; }
+    [data-sketch] :is(.inbox_page, .inbox_scroll).is-gone { transition: opacity 120ms cubic-bezier(0.4, 0, 1, 1), transform 120ms cubic-bezier(0.4, 0, 1, 1); }
+    [data-sketch] .inbox_row { transition: background-color 160ms cubic-bezier(0.2, 0, 0, 1), height 220ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms cubic-bezier(0.16, 1, 0.3, 1); }
+    [data-sketch] .inbox_acts { transition: opacity 120ms cubic-bezier(0.2, 0, 0, 1) 60ms, transform 120ms cubic-bezier(0.2, 0, 0, 1) 60ms; }
+    [data-sketch] .inbox_row:is(:hover, .is-hover, :focus-within) .inbox_acts { transition: opacity 160ms cubic-bezier(0.2, 0, 0, 1), transform 160ms cubic-bezier(0.2, 0, 0, 1); }
+    [data-sketch] .inbox_view .sketch-icon { transition: transform 160ms cubic-bezier(0.2, 0, 0, 1); }
+    [data-sketch] .inbox_count > span { transition: top 220ms cubic-bezier(0.2, 0, 0, 1); }
+    [data-sketch] [data-tip]::after { transition: opacity 120ms cubic-bezier(0.16, 1, 0.3, 1); }
+    [data-sketch] .inbox_ghosts { transition: opacity 600ms cubic-bezier(0.39, 0.24, 0.3, 1) 300ms, transform 600ms cubic-bezier(0.39, 0.24, 0.3, 1) 300ms; }
+    [data-sketch] .inbox_none p { transition: opacity 700ms cubic-bezier(0.39, 0.24, 0.3, 1) 600ms; }
+    [data-sketch] .inbox_button.is-ringing .sketch-icon { animation: swing 3000ms ease-in-out; }
+    [data-sketch] .inbox_mark.is-new { animation: pulse-shadow 1000ms ease-in-out infinite; }
+  }
+  @keyframes swing { 0%, 100% { transform: rotate(0); } 10% { transform: rotate(15deg); } 20% { transform: rotate(-15deg); } 30% { transform: rotate(11.25deg); } 40% { transform: rotate(-11.25deg); } 50% { transform: rotate(7.5deg); } 60% { transform: rotate(-7.5deg); } 70% { transform: rotate(3.75deg); } 80% { transform: rotate(-3.75deg); } 90% { transform: rotate(1.5deg); } }
+  @keyframes pulse-shadow { 0% { box-shadow: 0 0 0 0 var(--sketch-muted); } 70%, 100% { box-shadow: 0 0 0 7px transparent; } }
+  [data-sketch] .is-still.is-still, [data-sketch] .is-still.is-still * { transition: none !important; }
+  /* The kit rule that stops the thumb of a switch with reduced motion loses to the kit rule that moves it. This rule stops it. */
+  @media (prefers-reduced-motion: reduce) { [data-sketch] .inbox_card .sketch-switch input[type="checkbox"]::before { transition: none; } }
+</style>
+<body data-sketch>
+<!-- The page script copies the template into each state. -->
+<section data-state="closed"></section>
+<section data-state="panel-open"></section>
+<section data-state="row-hover"></section>
+<section data-state="row-read"></section>
+<section data-state="snooze-menu"></section>
+<section data-state="snooze-custom"></section>
+<section data-state="row-snoozed"></section>
+<section data-state="view-menu"></section>
+<section data-state="view-snoozed"></section>
+<section data-state="view-archived"></section>
+<section data-state="tab-chosen"></section>
+<section data-state="more-menu"></section>
+<section data-state="all-read" data-back="closed-read"></section>
+<section data-state="closed-read" data-opens="all-read"></section>
+<section data-state="preferences"></section>
+<section data-state="empty" data-back="closed-read"></section>
+<section data-state="arrival"></section>
+<section data-state="arrival-closed" data-opens="arrival"></section>
+
+<!-- The inbox button, and the panel under it with its 2 pages and its menus. A part with data-only stays only in the states that it names. A part with data-not leaves the states that it names. -->
+<template id="inbox_page">
+  <header class="sketch-bar inbox_bar">
+    <b>[Product]</b><span class="sketch-spacer"></span>
+    <button type="button" class="sketch-icon-button inbox_button" aria-label="Inbox" data-sketch-popover="inbox___state__"><i data-icon="inbox"></i><span class="inbox_mark" aria-hidden="true"></span></button>
+    <span class="sketch-avatar" aria-label="Ines Okafor">IO</span>
+  </header>
+  <div class="sketch-popover inbox_box" id="inbox___state__" aria-label="Inbox" data-open-in="panel-open row-hover row-read snooze-menu snooze-custom row-snoozed view-menu view-snoozed view-archived tab-chosen more-menu all-read preferences empty arrival">
+    <div class="inbox_page inbox_list_page">
+      <div class="sketch-row inbox_head">
+        <button type="button" class="sketch-button quiet inbox_view" aria-haspopup="menu" aria-expanded="false" data-menu="view"><span data-not="view-snoozed view-archived">Inbox</span><span data-only="view-snoozed">Snoozed</span><span data-only="view-archived">Archived</span><i data-icon="chevron-down"></i></button>
+        <span class="sketch-spacer"></span>
+        <button type="button" class="sketch-icon-button" aria-label="More actions" data-tip="More actions" aria-haspopup="menu" aria-expanded="false" data-menu="more" data-not="view-snoozed view-archived"><i data-icon="more"></i></button>
+        <button type="button" class="sketch-icon-button" aria-label="Preferences" data-tip="Preferences" data-go="preferences"><i data-glyph="cog"></i></button>
+      </div>
+      <div class="sketch-tabs inbox_tabs" aria-label="Kind of notification">
+        <button type="button" role="tab" aria-selected="true" data-kind="">All<span class="inbox_count"><span></span></span></button>
+        <button type="button" role="tab" data-kind="mention">Mentions</button>
+        <button type="button" role="tab" data-kind="request">Requests</button>
+      </div>
+      <div class="inbox_scroll">
+        <ol class="inbox_list">
+          <li class="inbox_row" data-id="access" data-kind="request" data-unread><div class="inbox_in"><span class="sketch-avatar" aria-hidden="true">AN</span>
+            <div><p class="inbox_title"><button type="button" class="inbox_link" data-sketch-toast="Opens the page of the record (sample)">Access to Reports</button><time class="sketch-muted">Now</time></p><p>Ada Novak asked for access</p><p class="inbox_buttons"><button type="button" class="sketch-button" data-sketch-toast="Gives the access (sample)">Give access</button><button type="button" class="sketch-button secondary" data-sketch-toast="Refuses the request (sample)">Refuse</button></p><p class="sketch-muted inbox_until" data-until hidden><i data-glyph="clock"></i><span></span></p></div></div></li>
+          <li class="inbox_row" data-id="plan" data-kind="mention" data-unread><div class="inbox_in"><span class="sketch-avatar" aria-hidden="true">ML</span>
+            <div><p class="inbox_title"><button type="button" class="inbox_link" data-sketch-toast="Opens the page of the record (sample)">Plan for June</button><time class="sketch-muted">3 min</time></p><p>Mara Lindqvist mentioned you</p><p class="sketch-muted inbox_until" data-until hidden><i data-glyph="clock"></i><span></span></p></div></div></li>
+          <li class="inbox_row" data-id="nord" data-kind="request" data-unread><div class="inbox_in"><span class="sketch-avatar" aria-hidden="true">TV</span>
+            <div><p class="inbox_title"><button type="button" class="inbox_link" data-sketch-toast="Opens the page of the record (sample)">Order of Nord Print</button><time class="sketch-muted">12 min</time></p><p>Tomas Vidal asked you to approve it</p><p class="inbox_buttons"><button type="button" class="sketch-button" data-sketch-toast="Approves the order (sample)">Approve</button><button type="button" class="sketch-button secondary" data-sketch-toast="Opens the order (sample)">Open the order</button></p><p class="sketch-muted inbox_until" data-until hidden><i data-glyph="clock"></i><span></span></p></div></div></li>
+          <li class="inbox_row" data-id="may" data-kind="job" data-unread><div class="inbox_in"><span class="sketch-avatar square" aria-hidden="true">EX</span>
+            <div><p class="inbox_title"><button type="button" class="inbox_link" data-sketch-toast="Opens the page of the record (sample)">Orders of May</button><time class="sketch-muted">1 h</time></p><p>The export is ready</p><p class="inbox_buttons"><button type="button" class="sketch-button" data-sketch-toast="Downloads the file (sample)">Download</button></p><p class="sketch-muted inbox_until" data-until hidden><i data-glyph="clock"></i><span></span></p></div></div></li>
+          <li class="inbox_row" data-id="days" data-kind="request"><div class="inbox_in"><span class="sketch-avatar" aria-hidden="true">JB</span>
+            <div><p class="inbox_title"><button type="button" class="inbox_link" data-sketch-toast="Opens the page of the record (sample)">3 days off</button><time class="sketch-muted">Yesterday</time></p><p>Jonas Berg approved your request</p><p class="sketch-muted inbox_until" data-until hidden><i data-glyph="clock"></i><span></span></p></div></div></li>
+          <li class="inbox_row" data-id="domain" data-kind="request"><div class="inbox_in"><span class="sketch-avatar" aria-hidden="true">AN</span>
+            <div><p class="inbox_title"><button type="button" class="inbox_link" data-sketch-toast="Opens the page of the record (sample)">Renew the domain</button><time class="sketch-muted">2 days</time></p><p>Ada Novak gave you this task</p><p class="sketch-muted inbox_until" data-until hidden><i data-glyph="clock"></i><span></span></p></div></div></li>
+        </ol>
+        <div class="inbox_none" hidden><div class="inbox_ghosts" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div><p class="sketch-muted">No notifications here</p></div>
+      </div>
+    </div>
+    <div class="inbox_page inbox_prefs">
+      <div class="sketch-row inbox_head"><button type="button" class="sketch-icon-button" aria-label="Back to the list" data-go="panel-open"><i data-icon="arrow-left"></i></button><strong>Preferences</strong></div>
+      <div class="inbox_scroll inbox_cards">
+        <section class="inbox_card"><h3>All notifications</h3>
+          <label class="sketch-switch">In the app<input type="checkbox" role="switch" checked></label>
+          <label class="sketch-switch">Email<input type="checkbox" role="switch" checked></label></section>
+        <section class="inbox_card"><h3>Allowed hours</h3><div class="sketch-placeholder">The hours of settings/notification-settings</div></section>
+        <section class="inbox_card"><h3>Mentions</h3>
+          <label class="sketch-switch">In the app<input type="checkbox" role="switch" checked></label>
+          <label class="sketch-switch">Email<input type="checkbox" role="switch"></label></section>
+        <section class="inbox_card"><h3>Requests</h3>
+          <label class="sketch-switch">In the app<input type="checkbox" role="switch" checked></label>
+          <label class="sketch-switch">Email<input type="checkbox" role="switch" checked></label></section>
+      </div>
+    </div>
+    <div class="sketch-frame inbox_menu" data-name="view" role="menu" aria-label="View" hidden>
+      <button type="button" class="inbox_item" role="menuitemradio" data-view="inbox" data-go="panel-open">Unread and read<span class="sketch-spacer"></span><i data-icon="check"></i></button>
+      <button type="button" class="inbox_item" role="menuitemradio" data-view="unread" data-go="panel-open">Unread only<span class="sketch-spacer"></span><i data-icon="check"></i></button>
+      <button type="button" class="inbox_item" role="menuitemradio" data-view="snoozed" data-go="view-snoozed">Snoozed<span class="sketch-spacer"></span><i data-icon="check"></i></button>
+      <button type="button" class="inbox_item" role="menuitemradio" data-view="archived" data-go="view-archived">Archived<span class="sketch-spacer"></span><i data-icon="check"></i></button>
+    </div>
+    <div class="sketch-frame inbox_menu" data-name="more" role="menu" aria-label="More actions" hidden>
+      <button type="button" class="inbox_item" role="menuitem" data-act="read-all" data-go="all-read"><i data-glyph="check-all"></i>Mark all as read</button>
+      <button type="button" class="inbox_item" role="menuitem" data-act="archive-all" data-go="empty"><i data-icon="archive"></i>Archive all</button>
+      <button type="button" class="inbox_item" role="menuitem" data-act="archive-read"><i data-icon="archive"></i>Archive read</button>
+    </div>
+    <div class="sketch-frame inbox_menu" data-name="snooze" role="menu" aria-label="Snooze" hidden>
+      <button type="button" class="inbox_item" role="menuitem" data-act="snooze-to">In 1 hour<span class="sketch-spacer"></span><span class="sketch-muted">Thu 10:10</span></button>
+      <button type="button" class="inbox_item" role="menuitem" data-act="snooze-to">Tomorrow<span class="sketch-spacer"></span><span class="sketch-muted">Fri 09:00</span></button>
+      <button type="button" class="inbox_item" role="menuitem" data-act="snooze-to">Next week<span class="sketch-spacer"></span><span class="sketch-muted">Thu 09:00</span></button>
+      <button type="button" class="inbox_item" role="menuitem" data-act="custom">Custom time</button>
+    </div>
+    <div class="sketch-frame inbox_menu inbox_custom" data-name="custom" role="dialog" aria-label="Custom time" hidden>
+      <div class="sketch-row"><button type="button" class="sketch-icon-button" aria-label="Month before" data-sketch-toast="Shows the month before (sample)"><i data-icon="chevron-left"></i></button><span class="sketch-spacer"></span><b>June</b><span class="sketch-spacer"></span><button type="button" class="sketch-icon-button" aria-label="Next month" data-sketch-toast="Shows the next month (sample)"><i data-icon="chevron-right"></i></button></div>
+      <div class="inbox_days" role="group" aria-label="Day"></div>
+      <label>Time<input type="time" class="sketch-input" value="09:00"></label>
+      <div class="sketch-row"><span class="sketch-spacer"></span><button type="button" class="sketch-button quiet" data-close>Cancel</button><button type="button" class="sketch-button" disabled data-act="snooze-to">Apply</button></div>
+    </div>
+  </div>
+  <main class="sketch-main"><h1>Home</h1><div class="sketch-placeholder inbox_main">Page of the product</div></main>
+</template>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+  const state_sections = [...document.querySelectorAll('[data-state]')];
+  const shown_section = () => state_sections.find(section => !section.hidden);
+  const names = value => (value || '').split(' ');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const ms = value => still.matches ? 0 : value;
+  const view_of = state => ({'view-snoozed': 'snoozed', 'view-archived': 'archived'})[state] || 'inbox';
+  // The buttons of a row: each view shows its own set.
+  const set = (view, buttons) => `<span class="inbox_set" data-set="${view}">${buttons}</span>`;
+  const row_buttons =
+    set('inbox', '<button type="button" class="sketch-icon-button" data-act="read"><span class="when-unread"><i data-icon="check"></i></span><span class="when-read"><i data-glyph="unread"></i></span></button><button type="button" class="sketch-icon-button" aria-label="Snooze" data-tip="Snooze" aria-haspopup="menu" aria-expanded="false" data-menu="snooze"><i data-glyph="clock"></i></button><button type="button" class="sketch-icon-button" aria-label="Archive" data-tip="Archive" data-act="remove"><i data-icon="archive"></i></button>')
+    + set('snoozed', '<button type="button" class="sketch-icon-button" aria-label="Unsnooze" data-tip="Unsnooze" data-act="remove"><i data-glyph="unsnooze"></i></button>')
+    + set('archived', '<button type="button" class="sketch-icon-button" aria-label="Unarchive" data-tip="Unarchive" data-act="remove"><i data-glyph="unarchive"></i></button>');
+  // One list of records is the source of truth. A record has its own fields: arrived, view ("inbox", "snoozed" or "archived"), read and until.
+  // Each view, each filter, the count and the dot of the inbox button are drawn from the list. An action changes only the fields of the records, then each state is drawn again.
+  const start_records = () => ({
+    access: {arrived: false, view: 'inbox', read: false},
+    plan: {arrived: true, view: 'inbox', read: false},
+    nord: {arrived: true, view: 'inbox', read: false},
+    may: {arrived: true, view: 'inbox', read: false},
+    days: {arrived: true, view: 'inbox', read: true},
+    domain: {arrived: true, view: 'archived', read: true},
+  });
+  // The filters sit beside the records: the tab, and the unread-only choice of the view menu.
+  const start_filters = () => ({kind: '', unread_only: false});
+  let records = start_records(), filters = start_filters();
+  const each_record = run => Object.entries(records).forEach(([id, record]) => run(record, id));
+  const snooze = (record, until) => { record.view = 'snoozed'; record.until = until; };
+  const read_all = () => each_record(record => { if (record.arrived && record.view === 'inbox') record.read = true; });
+  const archive_all = () => each_record(record => { if (record.arrived && record.view === 'inbox') record.view = 'archived'; });
+  const archive_read = () => each_record(record => { if (record.arrived && record.view === 'inbox' && record.read) record.view = 'archived'; });
+  // A state that a person opens from outside the page starts from its own records. A control of the page keeps the records.
+  const scenarios = {
+    'row-read': () => { records.plan.read = true; },
+    'row-snoozed': () => snooze(records.plan, 'Snoozed until Thu 10:10'),
+    'view-snoozed': () => snooze(records.plan, 'Snoozed for 56 min'),
+    'all-read': read_all,
+    'closed-read': read_all,
+    empty: archive_all,
+    arrival: () => { records.access.arrived = true; },
+    'arrival-closed': () => { records.access.arrived = true; },
+    'tab-chosen': () => { filters.kind = 'mention'; },
+  };
+  const start_state = state => { records = start_records(); filters = start_filters(); scenarios[state]?.(); };
+  // A control of the page opens a state with open_state, so the records stay.
+  let opened = '';
+  const open_state = state => {
+    if (shown_section().dataset.state === state) return;
+    opened = state;
+    location.hash = state;
+  };
+  // replay(part, before, after): the part takes the look of before() with no motion, then the look of after() with its motion.
+  const replay = (part, before, after) => { part.classList.add('is-still'); before(); void part.offsetWidth; part.classList.remove('is-still'); after(); };
+  const come = part => replay(part, () => part.classList.add('is-gone'), () => part.classList.remove('is-gone'));
+  const leave = part => replay(part, () => part.classList.remove('is-gone'), () => part.classList.add('is-gone'));
+  let timers = [];
+  const later = (run, wait) => timers.push(setTimeout(run, ms(wait)));
+  const name_read = row => {
+    const button = row.querySelector('[data-act="read"]');
+    if (!button) return;
+    const name = row.classList.contains('is-read') ? 'Mark as unread' : 'Mark as read';
+    button.setAttribute('aria-label', name);
+    button.dataset.tip = name;
+  };
+  const unread_in = name => Object.values(records).filter(record => record.arrived && record.view === name && !record.read).length;
+  // Draw one section from the records: the fields of each row, the filter of the view, the count on the first tab, the dot on the inbox button and the empty list.
+  const sync = (section, moves = true) => {
+    const view = view_of(section.dataset.state), rows = [...section.querySelectorAll('.inbox_row')];
+    section.querySelectorAll('.inbox_tabs [role="tab"]').forEach(tab => tab.setAttribute('aria-selected', String(tab.dataset.kind === filters.kind)));
+    rows.forEach(row => {
+      const record = records[row.dataset.id], until = row.querySelector('[data-until]'), time = row.querySelector('.inbox_title time');
+      row.dataset.view = record.view;
+      row.classList.toggle('is-read', record.read);
+      name_read(row);
+      if (record.view === 'snoozed') until.querySelector('span').textContent = record.until || 'Snoozed';
+      until.hidden = record.view !== 'snoozed';
+      if (time) time.hidden = record.view === 'snoozed';
+      row.hidden = !record.arrived || record.view !== view || (Boolean(filters.kind) && row.dataset.kind !== filters.kind) || (filters.unread_only && record.read);
+    });
+    const unread = unread_in(view);
+    const count = section.querySelector('.inbox_count'), digit = count.firstElementChild;
+    // Without motion the count takes its final look at once. With motion it rolls or leaves.
+    if (!moves) {
+      count.dataset.unread = unread;
+      if (unread) digit.textContent = unread;
+      count.hidden = !unread;
+      count.classList.remove('is-gone');
+    } else if (count.dataset.unread !== String(unread)) {
+      count.dataset.unread = unread;
+      if (unread) {
+        digit.textContent = unread;
+        count.hidden = false;
+        count.classList.remove('is-gone');
+        come(digit);
+      } else if (!count.hidden) {
+        count.classList.add('is-gone');
+        setTimeout(() => { if (count.dataset.unread === '0') count.hidden = true; }, ms(120));
+      } else count.hidden = true;
+    }
+    section.querySelector('.inbox_mark').hidden = !unread_in('inbox');
+    section.querySelector('.inbox_button').setAttribute('aria-label', unread_in('inbox') ? 'Inbox, unread' : 'Inbox');
+    const none = section.querySelector('.inbox_none'), empty = !rows.some(row => !row.hidden);
+    if (empty && none.hidden && moves) { none.hidden = false; come(none.firstElementChild); come(none.lastElementChild); }
+    none.hidden = !empty;
+    sync_view(section);
+  };
+  // The check mark of the view menu follows the view of the section, or the unread-only filter when it is on.
+  const sync_view = section => {
+    section.querySelectorAll('.inbox_item[data-view]').forEach(item => item.setAttribute('aria-checked', String(filters.unread_only ? item.dataset.view === 'unread' : item.dataset.view === view_of(section.dataset.state))));
+  };
+  // Each action changes the records and then draws each state again. Only the shown state moves.
+  const apply_views = (moves = true) => state_sections.forEach(section => sync(section, moves && section === shown_section()));
+  // Copy the template into each state, and give each row its dot and its buttons.
+  state_sections.forEach(section => {
+    const state = section.dataset.state;
+    section.innerHTML = document.getElementById('inbox_page').innerHTML.replaceAll('__state__', state);
+    section.querySelectorAll('[data-only], [data-not]').forEach(part => {
+      if (part.dataset.only ? !names(part.dataset.only).includes(state) : names(part.dataset.not).includes(state)) part.remove();
+    });
+    const box = section.querySelector('.inbox_box');
+    if (names(box.dataset.openIn).includes(state)) { box.setAttribute('data-open', ''); section.dataset.panel = ''; }
+    section.querySelectorAll('.inbox_row').forEach(row => {
+      row.querySelector('.inbox_in').insertAdjacentHTML('beforeend', '<span class="inbox_dot" role="img" aria-label="Unread"></span>');
+      row.insertAdjacentHTML('beforeend', `<div class="inbox_acts">${row_buttons}</div>`);
+    });
+    // The month of the custom time: 30 days, and the first day is a Wednesday.
+    section.querySelector('.inbox_days').innerHTML = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(day => `<span class="sketch-muted" aria-hidden="true">${day}</span>`).join('') + '<span></span><span></span>'
+      + Array.from({length: 30}, (_, day) => `<button type="button" aria-pressed="false">${day + 1}</button>`).join('');
+    const pages = section.querySelectorAll('.inbox_page');
+    pages[state === 'preferences' ? 0 : 1].hidden = true;
+    if (state === 'arrival-closed') section.querySelector('.inbox_mark').classList.add('is-new');
+  });
+  // A menu of the panel opens under its button. One menu is open at a time.
+  const close_menus = (section, focus = true) => section.querySelectorAll('.inbox_menu:not([hidden])').forEach(menu => {
+    if (menu.classList.contains('is-gone')) return;
+    menu.opener.setAttribute('aria-expanded', 'false');
+    if (menu.row) menu.row.classList.remove('is-hover');
+    menu.classList.add('is-gone');
+    menu.timer = setTimeout(() => { menu.hidden = true; }, ms(120));
+    if (focus) menu.opener.focus();
+  });
+  const open_menu = (section, name, opener, focus = true) => {
+    close_menus(section, false);
+    const box = section.querySelector('.inbox_box'), menu = section.querySelector(`.inbox_menu[data-name="${name}"]`);
+    clearTimeout(menu.timer);
+    menu.hidden = false;
+    menu.opener = opener;
+    menu.row = opener.closest('.inbox_row');
+    if (menu.row) menu.row.classList.add('is-hover');
+    const frame = box.getBoundingClientRect(), from = opener.getBoundingClientRect();
+    menu.style.top = `${Math.max(8, Math.min(from.bottom - frame.top + 4, frame.height - menu.offsetHeight - 8))}px`;
+    menu.style.left = `${Math.max(8, Math.min(from.left - frame.left, frame.width - menu.offsetWidth - 8))}px`;
+    opener.setAttribute('aria-expanded', 'true');
+    come(menu);
+    if (focus) menu.querySelector('button:not(:disabled)').focus();
+  };
+  const open_menus = section => [...section.querySelectorAll('.inbox_menu:not([hidden]):not(.is-gone)')];
+  // A tab shows the rows of one kind. The list leaves, then the new list comes.
+  const choose_tab = section => {
+    const scroll = section.querySelector('.inbox_list_page .inbox_scroll');
+    scroll.classList.add('is-gone');
+    later(() => { apply_views(false); scroll.classList.remove('is-gone'); }, 120);
+  };
+  // The panel that closes in place sends the sketch to the closed state. The inbox button of a closed state opens the state with the panel.
+  const sync_panel = () => {
+    const section = shown_section(), box = section.querySelector('.inbox_box');
+    if ('panel' in section.dataset && box.hidden) later(() => open_state(section.dataset.back || 'closed'), 150);
+    else if (!('panel' in section.dataset) && !box.hidden) open_state(section.dataset.opens || 'panel-open');
+  };
+  document.addEventListener('click', event => {
+    const section = shown_section(), target = event.target;
+    const opener = target.closest('[data-menu]'), menu = target.closest('.inbox_menu'), act = target.closest('[data-act]'), go = target.closest('[data-go]');
+    const row = act && (act.closest('.inbox_row') || (menu && menu.row));
+    if (opener) {
+      const wanted = section.querySelector(`.inbox_menu[data-name="${opener.dataset.menu}"]`);
+      if (open_menus(section).includes(wanted) && wanted.opener === opener) close_menus(section); else open_menu(section, opener.dataset.menu, opener);
+      return;
+    }
+    if (target.closest('.inbox_days button')) {
+      section.querySelectorAll('.inbox_days button').forEach(day => day.setAttribute('aria-pressed', String(day === target)));
+      section.querySelector('.inbox_custom [data-act]').disabled = false;
+      return;
+    }
+    if (act && act.dataset.act === 'custom') { open_menu(section, 'custom', menu.opener); return; }
+    // A choice of the view menu sets the unread-only filter. "Unread and read" and "Unread only" open the inbox view.
+    const view_item = target.closest('.inbox_item[data-view]');
+    if (view_item) filters.unread_only = view_item.dataset.view === 'unread';
+    // Each action below changes only the fields of the records. Then each state is drawn again.
+    const kind = act && act.dataset.act;
+    if (kind === 'read-all') read_all();
+    if (kind === 'archive-all') archive_all();
+    if (kind === 'archive-read') archive_read();
+    if (kind === 'read') { const record = records[row.dataset.id]; record.read = !record.read; }
+    if (row && ['remove', 'snooze-to'].includes(kind)) {
+      const record = records[row.dataset.id], until = act.querySelector('.sketch-muted')?.textContent;
+      if (kind === 'snooze-to') snooze(record, until ? `Snoozed until ${until}` : 'Snoozed');
+      else { record.view = record.view === 'inbox' ? 'archived' : 'inbox'; delete record.until; }
+    }
+    if (go) {
+      close_menus(section, false);
+      apply_views();
+      open_state(go.dataset.go);
+      return;
+    }
+    if (act || target.closest('[data-close]') || !menu) close_menus(section, Boolean(menu));
+    if (target.closest('.inbox_tabs [role="tab"]')) { filters.kind = target.closest('[role="tab"]').dataset.kind; choose_tab(section); }
+    else apply_views();
+    sync_panel();
+  });
+  // Escape closes an open menu first. Then the kit closes the panel. The arrow keys move in a menu.
+  document.addEventListener('keydown', event => {
+    const section = shown_section(), menu = open_menus(section)[0];
+    if (!menu) return;
+    if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); close_menus(section); }
+    if (['ArrowDown', 'ArrowUp'].includes(event.key) && menu.getAttribute('role') === 'menu') {
+      const items = [...menu.querySelectorAll('.inbox_item')], at = items.indexOf(document.activeElement) + (event.key === 'ArrowDown' ? 1 : -1);
+      items[(at + items.length) % items.length].focus();
+      event.preventDefault();
+    }
+  }, true);
+  document.addEventListener('keydown', () => sync_panel());
+  // A state that opens plays its motion.
+  let last_state = '';
+  const play_state = () => {
+    const section = shown_section(), state = section.dataset.state, was_closed = !last_state || ['closed', 'closed-read', 'arrival-closed'].includes(last_state);
+    last_state = state;
+    timers.forEach(clearTimeout);
+    timers = [];
+    // A state that the person opens from outside starts from its own records.
+    if (opened !== state) start_state(state);
+    opened = '';
+    apply_views(false);
+    const box = section.querySelector('.inbox_box'), first = section.querySelector('.inbox_row:not([hidden])'), count = section.querySelector('.inbox_count');
+    const row_button = name => first.querySelector(`[data-menu="${name}"]`);
+    if (state === 'panel-open' && was_closed) come(box);
+    if (state === 'row-hover') replay(first, () => first.classList.remove('is-hover'), () => first.classList.add('is-hover'));
+    if (state === 'row-read') { replay(first, () => first.classList.remove('is-read'), () => first.classList.add('is-read')); come(count.firstElementChild); }
+    if (['row-snoozed', 'view-snoozed', 'arrival'].includes(state)) come(count.firstElementChild);
+    if (state === 'snooze-menu') open_menu(section, 'snooze', row_button('snooze'), false);
+    if (state === 'snooze-custom') open_menu(section, 'custom', row_button('snooze'), false);
+    if (state === 'view-menu') open_menu(section, 'view', section.querySelector('[data-menu="view"]'), false);
+    if (state === 'more-menu') open_menu(section, 'more', section.querySelector('[data-menu="more"]'), false);
+    if (state === 'tab-chosen') choose_tab(section);
+    if (state === 'all-read') {
+      // Each row takes the look of its record. A record that is read plays the read motion, and the count leaves only when no record is unread.
+      section.querySelectorAll('.inbox_row[data-unread]').forEach(row => { if (records[row.dataset.id].read) replay(row, () => row.classList.remove('is-read'), () => row.classList.add('is-read')); });
+      if (count.dataset.unread === '0') {
+        count.hidden = false;
+        leave(count);
+        later(() => { count.hidden = true; }, 120);
+      }
+    }
+    // The count of a view comes from the records, as in Snoozed. A view with no unread record shows the count of the inbox leaving.
+    if (state === 'view-archived') {
+      const inbox_unread = unread_in('inbox');
+      if (count.dataset.unread !== '0') come(count.firstElementChild);
+      else if (inbox_unread) { count.firstElementChild.textContent = inbox_unread; count.hidden = false; leave(count); later(() => { count.hidden = true; }, 120); }
+    }
+    if (state === 'preferences') {
+      const [list, prefs] = section.querySelectorAll('.inbox_page');
+      list.hidden = false;
+      leave(list);
+      come(prefs);
+      later(() => { list.hidden = true; }, 120);
+    }
+    if (state === 'empty') { const none = section.querySelector('.inbox_none'); come(none.firstElementChild); come(none.lastElementChild); }
+    if (state === 'arrival') {
+      first.style.height = `${first.offsetHeight}px`;
+      first.style.overflow = 'clip';
+      come(first);
+      later(() => { first.style.height = ''; first.style.overflow = ''; }, 220);
+    }
+    if (state === 'arrival-closed') { const button = section.querySelector('.inbox_button'); button.classList.remove('is-ringing'); void button.offsetWidth; button.classList.add('is-ringing'); }
+  };
+  addEventListener('hashchange', play_state);
+  initSketch();
+  play_state();
+</script>

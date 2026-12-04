@@ -1,0 +1,244 @@
+<!doctype html>
+<!--
+  Variation grouped of notifications/notification-panel: notifications of the same kind on the same item fold into one row with a count. The row opens in place to show each one, and closes again. The rows show at once, 0 ms. estimated.
+  The count on the bell is the number of notifications, not rows. The archive button of a folded row archives each notification of the row, and the count falls by the number in the row.
+  The head is the head of the base. "Archive all" opens the caught-up state of the base, drawn here as archive-all-done.
+  New components, for a later kit issue: sketch-button quiet, panel_count. Glyphs: archive-all, done, cog.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notification panel grouped</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<script>
+  window.sketchGlyphs = {
+    'archive-all': 'M7 3h10M4 7h16v4H4zM6 11v9h12v-9M10 15h4',
+    done: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM8 12.5l3 3l5-6',
+    cog: 'M10.4 5.6L10.7 2.7L13.3 2.7L13.6 5.6L15.4 6.3L17.7 4.5L19.5 6.3L17.7 8.6L18.4 10.4L21.3 10.7L21.3 13.3L18.4 13.6L17.7 15.4L19.5 17.7L17.7 19.5L15.4 17.7L13.6 18.4L13.3 21.3L10.7 21.3L10.4 18.4L8.6 17.7L6.3 19.5L4.5 17.7L6.3 15.4L5.6 13.6L2.7 13.3L2.7 10.7L5.6 10.4L6.3 8.6L4.5 6.3L6.3 4.5L8.6 6.3zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z',
+  };
+</script>
+<style>
+  /* New component: sketch-button quiet. A text button with no outline and no fill. */
+  [data-sketch] .sketch-button.quiet { padding-inline: 10px; background: none; border-color: transparent; color: var(--sketch-ink); }
+  [data-sketch] .sketch-button.quiet:hover:not(:disabled) { background: var(--sketch-wash); }
+  /* The page fills the screen, so a click below its content also closes the panel. */
+  body[data-sketch] { min-height: 100dvh; }
+  [data-sketch] .panel_bar { gap: 4px; }
+  /* The bell shows the count of the notifications in the panel. With no notification it has no count. Its words are in the accessible name of the bell. */
+  [data-sketch] .panel_bell { position: relative; }
+  [data-sketch] .panel_count { position: absolute; top: 2px; right: 0; min-width: 18px; height: 18px; box-sizing: border-box; padding: 0 5px; border-radius: 9px; background: var(--sketch-ink); color: var(--sketch-page); font-size: 11px; font-weight: 600; line-height: 18px; text-align: center; }
+  /* The panel is at most as tall as the screen below the bar. The head and the foot stay, and the list scrolls. The kit sets a taller limit in the style of the layer, so this limit is important. */
+  [data-sketch] .panel_box { grid-template-rows: auto minmax(0, 1fr) auto; width: min(400px, calc(100vw - 16px)); max-width: none; max-height: calc(100dvh - 76px) !important; padding: 0; gap: 0; }
+  [data-sketch] .panel_head { gap: 0; padding: 8px 8px 8px 24px; border-bottom: 1px solid var(--sketch-wash); }
+  [data-sketch] .panel_head strong { font-size: 16px; }
+  /* The scroll bar of the list is thin and has no track, so it does not cover the line of the panel. */
+  [data-sketch] .panel_scroll { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--sketch-muted) transparent; }
+  [data-sketch] .panel_list { display: grid; margin: 0; padding: 0; list-style: none; }
+  [data-sketch] .panel_row { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 12px; padding: 12px 4px 12px 24px; }
+  [data-sketch] .panel_row + .panel_row { border-top: 1px solid var(--sketch-wash); }
+  [data-sketch] .panel_row > div { display: grid; gap: 4px; min-width: 0; }
+  [data-sketch] .panel_row :is(p, time) { margin: 0; font-size: 14px; }
+  [data-sketch] .panel_box .panel_row a { display: block; min-height: 0; text-decoration: none; overflow-wrap: anywhere; }
+  [data-sketch] .panel_box .panel_row a:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: 3px; }
+  [data-sketch] .panel_quote { padding-left: 10px; border-left: 2px solid var(--sketch-wash); }
+  [data-sketch] .panel_row:is(:hover, .is-hover, :focus-within) { background: var(--sketch-wash); }
+  /* The button of a row shows under the pointer and with the focus. A touch screen has no pointer, so it shows the button at all times. */
+  [data-sketch] .panel_row > .sketch-icon-button { border-radius: 50%; opacity: 0; }
+  [data-sketch] .panel_row:is(:hover, .is-hover, :focus-within) > .sketch-icon-button { opacity: 1; }
+  @media (hover: none) { [data-sketch] .panel_row > .sketch-icon-button { opacity: 1; } }
+  [data-sketch] .panel_none { display: grid; justify-items: center; gap: 8px; padding: 40px 24px; text-align: center; }
+  [data-sketch] .panel_none p { margin: 0; }
+  [data-sketch] .panel_none .sketch-placeholder { width: 96px; height: 72px; }
+  [data-sketch] .panel_none .sketch-icon { width: 32px; height: 32px; }
+  [data-sketch] .panel_page { min-height: 240px; padding: 16px; text-align: center; }
+  /* Variation grouped: one row stands for the notifications of one kind on one item. Its button shows each one under the row. */
+  [data-sketch] .panel_toggle[aria-expanded="true"] .sketch-icon { transform: rotate(180deg); }
+  [data-sketch] .panel_inner { display: grid; margin: 0; padding: 0; list-style: none; }
+  [data-sketch] .panel_inner > li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; padding: 10px 0; border-top: 1px solid var(--sketch-wash); }
+  [data-sketch] .panel_inner > li > div { display: grid; gap: 4px; min-width: 0; }
+  [data-sketch] .panel_inner .sketch-avatar { width: 28px; height: 28px; font-size: 11px; }
+</style>
+<body data-sketch>
+<!-- The page script copies a template into each state. -->
+<section data-state="grouped-closed" data-template="group_page"></section>
+<section data-state="grouped-panel-open" data-template="group_page" data-back="grouped-closed"></section>
+<section data-state="grouped-row-open" data-template="group_page" data-back="grouped-closed"></section>
+<section data-state="grouped-arrival" data-template="group_page" data-back="grouped-closed"></section>
+<section data-state="row-opens" data-template="group_page"></section>
+<section data-state="archive-all-done" data-template="group_page" data-back="grouped-closed"></section>
+
+<!-- The bell with its count and the panel with a folded row. -->
+<template id="group_page">
+  <header class="sketch-bar panel_bar">
+    <b>[Product]</b><span class="sketch-spacer"></span>
+    <button type="button" class="sketch-icon-button panel_bell" aria-label="Notifications" data-sketch-popover="panel___state__" data-go="grouped-panel-open" data-not="grouped-arrival"><i data-icon="bell"></i><span class="panel_count" aria-hidden="true"></span></button>
+    <button type="button" class="sketch-icon-button panel_bell" aria-label="Notifications" data-sketch-popover="panel___state__" data-go="grouped-arrival" data-only="grouped-arrival"><i data-icon="bell"></i><span class="panel_count" aria-hidden="true"></span></button>
+    <span class="sketch-avatar" aria-label="Ines Okafor">IO</span>
+  </header>
+  <div class="sketch-popover panel_box" id="panel___state__" aria-label="Notifications" data-open-in="grouped-panel-open grouped-row-open grouped-arrival archive-all-done">
+    <div class="sketch-row panel_head">
+      <strong>Notifications</strong><span class="sketch-spacer"></span>
+      <button type="button" class="sketch-icon-button" aria-label="Archive all" title="Archive all" data-go="archive-all-done" data-archive-all><i data-glyph="archive-all"></i></button>
+      <button type="button" class="sketch-icon-button" aria-label="Notification settings" title="Notification settings" data-sketch-toast="Opens the notification settings (sample)"><i data-glyph="cog"></i></button>
+    </div>
+    <div class="panel_scroll">
+      <ol class="panel_list">
+        <li class="panel_row" data-id="comments">
+          <span class="sketch-avatar" aria-hidden="true">ML</span>
+          <div>
+            <span class="panel_title">3 comments on the plan for June</span>
+            <p class="sketch-muted panel_who">Mara Lindqvist, Tomas Vidal and Jonas Berg</p>
+            <time class="sketch-muted">12 min</time>
+            <button type="button" class="sketch-button quiet panel_toggle" aria-expanded="false" aria-controls="fold___state__">Show all<i data-icon="chevron-down"></i></button>
+            <ol class="panel_inner" id="fold___state__" hidden>
+              <li data-id="ada"><span class="sketch-avatar" aria-hidden="true">AN</span><div><a href="#row-opens"><b>Ada Novak</b> commented</a><p class="sketch-muted panel_quote">"Week 3 is better for the team."</p><time class="sketch-muted">Now</time></div></li>
+              <li data-id="mara"><span class="sketch-avatar" aria-hidden="true">ML</span><div><a href="#row-opens"><b>Mara Lindqvist</b> commented</a><p class="sketch-muted panel_quote">"Can you check the dates before Friday?"</p><time class="sketch-muted">12 min</time></div></li>
+              <li data-id="tomas"><span class="sketch-avatar" aria-hidden="true">TV</span><div><a href="#row-opens"><b>Tomas Vidal</b> commented</a><p class="sketch-muted panel_quote">"The dates of week 2 are free."</p><time class="sketch-muted">25 min</time></div></li>
+              <li data-id="jonas"><span class="sketch-avatar" aria-hidden="true">JB</span><div><a href="#row-opens"><b>Jonas Berg</b> commented</a><p class="sketch-muted panel_quote">"Friday is fine for me."</p><time class="sketch-muted">40 min</time></div></li>
+            </ol>
+          </div>
+          <button type="button" class="sketch-icon-button" aria-label="Archive these notifications" data-remove><i data-icon="archive"></i></button></li>
+        <li class="panel_row" data-id="export"><span class="sketch-avatar square" aria-hidden="true">EX</span>
+          <div><a href="#row-opens">The export of the orders of May is ready</a><time class="sketch-muted">1 h</time></div>
+          <button type="button" class="sketch-icon-button" aria-label="Archive this notification" data-remove><i data-icon="archive"></i></button></li>
+        <li class="panel_row" data-id="domain"><span class="sketch-avatar" aria-hidden="true">AN</span>
+          <div><a href="#row-opens"><b>Ada Novak</b> gave you the task "Renew the domain"</a><time class="sketch-muted">2 days</time></div>
+          <button type="button" class="sketch-icon-button" aria-label="Archive this notification" data-remove><i data-icon="archive"></i></button></li>
+      </ol>
+      <div class="panel_none"><i data-glyph="done"></i><b>You are all caught up</b></div>
+    </div>
+  </div>
+  <main class="sketch-main" data-not="row-opens"><h1>Home</h1><div class="sketch-placeholder panel_page">Page of the product</div></main>
+  <main class="sketch-main" data-only="row-opens"><a href="#grouped-closed"><i data-icon="chevron-left"></i>Home</a><h1>Plan for June</h1><div class="sketch-placeholder panel_page">Page of the record that the notification names</div></main>
+</template>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+  const state_sections = [...document.querySelectorAll('[data-state]')];
+  const shown_section = () => state_sections.find(section => !section.hidden);
+  const names = value => (value || '').split(' ');
+  // Copy the template into each state. A part with data-only stays only in the states that it names. A part with data-not leaves the states that it names.
+  state_sections.forEach(section => {
+    const state = section.dataset.state;
+    section.innerHTML = document.getElementById(section.dataset.template).innerHTML.replaceAll('__state__', state);
+    section.querySelectorAll('[data-only], [data-not]').forEach(part => {
+      if (part.dataset.only ? !names(part.dataset.only).includes(state) : names(part.dataset.not).includes(state)) part.remove();
+    });
+    section.querySelectorAll('[data-open-in]').forEach(layer => { if (names(layer.dataset.openIn).includes(state)) layer.setAttribute('data-open', ''); });
+  });
+  // Variation grouped: the button of a folded row shows each notification of the row, and hides them again.
+  const set_fold = (row, on) => {
+    const button = row.querySelector('.panel_toggle');
+    button.setAttribute('aria-expanded', String(on));
+    button.firstChild.textContent = on ? 'Show less' : 'Show all';
+    row.querySelector('.panel_inner').hidden = !on;
+  };
+  set_fold(document.querySelector('[data-state="grouped-row-open"] .panel_row'), true);
+  // One list of records is the source of truth. A record is one notification, with its own fields: present and archived.
+  // A folded row stands for the records of its notifications. The rows, the count on the bell and the empty list of each state are drawn from the list.
+  // An action changes only the records, then each state is drawn again.
+  const row_records = {comments: ['ada', 'mara', 'tomas', 'jonas'], export: ['export'], domain: ['domain']};
+  const start_records = () => ({
+    ada: {present: false, archived: false},
+    mara: {present: true, archived: false},
+    tomas: {present: true, archived: false},
+    jonas: {present: true, archived: false},
+    export: {present: true, archived: false},
+    domain: {present: true, archived: false},
+  });
+  let records = start_records();
+  const each_record = run => Object.values(records).forEach(run);
+  const on = id => records[id].present && !records[id].archived;
+  const archive_ids = ids => ids.forEach(id => { records[id].archived = records[id].present; });
+  const archive_all = () => archive_ids(Object.keys(records));
+  const arrive = () => { records.ada.present = true; };
+  // A state that a person opens from outside the page starts from its own records. A control of the page keeps the records.
+  const scenarios = {'grouped-arrival': arrive, 'archive-all-done': archive_all};
+  // A row that is not on leaves the list, and it comes back in its place when its record is on again.
+  // The count on the bell is the number of notifications in the panel. A folded row counts each of its notifications.
+  const render = section => {
+    const rows_on = row => row_records[row.dataset.id].some(on);
+    section.querySelectorAll('.panel_box .panel_list').forEach(list => {
+      list.rows ??= [...list.children];
+      list.rows.forEach(row => {
+        const inner = row.querySelector('.panel_inner');
+        if (!inner) return;
+        inner.rows ??= [...inner.children];
+        const notes = inner.rows.filter(note => on(note.dataset.id));
+        inner.replaceChildren(...notes);
+        if (!notes.length) return;
+        // The words of a folded row come from its records: the count, the names, and the avatar and time of the newest one.
+        const names = notes.map(note => note.querySelector('b').textContent);
+        const who = names.length < 3 ? names.join(' and ') : `${names[0]}, ${names[1]} and ${names.length === 3 ? names[2] : `${names.length - 2} others`}`;
+        row.querySelector('.panel_title').textContent = `${notes.length} ${notes.length === 1 ? 'comment' : 'comments'} on the plan for June`;
+        row.querySelector('.panel_who').textContent = who;
+        row.querySelector(':scope > .sketch-avatar').textContent = notes[0].querySelector('.sketch-avatar').textContent;
+        row.querySelector(':scope > div > time').textContent = notes[0].querySelector('time').textContent;
+      });
+      list.replaceChildren(...list.rows.filter(rows_on));
+    });
+    const count = Object.keys(records).filter(on).length;
+    section.querySelector('.panel_list').hidden = !count;
+    section.querySelector('.panel_none').hidden = Boolean(count);
+    section.querySelector('[data-archive-all]').hidden = !count;
+    section.querySelectorAll('.panel_bell').forEach(bell => {
+      bell.querySelector('.panel_count')?.remove();
+      bell.setAttribute('aria-label', count ? `Notifications, ${count}` : 'Notifications');
+      if (count) bell.insertAdjacentHTML('beforeend', `<span class="panel_count" aria-hidden="true">${count}</span>`);
+    });
+  };
+  const render_all = () => state_sections.forEach(render);
+  // A control of the page opens a state with open_state, so the records stay. A link of the page does the same.
+  let opened = '';
+  const open_state = state => { if (shown_section().dataset.state !== state) { opened = state; location.hash = state; } };
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[href^="#"]');
+    if (link) opened = link.getAttribute('href').slice(1);
+  });
+  // A control with data-go opens a state. A layer that the kit closes in place sends the sketch to the state in data-back.
+  function sync_address() {
+    const section = shown_section(), layer = section.querySelector('[data-open]');
+    if (layer && section.dataset.back && layer.hidden) open_state(section.dataset.back);
+  }
+  document.addEventListener('click', event => {
+    const opener = event.target.closest('[data-go]');
+    if (event.target.closest('[data-archive-all]')) { archive_all(); render_all(); }
+    if (opener && opener.dataset.go !== shown_section().dataset.state) open_state(opener.dataset.go); else sync_address();
+  });
+  document.addEventListener('keydown', sync_address);
+  // The button of a folded row opens and closes it. The 2 states show the 2 looks, and each other state changes in place.
+  const fold_states = { 'grouped-panel-open': 'grouped-row-open', 'grouped-row-open': 'grouped-panel-open' };
+  let focus_fold = false;
+  document.addEventListener('click', event => {
+    const button = event.target.closest('.panel_toggle');
+    if (!button) return;
+    const next = fold_states[shown_section().dataset.state];
+    if (!next) return set_fold(button.closest('.panel_row'), button.getAttribute('aria-expanded') !== 'true');
+    focus_fold = true;
+    open_state(next);
+  });
+  // The archive button of a row archives the records of the row. The last row opens the caught-up state.
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-remove]');
+    if (!button) return;
+    const box = button.closest('.panel_box');
+    archive_ids(row_records[button.closest('li').dataset.id]);
+    render_all();
+    const next = box.querySelector('[data-remove]');
+    if (next) next.focus(); else open_state('archive-all-done');
+  });
+  // The focus stays on the button of a folded row that the person opened or closed.
+  const play_state = () => {
+    const section = shown_section();
+    // A state that the person opens from outside starts from its own records.
+    if (opened !== section.dataset.state) { records = start_records(); scenarios[section.dataset.state]?.(); }
+    opened = '';
+    render_all();
+    if (focus_fold) section.querySelector('.panel_toggle')?.focus();
+    focus_fold = false;
+  };
+  addEventListener('hashchange', play_state);
+  initSketch();
+  play_state();
+</script>

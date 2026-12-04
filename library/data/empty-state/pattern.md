@@ -23,7 +23,7 @@ The person handled each record of the list:
 
 - `all-done`: the page says that the list is cleared and when a new record shows. It gives no action. States: `all-done`. File: sketch-all-done.html.
 
-Related: `onboarding/feature-intro-steps` and `onboarding/feature-intro-benefits` are full pages that present a feature before its first use. This pattern is the empty body of a list page that keeps its title, its tabs and its create button. `settings/label-table` and `onboarding/referral-page` are pages with such a list. `notices/inline-notice` is one line or one box with a fact about a page that has content.
+Related: `onboarding/feature-intro-steps` and `onboarding/feature-intro-benefits` are full pages that present a feature before its first use. This pattern is the empty body of a list page that keeps its title, its tabs and its create button. `settings/label-table` and `onboarding/referral-page` are pages with such a list. `notices/inline-notice` is one line or one box with a fact about a page that has content. `data/loading-state` fills the same place while the read runs, and this pattern fills it when the read gives no records.
 
 ## States
 
