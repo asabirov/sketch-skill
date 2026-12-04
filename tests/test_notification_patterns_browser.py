@@ -59,7 +59,7 @@ class NotificationPatternsBrowserTest(unittest.TestCase):
             page.clock.install()
         self.errors = []
         page.on("pageerror", lambda error: self.errors.append(str(error)))
-        page.goto(f"{url}#{state}")
+        page.goto(url if state is None else f"{url}#{state}")
         return page
 
     def test_copy_link_replays_the_confirmation(self):
@@ -534,6 +534,25 @@ class NotificationPatternsBrowserTest(unittest.TestCase):
         expect(plain.locator(".toast_front")).to_be_visible()
         expect(self.row_1042(page, "plain")).to_be_hidden()
         self.assertEqual(self.errors, [])
+
+    # The seventh review of PR 93: the first open of the file has no hash, and a click on the open state still plays it again.
+    def test_seventh_review_copy_link_plays_again_when_the_file_opens_without_a_state(self):
+        for state in (None, "x"):
+            with self.subTest(state=state):
+                page = self.open(TOAST, state)
+                stack = page.locator('section[data-state="stack"]')
+                expect(stack).to_be_visible()
+                page.evaluate("""() => {
+                    window.replays = 0;
+                    new MutationObserver(list => list.forEach(change => {
+                        if ((change.oldValue || '').includes('is-before')) window.replays += 1;
+                    })).observe(document.querySelector('[data-state="stack"]'), {attributes: true, attributeFilter: ['class'], attributeOldValue: true, subtree: true});
+                }""")
+                stack.get_by_role("button", name="Copy link").click()
+                self.assertGreater(page.evaluate("window.replays"), 0)
+                expect(stack).to_be_visible()
+                expect(stack.locator(".toast_count")).to_have_text("+2")
+                self.assertEqual(self.errors, [])
 
 
 if __name__ == "__main__":
