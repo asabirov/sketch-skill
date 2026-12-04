@@ -19,12 +19,12 @@ except ImportError:
     sync_playwright = None
 
 ROOT = pathlib.Path(__file__).parents[1]
-TOAST = (ROOT / "library" / "notices" / "toast" / "sketch.html").as_uri()
-INBOX = (ROOT / "library" / "notifications" / "inbox" / "sketch.html").as_uri()
-PANEL = (ROOT / "library" / "notifications" / "notification-panel" / "sketch.html").as_uri()
-PANEL_BY_DAY = (ROOT / "library" / "notifications" / "notification-panel" / "sketch-by-day.html").as_uri()
-PANEL_GROUPED = (ROOT / "library" / "notifications" / "notification-panel" / "sketch-grouped.html").as_uri()
-SETTINGS = (ROOT / "library" / "settings" / "notification-settings" / "sketch.html").as_uri()
+TOAST = (ROOT / "patterns" / "notices" / "toast" / "sketch.html").as_uri()
+INBOX = (ROOT / "patterns" / "notifications" / "inbox" / "sketch.html").as_uri()
+PANEL = (ROOT / "patterns" / "notifications" / "notification-panel" / "sketch.html").as_uri()
+PANEL_BY_DAY = (ROOT / "patterns" / "notifications" / "notification-panel" / "sketch-by-day.html").as_uri()
+PANEL_GROUPED = (ROOT / "patterns" / "notifications" / "notification-panel" / "sketch-grouped.html").as_uri()
+SETTINGS = (ROOT / "patterns" / "settings" / "notification-settings" / "sketch.html").as_uri()
 REQUIRED = os.environ.get("REQUIRE_BROWSER_TESTS") == "1"
 
 
