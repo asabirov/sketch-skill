@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- 4 file upload patterns: [`data/file-field`](patterns/data/file-field/sketch.html) with 23 states, [`profile/avatar-upload`](patterns/profile/avatar-upload/sketch.html) with 10 states, [`communication/post-editor`](patterns/communication/post-editor/sketch.html) with 12 states, and [`data/page-drop`](patterns/data/page-drop/sketch.html) with 13 states. The post editor has the variation `wysiwyg` in [`sketch-wysiwyg.html`](patterns/communication/post-editor/sketch-wysiwyg.html), with 9 states: the text shows its format as the person types, with no toolbar. Its record gives the editor dependency that it needs. The owner accepted the patterns in 7 review rounds.
+- 2 prototypes that use the file upload patterns: [`prototypes/profile/profile-page`](prototypes/profile/profile-page/prototype.md), where a member edits the header image, the photo and the fields of their profile, with 18 states, and [`prototypes/data/csv-import`](prototypes/data/csv-import/prototype.md), where a person imports contacts from a file, matches the columns and fixes the rows with errors, with 11 states. Each has one side, `member.html` and `importer.html`, with its record.
+
 ## 0.28.0 — 2026-12-04
 
 ### Added

@@ -1,0 +1,397 @@
+<!doctype html>
+<!--
+Best for: a form where a person adds one or more files to a record before saving, such as an application, a claim or a request.
+Row opens: no rows. A file row has Retry, Replace and Remove in place.
+Layer: part.
+Transitions: the drop zone changes its border colour and its fill in 150 ms, cubic-bezier(0.4, 0, 0.2, 1), measured.
+The progress fill moves with transform in 300 ms, linear, measured. Each other change is immediate.
+No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>File field</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+[data-sketch] .ff-page { padding: 24px 16px 48px; }
+[data-sketch] .ff-form { gap: 24px; }
+[data-sketch] .ff-form h1 { margin: 0; }
+[data-sketch] .ff-field { display: grid; gap: 8px; min-width: 0; }
+[data-sketch] .ff-label { font-weight: 600; }
+[data-sketch] .ff-label small { font-weight: 400; color: var(--sketch-muted); }
+[data-sketch] .ff-hint { margin: 0; color: var(--sketch-muted); font-size: 14px; }
+[data-sketch] .ff-field .sketch-error { margin: 0; }
+/* The drop zone. Measured: border colour and fill change in 150 ms, cubic-bezier(0.4, 0, 0.2, 1). */
+[data-sketch] .ff-zone { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; min-height: 96px; padding: 16px; border: 2px dashed var(--sketch-muted); border-radius: 12px; text-align: center; cursor: pointer; transition: border-color 150ms cubic-bezier(0.4, 0, 0.2, 1), background-color 150ms cubic-bezier(0.4, 0, 0.2, 1); }
+[data-sketch] .ff-zone:hover { background: var(--sketch-wash); }
+[data-sketch] .ff-zone:focus-visible { outline: 2px dashed var(--sketch-ink); outline-offset: 3px; }
+[data-sketch] .ff-zone[data-dragging] { border-style: solid; border-color: var(--sketch-ink); background: var(--sketch-wash); }
+[data-sketch] .ff-zone[aria-invalid="true"] { border: 3px solid var(--sketch-ink); }
+[data-sketch] .ff-zone .sketch-icon { width: 24px; height: 24px; }
+[data-sketch] .ff-zone-words { display: grid; gap: 2px; }
+[data-sketch] .ff-drop { display: none; }
+[data-sketch] [data-dragging] .ff-drop { display: block; }
+[data-sketch] [data-dragging] .ff-idle { display: none; }
+[data-sketch] .ff-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+[data-sketch] .ff-row { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; padding: 8px 8px 8px 12px; border: 1px solid var(--sketch-ink); border-radius: 10px; }
+[data-sketch] .ff-row[data-dragging] { border: 2px dashed var(--sketch-ink); background: var(--sketch-wash); }
+[data-sketch] .ff-row-icon { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--sketch-muted); border-radius: 8px; }
+[data-sketch] .ff-row-text { min-width: 0; display: grid; gap: 2px; }
+[data-sketch] .ff-name { display: flex; min-width: 0; white-space: nowrap; }
+/* A long name loses characters in the middle, so its end and its extension stay. */
+[data-sketch] .ff-name-start { overflow: hidden; text-overflow: ellipsis; }
+[data-sketch] .ff-name-end { flex: none; }
+/* An image row shows a thumbnail of the photo. The photo is the CC0 sample of communication/message-box. */
+[data-sketch] .ff-thumb { width: 40px; height: 40px; border: 1px solid var(--sketch-ink); border-radius: 8px; background: var(--sketch-wash) center / cover no-repeat url("data:image/jpeg;base64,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"); }
+[data-sketch] .ff-list-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
+[data-sketch] .ff-count { color: var(--sketch-muted); font-size: 14px; }
+[data-sketch] .ff-zone[aria-disabled="true"] { cursor: default; border-color: var(--sketch-muted); background: none; }
+[data-sketch] .ff-zone[aria-disabled="true"]:hover { background: none; }
+[data-sketch] .ff-meta { color: var(--sketch-muted); font-size: 13px; }
+[data-sketch] .ff-row-error { font-size: 13px; font-weight: 600; }
+[data-sketch] .ff-row-actions { display: flex; align-items: center; gap: 4px; }
+[data-sketch] .ff-bar { grid-column: 2 / 4; height: 6px; border-radius: 3px; overflow: hidden; background: var(--sketch-wash); }
+/* Measured: the fill moves with transform in 300 ms, linear. */
+[data-sketch] .ff-bar > i { display: block; height: 100%; background: var(--sketch-ink); transform: translateX(-100%); transition: transform 300ms linear; }
+[data-sketch] .ff-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+[data-sketch] .ff-status { min-height: 1px; margin: 0; }
+[data-sketch] .ff-sent { display: grid; gap: 12px; padding: 24px; }
+[data-sketch] .ff-sent h2 { margin: 0; }
+[data-sketch] .ff-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) {
+[data-sketch] .ff-zone, [data-sketch] .ff-bar > i { transition: none; }
+}
+@media (max-width: 440px) {
+[data-sketch] .ff-page { padding: 16px 12px 40px; }
+[data-sketch] .ff-row { grid-template-columns: minmax(0, 1fr) auto; padding-left: 10px; }
+[data-sketch] .ff-row-icon, [data-sketch] .ff-thumb { display: none; }
+[data-sketch] .ff-bar { grid-column: 1 / 3; }
+}
+</style>
+<body data-sketch>
+<main class="sketch-narrow ff-page" style="--width:640px">
+<section data-state="empty" aria-label="Empty field with a drop zone"><div class="mount"></div></section>
+<section data-state="drag-over" aria-label="Files dragged over the drop zone" hidden><div class="mount"></div></section>
+<section data-state="reject-type" aria-label="A file of the wrong type" hidden><div class="mount"></div></section>
+<section data-state="reject-size" aria-label="A file that is too big" hidden><div class="mount"></div></section>
+<section data-state="reject-count" aria-label="Too many files" hidden><div class="mount"></div></section>
+<section data-state="uploading" aria-label="File rows with progress" hidden><div class="mount"></div></section>
+<section data-state="upload-failed" aria-label="A failed file with Retry" hidden><div class="mount"></div></section>
+<section data-state="done" aria-label="All files uploaded" hidden><div class="mount"></div></section>
+<section data-state="removed" aria-label="A file removed" hidden><div class="mount"></div></section>
+<section data-state="many-files" aria-label="Many files at once" hidden><div class="mount"></div></section>
+<section data-state="limit-reached" aria-label="File limit reached" hidden><div class="mount"></div></section>
+<section data-state="mixed-formats" aria-label="Mixed formats with a type icon each" hidden><div class="mount"></div></section>
+<section data-state="image-previews" aria-label="Images with a thumbnail" hidden><div class="mount"></div></section>
+<section data-state="long-name" aria-label="A long file name" hidden><div class="mount"></div></section>
+<section data-state="duplicate-file" aria-label="A file that is already in the list" hidden><div class="mount"></div></section>
+<section data-state="pasted-image" aria-label="An image pasted from the clipboard" hidden><div class="mount"></div></section>
+<section data-state="single-done" aria-label="Single-file field with its file" hidden><div class="mount"></div></section>
+<section data-state="single-drag-over" aria-label="A file dragged over a filled single-file field" hidden><div class="mount"></div></section>
+<section data-state="single-replacing" aria-label="The single file replaced and uploading" hidden><div class="mount"></div></section>
+<section data-state="submit-error" aria-label="Field error on submit" hidden><div class="mount"></div></section>
+<section data-state="submit-uploading" aria-label="Submit while a file uploads" hidden><div class="mount"></div></section>
+<section data-state="submit-failed" aria-label="Submit with a failed file" hidden><div class="mount"></div></section>
+<section data-state="sent" aria-label="Form sent" hidden><div class="mount"></div></section>
+</main>
+<input id="ff-input-cv" type="file" accept=".pdf,.docx" hidden aria-label="Choose your CV">
+<input id="ff-input-samples" type="file" accept=".pdf,.docx,.xlsx,.csv,.zip,.mp4,.mov,.mp3,.wav,.png,.jpg,.jpeg" multiple hidden aria-label="Choose work samples">
+<script>
+window.sketchGlyphs = {
+  file: 'M6 3h8l4 4v14H6zM14 3v4h4',
+  doc: 'M6 3h8l4 4v14H6zM14 3v4h4M9 11h6M9 14h6M9 17h4',
+  sheet: 'M6 3h8l4 4v14H6zM14 3v4h4M8 11h8v7H8zM8 14.5h8M12 11v7',
+  archive: 'M6 3h8l4 4v14H6zM14 3v4h4M11 5h1M11 8h1M11 11h1M10 14h3v3h-3z',
+  video: 'M6 3h8l4 4v14H6zM14 3v4h4M10 11v6l5-3z',
+  audio: 'M6 3h8l4 4v14H6zM14 3v4h4M11 17V11l4-1v6M11 17a1.5 1.5 0 1 1-3 0a1.5 1.5 0 0 1 3 0M15 16a1.5 1.5 0 1 1-3 0a1.5 1.5 0 0 1 3 0',
+  retry: 'M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4'
+};
+</script>
+<script src="../../../assets/sketch.js"></script>
+<script>
+(() => {
+  const MB = 1024 * 1024;
+  const fields = {
+    cv: { label: 'CV', note: '', hint: 'PDF or DOCX, up to 5 MB.', types: ['pdf', 'docx'], type_words: 'a PDF or DOCX file', max: 1, limit: 5, required: true },
+    samples: { label: 'Work samples', note: 'optional', hint: 'Documents, sheets, archives, video, audio and images. Up to 10 files, 25 MB each.', types: ['pdf', 'docx', 'xlsx', 'csv', 'zip', 'mp4', 'mov', 'mp3', 'wav', 'png', 'jpg', 'jpeg'], type_words: 'a document, sheet, archive, video, audio or image file', max: 10, limit: 25, required: false }
+  };
+  let next_id = 1;
+  const file = (name, size, status, progress) => ({ id: next_id++, name, size, status: status || 'done', progress: progress ?? 100 });
+  const blank = () => ({ cv: [], samples: [], errors: { cv: '', samples: '' }, invalid: '', drag: '', form_error: '', status: '', replaces: '' });
+  const with_files = (patch) => Object.assign(blank(), patch);
+  const ten = () => [['brand-guide.pdf', 1.2], ['poster-final.png', 3.4], ['research-results.xlsx', 0.3], ['app-screens.png', 2.1], ['prototype-walkthrough.mp4', 22.1], ['source-files.zip', 18.4], ['user-interview.mp3', 6.3], ['case-study.docx', 0.9], ['menu-card-v2.jpg', 1.6], ['usability-notes.pdf', 0.5]].map(([name, size]) => file(name, size * MB));
+  const presets = {
+    'empty': () => blank(),
+    'drag-over': () => with_files({ drag: 'samples' }),
+    'reject-type': () => with_files({ errors: { cv: '', samples: 'Error: setup.exe is not a document, sheet, archive, video, audio or image file.' } }),
+    'reject-size': () => with_files({ errors: { cv: '', samples: 'Error: showreel-full.mov is larger than 25 MB.' } }),
+    'reject-count': () => with_files({ samples: ten(), errors: { cv: '', samples: 'Error: You can add up to 10 files. menu-card.jpg was not added.' } }),
+    'uploading': () => with_files({ samples: [file('brand-guide.pdf', 1.2 * MB, 'uploading', 70), file('poster-final.png', 3.4 * MB, 'uploading', 30)] }),
+    'upload-failed': () => with_files({ samples: [file('brand-guide.pdf', 1.2 * MB), file('poster-final.png', 3.4 * MB, 'failed', 40)] }),
+    'done': () => with_files({ samples: [file('brand-guide.pdf', 1.2 * MB), file('poster-final.png', 3.4 * MB)] }),
+    'removed': () => with_files({ samples: [file('poster-final.png', 3.4 * MB)], status: 'brand-guide.pdf removed.' }),
+    'many-files': () => with_files({ samples: ten().slice(0, 8).map((item, i) => Object.assign(item, i < 3 ? {} : { status: 'uploading', progress: [90, 70, 55, 30, 10][i - 3] })) }),
+    'limit-reached': () => with_files({ samples: ten() }),
+    'mixed-formats': () => with_files({ samples: [file('case-study.pdf', 1.2 * MB), file('research-results.xlsx', 240 * 1024), file('source-files.zip', 18.4 * MB), file('prototype-walkthrough.mp4', 22.1 * MB), file('user-interview.mp3', 6.3 * MB)] }),
+    'image-previews': () => with_files({ samples: [file('poster-final.png', 3.4 * MB), file('app-screens.png', 2.1 * MB, 'uploading', 60), file('menu-card.jpg', 1.6 * MB)] }),
+    'long-name': () => with_files({ samples: [file('brand-guidelines-2026-final-version-approved-by-client.pdf', 4.2 * MB), file('poster-final.png', 3.4 * MB)] }),
+    'duplicate-file': () => with_files({ samples: [file('brand-guide.pdf', 1.2 * MB), file('poster-final.png', 3.4 * MB)], errors: { cv: '', samples: 'Error: poster-final.png is already in the list.' } }),
+    'pasted-image': () => with_files({ samples: [file('brand-guide.pdf', 1.2 * MB), file('pasted-image-1.png', 820 * 1024, 'uploading', 40)], status: 'Pasted image added.' }),
+    'single-done': () => with_files({ cv: [file('robin-park-cv.pdf', 240 * 1024)], samples: [file('brand-guide.pdf', 1.2 * MB)] }),
+    'single-drag-over': () => with_files({ cv: [file('robin-park-cv.pdf', 240 * 1024)], drag: 'cv' }),
+    'single-replacing': () => with_files({ cv: [file('robin-park-cv-2026.pdf', 260 * 1024, 'uploading', 40)], replaces: 'robin-park-cv.pdf' }),
+    'submit-error': () => with_files({ samples: [file('brand-guide.pdf', 1.2 * MB)], errors: { cv: 'Error: Add your CV.', samples: '' }, invalid: 'cv' }),
+    'submit-uploading': () => with_files({ cv: [file('robin-park-cv.pdf', 240 * 1024)], samples: [file('poster-final.png', 3.4 * MB, 'uploading', 60)], form_error: 'Error: Wait until 1 file finishes uploading.' }),
+    'submit-failed': () => with_files({ cv: [file('robin-park-cv.pdf', 240 * 1024)], samples: [file('poster-final.png', 3.4 * MB, 'failed', 40)], form_error: 'Error: 1 file did not upload. Retry it or remove it.' }),
+    'sent': () => Object.assign(with_files({ cv: [file('robin-park-cv.pdf', 240 * 1024)] }), { sent: true })
+  };
+
+  const ids = [...document.querySelectorAll('[data-state]')].map(section => section.dataset.state);
+  let model = null, carry = false, focus_after = '';
+  const timers = new Map();
+  const current_id = () => ids.includes(location.hash.slice(1)) ? location.hash.slice(1) : ids[0];
+  const go = (id, focus) => {
+    focus_after = focus || '';
+    carry = true;
+    if (current_id() === id && location.hash.slice(1) === id) render();
+    else location.hash = id;
+  };
+  const esc = text => String(text).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const size_words = bytes => bytes >= MB ? `${(bytes / MB).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+
+  const kinds = { pdf: 'doc', docx: 'doc', xlsx: 'sheet', csv: 'sheet', zip: 'archive', mp4: 'video', mov: 'video', mp3: 'audio', wav: 'audio', png: 'image', jpg: 'image', jpeg: 'image' };
+  const kind_words = { doc: 'Document', sheet: 'Sheet', archive: 'Archive', video: 'Video', audio: 'Audio', image: 'Image', file: 'File' };
+  const kind_of = name => kinds[extension(name)] || 'file';
+  const icon_html = item => {
+    const kind = kind_of(item.name);
+    if (kind === 'image') return `<span class="ff-thumb" role="img" aria-label="Image preview of ${esc(item.name)}"></span>`;
+    return `<span class="ff-row-icon" role="img" aria-label="${kind_words[kind]}"><i data-glyph="${kind === 'file' ? 'file' : kind}"></i></span>`;
+  };
+  /* The name keeps its last 10 characters apart, so a shortened name still shows its end and its extension. */
+  const name_html = name => name.length > 28
+    ? `<span class="ff-name" title="${esc(name)}"><span class="ff-name-start">${esc(name.slice(0, -10))}</span><span class="ff-name-end">${esc(name.slice(-10))}</span></span>`
+    : `<span class="ff-name" title="${esc(name)}"><span class="ff-name-start">${esc(name)}</span></span>`;
+  const row_html = (key, item) => {
+    const single = fields[key].max === 1;
+    const failed = item.status === 'failed', uploading = item.status === 'uploading';
+    const meta = uploading ? `Uploading ${Math.round(item.progress)}% of ${size_words(item.size)}` : size_words(item.size);
+    const replaces = single && uploading && model.replaces ? `<span class="ff-meta">Replaces ${esc(model.replaces)}</span>` : '';
+    const drag = model.drag === key && single ? ' data-dragging' : '';
+    return `<li class="ff-row" data-file="${item.id}"${drag}>
+      ${icon_html(item)}
+      <span class="ff-row-text">${name_html(item.name)}
+        <span class="ff-meta" data-meta>${esc(meta)}</span>${replaces}
+        ${failed ? `<span class="ff-row-error">Error: Upload failed.</span>` : ''}
+        ${single ? `<strong class="ff-drop">Drop to replace ${esc(item.name)}</strong>` : ''}</span>
+      <span class="ff-row-actions">
+        ${failed ? `<button type="button" class="sketch-button secondary" data-act="retry" data-key="${key}" data-id="${item.id}">Retry</button>` : ''}
+        ${single && !uploading ? `<button type="button" class="sketch-button secondary" data-act="replace" data-key="${key}">Replace</button>` : ''}
+        <button type="button" class="sketch-icon-button" data-act="remove" data-key="${key}" data-id="${item.id}" aria-label="${uploading ? 'Cancel upload of' : 'Remove'} ${esc(item.name)}"><i data-icon="close"></i></button>
+      </span>
+      ${uploading ? `<span class="ff-bar" role="progressbar" aria-label="${esc(item.name)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(item.progress)}"><i style="transform: translateX(-${100 - item.progress}%)"></i></span>` : ''}
+    </li>`;
+  };
+
+  const uploading_count = items => items.filter(item => item.status === 'uploading').length;
+  const field_html = key => {
+    const field = fields[key], items = model[key];
+    const show_zone = field.max === 1 ? items.length === 0 : true;
+    const full = field.max > 1 && items.length >= field.max;
+    const error = model.errors[key];
+    const zone = full ? `<div class="ff-zone" role="button" aria-disabled="true" tabindex="0" data-full="${key}" aria-describedby="ff-hint-${key}${error ? ` ff-error-${key}` : ''}">
+        <span class="ff-zone-words"><strong>Limit reached: ${items.length} of ${field.max} files</strong><span class="sketch-muted">Remove a file to add another.</span></span>
+      </div>` : show_zone ? `<div class="ff-zone" role="button" tabindex="0" data-zone="${key}" aria-describedby="ff-hint-${key}${error ? ` ff-error-${key}` : ''}"${model.drag === key ? ' data-dragging' : ''}${model.invalid === key ? ' aria-invalid="true"' : ''}>
+        <i data-icon="upload"></i>
+        <span class="ff-zone-words"><span class="ff-idle"><strong>Drag ${field.max === 1 ? 'a file' : 'files'} here</strong> <span class="sketch-muted">${field.max === 1 ? 'or' : 'or paste an image, or'}</span></span><strong class="ff-drop">Drop to add ${field.max === 1 ? 'the file' : 'files'}</strong></span>
+        <button type="button" class="sketch-button secondary ff-idle" data-act="browse" data-key="${key}">Choose ${field.max === 1 ? 'a file' : 'files'}</button>
+      </div>` : '';
+    return `<div class="ff-field" role="group" aria-labelledby="ff-label-${key}">
+      <span class="ff-label" id="ff-label-${key}">${field.label}${field.note ? ` <small>(${field.note})</small>` : ''}</span>
+      ${zone}
+      <p class="ff-hint" id="ff-hint-${key}">${field.hint}</p>
+      ${error ? `<p class="sketch-error" id="ff-error-${key}" role="alert">${esc(error)}</p>` : ''}
+      ${items.length && field.max > 1 ? `<div class="ff-list-head"><span class="ff-count">${items.length} of ${field.max} files${uploading_count(items) ? `, ${uploading_count(items)} uploading` : ''}</span>${items.length > 2 ? `<button type="button" class="sketch-button secondary" data-act="clear" data-key="${key}">Remove all</button>` : ''}</div>` : ''}
+      ${items.length ? `<ul class="ff-rows" aria-label="${field.label} files">${items.map(item => row_html(key, item)).join('')}</ul>` : ''}
+    </div>`;
+  };
+
+  const view = () => model.sent ? `<div class="sketch-frame ff-sent" role="status">
+      <h1>Application sent</h1>
+      <p>We sent your application for Product designer with 1 file. You get an answer within 5 work days.</p>
+      <p><button type="button" class="sketch-button secondary" data-act="again">Start a new application</button></p>
+    </div>` : `<form class="sketch-stack ff-form" novalidate>
+      <h1>Product designer</h1>
+      <label class="sketch-field">Full name <input class="sketch-input" value="Robin Park" autocomplete="name"></label>
+      ${field_html('cv')}
+      ${field_html('samples')}
+      <p class="ff-status ff-hidden" role="status">${esc(model.status)}</p>
+      ${model.status ? `<p class="sketch-muted ff-status" aria-hidden="true">${esc(model.status)}</p>` : ''}
+      <div class="ff-actions">
+        <button type="submit" class="sketch-button">Send application</button>
+        ${model.form_error ? `<p class="sketch-error" role="alert">${esc(model.form_error)}</p>` : ''}
+      </div>
+    </form>`;
+
+  const mount_now = () => document.querySelector(`[data-state="${current_id()}"] .mount`);
+  const render = () => {
+    const id = current_id();
+    if (!carry || !model) { stop_all(); model = presets[id](); }
+    carry = false;
+    document.querySelectorAll('.mount').forEach(mount => mount.replaceChildren());
+    mount_now().innerHTML = view();
+    window.initSketch();
+    if (focus_after) mount_now().querySelector(focus_after)?.focus();
+    focus_after = '';
+  };
+
+  const stop_all = () => { timers.forEach(timer => clearInterval(timer)); timers.clear(); };
+  const find = id => [...model.cv, ...model.samples].find(item => item.id === id);
+  const key_of = id => model.cv.some(item => item.id === id) ? 'cv' : 'samples';
+  const update_row = item => {
+    const row = mount_now().querySelector(`[data-file="${item.id}"]`);
+    if (!row) return;
+    const bar = row.querySelector('.ff-bar');
+    if (bar) { bar.setAttribute('aria-valuenow', Math.round(item.progress)); bar.firstElementChild.style.transform = `translateX(-${100 - item.progress}%)`; }
+    const meta = row.querySelector('[data-meta]');
+    if (meta) meta.textContent = `Uploading ${Math.round(item.progress)}% of ${size_words(item.size)}`;
+  };
+  const start_upload = item => {
+    item.status = 'uploading';
+    clearInterval(timers.get(item.id));
+    timers.set(item.id, setInterval(() => {
+      if (!find(item.id)) { clearInterval(timers.get(item.id)); timers.delete(item.id); return; }
+      item.progress = Math.min(100, item.progress + 10 + Math.random() * 15);
+      if (item.progress < 100) { update_row(item); return; }
+      clearInterval(timers.get(item.id)); timers.delete(item.id);
+      item.status = 'done';
+      if (model.cv.includes(item)) model.replaces = '';
+      const busy = [...model.cv, ...model.samples].some(other => other.status === 'uploading');
+      if (!busy) { model.form_error = ''; go(model.cv.includes(item) ? 'single-done' : model.samples.length >= fields.samples.max ? 'limit-reached' : 'done'); }
+    }, 300));
+  };
+
+  const extension = name => (name.split('.').pop() || '').toLowerCase();
+  const add_files = (key, list, after) => {
+    const field = fields[key];
+    model.errors[key] = ''; model.invalid = ''; model.status = ''; model.form_error = '';
+    let files = [...list];
+    if (field.max === 1) {
+      files = files.slice(0, 1);
+      if (files[0] && model.cv[0]) model.replaces = model.cv[0].name;
+    }
+    const added = [];
+    for (const picked of files) {
+      if (!field.types.includes(extension(picked.name))) { model.errors[key] = `Error: ${picked.name} is not ${field.type_words}.`; continue; }
+      if (picked.size > field.limit * MB) { model.errors[key] = `Error: ${picked.name} is larger than ${field.limit} MB.`; continue; }
+      if (field.max > 1 && [...model[key], ...added].some(other => other.name === picked.name && other.size === picked.size)) { model.errors[key] = `Error: ${picked.name} is already in the list.`; continue; }
+      if (field.max > 1 && model[key].length + added.length >= field.max) { model.errors[key] = `Error: You can add up to ${field.max} files. ${picked.name} was not added.`; continue; }
+      added.push(file(picked.name, picked.size, 'uploading', 0));
+    }
+    if (field.max === 1 && added.length) model.cv = added;
+    else model[key].push(...added);
+    if (!added.length) model.replaces = '';
+    added.forEach(start_upload);
+    const error = model.errors[key];
+    if (added.length && after) { model.status = after.status; go(after.id); }
+    else if (added.length) go(field.max === 1 ? (model.replaces ? 'single-replacing' : 'uploading') : model[key].length > 5 ? 'many-files' : 'uploading');
+    else if (/larger/.test(error)) go('reject-size');
+    else if (/up to/.test(error)) go('reject-count');
+    else if (/already/.test(error)) go('duplicate-file');
+    else go('reject-type');
+  };
+
+  const inputs = { cv: document.getElementById('ff-input-cv'), samples: document.getElementById('ff-input-samples') };
+  Object.entries(inputs).forEach(([key, input]) => input.addEventListener('change', () => {
+    if (input.files.length) add_files(key, input.files);
+    input.value = '';
+  }));
+
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-act]');
+    const zone = event.target.closest('[data-zone]');
+    if (!button && zone) { inputs[zone.dataset.zone].click(); return; }
+    if (!button && event.target.closest('[data-full]')) { window.sketchToast('Remove a file to add another.'); return; }
+    if (!button) return;
+    const act = button.dataset.act, key = button.dataset.key, id = Number(button.dataset.id);
+    if (act === 'browse' || act === 'replace') { event.stopPropagation(); inputs[key].click(); }
+    if (act === 'retry') { const item = find(id); item.progress = 0; model.form_error = ''; start_upload(item); go('uploading'); }
+    if (act === 'remove') {
+      const item = find(id), owner = key_of(id);
+      clearInterval(timers.get(id)); timers.delete(id);
+      model[owner] = model[owner].filter(other => other.id !== id);
+      model.errors[owner] = ''; model.form_error = ''; model.replaces = '';
+      model.status = `${item.name} removed.`;
+      const busy = [...model.cv, ...model.samples].some(other => other.status === 'uploading');
+      const left = model.cv.length + model.samples.length;
+      go(busy ? 'uploading' : owner === 'cv' ? (left ? 'removed' : 'empty') : model.samples.length ? 'removed' : 'empty', `[data-zone="${owner}"], [data-key="${owner}"]`);
+    }
+    if (act === 'again') { model = blank(); go('empty', 'input'); }
+    if (act === 'clear') {
+      model[key].forEach(item => { clearInterval(timers.get(item.id)); timers.delete(item.id); });
+      const count = model[key].length;
+      model[key] = []; model.errors[key] = ''; model.form_error = '';
+      model.status = `${count} files removed.`;
+      go(model.cv.length ? 'single-done' : 'empty', `[data-zone="${key}"]`);
+    }
+  });
+  document.addEventListener('keydown', event => {
+    const zone = event.target.closest?.('[data-zone]');
+    if (zone && event.target === zone && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); inputs[zone.dataset.zone].click(); }
+  });
+  document.addEventListener('submit', event => {
+    event.preventDefault();
+    model.form_error = ''; model.errors.cv = ''; model.invalid = ''; model.status = '';
+    const all = [...model.cv, ...model.samples];
+    if (!model.cv.length) { model.errors.cv = 'Error: Add your CV.'; model.invalid = 'cv'; go('submit-error', '[data-zone="cv"]'); return; }
+    const busy = all.filter(item => item.status === 'uploading').length;
+    if (busy) { model.form_error = `Error: Wait until ${busy} ${busy === 1 ? 'file finishes' : 'files finish'} uploading.`; go('submit-uploading'); return; }
+    const failed = all.filter(item => item.status === 'failed').length;
+    if (failed) { model.form_error = `Error: ${failed} ${failed === 1 ? 'file did' : 'files did'} not upload. Retry it or remove it.`; go('submit-failed'); return; }
+    model.sent = true;
+    go('sent', '[data-act="again"]');
+    window.sketchToast('Application sent (sample)');
+  });
+
+  /* A real drag over a zone or a filled single-file row changes the look in place. The address keeps its state. */
+  const drag_key = target => target.closest?.('[data-zone]')?.dataset.zone || (target.closest?.('.ff-field')?.querySelector('[data-key="cv"]') ? 'cv' : '');
+  const set_drag = key => {
+    if (model.drag === key) return;
+    model.drag = key;
+    const zone = mount_now().querySelector('.ff-zone[data-dragging], .ff-row[data-dragging]');
+    zone?.removeAttribute('data-dragging');
+    if (!key) return;
+    const target = mount_now().querySelector(`[data-zone="${key}"]`) || mount_now().querySelector(`[data-key="${key}"]`)?.closest('.ff-row');
+    target?.setAttribute('data-dragging', '');
+  };
+  document.addEventListener('dragover', event => {
+    const key = drag_key(event.target);
+    if (!key) { set_drag(''); return; }
+    event.preventDefault();
+    set_drag(key);
+  });
+  document.addEventListener('dragleave', event => { if (!event.relatedTarget) set_drag(''); });
+  document.addEventListener('drop', event => {
+    const key = drag_key(event.target);
+    set_drag('');
+    if (!key) return;
+    event.preventDefault();
+    if (event.dataTransfer.files.length) add_files(key, event.dataTransfer.files);
+  });
+
+  /* A paste of an image into a field adds it as a file. The sketch names it, as a pasted image has no name. */
+  let pasted = 0;
+  document.addEventListener('paste', event => {
+    const key = event.target.closest?.('.ff-field')?.querySelector('[data-zone="samples"], [data-full="samples"]') ? 'samples' : '';
+    const items = [...(event.clipboardData?.items || [])].filter(item => item.kind === 'file');
+    if (!key || !items.length) return;
+    event.preventDefault();
+    const files = items.map(item => item.getAsFile()).filter(Boolean).map(picked => new File([picked], `pasted-image-${++pasted}.${(picked.type.split('/')[1] || 'png').replace('jpeg', 'jpg')}`, { type: picked.type }));
+    add_files(key, files, { id: 'pasted-image', status: 'Pasted image added.' });
+  });
+
+  addEventListener('hashchange', render);
+  render();
+})();
+</script>
+</body>
+</html>

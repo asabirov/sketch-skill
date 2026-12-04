@@ -1,6 +1,6 @@
 # Pattern library
 
-The library has 160 patterns in 15 categories. A pattern is a part of a page. A whole page is a template, in [templates.md](templates.md). A whole recorded prototype is in [prototypes.md](prototypes.md). A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation.
+The library has 164 patterns in 15 categories. A pattern is a part of a page. A whole page is a template, in [templates.md](templates.md). A whole recorded prototype is in [prototypes.md](prototypes.md). A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation.
 
 Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits the screen. A pattern value is a proposal to the designer, not a design-system token.
 
@@ -59,6 +59,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`communication/forum`](../patterns/communication/forum/) | a product where each post starts a discussion that members come back to. A member finds a discussion, reads it, answers in it, or starts a new one. |
 | [`communication/message-box`](../patterns/communication/message-box/) | A person writes a message or a reply in a chat, comment thread, or support conversation. |
 | [`communication/messenger`](../patterns/communication/messenger/) | an app where a person talks with people, groups and agents in separate chats. The person picks one chat from all their chats, reads it, answers, and goes back to the list. |
+| [`communication/post-editor`](../patterns/communication/post-editor/) | a person writes a short post for a team feed, a community or a project page, and attaches files to it. The variation wysiwyg shows the format as the person types, with no toolbar, for a team product whose people need bold, lists or links. |
 | [`communication/reaction-bar`](../patterns/communication/reaction-bar/) | a product where a member answers a post or a comment with one mark, and sees which marks other members gave, without a new comment. |
 | [`communication/reply-list`](../patterns/communication/reply-list/) | a product where members answer a comment, and each answer stays next to its comment. A reader sees the newest answers first and gets the earlier ones when the talk matters. |
 | [`communication/reply-tree`](../patterns/communication/reply-tree/) | a product where many members answer one post, and an answer gets its own answers. A reader sees each reply, and a line shows which comment a reply answers. |
@@ -82,6 +83,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`data/edit-dialog`](../patterns/data/edit-dialog/) | a small window that changes one value, with one field, Cancel, Save and one error line. |
 | [`data/empty-state`](../patterns/data/empty-state/) | a list, a pane or a group with no record to show says why, and gives the next action. |
 | [`data/fact-cards`](../patterns/data/fact-cards/) | a team product where a member scans many records by their main numbers, and then opens one record. |
+| [`data/file-field`](../patterns/data/file-field/) | a form where a person adds one or more files to a record before saving, such as an application, a claim or a request. |
 | [`data/filter-bar`](../patterns/data/filter-bar/) | a long list of payments, where a person narrows the list by date, by words or by amount, and sometimes by a less common field. |
 | [`data/filterable-list`](../patterns/data/filterable-list/) | a list that a person narrows with filters, puts in groups and sorts, such as the page of a business tool with each action that waits for this person: an approval, a missing receipt or a document to sign, each with its due date. The variation fixed-groups is a list of tickets in groups by who must act next. The variation stage-tabs is an inbox with one tab for each stage of a record, such as a bill. |
 | [`data/form-add-rows`](../patterns/data/form-add-rows/) | rows that a person adds and removes in a form, with a total below them. |
@@ -90,6 +92,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`data/list-with-pane`](../patterns/data/list-with-pane/) | a list of records where a person checks one record after the other in a pane, and keeps the place in the list. |
 | [`data/loading-state`](../patterns/data/loading-state/) | a product that reads each list from a server, where a read is fast most times and slow some times. The place of the content shows quiet rows while the read runs, and it says so when the read is slow or fails. A button that works shows it in the button, and work with a known total shows a bar. |
 | [`data/new-item`](../patterns/data/new-item/) | a product where a person makes a new record, such as a ticket, a recipient, a payment or an invoice. The variation form asks on one page. The variation steps asks in steps. The variation live-preview shows the result beside the form. |
+| [`data/page-drop`](../patterns/data/page-drop/) | a page of files, such as a project folder or a document store, where a person drops files anywhere on the page to upload them to the open folder. |
 | [`data/ranked-groups`](../patterns/data/ranked-groups/) | a team product where a member compares groups of records by one number first, and then wants the best records of each group. |
 | [`data/record-page`](../patterns/data/record-page/) | a money product where a person opens one account to see what it holds, to get the numbers that a sender needs, and to check the last payments. |
 | [`data/record-summary`](../patterns/data/record-summary/) | a team product where a member reads the main numbers of one record, then the course of one number, and then the facts. |
@@ -212,6 +215,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 
 | Pattern | Best for |
 | --- | --- |
+| [`profile/avatar-upload`](../patterns/profile/avatar-upload/) | a person adds, replaces, crops or removes the photo that stands for them in a product. |
 | [`profile/character-builder`](../patterns/profile/character-builder/) | a mobile character or avatar builder where the user picks parts and sees the result at once, then saves to a profile. Use it for a profile avatar maker or a game character maker. |
 | [`profile/member-profile`](../patterns/profile/member-profile/) | a product where each member has a public page. A visitor decides who a member is, reads what the member posted and goes to the pages of the member on other sites. |
 | [`profile/profile-card`](../patterns/profile/profile-card/) | a product where members meet in a conversation. A visitor needs a short answer to "who is this" and then continues the conversation. |
