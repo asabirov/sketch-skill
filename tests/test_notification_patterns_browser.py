@@ -476,6 +476,65 @@ class NotificationPatternsBrowserTest(unittest.TestCase):
         expect(self.row_1042(page, "undo")).to_be_hidden()
         self.assertEqual(self.errors, [])
 
+    # The sixth review of PR 93: a second click plays the toast again and keeps the records.
+    def archive_1042_then_fail_1041(self, page):
+        undo = self.archive_invoice_1042(page)
+        undo.locator("li", has_text="Invoice 1041").get_by_role("button", name="Archive").click()
+        error = page.locator('section[data-state="error"]')
+        expect(error).to_be_visible()
+        return error
+
+    def test_sixth_review_a_second_copy_link_in_the_stack_keeps_the_undone_row(self):
+        page = self.open(TOAST, "stack-open")
+        open_stack = page.locator('section[data-state="stack-open"]')
+        open_stack.get_by_role("button", name="Undo").click()
+        expect(self.row_1042(page, "stack-open")).to_be_visible()
+        page.mouse.move(10, 10)
+        closed = page.locator('section[data-state="stack"]')
+        expect(closed).to_be_visible()
+        closed.get_by_role("button", name="Copy link").click()
+        expect(closed).to_be_visible()
+        expect(self.row_1042(page, "stack")).to_be_visible()
+        expect(closed.locator(".toast_was_front")).to_be_hidden()
+        expect(closed.locator(".toast_count")).to_have_text("+1")
+        self.assertEqual(self.errors, [])
+
+    def test_sixth_review_a_second_archive_in_error_keeps_the_archived_row(self):
+        page = self.open(TOAST, "none")
+        error = self.archive_1042_then_fail_1041(page)
+        error.locator("li", has_text="Invoice 1041").get_by_role("button", name="Archive").click()
+        expect(error).to_be_visible()
+        expect(error.locator(".sketch-error")).to_be_visible()
+        expect(self.row_1042(page, "error")).to_be_hidden()
+        self.assertEqual(self.errors, [])
+
+    def test_sixth_review_a_second_send_keeps_the_archived_row_while_it_works_and_after(self):
+        page = self.open(TOAST, "none")
+        undo = self.archive_invoice_1042(page)
+        undo.locator("li", has_text="Invoice 1040").get_by_role("button", name="Send").click()
+        loading = page.locator('section[data-state="loading"]')
+        expect(loading).to_be_visible()
+        loading.locator("li", has_text="Invoice 1040").get_by_role("button", name="Send").click()
+        expect(loading).to_be_visible()
+        expect(self.row_1042(page, "loading")).to_be_hidden()
+        expect(page.locator('section[data-state="loading-done"]')).to_be_visible(timeout=4000)
+        expect(self.row_1042(page, "loading-done")).to_be_hidden()
+        self.assertEqual(self.errors, [])
+
+    def test_sixth_review_a_second_copy_link_in_plain_keeps_the_archived_row(self):
+        page = self.open(TOAST, "none")
+        error = self.archive_1042_then_fail_1041(page)
+        error.get_by_role("button", name="Close").click()
+        none = page.locator('section[data-state="none"]')
+        expect(none).to_be_visible()
+        none.get_by_role("button", name="Copy link").click()
+        plain = page.locator('section[data-state="plain"]')
+        expect(plain).to_be_visible()
+        plain.get_by_role("button", name="Copy link").click()
+        expect(plain.locator(".toast_front")).to_be_visible()
+        expect(self.row_1042(page, "plain")).to_be_hidden()
+        self.assertEqual(self.errors, [])
+
 
 if __name__ == "__main__":
     unittest.main()
