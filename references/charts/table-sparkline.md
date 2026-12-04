@@ -1,6 +1,6 @@
 # Chart: Sparkline in a table row
 
-Template: `templates/chart/table-sparkline.html`. The rules for every chart are in [../charts.md](../charts.md).
+Template: `templates/chart/table-sparkline/sketch.html`. The rules for every chart are in [../charts.md](../charts.md).
 
 ## When to use it
 

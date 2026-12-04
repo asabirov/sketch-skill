@@ -2,7 +2,7 @@
 
 ## Keep the lists up to date
 
-When a pull request adds, removes or renames a pattern in `library/`, update these in the same pull request:
+When a pull request adds, removes or renames a pattern in `patterns/`, update these in the same pull request:
 
 - `docs/library.md`: one row for each pattern, with its "Best for" line, and the pattern and category counts.
 - The "Pattern library" section of `README.md`: the pattern and category counts, and the row of each category.
@@ -13,4 +13,12 @@ When a pull request adds, removes or renames a template in `templates/`, update 
 - The "Template categories" table of `README.md`.
 - The entry and the picture of the template in `docs/templates.md`. Run `python3 docs/render.py` to refresh the pictures.
 
-`tests/test_library_index.py` fails when `docs/library.md` or the `README.md` counts do not match `library/`.
+When a pull request adds, removes or renames a prototype in `prototypes/`, update these in the same pull request:
+
+- `docs/prototypes.md`: one row for each prototype, with its "Best for" line, and the prototype and category counts.
+- The "Prototype library" section of `README.md`: the prototype and category counts, and the row of each category.
+- The entry of the prototype in `assets/sketch-pages.html`, as the gallery lists every pattern, template and prototype.
+
+A pattern is a part of a page and sits in `patterns/{category}/{name}/`. A template is one whole page and sits in `templates/{category}/{name}/sketch.html`. A prototype is one whole recorded run and sits in `prototypes/{category}/{name}/`. Put a new record in the root that fits it, and add each moved record to `scripts/name_map.json`.
+
+`tests/test_library_index.py` fails when a record of any of the 3 roots is missing from its index, or when the counts of the indexes, `README.md` or `SKILL.md` do not match the roots.

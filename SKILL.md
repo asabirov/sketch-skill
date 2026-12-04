@@ -14,7 +14,7 @@ A sketch is a disposable page drawn with one marker. It shows layout and behavio
 | Draw a sketch, or start one from a page template | [references/sketch-prototypes.md](references/sketch-prototypes.md) |
 | Draw a chart, or choose a chart template | [references/charts.md](references/charts.md) |
 
-The skill folder holds `assets/`, `templates/` and `references/`. Keep the installed skill unchanged. Copy a template to the project, edit it, then run `python3 "<skill-folder>/assets/sketch_inline.py" page.html > sketch.html` from the project folder.
+The skill folder holds `assets/`, `references/` and 3 roots of records: `patterns/`, `templates/` and `prototypes/`. Each root holds `{category}/` folders. A pattern is a part of a page. A template is one whole page. A prototype is one whole recorded run, with a sketch for each side. Keep the installed skill unchanged. Copy a template to the project, edit it, then run `python3 "<skill-folder>/assets/sketch_inline.py" page.html > sketch.html` from the project folder.
 
 ## No sketch value is a design-system token
 
@@ -29,7 +29,7 @@ Never give a sketch value to a builder as a value to build.
 
 ## Start from a category
 
-Before you draw a sketch, look in `library/` for a pattern that fits the screen. [docs/library.md](docs/library.md) lists each pattern with its "Best for" line. When a pattern has variations, offer every variation to the person and let them choose. Read the `## Variations` section of the pattern's `pattern.md` to list the variations. Each variation names its file there: `sketch.html` for the base states, and `sketch-<variation>.html` for each other variation. A name check runs in a private flow before a pattern reaches this repository.
+Before you draw a sketch, look in `patterns/` for a pattern that fits the screen. [docs/library.md](docs/library.md) lists each pattern with its "Best for" line. [docs/prototypes.md](docs/prototypes.md) lists each prototype. Look there when the screen is one step of a task with more than one screen or more than one side. When a pattern has variations, offer every variation to the person and let them choose. Read the `## Variations` section of the pattern's `pattern.md` to list the variations. Each variation names its file there: `sketch.html` for the base states, and `sketch-<variation>.html` for each other variation. A name check runs in a private flow before a pattern reaches this repository.
 
 Before you draw a sketch, choose the category that fits the screen. Then copy one template whose "Best for" line fits it. Read "Start from a template" in [references/sketch-prototypes.md](references/sketch-prototypes.md). Never start a sketch from an empty page.
 

@@ -6,12 +6,12 @@ Use this page to choose a chart template and to draw a chart in a sketch. The pr
 
 | Template | Use it for | Rule page |
 | --- | --- | --- |
-| `templates/chart/monthly-bars.html` | A total for each month | [charts/monthly-bars.md](charts/monthly-bars.md) |
-| `templates/chart/bars-with-line.html` | A total for each month against a plan in the same unit | [charts/bars-with-line.md](charts/bars-with-line.md) |
-| `templates/chart/table-sparkline.html` | A trend in each row of a table | [charts/table-sparkline.md](charts/table-sparkline.md) |
-| `templates/chart/stat-trend.html` | A few key numbers, each with a small trend | [charts/stat-trend.md](charts/stat-trend.md) |
+| `templates/chart/monthly-bars/sketch.html` | A total for each month | [charts/monthly-bars.md](charts/monthly-bars.md) |
+| `templates/chart/bars-with-line/sketch.html` | A total for each month against a plan in the same unit | [charts/bars-with-line.md](charts/bars-with-line.md) |
+| `templates/chart/table-sparkline/sketch.html` | A trend in each row of a table | [charts/table-sparkline.md](charts/table-sparkline.md) |
+| `templates/chart/stat-trend/sketch.html` | A few key numbers, each with a small trend | [charts/stat-trend.md](charts/stat-trend.md) |
 
-A level over time, such as a balance, has no template. Start from the library sketch `library/analytics/time-chart/sketch-level-line.html`. Its rule page is [charts/line-over-time.md](charts/line-over-time.md).
+A level over time, such as a balance, has no template. Start from the pattern sketch `patterns/analytics/time-chart/sketch-level-line.html`. Its rule page is [charts/line-over-time.md](charts/line-over-time.md).
 
 ## Rules for every chart
 

@@ -3,8 +3,9 @@ import re
 import unittest
 
 ROOT = pathlib.Path(__file__).parents[1]
-LIBRARY = ROOT / "library"
+PATTERNS = ROOT / "patterns"
 TEMPLATES = ROOT / "templates"
+PROTOTYPES = ROOT / "prototypes"
 
 SCRIPT_ELEMENT = re.compile(r"<script\b[^>]*>.*?</script\s*>", re.DOTALL)
 SELF_CLOSING_SCRIPT = re.compile(r"<script\b[^>]*/>")
@@ -37,7 +38,12 @@ class ScriptBoundariesTest(unittest.TestCase):
 
     def test_no_script_text_outside_a_script_element(self):
         offenders = []
-        paths = sorted(LIBRARY.glob("*/*/sketch.html")) + sorted(LIBRARY.glob("*/*/sketch-*.html")) + sorted(TEMPLATES.glob("*/*.html"))
+        paths = (
+            sorted(PATTERNS.glob("*/*/sketch.html"))
+            + sorted(PATTERNS.glob("*/*/sketch-*.html"))
+            + sorted(TEMPLATES.glob("*/*/sketch.html"))
+            + sorted(PROTOTYPES.glob("*/*/*.html"))
+        )
         for path in paths:
             text = path.read_text(encoding="utf-8", errors="replace")
             line = script_text_line(text)

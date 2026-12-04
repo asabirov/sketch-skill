@@ -109,17 +109,17 @@ def shrink(folder):
 
 
 def template_rows(folder):
-    """Return the markdown rows for one category folder, sorted by file name."""
+    """Return the markdown rows for one category folder, sorted by template name."""
     rows = []
-    for page in sorted(folder.glob("*.html")):
+    for page in sorted(folder.glob("*/sketch.html")):
         text = page.read_text()
         category, name = re.search(r"<title>(.*?): (.*?)</title>", text).groups()
         best_for = re.match(r"<!-- Best for: (.*?) -->", text).group(1)
-        path = f"{folder.name}/{page.stem}"
+        path = f"{folder.name}/{page.parent.name}"
         rows.append(
             "<tr>\n"
             f'<td width="460"><a href="templates/{path}.png"><img src="templates/{path}.png" width="440" alt="{category}: {name}"></a></td>\n'
-            f'<td><b>{name}</b><br>{best_for}<br><a href="../templates/{path}.html"><code>templates/{path}.html</code></a></td>\n'
+            f'<td><b>{name}</b><br>{best_for}<br><a href="../templates/{path}/sketch.html"><code>templates/{path}/sketch.html</code></a></td>\n'
             "</tr>"
         )
     return rows
@@ -129,17 +129,18 @@ def make_templates_md():
     """Write the full docs/templates.md, in README table order."""
     root = REPO / "templates"
     folders = [root / name for name in CATEGORY_ORDER]
-    total = sum(len(list(p.glob("*.html"))) for p in folders)
+    total = sum(len(list(p.glob("*/sketch.html"))) for p in folders)
     sections = []
     for folder in folders:
         rows = template_rows(folder)
-        category = re.search(r"<title>(.*?): (.*?)</title>", sorted(folder.glob("*.html"))[0].read_text()).group(1)
+        category = re.search(r"<title>(.*?): (.*?)</title>", sorted(folder.glob("*/sketch.html"))[0].read_text()).group(1)
         sections.append((category, rows))
 
     lines = ["# Templates", ""]
     lines.append(
         f"The skill has {total} page templates in {len(CATEGORY_ORDER)} categories. "
-        "Copy the file at the path of an entry to start a sketch. A click on a picture opens it at its full size."
+        "Copy the file at the path of an entry to start a sketch. A click on a picture opens it at its full size. "
+        "The patterns are in [library.md](library.md) and the prototypes are in [prototypes.md](prototypes.md)."
     )
     lines.append("")
     lines.append(
@@ -194,10 +195,11 @@ def main():
             # Each template becomes one self-contained page.
             templates = []
             for category in CATEGORY_ORDER:
-                for page in sorted((REPO / "templates" / category).glob("*.html")):
-                    built = work / f"templates--{category}--{page.stem}.html"
+                for page in sorted((REPO / "templates" / category).glob("*/sketch.html")):
+                    name = page.parent.name
+                    built = work / f"templates--{category}--{name}.html"
                     built.write_text(build(page, font))
-                    templates.append((category, page.stem, built))
+                    templates.append((category, name, built))
 
             server, port = start_server(work)
             try:

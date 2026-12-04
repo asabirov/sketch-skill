@@ -2,7 +2,7 @@ import pathlib
 import unittest
 
 ROOT = pathlib.Path(__file__).parents[1]
-PAGER = ROOT / "library" / "data" / "table-pager"
+PAGER = ROOT / "patterns" / "data" / "table-pager"
 
 
 class TablePagerTest(unittest.TestCase):

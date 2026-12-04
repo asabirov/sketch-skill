@@ -6,7 +6,7 @@ import unittest
 
 
 ROOT = pathlib.Path(__file__).parents[1]
-PICKER = ROOT / "library" / "data" / "date-range-picker"
+PICKER = ROOT / "patterns" / "data" / "date-range-picker"
 FILES = ("sketch.html", "sketch-days.html", "sketch-day-strip.html", "sketch-two-years.html")
 
 # Run the inline script of a sketch in Node, with only the two globals that

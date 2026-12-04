@@ -58,7 +58,7 @@ class VoiceMessageSpeedBrowserTest(unittest.TestCase):
                 page = context.new_page()
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
-                path = (ROOT / "library" / "communication" / "voice-message" / file).as_uri()
+                path = (ROOT / "patterns" / "communication" / "voice-message" / file).as_uri()
                 page.goto(f"{path}#{state}")
                 section = page.locator(f'section[data-state="{state}"]')
                 expect(section).to_be_visible()

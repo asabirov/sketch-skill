@@ -121,7 +121,7 @@ class MotionLibraryTest(unittest.TestCase):
     def test_the_assistant_and_forum_flows_use_a_calm_motion(self):
         bad = []
         for rel in FLOW_SKETCHES:
-            html = (ROOT / "library" / rel).read_text(encoding="utf-8")
+            html = (ROOT / "patterns" / rel).read_text(encoding="utf-8")
             for name in sorted(used_motions(html)):
                 easing = easing_of(self.css, name)
                 peak = max_of_easing(easing, self.css) if easing is not None else None

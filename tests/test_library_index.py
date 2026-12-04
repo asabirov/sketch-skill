@@ -3,31 +3,126 @@ import re
 import unittest
 
 ROOT = pathlib.Path(__file__).parents[1]
-LIBRARY = ROOT / "library"
 
 
-class LibraryIndexTest(unittest.TestCase):
+def read(path):
+    return (ROOT / path).read_text(encoding="utf-8")
+
+
+def noun(count, singular, plural):
+    return f"{count} {singular}" if count == 1 else f"{count} {plural}"
+
+
+def names(root, marker):
+    """Return the sorted category/name of each folder in a root that holds a record."""
+    return sorted(f"{p.parent.parent.name}/{p.parent.name}" for p in (ROOT / root).glob(f"*/*/{marker}"))
+
+
+def categories(listed):
+    return sorted({name.split("/")[0] for name in listed})
+
+
+class PatternIndexTest(unittest.TestCase):
     def setUp(self):
-        self.patterns = sorted(f"{p.parent.parent.name}/{p.parent.name}" for p in LIBRARY.glob("*/*/pattern.md"))
-        self.categories = sorted({p.split("/")[0] for p in self.patterns})
+        self.patterns = names("patterns", "pattern.md")
+        self.categories = categories(self.patterns)
 
     def test_index_lists_each_pattern(self):
-        index = (ROOT / "docs" / "library.md").read_text(encoding="utf-8")
-        listed = sorted(re.findall(r"\]\(\.\./library/([\w-]+/[\w-]+)/\)", index))
+        listed = sorted(re.findall(r"\]\(\.\./patterns/([\w-]+/[\w-]+)/\)", read("docs/library.md")))
         self.assertEqual(listed, self.patterns)
 
     def test_counts_match(self):
         sentence = f"The library has {len(self.patterns)} patterns in {len(self.categories)} categories."
         for doc in ("docs/library.md", "README.md"):
             with self.subTest(doc=doc):
-                self.assertIn(sentence, (ROOT / doc).read_text(encoding="utf-8"))
+                self.assertIn(sentence, read(doc))
 
     def test_readme_counts_each_category(self):
-        readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        section = readme.split("## Pattern library", 1)[1].split("\n## ", 1)[0]
+        section = read("README.md").split("## Pattern library", 1)[1].split("\n## ", 1)[0]
         rows = dict(re.findall(r"^\| ([A-Z][\w -]*) \| (\d+) \|", section, re.M))
         expected = {c.capitalize(): str(sum(1 for p in self.patterns if p.startswith(f"{c}/"))) for c in self.categories}
         self.assertEqual(rows, expected)
+
+
+class TemplateIndexTest(unittest.TestCase):
+    def setUp(self):
+        self.templates = names("templates", "sketch.html")
+        self.categories = categories(self.templates)
+
+    def test_index_lists_each_template(self):
+        listed = sorted(re.findall(r'href="\.\./templates/([\w-]+/[\w-]+)/sketch\.html"', read("docs/templates.md")))
+        self.assertEqual(listed, self.templates)
+
+    def test_counts_match(self):
+        total = len(self.templates)
+        self.assertIn(f"The skill has {total} page templates in {len(self.categories)} categories.", read("docs/templates.md"))
+        self.assertIn(f"the {total} categorized templates", read("SKILL.md"))
+        self.assertIn(f"one of its {total} templates", read("README.md"))
+
+    def test_readme_counts_each_category(self):
+        section = read("README.md").split("## Template categories", 1)[1].split("\n## ", 1)[0]
+        rows = [(label, int(count)) for label, count in re.findall(r"^\| ([A-Z][\w -]*) \| (\d+) \|", section, re.M)]
+        expected = {c: sum(1 for t in self.templates if t.startswith(f"{c}/")) for c in self.categories}
+        self.assertEqual({label.lower().replace(" ", "-"): count for label, count in rows}, expected)
+
+
+class PrototypeIndexTest(unittest.TestCase):
+    def setUp(self):
+        self.prototypes = names("prototypes", "prototype.md")
+        self.categories = categories(self.prototypes)
+
+    def test_index_lists_each_prototype(self):
+        listed = sorted(re.findall(r"\]\(\.\./prototypes/([\w-]+/[\w-]+)/\)", read("docs/prototypes.md")))
+        self.assertEqual(listed, self.prototypes)
+
+    def test_counts_match(self):
+        prototypes = noun(len(self.prototypes), "prototype", "prototypes")
+        categories = noun(len(self.categories), "category", "categories")
+        sentence = f"The library has {prototypes} in {categories}."
+        for doc in ("docs/prototypes.md", "README.md"):
+            with self.subTest(doc=doc):
+                self.assertIn(sentence, read(doc))
+
+    def test_index_names_each_side_of_each_prototype(self):
+        index = read("docs/prototypes.md")
+        for prototype in self.prototypes:
+            for page in sorted((ROOT / "prototypes" / prototype).glob("*.html")):
+                with self.subTest(prototype=prototype, side=page.name):
+                    self.assertIn(f"`prototypes/{prototype}/{page.name}`", index)
+
+
+class EveryRecordIsIndexedTest(unittest.TestCase):
+    """A record in any of the 3 roots is missing from its index when this test fails.
+
+    A root is a folder with {category}/{name}/ folders. A record is one such
+    folder that holds a file, so a folder with no pattern.md, no sketch.html
+    or no prototype.md still counts and fails here.
+    """
+
+    INDEX = {
+        "patterns": ("docs/library.md", "../patterns/{name}/"),
+        "templates": ("docs/templates.md", "../templates/{name}/sketch.html"),
+        "prototypes": ("docs/prototypes.md", "../prototypes/{name}/"),
+    }
+
+    def test_each_record_folder_is_in_its_index(self):
+        for root, (index, link) in self.INDEX.items():
+            text = read(index)
+            folders = sorted(
+                f"{p.parent.name}/{p.name}"
+                for p in (ROOT / root).glob("*/*")
+                if p.is_dir()
+            )
+            self.assertTrue(folders, f"{root} has no record")
+            for name in folders:
+                with self.subTest(root=root, record=name):
+                    self.assertIn(link.format(name=name), text)
+
+    def test_each_root_has_category_folders_only(self):
+        for root in self.INDEX:
+            for entry in sorted((ROOT / root).iterdir()):
+                with self.subTest(root=root, entry=entry.name):
+                    self.assertTrue(entry.is_dir())
 
 
 if __name__ == "__main__":

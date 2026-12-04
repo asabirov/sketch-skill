@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Check that the pattern library holds no source identifiers.
+"""Check that the library holds no source identifiers.
 
-The checker fails on a Source note or a web address in a library file, and on
-a component reference that names no pattern.
+The library has 3 roots: `patterns/`, `templates/` and `prototypes/`. The checker
+fails on a Source note or a web address in a file of a root, on a component
+reference that names no pattern, and on a template or a prototype whose folder does
+not follow its layout.
 """
 
 import argparse
@@ -13,6 +15,11 @@ import sys
 
 
 ROOT = pathlib.Path(__file__).parents[1]
+# The 3 root folders of the library. Each holds {category}/ folders.
+ROOTS = ("patterns", "templates", "prototypes")
+# The XML namespace of SVG names a kind of element. It is not a link, and the
+# kit code that a prototype page carries inline uses it to draw an icon.
+XML_NAMESPACE = "http://www.w3.org/2000/svg"
 URL = re.compile(r"\b(?:https?|ftp)://\S+|\bwww\.\S+", re.IGNORECASE)
 SOURCE = re.compile(r"(?<![a-z])source\s*:", re.IGNORECASE)
 TAG = re.compile(r"<[^>]*>")
@@ -39,6 +46,8 @@ BACKTICK = re.compile(r"`([^`]*)`")
 INLINE_OPEN = re.compile(
     r"^\s*(?:<(?:code|b|i|em|strong|span|small|a|mark|u|s)\b[^>]*>)+\s*"
 )
+# A count such as 1/3 is a number, not a name.
+RATIO = re.compile(r"^\d+/\d+$")
 # A text-only HTML element: an opening tag, text with no angle brackets, then
 # a closing tag. A nested element does not match this rule.
 ELEMENT_TEXT = re.compile(r"<[^>]*>([^<>]+)</[^>]*>")
@@ -74,7 +83,7 @@ def check_file(path):
     findings = []
     if has_source_note(text):
         findings.append(f"{path}: Source line")
-    if URL.search(text):
+    if URL.search(text.replace(XML_NAMESPACE, "")):
         findings.append(f"{path}: web address")
     return findings
 
@@ -110,17 +119,21 @@ def categories_of(root, name_map):
 
 
 def known_name(full, name_map, root):
-    """Return True when a name is a folder in the library or a mapped name.
+    """Return True when a name is a folder in a root of the library or a
+    mapped name.
 
-    The name grammar is checked before any file system call, so a parent
-    segment such as data/../../etc never reaches the file system.
+    root is the patterns directory. The templates and prototypes directories sit
+    next to it. The name grammar is checked before any file system call, so a
+    parent segment such as data/../../etc never reaches the file system.
     """
     if full in name_map["library"] or full in name_map["templates"]:
         return True
     if not NAME_GRAMMAR.fullmatch(full):
         return False
     category, _, pattern = full.partition("/")
-    return (root / category / pattern).is_dir()
+    if (root / category / pattern).is_dir():
+        return True
+    return any((root.parent / name / category / pattern).is_dir() for name in ROOTS[1:])
 
 
 def name_regex(categories):
@@ -227,7 +240,7 @@ def pattern_element_findings(rel, text, name_map, root):
 def element_text_findings(rel, text, name_map, root):
     """Return findings for an element whose whole text is a standalone label.
 
-    In the HTML files of the library and the templates, a standalone label is
+    In the HTML files of the patterns, the templates and the prototypes, a standalone label is
     the trimmed text of one element with a slash and no whitespace inside it.
     Its whole text, after one final punctuation mark, must be a valid name
     whatever its first part is. Comments are blanked first.
@@ -238,6 +251,8 @@ def element_text_findings(rel, text, name_map, root):
         token = element.group(1).strip()
         if not token or "/" not in token or any(ch.isspace() for ch in token):
             continue
+        if RATIO.fullmatch(token):
+            continue
         token = strip_final_punct(token)
         if not known_name(token, name_map, root):
             findings.add(f"{rel}: unknown name {token}")
@@ -247,9 +262,9 @@ def element_text_findings(rel, text, name_map, root):
 def check_names(root):
     """Fail on a component reference that names no pattern.
 
-    root is the library directory to check. Template, reference and index files
-    are read from the repository that holds root. The name map comes from the
-    same repository.
+    root is the patterns directory to check. The files of the templates, the
+    prototypes and the references, and the index, are read from the repository that
+    holds root. The name map comes from the same repository.
     """
     name_map = load_map(root)
     repo = root.parent
@@ -260,13 +275,14 @@ def check_names(root):
     for path in sorted(root.rglob("*")):
         if path.is_file() and path.suffix in (".md", ".html", ".json", ".py"):
             seen[str(path.relative_to(root))] = path
-    for folder in ("templates", "references"):
+    for folder in ("templates", "prototypes", "references"):
         for path in sorted((repo / folder).rglob("*")):
             if path.is_file() and path.suffix in (".md", ".html", ".json", ".py"):
                 seen[folder + "/" + str(path.relative_to(repo / folder))] = path
-    path = repo / "docs" / "library.md"
-    if path.is_file():
-        seen["docs/library.md"] = path
+    for index in ("library.md", "prototypes.md"):
+        path = repo / "docs" / index
+        if path.is_file():
+            seen["docs/" + index] = path
     for rel, path in sorted(seen.items()):
         if "name_map.json" in rel:
             continue
@@ -468,14 +484,89 @@ def check_variation_files(root):
     return findings
 
 
+def check_template_folders(templates):
+    """Fail when a template is not a folder with one sketch.html.
+
+    A template sits in templates/{category}/{name}/sketch.html. A page that
+    sits straight in a category folder, a template folder with no sketch.html
+    and a file beside the sketch are findings.
+    """
+    findings = []
+    if not templates.is_dir():
+        return findings
+    for category in sorted(p for p in templates.iterdir() if p.is_dir()):
+        for entry in sorted(category.iterdir()):
+            rel = entry.relative_to(templates.parent)
+            if not entry.is_dir():
+                findings.append(f"{rel}: a template is a folder, not a file")
+                continue
+            if not (entry / "sketch.html").is_file():
+                findings.append(f"{rel}: no sketch.html")
+            for extra in sorted(entry.iterdir()):
+                if extra.name != "sketch.html":
+                    findings.append(f"{extra.relative_to(templates.parent)}: not part of a template")
+    return findings
+
+
+def check_prototypes(prototypes):
+    """Fail when a prototype does not match its record.
+
+    A prototype sits in prototypes/{category}/{name}/. Its prototype.md names each side of
+    the prototype by its sketch file, and each state of each side. Each sketch has
+    a record with the same name and the suffix .md, and that record names each
+    state of the sketch too.
+    """
+    findings = []
+    if not prototypes.is_dir():
+        return findings
+    for prototype in sorted(p for p in prototypes.glob("*/*") if p.is_dir()):
+        rel = prototype.relative_to(prototypes.parent)
+        record = prototype / "prototype.md"
+        if not record.is_file():
+            findings.append(f"{rel}: no prototype.md")
+            continue
+        record_text = record.read_text(encoding="utf-8")
+        pages = sorted(prototype.glob("*.html"))
+        if not pages:
+            findings.append(f"{rel}: no sketch")
+        for page in pages:
+            if f"`{page.name}`" not in record_text:
+                findings.append(f"{rel}: prototype.md does not name {page.name}")
+            states = state_ids(page.read_text(encoding="utf-8"))
+            if not states:
+                findings.append(f"{rel}: {page.name} has no state")
+            side_record = page.with_suffix(".md")
+            side_text = ""
+            if side_record.is_file():
+                side_text = side_record.read_text(encoding="utf-8")
+            else:
+                findings.append(f"{rel}: {page.name} has no {side_record.name}")
+            for state in sorted(states):
+                if f"`{state}`" not in record_text:
+                    findings.append(f"{rel}: prototype.md does not name state {state} of {page.name}")
+                if side_record.is_file() and f"`{state}`" not in side_text:
+                    findings.append(f"{rel}: {side_record.name} does not name state {state}")
+        for record_file in sorted(prototype.glob("*.md")):
+            if record_file.name != "prototype.md" and not record_file.with_suffix(".html").is_file():
+                findings.append(f"{rel}: {record_file.name} has no sketch")
+    return findings
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser()
-    parser.add_argument("--root", help="library directory to check instead of the repository one")
+    parser.add_argument("--root", help="patterns directory to check instead of the repository one")
     args = parser.parse_args(argv)
-    root = pathlib.Path(args.root) if args.root else ROOT / "library"
-    findings = check_tree(root)
+    root = pathlib.Path(args.root) if args.root else ROOT / "patterns"
+    repo = root.parent
+    findings = []
+    for name in ROOTS:
+        folder = root if name == "patterns" else repo / name
+        if folder.is_dir():
+            findings.extend(check_tree(folder))
     findings.extend(check_names(root))
     findings.extend(check_variation_files(root))
+    findings.extend(check_template_folders(repo / "templates"))
+    findings.extend(check_prototypes(repo / "prototypes"))
     if findings:
         print("\n".join(findings), file=sys.stderr)
         return 1

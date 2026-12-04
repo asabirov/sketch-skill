@@ -1,6 +1,6 @@
 # Chart: Bars with a line
 
-Template: `templates/chart/bars-with-line.html`. The rules for every chart are in [../charts.md](../charts.md).
+Template: `templates/chart/bars-with-line/sketch.html`. The rules for every chart are in [../charts.md](../charts.md).
 
 ## When to use it
 

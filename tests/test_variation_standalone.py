@@ -4,7 +4,7 @@ import unittest
 
 
 ROOT = pathlib.Path(__file__).parents[1]
-LIBRARY = ROOT / "library"
+PATTERNS = ROOT / "patterns"
 
 DOCTYPE = re.compile(r"<!doctype html>", re.IGNORECASE)
 HTML_OPEN = re.compile(r"<html\b[^>]*>")
@@ -24,7 +24,7 @@ class VariationStandaloneTest(unittest.TestCase):
     def test_each_sketch_file_is_a_complete_document(self):
         offenders = []
         paths = []
-        for pattern_md in sorted(LIBRARY.glob("*/*/pattern.md")):
+        for pattern_md in sorted(PATTERNS.glob("*/*/pattern.md")):
             if not re.search(r"^## Variations\s*$", pattern_md.read_text(encoding="utf-8"), re.M):
                 continue
             paths.extend(sorted(pattern_md.parent.glob("sketch*.html")))
@@ -44,7 +44,7 @@ class VariationStandaloneTest(unittest.TestCase):
             if not KIT.search(text):
                 problems.append("no kit script")
             if problems:
-                offenders.append(f"{path.relative_to(LIBRARY)}: {'; '.join(problems)}")
+                offenders.append(f"{path.relative_to(PATTERNS)}: {'; '.join(problems)}")
         self.assertEqual(offenders, [])
 
 

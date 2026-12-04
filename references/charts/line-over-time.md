@@ -1,6 +1,6 @@
 # Chart: Line over time
 
-Sketch: `library/analytics/time-chart/sketch-level-line.html`, the variation `level-line` of the library pattern `analytics/time-chart`. The rules for every chart are in [../charts.md](../charts.md).
+Sketch: `patterns/analytics/time-chart/sketch-level-line.html`, the variation `level-line` of the pattern `analytics/time-chart`. The rules for every chart are in [../charts.md](../charts.md).
 
 ## When to use it
 

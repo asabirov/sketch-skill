@@ -4,7 +4,7 @@ import unittest
 
 
 ROOT = pathlib.Path(__file__).parents[1]
-CATALOG = ROOT / "library" / "data" / "catalog"
+CATALOG = ROOT / "patterns" / "data" / "catalog"
 
 # Each chrome variation of the catalog has its own file, except the first,
 # which stays in sketch.html. A file keeps its own chrome template plus the
