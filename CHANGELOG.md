@@ -1,11 +1,21 @@
 # Changelog
 
-## Unreleased
+## 0.29.0 — 2026-12-04
 
 ### Added
 
 - 4 file upload patterns: [`data/file-field`](patterns/data/file-field/sketch.html) with 23 states, [`profile/avatar-upload`](patterns/profile/avatar-upload/sketch.html) with 10 states, [`communication/post-editor`](patterns/communication/post-editor/sketch.html) with 12 states, and [`data/page-drop`](patterns/data/page-drop/sketch.html) with 13 states. The post editor has the variation `wysiwyg` in [`sketch-wysiwyg.html`](patterns/communication/post-editor/sketch-wysiwyg.html), with 9 states: the text shows its format as the person types, with no toolbar. Its record gives the editor dependency that it needs. The owner accepted the patterns in 7 review rounds.
 - 2 prototypes that use the file upload patterns: [`prototypes/profile/profile-page`](prototypes/profile/profile-page/prototype.md), where a member edits the header image, the photo and the fields of their profile, with 18 states, and [`prototypes/data/csv-import`](prototypes/data/csv-import/prototype.md), where a person imports contacts from a file, matches the columns and fixes the rows with errors, with 11 states. Each has one side, `member.html` and `importer.html`, with its record.
+- 2 communication prototypes: [`prototypes/communication/channels`](prototypes/communication/channels/prototype.md), a team chat with channels and reply threads, with 27 states, and [`prototypes/communication/discussions`](prototypes/communication/discussions/prototype.md), a discussion board with a list, a discussion page and replies, with 19 states.
+- 2 patterns from the old channel thread panel: [`layouts/split-panel`](patterns/layouts/split-panel/sketch.html), a page with a side panel that opens, resizes and closes, and [`communication/thread-panel`](patterns/communication/thread-panel/sketch.html), the reply thread inside that panel.
+
+### Changed
+
+- The pattern [`communication/reply-tree`](patterns/communication/reply-tree/sketch.html) follows the discussions prototype: one level of replies, reaction chips and a More menu, with no votes.
+
+### Removed
+
+- 13 patterns that the 2 communication prototypes now cover: `communication/forum`, `communication/thread-card`, `communication/comment-row`, `communication/reply-list`, `communication/comment-thread`, `communication/comment-sort`, `communication/sticky-thread-head`, `communication/thread-closed-note`, `communication/accepted-answer`, `communication/answer-excerpt`, `communication/answered-mark`, `communication/channel-thread-panel` and `navigation/channel-threads`. The name map points each old name to its new place.
 
 ## 0.28.0 — 2026-12-04
 
