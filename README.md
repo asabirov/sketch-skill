@@ -76,7 +76,7 @@ An early mockup that looks finished gets feedback about colours and fonts. A ske
 
 ## Pattern library
 
-The library has 156 patterns in 15 categories. Each pattern holds a record, its transitions and a sketch. See each pattern and its "Best for" line in [`docs/library.md`](docs/library.md).
+The library has 160 patterns in 15 categories. Each pattern holds a record, its transitions and a sketch. See each pattern and its "Best for" line in [`docs/library.md`](docs/library.md).
 
 | Category | Patterns | Holds |
 | --- | ---: | --- |
@@ -84,7 +84,7 @@ The library has 156 patterns in 15 categories. Each pattern holds a record, its 
 | Agents | 1 | A form that makes a new agent with an avatar |
 | Analytics | 15 | Reports, dashboards, totals and charts |
 | Communication | 22 | Chats, forums, threads, replies and reactions |
-| Data | 25 | Lists, catalogs, tables, panes, forms and their parts |
+| Data | 26 | Lists, catalogs, tables, panes, forms, loading states and their parts |
 | Docs | 5 | Help centre and API references |
 | Layouts | 2 | App frame and focus page |
 | Marketing | 23 | Public pages, previews and price tables |
