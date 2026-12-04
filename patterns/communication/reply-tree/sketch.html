@@ -1,8 +1,8 @@
 <!doctype html>
 <!--
   Best for: a product where many members answer one post, and an answer gets its own answers. A reader sees each reply, and a line shows which comment a reply answers.
-  Row opens: in place. A reply box opens under its comment.
-  Related: communication/comment-thread is the layout that contains this part. communication/message-box draws the 2 fields of this sketch: the box for a new comment and the reply box. communication/reply-list has one level of replies and a control for the earlier ones. communication/vote-control draws the votes of each comment. communication/comment-row draws the menu of a comment.
+  Row opens: in place. A reply box opens under its comment, and a click on the age of a comment marks that comment.
+  Related: communication/message-box draws the 2 fields of this sketch: the box for a new comment and the reply box. communication/reaction-bar draws the reaction chips in the foot line of a comment.
   Transition values, from transitions.json: the file has no record. A reply box and a file card show and go at once, 0 ms. estimated.
   New components, for a later kit issue: none. The 2 fields use the class names and the style text of communication/message-box.
   No value in this file is a design-system token.
@@ -13,12 +13,6 @@
 <title>Reply tree sketch</title>
 <link rel="stylesheet" href="../../../assets/sketch.css">
 <style>
-  /* A box with the class pattern_part stands for a part that another pattern draws. It names the part and that pattern. */
-  [data-sketch] .pattern_part { display: grid; gap: 2px; place-content: center; justify-items: center; min-width: 200px; padding: 16px; text-align: center; }
-  [data-sketch] .pattern_part > * { padding: 0 8px; background: var(--sketch-page); }
-  [data-sketch] .pattern_part b { color: var(--sketch-ink); }
-  /* A small box of the same kind, for a part in a line. */
-  [data-sketch] .pattern_part.small { display: inline-grid; min-width: 0; min-height: 32px; padding: 2px 4px; font-size: 13px; }
   /* A title with the class pattern_hidden_title names the page. Only a screen reader reads it. */
   [data-sketch] .pattern_hidden_title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   [data-sketch] .sketch-main.dp_column { max-width: 784px; padding-block: 24px 64px; }
@@ -27,24 +21,30 @@
   [data-sketch] .tree_list, [data-sketch] .tree_replies { display: grid; margin: 0; padding: 0; list-style: none; }
   [data-sketch] .tree_list { gap: 12px; }
   /* A comment: the avatar and the author line, then the text and one row of actions. A line runs down from the avatar, at the left of
-     the text and of each reply. The replies stand at the right of that line, so each level moves the width of one avatar to the right. */
+     the text and of each reply. The replies stand in one level below the comment, so the line of a comment stops at its last reply. */
   [data-sketch] .tree_item { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 0 8px; }
   [data-sketch] .tree_item > .sketch-avatar { width: 32px; height: 32px; margin-top: 6px; font-size: 12px; }
-  [data-sketch] .tree_by { display: flex; align-items: center; gap: 0 8px; min-height: 44px; margin: 0; font-size: 14px; }
+  [data-sketch] .tree_by { display: flex; align-items: center; flex-wrap: wrap; gap: 0 8px; min-height: 44px; margin: 0; font-size: 14px; }
   [data-sketch] .tree_by > * { white-space: nowrap; }
-  /* The age of a comment is a link to that comment. The kit gives each link a box of 44 px. Here the box is the words, so the focus line
-     stays near them. The part after the words makes the target 44 px. */
+  /* The age of a comment is a link to that comment. A click on it marks the comment. The kit gives each link a box of 44 px. Here the
+     box is the words, so the focus line stays near them. The part after the words makes the target 44 px. */
   [data-sketch] .sketch-main .tree_by a.tree_when { position: relative; min-width: 0; min-height: 0; color: var(--sketch-muted); text-decoration: none; }
   [data-sketch] .sketch-main .tree_by a.tree_when::after { content: ""; position: absolute; left: 0; top: 50%; width: 100%; min-width: 44px; height: 44px; transform: translateY(-50%); }
   [data-sketch] .sketch-main .tree_by a.tree_when:hover { text-decoration: underline; }
   [data-sketch] .tree_line { grid-column: 1; grid-row: 2; position: relative; }
-  /* The line stands on the centre of the avatar column. */
+  /* The line stands on the centre of the avatar column, and stops before the last reply. */
   [data-sketch] .tree_line::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 4px; border-left: var(--sketch-stroke) solid var(--sketch-muted); transform: translateX(-50%); }
   [data-sketch] .tree_item:not(:has(.tree_replies)) > .tree_line::before { content: none; } /* A comment with no reply has no line. */
   [data-sketch] .tree_body { grid-column: 2; grid-row: 2; display: grid; min-width: 0; }
   [data-sketch] .tree_body p { margin: 0; overflow-wrap: anywhere; }
-  /* The row of actions: a plain box for the votes, the button "Reply", and a plain box for the menu. */
+  /* The mark: a wash behind the author line and the first line of text of the linked comment. */
+  [data-sketch] .tree_item:has(.tree_when[aria-current]) > .tree_by, [data-sketch] .tree_item:has(.tree_when[aria-current]) > .tree_body > p:first-child { background: var(--sketch-wash); }
+  [data-sketch] .tree_item:has(.tree_when[aria-current]) > .tree_by { padding-left: 4px; margin-left: -4px; }
+  [data-sketch] .tree_item:has(.tree_when[aria-current]) > .tree_body > p:first-child { padding: 0 4px 4px; margin-left: -4px; }
+  /* The row of actions: the reaction chips, the button that adds a reaction, "Reply" and "More". The chips are the part of
+     communication/reaction-bar, drawn here as the app draws them. */
   [data-sketch] .tree_acts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 44px; }
+  [data-sketch] .tree_acts .sketch-chip { min-height: 32px; gap: 4px; padding: 0 10px; font-size: 14px; }
   [data-sketch] .tree_act { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--sketch-wobble); background: none; color: inherit; font: inherit; font-size: 14px; cursor: pointer; }
   [data-sketch] .tree_act:hover { background: var(--sketch-wash); }
   [data-sketch] .tree_act:active { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
@@ -52,7 +52,7 @@
     [data-sketch] .tree_item { grid-template-columns: 24px minmax(0, 1fr); }
     [data-sketch] .tree_item > .sketch-avatar { width: 24px; height: 24px; margin-top: 10px; font-size: 9px; }
     [data-sketch] .tree_line { margin-top: -4px; } /* The line starts as near to the small avatar as to the large one. */
-    [data-sketch] .tree_act { padding: 0 8px; } /* The box of the votes and the button "Reply" stay on one line. */
+    [data-sketch] .tree_act { padding: 0 8px; } /* The row of actions stays on one line. */
   }
   /* The message box, as communication/message-box draws it: one frame, the text above, the attach button at the left and the send button at the right.
      The style text of each class is the text of that library sketch. */
@@ -87,34 +87,41 @@
 </style>
 <body data-sketch>
 
-<section data-state="tree">
+<section data-state="tree" aria-label="The box for a new comment above the comments, each reply in one level below its comment">
   <div data-screen="part"></div>
 </section>
-<section data-state="comment-typed">
+<section data-state="comment-typed" aria-label="The box for a new comment has text, and Comment is on">
   <div data-screen="part"></div>
 </section>
-<section data-state="attach-menu">
+<section data-state="attach-menu" aria-label="A menu with Files and Images is open at the attach button">
   <div data-screen="part" data-show="attachmenu"></div>
 </section>
-<section data-state="file-attached">
+<section data-state="file-attached" aria-label="A file card stands above the field of the new comment">
   <div data-screen="part"></div>
 </section>
-<section data-state="reply-form">
+<section data-state="reply-form" aria-label="The reply box stands under the first comment">
   <div data-screen="part" data-show="replyform"></div>
 </section>
-<section data-state="reply-typed">
+<section data-state="reply-typed" aria-label="The reply box has one line of text">
   <div data-screen="part" data-show="replytyped"></div>
 </section>
-<section data-state="reply-long">
+<section data-state="reply-long" aria-label="The reply box has a long text, and its field is at its limit">
   <div data-screen="part" data-show="replytyped"></div>
 </section>
-<section data-state="reply-sent">
+<section data-state="reply-sent" aria-label="The new reply is the first reply of the comment">
   <div data-screen="part" data-show="replied"></div>
 </section>
+<section data-state="comment-linked" aria-label="The age of a reply marks that reply">
+  <div data-screen="part" data-show="linked"></div>
+</section>
+<section data-state="message-menu" aria-label="The menu of a comment: Copy link, Quote reply and Report">
+  <div data-screen="part" data-show="menu"></div>
+</section>
 
-<!-- The box for a new comment, then the comments as a tree. A line runs down from each avatar, and each level moves one avatar width to the right.
-     The age of a comment is a link to that comment. The first comment has the button "Reply", and its reply box opens under its row of actions.
-     A plain box stands for the votes and the menu of a comment. -->
+<!-- The box for a new comment, then the comments as a tree. A line runs down from the avatar of a comment with replies, and each reply
+     stands in one level below its comment. The age of a comment is a link to that comment, and a click on it marks the comment. The first
+     comment has the button "Reply", and its reply box opens under its row of actions. Each comment shows its reaction chips and the
+     button that adds a reaction. The first comment also has "More", which opens its menu. -->
 <template id="part">
 <main class="sketch-main dp_column">
   <div class="dp_page">
@@ -135,7 +142,8 @@
 <span class="tree_line" aria-hidden="true"></span>
 <div class="tree_body">
 <p>Which sort did you sow last year? Some sorts do not live through a cold winter.</p>
-<div class="tree_acts"><span class="sketch-placeholder pattern_part small"><span>Votes. Pattern: communication/vote-control</span></span><button class="tree_act" type="button" aria-label="Reply to Emi Tanaka" data-go="reply-form" data-part="!replyform !replytyped"><i data-glyph="reply"></i>Reply</button><button class="tree_act" type="button" aria-label="Reply to Emi Tanaka" data-reply-focus data-part="replyform replytyped"><i data-glyph="reply"></i>Reply</button><span class="sketch-placeholder pattern_part small"><span>Menu. Pattern: communication/comment-row</span></span></div>
+<div class="tree_acts"><button class="sketch-chip" type="button">👍 6</button><button class="sketch-chip" type="button">🙏 1</button><button class="sketch-icon-button" type="button" aria-label="Add a reaction to the comment of Emi Tanaka"><i data-icon="smile"></i></button><button class="tree_act" type="button" aria-label="Reply to Emi Tanaka" data-go="reply-form" data-part="!replyform !replytyped"><i data-glyph="reply"></i>Reply</button><button class="tree_act" type="button" aria-label="Reply to Emi Tanaka" data-reply-focus data-part="replyform replytyped"><i data-glyph="reply"></i>Reply</button><button class="sketch-icon-button" type="button" aria-label="More actions for the comment of Emi Tanaka" data-sketch-popover="menu_1"><i data-icon="more"></i></button></div>
+<div class="sketch-menu" id="menu_1" aria-label="Comment actions" data-part="menu"><button class="sketch-menu-item" type="button"><i data-icon="link"></i>Copy link</button><button class="sketch-menu-item" type="button"><i data-glyph="reply"></i>Quote reply</button><button class="sketch-menu-item" type="button"><i data-glyph="flag"></i>Report</button></div>
 <form class="sketch-frame composer" aria-label="Reply to Emi Tanaka" data-box="reply" data-part="replyform replytyped" data-focus>
 <div class="attachment-list" hidden></div>
 <textarea class="message-input tree_reply_input" aria-label="Reply to Emi Tanaka" rows="1" placeholder="Write a reply"></textarea>
@@ -153,23 +161,23 @@
 <div class="tree_body">
 <p class="tree_sent_text" data-reply-text>I sowed a late sort last year, and half of the row lived.</p>
 <div class="attachment-list" data-reply-files hidden></div>
-<div class="tree_acts"><span class="sketch-placeholder pattern_part small"><span>Votes and actions. Pattern: communication/vote-control</span></span></div></div>
+<div class="tree_acts"><button class="sketch-icon-button" type="button" aria-label="Add a reaction to the comment of You"><i data-icon="smile"></i></button></div></div>
 </li>
 <li class="tree_item" id="comment-2">
 <span class="sketch-avatar">NH</span>
-<p class="tree_by"><b>Noor Haddad</b><span class="sketch-badge">Author</span><a class="tree_when" href="#comment-2">2 h</a></p>
+<p class="tree_by"><b>Noor Haddad</b><span class="sketch-badge">Author</span><a class="tree_when" href="#comment-2" data-current-in="linked">2 h</a></p>
 <span class="tree_line" aria-hidden="true"></span>
 <div class="tree_body">
 <p>A winter sort from the seed swap. Is the middle of November too late?</p>
-<div class="tree_acts"><span class="sketch-placeholder pattern_part small"><span>Votes and actions. Pattern: communication/vote-control</span></span></div>
-<ul class="tree_replies" aria-label="Replies">
+<div class="tree_acts"><button class="sketch-chip" type="button">👍 3</button><button class="sketch-icon-button" type="button" aria-label="Add a reaction to the comment of Noor Haddad"><i data-icon="smile"></i></button></div></div>
+</li>
 <li class="tree_item" id="comment-3">
 <span class="sketch-avatar">PV</span>
 <p class="tree_by"><b>Paul Verbeek</b><a class="tree_when" href="#comment-3">1 h</a></p>
 <span class="tree_line" aria-hidden="true"></span>
 <div class="tree_body">
 <p>Cover the row before the first hard frost.</p>
-<div class="tree_acts"><span class="sketch-placeholder pattern_part small"><span>Votes and actions. Pattern: communication/vote-control</span></span></div></div>
+<div class="tree_acts"><button class="sketch-icon-button" type="button" aria-label="Add a reaction to the comment of Paul Verbeek"><i data-icon="smile"></i></button></div></div>
 </li>
 <li class="tree_item" id="comment-4">
 <span class="sketch-avatar">RS</span>
@@ -177,7 +185,7 @@
 <span class="tree_line" aria-hidden="true"></span>
 <div class="tree_body">
 <p>Fleece is enough for one night of frost.</p>
-<div class="tree_acts"><span class="sketch-placeholder pattern_part small"><span>Votes and actions. Pattern: communication/vote-control</span></span></div></div>
+<div class="tree_acts"><button class="sketch-chip" type="button">👀 2</button><button class="sketch-icon-button" type="button" aria-label="Add a reaction to the comment of Ravi Shah"><i data-icon="smile"></i></button></div></div>
 </li>
 <li class="tree_item" id="comment-5">
 <span class="sketch-avatar">ET</span>
@@ -185,10 +193,7 @@
 <span class="tree_line" aria-hidden="true"></span>
 <div class="tree_body">
 <p>I use straw. It stays dry under the fleece.</p>
-<div class="tree_acts"><span class="sketch-placeholder pattern_part small"><span>Votes and actions. Pattern: communication/vote-control</span></span></div></div>
-</li>
-</ul>
-</div>
+<div class="tree_acts"><button class="sketch-icon-button" type="button" aria-label="Add a reaction to the comment of Emi Tanaka"><i data-icon="smile"></i></button></div></div>
 </li>
 <li class="tree_item" id="comment-6">
 <span class="sketch-avatar">IM</span>
@@ -196,7 +201,7 @@
 <span class="tree_line" aria-hidden="true"></span>
 <div class="tree_body">
 <p>The seed list of the club has the sowing dates of each sort.</p>
-<div class="tree_acts"><span class="sketch-placeholder pattern_part small"><span>Votes and actions. Pattern: communication/vote-control</span></span></div></div>
+<div class="tree_acts"><button class="sketch-icon-button" type="button" aria-label="Add a reaction to the comment of Ines Moreau"><i data-icon="smile"></i></button></div></div>
 </li>
 </ul>
 </div>
@@ -207,7 +212,7 @@
 <span class="tree_line" aria-hidden="true"></span>
 <div class="tree_body">
 <p>In my plot, the mice ate the seed in the winter. I sow in pots now.</p>
-<div class="tree_acts"><span class="sketch-placeholder pattern_part small"><span>Votes and actions. Pattern: communication/vote-control</span></span></div></div>
+<div class="tree_acts"><button class="sketch-icon-button" type="button" aria-label="Add a reaction to the comment of Jonas Weber"><i data-icon="smile"></i></button></div></div>
 </li>
     </ul>
   </div>
@@ -276,8 +281,8 @@
    has the 2 limits of each field. The send button stays off until the box has text or a card. An item of the attach menu adds a sample
    card, and the cross of a card removes it. The reply box opens the state in data-send, and the new reply of that state takes its text
    and its cards. The box for a new comment shows a short message. "Cancel" empties the reply box. A box with data-focus takes the focus
-   when its state opens. The age of a comment is a link with the id of that comment in its state. A click on it keeps the state, and the
-   comment moves to the top of the window. */
+   when its state opens. The age of a comment is a link with the id of that comment in its state. A click on it keeps the state and marks
+   that comment with a wash behind its author line and its first line of text. A second click on the same age takes the mark off. */
 (() => {
   const samples = { file: 'project-notes.pdf', image: 'room-layout.png' };
   /* The start of a box in a state: its text and its card. */
@@ -355,13 +360,20 @@
     }
     if (cancel) reset(cancel.closest('.composer'));
     if (again) field_of(again.closest('.tree_body').querySelector('.composer')).focus();
-    if (when) { event.preventDefault(); when.closest('.tree_item').scrollIntoView(); }
+    if (when) {
+      event.preventDefault();
+      const on = when.hasAttribute('aria-current');
+      when.closest('.tree_list').querySelectorAll('.tree_when[aria-current]').forEach(other => other.removeAttribute('aria-current'));
+      if (!on) when.setAttribute('aria-current', 'location');
+    }
   }, true);
   ['load', 'hashchange'].forEach(name => addEventListener(name, () => setTimeout(() => {
     document.querySelectorAll('[data-state]:not([hidden]) .composer:not([hidden]) .message-input').forEach(fit);
     document.querySelector('[data-state]:not([hidden]) .composer[data-focus]:not([hidden]) .message-input')?.focus({ preventScroll: true });
   })));
 })();
-window.sketchGlyphs = { reply: 'M10 8l-5 4 5 4M5 12h9a5 5 0 0 1 5 5v1' };
+window.sketchGlyphs = { reply: 'M10 8l-5 4 5 4M5 12h9a5 5 0 0 1 5 5v1', flag: 'M6 21V4M6 4h11l-2 4 2 4H6' };
 </script>
 <script src="../../../assets/sketch.js"></script>
+</body>
+</html>

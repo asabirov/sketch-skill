@@ -3,7 +3,7 @@
 Captured: 2026-11-20, from public pictures. An agent split this part from the library record on 2026-12-01. The agent recorded the second public page on 2026-12-01.
 Best for: a product where members sort the comments of a post by their worth, and a reader gives one vote to a comment or a question.
 Row opens: no rows. A vote changes the control in place.
-Related: `communication/reply-tree` is the library pattern that this part comes from. `communication/reaction-bar` shows more than one kind of mark for each comment, and it does not sort the comments. `communication/comment-sort` is the control that sorts the comments by their votes.
+Related: `communication/reply-tree` is the library pattern that this part comes from. `communication/reaction-bar` shows more than one kind of mark for each comment, and it does not sort the comments. `data/sort-heads` is the control that sorts the rows of a table by a column.
 
 ## States
 

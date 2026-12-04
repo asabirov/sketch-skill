@@ -3,7 +3,7 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a reader of a publication with 10 to 15 topics goes to one topic from each page.
 Row opens: a new page. A topic link opens the page of that topic.
-Related: `navigation/site-mega-menu` is the panel of the site header above this bar. `navigation/channel-threads` is a tree of topics at the side of an app.
+Related: `navigation/site-mega-menu` is the panel of the site header above this bar. `communication/channels` is a tree of topics at the side of an app.
 
 The bar of the publication has a "Topics" button. The button opens a panel at the full width of the page, below the bar and above the page.
 

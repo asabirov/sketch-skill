@@ -79,19 +79,19 @@ Each root holds `{category}/` folders, and each category holds one folder for ea
 
 ## Pattern library
 
-The library has 164 patterns in 15 categories. Each pattern holds a record, its transitions and a sketch. See each pattern and its "Best for" line in [`docs/library.md`](docs/library.md).
+The library has 153 patterns in 15 categories. Each pattern holds a record, its transitions and a sketch. See each pattern and its "Best for" line in [`docs/library.md`](docs/library.md).
 
 | Category | Patterns | Holds |
 | --- | ---: | --- |
 | Account | 7 | Sign-up, waitlist, OAuth consent |
 | Agents | 1 | A form that makes a new agent with an avatar |
 | Analytics | 15 | Reports, dashboards, totals and charts |
-| Communication | 23 | Chats, forums, threads, replies, reactions and a post editor |
+| Communication | 12 | Chats, an assistant, a thread panel, replies, reactions and a post editor |
 | Data | 28 | Lists, catalogs, tables, panes, forms, file uploads, loading states and their parts |
 | Docs | 5 | Help centre and API references |
-| Layouts | 2 | App frame and focus page |
+| Layouts | 3 | App frame, focus page and split panel |
 | Marketing | 23 | Public pages, previews and price tables |
-| Navigation | 14 | Menus, search, the side list and the top bar |
+| Navigation | 13 | Menus, search, the side list and the top bar |
 | Notices | 4 | Full-page notice, inline notice, toast and cookie bar |
 | Notifications | 5 | Follow menu, subscribe popover, updates panel, inbox and notification panel |
 | Onboarding | 11 | Feature intro, tours, referrals and setup |
@@ -101,10 +101,11 @@ The library has 164 patterns in 15 categories. Each pattern holds a record, its 
 
 ## Prototype library
 
-The library has 3 prototypes in 3 categories. Each prototype holds a record and a sketch for each side. See each prototype and its "Best for" line in [`docs/prototypes.md`](docs/prototypes.md).
+The library has 5 prototypes in 4 categories. Each prototype holds a record and a sketch for each side. See each prototype and its "Best for" line in [`docs/prototypes.md`](docs/prototypes.md).
 
 | Category | Prototypes | Holds |
 | --- | ---: | --- |
+| Communication | 2 | A chat with channels and a thread panel, and a forum of discussions |
 | Data | 1 | A CSV import, with the column match and the fix of the rows with errors |
 | Profile | 1 | A profile page, with the header image, the photo and the fields |
 | Support | 1 | A support chat, with the customer side and the agent side |

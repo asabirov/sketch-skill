@@ -1,6 +1,6 @@
 # Pattern library
 
-The library has 164 patterns in 15 categories. A pattern is a part of a page. A whole page is a template, in [templates.md](templates.md). A whole recorded prototype is in [prototypes.md](prototypes.md). A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation.
+The library has 153 patterns in 15 categories. A pattern is a part of a page. A whole page is a template, in [templates.md](templates.md). A whole recorded prototype is in [prototypes.md](prototypes.md). A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation.
 
 Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits the screen. A pattern value is a proposal to the designer, not a design-system token.
 
@@ -46,27 +46,16 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 
 | Pattern | Best for |
 | --- | --- |
-| [`communication/accepted-answer`](../patterns/communication/accepted-answer/) | a question forum where one comment is the accepted answer, and a reader who scrolls the thread finds that comment at once. |
-| [`communication/answer-excerpt`](../patterns/communication/answer-excerpt/) | a question forum with long threads, where a reader gets the accepted answer directly under the question and does not read each comment. |
-| [`communication/answered-mark`](../patterns/communication/answered-mark/) | a question forum where a reader wants to know first if a question has an accepted answer, and who gave it. |
 | [`communication/app-in-a-chat`](../patterns/communication/app-in-a-chat/) | an assistant that puts a small working app into a conversation. Use it when a person does a short task in an app without leaving the chat, and a longer task needs the whole screen. |
 | [`communication/assistant`](../patterns/communication/assistant/) | a business tool with an assistant that answers questions about the person's own data and does commands. One conversation shows as a full page for long work, and as a small window on each other page for a short question. |
-| [`communication/channel-thread-panel`](../patterns/communication/channel-thread-panel/) | a team chat with busy channels, where a person sees which message has a thread, reads its last reply without leaving the channel, and reads and answers the thread while the channel keeps its place. |
-| [`communication/comment-row`](../patterns/communication/comment-row/) | a product where members write comments on a post or a question, and a reader sees who wrote each comment, when, and with which role. |
-| [`communication/comment-sort`](../patterns/communication/comment-sort/) | a product where a post gets many comments, and a reader chooses the order: the oldest first, the newest first, or the most votes first. |
-| [`communication/comment-thread`](../patterns/communication/comment-thread/) | a product where members discuss one post. A reader follows each line of talk, answers in the right place and reacts without a new comment. |
 | [`communication/conversation-pane`](../patterns/communication/conversation-pane/) | a chat app where one-to-one and small group conversations get their own page. Use it for a list of conversations beside the open conversation, with a reading pane and a composer. |
-| [`communication/forum`](../patterns/communication/forum/) | a product where each post starts a discussion that members come back to. A member finds a discussion, reads it, answers in it, or starts a new one. |
 | [`communication/message-box`](../patterns/communication/message-box/) | A person writes a message or a reply in a chat, comment thread, or support conversation. |
 | [`communication/messenger`](../patterns/communication/messenger/) | an app where a person talks with people, groups and agents in separate chats. The person picks one chat from all their chats, reads it, answers, and goes back to the list. |
 | [`communication/post-editor`](../patterns/communication/post-editor/) | a person writes a short post for a team feed, a community or a project page, and attaches files to it. The variation wysiwyg shows the format as the person types, with no toolbar, for a team product whose people need bold, lists or links. |
 | [`communication/reaction-bar`](../patterns/communication/reaction-bar/) | a product where a member answers a post or a comment with one mark, and sees which marks other members gave, without a new comment. |
-| [`communication/reply-list`](../patterns/communication/reply-list/) | a product where members answer a comment, and each answer stays next to its comment. A reader sees the newest answers first and gets the earlier ones when the talk matters. |
 | [`communication/reply-tree`](../patterns/communication/reply-tree/) | a product where many members answer one post, and an answer gets its own answers. A reader sees each reply, and a line shows which comment a reply answers. |
-| [`communication/sticky-thread-head`](../patterns/communication/sticky-thread-head/) | a product with long threads. A reader far down the page sees which thread it is and its state, and goes to the top in one step. |
 | [`communication/support-widget`](../patterns/communication/support-widget/) | a product whose support team answers its customers inside the product. A customer starts a chat, opens an earlier conversation or sends a ticket form, and stays on the page of the product. |
-| [`communication/thread-card`](../patterns/communication/thread-card/) | a team chat with busy channels. In the channel, a person sees which message has a thread, how active the thread is, and its last reply. |
-| [`communication/thread-closed-note`](../patterns/communication/thread-closed-note/) | a product where a thread can stop: it goes quiet and is put away, or a moderator stops it. A reader sees at the message field why they cannot write, and what opens the thread again. |
+| [`communication/thread-panel`](../patterns/communication/thread-panel/) | a product where a message of a main column starts a thread, and the thread opens in a panel beside that column. |
 | [`communication/voice-message`](../patterns/communication/voice-message/) | a chat where a person listens to a spoken message, and records one in place of text. |
 | [`communication/vote-control`](../patterns/communication/vote-control/) | a product where members sort the comments of a post by their worth, and a reader gives one vote to a comment or a question. |
 
@@ -119,6 +108,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | --- | --- |
 | [`layouts/app-frame`](../patterns/layouts/app-frame/) | a signed-in product with sections, where a person moves between the sections all day and each page keeps the same frame. |
 | [`layouts/focus-page`](../patterns/layouts/focus-page/) | the full page of one task, where a person sees only the task and one way out: a top line, a body, and a foot with Back and Next. |
+| [`layouts/split-panel`](../patterns/layouts/split-panel/) | a product where a person reads one main column and opens a panel beside it for one record, and a drag on the line between them sets the width of the panel. |
 
 ## marketing
 
@@ -165,7 +155,6 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`navigation/site-mega-menu`](../patterns/navigation/site-mega-menu/) | a visitor of a large public site finds a product, a use case, a resource or a company page from the header. |
 | [`navigation/swipe-back`](../patterns/navigation/swipe-back/) | a phone app where a person goes into a record and comes back with one thumb, without a reach to the top of the screen. |
 | [`navigation/top-bar`](../patterns/navigation/top-bar/) | a signed-in product where a person reaches the search, the main action, the news and the account from a bar at the top of the frame. |
-| [`navigation/channel-threads`](../patterns/navigation/channel-threads/) | a chat product that sorts the messages of a channel into threads, where a person goes to one thread of one channel. |
 
 ## notices
 

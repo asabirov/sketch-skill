@@ -3,7 +3,7 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a visitor reads a list of 6 to 15 questions and opens only the answers that the visitor needs.
 Row opens: in place. A question opens its answer below it.
-Related: `marketing/pricing-feature-matrix` opens groups of table rows in the same way. `navigation/channel-threads` opens levels of a tree. `data/fact-cards` shows short facts with no control.
+Related: `marketing/pricing-feature-matrix` opens groups of table rows in the same way. `communication/channels` opens levels of a tree. `data/fact-cards` shows short facts with no control.
 
 A narrow column of questions is below a title. Each question is a row that opens its answer in place.
 
