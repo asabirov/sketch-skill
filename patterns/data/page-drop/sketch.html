@@ -1,0 +1,423 @@
+<!doctype html>
+<!--
+Best for: a page of files, such as a project folder or a document store, where a person drops files anywhere on the page to upload them to the open folder.
+Row opens: a folder row opens the folder. A file row opens nothing in the sketch.
+Layer: page.
+Transitions: the drop frame fades in with opacity in 200 ms, cubic-bezier(0, 0, 0.2, 1), measured on the drop target of the source.
+The progress fill moves with transform in 300 ms, linear, measured. Each other change is immediate.
+No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page drop</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+[data-sketch] .pd-page { padding: 24px 16px 96px; }
+[data-sketch] .pd-stack { display: grid; gap: 16px; }
+[data-sketch] .pd-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; padding: 0; list-style: none; color: var(--sketch-muted); font-size: 14px; }
+[data-sketch] .pd-crumbs li + li::before { content: "/"; margin-right: 6px; }
+[data-sketch] .pd-crumbs button { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+[data-sketch] .pd-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+[data-sketch] .pd-head h1 { margin: 0; }
+[data-sketch] .pd-hint { margin: 0; color: var(--sketch-muted); font-size: 14px; }
+[data-sketch] .pd-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--sketch-muted); }
+[data-sketch] .pd-row { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr) 96px 120px 44px; align-items: center; gap: 4px 12px; min-height: 60px; padding: 6px 8px; border-bottom: 1px solid var(--sketch-muted); }
+[data-sketch] .pd-row[data-target] { outline: 3px dashed var(--sketch-ink); outline-offset: -3px; background: var(--sketch-wash); border-radius: 8px; }
+[data-sketch] .pd-icon { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--sketch-muted); border-radius: 8px; }
+[data-sketch] .pd-name { min-width: 0; display: grid; gap: 2px; }
+[data-sketch] .pd-name > span:first-child, [data-sketch] .pd-name > button { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-sketch] .pd-name > button { justify-self: start; max-width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-align: left; text-decoration: underline; cursor: pointer; }
+[data-sketch] .pd-meta { color: var(--sketch-muted); font-size: 13px; }
+/* The name and its second line keep one small gap in every row. The folder name takes a click on the whole row, so its target stays large. */
+[data-sketch] .pd-name > button::after { content: ''; position: absolute; inset: 0; }
+[data-sketch] .pd-row-error .sketch-button { position: relative; min-height: 28px; padding: 2px 12px; font-size: 13px; }
+[data-sketch] .pd-row-error .sketch-button::before { content: ''; position: absolute; inset: -8px 0; }
+[data-sketch] .pd-cell { color: var(--sketch-muted); font-size: 14px; }
+[data-sketch] .pd-row-error { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 13px; font-weight: 600; }
+[data-sketch] .pd-meta .sketch-badge { margin-right: 6px; }
+/* On a narrow screen the size and the date move under the name, so a row keeps them. */
+[data-sketch] .pd-narrow { display: none; }
+[data-sketch] .pd-undo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0; }
+[data-sketch] .pd-bar { grid-column: 2 / 5; height: 6px; border-radius: 3px; overflow: hidden; background: var(--sketch-wash); }
+/* Measured: the fill moves with transform in 300 ms, linear. */
+[data-sketch] .pd-bar > i { display: block; height: 100%; background: var(--sketch-ink); transform: translateX(-100%); transition: transform 300ms linear; }
+[data-sketch] .pd-actions { display: flex; justify-content: flex-end; gap: 4px; }
+[data-sketch] .pd-row .sketch-badge { justify-self: start; }
+[data-sketch] .pd-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 12px 12px 16px; background: var(--sketch-wash); border-radius: 10px; }
+[data-sketch] .pd-notice p { margin: 0; flex: 1 1 260px; }
+[data-sketch] .pd-notice ul { margin: 4px 0 0; padding-left: 20px; }
+[data-sketch] .pd-empty { display: grid; justify-items: center; gap: 8px; padding: 48px 16px; text-align: center; border: 2px dashed var(--sketch-muted); border-radius: 12px; }
+[data-sketch] .pd-empty h2 { margin: 0; font-size: 20px; }
+[data-sketch] .pd-empty p { margin: 0; }
+/* The drop frame covers the page and lets the rows below take a folder drop. Measured on the source as opacity, 200 ms, cubic-bezier(0, 0, 0.2, 1). */
+[data-sketch] .pd-frame { position: fixed; inset: 8px; z-index: 40; border: 3px dashed var(--sketch-ink); border-radius: 16px; background: color-mix(in srgb, var(--sketch-wash) 45%, transparent); opacity: 0; pointer-events: none; transition: opacity 200ms cubic-bezier(0, 0, 0.2, 1); }
+[data-sketch] .pd-frame[data-on] { opacity: 1; }
+[data-sketch] .pd-frame[data-folder] { background: none; border-color: transparent; }
+[data-sketch] .pd-pill { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; width: max-content; max-width: calc(100vw - 48px); padding: 12px 18px; border-radius: 12px; color: var(--sketch-page); background: var(--sketch-ink); }
+[data-sketch] .pd-pill .sketch-icon { flex: none; width: 22px; height: 22px; }
+[data-sketch] .pd-pill span { display: grid; gap: 2px; }
+[data-sketch] .pd-pill small { opacity: .8; }
+[data-sketch] .pd-frame[data-blocked] { background: color-mix(in srgb, var(--sketch-page) 70%, transparent); }
+[data-sketch] .pd-dialog form { display: grid; gap: 12px; }
+[data-sketch] .pd-dialog h2 { margin: 0; font-size: 20px; }
+[data-sketch] .pd-dialog p { margin: 0; }
+[data-sketch] .pd-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+[data-sketch] .pd-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) {
+[data-sketch] .pd-frame, [data-sketch] .pd-bar > i { transition: none; }
+}
+@media (max-width: 600px) {
+[data-sketch] .pd-row { grid-template-columns: 40px minmax(0, 1fr) 44px; }
+[data-sketch] .pd-cell { display: none; }
+[data-sketch] .pd-narrow { display: inline; }
+[data-sketch] .pd-bar { grid-column: 2 / 3; }
+}
+@media (max-width: 440px) {
+[data-sketch] .pd-page { padding: 16px 12px 96px; }
+[data-sketch] .pd-row { grid-template-columns: minmax(0, 1fr) 44px; }
+[data-sketch] .pd-icon { display: none; }
+[data-sketch] .pd-bar { grid-column: 1 / 2; }
+}
+</style>
+<body data-sketch>
+<main class="sketch-narrow pd-page" style="--width:880px">
+<section data-state="list" aria-label="Folder with files"><div class="mount"></div></section>
+<section data-state="photos-folder" aria-label="A folder opened with its files" hidden><div class="mount"></div></section>
+<section data-state="empty-folder" aria-label="Empty folder" hidden><div class="mount"></div></section>
+<section data-state="drag-over-page" aria-label="Files dragged over the page" hidden><div class="mount"></div></section>
+<section data-state="drag-over-folder" aria-label="Files dragged over a folder row" hidden><div class="mount"></div></section>
+<section data-state="uploading" aria-label="Dropped files uploading" hidden><div class="mount"></div></section>
+<section data-state="uploaded" aria-label="Files uploaded" hidden><div class="mount"></div></section>
+<section data-state="upload-failed" aria-label="A failed file with Retry" hidden><div class="mount"></div></section>
+<section data-state="file-deleted" aria-label="A file deleted with Undo" hidden><div class="mount"></div></section>
+<section data-state="some-rejected" aria-label="Some files not uploaded" hidden><div class="mount"></div></section>
+<section data-state="name-conflict" aria-label="A file name that the folder has" hidden><div class="mount"></div></section>
+<section data-state="view-only-folder" aria-label="A folder that the person can only view" hidden><div class="mount"></div></section>
+<section data-state="view-only-drag" aria-label="Files dragged over a view-only folder" hidden><div class="mount"></div></section>
+</main>
+<div class="pd-frame" aria-hidden="true"><div class="pd-pill"><i data-icon="upload"></i><span><strong data-pill-title>Drop files to upload to Launch</strong><small data-pill-note>Up to 50 files, 100 MB each</small></span></div></div>
+<input id="pd-input" type="file" multiple hidden aria-label="Upload files">
+<dialog class="sketch-dialog pd-dialog" id="pd-conflict" aria-labelledby="pd-conflict-title" aria-describedby="pd-conflict-words">
+<form method="dialog">
+<h2 id="pd-conflict-title">brief.pdf is already in Launch</h2>
+<p id="pd-conflict-words">Choose what to do with the new file.</p>
+<label class="sketch-choice"><input type="radio" name="pd-choice" value="keep" checked> Keep both. The new file is named brief (1).pdf.</label>
+<label class="sketch-choice"><input type="radio" name="pd-choice" value="replace"> Replace the file in the folder</label>
+<label class="sketch-choice"><input type="radio" name="pd-choice" value="skip"> Skip this file</label>
+<div class="pd-dialog-actions"><button class="sketch-button secondary" value="cancel">Cancel</button><button class="sketch-button" value="ok" autofocus>Upload</button></div>
+</form>
+</dialog>
+<script>
+window.sketchGlyphs = {
+  folder: 'M3 6h6l2 2h10v11H3z',
+  file: 'M6 3h8l4 4v14H6zM14 3v4h4',
+  doc: 'M6 3h8l4 4v14H6zM14 3v4h4M9 11h6M9 14h6M9 17h4',
+  sheet: 'M6 3h8l4 4v14H6zM14 3v4h4M8 11h8v7H8zM8 14.5h8M12 11v7',
+  video: 'M6 3h8l4 4v14H6zM14 3v4h4M10 11v6l5-3z',
+  image: 'M6 3h8l4 4v14H6zM14 3v4h4M8 18l3-4 2 2 2-3 2 5zM10 10.5a1 1 0 1 0 0 .1',
+  lock: 'M7 11h10v9H7zM9 11V8a3 3 0 0 1 6 0v3',
+  download: 'M12 4v11M7 10l5 5 5-5M5 20h14'
+};
+</script>
+<script src="../../../assets/sketch.js"></script>
+<script>
+(() => {
+  const MB = 1024 * 1024, MAX_SIZE = 100 * MB, MAX_FILES = 50;
+  const BLOCKED = ['exe', 'msi', 'bat', 'sh', 'app'];
+  let next_id = 1;
+  const item = (name, size, extra) => Object.assign({ id: next_id++, name, size, kind: 'file', status: 'done', progress: 100, changed: '2 Dec 2026', folder: '', fresh: false }, extra);
+  const launch = () => [
+    item('Photos', 0, { kind: 'folder', count: 12, changed: '1 Dec 2026' }),
+    item('Contracts', 0, { kind: 'folder', count: 4, changed: '28 Nov 2026', locked: true }),
+    item('Drafts', 0, { kind: 'folder', count: 0, changed: '25 Nov 2026' }),
+    item('brief.pdf', 820 * 1024),
+    item('budget.xlsx', 96 * 1024, { changed: '30 Nov 2026' }),
+    item('kickoff-recording.mp4', 64.2 * MB, { changed: '24 Nov 2026' })
+  ];
+  const contracts = () => [
+    item('agency-agreement.pdf', 410 * 1024, { changed: '28 Nov 2026' }),
+    item('catering-contract.pdf', 260 * 1024, { changed: '26 Nov 2026' }),
+    item('insurance-certificate.pdf', 180 * 1024, { changed: '22 Nov 2026' }),
+    item('venue-contract.pdf', 1.2 * MB, { changed: '20 Nov 2026' })
+  ];
+  /* A folder shows as many files as its row counts. */
+  const photos = (count = 12) => Array.from({ length: count }, (_, i) =>
+    item(`venue-${String(i + 1).padStart(2, '0')}.jpg`, (2.1 + (i * 0.7) % 3.2) * MB, { changed: `${29 - (i % 3)} Nov 2026` }));
+  const folder_items = place => place === 'Contracts' ? contracts() : place === 'Photos' ? photos(model?.items.find(entry => entry.kind === 'folder' && entry.name === place)?.count) : [];
+  /* The state of the open folder, when nothing else goes on in it. */
+  const place_id = () => model.place === 'Launch' ? 'list' : model.place === 'Contracts' ? 'view-only-folder' : model.items.length ? 'photos-folder' : 'empty-folder';
+  const blank = () => ({ place: 'Launch', items: launch(), drag: '', notice: [], status: '', conflict: null, undo: null });
+  const make = patch => Object.assign(blank(), patch);
+  const dropped = (status, progress) => [item('stage-plan.pdf', 2.4 * MB, { status, progress, fresh: true }), item('crowd-photo.jpg', 5.1 * MB, { status, progress: Math.max(0, progress - 30), fresh: true })];
+  const presets = {
+    'list': () => blank(),
+    'photos-folder': () => make({ place: 'Photos', items: photos() }),
+    'empty-folder': () => make({ place: 'Drafts', items: [] }),
+    'drag-over-page': () => make({ drag: 'Launch' }),
+    'drag-over-folder': () => make({ drag: 'Photos' }),
+    'uploading': () => make({ items: [...dropped('uploading', 70), ...launch()] }),
+    'uploaded': () => make({ items: [...dropped('done', 100), ...launch()], status: '2 files uploaded to Launch.' }),
+    'upload-failed': () => make({ items: [item('stage-plan.pdf', 2.4 * MB, { fresh: true }), item('crowd-photo.jpg', 5.1 * MB, { status: 'failed', progress: 40, fresh: true }), ...launch()] }),
+    'file-deleted': () => { const items = launch(); const gone = items.splice(3, 1)[0]; return make({ items, undo: { entry: gone, at: 3 }, status: 'budget.xlsx deleted.' }); },
+    'some-rejected': () => make({ items: [item('stage-plan.pdf', 2.4 * MB, { fresh: true }), ...launch()], notice: ['setup.exe: this type of file is not allowed.', 'full-event-4k.mov: the file is larger than 100 MB.'] }),
+    'name-conflict': () => make({ conflict: { file: { name: 'brief.pdf', size: 900 * 1024 }, rest: [] } }),
+    'view-only-folder': () => make({ place: 'Contracts', items: contracts() }),
+    'view-only-drag': () => make({ place: 'Contracts', items: contracts(), drag: 'Contracts' })
+  };
+
+  const ids = [...document.querySelectorAll('[data-state]')].map(section => section.dataset.state);
+  let model = null, carry = false, focus_after = '';
+  const timers = new Map();
+  const current_id = () => ids.includes(location.hash.slice(1)) ? location.hash.slice(1) : ids[0];
+  const go = (id, focus) => {
+    focus_after = focus || '';
+    carry = true;
+    if (current_id() === id && (location.hash.slice(1) === id || !location.hash)) render();
+    else location.hash = id;
+  };
+  const esc = text => String(text).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const size_words = bytes => bytes >= MB ? `${(bytes / MB).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  const extension = name => (name.split('.').pop() || '').toLowerCase();
+  const glyph = entry => entry.kind === 'folder' ? 'folder' : ({ pdf: 'doc', docx: 'doc', xlsx: 'sheet', csv: 'sheet', mp4: 'video', mov: 'video', jpg: 'image', jpeg: 'image', png: 'image' })[extension(entry.name)] || 'file';
+  const read_only = () => model.place === 'Contracts';
+
+  const row_html = entry => {
+    const uploading = entry.status === 'uploading', failed = entry.status === 'failed';
+    const facts = `${size_words(entry.size)}, ${entry.changed}`;
+    const name = entry.kind === 'folder'
+      ? `<button type="button" data-act="open" data-place="${esc(entry.name)}">${esc(entry.name)}</button><span class="pd-meta">${entry.count} files${entry.locked ? ', view only' : ''}</span>`
+      : `<span title="${esc(entry.name)}">${esc(entry.name)}</span>`
+        + (uploading ? `<span class="pd-meta" data-meta>Uploading ${Math.round(entry.progress)}% of ${size_words(entry.size)}${entry.folder ? ` to ${esc(entry.folder)}` : ''}</span>`
+          : failed ? `<span class="pd-row-error">Error: Upload failed. <button type="button" class="sketch-button secondary" data-act="retry" data-id="${entry.id}">Retry</button></span>`
+          : entry.fresh ? `<span class="pd-meta"><span class="sketch-badge">New</span><span class="pd-narrow">${size_words(entry.size)}</span></span>`
+          : `<span class="pd-meta pd-narrow">${facts}</span>`);
+    /* A file row has a menu with Download, and Delete when the folder takes changes. The menu has no divider. */
+    const menu = `<button type="button" class="sketch-icon-button" data-sketch-popover="pd-menu-${entry.id}" aria-expanded="false" aria-label="More for ${esc(entry.name)}"><i data-icon="more"></i></button>
+      <div class="sketch-menu" id="pd-menu-${entry.id}">
+        <button type="button" class="sketch-menu-item" data-act="download" data-id="${entry.id}"><i data-glyph="download"></i> Download</button>
+        ${read_only() ? '' : `<button type="button" class="sketch-menu-item" data-act="delete" data-id="${entry.id}"><i data-icon="trash"></i> Delete</button>`}
+      </div>`;
+    const end = uploading ? `<button type="button" class="sketch-icon-button" data-act="cancel" data-id="${entry.id}" aria-label="Cancel upload of ${esc(entry.name)}"><i data-icon="close"></i></button>`
+      : failed ? `<button type="button" class="sketch-icon-button" data-act="dismiss" data-id="${entry.id}" aria-label="Remove ${esc(entry.name)} from the list"><i data-icon="close"></i></button>`
+      : entry.kind === 'folder' ? '' : menu;
+    return `<li class="pd-row" data-row="${entry.id}"${entry.kind === 'folder' ? ` data-folder="${esc(entry.name)}"` : ''}${model.drag && model.drag === entry.name ? ' data-target' : ''}>
+      <span class="pd-icon" aria-hidden="true"><i data-glyph="${entry.locked ? 'lock' : glyph(entry)}"></i></span>
+      <span class="pd-name">${name}</span>
+      <span class="pd-cell">${entry.kind === 'folder' || uploading || failed ? '' : size_words(entry.size)}</span>
+      <span class="pd-cell">${uploading || failed ? '' : entry.changed}</span>
+      <span class="pd-actions">${end}</span>
+      ${uploading ? `<span class="pd-bar" role="progressbar" aria-label="${esc(entry.name)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(entry.progress)}"><i style="transform: translateX(-${100 - entry.progress}%)"></i></span>` : ''}
+    </li>`;
+  };
+
+  const view = () => {
+    const crumbs = model.place === 'Launch'
+      ? '<li>Projects</li>'
+      : '<li>Projects</li><li><button type="button" data-act="open" data-place="Launch">Launch</button></li>';
+    const upload = read_only()
+      ? '<span class="sketch-badge">View only</span>'
+      : '<button type="button" class="sketch-button" data-act="browse"><i data-icon="upload"></i> Upload</button>';
+    const body = model.items.length
+      ? `<ul class="pd-list" aria-label="Files in ${esc(model.place)}">${model.items.map(row_html).join('')}</ul>`
+      : `<div class="pd-empty"><i data-glyph="folder"></i><h2>This folder is empty</h2><p class="sketch-muted">Drop files here to upload them.</p><button type="button" class="sketch-button secondary" data-act="browse">Choose files</button></div>`;
+    return `<div class="pd-stack">
+      <nav aria-label="Folder path"><ol class="pd-crumbs">${crumbs}</ol></nav>
+      <div class="pd-head"><h1>${esc(model.place)}</h1><span class="sketch-spacer"></span>${upload}</div>
+      ${read_only() ? '<p class="pd-hint">Ask the owner of the folder for edit access to upload.</p>' : ''}
+      ${model.notice.length ? `<div class="pd-notice" role="alert"><p><strong>${model.notice.length} ${model.notice.length === 1 ? 'file was' : 'files were'} not uploaded.</strong></p><ul>${model.notice.map(line => `<li>${esc(line)}</li>`).join('')}</ul><button type="button" class="sketch-icon-button" data-act="notice-close" aria-label="Close the notice"><i data-icon="close"></i></button></div>` : ''}
+      ${model.undo ? `<p class="pd-undo"><span>${esc(model.undo.entry.name)} deleted.</span><button type="button" class="sketch-button secondary" data-act="undo">Undo</button></p>` : ''}
+      ${body}
+      <p class="pd-hidden" role="status">${esc(model.status)}</p>
+    </div>`;
+  };
+
+  const frame = document.querySelector('.pd-frame');
+  const paint_frame = () => {
+    frame.toggleAttribute('data-on', !!model.drag);
+    const to_folder = model.drag && model.drag !== model.place;
+    frame.toggleAttribute('data-folder', !!to_folder);
+    frame.toggleAttribute('data-blocked', !!model.drag && read_only());
+    frame.querySelector('[data-pill-title]').textContent = read_only() ? 'You cannot upload to Contracts' : `Drop files to upload to ${model.drag || model.place}`;
+    frame.querySelector('[data-pill-note]').textContent = read_only() ? 'This folder is view only.' : 'Up to 50 files, 100 MB each';
+    const mark = document.createElement('i');
+    if (read_only()) mark.dataset.glyph = 'lock'; else mark.dataset.icon = 'upload';
+    frame.querySelector('.pd-pill i, .pd-pill svg')?.replaceWith(mark);
+    window.initSketch();
+    mount_now().querySelectorAll('.pd-row[data-target]').forEach(row => row.removeAttribute('data-target'));
+    if (to_folder) mount_now().querySelector(`[data-folder="${CSS.escape(model.drag)}"]`)?.setAttribute('data-target', '');
+  };
+
+  const mount_now = () => document.querySelector(`[data-state="${current_id()}"] .mount`);
+  const dialog = document.getElementById('pd-conflict');
+  const render = () => {
+    const id = current_id();
+    if (!carry || !model) { stop_all(); model = presets[id](); }
+    carry = false;
+    document.querySelectorAll('.mount').forEach(mount => mount.replaceChildren());
+    mount_now().innerHTML = view();
+    window.initSketch();
+    paint_frame();
+    if (model.conflict) open_conflict(); else if (dialog.open) dialog.close();
+    if (focus_after) mount_now().querySelector(focus_after)?.focus();
+    focus_after = '';
+  };
+  const stop_all = () => { timers.forEach(timer => clearInterval(timer)); timers.clear(); };
+  const find = id => model.items.find(entry => entry.id === id);
+  const busy = () => model.items.some(entry => entry.status === 'uploading');
+
+  const update_row = entry => {
+    const row = mount_now().querySelector(`[data-row="${entry.id}"]`);
+    if (!row) return;
+    const bar = row.querySelector('.pd-bar');
+    if (bar) { bar.setAttribute('aria-valuenow', Math.round(entry.progress)); bar.firstElementChild.style.transform = `translateX(-${100 - entry.progress}%)`; }
+    const meta = row.querySelector('[data-meta]');
+    if (meta) meta.textContent = `Uploading ${Math.round(entry.progress)}% of ${size_words(entry.size)}${entry.folder ? ` to ${entry.folder}` : ''}`;
+  };
+  const finish = () => {
+    if (busy()) return;
+    const done = model.items.filter(entry => entry.fresh && entry.status === 'done').length;
+    const to_folders = model.items.filter(entry => entry.kind === 'folder' && entry.added);
+    if (model.items.some(entry => entry.status === 'failed')) { go('upload-failed'); return; }
+    model.status = `${done} ${done === 1 ? 'file' : 'files'} uploaded.`;
+    go(model.notice.length ? 'some-rejected' : 'uploaded');
+    window.sketchToast(`${done + to_folders.reduce((sum, folder) => sum + folder.added, 0)} uploaded (sample)`);
+    to_folders.forEach(folder => { folder.added = 0; });
+  };
+  const start_upload = entry => {
+    entry.status = 'uploading';
+    clearInterval(timers.get(entry.id));
+    timers.set(entry.id, setInterval(() => {
+      if (!find(entry.id)) { clearInterval(timers.get(entry.id)); timers.delete(entry.id); return; }
+      entry.progress = Math.min(100, entry.progress + 8 + Math.random() * 14);
+      if (entry.progress < 100) { update_row(entry); return; }
+      clearInterval(timers.get(entry.id)); timers.delete(entry.id);
+      entry.status = 'done';
+      /* A file for a folder row goes into that folder. The row leaves this list, and the folder count grows. */
+      if (entry.folder) {
+        const folder = model.items.find(other => other.kind === 'folder' && other.name === entry.folder);
+        folder.count += 1; folder.added = (folder.added || 0) + 1;
+        model.items = model.items.filter(other => other !== entry);
+      }
+      finish();
+    }, 300));
+  };
+
+  const open_conflict = () => {
+    const name = model.conflict.file.name;
+    const dot = name.lastIndexOf('.');
+    dialog.querySelector('h2').textContent = `${name} is already in ${model.place}`;
+    dialog.querySelector('[value="keep"]').parentElement.lastChild.textContent = ` Keep both. The new file is named ${name.slice(0, dot)} (1)${name.slice(dot)}.`;
+    dialog.querySelector('[value="keep"]').checked = true;
+    if (!dialog.open) dialog.showModal();
+  };
+  dialog.addEventListener('close', () => {
+    if (!model?.conflict) return;
+    const { file: picked, rest, target } = model.conflict;
+    model.conflict = null;
+    const choice = dialog.returnValue === 'ok' ? dialog.querySelector('[name="pd-choice"]:checked').value : 'cancel';
+    dialog.returnValue = '';
+    if (choice === 'cancel') { go(rest.length ? current_id() : 'list'); if (rest.length) accept(rest, target); return; }
+    if (choice === 'replace') model.items = model.items.filter(entry => !(entry.kind === 'file' && entry.name === picked.name));
+    const name = choice === 'keep' ? picked.name.replace(/(\.[^.]+)$/, ' (1)$1') : picked.name;
+    accept(choice === 'skip' ? rest : [{ name, size: picked.size, ok: true }, ...rest], target);
+  });
+
+  /* The checks run on each file. A file that passes starts at once. A file with a name in the folder waits for the dialog. */
+  const accept = (files, target) => {
+    const into = target && target !== model.place ? target : '';
+    const added = [];
+    for (let i = 0; i < files.length; i++) {
+      const picked = files[i];
+      if (!picked.ok && !into && model.items.some(entry => entry.kind === 'file' && entry.name === picked.name)) {
+        model.conflict = { file: picked, rest: files.slice(i + 1), target };
+        break;
+      }
+      added.push(item(picked.name, picked.size, { status: 'uploading', progress: 0, fresh: true, folder: into }));
+    }
+    model.items = [...added, ...model.items];
+    added.forEach(start_upload);
+    go(model.conflict ? 'name-conflict' : added.length ? 'uploading' : model.notice.length ? 'some-rejected' : current_id());
+  };
+  const add_files = (list, target) => {
+    model.notice = []; model.status = ''; model.undo = null;
+    const passed = [];
+    for (const picked of list) {
+      if (BLOCKED.includes(extension(picked.name))) { model.notice.push(`${picked.name}: this type of file is not allowed.`); continue; }
+      if (picked.size > MAX_SIZE) { model.notice.push(`${picked.name}: the file is larger than 100 MB.`); continue; }
+      if (passed.length >= MAX_FILES) { model.notice.push(`${picked.name}: one upload takes up to 50 files.`); continue; }
+      passed.push({ name: picked.name, size: picked.size });
+    }
+    accept(passed, target);
+  };
+
+  const input = document.getElementById('pd-input');
+  input.addEventListener('change', () => { if (input.files.length) add_files(input.files, model.place); input.value = ''; });
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-act]');
+    if (!button || button.disabled) return;
+    const act = button.dataset.act, id = Number(button.dataset.id);
+    if (act === 'browse') input.click();
+    if (act === 'open') {
+      const place = button.dataset.place;
+      stop_all();
+      model = place === 'Launch' ? blank() : make({ place, items: folder_items(place) });
+      go(place_id(), 'h1');
+    }
+    if (act === 'retry') { const entry = find(id); entry.progress = 0; start_upload(entry); go('uploading'); }
+    if (act === 'cancel' || act === 'dismiss') {
+      const entry = find(id);
+      clearInterval(timers.get(id)); timers.delete(id);
+      model.items = model.items.filter(other => other !== entry);
+      model.status = act === 'cancel' ? `Upload of ${entry.name} cancelled.` : `${entry.name} removed from the list.`;
+      if (busy()) { render(); mount_now().querySelector('[data-act="cancel"]')?.focus(); }
+      else go(model.items.some(other => other.status === 'failed') ? 'upload-failed' : place_id(), '[data-act="browse"]');
+    }
+    if (act === 'download') { const entry = find(id); window.sketchToast(`Download of ${entry.name} started (sample)`); }
+    if (act === 'delete') {
+      const entry = find(id);
+      model.undo = { entry, at: model.items.indexOf(entry) };
+      model.items = model.items.filter(other => other !== entry);
+      model.status = `${entry.name} deleted.`;
+      go('file-deleted', '[data-act="undo"]');
+    }
+    if (act === 'undo') {
+      const { entry, at } = model.undo;
+      model.items.splice(at, 0, entry); model.undo = null; model.status = `${entry.name} is back.`;
+      go(place_id(), `[data-row="${entry.id}"] [data-sketch-popover]`);
+    }
+    if (act === 'notice-close') { model.notice = []; go('uploaded', '[data-act="browse"]'); }
+  });
+
+  /* A real drag anywhere on the page shows the frame in place. A folder row under the pointer takes the drop. */
+  const set_drag = target => {
+    if (model.drag === target) return;
+    model.drag = target;
+    paint_frame();
+  };
+  let leave_timer = 0;
+  document.addEventListener('dragover', event => {
+    if (![...(event.dataTransfer?.types || [])].includes('Files')) return;
+    event.preventDefault();
+    clearTimeout(leave_timer);
+    const folder = event.target.closest?.('[data-folder]')?.dataset.folder;
+    const locked = folder && model.items.find(entry => entry.name === folder)?.locked;
+    set_drag(read_only() ? model.place : folder && !locked ? folder : model.place);
+    event.dataTransfer.dropEffect = read_only() ? 'none' : 'copy';
+  });
+  document.addEventListener('dragleave', event => { if (!event.relatedTarget) leave_timer = setTimeout(() => set_drag(''), 50); });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape' && model.drag) set_drag(''); });
+  document.addEventListener('drop', event => {
+    event.preventDefault();
+    const target = model.drag || model.place;
+    set_drag('');
+    if (read_only()) { window.sketchToast('Contracts is view only. Nothing was uploaded.'); return; }
+    if (event.dataTransfer.files.length) add_files(event.dataTransfer.files, target);
+  });
+
+  addEventListener('hashchange', render);
+  render();
+})();
+</script>
+</body>
+</html>

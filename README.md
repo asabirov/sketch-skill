@@ -79,15 +79,15 @@ Each root holds `{category}/` folders, and each category holds one folder for ea
 
 ## Pattern library
 
-The library has 160 patterns in 15 categories. Each pattern holds a record, its transitions and a sketch. See each pattern and its "Best for" line in [`docs/library.md`](docs/library.md).
+The library has 164 patterns in 15 categories. Each pattern holds a record, its transitions and a sketch. See each pattern and its "Best for" line in [`docs/library.md`](docs/library.md).
 
 | Category | Patterns | Holds |
 | --- | ---: | --- |
 | Account | 7 | Sign-up, waitlist, OAuth consent |
 | Agents | 1 | A form that makes a new agent with an avatar |
 | Analytics | 15 | Reports, dashboards, totals and charts |
-| Communication | 22 | Chats, forums, threads, replies and reactions |
-| Data | 26 | Lists, catalogs, tables, panes, forms, loading states and their parts |
+| Communication | 23 | Chats, forums, threads, replies, reactions and a post editor |
+| Data | 28 | Lists, catalogs, tables, panes, forms, file uploads, loading states and their parts |
 | Docs | 5 | Help centre and API references |
 | Layouts | 2 | App frame and focus page |
 | Marketing | 23 | Public pages, previews and price tables |
@@ -96,15 +96,17 @@ The library has 160 patterns in 15 categories. Each pattern holds a record, its 
 | Notifications | 5 | Follow menu, subscribe popover, updates panel, inbox and notification panel |
 | Onboarding | 11 | Feature intro, tours, referrals and setup |
 | Pickers | 4 | Method choice and record picker |
-| Profile | 3 | Member page, profile card and character builder |
+| Profile | 4 | Member page, profile card, avatar upload and character builder |
 | Settings | 18 | Settings page and its sections |
 
 ## Prototype library
 
-The library has 1 prototype in 1 category. Each prototype holds a record and a sketch for each side. See each prototype and its "Best for" line in [`docs/prototypes.md`](docs/prototypes.md).
+The library has 3 prototypes in 3 categories. Each prototype holds a record and a sketch for each side. See each prototype and its "Best for" line in [`docs/prototypes.md`](docs/prototypes.md).
 
 | Category | Prototypes | Holds |
 | --- | ---: | --- |
+| Data | 1 | A CSV import, with the column match and the fix of the rows with errors |
+| Profile | 1 | A profile page, with the header image, the photo and the fields |
 | Support | 1 | A support chat, with the customer side and the agent side |
 
 ## Run and verify
