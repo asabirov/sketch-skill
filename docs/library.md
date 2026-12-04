@@ -1,6 +1,6 @@
 # Pattern library
 
-The library has 157 patterns in 15 categories. A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation.
+The library has 156 patterns in 15 categories. A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation.
 
 Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits the screen. A pattern value is a proposal to the designer, not a design-system token.
 
@@ -75,7 +75,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | --- | --- |
 | [`data/bulk-action-bar`](../library/data/bulk-action-bar/) | a work tool where a person gives many records of a list the same change, such as a status, an owner or a date, in one step, and then goes on with the same records. |
 | [`data/card-strips`](../library/data/card-strips/) | a team product where a member wants a look at each group of records before a choice. |
-| [`data/catalog`](../library/data/catalog/) | a product with one set of records that people scan by picture, compare by field and follow by status. The variation with-sets is a large public catalog of offers or items, with ready sets above the table of all items. |
+| [`data/catalog`](../library/data/catalog/) | a product with one set of records that people scan by picture, compare by field and follow by status. |
 | [`data/date-range-picker`](../library/data/date-range-picker/) | a popover or a strip that sets a start date and an end date, in months or in days. |
 | [`data/document-library`](../library/data/document-library/) | a business product that makes many documents for a customer over the years, such as statements, tax forms, agreements and letters. The customer comes a few times a year to get one file fast. |
 | [`data/document-match`](../library/data/document-match/) | a finance product where a person matches a bank transaction with an invoice, and checks the data read from the invoice against the document, one decision at a time. |
@@ -220,7 +220,6 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`settings/add-ons`](../library/settings/add-ons/) | a person looks for an add-on for a product, searches and filters a large catalog, reads about one item and adds it to their account. |
 | [`settings/audit-log`](../library/settings/audit-log/) | a business product where an admin checks who did what and when, for a review or after a problem. A strip of days shows when the account was busy, and the list below gives each action as a sentence. |
 | [`settings/change-password`](../library/settings/change-password/) | a product with a password, where a signed-in person changes it in a small window: the old password, the new one 2 times, and one choice to log out the other devices. |
-| [`settings/connected-apps`](../library/settings/connected-apps/) | a signed-in reader sees each outside app that uses their account, with its access, the connect date and the last use, and disconnects one app after a confirmation. For a short list of the clients of a workspace inside a settings window, use `account/oauth-consent`. |
 | [`settings/coverage-status`](../library/settings/coverage-status/) | a product that keeps the money of a customer under a protection limit, where the customer checks how much of the balance is protected and what to do with the part above the limit. |
 | [`settings/fact-rows`](../library/settings/fact-rows/) | a business product where an admin checks the facts of the company or of their own profile, and changes one fact at a time. Some facts are fixed after the sign-up. |
 | [`settings/integrations`](../library/settings/integrations/) | a business product with a short, fixed set of connections to other tools, where an admin sees which are on and finds one more to connect. For a large catalog with a search, use `settings/add-ons`. |
