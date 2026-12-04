@@ -19,7 +19,7 @@ except ImportError:
     sync_playwright = None
 
 ROOT = pathlib.Path(__file__).parents[1]
-SKETCH = (ROOT / "library" / "data" / "filterable-list" / "sketch-grouped.html").as_uri()
+SKETCH = (ROOT / "patterns" / "data" / "filterable-list" / "sketch-grouped.html").as_uri()
 REQUIRED = os.environ.get("REQUIRE_BROWSER_TESTS") == "1"
 
 

@@ -3,7 +3,7 @@ import re
 import unittest
 
 ROOT = pathlib.Path(__file__).parents[1]
-LIBRARY = ROOT / "library"
+PATTERNS = ROOT / "patterns"
 
 
 def positive_parts(text):
@@ -29,7 +29,7 @@ class TemplatePartsTest(unittest.TestCase):
 
     def test_every_shown_part_is_in_the_screen_template(self):
         missing = []
-        for sketch in sorted(LIBRARY.glob("*/*/sketch.html")):
+        for sketch in sorted(PATTERNS.glob("*/*/sketch.html")):
             text = sketch.read_text(encoding="utf-8")
             all_parts = positive_parts(text)
             for block in re.finditer(r'<div data-screen="([^"]+)"(?: data-show="([^"]*)")?', text):
@@ -42,7 +42,7 @@ class TemplatePartsTest(unittest.TestCase):
                 drawn = positive_parts(template.group(1))
                 for token in shown.split():
                     if token in all_parts and token not in drawn:
-                        missing.append(f"{sketch.relative_to(LIBRARY)}: {screen} shows {token}")
+                        missing.append(f"{sketch.relative_to(PATTERNS)}: {screen} shows {token}")
         self.assertEqual(missing, [])
 
 

@@ -5,7 +5,7 @@ import unittest
 
 
 ROOT = pathlib.Path(__file__).parents[1]
-LIBRARY = ROOT / "library"
+PATTERNS = ROOT / "patterns"
 
 
 class TransitionsStatesTests(unittest.TestCase):
@@ -18,7 +18,7 @@ class TransitionsStatesTests(unittest.TestCase):
 
     def test_every_transition_label_names_a_sketch_state(self):
         missing = []
-        for transitions in sorted(LIBRARY.glob("*/*/transitions.json")):
+        for transitions in sorted(PATTERNS.glob("*/*/transitions.json")):
             pattern = transitions.parent
             labels = {record["label"] for record in json.loads(transitions.read_text(encoding="utf-8"))}
             if not labels:
@@ -29,7 +29,7 @@ class TransitionsStatesTests(unittest.TestCase):
             for sketch in sketch_files:
                 states |= set(re.findall(r'data-state="([^"]+)"', sketch.read_text(encoding="utf-8")))
             for label in sorted(labels - states):
-                missing.append(f"{pattern.relative_to(LIBRARY)}: {label}")
+                missing.append(f"{pattern.relative_to(PATTERNS)}: {label}")
         self.assertEqual(missing, [])
 
 

@@ -5,7 +5,7 @@ import unittest
 
 
 ROOT = pathlib.Path(__file__).parents[1]
-LIBRARY = ROOT / "library"
+PATTERNS = ROOT / "patterns"
 SCRIPT = ROOT / "scripts" / "check_library.py"
 
 FILE_RE = re.compile(r"File:\s*(sketch[a-z0-9.-]*\.html)")
@@ -40,7 +40,7 @@ class VariationDocsTest(unittest.TestCase):
 
     def test_each_state_owning_variation_names_its_file(self):
         missing = []
-        for pattern_md in sorted(LIBRARY.glob("*/*/pattern.md")):
+        for pattern_md in sorted(PATTERNS.glob("*/*/pattern.md")):
             pattern = pattern_md.parent
             text = pattern_md.read_text(encoding="utf-8")
             names = self.module.variation_names(text)
@@ -60,28 +60,28 @@ class VariationDocsTest(unittest.TestCase):
                     for states in sketch_states.values() for state in states)
                 expected = "sketch.html" if (name == names[0] and not has_base) else f"sketch-{name}.html"
                 if expected not in named:
-                    missing.append(f"{pattern.relative_to(LIBRARY)}: {name} names no {expected}")
+                    missing.append(f"{pattern.relative_to(PATTERNS)}: {name} names no {expected}")
         self.assertEqual(missing, [])
 
     def test_each_named_file_exists(self):
         offenders = []
-        for pattern_md in sorted(LIBRARY.glob("*/*/pattern.md")):
+        for pattern_md in sorted(PATTERNS.glob("*/*/pattern.md")):
             pattern = pattern_md.parent
             section = variation_section(pattern_md.read_text(encoding="utf-8"))
             for filename in sorted(set(FILE_RE.findall(section))):
                 if not (pattern / filename).is_file():
-                    offenders.append(f"{pattern.relative_to(LIBRARY)}: {filename}")
+                    offenders.append(f"{pattern.relative_to(PATTERNS)}: {filename}")
         self.assertEqual(offenders, [])
 
     def test_each_variation_sketch_file_is_named(self):
         offenders = []
-        for pattern_md in sorted(LIBRARY.glob("*/*/pattern.md")):
+        for pattern_md in sorted(PATTERNS.glob("*/*/pattern.md")):
             pattern = pattern_md.parent
             section = variation_section(pattern_md.read_text(encoding="utf-8"))
             named = set(FILE_RE.findall(section))
             for path in sorted(pattern.glob("sketch-*.html")):
                 if path.name not in named:
-                    offenders.append(f"{pattern.relative_to(LIBRARY)}: {path.name} is not named")
+                    offenders.append(f"{pattern.relative_to(PATTERNS)}: {path.name} is not named")
         self.assertEqual(offenders, [])
 
 

@@ -18,7 +18,7 @@ except ImportError:
     sync_playwright = None
 
 ROOT = pathlib.Path(__file__).parents[1]
-SKETCH = (ROOT / "library" / "navigation" / "swipe-back" / "sketch.html").as_uri()
+SKETCH = (ROOT / "patterns" / "navigation" / "swipe-back" / "sketch.html").as_uri()
 REQUIRED = os.environ.get("REQUIRE_BROWSER_TESTS") == "1"
 
 

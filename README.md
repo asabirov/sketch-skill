@@ -37,7 +37,7 @@ An early mockup that looks finished gets feedback about colours and fonts. A ske
 
 ## How it works
 
-1. The agent chooses a category and starts from one of its 36 templates.
+1. The agent chooses a category and starts from one of its 36 templates, or from a pattern or a flow of the library.
 2. The kit in `assets/` gives the marks, controls, themes and focus states.
 3. The agent changes the template words and rows for the screen.
 
@@ -47,9 +47,12 @@ An early mockup that looks finished gets feedback about colours and fonts. A ske
 | --- | --- |
 | `SKILL.md` | The entry point |
 | `references/` | The sketch rules |
-| `assets/` | The kit and the template gallery |
-| `templates/` | The categorized template library |
-| `library/` | Reusable pattern records and sketches, listed in [`docs/library.md`](docs/library.md) |
+| `assets/` | The kit and the gallery of the 3 roots |
+| `patterns/` | Reusable pattern records and sketches, listed in [`docs/library.md`](docs/library.md). A pattern is a part of a page. |
+| `templates/` | Whole pages, listed in [`docs/templates.md`](docs/templates.md). A template is one whole page. |
+| `flows/` | Whole recorded flows, listed in [`docs/flows.md`](docs/flows.md). A flow is one recorded run, with a sketch for each side. |
+
+Each root holds `{category}/` folders, and each category holds one folder for each record: `patterns/{category}/{name}/`, `templates/{category}/{name}/` and `flows/{category}/{name}/`.
 
 ## Template categories
 
@@ -96,13 +99,21 @@ The library has 160 patterns in 15 categories. Each pattern holds a record, its 
 | Profile | 3 | Member page, profile card and character builder |
 | Settings | 18 | Settings page and its sections |
 
+## Flow library
+
+The library has 1 flow in 1 category. Each flow holds a record and a sketch for each side. See each flow and its "Best for" line in [`docs/flows.md`](docs/flows.md).
+
+| Category | Flows | Holds |
+| --- | ---: | --- |
+| Support | 1 | A support chat, with the customer side and the agent side |
+
 ## Run and verify
 
-Open `assets/sketch-pages.html` in a browser to see the template gallery. See a picture of each template in [`docs/templates.md`](docs/templates.md).
+Open `assets/sketch-pages.html` in a browser to see the gallery of the templates, the flows and the patterns. See a picture of each template in [`docs/templates.md`](docs/templates.md).
 
 Run the tests with `python3 -m unittest discover -s tests`. The browser tests skip until you install Playwright and its Chromium: `pip install -r requirements-dev.txt` and `python3 -m playwright install chromium`. CI sets `REQUIRE_BROWSER_TESTS=1`, so there a missing Playwright fails the tests.
 
-A pull request gate checks each file under `library/` for a Source note or a web address. A name check runs in a private flow before a pattern reaches this repository. The repository keeps no name or hash list.
+A pull request gate checks each file under `patterns/`, `templates/` and `flows/` for a Source note or a web address. A name check runs in a private flow before a pattern reaches this repository. The repository keeps no name or hash list.
 
 ## Licence
 

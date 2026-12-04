@@ -5,7 +5,7 @@ import unittest
 
 
 ROOT = pathlib.Path(__file__).parents[1]
-LIBRARY = ROOT / "library"
+PATTERNS = ROOT / "patterns"
 SCRIPT = ROOT / "scripts" / "check_library.py"
 
 
@@ -24,7 +24,7 @@ class VariationFilesTest(unittest.TestCase):
         self.module = load_module()
 
     def test_library_variation_files_are_consistent(self):
-        self.assertEqual([], self.module.check_variation_files(LIBRARY))
+        self.assertEqual([], self.module.check_variation_files(PATTERNS))
 
     def test_a_file_naming_no_variation_is_flagged(self):
         with tempfile.TemporaryDirectory() as directory:

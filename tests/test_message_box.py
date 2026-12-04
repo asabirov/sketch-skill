@@ -4,7 +4,7 @@ import re
 import unittest
 
 ROOT = pathlib.Path(__file__).parents[1]
-BOX = ROOT / "library" / "communication" / "message-box"
+BOX = ROOT / "patterns" / "communication" / "message-box"
 
 
 class MessageBoxTest(unittest.TestCase):

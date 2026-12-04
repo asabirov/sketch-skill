@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sketch page templates</title>
+<title>Sketch gallery: patterns, templates and flows</title>
 <link rel="stylesheet" href="sketch.css">
 <style>
   .frame { --s: .25; width: calc(var(--w) * var(--s) * 1px); height: calc(800px * var(--s)); overflow: hidden; outline: 1px solid var(--sketch-wash); }
@@ -13,13 +13,15 @@
   @media (min-width: 1200px) { .frame { --s: .45; } }
 </style>
 <body data-sketch>
-<header class="sketch-bar"><h1 style="font-size:16px;margin:0">Sketch page templates</h1></header>
+<header class="sketch-bar"><h1 style="font-size:16px;margin:0">Sketch gallery</h1></header>
 <main class="sketch-main" style="max-width:none">
-  <p>40 templates in 19 categories, each at 390, 820 and 1280 px. Copy one file from its category.</p>
+  <p>The library has 3 roots: <a href="#templates">templates</a>, <a href="#flows">flows</a> and <a href="#patterns">patterns</a>. Each page shows at 390, 820 and 1280 px. Copy one file from its category.</p>
+  <h2 id="templates">Templates</h2>
+  <p>36 templates in 18 categories. Each one is a whole page at <code>templates/&lt;category&gt;/&lt;name&gt;/sketch.html</code>.</p>
 </main>
 <script src="sketch.js"></script>
 <script>
-  // Each template: its file name, its title "Screen: Variant" and the "Best for" line from the top of the file.
+  // Each template: its folder name, its title "Screen: Variant" and the "Best for" line from the top of the file.
   const pages = [
     ['board-kanban', 'Board: Kanban', 'Items that move through a small number of stages, such as tasks, leads or job applicants.'],
     ['chart-bars-with-line', 'Chart: Bars with a line', 'A report that compares each monthly total with a plan or a target in the same unit, such as revenue against budget.'],
@@ -59,6 +61,15 @@
     ['sign-in-email', 'Sign in: Email', 'A sign-in with an email address and a password.'],
   ];
   const main = document.querySelector('main');
+  // One entry of the gallery: its link, its heading, and the 3 frames of its page.
+  const add = (file, heading, title, note) => {
+    const section = main.appendChild(document.createElement('section'));
+    section.className = 'sketch-stack';
+    section.innerHTML = `<h3><a href="${file}">${heading}</a> <span class="sketch-muted">${file}</span></h3>`
+      + note
+      + `<div class="sketch-row" style="align-items:start">${[390, 820, 1280].map(w =>
+        `<div class="frame" style="--w:${w}"><iframe data-src="${file}" title="${title} at ${w} px" loading="lazy"></iframe></div>`).join('')}</div>`;
+  };
   let group;
   for (const [name, title, bestFor] of pages) {
     const [screen, variant] = title.split(': ');
@@ -68,13 +79,184 @@
     }
     const category = screen.toLowerCase().replaceAll(' ', '-');
     const template = name.slice(category.length + 1);
-    const file = `../templates/${category}/${template}.html`;
-    const section = main.appendChild(document.createElement('section'));
-    section.className = 'sketch-stack';
-    section.innerHTML = `<h3><a href="${file}">${variant}</a> <span class="sketch-muted">${file}</span></h3>`
-      + `<p>Best for: ${bestFor}</p>`
-      + `<div class="sketch-row" style="align-items:start">${[390, 820, 1280].map(w =>
-        `<div class="frame" style="--w:${w}"><iframe data-src="${file}" title="${title} at ${w} px" loading="lazy"></iframe></div>`).join('')}</div>`;
+    add(`../templates/${category}/${template}/sketch.html`, variant, title, `<p>Best for: ${bestFor}</p>`);
+  }
+  // Each flow: its folder name, its title and its sides. A flow page opens on its first state.
+  const flows = [
+    ['support/support-chat', 'Support chat', 'A support chat inside a product, with the customer side and the agent side of one conversation.', [['customer', 'Customer side'], ['agent', 'Agent side']]],
+  ];
+  main.appendChild(document.createElement('h2')).textContent = 'Flows';
+  main.lastChild.id = 'flows';
+  main.appendChild(document.createElement('p')).textContent = `${flows.length} flow in 1 category. Each side of a flow is one page at flows/<category>/<name>/<side>.html.`;
+  for (const [name, title, bestFor, sides] of flows) {
+    for (const [side, label] of sides) {
+      add(`../flows/${name}/${side}.html`, `${title}: ${label}`, `${title}: ${label}`, `<p>Best for: ${bestFor}</p>`);
+    }
+  }
+  // Each pattern: its folder name and its title. A frame shows the base sketch.
+  const patterns = [
+    ['account/email-code-signup', 'Sign-up, workspace creation and first-run onboarding'],
+    ['account/live-preview-signup', 'Sign-up and first-run onboarding'],
+    ['account/oauth-consent', 'OAuth consent'],
+    ['account/passkey-sign-in', 'Passkey sign-in'],
+    ['account/step-up-check', 'Step-up check'],
+    ['account/two-step-sign-in', 'Two-step sign-in'],
+    ['account/waitlist', 'Waitlist'],
+    ['agents/new-agent', 'Create an agent with an avatar'],
+    ['analytics/account-list', 'Account list card'],
+    ['analytics/balance-card', 'Balance card'],
+    ['analytics/breakdown-table', 'Breakdown table with shares'],
+    ['analytics/dashboard-grid', 'Dashboard grid'],
+    ['analytics/day-grid-scroller', 'Day grid scroller'],
+    ['analytics/earnings-estimate-slider', 'Earnings estimate slider'],
+    ['analytics/flow-chart', 'Flow chart'],
+    ['analytics/range-brush', 'Range brush under a chart'],
+    ['analytics/report-controls', 'Filter bar with range and direction'],
+    ['analytics/summary-card', 'Summary card'],
+    ['analytics/table-summary-graphs', 'Table summary graphs'],
+    ['analytics/time-chart', 'Chart over time'],
+    ['analytics/usage-meter', 'Usage meter'],
+    ['analytics/usage-overview', 'Credit account'],
+    ['analytics/written-insights', 'Written insights'],
+    ['communication/accepted-answer', 'Accepted answer'],
+    ['communication/answer-excerpt', 'Answer excerpt'],
+    ['communication/answered-mark', 'Answered mark'],
+    ['communication/app-in-a-chat', 'App in a chat: inline app card'],
+    ['communication/assistant', 'Assistant'],
+    ['communication/channel-thread-panel', 'Channel thread panel'],
+    ['communication/comment-row', 'Comment row'],
+    ['communication/comment-sort', 'Comment sort'],
+    ['communication/comment-thread', 'Comment thread'],
+    ['communication/conversation-pane', 'direct-message: direct messages'],
+    ['communication/forum', 'Forum'],
+    ['communication/message-box', 'Message box'],
+    ['communication/messenger', 'Messenger'],
+    ['communication/reaction-bar', 'Reaction bar'],
+    ['communication/reply-list', 'Replies in one level'],
+    ['communication/reply-tree', 'Reply tree'],
+    ['communication/sticky-thread-head', 'Sticky thread head'],
+    ['communication/support-widget', 'Support widget'],
+    ['communication/thread-card', 'Thread card'],
+    ['communication/thread-closed-note', 'Note of a closed thread'],
+    ['communication/voice-message', 'Voice message and recording'],
+    ['communication/vote-control', 'Vote control'],
+    ['data/bulk-action-bar', 'Bulk action bar'],
+    ['data/card-strips', 'record: card strips'],
+    ['data/catalog', 'Catalog views'],
+    ['data/date-range-picker', 'Date range picker'],
+    ['data/document-library', 'Document library'],
+    ['data/document-match', 'Document match'],
+    ['data/edit-dialog', 'Edit dialog'],
+    ['data/empty-state', 'Empty state'],
+    ['data/fact-cards', 'Fact cards'],
+    ['data/filter-bar', 'Transaction filters'],
+    ['data/filterable-list', 'Filterable list'],
+    ['data/form-add-rows', 'Form add rows'],
+    ['data/kanban', 'Kanban'],
+    ['data/leaderboard', 'Leaderboard'],
+    ['data/list-with-pane', 'List with pane'],
+    ['data/new-item', 'New item'],
+    ['data/ranked-groups', 'Ranked groups'],
+    ['data/record-page', 'Account page'],
+    ['data/record-summary', 'Product page'],
+    ['data/record-table', 'Accounts table'],
+    ['data/sort-heads', 'Sort heads'],
+    ['data/table-cell-edit', 'Transaction table'],
+    ['data/table-pager', 'Table pager'],
+    ['data/table-view-menus', 'Table view menus'],
+    ['data/wide-grid', 'Wide grid'],
+    ['docs/api-code-examples', 'API code examples'],
+    ['docs/api-endpoint-reference', 'API endpoint reference'],
+    ['docs/api-navigation', 'API navigation'],
+    ['docs/docs-header', 'Docs header'],
+    ['docs/help-center-home', 'Help center home'],
+    ['layouts/app-frame', 'App frame'],
+    ['layouts/focus-page', 'Focus page'],
+    ['marketing/alternating-feature-bands', 'Alternating feature bands'],
+    ['marketing/article-card-carousel', 'Article card carousel'],
+    ['marketing/benefit-summary-grid', 'Benefit summary grid'],
+    ['marketing/closing-call-to-action', 'Closing call to action'],
+    ['marketing/customer-logo-strip', 'Customer logo strip'],
+    ['marketing/customer-story-carousel', 'Customer story carousel'],
+    ['marketing/editorial-article', 'Editorial article'],
+    ['marketing/editorial-index', 'Editorial index'],
+    ['marketing/feature-card-grid', 'Feature card grid'],
+    ['marketing/feature-preview', 'Feature preview switcher'],
+    ['marketing/inline-film-controls', 'Inline film controls'],
+    ['marketing/paired-service-offer', 'Paired service offer'],
+    ['marketing/press-card-grid', 'Press card grid'],
+    ['marketing/pricing-feature-matrix', 'Pricing feature matrix'],
+    ['marketing/pricing-plan-columns', 'Pricing plan columns'],
+    ['marketing/product-preview-hero', 'Product preview hero'],
+    ['marketing/question-accordion', 'Question accordion'],
+    ['marketing/scene-hero', 'Scene hero'],
+    ['marketing/service-price-list', 'Service price list'],
+    ['marketing/split-product-hero', 'Split product hero'],
+    ['marketing/trust-evidence-strip', 'Trust evidence strip'],
+    ['marketing/vertical-feature-story', 'Vertical feature story'],
+    ['marketing/volume-rate-table', 'Volume rate table'],
+    ['navigation/account-menu', 'User menu'],
+    ['navigation/action-menu', 'Move money menu'],
+    ['navigation/action-row', 'Action row with a More menu'],
+    ['navigation/bottom-sheet', 'Bottom sheet'],
+    ['navigation/channel-threads', 'Channel threads'],
+    ['navigation/editorial-header', 'Editorial header'],
+    ['navigation/global-search', 'Global search'],
+    ['navigation/product-switcher', 'Product switcher'],
+    ['navigation/side-list', 'Side list'],
+    ['navigation/sidebar-bookmarks', 'Sidebar bookmarks'],
+    ['navigation/site-directory-footer', 'Site directory footer'],
+    ['navigation/site-mega-menu', 'Site mega menu'],
+    ['navigation/swipe-back', 'Swipe back'],
+    ['navigation/top-bar', 'Top bar'],
+    ['notices/cookie-consent-bar', 'Cookie consent bar'],
+    ['notices/full-page-notice', 'Full-page notice'],
+    ['notices/inline-notice', 'Inline notice'],
+    ['notifications/follow-menu', 'Follow menu with alert levels'],
+    ['notifications/subscribe-popover', 'Subscribe popover with channels'],
+    ['notifications/updates-panel', 'Updates panel'],
+    ['onboarding/coachmark-tip', 'Coachmark tip'],
+    ['onboarding/explainer-dialog', 'Split explainer dialog'],
+    ['onboarding/feature-banner', 'Feature banner'],
+    ['onboarding/feature-intro-benefits', 'Feature intro with benefits'],
+    ['onboarding/feature-intro-steps', 'Feature intro with steps'],
+    ['onboarding/feature-tour', 'Invoicing tour'],
+    ['onboarding/path-choice-cards', 'Path choice cards'],
+    ['onboarding/referral-page', 'Referral page'],
+    ['onboarding/setup-steps-card', 'Setup steps card'],
+    ['onboarding/starter-tiles', 'Starter tiles'],
+    ['onboarding/team-setup-steps', 'Team spend setup'],
+    ['pickers/method-choice', 'Add funds methods'],
+    ['pickers/option-row-cards', 'Option row cards'],
+    ['pickers/record-picker', 'Record picker'],
+    ['pickers/rule-start-dialog', 'Transfer rule dialog'],
+    ['profile/character-builder', 'Avatar builder'],
+    ['profile/member-profile', 'Member profile'],
+    ['profile/profile-card', 'Profile card'],
+    ['settings/account-rule', 'Account rule'],
+    ['settings/add-ons', 'Marketplace'],
+    ['settings/audit-log', 'Audit log'],
+    ['settings/change-password', 'Change password'],
+    ['settings/coverage-status', 'Coverage status'],
+    ['settings/fact-rows', 'Editable facts'],
+    ['settings/integrations', 'Integrations'],
+    ['settings/label-table', 'Label table'],
+    ['settings/members-list', 'Members list'],
+    ['settings/notification-settings', 'Notification settings by channel'],
+    ['settings/passkey-setup', 'Passkey setup'],
+    ['settings/plans-and-billing', 'Plans & billing'],
+    ['settings/recovery-codes', 'Recovery codes'],
+    ['settings/rule-list', 'Spend policies'],
+    ['settings/settings', 'Settings'],
+    ['settings/sign-in-methods', 'Sign-in methods'],
+    ['settings/theme-switch-preview-cards', 'Theme switch with preview cards'],
+    ['settings/two-step-setup', 'Two-step sign-in setup'],
+  ];
+  main.appendChild(document.createElement('h2')).textContent = 'Patterns';
+  main.lastChild.id = 'patterns';
+  main.appendChild(document.createElement('p')).textContent = `${patterns.length} patterns. Each one is a part of a page at patterns/<category>/<name>/sketch.html. A pattern with variations has more sketches in its folder.`;
+  for (const [name, title] of patterns) {
+    add(`../patterns/${name}/sketch.html`, title, title, '');
   }
   // A file:// frame refuses script access, so each frame reloads with the gallery's theme.
   const root = document.documentElement, frames = document.querySelectorAll('iframe');

@@ -16,7 +16,7 @@ import unittest
 
 
 ROOT = pathlib.Path(__file__).parents[1]
-LIBRARY = ROOT / "library"
+PATTERNS = ROOT / "patterns"
 ED = "ed6b164"
 
 KIT = re.compile(r'<script[^>]*src=["\']\.\./\.\./\.\./assets/sketch\.js["\']\s*></script>')
@@ -94,10 +94,11 @@ class NoLostHandlersTest(unittest.TestCase):
         if subprocess.run(["git", "cat-file", "-e", ED], capture_output=True).returncode != 0:
             self.skipTest("git history of ed6b164 is not available here")
         missing = []
-        for pattern_md in sorted(LIBRARY.glob("*/*/pattern.md")):
+        for pattern_md in sorted(PATTERNS.glob("*/*/pattern.md")):
             if not re.search(r"^## Variations\s*$", pattern_md.read_text(encoding="utf-8"), re.M):
                 continue
-            pattern = str(pattern_md.parent.relative_to(ROOT))
+            # The ids of this test are the paths that the patterns had under library/.
+            pattern = f"library/{pattern_md.parent.relative_to(PATTERNS)}"
             originals = ed6b164_texts(pattern)
             if not originals:
                 continue  # the pattern did not exist at ed6b164, so it has no handlers to keep

@@ -6,7 +6,7 @@ import unittest
 
 
 ROOT = pathlib.Path(__file__).parents[1]
-LIBRARY = ROOT / "library"
+PATTERNS = ROOT / "patterns"
 SCRIPT = ROOT / "scripts" / "check_library.py"
 
 
@@ -91,7 +91,7 @@ class NoCrossVariationLinksTest(unittest.TestCase):
     """A variation file has no way to a state of another variation."""
 
     def test_no_rendered_link_reaches_another_variation(self):
-        self.assertEqual([], cross_variation_links(LIBRARY))
+        self.assertEqual([], cross_variation_links(PATTERNS))
 
     def test_a_rendered_link_to_another_variation_is_flagged(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -74,21 +74,21 @@ class LibraryCheckTests(unittest.TestCase):
     def test_rejects_an_unknown_category_in_a_patterns_entry(self):
         with tempfile.TemporaryDirectory() as directory:
             repo = pathlib.Path(directory)
-            (repo / "library" / "data").mkdir(parents=True)
+            (repo / "patterns" / "data").mkdir(parents=True)
             (repo / "templates").mkdir()
             (repo / "templates" / "sample.html").write_text(
                 "<!-- Patterns: dtaa/catalog -->", encoding="utf-8")
-            findings = self.module.check_names(repo / "library")
+            findings = self.module.check_names(repo / "patterns")
         self.assertTrue(any("unknown name dtaa/catalog" in finding for finding in findings))
 
     def test_rejects_an_unknown_pattern_in_a_patterns_entry(self):
         with tempfile.TemporaryDirectory() as directory:
             repo = pathlib.Path(directory)
-            (repo / "library" / "data").mkdir(parents=True)
+            (repo / "patterns" / "data").mkdir(parents=True)
             (repo / "templates").mkdir()
             (repo / "templates" / "sample.html").write_text(
                 "<!-- Patterns: content/not-a-pattern -->", encoding="utf-8")
-            findings = self.module.check_names(repo / "library")
+            findings = self.module.check_names(repo / "patterns")
         self.assertTrue(any("unknown name content/not-a-pattern" in finding for finding in findings))
 
     def test_name_check_uses_the_supplied_root(self):
@@ -103,11 +103,11 @@ class LibraryCheckTests(unittest.TestCase):
     def test_rejects_a_malformed_patterns_entry(self):
         with tempfile.TemporaryDirectory() as directory:
             repo = pathlib.Path(directory)
-            (repo / "library" / "data").mkdir(parents=True)
+            (repo / "patterns" / "data").mkdir(parents=True)
             (repo / "templates").mkdir()
             (repo / "templates" / "sample.html").write_text(
                 "<!-- Patterns: data/catalog2 -->", encoding="utf-8")
-            findings = self.module.check_names(repo / "library")
+            findings = self.module.check_names(repo / "patterns")
         self.assertTrue(any("unknown name data/catalog2" in finding for finding in findings))
 
     def test_rejects_an_unknown_name_in_a_library_sketch(self):
@@ -122,11 +122,11 @@ class LibraryCheckTests(unittest.TestCase):
     def test_rejects_an_unknown_name_in_references(self):
         with tempfile.TemporaryDirectory() as directory:
             repo = pathlib.Path(directory)
-            (repo / "library" / "data").mkdir(parents=True)
+            (repo / "patterns" / "data").mkdir(parents=True)
             (repo / "references").mkdir()
             (repo / "references" / "sample.md").write_text(
                 "<!-- Patterns: data/missing-pattern -->", encoding="utf-8")
-            findings = self.module.check_names(repo / "library")
+            findings = self.module.check_names(repo / "patterns")
         self.assertTrue(any("unknown name data/missing-pattern" in finding for finding in findings))
 
     def test_allows_a_slash_pair_with_an_unknown_category(self):
@@ -145,45 +145,45 @@ class LibraryCheckTests(unittest.TestCase):
             (repo / "scripts" / "name_map.json").write_text(
                 json.dumps({"library": {"old/sample": "data/sample"}, "templates": {}}),
                 encoding="utf-8")
-            (repo / "library" / "data" / "sample").mkdir(parents=True)
-            (repo / "library" / "data" / "sample" / "pattern.md").write_text(
+            (repo / "patterns" / "data" / "sample").mkdir(parents=True)
+            (repo / "patterns" / "data" / "sample" / "pattern.md").write_text(
                 "Related: `old/sample` shows a count.\n", encoding="utf-8")
-            mapped = self.module.check_names(repo / "library")
+            mapped = self.module.check_names(repo / "patterns")
             self.assertFalse(any("old/sample" in finding for finding in mapped))
-            (repo / "library" / "data" / "sample" / "pattern.md").write_text(
+            (repo / "patterns" / "data" / "sample" / "pattern.md").write_text(
                 "Related: `data/nothing` shows a count.\n", encoding="utf-8")
-            unmapped = self.module.check_names(repo / "library")
+            unmapped = self.module.check_names(repo / "patterns")
             self.assertTrue(any("unknown name data/nothing" in finding for finding in unmapped))
 
     def test_rejects_a_backticked_name_with_an_unknown_category_in_a_related_line(self):
         with tempfile.TemporaryDirectory() as directory:
             repo = pathlib.Path(directory)
-            (repo / "library" / "data" / "sample").mkdir(parents=True)
-            (repo / "library" / "data" / "sample" / "pattern.md").write_text(
+            (repo / "patterns" / "data" / "sample").mkdir(parents=True)
+            (repo / "patterns" / "data" / "sample" / "pattern.md").write_text(
                 "Related: `zzz/none` and `chat/chat-list` show a count.\n",
                 encoding="utf-8")
-            findings = self.module.check_names(repo / "library")
+            findings = self.module.check_names(repo / "patterns")
         self.assertTrue(any("unknown name zzz/none" in finding for finding in findings))
         self.assertTrue(any("unknown name chat/chat-list" in finding for finding in findings))
 
     def test_rejects_a_patterns_entry_with_an_underscore(self):
         with tempfile.TemporaryDirectory() as directory:
             repo = pathlib.Path(directory)
-            (repo / "library" / "data").mkdir(parents=True)
+            (repo / "patterns" / "data").mkdir(parents=True)
             (repo / "templates").mkdir()
             (repo / "templates" / "sample.html").write_text(
                 "<!-- Patterns: data/catalog_typo -->", encoding="utf-8")
-            findings = self.module.check_names(repo / "library")
+            findings = self.module.check_names(repo / "patterns")
         self.assertTrue(any("unknown name data/catalog_typo" in finding for finding in findings))
 
     def test_rejects_a_patterns_entry_with_two_slashes(self):
         with tempfile.TemporaryDirectory() as directory:
             repo = pathlib.Path(directory)
-            (repo / "library" / "data").mkdir(parents=True)
+            (repo / "patterns" / "data").mkdir(parents=True)
             (repo / "templates").mkdir()
             (repo / "templates" / "sample.html").write_text(
                 "<!-- Patterns: data/catalog/extra -->", encoding="utf-8")
-            findings = self.module.check_names(repo / "library")
+            findings = self.module.check_names(repo / "patterns")
         self.assertTrue(any("unknown name data/catalog/extra" in finding for finding in findings))
 
     def test_rejects_a_pattern_annotation_with_an_underscore(self):
@@ -207,32 +207,32 @@ class LibraryCheckTests(unittest.TestCase):
     def test_rejects_a_related_reference_with_an_underscore(self):
         with tempfile.TemporaryDirectory() as directory:
             repo = pathlib.Path(directory)
-            (repo / "library" / "data").mkdir(parents=True)
-            (repo / "library" / "data" / "sample").mkdir()
-            (repo / "library" / "data" / "sample" / "pattern.md").write_text(
+            (repo / "patterns" / "data").mkdir(parents=True)
+            (repo / "patterns" / "data" / "sample").mkdir()
+            (repo / "patterns" / "data" / "sample" / "pattern.md").write_text(
                 "Related: `data/catalog_typo` shows a count.\n", encoding="utf-8")
-            findings = self.module.check_names(repo / "library")
+            findings = self.module.check_names(repo / "patterns")
         self.assertTrue(any("unknown name data/catalog_typo" in finding for finding in findings))
 
     def test_rejects_a_related_reference_with_two_slashes(self):
         with tempfile.TemporaryDirectory() as directory:
             repo = pathlib.Path(directory)
-            (repo / "library" / "data").mkdir(parents=True)
-            (repo / "library" / "data" / "sample").mkdir()
-            (repo / "library" / "data" / "sample" / "pattern.md").write_text(
+            (repo / "patterns" / "data").mkdir(parents=True)
+            (repo / "patterns" / "data" / "sample").mkdir()
+            (repo / "patterns" / "data" / "sample" / "pattern.md").write_text(
                 "Related: `data/catalog/extra` shows a count.\n", encoding="utf-8")
-            findings = self.module.check_names(repo / "library")
+            findings = self.module.check_names(repo / "patterns")
         self.assertTrue(any("unknown name data/catalog/extra" in finding for finding in findings))
 
     def test_rejects_a_backticked_word_without_a_slash_in_a_related_line(self):
         with tempfile.TemporaryDirectory() as directory:
             repo = pathlib.Path(directory)
-            (repo / "library" / "data").mkdir(parents=True)
-            (repo / "library" / "data" / "sample").mkdir()
-            (repo / "library" / "data" / "sample" / "pattern.md").write_text(
+            (repo / "patterns" / "data").mkdir(parents=True)
+            (repo / "patterns" / "data" / "sample").mkdir()
+            (repo / "patterns" / "data" / "sample" / "pattern.md").write_text(
                 "Related: `data/empty-state` holds the forms, and this page uses `ghost-rows`.\n",
                 encoding="utf-8")
-            findings = self.module.check_names(repo / "library")
+            findings = self.module.check_names(repo / "patterns")
         self.assertTrue(any("unknown name data/empty-state" in finding for finding in findings))
         self.assertTrue(any("unknown name ghost-rows" in finding for finding in findings))
 
@@ -359,11 +359,11 @@ class LibraryCheckTests(unittest.TestCase):
     def test_rejects_a_patterns_entry_with_a_plus_suffix(self):
         with tempfile.TemporaryDirectory() as directory:
             repo = pathlib.Path(directory)
-            (repo / "library" / "navigation" / "account-menu").mkdir(parents=True)
+            (repo / "patterns" / "navigation" / "account-menu").mkdir(parents=True)
             (repo / "templates").mkdir()
             (repo / "templates" / "sample.html").write_text(
                 "<!-- Patterns: navigation/account-menu+typo -->", encoding="utf-8")
-            findings = self.module.check_names(repo / "library")
+            findings = self.module.check_names(repo / "patterns")
         self.assertTrue(any("unknown name navigation/account-menu+typo" in finding for finding in findings))
 
     def test_rejects_a_pattern_annotation_without_a_category(self):
@@ -379,7 +379,7 @@ class LibraryCheckTests(unittest.TestCase):
     def test_rejects_a_parent_segment_in_a_name(self):
         with tempfile.TemporaryDirectory() as directory:
             outer = pathlib.Path(directory)
-            root = outer / "library"
+            root = outer / "patterns"
             (root / "data" / "sample").mkdir(parents=True)
             (outer / "etc").mkdir()
             (root / "data" / "sample" / "sketch.html").write_text(
@@ -390,27 +390,141 @@ class LibraryCheckTests(unittest.TestCase):
     def test_rejects_a_related_entry_with_a_plus_suffix(self):
         with tempfile.TemporaryDirectory() as directory:
             repo = pathlib.Path(directory)
-            (repo / "library" / "navigation" / "account-menu").mkdir(parents=True)
-            (repo / "library" / "navigation" / "account-menu" / "pattern.md").write_text(
+            (repo / "patterns" / "navigation" / "account-menu").mkdir(parents=True)
+            (repo / "patterns" / "navigation" / "account-menu" / "pattern.md").write_text(
                 "Related: `navigation/account-menu+typo` shows a count.\n", encoding="utf-8")
-            findings = self.module.check_names(repo / "library")
+            findings = self.module.check_names(repo / "patterns")
         self.assertTrue(any("unknown name navigation/account-menu+typo" in finding for finding in findings))
 
     def test_rejects_a_related_entry_without_a_category(self):
         with tempfile.TemporaryDirectory() as directory:
             repo = pathlib.Path(directory)
-            (repo / "library" / "communication" / "comment-thread").mkdir(parents=True)
-            (repo / "library" / "communication" / "comment-thread" / "pattern.md").write_text(
+            (repo / "patterns" / "communication" / "comment-thread").mkdir(parents=True)
+            (repo / "patterns" / "communication" / "comment-thread" / "pattern.md").write_text(
                 "Related: `comment-comment-thread` shows a count.\n", encoding="utf-8")
-            findings = self.module.check_names(repo / "library")
+            findings = self.module.check_names(repo / "patterns")
         self.assertTrue(any("unknown name comment-comment-thread" in finding for finding in findings))
 
     def test_rejects_a_patterns_comment_with_a_word_without_a_slash(self):
         with tempfile.TemporaryDirectory() as directory:
             repo = pathlib.Path(directory)
-            (repo / "library" / "data" / "catalog").mkdir(parents=True)
+            (repo / "patterns" / "data" / "catalog").mkdir(parents=True)
             (repo / "templates").mkdir()
             (repo / "templates" / "sample.html").write_text(
                 "<!-- Patterns: data/catalog, comment-comment-thread -->", encoding="utf-8")
-            findings = self.module.check_names(repo / "library")
+            findings = self.module.check_names(repo / "patterns")
         self.assertTrue(any("unknown name comment-comment-thread" in finding for finding in findings))
+
+
+STATE_PAGE = '<!doctype html><section data-state="first"></section><section data-state="second"></section>'
+
+
+class RootLayoutTests(unittest.TestCase):
+    """The checks of the templates root and the flows root."""
+
+    def setUp(self):
+        self.module = load_module()
+
+    def write(self, repo, name, text):
+        path = repo / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+
+    def make_flow(self, repo, record="`side.html` `first` `second`", side_record="`first` `second`"):
+        self.write(repo, "flows/support/chat/flow.md", record)
+        self.write(repo, "flows/support/chat/side.html", STATE_PAGE)
+        if side_record is not None:
+            self.write(repo, "flows/support/chat/side.md", side_record)
+
+    def test_accepts_a_template_folder_with_one_sketch(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo = pathlib.Path(directory)
+            self.write(repo, "templates/board/kanban/sketch.html", "<title>x</title>")
+            self.assertEqual(self.module.check_template_folders(repo / "templates"), [])
+
+    def test_rejects_a_template_that_is_a_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo = pathlib.Path(directory)
+            self.write(repo, "templates/board/kanban.html", "<title>x</title>")
+            findings = self.module.check_template_folders(repo / "templates")
+        self.assertTrue(any("a template is a folder" in finding for finding in findings))
+
+    def test_rejects_a_template_folder_with_no_sketch(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo = pathlib.Path(directory)
+            self.write(repo, "templates/board/kanban/page.html", "<title>x</title>")
+            findings = self.module.check_template_folders(repo / "templates")
+        self.assertTrue(any("kanban: no sketch.html" in finding for finding in findings))
+
+    def test_accepts_a_flow_that_names_each_side_and_state(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo = pathlib.Path(directory)
+            self.make_flow(repo)
+            self.assertEqual(self.module.check_flows(repo / "flows"), [])
+
+    def test_rejects_a_flow_with_no_record(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo = pathlib.Path(directory)
+            self.write(repo, "flows/support/chat/side.html", STATE_PAGE)
+            findings = self.module.check_flows(repo / "flows")
+        self.assertTrue(any("no flow.md" in finding for finding in findings))
+
+    def test_rejects_a_flow_that_does_not_name_a_state(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo = pathlib.Path(directory)
+            self.make_flow(repo, record="`side.html` `first`")
+            findings = self.module.check_flows(repo / "flows")
+        self.assertTrue(any("flow.md does not name state second" in finding for finding in findings))
+
+    def test_rejects_a_flow_that_does_not_name_a_side(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo = pathlib.Path(directory)
+            self.make_flow(repo, record="`first` `second`")
+            findings = self.module.check_flows(repo / "flows")
+        self.assertTrue(any("flow.md does not name side.html" in finding for finding in findings))
+
+    def test_rejects_a_side_record_that_does_not_name_a_state(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo = pathlib.Path(directory)
+            self.make_flow(repo, side_record="`first`")
+            findings = self.module.check_flows(repo / "flows")
+        self.assertTrue(any("side.md does not name state second" in finding for finding in findings))
+
+    def test_rejects_a_side_with_no_record(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo = pathlib.Path(directory)
+            self.make_flow(repo, side_record=None)
+            findings = self.module.check_flows(repo / "flows")
+        self.assertTrue(any("side.html has no side.md" in finding for finding in findings))
+
+    def test_a_name_of_a_template_or_a_flow_is_known(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo = pathlib.Path(directory)
+            (repo / "patterns" / "data").mkdir(parents=True)
+            (repo / "templates" / "board" / "kanban").mkdir(parents=True)
+            (repo / "flows" / "support" / "chat").mkdir(parents=True)
+            name_map = {"library": {}, "templates": {}}
+            self.assertTrue(self.module.known_name("board/kanban", name_map, repo / "patterns"))
+            self.assertTrue(self.module.known_name("support/chat", name_map, repo / "patterns"))
+            self.assertFalse(self.module.known_name("board/missing", name_map, repo / "patterns"))
+
+    def test_the_svg_namespace_is_not_a_web_address(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory) / "page.html"
+            path.write_text("document.createElementNS('http://www.w3.org/2000/svg', 'svg')", encoding="utf-8")
+            self.assertEqual(self.module.check_file(path), [])
+            path.write_text("see http://example.org/page", encoding="utf-8")
+            self.assertTrue(any("web address" in finding for finding in self.module.check_file(path)))
+
+    def test_a_count_is_not_a_name(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo = pathlib.Path(directory)
+            (repo / "patterns" / "data").mkdir(parents=True)
+            self.write(repo, "flows/support/chat/side.html", "<span>0/0</span> <span>data/missing</span>")
+            findings = self.module.check_names(repo / "patterns")
+        self.assertFalse(any("0/0" in finding for finding in findings))
+        self.assertTrue(any("data/missing" in finding for finding in findings))
+
+
+if __name__ == "__main__":
+    unittest.main()

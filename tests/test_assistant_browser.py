@@ -18,7 +18,7 @@ except ImportError:
     sync_playwright = None
 
 ROOT = pathlib.Path(__file__).parents[1]
-SKETCH = (ROOT / "library" / "communication" / "assistant" / "sketch.html").as_uri()
+SKETCH = (ROOT / "patterns" / "communication" / "assistant" / "sketch.html").as_uri()
 ANSWER = "41 orders came in this week. 3 orders wait for a payment."
 REQUIRED = os.environ.get("REQUIRE_BROWSER_TESTS") == "1"
 
