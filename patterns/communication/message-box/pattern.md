@@ -80,7 +80,7 @@ The sketch uses immediate changes, estimated at 0 ms, with no delay or easing. N
 
 - Keep the draft above its controls inside one outline. Keep tiles above the draft they support.
 - Form `dictating` is optional. It converts speech into editable text before the person sends it.
-- The sketch retains the message area from `templates/conversation/with-side-panel.html`. Navigation and the side panel are outside this pattern.
+- The sketch retains the message area from `templates/conversation/with-side-panel/sketch.html`. Navigation and the side panel are outside this pattern.
 - The sketch has no conversation content. A product can place it below a chat, comment thread, or support reply.
 - Sending, attachments, dictation, and Retry are local simulations. They perform no external action.
 - The send simulation succeeds after 1.5 seconds. This delay is not an animation value.
