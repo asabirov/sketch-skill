@@ -3,7 +3,7 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a reader of the home of a publication sees the newest story first and finds the other stories by section and by topic.
 Row opens: a new page. A story opens its article, and a topic opens its list of stories.
-Related: `marketing/article-card-carousel` is the row of stories of one section. `marketing/editorial-article` is the page of one story. `communication/forum-list` is a feed of cards by topic in an app. `account/waitlist` takes an email address in the same way. `navigation/editorial-header` and `navigation/editorial-header` open from the bar of the page.
+Related: `marketing/article-card-carousel` is the row of stories of one section. `marketing/editorial-article` is the page of one story. `communication/forum` is a feed of cards by topic in an app. `account/waitlist` takes an email address in the same way. `navigation/editorial-header` and `navigation/editorial-header` open from the bar of the page.
 
 The home of a publication. The lead story and 4 smaller stories are at the top. Sections with a title, the feature stories and a grid of all topics follow.
 

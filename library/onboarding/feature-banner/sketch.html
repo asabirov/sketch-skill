@@ -5,11 +5,11 @@
   Related: onboarding/coachmark-tip points at one new part of a screen, and this banner presents a feature with its own action. onboarding/feature-intro-steps and onboarding/feature-intro-benefits take the full page before the first use. notifications/updates-panel lists all the news below the bell.
   The banner is one framed box between the title of the page and its content. The left part has a heading, 2 lines of text and one filled button. The right part is a picture of the feature.
   The close button is at the top right corner of the box. After the close, the content of the page moves up into the room of the banner.
-  The close shows where the feature stays: the box gets small and goes into the "Create card" button of the title, and that button gives one short push.
+  The close is one fold: the inside of the box fades, then the empty box closes from its bottom edge up to its top edge, and the content of the page moves up with that edge.
   Transition values, from transitions.json. The capture did not click the close button, so each value is the designer's choice. estimated.
-  - closed, the box: transform and opacity, 360 ms, cubic-bezier(0.4, 0, 1, 1). The box keeps its full ink for the first 60% of the time.
-  - closed, the content of the page: transform, 320 ms after 140 ms, cubic-bezier(0.23, 1, 0.32, 1).
-  - closed, the button of the title: transform to 112% and back, 240 ms after 320 ms, ease-out.
+  - closed, the inside of the box: opacity, 100 ms, cubic-bezier(0.4, 0, 1, 1).
+  - closed, the box: height, 300 ms after 60 ms, cubic-bezier(0, 0, 0.2, 1). Its frame fades in the last 30% of that time (opacity).
+  - closed, the content of the page: it follows the bottom edge of the box, so it has the same 300 ms after 60 ms.
   With reduced motion, the box goes at once.
   No value in this file is a design-system token.
 -->
@@ -23,7 +23,7 @@
   [data-sketch] .sketch-button.soft { background: var(--sketch-wash); color: var(--sketch-ink); border-color: transparent; border-radius: 22px 20px 23px 19px / 20px 23px 19px 22px; }
   [data-sketch] .sketch-button.soft:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
   /* New component: sketch-banner. A box with a heading, a text, one button, a picture and a close button. */
-  [data-sketch] .sketch-banner { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); padding: 0; overflow: hidden; transform-origin: 0 0; background: var(--sketch-page); }
+  [data-sketch] .sketch-banner { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; min-height: 0; padding: 0; overflow: hidden; }
   [data-sketch] .sketch-banner > .text { display: grid; gap: 12px; justify-items: start; padding: 24px; }
   [data-sketch] .sketch-banner > .text > * { margin: 0; }
   [data-sketch] .sketch-banner > .text > h2 { padding-right: 44px; font-size: 18px; font-weight: 500; }
@@ -58,38 +58,35 @@
 </template>
 
 <script>
-  // The values of transitions.json: the box goes into the button of the title, the content moves up, and the button gives one push.
-  const fly = { duration: 360, delay: 0, easing: 'cubic-bezier(0.4, 0, 1, 1)' };
-  const rise = { duration: 320, delay: 140, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' };
-  const land = { duration: 240, delay: 320, easing: 'ease-out' };
+  // The values of transitions.json: the inside of the box fades, then the box closes up to its top edge, and the content follows it.
+  const fade = { duration: 100, delay: 0, easing: 'cubic-bezier(0.4, 0, 1, 1)' };
+  const fold = { duration: 300, delay: 60, easing: 'cubic-bezier(0, 0, 0.2, 1)' };
   window.__sketchTransitions = [
-    { label: 'closed', element: 'banner', property: 'transform', ...fly, measurement: 'estimated' },
-    { label: 'closed', element: 'banner', property: 'opacity', ...fly, measurement: 'estimated' },
-    { label: 'closed', element: 'content of the page', property: 'transform', ...rise, measurement: 'estimated' },
-    { label: 'closed', element: 'button of the title', property: 'transform', ...land, measurement: 'estimated' },
+    { label: 'closed', element: 'inside of the banner', property: 'opacity', ...fade, measurement: 'estimated' },
+    { label: 'closed', element: 'banner', property: 'height', ...fold, measurement: 'estimated' },
+    { label: 'closed', element: 'banner', property: 'opacity', ...fold, measurement: 'estimated' },
   ];
   const still = matchMedia('(prefers-reduced-motion: reduce)');
 
   function close_banner(section) {
-    const banner = section.querySelector('[data-banner]'), content = section.querySelector('[data-content]'), target = section.querySelector('[data-feature-button]');
+    const banner = section.querySelector('[data-banner]'), content = section.querySelector('[data-content]');
     const end = () => {
       banner.hidden = true;
       /* The focus goes to the content, because the close button is gone. */
-      content.focus();
+      content.focus({ preventScroll: true });
     };
     if (still.matches || !banner.animate) { end(); return; }
-    /* The box keeps its room until the content is in its new place. So the page changes its layout one time, with no jump. */
-    const from = banner.getBoundingClientRect(), to = target.getBoundingClientRect();
-    const room = content.getBoundingClientRect().top - from.top;
     banner.style.pointerEvents = 'none';
-    const gone = banner.animate([
-      { transform: 'none', opacity: 1 },
-      { opacity: 1, offset: 0.6 },
-      { transform: `translate(${to.left - from.left}px, ${to.top - from.top}px) scale(${to.width / from.width}, ${to.height / from.height})`, opacity: 0 },
-    ], { ...fly, fill: 'forwards' });
-    target.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.12)' }, { transform: 'scale(1)' }], land);
-    const moved = content.animate([{ transform: 'none' }, { transform: `translateY(${-room}px)` }], { ...rise, fill: 'forwards' });
-    moved.finished.then(() => { end(); moved.cancel(); gone.cancel(); });
+    /* The content also takes back the gap below the box, so it is in its last place when the box goes. The page has no jump at the end. */
+    const gap = parseFloat(getComputedStyle(banner.parentElement).rowGap) || 0;
+    const inside = [...banner.querySelectorAll(':scope > :is(.text, .picture, .close)')].map(part => part.animate([{ opacity: 1 }, { opacity: 0 }], { ...fade, fill: 'forwards' }));
+    const closed = banner.animate([
+      { height: `${banner.offsetHeight}px`, opacity: 1 },
+      { opacity: 1, offset: 0.7 },
+      { height: '0px', opacity: 0 },
+    ], { ...fold, fill: 'forwards' });
+    const risen = content.animate([{ marginTop: '0px' }, { marginTop: `${-gap}px` }], { ...fold, fill: 'forwards' });
+    closed.finished.then(() => { end(); [closed, risen, ...inside].forEach(part => part.cancel()); banner.style.pointerEvents = ''; });
   }
 
   function fill(section) {

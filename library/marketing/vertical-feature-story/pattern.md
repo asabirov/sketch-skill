@@ -3,7 +3,7 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a visitor of a public product page follows a short story of 3 or 4 product scenes while the visitor scrolls.
 Row opens: no rows. A scene holds one preview and one sentence, and it holds no records.
-Related: `marketing/alternating-feature-bands` puts the text beside each picture. `marketing/feature-preview` shows the steps of one task in one place. `communication/doom-scrolling-feed` is a list of events in an app.
+Related: `marketing/alternating-feature-bands` puts the text beside each picture. `marketing/feature-preview` shows the steps of one task in one place.
 
 The scenes are in one column in the middle of the page, directly below the hero. Each scene is one preview and one sentence.
 

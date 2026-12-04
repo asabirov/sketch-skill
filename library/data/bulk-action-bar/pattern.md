@@ -3,7 +3,7 @@
 Captured: 2026-11-26, from public pictures
 Best for: a work tool where a person gives many records of a list the same change, such as a status, an owner or a date, in one step, and then goes on with the same records.
 Row opens: on the record's own page. The source frames show no row that opens. This is the designer's choice: the record number is a link, and a check box at the start of the row selects the row.
-Related: `pickers/record-picker` selects many records in a phone sheet for one action. `data/sort-heads` and `data/wide-grid` are tables that can take this bar.
+Related: `pickers/record-picker` selects many records in a sheet or a dialog for one action. `data/sort-heads` and `data/wide-grid` are tables that can take this bar.
 
 ## States
 

@@ -40,4 +40,4 @@ Related: `settings/sign-in-methods` is the page that starts the check. `account/
 - The window keeps one size in `loading`, `code`, `wrong-code` and `backup-code`. The line for the error keeps its room, so no part moves when the error shows.
 - In the sketch, the code 000-000 is the wrong code. Each other code is correct.
 - Local components: `sketch-input code` is the code field. `sketch-spinner` is the loading mark. `sketch-button quiet` is the add button of the page. `sketch-button soft` is "Cancel". `sketch-link` is each link to another way.
-- Parts of the source that the sketch leaves out: the page behind the window, which `settings/sign-in-methods` owns, and the assistant button at the corner of the page, which `communication/assistant-dock` owns.
+- Parts of the source that the sketch leaves out: the page behind the window, which `settings/sign-in-methods` owns, and the assistant button at the corner of the page, which `communication/assistant` owns.

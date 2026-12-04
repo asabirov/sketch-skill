@@ -3,7 +3,7 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a product family where one account can pay for more than one product, and an admin checks which plans are active, what each costs, and which other product can start.
 Row opens: on the record's own page. The capture did not click Manage, so this value is the designer's reading of its arrow.
-Related: the template `pricing/plans` compares the plans of one product before a purchase. `settings/settings` is the settings page that holds this page. `settings/connected-apps` lists outside apps with their state.
+Related: the template `pricing/plans` compares the plans of one product before a purchase. `settings/settings` is the settings page that holds this page.
 
 ## States
 

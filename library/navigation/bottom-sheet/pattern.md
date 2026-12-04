@@ -1,21 +1,22 @@
 # Bottom sheet
 
 Captured: 2026-11-20, recorded by an agent
-Best for: a phone app shows a short set of choices over the screen, and the person goes back to the screen with one move.
+Best for: a phone app shows a short set of choices over the screen, such as the menu of the account, and the person goes back to the screen with one move. On a tablet and a large screen, the same menu opens beside the foot of a narrow side rail.
 Row opens: no rows. The content of the sheet is not part of this pattern.
-Related: `navigation/bottom-sheet` opens at half of the screen height and can become tall. `navigation/bottom-sheet` has no scrim, and its closed sheet shows a handle. `pickers/record-picker` and `communication/create-an-agent` put content in this sheet.
+Related: `navigation/bottom-sheet` opens at half of the screen height and can become tall. `navigation/bottom-sheet` has no scrim, and its closed sheet shows a handle. `pickers/record-picker` and `agents/new-agent` put content in this sheet.
 
 ## States
 
-- `closed`: the screen with a Menu button at the bottom. No sheet shows. A plain box stands for the screen. Opens on: Close, a press outside the sheet, Escape, or the release of a long drag.
-- `open`: a sheet covers the whole screen. It has a grab handle, a title and a Close button. A list of choices stands for its content. The screen behind is dimmed and takes no input. Opens on: tap on the Menu button.
-- `dragging`: the sheet is under the finger, lower than its open position. The dimmed screen does not change. Opens on: a drag down that starts on the head of the sheet.
+- `closed`: on a phone, the screen with the avatar of the person at the bottom. From 600 px, a narrow rail stands at the left of the screen. The rail has 2 sample links at the top. At its foot it has a plus button, an apps button and the avatar. No menu shows. A plain box stands for the screen. Opens on: Close, a press outside the menu, Escape, or the release of a long drag.
+- `open`: on a phone, a sheet covers the whole screen. It has a grab handle, a head and a Close button. The head names the account: the avatar, the name and the plan. Then comes the menu: 4 rows, a thin line, and 2 rows. Each row has an icon and a name. One row has a count at its right end, and one row has its current value there. The last row is Sign out. The screen behind is dimmed and takes no input. From 600 px, the same menu is a framed box of 300 px beside the foot of the rail, and its bottom edge is level with the avatar. It has no grab handle, no Close button and no scrim, and the avatar has a fill. Opens on: tap on the avatar.
+- `dragging`: on a phone, the sheet is under the finger, lower than its open position. The dimmed screen does not change. From 600 px the menu has no drag, so this state shows the open menu. Opens on: a drag down that starts on the head of the sheet.
 
 ## Transitions
 
-- `closed` to `open`. Trigger: tap on the Menu button. Moves: the sheet rises from below the screen, with the animation `directory-enter`. 520 ms, linear(0 0%, 0.009 1.05%, 0.035 2.1%, 0.141 4.4%, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017 18.6%, 1.077 20.5%, 1.121 22.4%, 1.149 24.3%, 1.159 25.7%, 1.163 27.1%, 1.161 28.5%, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991 47.05%, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1 100%). measured.
+- `closed` to `open`. Trigger: tap on the avatar. Moves: the sheet rises from below the screen, with the animation `directory-enter`. 520 ms, linear(0 0%, 0.009 1.05%, 0.035 2.1%, 0.141 4.4%, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017 18.6%, 1.077 20.5%, 1.121 22.4%, 1.149 24.3%, 1.159 25.7%, 1.163 27.1%, 1.161 28.5%, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991 47.05%, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1 100%). measured.
 - `closed` to `open`. Trigger: the same tap. Moves: the scrim shows, with the animation `scrim-enter`. 120 ms, cubic-bezier(0.23, 1, 0.32, 1). measured.
-- `open` to `closed`. Trigger: tap on Close, a press outside the sheet, or Escape. Moves: the sheet leaves at once, and the scrim fades out with the animation `scrim-exit`. 120 ms, cubic-bezier(0.23, 1, 0.32, 1). measured.
+- `closed` to `open`, from 600 px. Trigger: a click on the avatar at the foot of the rail. Moves: the menu shows (opacity). 120 ms, cubic-bezier(0.23, 1, 0.32, 1). estimated. The duration and the curve are the values of the scrim.
+- `open` to `closed`. Trigger: tap on Close, a press outside the sheet, or Escape. Moves: the sheet leaves at once, and the scrim fades out with the animation `scrim-exit`. 120 ms, cubic-bezier(0.23, 1, 0.32, 1). measured. From 600 px the menu goes at once.
 - `open` to `dragging`. Trigger: a drag down on the head of the sheet. Moves: the sheet, by the distance of the finger. This move has no duration.
 - `dragging` to `open`. Trigger: a release before one third of the sheet height. Moves: the `transform` of the sheet, back to the open position. 520 ms, the same `linear()` spring. measured.
 - `dragging` to `closed`. Trigger: a release after one third of the sheet height. A flick also closes the sheet, if it is longer than 24 px and faster than 0.5 px in a millisecond. Moves: the `transform` of the sheet, to below the screen. 520 ms, the same `linear()` spring. Then the scrim fades out in 120 ms. measured.
@@ -24,19 +25,21 @@ Related: `navigation/bottom-sheet` opens at half of the screen height and can be
 
 - Tall content: the sheet covers the whole screen. Its content scrolls inside the sheet.
 - Drag on the content: only the head of the sheet starts the drag. Thus a drag on the content scrolls the content.
-- Keyboard: Escape closes the sheet, and Tab stays in the sheet.
-- Wide screen: from 736 px, the source shows the sheet as a dialog in the centre, with no grab handle.
+- Keyboard: Escape closes the sheet, and Tab stays in the sheet. On a phone, the focus goes to the Close button when the sheet opens. From 600 px it goes to the first row of the menu. After a close, the focus goes back to the avatar.
+- Wide screen: from 600 px the menu opens beside the foot of the side rail, as the owner's picture of the tablet and large-screen form shows. The avatar stays in view beside the menu, so the person sees what opened it. The menu is not taller than the window, and its rows scroll inside it. For a different content, from 736 px the source shows the sheet as a dialog in the centre, with no grab handle.
+- Long name: the name in the head of the menu wraps.
 - Reduced motion: the source plays none of these animations. The sheet and the scrim show at once.
 - Empty, error and slow network: the source shows no such state for the sheet.
 
 ## Notes
 
-- The sheet is a holder. Put a menu, a list or a form in it. `pickers/record-picker` and `communication/create-an-agent` use it.
+- The sheet is a holder. Put a menu, a list or a form in it. `pickers/record-picker` and `agents/new-agent` use it.
 - Keep the three ways to close: the Close button, the press outside and the drag. Each one fits a different grip of the phone.
 - Keep the drag under the finger with no delay. The person can then stop and let the sheet go back.
 - The spring moves the sheet 16% past its end position and then back. Keep one such curve for the sheet and for each screen change.
-- The sketch leaves out the rows of the source menu, their count badge and the account button of the screen behind. Only that app needs them.
-- The content of the sheet is not part of this pattern. The sketch draws an example list of choices, and the screen behind as a plain box. The owner asked in round `rev_0461b7890abe` that the sheet open on the whole screen and show example content.
+- In round r10 the owner asked for a menu in the sheet, and for the form of a tablet and a large screen. So the sample content is the menu of an account, and the avatar of the person opens it. The rows, the count and the names are sample content. The rail and its buttons are not part of this pattern. `layouts/app-frame` draws the frame of an app.
+- A bottom sheet is for a thumb. On a wide screen the pointer is near the rail, so the menu opens there and covers only a small part of the screen. Thus it needs no scrim.
+- The content of the sheet is not part of this pattern. The sketch draws a menu as example content, and the screen behind as a plain box. The owner asked in round `rev_0461b7890abe` that the sheet open on the whole screen and show example content.
 
 ## Variations
 
@@ -182,7 +185,7 @@ The 5 states below are the same sheet with the search field below the title. Use
 - The search field is at the bottom, where the thumb reaches it. It stays in view while the rows scroll.
 - One action button on each row is the shortest way to the result. The person does not open the record first.
 - The chips are one choice. "All" takes the filter away. Use the same sheet with other content for other records.
-- The sketch draws people as sample records. The source lists the assistants of that app, with their pictures and marks. The marks are in `communication/chat-list`.
+- The sketch draws people as sample records. The source lists the assistants of that app, with their pictures and marks. The marks are in `communication/messenger`.
 - The screen behind the sheet is not part of this pattern. The sketch draws it as a plain box.
 - The search field is the first control below the title. Use this layout when the sheet is a dialog on a wide screen, where no thumb must reach the field.
 - The designer drew the 5 states with the search field below the title. The source keeps the search field at the bottom of the sheet.

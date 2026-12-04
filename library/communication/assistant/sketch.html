@@ -1,0 +1,544 @@
+<!doctype html>
+<!--
+  Best for: a business tool with an assistant that answers questions about the person's own data and does commands. One conversation shows as a full page for long work, and as a small window on each other page for a short question.
+  Row opens: on the record's own page. A row of the past conversations opens that conversation on the page of the assistant, in the place of the open one.
+  Related: communication/message-box is the field where the person writes. layouts/app-frame holds the assistant button on each page and the link to the page of the assistant. communication/support-widget is a window where a person of the support team answers.
+  One flow: the page, the past conversations and the small window are one assistant with one conversation. The address names the state, and the page script draws the one assistant for that state. So a question, its answer and the history stay the same from state to state.
+  Transition values, from transitions.json:
+  - A question: the message of the person settles with the kit motion layout, and the send button plays the kit motion push.
+  - An answer: each step of the work and each block of the answer settle with the kit motion layout. Each word of the answer comes in with the kit motion open.
+  - The past conversations show with the kit motion open and go with the kit motion close. The frame of the question field changes with border-color 200 ms, ease-in-out. measured.
+  - The small window opens with opacity 200 ms, ease, and transform 200 ms, ease. The assistant button gets smaller with transform 400 ms, cubic-bezier(0.5, 0, 0.3, 1). measured.
+  - Minimise plays the kit motion dismiss. The change between the page and the window plays the kit motion layout.
+  - The mark of a step that runs is still. The owner removed the loop, and the mark now settles with the kit motion layout once.
+  New components, for a later kit issue: sketch-chip soft, sketch-badge soft, sketch-icon-button soft, sketch-input-group with sketch-addon. Glyphs: prompt, collapse, expand, history, arrow-up, stop, document, chart.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assistant</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<script>
+  window.sketchGlyphs = {
+    prompt: 'M5 8l4 4-4 4M12 17h7',
+    collapse: 'M20 4l-6 6M14 5v5h5M4 20l6-6M10 19v-5H5',
+    expand: 'M14 5h5v5M19 5l-6 6M10 19H5v-5M5 19l6-6',
+    history: 'M4 5v4h4M4.600 9a8 8 0 1 1-0.600 3M12 8v4l3 2',
+    'arrow-up': 'M12 19V5M6 11l6-6 6 6',
+    stop: 'M7 7h10v10H7z',
+    document: 'M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5',
+    chart: 'M4 20V5M4 20h16M8 16v-4M12 16V9M16 16v-6',
+  };
+</script>
+<style>
+  /* New component: sketch-badge soft. A small status word on a wash, with no outline. */
+  [data-sketch] .sketch-badge.soft { border-color: transparent; background: var(--sketch-wash); font-size: 12px; font-weight: 400; }
+  /* New component: sketch-icon-button soft. A small round icon button with a wash. Its target is 44 px. */
+  [data-sketch] .sketch-icon-button.soft { position: relative; width: 32px; height: 32px; border-radius: 50%; background: var(--sketch-wash); }
+  [data-sketch] .sketch-icon-button.soft::after { content: ""; position: absolute; inset: -6px; }
+  [data-sketch] .sketch-icon-button.soft:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+  [data-sketch] .sketch-icon-button.soft .sketch-icon { width: 16px; height: 16px; }
+  /* New component: sketch-input-group. One field frame that holds an input, with a sketch-addon before it. */
+  [data-sketch] .sketch-input-group { display: flex; align-items: center; min-height: 44px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 24px 22px 25px 21px / 22px 25px 21px 24px; color: var(--sketch-ink); }
+  [data-sketch] .sketch-input-group > .sketch-input { flex: 1; min-width: 0; min-height: 40px; padding: 10px 12px; border: 0; }
+  [data-sketch] .sketch-input-group > .sketch-input:focus-visible { outline: 0; }
+  [data-sketch] .sketch-input-group:focus-within { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
+  [data-sketch] .sketch-addon { display: inline-grid; place-items: center; align-self: stretch; flex: none; min-width: 44px; padding: 0 4px 0 14px; background: none; border: 0; border-radius: 24px 0 0 24px; color: var(--sketch-muted); cursor: pointer; }
+  [data-sketch] .sketch-addon:hover { background: var(--sketch-wash); }
+  [data-sketch] .sketch-input-group > .sketch-icon-button.soft { margin-right: 6px; }
+  /* New component: sketch-chip soft. A chip with a wash and no outline, for an example question that one click sends. */
+  [data-sketch] .sketch-chip.soft { border-color: transparent; background: var(--sketch-wash); font-size: 14px; }
+  [data-sketch] .sketch-chip.soft:hover { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+  [data-sketch] .sketch-chip.soft .sketch-icon { width: 16px; height: 16px; }
+
+  /* The assistant is one surface. As a page it fills the screen. As a window it lies at the bottom right, over a page of the product. */
+  [data-sketch] .assistant_surface { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100dvh; }
+  [data-sketch] .assistant_surface > .assistant_bar { grid-row: 1; grid-column: 1 / -1; }
+  [data-sketch] .assistant_surface > :is(.assistant_anchor, .assistant_body) { grid-row: 2; grid-column: 1; }
+  /* On a narrow screen the past conversations are a popover. This anchor has no height, and the popover hangs from the top of the body. */
+  [data-sketch] .assistant_anchor { position: relative; z-index: 3; height: 0; }
+  [data-sketch] .assistant_bar { position: relative; gap: 4px; padding: 8px 16px; }
+  [data-sketch] .assistant_bar strong { margin-left: 4px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 1 auto; min-width: 0; }
+  [data-sketch] .assistant_bar .sketch-badge { margin-right: 4px; }
+  [data-sketch] .assistant_body { display: grid; gap: 16px; width: 100%; max-width: 752px; min-height: 0; margin: 0 auto; padding: 0 16px 24px; }
+  /* An empty conversation: the heading, the field and the examples stand in the middle of the page. */
+  [data-sketch] [data-mode="start"] .assistant_body { align-content: center; justify-items: center; gap: 20px; max-width: 920px; padding-bottom: 96px; text-align: center; }
+  [data-sketch] [data-mode="start"] .assistant_field { width: min(560px, 100%); }
+  [data-sketch] .assistant_body h1 { margin: 0; font-weight: 500; }
+  [data-sketch] .assistant_body p { margin: 0; }
+  [data-sketch] .assistant_starts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  /* A conversation with a message reads from the top. The messages scroll, and the field stays at the foot. */
+  [data-sketch] [data-mode="talk"] .assistant_body { grid-template-rows: minmax(0, 1fr) auto; }
+  [data-sketch] .assistant_thread { display: grid; align-content: start; gap: 16px; min-height: 0; padding: 8px 4px; overflow: hidden auto; }
+  [data-sketch] .assistant_asked { justify-self: end; max-width: 85%; padding: 8px 12px; border-radius: var(--sketch-wobble); background: var(--sketch-wash); overflow-wrap: anywhere; }
+  [data-sketch] .assistant_answer { display: grid; gap: 12px; justify-items: start; min-width: 0; }
+  [data-sketch] .assistant_answer > :is(.sketch-table-box, .sketch-placeholder) { width: 100%; }
+  [data-sketch] .assistant_answer .sketch-table td:last-child, [data-sketch] .assistant_answer .sketch-table th:last-child { margin-left: auto; text-align: right; font-variant-numeric: tabular-nums; }
+  /* The steps of the work. A done step has a check, the step that runs has a still mark, and a failed step has a cross. */
+  [data-sketch] .assistant_steps { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; color: var(--sketch-muted); }
+  [data-sketch] .assistant_steps li { display: flex; align-items: center; gap: 8px; }
+  [data-sketch] .assistant_steps .sketch-icon { width: 16px; height: 16px; }
+  [data-sketch] .assistant_steps li[data-now] { color: var(--sketch-ink); }
+  [data-sketch] .assistant_wait { flex: none; width: 8px; height: 8px; margin: 4px; border-radius: 50%; background: var(--sketch-ink); }
+  [data-sketch] .assistant_caret { display: inline-block; width: 7px; height: 1em; margin-left: 3px; vertical-align: text-bottom; background: var(--sketch-ink); }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .assistant_field { transition: border-color 200ms ease-in-out; }
+  }
+  /* An error names what failed and at which step, says what is safe, and gives 2 ways on. */
+  [data-sketch] .assistant_error { display: grid; gap: 12px; justify-items: start; width: 100%; padding: 16px; border: calc(var(--sketch-stroke) * 2) solid var(--sketch-ink); border-radius: var(--sketch-wobble); }
+  [data-sketch] .assistant_error strong { display: flex; align-items: center; gap: 8px; font-size: 16px; }
+  /* The question field has a muted frame at rest and a dark frame with the focus. */
+  [data-sketch] .assistant_field { width: 100%; border-color: var(--sketch-muted); }
+  [data-sketch] .assistant_field:focus-within { border-color: var(--sketch-ink); outline: 0; }
+  /* The past conversations: a small list below the history button, over the page. */
+  [data-sketch] .sketch-frame.assistant_history { position: absolute; top: -4px; left: 8px; z-index: 3; display: grid; width: min(340px, calc(100vw - 16px)); }
+  [data-sketch] .assistant_history > .sketch-outline path { fill: var(--sketch-page); }
+  [data-sketch] .assistant_search { display: flex; align-items: center; gap: 8px; margin: 2px 2px 0; padding: 0 12px; border-bottom: 1px solid var(--sketch-wash); color: var(--sketch-muted); }
+  [data-sketch] .assistant_search .sketch-icon { width: 16px; height: 16px; }
+  [data-sketch] .assistant_search input { flex: 1; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; color: var(--sketch-ink); }
+  [data-sketch] .assistant_search input:focus-visible { outline: 0; }
+  [data-sketch] .assistant_search:focus-within { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: -3px; border-radius: var(--sketch-wobble); }
+  [data-sketch] .assistant_rows { display: grid; max-height: min(280px, 50dvh); margin: 0; padding: 4px; overflow-y: auto; list-style: none; }
+  [data-sketch] .assistant_row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 4px 8px; border: 0; border-radius: var(--sketch-wobble); background: none; text-align: left; cursor: pointer; }
+  [data-sketch] .assistant_row:hover, [data-sketch] .assistant_row[aria-current] { background: var(--sketch-wash); }
+  [data-sketch] .assistant_row > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  [data-sketch] .assistant_row > time { flex: none; color: var(--sketch-muted); font-size: 13px; }
+  [data-sketch] .assistant_none { padding: 12px 14px; color: var(--sketch-muted); }
+  [data-sketch] .assistant_bar [aria-expanded="true"] { background: var(--sketch-wash); }
+  /* A wide page (1000 px and more): the past conversations stay in the popover of the history button, and the column of the conversation is wider than on a phone, up to 840 px, and centred. */
+  @media (min-width: 1000px) {
+    [data-sketch] [data-surface="page"] .assistant_body { max-width: 840px; padding: 0 32px 24px; }
+    [data-sketch] [data-surface="page"][data-mode="start"] .assistant_body { max-width: 840px; }
+    [data-sketch] [data-surface="page"][data-mode="start"] .assistant_field { width: min(720px, 100%); }
+  }
+  /* The small window and the assistant button. On a phone, the window takes the width of the screen. */
+  [data-sketch] .assistant_launcher { position: fixed; right: 16px; bottom: 16px; width: 52px; height: 52px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 16px; background: var(--sketch-page); }
+  [data-sketch] [data-surface="page"] .assistant_surface > .sketch-outline { display: none; }
+  [data-sketch] [data-surface="window"] .assistant_surface { position: fixed; right: 8px; bottom: 8px; z-index: 2; width: min(400px, calc(100vw - 16px)); height: min(600px, calc(100dvh - 16px)); transform-origin: bottom right; }
+  [data-sketch] [data-surface="window"] .assistant_surface > .sketch-outline path { fill: var(--sketch-page); }
+  [data-sketch] [data-surface="window"] .assistant_bar { padding: 8px 8px 8px 16px; }
+  [data-sketch] [data-surface="window"] .assistant_body { padding: 0 12px 12px; }
+  [data-sketch] [data-surface="window"][data-mode="start"] .assistant_body { align-content: end; justify-items: start; gap: 12px; padding: 0 12px 12px; text-align: left; }
+  [data-sketch] [data-surface="window"][data-mode="start"] .assistant_body h1 { font-size: 16px; letter-spacing: 0; }
+  [data-sketch] [data-surface="window"][data-mode="start"] .assistant_body > :is(h1, p) { padding: 0 8px; }
+  [data-sketch] [data-surface="window"][data-mode="start"] .assistant_field { order: 1; width: 100%; }
+  [data-sketch] [data-surface="window"][data-mode="start"] .assistant_starts { display: grid; justify-items: start; padding: 0 8px; }
+  [data-sketch] [data-surface="window"] .assistant_starts .sketch-chip { height: auto; text-align: left; }
+</style>
+<body data-sketch>
+<!-- Each marker is one state, and the address names it: #empty, #thinking and so on. The page script draws the one assistant below for the state in the address. -->
+<div data-state="empty"></div>
+<div data-state="thinking"></div>
+<div data-state="answering"></div>
+<div data-state="answered"></div>
+<div data-state="error"></div>
+<div data-state="long"></div>
+<div data-state="history"></div>
+<div data-state="history-filtered"></div>
+<div data-state="history-empty"></div>
+<div data-state="launcher"></div>
+<div data-state="window"></div>
+<div data-state="window-conversation"></div>
+
+<div class="assistant" id="assistant" data-surface="page" data-mode="start">
+  <!-- A page of the product. It shows behind the assistant button and behind the small window. -->
+  <main class="sketch-main" data-part="product" hidden><h1>Orders</h1><div class="sketch-placeholder" style="min-height:320px">Page of the product</div></main>
+  <button type="button" class="sketch-icon-button assistant_launcher" aria-label="Open the assistant" data-part="launcher" data-open-window hidden><i data-glyph="prompt"></i></button>
+
+  <section class="sketch-frame assistant_surface" aria-label="Assistant" data-part="surface">
+    <header class="sketch-row assistant_bar">
+      <button type="button" class="sketch-icon-button" aria-label="Past conversations" aria-expanded="false" aria-controls="assistant_history" data-part="history_button" data-history><i data-glyph="history"></i></button>
+      <button type="button" class="sketch-icon-button" aria-label="New conversation" data-part="new_button" data-new hidden><i data-icon="plus"></i></button>
+      <strong data-part="title" hidden>New conversation</strong>
+      <span class="sketch-spacer"></span>
+      <span class="sketch-badge soft">Beta</span>
+      <button type="button" class="sketch-icon-button" aria-label="Make the page a window" data-part="to_window" data-swap><i data-glyph="collapse"></i></button>
+      <button type="button" class="sketch-icon-button" aria-label="Open as a page" data-part="to_page" data-swap hidden><i data-glyph="expand"></i></button>
+      <button type="button" class="sketch-icon-button" aria-label="Minimise" data-part="minimise" data-minimise hidden><i data-icon="minus"></i></button>
+    </header>
+    <div class="assistant_anchor">
+      <!-- The past conversations. The list is drawn by the page script, so a new conversation shows in it. -->
+      <div class="sketch-frame assistant_history" id="assistant_history" role="dialog" aria-label="Past conversations" data-part="history" hidden>
+        <label class="assistant_search"><i data-icon="search"></i><input type="search" placeholder="Search past conversations" aria-label="Search past conversations" data-part="search"></label>
+        <ul class="assistant_rows" aria-label="Past conversations" data-part="rows"></ul>
+        <p class="assistant_none" role="status" data-part="none" hidden></p>
+      </div>
+    </div>
+    <div class="assistant_body">
+      <h1 data-part="heading">Where do you want to start?</h1>
+      <!-- The conversation. The page script adds each question and each answer here. -->
+      <div class="assistant_thread" aria-live="polite" aria-label="Conversation" data-part="thread" hidden></div>
+      <form class="sketch-input-group assistant_field" data-part="field">
+        <button type="button" class="sketch-addon" aria-label="Attach a file" data-sketch-toast="Opens the file window of the system (sample)"><i data-icon="plus"></i></button>
+        <input class="sketch-input" type="text" aria-label="Question or command" placeholder="Ask a question or give a command" autocomplete="off" data-part="input">
+        <button type="button" class="sketch-icon-button soft" aria-label="Send" data-part="send" data-ask><i data-glyph="arrow-up"></i></button>
+        <button type="button" class="sketch-icon-button soft" aria-label="Stop the answer" data-part="stop" data-stop hidden><i data-glyph="stop"></i></button>
+      </form>
+      <p class="sketch-muted" id="assistant_hint" data-part="hint">Try one of these examples:</p>
+      <!-- The example questions. A click sends one at once. The last one fails the first time, so the sketch shows the error. -->
+      <div class="assistant_starts" role="group" aria-labelledby="assistant_hint" data-part="starts">
+        <button type="button" class="sketch-chip soft" data-sample="can"><i data-glyph="prompt"></i>Show what the assistant can do</button>
+        <button type="button" class="sketch-chip soft" data-sample="invoices"><i data-glyph="document"></i>Show unpaid invoices</button>
+        <button type="button" class="sketch-chip soft" data-sample="member"><i data-icon="user"></i>Add a team member</button>
+        <button type="button" class="sketch-chip soft" data-sample="compare"><i data-glyph="chart"></i>Compare the orders of 2 months</button>
+        <button type="button" class="sketch-chip soft" data-sample="report"><i data-icon="info"></i>Show the report for last week</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+(() => {
+  const app = document.getElementById('assistant');
+  const part = name => app.querySelector(`[data-part="${name}"]`);
+  const markers = [...document.querySelectorAll('[data-state]')];
+  const states = markers.map(marker => marker.dataset.state);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const thread = part('thread'), field = part('field'), input = part('input'), panel = part('history'), search_field = part('search'), surface_box = part('surface');
+  // The load times of the sketch. They stand for the work of the assistant, and they are no motion values.
+  const step_ms = 650, word_ms = 45;
+
+  // The sample answers. A real assistant reads the data of the person.
+  const samples = {
+    can: { steps: ['Read the question', 'Listed the data that the assistant can reach'], answer: 'The assistant answers questions about your orders, your invoices and your team. It also does commands, such as "Add a team member".' },
+    invoices: { steps: ['Read 214 invoices', 'Found 2 invoices with no payment', 'Added the totals'], answer: '2 invoices are unpaid. The total is 1,840.00.', table: [['INV-2041', 'Pine Street Cafe', '1,240.00'], ['INV-2038', 'North Dock Studio', '600.00']], action: 'Open the unpaid invoices' },
+    member: { steps: ['Read the question', 'Opened the team list'], answer: 'Give the name and the role of the new member.', action: 'Add a member' },
+    compare: { steps: ['Read the orders of May', 'Read the orders of April', 'Compared the 2 months'], answer: 'May has 212 orders, and April has 187 orders.', picture: 'A chart of the orders of May and April' },
+    report: { steps: ['Read the question', 'Opened the report of last week'], fail: 'The assistant did not get the report', fail_step: 'The report of last week gave no reply', answer: 'Last week had 52 orders and 3 returns.', picture: 'A chart of the orders of last week', action: 'Open the report' },
+    typed: { steps: ['Read the question', 'Searched your orders, your invoices and your team', 'Wrote the answer'], answer: 'This is a sample answer. A real answer uses the data of the person.' },
+  };
+  const make_turn = (question, name, status = 'answered') => ({ question, ...samples[name], status, step_at: samples[name].steps.length - 1, shown: 0, tries: 0 });
+  const past_conversations = () => [
+    { title: 'Orders that came in this week', when: 'Yesterday', turns: [{ ...make_turn('Show the orders that came in this week', 'typed'), answer: '41 orders came in this week. 3 orders wait for a payment.' }] },
+    { title: 'Add Tom Reyes to the team', when: '12 May', turns: [{ ...make_turn('Add Tom Reyes to the team', 'member'), answer: 'Tom Reyes is a member of the team with the role Sales.', action: 'Open the team' }] },
+    { title: 'Largest costs of the last quarter', when: '3 May', turns: [{ ...make_turn('Show the largest costs of the last quarter', 'typed'), answer: 'The 3 largest costs were rent, transport and packing.' }] },
+    { title: 'Invoice for the studio order', when: '28 April', turns: [{ ...make_turn('Find the invoice for the studio order', 'typed'), answer: 'The invoice INV-2038 is for the order of North Dock Studio.', action: 'Open the invoice' }] },
+  ];
+  const long_turns = () => [
+    make_turn('Show unpaid invoices', 'invoices'), make_turn('Add a team member', 'member'), make_turn('Compare the orders of May and April', 'compare'),
+    { ...make_turn('Who can see the invoices?', 'typed'), answer: 'Only the members with the role Finance can see the invoices.' },
+    { ...make_turn('Show the report for last week', 'report'), fail: '' },
+  ];
+
+  // The model: the conversations, the open one, the surface, and the open list of past conversations.
+  let conversations = [], open_one = { turns: [] }, surface = 'page', history_open = false, current = '', run = 0, timers = [];
+  const listed = () => conversations.filter(one => one.title.toLowerCase().includes(search_field.value.trim().toLowerCase()));
+  function state_of() {
+    if (surface === 'launcher') return 'launcher';
+    if (surface === 'window') return open_one.turns.length ? 'window-conversation' : 'window';
+    if (history_open) return !conversations.length ? 'history-empty' : search_field.value.trim() ? 'history-filtered' : 'history';
+    const last = open_one.turns.at(-1);
+    if (!last) return 'empty';
+    return last.status === 'answered' && open_one.turns.length > 3 ? 'long' : last.status;
+  }
+
+  // The kit motions. A motion that ends leaves no style on its element, also with reduced motion.
+  const play_motion = (element, name) => window.sketch.motion(element, name).then(() => {
+    element.sketchMotion?.cancel();
+    ['opacity', 'transform', 'translate'].forEach(property => element.style.removeProperty(property));
+  }).catch(() => {});
+  const wait = ms => new Promise(resolve => timers.push(setTimeout(resolve, ms)));
+  function stop_run() { run += 1; timers.forEach(clearTimeout); timers = []; }
+  const element = (tag, name, text) => { const made = document.createElement(tag); if (name) made.className = name; if (text != null) made.textContent = text; return made; };
+  const to_end = () => { thread.scrollTop = thread.scrollHeight; };
+
+  // One turn is the question of the person and the box of the answer. fill_answer draws the box for the status of the turn.
+  function add_turn(turn) {
+    turn.asked = element('p', 'assistant_asked', turn.question);
+    turn.box = element('div', 'assistant_answer');
+    thread.append(turn.asked, turn.box);
+    fill_answer(turn);
+  }
+  function steps_list(turn) {
+    const list = element('ol', 'assistant_steps');
+    list.setAttribute('aria-label', 'Steps of the work');
+    turn.steps.slice(0, turn.step_at + 1).forEach((step, index) => {
+      const row = element('li'), now = index === turn.step_at;
+      if (!now) row.innerHTML = '<i data-icon="check"></i>';
+      else if (turn.status === 'error') row.innerHTML = '<i data-icon="close"></i>';
+      else row.append(element('span', 'assistant_wait'));
+      if (now) row.dataset.now = '';
+      row.append(element('span', '', now && turn.status === 'error' ? turn.fail_step : step));
+      list.append(row);
+    });
+    return list;
+  }
+  function fill_answer(turn) {
+    const box = turn.box, words = turn.answer.split(' ');
+    box.replaceChildren();
+    box.toggleAttribute('aria-busy', turn.status === 'thinking' || turn.status === 'answering');
+    if (turn.status === 'thinking') box.append(steps_list(turn));
+    if (turn.status === 'answering') {
+      turn.text = element('p', '', words.slice(0, turn.shown).join(' '));
+      turn.text.append(element('span', 'assistant_caret'));
+      box.append(turn.text);
+    }
+    if (turn.status === 'answered') {
+      if (turn.stopped) {
+        if (turn.shown) box.append(element('p', '', words.slice(0, turn.shown).join(' ')));
+        box.append(element('p', 'sketch-muted', 'You stopped the answer.'));
+      } else {
+        box.append(element('p', '', words.join(' ')));
+      }
+      if (turn.table && !turn.stopped) {
+        const table = element('div', 'sketch-table-box');
+        table.innerHTML = '<table class="sketch-table"><thead><tr><th>Invoice</th><th>Customer</th><th>Amount</th></tr></thead><tbody></tbody></table>';
+        turn.table.forEach(cells => { const row = element('tr'); cells.forEach(cell => row.append(element('td', '', cell))); table.querySelector('tbody').append(row); });
+        box.append(table);
+      }
+      if (turn.picture && !turn.stopped) box.append(element('div', 'sketch-placeholder', turn.picture));
+      if (turn.action && !turn.stopped) { const action = element('button', 'sketch-button secondary', turn.action); action.type = 'button'; action.dataset.action = ''; box.append(action); }
+    }
+    if (turn.status === 'error') {
+      const error = element('div', 'assistant_error');
+      error.innerHTML = '<strong><i data-icon="warning"></i><span></span></strong>';
+      error.querySelector('span').textContent = turn.fail;
+      error.append(steps_list(turn), element('p', '', 'Your question is kept, and your data did not change.'));
+      if (turn === open_one.turns.at(-1)) {
+        const row = element('div', 'sketch-row');
+        row.innerHTML = '<button type="button" class="sketch-button" data-retry>Try again</button><button type="button" class="sketch-button secondary" data-edit>Change the question</button>';
+        error.append(row);
+      }
+      box.append(error);
+    }
+    initSketch();
+  }
+
+  // The assistant works on one turn: the steps show one after one, then the answer comes word by word, then its blocks settle.
+  async function work(turn) {
+    stop_run();
+    const mine = run, alive = () => mine === run;
+    turn.status = 'thinking'; turn.stopped = false; turn.shown = 0; turn.tries += 1;
+    for (turn.step_at = 0; turn.step_at < turn.steps.length; turn.step_at += 1) {
+      fill_answer(turn); show();
+      play_motion(turn.box.querySelector('li:last-child'), 'layout');
+      to_end();
+      await wait(step_ms);
+      if (!alive()) return;
+      if (turn.fail && turn.tries === 1 && turn.step_at === turn.steps.length - 1) {
+        turn.status = 'error';
+        fill_answer(turn); show();
+        play_motion(turn.box.firstElementChild, 'layout');
+        to_end();
+        return;
+      }
+    }
+    turn.step_at = turn.steps.length - 1;
+    turn.status = 'answering';
+    fill_answer(turn); show();
+    const words = turn.answer.split(' ');
+    // With reduced motion, the answer shows in one piece after one load time.
+    if (reduced.matches) { await wait(step_ms); if (!alive()) return; turn.shown = words.length; }
+    while (turn.shown < words.length) {
+      const word = element('span', '', (turn.shown ? ' ' : '') + words[turn.shown]);
+      turn.text.lastElementChild.before(word);
+      play_motion(word, 'open');
+      turn.shown += 1;
+      to_end();
+      await wait(word_ms);
+      if (!alive()) return;
+    }
+    turn.status = 'answered';
+    fill_answer(turn); show();
+    // The first child is the text, which is on the screen already. Each block after it settles in turn.
+    for (const block of [...turn.box.children].slice(1)) { play_motion(block, 'layout'); to_end(); await wait(120); if (!alive()) return; }
+    to_end();
+  }
+  function send(question, name = 'typed') {
+    if (!question.trim() || part('send').hidden) return;
+    const first = !open_one.turns.length, turn = make_turn(question.trim(), name, 'thinking');
+    if (first) { open_one.title = turn.question; open_one.when = 'Now'; conversations.unshift(open_one); }
+    // The buttons of an earlier error go, because the person asked a new question.
+    const before = open_one.turns.at(-1);
+    open_one.turns.push(turn);
+    if (before?.status === 'error') fill_answer(before);
+    input.value = '';
+    add_turn(turn);
+    show();
+    play_motion(turn.asked, 'layout');
+    if (first) play_motion(field, 'layout');
+    input.focus();
+    work(turn);
+  }
+  function stop_answer() {
+    const turn = open_one.turns.at(-1);
+    stop_run();
+    turn.status = 'answered'; turn.stopped = true;
+    fill_answer(turn); show();
+    input.focus();
+  }
+
+  // show draws each part that is not a message, for the state of the model. It also puts the state in the address.
+  function show() {
+    const state = state_of(), talk = open_one.turns.length > 0, last = open_one.turns.at(-1), page = surface === 'page';
+    const busy = last?.status === 'thinking' || last?.status === 'answering';
+    current = state;
+    markers.forEach(marker => { marker.hidden = marker.dataset.state !== state; });
+    if (location.hash.slice(1) !== state && (location.hash || state !== states[0])) location.hash = state;
+    app.dataset.surface = surface;
+    app.dataset.mode = talk ? 'talk' : 'start';
+    part('product').hidden = page;
+    part('launcher').hidden = surface !== 'launcher';
+    surface_box.hidden = surface === 'launcher';
+    ['heading', 'hint', 'starts'].forEach(name => { part(name).hidden = talk; });
+    thread.hidden = !talk;
+    part('history_button').hidden = !page;
+    part('new_button').hidden = !page || !talk;
+    part('title').hidden = page;
+    part('title').textContent = open_one.title || 'New conversation';
+    part('to_window').hidden = !page;
+    part('to_page').hidden = part('minimise').hidden = page;
+    part('send').hidden = busy;
+    part('stop').hidden = !busy;
+    panel.hidden = !history_open;
+    part('history_button').setAttribute('aria-expanded', history_open);
+    if (!panel.hidden) draw_rows();
+  }
+  function draw_rows() {
+    const rows = listed(), none = part('none');
+    part('rows').replaceChildren(...rows.map(one => {
+      const item = element('li'), row = element('button', 'assistant_row');
+      row.type = 'button';
+      row.conversation = one;
+      if (one === open_one) row.setAttribute('aria-current', 'true');
+      const when = element('time', '', one.when);
+      row.append(element('span', '', one.title), when);
+      item.append(row);
+      return item;
+    }));
+    part('rows').hidden = !rows.length;
+    none.hidden = rows.length > 0;
+    none.textContent = conversations.length ? 'No conversation has these words' : 'No recent conversations';
+  }
+  // A conversation that the person leaves is no more the one of this moment. An answer that did not end shows as stopped.
+  function leave_open_one() {
+    if (open_one.when === 'Now') open_one.when = 'Today';
+    const last = open_one.turns.at(-1);
+    if (last && (last.status === 'thinking' || last.status === 'answering')) { last.status = 'answered'; last.stopped = true; }
+  }
+  function draw_thread() { thread.replaceChildren(); open_one.turns.forEach(add_turn); }
+
+  // The past conversations open below their button. The Escape key, a click outside and a second click on the button close them.
+  function open_history() {
+    history_open = true;
+    show();
+    play_motion(panel, 'open');
+    search_field.focus();
+  }
+  async function close_history(focus_back = true) {
+    if (!history_open) return;
+    history_open = false;
+    part('history_button').setAttribute('aria-expanded', 'false');
+    await play_motion(panel, 'close');
+    search_field.value = '';
+    show();
+    if (focus_back) part('history_button').focus();
+  }
+  function open_conversation(one) {
+    stop_run();
+    if (one !== open_one) leave_open_one();
+    open_one = one;
+    history_open = false;
+    search_field.value = '';
+    draw_thread();
+    show();
+    play_motion(thread, 'layout');
+    to_end();
+    input.focus();
+  }
+
+  // The page and the small window are one surface with one conversation. The window opens with the measured values of transitions.json.
+  function swap_surface() {
+    surface = surface === 'page' ? 'window' : 'page';
+    history_open = false;
+    show();
+    play_motion(surface_box, 'layout');
+    to_end();
+    input.focus();
+  }
+  function open_window() {
+    const launcher = part('launcher');
+    surface = 'window';
+    show();
+    input.focus();
+    if (reduced.matches) return;
+    surface_box.animate([{ opacity: 0, transform: 'translateY(16px) scale(0.96)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: 'ease' });
+    launcher.hidden = false;
+    launcher.inert = true;
+    launcher.animate([{ transform: 'scale(1)' }, { transform: 'scale(0)' }], { duration: 400, easing: 'cubic-bezier(0.5, 0, 0.3, 1)' }).finished.then(() => { launcher.inert = false; launcher.hidden = surface !== 'launcher'; }).catch(() => {});
+  }
+  async function minimise() {
+    await play_motion(surface_box, 'dismiss');
+    surface = 'launcher';
+    show();
+    play_motion(part('launcher'), 'open');
+    part('launcher').focus();
+  }
+
+  // A state that opens from its address shows a sample at rest. It starts no load, so a reviewer sees the state for as long as needed.
+  function load(state) {
+    stop_run();
+    const invoices = status => { const turn = make_turn('Show unpaid invoices', 'invoices', status); return { title: turn.question, when: 'Now', turns: [turn] }; };
+    conversations = past_conversations();
+    open_one = { turns: [] };
+    surface = 'page'; history_open = false; search_field.value = ''; input.value = '';
+    if (['thinking', 'answering', 'answered', 'history', 'history-filtered', 'window-conversation'].includes(state)) {
+      open_one = invoices(['thinking', 'answering'].includes(state) ? state : 'answered');
+      const turn = open_one.turns[0];
+      turn.step_at = 1;
+      turn.shown = state === 'answering' ? 4 : turn.answer.split(' ').length;
+    }
+    if (state === 'error') { const turn = make_turn('Show the report for last week', 'report', 'error'); turn.tries = 1; open_one = { title: turn.question, when: 'Now', turns: [turn] }; }
+    if (state === 'long') open_one = { title: 'Show unpaid invoices', when: 'Now', turns: long_turns() };
+    open_one.turns.forEach(turn => { if (turn.status === 'answered') turn.shown = turn.answer.split(' ').length; });
+    if (open_one.turns.length) conversations.unshift(open_one);
+    if (state.startsWith('history')) history_open = true;
+    if (state === 'history-empty') conversations = [];
+    if (state === 'history-filtered') search_field.value = 'invoice';
+    if (state.startsWith('window')) surface = 'window';
+    if (state === 'launcher') surface = 'launcher';
+    draw_thread();
+    show();
+    to_end();
+    (history_open ? search_field : surface === 'launcher' ? part('launcher') : input).focus({ preventScroll: true });
+  }
+
+  app.addEventListener('click', event => {
+    const on = name => event.target.closest(`[data-${name}]`);
+    if (history_open && !panel.contains(event.target) && !on('history')) close_history(false);
+    if (on('sample')) send(on('sample').textContent, on('sample').dataset.sample);
+    else if (on('ask')) { play_motion(on('ask'), 'push'); send(input.value); }
+    else if (on('stop')) stop_answer();
+    else if (on('history')) { if (history_open) close_history(); else open_history(); }
+    else if (on('new')) { stop_run(); leave_open_one(); open_one = { turns: [] }; draw_thread(); show(); play_motion(field, 'layout'); input.focus(); }
+    else if (event.target.closest('.assistant_row')) open_conversation(event.target.closest('.assistant_row').conversation);
+    else if (on('swap')) swap_surface();
+    else if (on('minimise')) minimise();
+    else if (on('open-window')) open_window();
+    else if (on('retry')) work(open_one.turns.at(-1));
+    else if (on('edit')) { input.value = open_one.turns.at(-1).question; input.focus(); }
+    else if (on('action')) sketchToast(`${on('action').textContent} (sample)`, on('action'));
+  });
+  // A sandboxed frame does not send the submit event. So the send button and the Enter key call the same code.
+  field.addEventListener('submit', event => event.preventDefault());
+  app.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && event.target === input) { event.preventDefault(); send(input.value); }
+    if (event.key === 'Escape' && history_open) close_history();
+    else if (event.key === 'Escape' && surface === 'window') minimise();
+    // The Arrow Down key goes from the search field to the first conversation, and from one conversation to the next one. The Arrow Up key goes back.
+    if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && panel.contains(event.target)) {
+      const stops = [search_field, ...panel.querySelectorAll('.assistant_row')];
+      const next = stops[stops.indexOf(event.target) + (event.key === 'ArrowDown' ? 1 : -1)];
+      if (next) { event.preventDefault(); next.focus(); }
+    }
+  });
+  search_field.addEventListener('input', show);
+  // The address changed by the person, or by the Back button of the browser.
+  addEventListener('hashchange', () => { const state = location.hash.slice(1); if (state !== current) load(states.includes(state) ? state : states[0]); });
+  load(states.includes(location.hash.slice(1)) ? location.hash.slice(1) : states[0]);
+})();
+</script>
+</body>
+</html>

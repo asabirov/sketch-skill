@@ -11,7 +11,6 @@ Each variation is one form of the empty part, with its own states. The owner rev
 The list is new and never had a record:
 
 - `plain`: the list needs no explanation, and the create button is already in the title line. States: `plain`. File: sketch.html.
-- `create-row`: the column names explain the record, and the first action stands where the first row comes. States: `create-row`. File: sketch-create-row.html.
 - `example-sentence`: the record is a rule or an automation, and one real example says more than a description. States: `example-sentence`. File: sketch-example-sentence.html.
 - `ghost-rows`: the records come from other people, and the person can only wait or share a link. States: `ghost-rows`. File: sketch-ghost-rows.html.
 - `example-rows`: the record is of a new kind, and sample rows show what a full list looks like. States: `example-rows`. File: sketch-example-rows.html.
@@ -29,7 +28,6 @@ Related: `onboarding/feature-intro-steps` and `onboarding/feature-intro-benefits
 ## States
 
 - `plain`: the title with a lighter create button at its right, one help line with a link, 2 tabs, and a centred heading with one line below it. The heading says that the list is empty, and the line says what the first action gives. Opens on: a list with no records.
-- `create-row`: one help line with a link, the head of the table with each column name, and one row below it. The row is a button with a plus mark in a round wash and the words of the first action. Opens on: a list with no records.
 - `example-sentence`: a side list of 3 kinds of rule at the left. At the right, the heading of the chosen kind, one line, one switch, and one box in the place of the list. The box has a heading, one example of a record as a sentence, and a lighter create button at its right end. Opens on: a list with no records.
 - `ghost-rows`: the head of the page as a placeholder, the head of the table with each column name and a sort mark, then 4 rows of grey bars that get lighter from top to bottom. Below them, a centred heading and one line. Opens on: a list with no records.
 - `example-rows`: 4 summary tiles that each say "None", and 2 of them have an arrow. Then 3 tabs. Below, a small picture of 4 sample rows, and the last row is almost gone. One of the rows has a wash and shows the details that a real row gets. Below the picture, a centred heading, 2 lines and one lighter button. Opens on: a list with no records.
@@ -52,6 +50,6 @@ Each state is one variation, and a page shows one of them. No transition goes be
 - The empty page keeps the frame of the full page: the title, the tabs and the place of the create button. The person learns the page before the first record.
 - The heading says what will be here, such as "Accepted invites show here". It does not say "No data".
 - Each tab works in place. Drawn by the agent: the part of each second tab and third tab, because the capture did not press a tab.
-- Local components: `sketch-button soft` is the lighter button of each variation. `sketch-disc` is the round wash of the plus mark. `sketch-badge soft` is the pale badge of the sample row. `sketch-skeleton` is a grey bar of the pale rows.
+- Local components: `sketch-button soft` is the lighter button of each variation. `sketch-badge soft` is the pale badge of the sample row. `sketch-skeleton` is a grey bar of the pale rows.
 - The sketch has no line of links that changes the variation. The source has no such line.
 - Parts of the source that the sketch leaves out: the names of the source's lists and the marks of other products in its sample rows.

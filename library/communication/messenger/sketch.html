@@ -1,0 +1,406 @@
+<!doctype html>
+<!--
+  Best for: an app where a person talks with people, groups and agents in separate chats. The person picks one chat from all their chats, reads it, answers, and goes back to the list.
+  Row opens: on the record's own page. On a phone, a tap on a row opens the chat on the full screen. From 600 px, the chat opens beside the list.
+  Related: communication/message-box is the field where the person writes a message. communication/voice-message is a spoken message in a chat. communication/conversation-pane is the list of conversations of a team chat. navigation/swipe-back is the drag that goes back from a chat on a phone. navigation/bottom-sheet is the sheet that the Menu button opens on a phone.
+  One flow: the list and the chat are one product with one set of chats. The address names the state, and the page script draws the list and the chat for that state. So a sent message, a read chat and a text in the message field stay when the person goes on.
+  All screen sizes: on a phone, the list or the chat fills the screen. From 600 px, the list stays at the left and the open chat is at the right. A button makes the list a narrow rail of avatars.
+  Transition values, from transitions.json:
+  - A pressed row shrinks and takes a soft fill, in 120 ms. This value is measured.
+  - On a phone, the chat comes in with the kit motion move-in, and the list comes back with the kit motion layout. On a wider screen, the chat shows with the kit motion open.
+  - A sent message comes in with the kit motion move-in, and the Send button plays the kit motion push. An answer and a row with a new message settle with the kit motion layout.
+  New components, for a later kit issue: a mark on the corner of an avatar, a message with its time and its read mark, and a list that becomes a rail of avatars. Glyphs: sent, read.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Messenger</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<script>
+  window.sketchGlyphs = { sent: 'M5 12.5l4.5 4.5L19 7', read: 'M2 12.5l4.5 4.5L16 7M10.5 15l2 2L22 7' };
+</script>
+<style>
+  /* Text that only a screen reader reads. */
+  [data-sketch] .messenger_hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* The app fills the screen. On a phone it has one column: the list, or the open chat. */
+  [data-sketch] .messenger { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); height: 100dvh; overflow: clip; }
+  [data-sketch] :is(.messenger_list, .messenger_chat) { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-width: 0; min-height: 0; }
+  [data-sketch] .messenger:not(.has_chat) .messenger_chat, [data-sketch] .messenger.has_chat .messenger_pick { display: none; }
+  [data-sketch] .messenger_bar { display: flex; align-items: center; gap: 8px; min-height: 60px; padding: 8px 16px; }
+  [data-sketch] .messenger_bar :is(h1, h2) { margin: 0; font-size: 20px; line-height: 1.3; letter-spacing: -.3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  [data-sketch] .messenger_bar > .sketch-icon-button:last-child { margin-left: auto; }
+  /* The rows of the list. A row has one line for the name and one line for the last message. */
+  [data-sketch] .messenger_rows { min-height: 0; padding: 0 16px; overflow-y: auto; }
+  [data-sketch] .messenger_rows .sketch-list > li.sketch-conversation { align-items: center; }
+  [data-sketch] .messenger_rows .sketch-list > li.sketch-conversation > span:first-child { position: relative; }
+  [data-sketch] .messenger_rows .sketch-list > li.sketch-conversation :is(a, p) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  [data-sketch] .messenger_rows .sketch-list > li.sketch-conversation p { color: var(--sketch-muted); }
+  [data-sketch] .messenger_rows .sketch-list > li.sketch-conversation:has([aria-current]) p { color: color-mix(in srgb, var(--sketch-page) 72%, transparent); }
+  /* A pressed row shrinks and takes a soft fill while the finger is down. */
+  [data-sketch] .messenger_rows .sketch-list > li.sketch-conversation:active:not(:has([aria-current])) { background-color: var(--sketch-wash); transform: scale(0.96); }
+  @media (prefers-reduced-motion: no-preference) { [data-sketch] .messenger_rows .sketch-list > li.sketch-conversation { transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 120ms cubic-bezier(0.23, 1, 0.32, 1); } }
+  /* The star at the bottom right of an avatar says which chat is the main assistant. A count of new messages is the kit badge. */
+  [data-sketch] .messenger_star { position: absolute; right: -5px; bottom: -5px; display: grid; place-items: center; width: 16px; height: 16px; border: 1.5px solid var(--sketch-ink); border-radius: 50%; background: var(--sketch-page); }
+  [data-sketch] .messenger_star::before { content: ""; width: 10px; height: 10px; background: var(--sketch-ink); clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+  [data-sketch] .messenger_note { margin: 0; padding: 24px 0; }
+  [data-sketch] .messenger_empty { display: grid; justify-items: start; gap: 12px; align-content: start; padding: 24px 16px; }
+  [data-sketch] .messenger_empty p { margin: 0; }
+  /* The Menu button and the Search field are at the bottom of the list, where the thumb reaches them. */
+  [data-sketch] .messenger_foot { display: flex; align-items: center; gap: 8px; padding: 8px 16px 16px; }
+  [data-sketch] .messenger_round { border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 50% 46% 52% 48% / 48% 52% 46% 50%; }
+  [data-sketch] .messenger_search { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 44px; padding: 0 4px 0 14px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 22px 20px 23px 19px / 20px 23px 19px 22px; }
+  [data-sketch] .messenger_search input { flex: 1; min-width: 0; min-height: 40px; padding: 0; background: none; border: 0; outline: 0; }
+  [data-sketch] .messenger_search:has(input:focus-visible) { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 2px; }
+  [data-sketch] .messenger_search .sketch-icon-button { min-width: 36px; min-height: 36px; }
+  /* The open chat: the name, the messages and the message field. The messages scroll, and the field stays at the foot. */
+  [data-sketch] .messenger_who { display: grid; min-width: 0; }
+  [data-sketch] .messenger_who p { margin: 0; font-size: 14px; color: var(--sketch-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  [data-sketch] .messenger_scroll { display: grid; align-content: end; min-height: 0; padding: 8px 16px; overflow: hidden auto; }
+  [data-sketch] .messenger_thread { width: 100%; max-width: 760px; margin-inline: auto; }
+  [data-sketch] .messenger_thread > h3 { justify-self: center; margin: 8px 0 0; font-size: 13px; font-weight: 400; color: var(--sketch-muted); }
+  /* A message has its text, its time, and for an own message a mark: 1 check for sent and 2 checks for read. */
+  [data-sketch] .messenger_thread > p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; overflow-wrap: anywhere; }
+  [data-sketch] .messenger_thread > p > b { flex-basis: 100%; font-size: 14px; }
+  [data-sketch] .messenger_thread > p > small { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; font-size: 12px; color: var(--sketch-muted); }
+  [data-sketch] .messenger_thread > p.own > small { color: color-mix(in srgb, var(--sketch-page) 76%, transparent); }
+  [data-sketch] .messenger_thread > p > small .sketch-icon { width: 16px; height: 16px; }
+  /* The message field has the width of the messages: at most 760 px, in the centre of the pane. */
+  [data-sketch] .messenger_send { display: flex; align-items: flex-end; gap: 8px; padding: 8px max(16px, calc(50% - 380px)) 16px; }
+  [data-sketch] .messenger_send textarea.sketch-input { flex: 1; width: auto; min-width: 0; min-height: 44px; max-height: 152px; resize: none; }
+  [data-sketch] .messenger_pick { display: none; }
+  @media (max-width: 599px) {
+    [data-sketch] .messenger.has_chat .messenger_list { display: none; }
+  }
+  /* From 600 px the list stays at the left, and the open chat is at the right. */
+  @media (min-width: 600px) {
+    [data-sketch] .messenger { grid-template-columns: clamp(280px, 28vw, 400px) minmax(0, 1fr); }
+    [data-sketch] .messenger_list { border-right: var(--sketch-stroke) solid var(--sketch-ink); }
+    [data-sketch] .messenger:not(.has_chat) .messenger_pick { display: grid; place-content: center; padding: 24px; color: var(--sketch-muted); text-align: center; }
+    [data-sketch] .messenger:not(.rail) .messenger_find { display: none; }
+    /* The rail: the list is one narrow column of avatars. Each avatar keeps its name under it and its marks at its corners. */
+    [data-sketch] .messenger.rail { grid-template-columns: 88px minmax(0, 1fr); }
+    [data-sketch] .messenger.rail .messenger_list :is(h1, .messenger_search) { display: none; }
+    [data-sketch] .messenger.rail .messenger_list .messenger_bar { justify-content: center; padding-inline: 8px; }
+    [data-sketch] .messenger.rail .messenger_list .messenger_bar > .sketch-icon-button:last-child { margin-left: 0; }
+    [data-sketch] .messenger.rail .messenger_foot { flex-direction: column; padding-inline: 8px; }
+    [data-sketch] .messenger.rail .messenger_rows { padding: 0 8px; }
+    [data-sketch] .messenger.rail .messenger_rows .sketch-list > li.sketch-conversation { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 4px; padding: 8px 2px; }
+    [data-sketch] .messenger.rail .messenger_rows .sketch-list > li.sketch-conversation > div { max-width: 100%; }
+    [data-sketch] .messenger.rail .messenger_rows .sketch-list > li.sketch-conversation a { font-size: 12px; }
+    [data-sketch] .messenger.rail .messenger_rows .sketch-list > li.sketch-conversation :is(p, time) { display: none; }
+    [data-sketch] .messenger.rail .messenger_rows .sketch-list > li.sketch-conversation > div:last-child { position: absolute; top: 0; left: calc(50% + 10px); }
+    [data-sketch] .messenger.rail .messenger_rows .sketch-badge { min-width: 18px; min-height: 18px; padding: 0 4px; font-size: 11px; line-height: 16px; box-shadow: 0 0 0 2px var(--sketch-page); }
+  }
+  @media (max-width: 599px) { [data-sketch] .messenger_find { display: none; } }
+</style>
+<body data-sketch>
+<!-- Each marker is one state, and the address names it: #list, #chat and so on. The page script draws the list and the chat for the state in the address. -->
+<div data-state="list"></div>
+<div data-state="chat"></div>
+<div data-state="sent"></div>
+<div data-state="answered"></div>
+<div data-state="search"></div>
+<div data-state="search-none"></div>
+<div data-state="rail"></div>
+<div data-state="empty"></div>
+
+<main class="messenger" id="messenger">
+  <!-- The list of chats. -->
+  <section class="messenger_list" aria-labelledby="messenger_title" data-part="list">
+    <header class="messenger_bar">
+      <h1 id="messenger_title">Chats</h1>
+      <button class="sketch-icon-button sketch-from-tablet" type="button" aria-label="Make the list narrow" aria-pressed="false" data-rail><i data-icon="chevron-left"></i></button>
+    </header>
+    <div class="messenger_rows" data-part="scroll_rows">
+      <ul class="sketch-list" aria-label="Chats" data-part="rows"></ul>
+      <p class="messenger_note" role="status" data-part="none" hidden></p>
+      <div class="messenger_empty" data-part="empty" hidden>
+        <p>You have no chats. A new chat shows here.</p>
+        <button class="sketch-button" type="button" data-sketch-toast="Opens the list of contacts (sample)">New chat</button>
+      </div>
+    </div>
+    <footer class="messenger_foot">
+      <button class="sketch-icon-button messenger_round" type="button" aria-label="Menu" data-sketch-popover="messenger_menu"><i data-icon="menu"></i></button>
+      <button class="sketch-icon-button messenger_round messenger_find" type="button" aria-label="Search" data-find><i data-icon="search"></i></button>
+      <label class="messenger_search"><i data-icon="search"></i><input type="text" inputmode="search" enterkeyhint="search" autocomplete="off" aria-label="Search" placeholder="Search" data-part="find"><button class="sketch-icon-button" type="button" aria-label="Clear the search" data-clear data-part="clear" hidden><i data-icon="close"></i></button></label>
+    </footer>
+  </section>
+
+  <!-- The open chat. On a phone it fills the screen, and the Back button goes to the list. -->
+  <section class="messenger_chat" aria-labelledby="messenger_name" data-part="chat">
+    <header class="messenger_bar">
+      <a class="sketch-icon-button sketch-phone-only" href="#list" aria-label="Back to the chats" data-back><i data-icon="chevron-left"></i></a>
+      <span class="sketch-avatar" aria-hidden="true" data-part="avatar"></span>
+      <div class="messenger_who"><h2 id="messenger_name" data-part="name"></h2><p aria-live="polite" data-part="status"></p></div>
+    </header>
+    <div class="messenger_scroll" data-part="scroll"><div class="sketch-thread messenger_thread" role="log" aria-label="Messages" data-part="thread"></div></div>
+    <form class="messenger_send">
+      <button class="sketch-icon-button" type="button" aria-label="Add a file" data-sketch-toast="Opens the file window of the system (sample)"><i data-icon="plus"></i></button>
+      <textarea class="sketch-input" rows="1" placeholder="Message" data-part="text"></textarea>
+      <button class="sketch-icon-button messenger_round" type="button" aria-label="Send" disabled data-send><i data-icon="send"></i></button>
+    </form>
+  </section>
+  <div class="messenger_pick"><p>Choose a chat to read it.</p></div>
+
+  <!-- The menu of the app. On a phone, a product opens it as a sheet. -->
+  <div class="sketch-menu" id="messenger_menu" aria-label="Menu">
+    <button class="sketch-menu-item" type="button" data-sketch-toast="Opens the contacts (sample)">Contacts</button>
+    <button class="sketch-menu-item" type="button" data-sketch-toast="Opens the saved messages (sample)">Saved messages</button>
+    <button class="sketch-menu-item" type="button" data-sketch-toast="Opens the settings (sample)">Settings</button>
+  </div>
+</main>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+(() => {
+  const app = document.getElementById('messenger');
+  const part = name => app.querySelector(`[data-part="${name}"]`);
+  const markers = [...document.querySelectorAll('[data-state]')];
+  const states = markers.map(marker => marker.dataset.state);
+  const safe = text => String(text).replace(/[&<>"]/g, sign => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[sign]));
+  const rows = part('rows'), thread = part('thread'), text = part('text'), find = part('find');
+  const phone = matchMedia('(max-width: 599px)');
+  // The time of the sketch before an answer comes. It is no motion value.
+  const answer_ms = 1400;
+
+  // The sample data. Each chat has its messages, the count of its new messages, and the answers that the sketch gives.
+  const sample_chats = () => [
+    { id: 'assistant', name: 'Assistant', main: true, status: 'Agent', unread: 0, answers: ['I put it on your list for today.', 'Done.'],
+      messages: [{ day: 'Today', time: '8:00', text: 'Good morning. Your summary of the week is ready.' }] },
+    { id: 'mara', name: 'Mara Lind', status: 'Last seen today at 9:12', unread: 2, answers: ['Good. I put your name on the list.', 'See you on Friday.'],
+      messages: [{ day: 'Yesterday', time: '18:20', text: 'Is the hall free this week?', own: true, read: true }, { day: 'Yesterday', time: '18:31', text: 'I ask the caretaker tomorrow.' }, { day: 'Today', time: '9:10', text: 'Good news about the hall.' }, { day: 'Today', time: '9:12', text: 'The hall is free on Friday' }] },
+    { id: 'tom', name: 'Tom Okafor', status: 'Last seen today at 8:40', unread: 0, answers: ['Thanks. Tell me if one is missing.', 'Good.'],
+      messages: [{ day: 'Monday', time: '16:05', text: 'The address on the invoice is the old one.', own: true, read: true }, { day: 'Today', time: '8:40', text: 'I sent the two invoices again, with the new address and the tax number' }] },
+    { id: 'garden', name: 'Garden club', group: true, status: '5 members', unread: 4, speaker: 'Ines', answers: ['Good, thanks.', 'I bring the tools.'],
+      messages: [{ day: 'Yesterday', time: '17:02', from: 'Ines', text: 'Who waters the beds on Sunday?' }, { day: 'Yesterday', time: '17:10', from: 'Tom', text: 'I do.' }, { day: 'Yesterday', time: '17:14', from: 'Mara', text: 'I have the key of the shed.' }, { day: 'Yesterday', time: '17:30', from: 'Ines', text: 'the seeds arrive next week' }] },
+    { id: 'ines', name: 'Ines Duarte', status: 'Last seen on Monday', unread: 0, answers: ['See you there.', 'Good.'],
+      messages: [{ day: 'Monday', time: '11:48', text: 'See you at the gate at 9.', own: true, read: true }, { day: 'Monday', time: '11:52', text: 'Thanks, see you there' }] },
+    { id: 'school', name: 'School parents', group: true, status: '42 members', unread: 128, speaker: 'Lena', answers: ['Thanks.', 'I have the list.'],
+      messages: [{ day: 'Monday', time: '8:15', from: 'Omar', text: 'The trip is on the 14th. The bus leaves at 8:00.' }, { day: 'Monday', time: '8:21', from: 'Lena', text: 'who has the list for the trip?' }] },
+  ].map((chat, index) => ({ ...chat, stamp: -index, turn: 0 }));
+  const initials = name => name.split(' ').map(word => word[0]).join('').toUpperCase();
+
+  // The model: the chats, and what the person looks at now.
+  let chats = [], view = {}, current = '', stamp = 0, clock = 9 * 60 + 40;
+  const new_view = () => ({ chat: '', query: '', rail: false, note: '', top: 0 });
+  const chat_of = id => chats.find(chat => chat.id === id);
+  const open_chat = () => chat_of(view.chat);
+  const time_now = () => `${Math.floor(clock / 60) % 24}:${String(clock % 60).padStart(2, '0')}`;
+  // The main assistant is first. Then the chat with the newest message.
+  const ordered = () => [...chats].sort((a, b) => Boolean(b.main) - Boolean(a.main) || b.stamp - a.stamp);
+  const found_in = chat => chat.name.toLowerCase().includes(view.query) ? chat.messages.at(-1) : chat.messages.findLast(message => message.text.toLowerCase().includes(view.query));
+  const shown = () => ordered().filter(chat => !view.query || found_in(chat));
+  function state_of() {
+    if (!chats.length) return 'empty';
+    if (view.query) return shown().length ? 'search' : 'search-none';
+    if (view.chat) return view.note || 'chat';
+    return view.rail ? 'rail' : 'list';
+  }
+  // The kit motions. A motion that ends leaves no style on its element, also with reduced motion.
+  const play_motion = (element, name) => window.sketch.motion(element, name).then(() => {
+    element.sketchMotion?.cancel();
+    ['opacity', 'transform', 'translate'].forEach(property => element.style.removeProperty(property));
+  }).catch(() => {});
+
+  const count = chat => !chat.unread ? '' : `<span class="sketch-badge strong" aria-label="${chat.unread > 99 ? 'More than 99' : chat.unread} new ${chat.unread === 1 ? 'message' : 'messages'}">${chat.unread > 99 ? '99+' : chat.unread}</span>`;
+  function row(chat) {
+    const last = view.query ? found_in(chat) : chat.messages.at(-1);
+    const line = chat.draft && chat.id !== view.chat && !view.query ? `Draft: ${chat.draft}` : `${last.own ? 'You: ' : last.from ? `${last.from}: ` : ''}${last.text}`;
+    const when = last.day === 'Today' ? last.time : last.day === 'Yesterday' ? last.day : last.day.slice(0, 3);
+    return `<li class="sketch-conversation" data-row="${chat.id}">
+      <span${chat.group ? ' class="square"' : ''}>${safe(initials(chat.name))}${chat.main ? '<i class="messenger_star" role="img" aria-label="Main assistant"></i>' : ''}</span>
+      <div><a href="#chat" data-show-chat${chat.id === view.chat ? ' aria-current="true"' : ''}>${safe(chat.name)}</a><p>${safe(line)}</p></div>
+      <div><time>${when}</time>${count(chat)}</div>
+    </li>`;
+  }
+  const mark = message => `<time>${message.time}</time>${message.own ? `<i data-glyph="${message.read ? 'read' : 'sent'}"></i><span class="messenger_hidden">${message.read ? 'Read' : 'Sent'}</span>` : ''}`;
+  const bubble = message => `<p${message.own ? ' class="own"' : ''}>${message.from ? `<b>${safe(message.from)}</b>` : ''}<span>${safe(message.text)}</span><small>${mark(message)}</small></p>`;
+
+  // The list keeps the focus on its row when the rows change.
+  function draw_list() {
+    const focus = document.activeElement?.closest?.('[data-row]')?.dataset.row, list = shown();
+    rows.innerHTML = list.map(row).join('');
+    part('none').hidden = !view.query || list.length > 0;
+    part('none').textContent = `No chat has "${find.value.trim()}".`;
+    initSketch();
+    if (focus) rows.querySelector(`[data-row="${focus}"] a`)?.focus({ preventScroll: true });
+  }
+  const draw_status = chat => { part('status').textContent = chat.typing ? `${chat.group ? chat.speaker : chat.name.split(' ')[0]} writes a message` : chat.status; };
+  function draw_chat() {
+    const chat = open_chat();
+    part('avatar').textContent = initials(chat.name);
+    part('avatar').classList.toggle('square', Boolean(chat.group));
+    part('name').textContent = chat.name;
+    draw_status(chat);
+    text.setAttribute('aria-label', `Message to ${chat.name}`);
+    thread.innerHTML = chat.messages.map((message, index) => `${message.day !== chat.messages[index - 1]?.day ? `<h3>${message.day}</h3>` : ''}${bubble(message)}`).join('');
+    initSketch();
+  }
+  // A new message goes to the end of the open chat. The messages before it stay, so a screen reader reads only the new one.
+  function add_bubble(chat, message, motion) {
+    if (chat.messages.at(-2)?.day !== message.day) thread.insertAdjacentHTML('beforeend', `<h3>${message.day}</h3>`);
+    thread.insertAdjacentHTML('beforeend', bubble(message));
+    initSketch();
+    to_end();
+    play_motion(thread.lastElementChild, motion);
+  }
+  const to_end = () => { part('scroll').scrollTop = part('scroll').scrollHeight; };
+  const fit = field => { field.style.height = 'auto'; field.style.height = field.value ? `${field.scrollHeight + field.offsetHeight - field.clientHeight}px` : ''; };
+  // show puts the state of the model in the address and shows the list, the chat or the two.
+  function show() {
+    const state = state_of();
+    current = state;
+    markers.forEach(marker => { marker.hidden = marker.dataset.state !== state; });
+    if (location.hash.slice(1) !== state && (location.hash || state !== states[0])) location.hash = state;
+    app.classList.toggle('has_chat', Boolean(view.chat));
+    app.classList.toggle('rail', view.rail);
+    rows.hidden = !chats.length;
+    part('empty').hidden = chats.length > 0;
+    find.disabled = !chats.length;
+    part('clear').hidden = !find.value;
+    const rail = app.querySelector('[data-rail]');
+    rail.setAttribute('aria-pressed', view.rail);
+    rail.setAttribute('aria-label', view.rail ? 'Make the list wide' : 'Make the list narrow');
+    rail.innerHTML = `<i data-icon="chevron-${view.rail ? 'right' : 'left'}"></i>`;
+    initSketch();
+    app.querySelector('[data-send]').disabled = !text.value.trim();
+  }
+  // A text that the person did not send stays with its chat as a draft.
+  const keep_draft = () => { const chat = open_chat(); if (chat) chat.draft = text.value.trim() ? text.value : ''; };
+
+  // The steps of the flow.
+  function go_to_chat(id) {
+    if (id === view.chat) { text.focus(); return; }
+    keep_draft();
+    const chat = chat_of(id);
+    if (!view.chat) view.top = part('scroll_rows').scrollTop;
+    Object.assign(view, { chat: id, query: '', note: '' });
+    find.value = '';
+    chat.unread = 0;
+    text.value = chat.draft || '';
+    draw_list();
+    draw_chat();
+    show();
+    fit(text);
+    to_end();
+    // On a phone the chat is a new screen. On a wider screen only the content of the pane changes.
+    if (phone.matches) { play_motion(part('chat'), 'move-in'); app.querySelector('[data-back]').focus({ preventScroll: true }); }
+    else { play_motion(thread, 'open'); text.focus({ preventScroll: true }); }
+  }
+  function go_to_list() {
+    if (!view.chat) return;
+    keep_draft();
+    const id = view.chat;
+    Object.assign(view, { chat: '', note: '' });
+    draw_list();
+    show();
+    part('scroll_rows').scrollTop = view.top;
+    if (phone.matches) play_motion(part('list'), 'layout');
+    (rows.querySelector(`[data-row="${id}"] a`) || find).focus({ preventScroll: true });
+  }
+  function send() {
+    const chat = open_chat(), words = text.value.trim();
+    if (!chat || !words) return;
+    clock += 1;
+    const message = { day: 'Today', time: time_now(), text: words, own: true };
+    chat.messages.push(message);
+    Object.assign(chat, { stamp: stamp += 1, draft: '', typing: true });
+    text.value = '';
+    fit(text);
+    view.note = 'sent';
+    draw_list();
+    draw_status(chat);
+    show();
+    add_bubble(chat, message, 'move-in');
+    play_motion(app.querySelector('[data-send]'), 'push');
+    text.focus();
+    clearTimeout(chat.timer);
+    chat.timer = setTimeout(() => answer(chat), answer_ms);
+  }
+  // The answer of the sketch. It marks the own messages as read. In a chat that is not open, it adds to the count of new messages.
+  function answer(chat) {
+    const message = { day: 'Today', time: time_now(), text: chat.answers[chat.turn % chat.answers.length], from: chat.group ? chat.speaker : '' };
+    chat.messages.forEach(one => { if (one.own) one.read = true; });
+    chat.messages.push(message);
+    Object.assign(chat, { stamp: stamp += 1, typing: false, turn: chat.turn + 1, status: chat.group || chat.main ? chat.status : 'Online' });
+    if (chat.id === view.chat) {
+      view.note = 'answered';
+      draw_status(chat);
+      [...thread.querySelectorAll('p')].forEach((one, index) => { if (chat.messages[index].own) one.querySelector('small').innerHTML = mark(chat.messages[index]); });
+      add_bubble(chat, message, 'layout');
+    } else chat.unread += 1;
+    draw_list();
+    show();
+    if (chat.id !== view.chat && !view.query) play_motion(rows.querySelector(`[data-row="${chat.id}"]`), 'layout');
+  }
+  function search(words) {
+    view.query = words.trim().toLowerCase();
+    draw_list();
+    show();
+  }
+
+  // A state that opens from its address shows a sample. The messages of the visit stay when the address changes.
+  // When they do not fit the state of the address, the sample chats come back.
+  function load(state, fresh) {
+    if (fresh || !chats.length || state === 'empty' || state === 'sent' || state === 'answered') {
+      chats.forEach(chat => clearTimeout(chat.timer));
+      chats = state === 'empty' ? [] : sample_chats();
+      stamp = 0;
+      clock = 9 * 60 + 40;
+    } else keep_draft();
+    view = new_view();
+    text.value = find.value = '';
+    if (state === 'rail') view.rail = true;
+    if (state === 'search') find.value = 'garden';
+    if (state === 'search-none') find.value = 'zq';
+    view.query = find.value;
+    if (state === 'chat' || state === 'sent' || state === 'answered') {
+      const chat = chat_of('mara') || ordered()[0];
+      view.chat = chat.id;
+      chat.unread = 0;
+      text.value = chat.draft || '';
+      if (state !== 'chat') {
+        clock += 1;
+        chat.messages.push({ day: 'Today', time: time_now(), text: 'Yes, please. Friday at 18:00 is good.', own: true, read: state === 'answered' });
+        if (state === 'answered') chat.messages.push({ day: 'Today', time: time_now(), text: chat.answers[0] });
+        Object.assign(chat, { stamp: stamp += 1, typing: state === 'sent', turn: 1, status: state === 'answered' ? 'Online' : chat.status });
+        view.note = state;
+      }
+    }
+    draw_list();
+    if (view.chat) draw_chat();
+    show();
+    fit(text);
+    to_end();
+  }
+
+  document.addEventListener('click', event => {
+    const on = name => event.target.closest(`[data-${name}]`);
+    if (on('show-chat')) { event.preventDefault(); go_to_chat(event.target.closest('[data-row]').dataset.row); }
+    else if (on('back')) { event.preventDefault(); go_to_list(); }
+    else if (on('send')) send();
+    else if (on('clear')) { find.value = ''; search(''); find.focus(); }
+    else if (on('rail')) { view.rail = !view.rail; find.value = ''; search(''); play_motion(part('list'), 'layout'); app.querySelector('[data-rail]').focus(); }
+    else if (on('find')) { view.rail = false; show(); play_motion(part('list'), 'layout'); find.focus(); }
+  });
+  app.addEventListener('input', event => {
+    if (event.target === find) search(find.value);
+    if (event.target === text) { fit(text); app.querySelector('[data-send]').disabled = !text.value.trim(); }
+  });
+  // A sandboxed frame does not send the submit event. So each button and each key calls its code direct.
+  app.addEventListener('submit', event => event.preventDefault());
+  app.addEventListener('keydown', event => {
+    // The Enter key sends the message. Shift+Enter adds a line.
+    if (event.key === 'Enter' && event.target === text && !event.shiftKey && !event.isComposing) { event.preventDefault(); send(); }
+    if (event.key !== 'Escape' || !document.getElementById('messenger_menu').hidden) return;
+    if (event.target === find && find.value) { find.value = ''; search(''); }
+    else if (view.chat) go_to_list();
+  });
+  // The address changed by the person, or by the Back button of the browser.
+  addEventListener('hashchange', () => { const state = location.hash.slice(1); if (state !== current) load(states.includes(state) ? state : states[0], false); });
+  load(states.includes(location.hash.slice(1)) ? location.hash.slice(1) : states[0], true);
+})();
+</script>
+</body>
+</html>

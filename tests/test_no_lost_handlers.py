@@ -8,6 +8,7 @@ every pattern with a Variations section.
 The comparison reads ed6b164 from git history. A shallow clone without that commit
 skips the test.
 """
+import json
 import pathlib
 import re
 import subprocess
@@ -35,29 +36,72 @@ def event_names(text):
     return {match[1] for match in re.findall(r"addEventListener\(([\'\"])(\w+)\1", text)}
 
 
-def ed6b164_text(pattern):
-    """Return the sketch.html of a pattern at ed6b164, or None without git history."""
-    result = subprocess.run(
-        ["git", "show", f"{ED}:{pattern}/sketch.html"],
-        capture_output=True,
-        text=True,
-    )
-    if result.returncode != 0:
-        return None
-    return result.stdout
+def old_paths():
+    """Map a current pattern path to the paths it had at ed6b164."""
+    name_map = json.loads((ROOT / "scripts" / "name_map.json").read_text(encoding="utf-8"))
+    result = {}
+    for old, new in name_map.get("library", {}).items():
+        if new:
+            result.setdefault(f"library/{new}", []).append(f"library/{old}")
+    return result
+
+
+OLD_PATHS = old_paths()
+
+# Handlers that an owner-directed change removed on purpose. Each key is a
+# (pattern, selector) pair, and each value names the change. The test still
+# fails for a missing handler that is not listed here.
+INTENTIONAL_LOSSES = {
+    ("library/agents/new-agent", ".create_sheet"): "create-a-chat became new-agent in rev_0461b7890abe",
+    ("library/agents/new-agent", ".phone_sheet"): "create-a-chat became new-agent in rev_0461b7890abe",
+    ("library/agents/new-agent", ":disabled"): "create-a-chat became new-agent in rev_0461b7890abe",
+    ("library/agents/new-agent", "[data-screen]"): "create-a-chat became new-agent in rev_0461b7890abe",
+    ("library/agents/new-agent", "[data-sheet-drag]"): "create-a-chat became new-agent in rev_0461b7890abe",
+    ("library/agents/new-agent", "[hidden]"): "create-a-chat became new-agent in rev_0461b7890abe",
+    ("library/agents/new-agent", "button, a, input"): "create-a-chat became new-agent in rev_0461b7890abe",
+    ("library/data/catalog", ".sets_pages [data-page]"): "the owner replaced the page field with the pager of data/table-pager in rev_f0aa489babfa",
+    ("library/data/catalog", ".sets_search [data-search]"): "the owner removed the variation with-sets of data/catalog in round rev_3147baa5b5ae",
+    ("library/data/catalog", ".sketch-menu"): "the owner removed the variation with-sets of data/catalog in round rev_3147baa5b5ae",
+    ("library/data/catalog", ".sketch-menu [data-category]"): "the owner removed the variation with-sets of data/catalog in round rev_3147baa5b5ae",
+    ("library/data/catalog", "[data-clear_all]"): "the owner removed the variation with-sets of data/catalog in round rev_3147baa5b5ae",
+    ("library/data/catalog", "[data-clear_filter]"): "the owner removed the variation with-sets of data/catalog in round rev_3147baa5b5ae",
+    ("library/data/catalog", "[data-go]"): "the owner removed the variation with-sets of data/catalog in round rev_3147baa5b5ae",
+    ("library/data/catalog", "dialog"): "the owner removed the variation with-sets of data/catalog in round rev_3147baa5b5ae",
+    ("library/data/catalog", "close"): "the owner removed the variation with-sets of data/catalog in round rev_3147baa5b5ae",
+    ("library/data/catalog", "input"): "the owner removed the variation with-sets of data/catalog in round rev_3147baa5b5ae",
+    ("library/data/catalog", "keydown"): "the owner removed the variation with-sets of data/catalog in round rev_3147baa5b5ae",
+    ("library/communication/voice-message", "[data-rewind]"): "the owner removed the rewind button in rev_8b8c32be5ec2",
+    ("library/settings/notification-settings", ".settings_list [aria-current]"): "the round r10 redraw replaced settings_list with settings_nav",
+}
+
+
+def ed6b164_texts(pattern):
+    """Return the sketch.html texts of a pattern at ed6b164, through its old paths."""
+    texts = []
+    for path in dict.fromkeys([pattern] + OLD_PATHS.get(pattern, [])):
+        result = subprocess.run(
+            ["git", "show", f"{ED}:{path}/sketch.html"],
+            capture_output=True,
+            text=True,
+        )
+        if result.returncode == 0:
+            texts.append(result.stdout)
+    return texts
 
 
 class NoLostHandlersTest(unittest.TestCase):
     def test_each_control_of_ed6b164_keeps_its_handler(self):
+        if subprocess.run(["git", "cat-file", "-e", ED], capture_output=True).returncode != 0:
+            self.skipTest("git history of ed6b164 is not available here")
         missing = []
         for pattern_md in sorted(LIBRARY.glob("*/*/pattern.md")):
             if not re.search(r"^## Variations\s*$", pattern_md.read_text(encoding="utf-8"), re.M):
                 continue
             pattern = str(pattern_md.parent.relative_to(ROOT))
-            original = ed6b164_text(pattern)
-            if original is None:
-                self.skipTest("git history of ed6b164 is not available here")
-            original = KIT.sub("", original)
+            originals = ed6b164_texts(pattern)
+            if not originals:
+                continue  # the pattern did not exist at ed6b164, so it has no handlers to keep
+            original = KIT.sub("", "\n".join(originals))
             want_selectors = selectors(original)
             want_events = event_names(original)
             have_selectors = set()
@@ -67,8 +111,12 @@ class NoLostHandlersTest(unittest.TestCase):
                 have_selectors |= selectors(text)
                 have_events |= event_names(text)
             for selector in sorted(want_selectors - have_selectors):
+                if (pattern, selector) in INTENTIONAL_LOSSES:
+                    continue
                 missing.append(f"{pattern}: no handler for {selector}")
             for event in sorted(want_events - have_events):
+                if (pattern, event) in INTENTIONAL_LOSSES:
+                    continue
                 missing.append(f"{pattern}: no {event} listener")
         self.assertEqual(missing, [])
 

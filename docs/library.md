@@ -1,6 +1,6 @@
 # Pattern library
 
-The library has 160 patterns in 14 categories. A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation.
+The library has 156 patterns in 15 categories. A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation.
 
 Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits the screen. A pattern value is a proposal to the designer, not a design-system token.
 
@@ -16,6 +16,12 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`account/two-step-sign-in`](../library/account/two-step-sign-in/) | a product that holds money or private data, where a correct password is not enough proof of the person. Use it as the step after a sign-in with a password, for a person who has a code app. A sign-in with a passkey does not need this step, because the device has already checked the person. Use `account/step-up-check` when the person is already in the product and starts a risky change. |
 | [`account/waitlist`](../library/account/waitlist/) | a person asks for access to a new service and needs a clear result. |
 
+## agents
+
+| Pattern | Best for |
+| --- | --- |
+| [`agents/new-agent`](../library/agents/new-agent/) | an app where a person makes a new agent and gives it an avatar that tells it apart from the other agents. |
+
 ## analytics
 
 | Pattern | Best for |
@@ -23,7 +29,6 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`analytics/account-list`](../library/analytics/account-list/) | a card on an overview page that compares the money in a few accounts, pots or wallets, and opens one of them. |
 | [`analytics/balance-card`](../library/analytics/balance-card/) | a person opens a money product to see how much money the business has now, and how the total moved over a period that they choose. |
 | [`analytics/breakdown-table`](../library/analytics/breakdown-table/) | a report that splits the money in and the money out of a range into their largest parts, with each part's share of the total. |
-| [`analytics/cashflow-chart`](../library/analytics/cashflow-chart/) | a report that shows whether each month or quarter earned or burned money, and how the money in and the money out moved. |
 | [`analytics/dashboard-grid`](../library/analytics/dashboard-grid/) | a dashboard home where each person chooses which cards to see, their order and their size, and the same layout must hold from a phone to a wide screen. |
 | [`analytics/day-grid-scroller`](../library/analytics/day-grid-scroller/) | a daily count over many weeks, such as activity, contributions or sales, in a grid that is wider than the screen. The reader cares most about the newest days, and goes back in time by scrolling sideways. |
 | [`analytics/earnings-estimate-slider`](../library/analytics/earnings-estimate-slider/) | a page that offers a savings or an investment product, where a person wants to see what their own balance earns, and what a higher balance earns. |
@@ -32,6 +37,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`analytics/report-controls`](../library/analytics/report-controls/) | the top of a report page, where a person sets what the whole report shows: a saved view, filters, a date range and the direction of the money. |
 | [`analytics/summary-card`](../library/analytics/summary-card/) | a small card on an overview page that answers one question about one part of the product, such as "how much of the limit is used" or "how many bills are late", and links to the full page. |
 | [`analytics/table-summary-graphs`](../library/analytics/table-summary-graphs/) | a long table of money records, where a person first wants the totals of the rows on show, and sometimes wants to see them as charts without leaving the table. |
+| [`analytics/time-chart`](../library/analytics/time-chart/) | a report that shows how one value, or 2 values and their difference, moved over the periods of a range, with the totals of the range above the chart. |
 | [`analytics/usage-meter`](../library/analytics/usage-meter/) | a meter of a used amount against a limit, with a box of details that opens. |
 | [`analytics/usage-overview`](../library/analytics/usage-overview/) | a product that gives a business a credit line for its cards, where an admin checks how much of the limit is in use, when the next repayment leaves, and what changed the balance each month. |
 | [`analytics/written-insights`](../library/analytics/written-insights/) | any page with data where a program writes its few most useful facts in plain sentences, next to a chart, a table or a list, for a reader who does not read the data. |
@@ -44,22 +50,18 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`communication/answer-excerpt`](../library/communication/answer-excerpt/) | a question forum with long threads, where a reader gets the accepted answer directly under the question and does not read each comment. |
 | [`communication/answered-mark`](../library/communication/answered-mark/) | a question forum where a reader wants to know first if a question has an accepted answer, and who gave it. |
 | [`communication/app-in-a-chat`](../library/communication/app-in-a-chat/) | an assistant that puts a small working app into a conversation. Use it when a person does a short task in an app without leaving the chat, and a longer task needs the whole screen. |
-| [`communication/assistant-dock`](../library/communication/assistant-dock/) | a business tool with an assistant that answers questions about the person's own data. The assistant is a small window on each page, so a question does not take the person away from the page. |
-| [`communication/assistant-history`](../library/communication/assistant-history/) | an assistant where a person starts many short conversations and sometimes needs an old answer again. One button of the assistant page opens the past conversations with a search, and the page keeps its place. |
-| [`communication/assistant-page`](../library/communication/assistant-page/) | a business tool with an assistant that answers questions about the person's own data and does commands. The assistant has its own page for long work, and the empty page gives the person one clear place to start. |
+| [`communication/assistant`](../library/communication/assistant/) | a business tool with an assistant that answers questions about the person's own data and does commands. One conversation shows as a full page for long work, and as a small window on each other page for a short question. |
 | [`communication/channel-thread-panel`](../library/communication/channel-thread-panel/) | a team chat with busy channels, where a person sees which message has a thread, reads its last reply without leaving the channel, and reads and answers the thread while the channel keeps its place. |
-| [`communication/chat-list`](../library/communication/chat-list/) | a phone app where a person picks one chat from all their chats, or finds a chat by its text. |
 | [`communication/comment-row`](../library/communication/comment-row/) | a product where members write comments on a post or a question, and a reader sees who wrote each comment, when, and with which role. |
 | [`communication/comment-sort`](../library/communication/comment-sort/) | a product where a post gets many comments, and a reader chooses the order: the oldest first, the newest first, or the most votes first. |
 | [`communication/comment-thread`](../library/communication/comment-thread/) | a product where members discuss one post. A reader follows each line of talk, answers in the right place and reacts without a new comment. |
 | [`communication/conversation-pane`](../library/communication/conversation-pane/) | a chat app where one-to-one and small group conversations get their own page. Use it for a list of conversations beside the open conversation, with a reading pane and a composer. |
-| [`communication/create-an-agent`](../library/communication/create-an-agent/) | a phone app where a person makes a new agent and gives it an avatar that tells it apart from the other agents. |
-| [`communication/forum-list`](../library/communication/forum-list/) | a product where each post starts a discussion that members come back to. A member finds a discussion or starts one. |
+| [`communication/forum`](../library/communication/forum/) | a product where each post starts a discussion that members come back to. A member finds a discussion, reads it, answers in it, or starts a new one. |
 | [`communication/message-box`](../library/communication/message-box/) | A person writes a message or a reply in a chat, comment thread, or support conversation. |
+| [`communication/messenger`](../library/communication/messenger/) | an app where a person talks with people, groups and agents in separate chats. The person picks one chat from all their chats, reads it, answers, and goes back to the list. |
 | [`communication/reaction-bar`](../library/communication/reaction-bar/) | a product where a member answers a post or a comment with one mark, and sees which marks other members gave, without a new comment. |
 | [`communication/reply-list`](../library/communication/reply-list/) | a product where members answer a comment, and each answer stays next to its comment. A reader sees the newest answers first and gets the earlier ones when the talk matters. |
 | [`communication/reply-tree`](../library/communication/reply-tree/) | a product where many members answer one post, and an answer gets its own answers. A reader sees each reply, and a line shows which comment a reply answers. |
-| [`communication/doom-scrolling-feed`](../library/communication/doom-scrolling-feed/) | a product where members post short messages many times a day and the feed has no end. A member sees what happens now and decides on each post in a few seconds. |
 | [`communication/sticky-thread-head`](../library/communication/sticky-thread-head/) | a product with long threads. A reader far down the page sees which thread it is and its state, and goes to the top in one step. |
 | [`communication/support-widget`](../library/communication/support-widget/) | a product whose support team answers its customers inside the product. A customer starts a chat, opens an earlier conversation or sends a ticket form, and stays on the page of the product. |
 | [`communication/thread-card`](../library/communication/thread-card/) | a team chat with busy channels. In the channel, a person sees which message has a thread, how active the thread is, and its last reply. |
@@ -73,15 +75,15 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | --- | --- |
 | [`data/bulk-action-bar`](../library/data/bulk-action-bar/) | a work tool where a person gives many records of a list the same change, such as a status, an owner or a date, in one step, and then goes on with the same records. |
 | [`data/card-strips`](../library/data/card-strips/) | a team product where a member wants a look at each group of records before a choice. |
-| [`data/catalog`](../library/data/catalog/) | a product with one set of records that people scan by picture, compare by field and follow by status. The variation with-sets is a large public catalog of offers or items, with ready sets above the table of all items. |
-| [`data/date-range-picker`](../library/data/date-range-picker/) | a popover or a strip that sets a start date and an end date. |
+| [`data/catalog`](../library/data/catalog/) | a product with one set of records that people scan by picture, compare by field and follow by status. |
+| [`data/date-range-picker`](../library/data/date-range-picker/) | a popover or a strip that sets a start date and an end date, in months or in days. |
 | [`data/document-library`](../library/data/document-library/) | a business product that makes many documents for a customer over the years, such as statements, tax forms, agreements and letters. The customer comes a few times a year to get one file fast. |
 | [`data/document-match`](../library/data/document-match/) | a finance product where a person matches a bank transaction with an invoice, and checks the data read from the invoice against the document, one decision at a time. |
 | [`data/edit-dialog`](../library/data/edit-dialog/) | a small window that changes one value, with one field, Cancel, Save and one error line. |
 | [`data/empty-state`](../library/data/empty-state/) | a list, a pane or a group with no record to show says why, and gives the next action. |
 | [`data/fact-cards`](../library/data/fact-cards/) | a team product where a member scans many records by their main numbers, and then opens one record. |
 | [`data/filter-bar`](../library/data/filter-bar/) | a long list of payments, where a person narrows the list by date, by words or by amount, and sometimes by a less common field. |
-| [`data/filterable-list`](../library/data/filterable-list/) | a business tool that asks its people for small actions, such as an approval, a missing receipt or a document to sign. One page lists each action that waits for this person, with its due date. The variation fixed-groups is a list of tickets in groups by who must act next. The variation stage-tabs is an inbox with one tab for each stage of a record, such as a bill. |
+| [`data/filterable-list`](../library/data/filterable-list/) | a list that a person narrows with filters, puts in groups and sorts, such as the page of a business tool with each action that waits for this person: an approval, a missing receipt or a document to sign, each with its due date. The variation fixed-groups is a list of tickets in groups by who must act next. The variation stage-tabs is an inbox with one tab for each stage of a record, such as a bill. |
 | [`data/form-add-rows`](../library/data/form-add-rows/) | rows that a person adds and removes in a form, with a total below them. |
 | [`data/kanban`](../library/data/kanban/) | a team product where a member compares the groups of its records, such as the stages, and then opens one record. |
 | [`data/leaderboard`](../library/data/leaderboard/) | a team product where a member compares many records by their rank in one number, and then opens one record. |
@@ -149,7 +151,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`navigation/account-menu`](../library/navigation/account-menu/) | a team product where a signed-in member reaches their own account: who is signed in, their settings and the way out. |
 | [`navigation/action-menu`](../library/navigation/action-menu/) | a money product with a few ways to move money, where a person starts any of them from each page. |
 | [`navigation/action-row`](../library/navigation/action-row/) | the top of an overview page, where a person starts the most common jobs of the product without a menu. |
-| [`navigation/bottom-sheet`](../library/navigation/bottom-sheet/) | a phone app shows a short set of choices over the screen, and the person goes back to the screen with one move. |
+| [`navigation/bottom-sheet`](../library/navigation/bottom-sheet/) | a phone app shows a short set of choices over the screen, such as the menu of the account, and the person goes back to the screen with one move. On a tablet and a large screen, the same menu opens beside the foot of a narrow side rail. |
 | [`navigation/editorial-header`](../library/navigation/editorial-header/) | a reader of a publication with 10 to 15 topics goes to one topic, or searches all stories, from each page. |
 | [`navigation/global-search`](../library/navigation/global-search/) | a business tool with many kinds of record, where a person goes from any screen to a page or a record by its name, without the menus. |
 | [`navigation/product-switcher`](../library/navigation/product-switcher/) | a suite of 2 to 4 products under one sign-in, where a person changes the product many times a day and the frame stays the same. |
@@ -199,7 +201,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | --- | --- |
 | [`pickers/method-choice`](../library/pickers/method-choice/) | a money product where a person brings money in from outside, and must choose between a few ways that differ in speed and effort. |
 | [`pickers/option-row-cards`](../library/pickers/option-row-cards/) | a page where a person chooses one of a few ways to do a task, and each way opens its own screen. |
-| [`pickers/record-picker`](../library/pickers/record-picker/) | a task where a person chooses records from a long set. The variation page chooses one record with a search field on a full page. The variation sheet-many chooses many records with checkboxes in a sheet on a phone. |
+| [`pickers/record-picker`](../library/pickers/record-picker/) | a task where a person chooses records from a long set. The variation page chooses one record with a search field on a full page. The variation sheet-many chooses many records with checkboxes, in a sheet on a phone and in a dialog from 600 px. |
 | [`pickers/rule-start-dialog`](../library/pickers/rule-start-dialog/) | a product where a person sets an automation, and can start it from a ready-made rule, from an empty form, or from a sentence in their own words. |
 
 ## profile
@@ -218,7 +220,6 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`settings/add-ons`](../library/settings/add-ons/) | a person looks for an add-on for a product, searches and filters a large catalog, reads about one item and adds it to their account. |
 | [`settings/audit-log`](../library/settings/audit-log/) | a business product where an admin checks who did what and when, for a review or after a problem. A strip of days shows when the account was busy, and the list below gives each action as a sentence. |
 | [`settings/change-password`](../library/settings/change-password/) | a product with a password, where a signed-in person changes it in a small window: the old password, the new one 2 times, and one choice to log out the other devices. |
-| [`settings/connected-apps`](../library/settings/connected-apps/) | a signed-in reader sees each outside app that uses their account, with its access, the connect date and the last use, and disconnects one app after a confirmation. For a short list of the clients of a workspace inside a settings window, use `account/oauth-consent`. |
 | [`settings/coverage-status`](../library/settings/coverage-status/) | a product that keeps the money of a customer under a protection limit, where the customer checks how much of the balance is protected and what to do with the part above the limit. |
 | [`settings/fact-rows`](../library/settings/fact-rows/) | a business product where an admin checks the facts of the company or of their own profile, and changes one fact at a time. Some facts are fixed after the sign-up. |
 | [`settings/integrations`](../library/settings/integrations/) | a business product with a short, fixed set of connections to other tools, where an admin sees which are on and finds one more to connect. For a large catalog with a search, use `settings/add-ons`. |

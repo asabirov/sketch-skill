@@ -3,7 +3,7 @@
 Captured: 2026-11-22, from public pictures
 Best for: a person who manages a shared account, such as a family or a small team, sees each member with a role and the last activity, invites a member with a role, decides on a request to join, and signs a member out of one device or of all devices. For the profile that other members see, use `profile/member-profile`.
 Row opens: on the record's own page. Each row of the source ends with a chevron and opens the page of the person. The help text of the source says that this page shows the join date and the action that made the person join.
-Related: `profile/member-profile`, the public page of a member. `settings/settings`, a settings window that can hold this list for a shared workspace. `settings/connected-apps`, a list of outside apps with a disconnect after a confirmation.
+Related: `profile/member-profile`, the public page of a member. `settings/settings`, a settings window that can hold this list for a shared workspace.
 
 ## States
 

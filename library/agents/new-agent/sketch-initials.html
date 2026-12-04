@@ -1,0 +1,324 @@
+<!doctype html>
+<!--
+  Best for: an app with many agents that a person knows by name, where a new agent needs only a name and a colour.
+  Row opens: no rows. Create opens the page of the new agent. The sketch shows the new agent above the list in place of the page.
+  Related: agents/new-agent has a grid of shapes for the avatar. The variation with a picture uses a picture as the avatar. navigation/bottom-sheet draws the sheet. communication/messenger draws the list.
+  All screen sizes: below 600 px, the form is a sheet that rises from the bottom of the screen. From 600 px, the form is a dialog in the centre of the screen, with no grab handle.
+  One flow: the address names the state, and the page script draws the page and the form for that state.
+  Transition values, from transitions.json:
+  - The scrim shows and goes in 120 ms. The sheet rises in 300 ms. The dialog shows with the kit motion open.
+  - The Create button changes from quiet to full in 120 ms. A pressed button shrinks in 120 ms.
+  - The row of the new agent settles with the kit motion layout.
+  New components, for a later kit issue: a dialog that is a sheet on a phone, an avatar with initials on a fill, and a grid of choices.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create an agent with initials</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* A box with the class pattern_part stands for a part that another pattern draws. It names the part and that pattern. */
+  [data-sketch] .pattern_part { display: grid; gap: 2px; place-content: center; justify-items: center; min-height: 240px; padding: 16px; text-align: center; }
+  [data-sketch] .pattern_part > * { padding: 0 8px; background: var(--sketch-page); }
+  [data-sketch] .create_bar h1 { margin: 0; }
+  /* A long name takes more lines beside the avatar. */
+  [data-sketch] .create_new > span:last-child { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+  /* A pressed button shrinks while the finger is down. */
+  [data-sketch] .create_press:active:not(:disabled) { transform: scale(0.96); }
+  @media (prefers-reduced-motion: no-preference) { [data-sketch] .create_press { transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 120ms cubic-bezier(0.23, 1, 0.32, 1), color 120ms cubic-bezier(0.23, 1, 0.32, 1); } }
+  /* The form has the look of the kit dialog. Its head and its 2 buttons stay in place, and its body scrolls when the screen is low.
+     The kit closes a native dialog when the address changes. The address of this flow changes while the form is open, so the form is a plain element with the role of a dialog. */
+  [data-sketch] .create_dialog.sketch-dialog { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; max-height: calc(100dvh - 48px); padding: 0; }
+  /* The scrim thins the page behind the form. */
+  [data-sketch] .create_scrim { position: fixed; inset: 0; z-index: 39; background: color-mix(in srgb, var(--sketch-page) 72%, transparent); }
+  [data-sketch] .create_scrim.exit { pointer-events: none; }
+  [data-sketch] .create_form { display: contents; }
+  [data-sketch] .create_head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 8px 8px 8px 24px; border-bottom: var(--sketch-stroke) solid var(--sketch-muted); }
+  [data-sketch] .create_head h2 { margin: 0; font-size: 20px; }
+  [data-sketch] .create_grab { display: none; }
+  [data-sketch] .create_body { display: grid; justify-items: stretch; align-content: start; gap: 16px; min-height: 0; padding: 16px 24px; overflow-y: auto; }
+  [data-sketch] .create_body > :is(.create_avatar, .create_photo, .sketch-button) { justify-self: center; }
+  [data-sketch] .create_body .sketch-error { margin: -8px 0 0; }
+  [data-sketch] .create_body [aria-invalid="true"] { border-width: calc(var(--sketch-stroke) * 2); }
+  [data-sketch] .create_foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 24px 16px; border-top: var(--sketch-stroke) solid var(--sketch-muted); }
+  /* Create is quiet until the form has a name. */
+  [data-sketch] .create_dialog .create_submit:disabled { opacity: 1; background-color: var(--sketch-wash); border-color: transparent; color: var(--sketch-muted); }
+  /* From 600 px the dialog has a fixed distance from the top, so the form does not jump when the error line shows. */
+  @media (min-width: 600px) { [data-sketch] .create_dialog.sketch-dialog { --create_top: clamp(24px, 10vh, 96px); max-height: calc(100dvh - var(--create_top) - 24px); margin-block: var(--create_top) auto; } }
+  /* Below 600 px the dialog is a sheet: it has the full width, it stands on the bottom of the screen, and its head has a grab handle. */
+  @media (max-width: 599px) {
+    [data-sketch] .create_dialog.sketch-dialog { inset: auto 0 0; box-sizing: border-box; width: 100%; max-width: none; margin: 0; background: var(--sketch-page); border: var(--sketch-stroke) solid var(--sketch-ink); border-bottom: 0; border-radius: 24px 20px 0 0 / 20px 24px 0 0; }
+    [data-sketch] .create_dialog > .sketch-outline { display: none; }
+    [data-sketch] .create_head { padding: 0 8px 4px 16px; touch-action: none; }
+    [data-sketch] .create_grab { display: block; grid-column: 1 / -1; justify-self: center; width: 36px; height: 4px; margin: 8px 0 4px; border-radius: 2px; background: var(--sketch-ink); }
+    [data-sketch] .create_body { padding-inline: 16px; }
+    [data-sketch] .create_foot { padding-inline: 16px; }
+  }
+  /* Each motion value below comes from transitions.json. */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .create_scrim.enter { animation: scrim-enter 120ms cubic-bezier(0.23, 1, 0.32, 1); }
+    [data-sketch] .create_scrim.exit { animation: scrim-exit 120ms cubic-bezier(0.23, 1, 0.32, 1) forwards; }
+    [data-sketch] .create_dialog.enter { animation: sketch-motion-open var(--sketch-motion-open-duration) var(--sketch-motion-open-easing); }
+    @media (max-width: 599px) {
+      [data-sketch] .create_dialog.enter { animation: directory-enter 300ms cubic-bezier(0.23, 1, 0.32, 1); }
+      [data-sketch] .create_dialog.settle { transition: transform var(--sketch-motion-move-in-duration) var(--sketch-motion-move-in-easing); }
+    }
+  }
+  @keyframes scrim-enter { from { opacity: 0; } }
+  @keyframes scrim-exit { to { opacity: 0; } }
+  @keyframes directory-enter { from { transform: translateY(100%); } }
+  /* The avatar: one shape with one fill. The four shadows draw the line around a shape that clip-path cuts. */
+  [data-sketch] .create_avatar { position: relative; display: inline-grid; place-items: center; flex: none; filter: drop-shadow(1.5px 0 0 var(--sketch-ink)) drop-shadow(-1.5px 0 0 var(--sketch-ink)) drop-shadow(0 1.5px 0 var(--sketch-ink)) drop-shadow(0 -1.5px 0 var(--sketch-ink)); }
+  [data-sketch] .create_shape { display: block; width: 26px; height: 26px; background-color: var(--sketch-page); }
+  [data-sketch] .create_avatar.large .create_shape { width: 96px; height: 96px; }
+  [data-sketch] .create_avatar.small .create_shape { width: 36px; height: 36px; }
+  [data-sketch] .shape_1 { border-radius: 50%; }
+  /* The sketch has one ink. Thus each colour of the choice is a fill of that ink: a tint or a texture. */
+  [data-sketch] .ink_1 { background-color: var(--sketch-ink); }
+  [data-sketch] .ink_2 { background-color: color-mix(in srgb, var(--sketch-ink) 55%, var(--sketch-page)); }
+  [data-sketch] .ink_3 { background-color: color-mix(in srgb, var(--sketch-ink) 22%, var(--sketch-page)); }
+  [data-sketch] .ink_4 { background-color: var(--sketch-page); }
+  [data-sketch] .ink_5 { background-image: radial-gradient(var(--sketch-ink) 1.2px, transparent 1.5px); background-size: 6px 6px; }
+  [data-sketch] .ink_6 { background-image: repeating-linear-gradient(45deg, var(--sketch-ink) 0 1.5px, transparent 1.5px 6px); }
+  [data-sketch] .ink_7 { background-image: repeating-linear-gradient(0deg, var(--sketch-ink) 0 1.5px, transparent 1.5px 6px); }
+  [data-sketch] .ink_8 { background-image: repeating-linear-gradient(45deg, var(--sketch-ink) 0 1.5px, transparent 1.5px 7px), repeating-linear-gradient(-45deg, var(--sketch-ink) 0 1.5px, transparent 1.5px 7px); }
+  /* The choices are a grid. The chosen fill has a ring. */
+  [data-sketch] .create_set { min-width: 0; margin: 0; padding: 0; border: 0; }
+  [data-sketch] .create_set legend { margin-bottom: 4px; padding: 0; color: var(--sketch-muted); }
+  [data-sketch] .create_grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  [data-sketch] .create_grid.fills { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  [data-sketch] .create_choice { position: relative; display: grid; place-items: center; min-height: 44px; border-radius: var(--sketch-wobble); cursor: pointer; }
+  [data-sketch] .create_choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  [data-sketch] .create_choice:hover, [data-sketch] .create_choice:has(.create_avatar):has(:checked) { background: var(--sketch-wash); }
+  [data-sketch] .create_choice:has(:focus-visible) { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 2px; }
+  [data-sketch] .create_swatch { width: 30px; height: 30px; box-sizing: border-box; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 50%; }
+  [data-sketch] .create_choice:has(:checked) .create_swatch { outline: calc(var(--sketch-stroke) * 2) solid var(--sketch-ink); outline-offset: 3px; }
+  /* The initials stand on a small plate, so each fill keeps them readable. */
+  [data-sketch] .create_letters { position: absolute; min-width: 44px; padding: 2px 8px; border-radius: 16px; background: var(--sketch-page); font-size: 24px; font-weight: 600; text-align: center; }
+  [data-sketch] .create_avatar.small .create_letters { min-width: 0; padding: 0 4px; border-radius: 8px; font-size: 12px; }
+  [data-sketch] .create_letters:empty { display: none; }
+</style>
+<body data-sketch>
+<!-- Each marker is one state, and the address names it. The page script draws the page and the form for the state in the address. -->
+<div data-state="initials-closed"></div>
+<div data-state="initials-empty"></div>
+<div data-state="initials-filled"></div>
+<div data-state="initials-name-taken"></div>
+<div data-state="initials-created"></div>
+
+<main class="sketch-main" id="create">
+  <header class="sketch-row create_bar">
+    <h1>Agents</h1>
+    <span class="sketch-spacer"></span>
+    <button class="sketch-button create_press" type="button" aria-haspopup="dialog" data-new-agent><i data-icon="plus"></i>New agent</button>
+  </header>
+  <!-- A new agent shows above the list. -->
+  <ul class="sketch-list" aria-label="New agents" aria-live="polite" data-part="agents"></ul>
+  <div class="sketch-placeholder pattern_part"><b>Agent list</b><span>Pattern: communication/messenger</span></div>
+</main>
+
+<!-- The form. Below 600 px it is a sheet at the bottom of the screen. From 600 px it is a dialog in the centre. -->
+<div class="create_scrim" data-close hidden></div>
+<div class="sketch-dialog create_dialog" id="create_dialog" role="dialog" aria-modal="true" aria-labelledby="create_title" hidden>
+  <form class="create_form" novalidate>
+    <header class="create_head" data-drag>
+      <span class="create_grab"></span>
+      <h2 id="create_title">New agent</h2>
+      <button class="sketch-icon-button" type="button" aria-label="Close" data-close><i data-icon="close"></i></button>
+    </header>
+    <div class="create_body">
+      <span class="create_avatar large"><i class="create_shape shape_1 ink_1" data-part="preview"></i><b class="create_letters" data-part="letters"></b></span>
+      <label class="sketch-field">Name<input class="sketch-input" type="text" name="agent_name" maxlength="80" autocomplete="off" aria-describedby="create_error" data-part="name"></label>
+      <p class="sketch-error" id="create_error" data-part="error" hidden>An agent has this name. Use a different name.</p>
+      <fieldset class="create_set"><legend>Colour</legend><div class="create_grid fills" data-part="fills"></div></fieldset>
+    </div>
+    <footer class="create_foot">
+      <button class="sketch-button secondary create_press" type="button" data-close>Cancel</button>
+      <button class="sketch-button create_press create_submit" type="button" disabled data-create>Create</button>
+    </footer>
+  </form>
+</div>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+(() => {
+  const page = document.getElementById('create'), dialog = document.getElementById('create_dialog'), scrim = document.querySelector('.create_scrim');
+  const part = name => document.querySelector(`[data-part="${name}"]`);
+  const markers = [...document.querySelectorAll('[data-state]')];
+  const states = markers.map(marker => marker.dataset.state);
+  const safe = text => String(text).replace(/[&<>"]/g, sign => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[sign]));
+  const name_field = part('name'), opener = document.querySelector('[data-new-agent]');
+  const phone = matchMedia('(max-width: 599px)'), reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  // The names that the agent list has. The list is a part of another pattern, so the sketch keeps the names here.
+  const used = ['Garden club', 'Weekend market'];
+  const fills = ['Solid', 'Dark', 'Light', 'Plain', 'Dots', 'Diagonal lines', 'Level lines', 'Crossed lines'];
+  const letters = name => name.trim().split(/\s+/).filter(Boolean).slice(0, 2).map(word => word[0].toUpperCase()).join('');
+
+  // The model: the new agents, the form, and the last act.
+  let agents = [], draft = {}, open = false, note = '', current = '';
+  const new_draft = () => ({ name: '', shape: 1, fill: 1, picture: false, taken: false });
+  function state_of() {
+    if (!open) return `initials-${note === 'created' ? 'created' : 'closed'}`;
+    return `initials-${draft.taken ? 'name-taken' : draft.name.trim() ? 'filled' : 'empty'}`;
+  }
+  // The kit motions. A motion that ends leaves no style on its element, also with reduced motion.
+  const play_motion = (element, name) => window.sketch.motion(element, name).then(() => {
+    element.sketchMotion?.cancel();
+    ['opacity', 'transform', 'translate'].forEach(property => element.style.removeProperty(property));
+  }).catch(() => {});
+
+  const avatar = agent => `<span class="create_avatar small"><i class="create_shape shape_1 ink_${agent.fill}"></i><b class="create_letters">${safe(letters(agent.name))}</b></span>`;
+  part('fills').innerHTML = fills.map((name, index) => `<label class="create_choice"><input type="radio" name="fill" value="${index + 1}" aria-label="${name}"><span class="create_swatch ink_${index + 1}"></span></label>`).join('');
+
+  function draw_list() {
+    part('agents').innerHTML = agents.map(agent => `<li class="create_new">${avatar(agent)}<span>${safe(agent.name)}</span></li>`).join('');
+    initSketch();
+  }
+  // Each choice changes the preview at once, so the person sees the result before Create.
+  function draw_form() {
+    part('preview').className = `create_shape shape_1 ink_${draft.fill}`;
+    part('letters').textContent = letters(draft.name);
+    dialog.querySelector(`[name="fill"][value="${draft.fill}"]`).checked = true;
+    part('error').hidden = !draft.taken;
+    name_field.setAttribute('aria-invalid', draft.taken);
+    dialog.querySelector('[data-create]').disabled = !draft.name.trim();
+  }
+  // show puts the state of the model in the address.
+  function show() {
+    const state = state_of();
+    current = state;
+    markers.forEach(marker => { marker.hidden = marker.dataset.state !== state; });
+    if (location.hash.slice(1) !== state && (location.hash || state !== states[0])) location.hash = state;
+  }
+
+  // The form opens above the page. The page behind it takes no click and no key.
+  function open_form(moves) {
+    open = true;
+    dialog.hidden = scrim.hidden = false;
+    page.inert = true;
+    scrim.classList.remove('exit');
+    if (moves) [dialog, scrim].forEach(one => one.classList.add('enter'));
+  }
+  // The form closes at once. Then the scrim fades out.
+  function close_form() {
+    open = false;
+    dialog.hidden = true;
+    page.inert = false;
+    dialog.classList.remove('enter', 'settle');
+    dialog.style.transform = '';
+    scrim.classList.remove('enter');
+    if (reduced.matches) scrim.hidden = true; else scrim.classList.add('exit');
+  }
+  scrim.addEventListener('animationend', () => { if (scrim.classList.contains('exit')) scrim.hidden = true; scrim.classList.remove('enter', 'exit'); });
+  dialog.addEventListener('animationend', event => { if (event.target === dialog) dialog.classList.remove('enter'); });
+
+  // The steps of the flow.
+  function start() {
+    draft = new_draft();
+    note = '';
+    name_field.value = '';
+    open_form(true);
+    draw_form();
+    show();
+    name_field.focus();
+  }
+  function cancel() {
+    close_form();
+    show();
+    opener.focus();
+  }
+  function create() {
+    const name = draft.name.trim();
+    if (!name) return;
+    if ([...used, ...agents.map(agent => agent.name)].some(one => one.toLowerCase() === name.toLowerCase())) {
+      draft.taken = true;
+      draw_form();
+      show();
+      name_field.focus();
+      return;
+    }
+    agents.unshift({ ...draft, name });
+    note = 'created';
+    close_form();
+    draw_list();
+    show();
+    opener.focus();
+    play_motion(part('agents').firstElementChild, 'layout');
+  }
+
+  // A state that opens from its address shows a sample.
+  function load(state) {
+    const step = state.slice(9);
+    draft = new_draft();
+    note = '';
+    if (step === 'filled') Object.assign(draft, { name: 'Book club', shape: 4, fill: 3, picture: true });
+    if (step === 'name-taken') Object.assign(draft, { name: 'Garden club', taken: true });
+    if (step === 'created') {
+      if (!agents.length) agents.unshift({ name: 'Book club', shape: 4, fill: 3, picture: true });
+      note = 'created';
+    }
+    name_field.value = draft.name;
+    if (['empty', 'filled', 'name-taken'].includes(step)) open_form(false); else if (open) close_form();
+    draw_form();
+    draw_list();
+    show();
+  }
+
+  document.addEventListener('click', event => {
+    if (event.target.closest('[data-new-agent]')) start();
+    else if (event.target.closest('[data-close]')) cancel();
+    else if (event.target.closest('[data-create]')) create();
+  });
+  dialog.addEventListener('input', event => {
+    if (event.target !== name_field) return;
+    Object.assign(draft, { name: name_field.value, taken: false });
+    draw_form();
+    show();
+  });
+  dialog.addEventListener('change', event => {
+    if (event.target.name === 'shape') draft.shape = Number(event.target.value);
+    if (event.target.name === 'fill') draft.fill = Number(event.target.value);
+    draw_form();
+  });
+  // A sandboxed frame does not send the submit event. So each button and each key calls its code direct.
+  dialog.addEventListener('submit', event => event.preventDefault());
+  dialog.addEventListener('keydown', event => { if (event.key === 'Enter' && event.target === name_field && !event.isComposing) { event.preventDefault(); create(); } });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape' && open) cancel(); });
+
+  // On a phone, a drag on the head of the sheet moves the sheet. A long drag or a fast drag closes it.
+  let drag = null;
+  dialog.addEventListener('pointerdown', event => {
+    const head = event.target.closest('[data-drag]');
+    if (!head || !phone.matches || event.button !== 0 || event.target.closest('button')) return;
+    head.setPointerCapture(event.pointerId);
+    dialog.classList.remove('enter', 'settle');
+    drag = { start: event.clientY, last: event.clientY, time: event.timeStamp, speed: 0, far: 0 };
+  });
+  dialog.addEventListener('pointermove', event => {
+    if (!drag) return;
+    const passed = event.timeStamp - drag.time;
+    if (passed > 0) drag.speed = (event.clientY - drag.last) / passed;
+    Object.assign(drag, { last: event.clientY, time: event.timeStamp, far: Math.max(0, event.clientY - drag.start) });
+    dialog.style.transform = `translateY(${drag.far}px)`;
+  });
+  const release = event => {
+    if (!drag) return;
+    const { far, speed } = drag, closes = event.type === 'pointerup' && (far >= dialog.offsetHeight / 3 || far > 24 && speed > .5);
+    drag = null;
+    const end = () => { dialog.classList.remove('settle'); dialog.style.transform = ''; if (closes) cancel(); };
+    if (reduced.matches || far < 1) { end(); return; }
+    dialog.addEventListener('transitionend', end, { once: true });
+    dialog.classList.add('settle');
+    dialog.style.transform = closes ? 'translateY(100%)' : 'translateY(0px)';
+  };
+  dialog.addEventListener('pointerup', release);
+  dialog.addEventListener('pointercancel', release);
+
+  // The address changed by the person, or by the Back button of the browser.
+  addEventListener('hashchange', () => { const state = location.hash.slice(1); if (state !== current) load(states.includes(state) ? state : states[0]); });
+  load(states.includes(location.hash.slice(1)) ? location.hash.slice(1) : states[0]);
+})();
+</script>
+</body>
+</html>

@@ -37,7 +37,7 @@ An early mockup that looks finished gets feedback about colours and fonts. A ske
 
 ## How it works
 
-1. The agent chooses a category and starts from one of its 37 templates.
+1. The agent chooses a category and starts from one of its 36 templates.
 2. The kit in `assets/` gives the marks, controls, themes and focus states.
 3. The agent changes the template words and rows for the screen.
 
@@ -56,7 +56,7 @@ An early mockup that looks finished gets feedback about colours and fonts. A ske
 | Category | Templates | Best for |
 | --- | ---: | --- |
 | Board | 1 | Moving items by stage |
-| Chart | 5 | Showing values over time |
+| Chart | 4 | Showing values over time |
 | Checkout | 1 | Completing a purchase |
 | Conversation | 3 | Chat screens |
 | Dashboard | 1 | Viewing key metrics |
@@ -76,13 +76,14 @@ An early mockup that looks finished gets feedback about colours and fonts. A ske
 
 ## Pattern library
 
-The library has 160 patterns in 14 categories. Each pattern holds a record, its transitions and a sketch. See each pattern and its "Best for" line in [`docs/library.md`](docs/library.md).
+The library has 156 patterns in 15 categories. Each pattern holds a record, its transitions and a sketch. See each pattern and its "Best for" line in [`docs/library.md`](docs/library.md).
 
 | Category | Patterns | Holds |
 | --- | ---: | --- |
 | Account | 7 | Sign-up, waitlist, OAuth consent |
+| Agents | 1 | A form that makes a new agent with an avatar |
 | Analytics | 15 | Reports, dashboards, totals and charts |
-| Communication | 26 | Chats, feeds, threads, replies and reactions |
+| Communication | 22 | Chats, forums, threads, replies and reactions |
 | Data | 25 | Lists, catalogs, tables, panes, forms and their parts |
 | Docs | 5 | Help centre and API references |
 | Layouts | 2 | App frame and focus page |
@@ -93,7 +94,7 @@ The library has 160 patterns in 14 categories. Each pattern holds a record, its 
 | Onboarding | 11 | Feature intro, tours, referrals and setup |
 | Pickers | 4 | Method choice and record picker |
 | Profile | 3 | Member page, profile card and character builder |
-| Settings | 19 | Settings page and its sections |
+| Settings | 18 | Settings page and its sections |
 
 ## Run and verify
 

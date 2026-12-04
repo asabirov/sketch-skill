@@ -3,7 +3,7 @@
 Captured: 2026-11-20, from public pictures. An agent split this part from the library record on 2026-12-01. The agent read the second public page on 2026-12-01.
 Best for: a product where members write comments on a post or a question, and a reader sees who wrote each comment, when, and with which role.
 Row opens: no rows. The comment does not open. Its menu opens at the more button.
-Related: `communication/comment-thread` is the library pattern that this part comes from. It draws the row with its replies and its reply field in one box. `communication/reply-list` draws the replies under the row. `communication/reaction-bar` draws the reactions in the foot line. `communication/doom-scrolling-feed` draws the reaction picker. `communication/accepted-answer` is this row with the mark of an answer.
+Related: `communication/comment-thread` is the library pattern that this part comes from. It draws the row with its replies and its reply field in one box. `communication/reply-list` draws the replies under the row. `communication/reaction-bar` draws the reactions in the foot line. `communication/forum` draws a reaction picker. `communication/accepted-answer` is this row with the mark of an answer.
 
 ## States
 

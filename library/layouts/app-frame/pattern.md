@@ -3,14 +3,14 @@
 Captured: 2026-12-01, recorded by an agent.
 Best for: a signed-in product with sections, where a person moves between the sections all day and each page keeps the same frame.
 Row opens: no rows. The frame holds links to pages, and it holds no records.
-Related: `navigation/side-list` fills the side slot, and `navigation/top-bar` fills the top slot. `communication/assistant-dock` can fill the panel slot. `layouts/focus-page` is the page of one task, which leaves this frame. `settings/settings` is the page that the frame opens for the settings.
+Related: `navigation/side-list` fills the side slot, and `navigation/top-bar` fills the top slot. `communication/assistant` can fill the panel slot. `layouts/focus-page` is the page of one task, which leaves this frame. `settings/settings` is the page that the frame opens for the settings.
 
 ## Slots
 
 - `main`: one region of the product. Each frame has it.
 - `side`: `navigation/side-list`. From 1000 px it is a column of 248 px at the left. Below 1000 px it is not on the page, and a menu button shows it over the page.
 - `top`: `navigation/top-bar`. One line above the page.
-- `panel` (optional): a panel at the right edge, such as an assistant or the details of a record. `communication/assistant-dock` or one region fills it. From 1000 px it is a column of 320 px beside the page. Below 1000 px it lies over the page.
+- `panel` (optional): a panel at the right edge, such as an assistant or the details of a record. `communication/assistant` or one region fills it. From 1000 px it is a column of 320 px beside the page. Below 1000 px it lies over the page.
 - `foot` (optional): a line at the foot of the window, such as a status. No source, so the sketch draws a plain box. It scrolls with the page.
 - `tabs` (optional): a tab bar at the bottom edge of a phone screen, for 3 to 5 sections. It takes the place of the side list below 600 px. The menu button stays for a product with more than 5 sections.
 
