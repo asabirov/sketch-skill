@@ -73,20 +73,27 @@ class AssistantBrowserTest(unittest.TestCase):
         page.goto(f"{SKETCH}#{state}")
         return page
 
-    def test_a_wide_page_keeps_the_past_conversations_as_a_side_list(self):
-        page = self.open_state("answered", 1280)
-        side = page.locator("#assistant .assistant_history")
-        expect(side).to_be_visible()
-        expect(page.get_by_role("button", name="Past conversations")).to_be_hidden()
-        list_box, column = side.bounding_box(), page.locator("#assistant .assistant_body").bounding_box()
-        self.assertLessEqual(list_box["x"] + list_box["width"], column["x"])
-        self.assertGreater(column["width"], 800)
-        page.get_by_role("button", name="Orders that came in this week").click()
-        expect(page.locator("#assistant .assistant_answer p").first).to_have_text(ANSWER)
-        expect(side).to_be_visible()
-        page.get_by_placeholder("Search past conversations").fill("studio")
-        expect(page.locator("#assistant .assistant_row")).to_have_count(1)
-        self.assertEqual(self.errors, [])
+    def test_a_wide_page_keeps_the_past_conversations_in_a_popover(self):
+        for width in (1000, 1280, 1920):
+            with self.subTest(width=width):
+                page = self.open_state("answered", width)
+                expect(page.locator("#assistant .assistant_history")).to_be_hidden()
+                page.get_by_role("button", name="Past conversations").click()
+                expect(page.locator("#assistant .assistant_history")).to_be_visible()
+                page.get_by_role("button", name="Orders that came in this week").click()
+                expect(page.locator("#assistant .assistant_answer p").first).to_have_text(ANSWER)
+                expect(page.locator("#assistant .assistant_history")).to_be_hidden()
+                self.assertEqual(self.errors, [])
+
+    def test_a_wide_column_is_840_px_and_centred(self):
+        for width in (1000, 1280, 1920):
+            with self.subTest(width=width):
+                page = self.open_state("answered", width)
+                column = page.locator("#assistant .assistant_body").bounding_box()
+                self.assertEqual(column["width"], 840)
+                self.assertAlmostEqual(column["x"], (width - 840) / 2, delta=1)
+        page = self.open_state("answered", 900)
+        self.assertLess(page.locator("#assistant .assistant_body").bounding_box()["width"], 840)
 
     def test_a_narrow_page_keeps_the_past_conversations_in_a_popover(self):
         page = self.open_state("answered", 390)
@@ -95,14 +102,6 @@ class AssistantBrowserTest(unittest.TestCase):
         expect(page.locator("#assistant .assistant_history")).to_be_visible()
         page.keyboard.press("Escape")
         expect(page.locator("#assistant .assistant_history")).to_be_hidden()
-        self.assertEqual(self.errors, [])
-
-    def test_the_side_list_and_the_popover_follow_the_width(self):
-        page = self.open_state("answered", 1280)
-        page.set_viewport_size({"width": 390, "height": 844})
-        expect(page.locator("#assistant .assistant_history")).to_be_hidden()
-        page.set_viewport_size({"width": 1280, "height": 844})
-        expect(page.locator("#assistant .assistant_history")).to_be_visible()
         self.assertEqual(self.errors, [])
 
 
