@@ -154,7 +154,7 @@ A sketch that starts from an empty page becomes a stack of text. The human canno
 
 Each pattern holds one `sketch.html`. A pattern with variations holds `sketch.html` for the base states and `sketch-<variation>.html` for each other variation. Offer every variation to the person and let them choose. Read the `## Variations` section of the pattern's `pattern.md` to list the variations and find the file of each one. Open the file of the variation that you copy.
 
-Each flow in `flows/<category>/<name>/` holds `flow.md` and, for each side of the flow, a sketch `<side>.html` and its record `<side>.md`. A flow sketch has one `data-state` section for each recorded state, and the address `#state-id` shows a state. Start from a flow when the review is of a task with more than one screen and more than one side. The list is in [flows.md](../docs/flows.md).
+Each prototype in `prototypes/<category>/<name>/` holds `prototype.md` and, for each side of the prototype, a sketch `<side>.html` and its record `<side>.md`. A prototype sketch has one `data-state` section for each recorded state, and the address `#state-id` shows a state. Start from a prototype when the review is of a task with more than one screen and more than one side. The list is in [prototypes.md](../docs/prototypes.md).
 
 ## Draw the product, not the task
 

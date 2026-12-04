@@ -140,7 +140,7 @@ def make_templates_md():
     lines.append(
         f"The skill has {total} page templates in {len(CATEGORY_ORDER)} categories. "
         "Copy the file at the path of an entry to start a sketch. A click on a picture opens it at its full size. "
-        "The patterns are in [library.md](library.md) and the flows are in [flows.md](flows.md)."
+        "The patterns are in [library.md](library.md) and the prototypes are in [prototypes.md](prototypes.md)."
     )
     lines.append("")
     lines.append(

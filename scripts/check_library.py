@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Check that the library holds no source identifiers.
 
-The library has 3 roots: `patterns/`, `templates/` and `flows/`. The checker
+The library has 3 roots: `patterns/`, `templates/` and `prototypes/`. The checker
 fails on a Source note or a web address in a file of a root, on a component
-reference that names no pattern, and on a template or a flow whose folder does
+reference that names no pattern, and on a template or a prototype whose folder does
 not follow its layout.
 """
 
@@ -16,9 +16,9 @@ import sys
 
 ROOT = pathlib.Path(__file__).parents[1]
 # The 3 root folders of the library. Each holds {category}/ folders.
-ROOTS = ("patterns", "templates", "flows")
+ROOTS = ("patterns", "templates", "prototypes")
 # The XML namespace of SVG names a kind of element. It is not a link, and the
-# kit code that a flow page carries inline uses it to draw an icon.
+# kit code that a prototype page carries inline uses it to draw an icon.
 XML_NAMESPACE = "http://www.w3.org/2000/svg"
 URL = re.compile(r"\b(?:https?|ftp)://\S+|\bwww\.\S+", re.IGNORECASE)
 SOURCE = re.compile(r"(?<![a-z])source\s*:", re.IGNORECASE)
@@ -122,7 +122,7 @@ def known_name(full, name_map, root):
     """Return True when a name is a folder in a root of the library or a
     mapped name.
 
-    root is the patterns directory. The templates and flows directories sit
+    root is the patterns directory. The templates and prototypes directories sit
     next to it. The name grammar is checked before any file system call, so a
     parent segment such as data/../../etc never reaches the file system.
     """
@@ -240,7 +240,7 @@ def pattern_element_findings(rel, text, name_map, root):
 def element_text_findings(rel, text, name_map, root):
     """Return findings for an element whose whole text is a standalone label.
 
-    In the HTML files of the patterns, the templates and the flows, a standalone label is
+    In the HTML files of the patterns, the templates and the prototypes, a standalone label is
     the trimmed text of one element with a slash and no whitespace inside it.
     Its whole text, after one final punctuation mark, must be a valid name
     whatever its first part is. Comments are blanked first.
@@ -263,7 +263,7 @@ def check_names(root):
     """Fail on a component reference that names no pattern.
 
     root is the patterns directory to check. The files of the templates, the
-    flows and the references, and the index, are read from the repository that
+    prototypes and the references, and the index, are read from the repository that
     holds root. The name map comes from the same repository.
     """
     name_map = load_map(root)
@@ -275,11 +275,11 @@ def check_names(root):
     for path in sorted(root.rglob("*")):
         if path.is_file() and path.suffix in (".md", ".html", ".json", ".py"):
             seen[str(path.relative_to(root))] = path
-    for folder in ("templates", "flows", "references"):
+    for folder in ("templates", "prototypes", "references"):
         for path in sorted((repo / folder).rglob("*")):
             if path.is_file() and path.suffix in (".md", ".html", ".json", ".py"):
                 seen[folder + "/" + str(path.relative_to(repo / folder))] = path
-    for index in ("library.md", "flows.md"):
+    for index in ("library.md", "prototypes.md"):
         path = repo / "docs" / index
         if path.is_file():
             seen["docs/" + index] = path
@@ -508,30 +508,30 @@ def check_template_folders(templates):
     return findings
 
 
-def check_flows(flows):
-    """Fail when a flow does not match its record.
+def check_prototypes(prototypes):
+    """Fail when a prototype does not match its record.
 
-    A flow sits in flows/{category}/{name}/. Its flow.md names each side of
-    the flow by its sketch file, and each state of each side. Each sketch has
+    A prototype sits in prototypes/{category}/{name}/. Its prototype.md names each side of
+    the prototype by its sketch file, and each state of each side. Each sketch has
     a record with the same name and the suffix .md, and that record names each
     state of the sketch too.
     """
     findings = []
-    if not flows.is_dir():
+    if not prototypes.is_dir():
         return findings
-    for flow in sorted(p for p in flows.glob("*/*") if p.is_dir()):
-        rel = flow.relative_to(flows.parent)
-        record = flow / "flow.md"
+    for prototype in sorted(p for p in prototypes.glob("*/*") if p.is_dir()):
+        rel = prototype.relative_to(prototypes.parent)
+        record = prototype / "prototype.md"
         if not record.is_file():
-            findings.append(f"{rel}: no flow.md")
+            findings.append(f"{rel}: no prototype.md")
             continue
         record_text = record.read_text(encoding="utf-8")
-        pages = sorted(flow.glob("*.html"))
+        pages = sorted(prototype.glob("*.html"))
         if not pages:
             findings.append(f"{rel}: no sketch")
         for page in pages:
             if f"`{page.name}`" not in record_text:
-                findings.append(f"{rel}: flow.md does not name {page.name}")
+                findings.append(f"{rel}: prototype.md does not name {page.name}")
             states = state_ids(page.read_text(encoding="utf-8"))
             if not states:
                 findings.append(f"{rel}: {page.name} has no state")
@@ -543,11 +543,11 @@ def check_flows(flows):
                 findings.append(f"{rel}: {page.name} has no {side_record.name}")
             for state in sorted(states):
                 if f"`{state}`" not in record_text:
-                    findings.append(f"{rel}: flow.md does not name state {state} of {page.name}")
+                    findings.append(f"{rel}: prototype.md does not name state {state} of {page.name}")
                 if side_record.is_file() and f"`{state}`" not in side_text:
                     findings.append(f"{rel}: {side_record.name} does not name state {state}")
-        for record_file in sorted(flow.glob("*.md")):
-            if record_file.name != "flow.md" and not record_file.with_suffix(".html").is_file():
+        for record_file in sorted(prototype.glob("*.md")):
+            if record_file.name != "prototype.md" and not record_file.with_suffix(".html").is_file():
                 findings.append(f"{rel}: {record_file.name} has no sketch")
     return findings
 
@@ -566,7 +566,7 @@ def main(argv=None):
     findings.extend(check_names(root))
     findings.extend(check_variation_files(root))
     findings.extend(check_template_folders(repo / "templates"))
-    findings.extend(check_flows(repo / "flows"))
+    findings.extend(check_prototypes(repo / "prototypes"))
     if findings:
         print("\n".join(findings), file=sys.stderr)
         return 1

@@ -66,29 +66,29 @@ class TemplateIndexTest(unittest.TestCase):
         self.assertEqual({label.lower().replace(" ", "-"): count for label, count in rows}, expected)
 
 
-class FlowIndexTest(unittest.TestCase):
+class PrototypeIndexTest(unittest.TestCase):
     def setUp(self):
-        self.flows = names("flows", "flow.md")
-        self.categories = categories(self.flows)
+        self.prototypes = names("prototypes", "prototype.md")
+        self.categories = categories(self.prototypes)
 
-    def test_index_lists_each_flow(self):
-        listed = sorted(re.findall(r"\]\(\.\./flows/([\w-]+/[\w-]+)/\)", read("docs/flows.md")))
-        self.assertEqual(listed, self.flows)
+    def test_index_lists_each_prototype(self):
+        listed = sorted(re.findall(r"\]\(\.\./prototypes/([\w-]+/[\w-]+)/\)", read("docs/prototypes.md")))
+        self.assertEqual(listed, self.prototypes)
 
     def test_counts_match(self):
-        flows = noun(len(self.flows), "flow", "flows")
+        prototypes = noun(len(self.prototypes), "prototype", "prototypes")
         categories = noun(len(self.categories), "category", "categories")
-        sentence = f"The library has {flows} in {categories}."
-        for doc in ("docs/flows.md", "README.md"):
+        sentence = f"The library has {prototypes} in {categories}."
+        for doc in ("docs/prototypes.md", "README.md"):
             with self.subTest(doc=doc):
                 self.assertIn(sentence, read(doc))
 
-    def test_index_names_each_side_of_each_flow(self):
-        index = read("docs/flows.md")
-        for flow in self.flows:
-            for page in sorted((ROOT / "flows" / flow).glob("*.html")):
-                with self.subTest(flow=flow, side=page.name):
-                    self.assertIn(f"`flows/{flow}/{page.name}`", index)
+    def test_index_names_each_side_of_each_prototype(self):
+        index = read("docs/prototypes.md")
+        for prototype in self.prototypes:
+            for page in sorted((ROOT / "prototypes" / prototype).glob("*.html")):
+                with self.subTest(prototype=prototype, side=page.name):
+                    self.assertIn(f"`prototypes/{prototype}/{page.name}`", index)
 
 
 class EveryRecordIsIndexedTest(unittest.TestCase):
@@ -96,13 +96,13 @@ class EveryRecordIsIndexedTest(unittest.TestCase):
 
     A root is a folder with {category}/{name}/ folders. A record is one such
     folder that holds a file, so a folder with no pattern.md, no sketch.html
-    or no flow.md still counts and fails here.
+    or no prototype.md still counts and fails here.
     """
 
     INDEX = {
         "patterns": ("docs/library.md", "../patterns/{name}/"),
         "templates": ("docs/templates.md", "../templates/{name}/sketch.html"),
-        "flows": ("docs/flows.md", "../flows/{name}/"),
+        "prototypes": ("docs/prototypes.md", "../prototypes/{name}/"),
     }
 
     def test_each_record_folder_is_in_its_index(self):

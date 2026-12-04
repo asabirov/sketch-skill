@@ -5,7 +5,7 @@ import unittest
 ROOT = pathlib.Path(__file__).parents[1]
 PATTERNS = ROOT / "patterns"
 TEMPLATES = ROOT / "templates"
-FLOWS = ROOT / "flows"
+PROTOTYPES = ROOT / "prototypes"
 
 SCRIPT_ELEMENT = re.compile(r"<script\b[^>]*>.*?</script\s*>", re.DOTALL)
 SELF_CLOSING_SCRIPT = re.compile(r"<script\b[^>]*/>")
@@ -42,7 +42,7 @@ class ScriptBoundariesTest(unittest.TestCase):
             sorted(PATTERNS.glob("*/*/sketch.html"))
             + sorted(PATTERNS.glob("*/*/sketch-*.html"))
             + sorted(TEMPLATES.glob("*/*/sketch.html"))
-            + sorted(FLOWS.glob("*/*/*.html"))
+            + sorted(PROTOTYPES.glob("*/*/*.html"))
         )
         for path in paths:
             text = path.read_text(encoding="utf-8", errors="replace")

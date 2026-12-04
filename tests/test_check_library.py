@@ -420,7 +420,7 @@ STATE_PAGE = '<!doctype html><section data-state="first"></section><section data
 
 
 class RootLayoutTests(unittest.TestCase):
-    """The checks of the templates root and the flows root."""
+    """The checks of the templates root and the prototypes root."""
 
     def setUp(self):
         self.module = load_module()
@@ -430,11 +430,11 @@ class RootLayoutTests(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
 
-    def make_flow(self, repo, record="`side.html` `first` `second`", side_record="`first` `second`"):
-        self.write(repo, "flows/support/chat/flow.md", record)
-        self.write(repo, "flows/support/chat/side.html", STATE_PAGE)
+    def make_prototype(self, repo, record="`side.html` `first` `second`", side_record="`first` `second`"):
+        self.write(repo, "prototypes/support/chat/prototype.md", record)
+        self.write(repo, "prototypes/support/chat/side.html", STATE_PAGE)
         if side_record is not None:
-            self.write(repo, "flows/support/chat/side.md", side_record)
+            self.write(repo, "prototypes/support/chat/side.md", side_record)
 
     def test_accepts_a_template_folder_with_one_sketch(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -456,53 +456,53 @@ class RootLayoutTests(unittest.TestCase):
             findings = self.module.check_template_folders(repo / "templates")
         self.assertTrue(any("kanban: no sketch.html" in finding for finding in findings))
 
-    def test_accepts_a_flow_that_names_each_side_and_state(self):
+    def test_accepts_a_prototype_that_names_each_side_and_state(self):
         with tempfile.TemporaryDirectory() as directory:
             repo = pathlib.Path(directory)
-            self.make_flow(repo)
-            self.assertEqual(self.module.check_flows(repo / "flows"), [])
+            self.make_prototype(repo)
+            self.assertEqual(self.module.check_prototypes(repo / "prototypes"), [])
 
-    def test_rejects_a_flow_with_no_record(self):
+    def test_rejects_a_prototype_with_no_record(self):
         with tempfile.TemporaryDirectory() as directory:
             repo = pathlib.Path(directory)
-            self.write(repo, "flows/support/chat/side.html", STATE_PAGE)
-            findings = self.module.check_flows(repo / "flows")
-        self.assertTrue(any("no flow.md" in finding for finding in findings))
+            self.write(repo, "prototypes/support/chat/side.html", STATE_PAGE)
+            findings = self.module.check_prototypes(repo / "prototypes")
+        self.assertTrue(any("no prototype.md" in finding for finding in findings))
 
-    def test_rejects_a_flow_that_does_not_name_a_state(self):
+    def test_rejects_a_prototype_that_does_not_name_a_state(self):
         with tempfile.TemporaryDirectory() as directory:
             repo = pathlib.Path(directory)
-            self.make_flow(repo, record="`side.html` `first`")
-            findings = self.module.check_flows(repo / "flows")
-        self.assertTrue(any("flow.md does not name state second" in finding for finding in findings))
+            self.make_prototype(repo, record="`side.html` `first`")
+            findings = self.module.check_prototypes(repo / "prototypes")
+        self.assertTrue(any("prototype.md does not name state second" in finding for finding in findings))
 
-    def test_rejects_a_flow_that_does_not_name_a_side(self):
+    def test_rejects_a_prototype_that_does_not_name_a_side(self):
         with tempfile.TemporaryDirectory() as directory:
             repo = pathlib.Path(directory)
-            self.make_flow(repo, record="`first` `second`")
-            findings = self.module.check_flows(repo / "flows")
-        self.assertTrue(any("flow.md does not name side.html" in finding for finding in findings))
+            self.make_prototype(repo, record="`first` `second`")
+            findings = self.module.check_prototypes(repo / "prototypes")
+        self.assertTrue(any("prototype.md does not name side.html" in finding for finding in findings))
 
     def test_rejects_a_side_record_that_does_not_name_a_state(self):
         with tempfile.TemporaryDirectory() as directory:
             repo = pathlib.Path(directory)
-            self.make_flow(repo, side_record="`first`")
-            findings = self.module.check_flows(repo / "flows")
+            self.make_prototype(repo, side_record="`first`")
+            findings = self.module.check_prototypes(repo / "prototypes")
         self.assertTrue(any("side.md does not name state second" in finding for finding in findings))
 
     def test_rejects_a_side_with_no_record(self):
         with tempfile.TemporaryDirectory() as directory:
             repo = pathlib.Path(directory)
-            self.make_flow(repo, side_record=None)
-            findings = self.module.check_flows(repo / "flows")
+            self.make_prototype(repo, side_record=None)
+            findings = self.module.check_prototypes(repo / "prototypes")
         self.assertTrue(any("side.html has no side.md" in finding for finding in findings))
 
-    def test_a_name_of_a_template_or_a_flow_is_known(self):
+    def test_a_name_of_a_template_or_a_prototype_is_known(self):
         with tempfile.TemporaryDirectory() as directory:
             repo = pathlib.Path(directory)
             (repo / "patterns" / "data").mkdir(parents=True)
             (repo / "templates" / "board" / "kanban").mkdir(parents=True)
-            (repo / "flows" / "support" / "chat").mkdir(parents=True)
+            (repo / "prototypes" / "support" / "chat").mkdir(parents=True)
             name_map = {"library": {}, "templates": {}}
             self.assertTrue(self.module.known_name("board/kanban", name_map, repo / "patterns"))
             self.assertTrue(self.module.known_name("support/chat", name_map, repo / "patterns"))
@@ -520,7 +520,7 @@ class RootLayoutTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             repo = pathlib.Path(directory)
             (repo / "patterns" / "data").mkdir(parents=True)
-            self.write(repo, "flows/support/chat/side.html", "<span>0/0</span> <span>data/missing</span>")
+            self.write(repo, "prototypes/support/chat/side.html", "<span>0/0</span> <span>data/missing</span>")
             findings = self.module.check_names(repo / "patterns")
         self.assertFalse(any("0/0" in finding for finding in findings))
         self.assertTrue(any("data/missing" in finding for finding in findings))

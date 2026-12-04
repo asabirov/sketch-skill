@@ -161,7 +161,7 @@ Each button below opens a state or does its work in place. The test finds no but
 - Article (`c07b`): "Back to the conversation" opens `c07c`.
 - Older conversation (`c46`): Back opens the list with 2 conversations (`c45`).
 - Search (`c16b`, `c16c` and the search row of any conversation): "Close the search" is the back control. It removes the row and shows the conversation again (`c16d`). It keeps the close mark of the recording.
-- Messages list (`c05`, `c19`, `c20`, `c45`): this flow has no Home space, so the list is the top screen. Its head has no back control, and needs none.
+- Messages list (`c05`, `c19`, `c20`, `c45`): this prototype has no Home space, so the list is the top screen. Its head has no back control, and needs none.
 - Each conversation has the Messages list above it. The phone picture of the reference chat also shows Back in an empty new conversation.
 
 ## Checks

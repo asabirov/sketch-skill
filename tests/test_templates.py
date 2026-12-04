@@ -6,7 +6,7 @@ import unittest
 ROOT = pathlib.Path(__file__).parents[1]
 TEMPLATES = ROOT / "templates"
 PATTERNS = ROOT / "patterns"
-FLOWS = ROOT / "flows"
+PROTOTYPES = ROOT / "prototypes"
 
 
 class TemplateListTests(unittest.TestCase):
@@ -23,13 +23,13 @@ class TemplateListTests(unittest.TestCase):
             with self.subTest(pattern=name):
                 self.assertIn(f"['{name}',", gallery)
 
-    def test_gallery_lists_every_side_of_every_flow(self):
+    def test_gallery_lists_every_side_of_every_prototype(self):
         gallery = (ROOT / "assets" / "sketch-pages.html").read_text(encoding="utf-8")
-        for flow in sorted(FLOWS.glob("*/*/flow.md")):
-            name = f"{flow.parent.parent.name}/{flow.parent.name}"
-            with self.subTest(flow=name):
+        for prototype in sorted(PROTOTYPES.glob("*/*/prototype.md")):
+            name = f"{prototype.parent.parent.name}/{prototype.parent.name}"
+            with self.subTest(prototype=name):
                 self.assertIn(f"['{name}',", gallery)
-                for side in sorted(flow.parent.glob("*.html")):
+                for side in sorted(prototype.parent.glob("*.html")):
                     self.assertIn(f"['{side.stem}',", gallery)
 
     def test_render_orders_every_category(self):
