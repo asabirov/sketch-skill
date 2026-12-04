@@ -1,0 +1,196 @@
+<!doctype html>
+<!--
+  Best for: a product where a message of a main column starts a thread, and the thread opens in a panel beside that column.
+  Row opens: no rows. The panel shows the first message, a line with the number of replies, the replies and the box that writes a reply.
+  Related: layouts/split-panel is the frame that holds this panel beside the main column. communication/message-box draws the reply box.
+  Transition values, from transitions.json: the file has no record. The panel, the reply box and the menu show and go at once, 0 ms. estimated.
+  New components, for a later kit issue: none.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thread panel</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  [data-sketch] { --t-meta: 12px; --t-body: 14px; --t-title: 16px; --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --bar: 56px; --line: 1px solid var(--sketch-wash); }
+  [data-sketch] .pattern_hidden_title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* The sketch draws the panel inside one window. The panel view uses one column, and the full view uses the whole width. */
+  [data-sketch] .thread_frame { width: min(100%, 440px); margin: 0 auto; height: min(620px, 84vh); border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); overflow: clip; }
+  [data-sketch] .thread_frame.is-full { width: 100%; }
+  /* A pane: a bar, the messages, which scroll on their own, and the reply box at the foot. */
+  [data-sketch] .ui_pane { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); height: 100%; min-width: 0; min-height: 0; }
+  [data-sketch] .ui_pane_bar { display: flex; align-items: center; gap: var(--s1); min-height: var(--bar); padding: 0 var(--s2) 0 var(--s4); border-bottom: var(--line); }
+  [data-sketch] .ui_pane_title { flex: 1; min-width: 0; display: grid; }
+  [data-sketch] .ui_pane_title b { font-size: var(--t-title); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  [data-sketch] .ui_meta { font-size: var(--t-meta); color: var(--sketch-muted); }
+  [data-sketch] .ui_pane_title .ui_meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  [data-sketch] .ui_scroll { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  [data-sketch] .ui_scroll > .msg_list { align-content: end; min-height: 100%; padding: var(--s4); box-sizing: border-box; }
+  [data-sketch] .ui_pane_foot { padding: var(--s2) var(--s4) var(--s4); }
+  /* The full view of a thread fills the main area. Its content is one centred column of 760 px. */
+  [data-sketch] .ui_full .ui_scroll > .msg_list, [data-sketch] .ui_full .ui_pane_foot { width: 100%; max-width: 760px; margin: 0 auto; box-sizing: border-box; }
+  [data-sketch] .ui .ui_crumb { position: relative; color: inherit; font-weight: 700; }
+  [data-sketch] .ui .ui_crumb::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: 44px; transform: translate(-50%, -50%); }
+  /* Follow: a quiet bell. It is filled when you follow, with no grey box. */
+  [data-sketch] .ui .ui_follow[aria-pressed="true"], [data-sketch] .ui .ui_follow[aria-pressed="true"]:hover:not(:disabled) { background: none; }
+  [data-sketch] .ui .ui_follow:hover:not(:disabled) { background: var(--sketch-wash); }
+  [data-sketch] .ui_follow[aria-pressed="true"] .sketch-icon { fill: currentColor; }
+  /* A message: the avatar, the name and the age on one line, then the words and the reaction chips. */
+  [data-sketch] .msg_list { display: grid; gap: var(--s4); margin: 0; padding: 0; list-style: none; }
+  [data-sketch] .msg { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 0 var(--s2); }
+  [data-sketch] .msg > .sketch-avatar { width: 32px; height: 32px; font-size: var(--t-meta); margin-top: 6px; }
+  [data-sketch] .msg_by { display: flex; align-items: center; gap: 0 var(--s2); min-height: 44px; }
+  [data-sketch] .msg_by b { font-size: var(--t-body); }
+  [data-sketch] .msg_body { grid-column: 2; grid-row: 2; display: grid; gap: var(--s1); }
+  [data-sketch] .msg_text { white-space: pre-wrap; line-height: 1.5; }
+  [data-sketch] .msg_acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1); min-height: 44px; }
+  [data-sketch] .msg_acts .sketch-chip { min-height: 32px; gap: var(--s1); padding: 0 var(--s2); font-size: var(--t-body); }
+  /* The line that names the number of replies. */
+  [data-sketch] .ui_divider { display: flex; align-items: center; gap: var(--s3); font-size: var(--t-meta); color: var(--sketch-muted); }
+  [data-sketch] .ui_divider::before, [data-sketch] .ui_divider::after { content: ""; flex: 1; border-top: var(--line); }
+  /* Composer: the reply box. Its text grows with the words, Ctrl+Enter sends, and the send button names its act. */
+  [data-sketch] .composer { display: grid; gap: var(--s2); padding: var(--s2) var(--s3); }
+  [data-sketch] .message-input { width: 100%; min-height: 44px; max-height: 240px; resize: none; border: 0; padding: var(--s2) 0; background: none; color: inherit; font: inherit; line-height: 1.5; overflow-y: auto; }
+  [data-sketch] .message-input:focus-visible { outline: none; }
+  [data-sketch] .composer:has(.message-input:focus-visible) { outline: 2px dashed var(--sketch-ink); outline-offset: 3px; }
+  [data-sketch] .composer-controls { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s1) var(--s2); }
+  [data-sketch] .composer-controls .sketch-spacer { flex: 1; }
+  [data-sketch] .composer-controls [type="submit"] { margin-left: auto; }
+  [data-sketch] .ui .sketch-button { min-height: 44px; font-size: var(--t-body); }
+</style>
+<body data-sketch>
+
+<section data-state="thread" aria-label="The thread panel: the first message, 2 replies and the reply box">
+  <div data-screen="part" data-show="panel"></div>
+</section>
+<section data-state="followed" aria-label="The follow button is on, and the bell is filled">
+  <div data-screen="part" data-show="panel followed"></div>
+</section>
+<section data-state="reply-typed" aria-label="The reply box has text, and Reply is on">
+  <div data-screen="part" data-show="panel"></div>
+</section>
+<section data-state="reply-sent" aria-label="The new reply is the last reply, and the line says 3 replies">
+  <div data-screen="part" data-show="panel sent"></div>
+</section>
+<section data-state="menu-open" aria-label="The menu of the panel is open at More, with Open in full view">
+  <div data-screen="part" data-show="panel menu"></div>
+</section>
+<section data-state="full" aria-label="The full view: the channel name is a link back to the channel, and the content is one centred column">
+  <div data-screen="part" data-show="full"></div>
+</section>
+
+<!-- The thread panel: the bar, the first message, the line with the number of replies, the replies and the reply box. The bar has Back,
+     the name of the thread and the channel, Follow, More and Close. The full view has the same content in one centred column, and its
+     channel name is a link back to the channel. -->
+<template id="part">
+<main class="sketch-main">
+  <h1 class="pattern_hidden_title">Thread panel</h1>
+  <div class="thread_frame">
+    <section class="ui_pane ui_full" aria-label="Thread">
+      <header class="ui_pane_bar">
+        <button class="sketch-icon-button sketch-until-desktop" type="button" aria-label="Back to #tools" data-act="back"><i data-icon="arrow-left"></i></button>
+        <div class="ui_pane_title"><b>The shed door sticks</b><span class="ui_meta" data-part="panel">Thread in #tools</span><span class="ui_meta" data-part="full">Thread in <a class="ui_crumb" href="#" data-act="channel">#tools</a></span></div>
+        <button class="sketch-icon-button ui_follow" type="button" aria-pressed="false" aria-label="Follow the thread" data-act="follow"><i data-icon="bell"></i></button>
+        <button class="sketch-icon-button" type="button" aria-label="More actions for the thread" data-sketch-popover="thread_menu" data-part="panel"><i data-icon="more"></i></button>
+        <button class="sketch-icon-button sketch-from-desktop" type="button" aria-label="Close the thread" data-act="close" data-part="panel"><i data-icon="close"></i></button>
+      </header>
+      <div class="sketch-menu" id="thread_menu" aria-label="Thread actions" data-part="menu"><button class="sketch-menu-item" type="button" data-act="full-view"><i data-glyph="expand"></i>Open in full view</button></div>
+      <div class="ui_scroll">
+        <ul class="msg_list">
+          <li class="msg"><span class="sketch-avatar">SK</span><p class="msg_by"><b>Sam Kim</b><span class="ui_meta">9:12</span></p><div class="msg_body"><p class="msg_text">The shed door sticks. Can someone oil the hinge before Saturday?</p><div class="msg_acts"><button class="sketch-chip" type="button">👍 3</button></div></div></li>
+          <li class="ui_divider" data-part="!sent">2 replies</li>
+          <li class="ui_divider" data-part="sent">3 replies</li>
+          <li class="msg"><span class="sketch-avatar">ML</span><p class="msg_by"><b>Mara Lind</b><span class="ui_meta">9:30</span></p><div class="msg_body"><p class="msg_text">I have oil. I can do it after the market.</p><div class="msg_acts"><button class="sketch-chip" type="button">👍 2</button></div></div></li>
+          <li class="msg"><span class="sketch-avatar">SK</span><p class="msg_by"><b>Sam Kim</b><span class="ui_meta">9:35</span></p><div class="msg_body"><p class="msg_text">Thanks. The key is under the pot by the door.</p><div class="msg_acts"></div></div></li>
+          <li class="msg" data-part="sent"><span class="sketch-avatar">YO</span><p class="msg_by"><b>You</b><span class="ui_meta">now</span></p><div class="msg_body"><p class="msg_text">I oiled it this morning. It opens easily now.</p><div class="msg_acts"></div></div></li>
+        </ul>
+      </div>
+      <div class="ui_pane_foot">
+        <form class="sketch-frame composer" aria-label="Reply in the thread" data-box="reply">
+          <textarea class="message-input" aria-label="Reply in the thread" rows="1" placeholder="Reply in the thread" aria-keyshortcuts="Control+Enter Meta+Enter"></textarea>
+          <div class="composer-controls"><span class="sketch-spacer"></span><button type="submit" class="sketch-button" disabled>Reply</button></div>
+        </form>
+      </div>
+    </section>
+  </div>
+</main>
+</template>
+
+<script>
+/* Screens of a pattern sketch. This script runs before the kit script. */
+(() => {
+  const has_part = (shown, names) => {
+    const list = names.split(' '), wanted = list.filter(name => name[0] !== '!');
+    return list.every(name => name[0] !== '!' || !shown.includes(name.slice(1))) && (!wanted.length || wanted.some(name => shown.includes(name)));
+  };
+  document.querySelectorAll('[data-screen]').forEach((block, index) => {
+    const copy = document.getElementById(block.dataset.screen).content.cloneNode(true);
+    const shown = (block.dataset.show || '').split(' ');
+    ['id', 'name', 'aria-controls', 'aria-labelledby', 'data-sketch-popover', 'data-sketch-open'].forEach(name =>
+      copy.querySelectorAll(`[${name}]`).forEach(node => node.setAttribute(name, `s${index}_${node.getAttribute(name)}`)));
+    copy.querySelectorAll('[data-part]').forEach(part => {
+      const on = has_part(shown, part.dataset.part);
+      if (part.matches('.sketch-menu, .sketch-popover, dialog')) part.toggleAttribute('data-open', on);
+      else part.hidden = !on;
+    });
+    block.append(copy);
+  });
+})();
+/* The thread panel: Follow turns on and off in place, the reply box grows with its text and Reply turns on, and sending the reply adds it
+   after the last reply. More opens the menu with "Open in full view". The reply box starts empty, and the state reply-typed starts with
+   one line of text. */
+(() => {
+  const starts = {
+    'reply-typed': { reply: ['I oiled it this morning. It opens easily now.'] },
+  };
+  document.querySelectorAll('[data-screen]').forEach(block => {
+    const shown = (block.dataset.show || '').split(' ');
+    if (shown.includes('full')) block.querySelector('.thread_frame')?.classList.add('is-full');
+    if (shown.includes('followed') || shown.includes('sent')) {
+      const follow = block.querySelector('[data-act="follow"]');
+      if (follow) follow.setAttribute('aria-pressed', 'true');
+    }
+  });
+  const field_of = box => box.querySelector('.message-input');
+  const fit = field => { field.style.height = 'auto'; field.style.height = `${field.scrollHeight}px`; };
+  const refresh = box => { box.querySelector('[type="submit"]').disabled = !field_of(box).value.trim(); };
+  const reset = box => {
+    field_of(box).value = starts[box.closest('[data-state]').dataset.state]?.[box.dataset.box]?.[0] || '';
+    fit(field_of(box));
+    refresh(box);
+  };
+  const send = box => {
+    const button = box.querySelector('[type="submit"]'), field = field_of(box), text = field.value.trim();
+    if (!text) return;
+    const sent = document.querySelector('[data-state="reply-sent"] [data-part="sent"] .msg_text');
+    if (sent) sent.textContent = text;
+    reset(box);
+    location.hash = 'reply-sent';
+  };
+  document.querySelectorAll('.composer').forEach(reset);
+  document.addEventListener('submit', event => { event.preventDefault(); send(event.target); });
+  document.addEventListener('input', event => {
+    if (!event.target.matches('.message-input')) return;
+    fit(event.target);
+    refresh(event.target.closest('.composer'));
+  });
+  document.addEventListener('keydown', event => {
+    if (!event.target.matches('.message-input') || event.key !== 'Enter' || !(event.ctrlKey || event.metaKey) || event.isComposing) return;
+    event.preventDefault();
+    send(event.target.closest('.composer'));
+  });
+  document.addEventListener('click', event => {
+    if (event.target.closest('[data-act="full-view"]')) location.hash = 'full';
+    const follow = event.target.closest('[data-act="follow"]');
+    if (follow) { follow.setAttribute('aria-pressed', String(follow.getAttribute('aria-pressed') !== 'true')); }
+  });
+  ['load', 'hashchange'].forEach(name => addEventListener(name, () => setTimeout(() => {
+    document.querySelectorAll('[data-state]:not([hidden]) .composer:not([hidden]) .message-input').forEach(fit);
+  })));
+})();
+window.sketchGlyphs = { expand: 'M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7' };
+</script>
+<script src="../../../assets/sketch.js"></script>
+</body>
+</html>

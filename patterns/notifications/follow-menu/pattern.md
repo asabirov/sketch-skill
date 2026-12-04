@@ -3,11 +3,11 @@
 Captured: 2026-11-20, from a documentation page. The capture did not open the menu in the real app, because the menu needs a sign-in.
 Best for: a product where a member follows a product, a topic or a person with one button, and sets how many alerts come.
 Row opens: no rows.
-Related: `notifications/subscribe-popover` lets a person with no account follow a product. `settings/notification-settings` and `settings/notification-settings` set where the alerts go. `communication/forum` draws the posts under the head.
+Related: `notifications/subscribe-popover` lets a person with no account follow a product. `settings/notification-settings` and `settings/notification-settings` set where the alerts go. `communication/discussions` draws the posts under the head.
 
 ## States
 
-- `follow`: the head of the page of a product. It has the mark and the name of the product, the count of its followers, and a Follow button with a bell and an arrow. Under the head, the feed of the product, as a plain box with the name `communication/forum`. Opens on: the page of a product that the member does not follow.
+- `follow`: the head of the page of a product. It has the mark and the name of the product, the count of its followers, and a Follow button with a bell and an arrow. Under the head, the feed of the product, as a plain box with the name `communication/discussions`. Opens on: the page of a product that the member does not follow.
 - `menu`: a menu under the button, with one row for each level. A row has an icon, a name and one short line. The levels are "All updates", "Custom", "Mentions only" and "Mute". The level of the member has a check and a bold name. Opens on: a click on the button.
 - `following`: the button is an outline button with a bell that rings and the word "Following". A toast confirms the level. Opens on: the level "All updates".
 - `custom`: a popover in the place of the menu. It has a back control that reads "< Custom" and is one clickable button, one check box for each kind of event, Cancel and Apply. The events are releases, posts, comments and security alerts. Apply is off when no event has a check. Opens on: the level "Custom".

@@ -3,7 +3,7 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a list of records where a person checks one record after the other in a pane, and keeps the place in the list.
 Row opens: in a pane
-Related: `data/filterable-list` has a list of tickets whose row opens this pane. `data/table-cell-edit` is a full table with an edit in the row. `settings/fact-rows` changes a fact in its row. `data/filter-bar` is the menu that Add filter opens. `communication/channel-thread-panel` opens a pane beside a list of messages. `data/catalog` opens one record in a dialog over the list.
+Related: `data/filterable-list` has a list of tickets whose row opens this pane. `data/table-cell-edit` is a full table with an edit in the row. `settings/fact-rows` changes a fact in its row. `data/filter-bar` is the menu that Add filter opens. `layouts/split-panel` opens a pane beside a list of messages. `data/catalog` opens one record in a dialog over the list.
 
 ## States
 
@@ -80,7 +80,7 @@ Best for: a long list where a person checks one record after the other, adds a n
 
 Row opens: in a pane. The pane floats over the right side of the list.
 
-Related: `data/table-cell-edit` is the full table with an edit in the row. `communication/channel-thread-panel` opens a pane beside a list of messages. `data/catalog` opens one record in a dialog over the list.
+Related: `data/table-cell-edit` is the full table with an edit in the row. `layouts/split-panel` opens a pane beside a list of messages. `data/catalog` opens one record in a dialog over the list.
 
 #### States
 

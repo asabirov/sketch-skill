@@ -1,0 +1,171 @@
+<!doctype html>
+<!--
+  Best for: a product where a person reads one main column and opens a panel beside it for one record, and a drag on the line between them sets the width of the panel.
+  Row opens: no rows. The panel opens and closes in place, and the main column keeps its scroll position.
+  Related: communication/thread-panel fills the panel slot of the channel view. layouts/app-frame is the frame of a whole product with sections.
+  Transition values, from transitions.json: the file has no record. The panel shows and goes at once, and a drag on the line sets the width with no duration. estimated.
+  New components, for a later kit issue: none.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Split panel</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  [data-sketch] { --t-meta: 12px; --t-body: 14px; --t-title: 16px; --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --bar: 56px; --line: 1px solid var(--sketch-wash); }
+  [data-sketch] .pattern_hidden_title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* The sketch draws the split inside one window, so a reviewer sees the 2 columns without a scroll. */
+  [data-sketch] .split_frame { height: min(620px, 84vh); border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); overflow: clip; }
+  /* The split: the main column and the panel, with a plain line between them. From 1000 px they stand side by side, and the panel has
+     the width in --panel-w. Below 1000 px the panel takes the place of the main column, and the main column keeps its scroll position. */
+  [data-sketch] .ui_split { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); height: 100%; min-height: 0; overflow: clip; position: relative; }
+  [data-sketch] .ui_split > .ui_pane { grid-area: 1 / 1; }
+  [data-sketch] .ui_split > .ui_panel { background: var(--sketch-page); }
+  @media (max-width: 999px) { [data-sketch] .ui_split.is-open > .ui_pane:first-child { visibility: hidden; } }
+  @media (min-width: 1000px) {
+    [data-sketch] .ui_split.is-open { grid-template-columns: minmax(0, 1fr) min(var(--panel-w, 400px), calc(100% - 360px)); }
+    [data-sketch] .ui_split.is-open > .ui_panel { grid-area: 1 / 2; border-left: var(--sketch-stroke) solid var(--sketch-ink); }
+    [data-sketch] .ui_split > .ui_pane:first-child { border-right: 0; }
+  }
+  /* A pane: a bar, the content, which scrolls on its own, and a line at the foot. */
+  [data-sketch] .ui_pane { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); min-width: 0; min-height: 0; }
+  [data-sketch] .ui_pane_bar { display: flex; align-items: center; gap: var(--s1); min-height: var(--bar); padding: 0 var(--s2) 0 var(--s4); border-bottom: var(--line); }
+  [data-sketch] .ui_pane_title { flex: 1; min-width: 0; display: grid; }
+  [data-sketch] .ui_pane_title b { font-size: var(--t-title); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  [data-sketch] .ui_meta { font-size: var(--t-meta); color: var(--sketch-muted); }
+  [data-sketch] .ui_pane_title .ui_meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  [data-sketch] .ui_scroll { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  [data-sketch] .ui_scroll > .msg_list { align-content: end; min-height: 100%; padding: var(--s4); box-sizing: border-box; }
+  [data-sketch] .ui_pane_foot { padding: var(--s2) var(--s4) var(--s4); }
+  /* A chat message: the avatar, the name and the age on one line, then the words. */
+  [data-sketch] .msg_list { display: grid; gap: var(--s4); margin: 0; padding: 0; list-style: none; }
+  [data-sketch] .msg { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 0 var(--s2); }
+  [data-sketch] .msg > .sketch-avatar { width: 32px; height: 32px; font-size: var(--t-meta); margin-top: 6px; }
+  [data-sketch] .msg_by { display: flex; align-items: center; gap: 0 var(--s2); min-height: 44px; }
+  [data-sketch] .msg_by b { font-size: var(--t-body); }
+  [data-sketch] .msg_body { grid-column: 2; grid-row: 2; }
+  [data-sketch] .msg_text { white-space: pre-wrap; line-height: 1.5; }
+  /* The plain line between the 2 columns is the resize line. Its target is 8 px wide, and on hover and in a drag the line gets thicker. */
+  [data-sketch] .ui_resize { display: none; }
+  @media (min-width: 1000px) {
+    [data-sketch] .ui_resize { display: block; position: absolute; z-index: 5; top: 0; bottom: 0; width: 8px; cursor: col-resize; touch-action: none; }
+    [data-sketch] .ui_resize_panel { right: min(var(--panel-w, 400px), calc(100% - 360px)); margin: 0 -4px 0 0; }
+    [data-sketch] .ui_resize::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; transform: translateX(-50%); background: var(--sketch-ink); opacity: 0; }
+    [data-sketch] .ui_resize:hover::after, [data-sketch] .ui_resize.is-dragging::after { opacity: 1; }
+    [data-sketch] .ui_resize:focus-visible { outline: 2px dashed var(--sketch-ink); outline-offset: 0; }
+  }
+</style>
+<body data-sketch>
+
+<section data-state="closed" aria-label="The main column alone, at the full width">
+  <div data-screen="part"></div>
+</section>
+<section data-state="open" aria-label="The panel stands beside the main column, and the resize line is between them">
+  <div data-screen="part" data-show="open"></div>
+</section>
+<section data-state="resized" aria-label="The panel is wider after a drag on the resize line" data-panel-w="520">
+  <div data-screen="part" data-show="open"></div>
+</section>
+
+<!-- The main column and the panel. The main column is one channel: a bar, the messages, and the message box at the foot. The panel is a
+     plain box that names communication/thread-panel, the part that fills it. The resize line stands between them, and a drag or an arrow
+     key on the focused line sets the width of the panel. -->
+<template id="part">
+<main class="sketch-main">
+  <h1 class="pattern_hidden_title">Split panel</h1>
+  <div class="split_frame">
+    <div class="ui_split">
+      <section class="ui_pane" aria-label="#questions">
+        <header class="ui_pane_bar"><div class="ui_pane_title"><b><span aria-hidden="true">#</span>questions</b><span class="ui_meta">Ask anything about the garden</span></div></header>
+        <div class="ui_scroll">
+          <ul class="msg_list">
+            <li class="msg"><span class="sketch-avatar">ET</span><p class="msg_by"><b>Emi Tanaka</b><span class="ui_meta">9:40</span></p><div class="msg_body"><p class="msg_text">Can I sow broad beans in November?</p></div></li>
+            <li class="msg"><span class="sketch-avatar">NH</span><p class="msg_by"><b>Noor Haddad</b><span class="ui_meta">9:44</span></p><div class="msg_body"><p class="msg_text">Yes, a winter sort. Cover the row before the first hard frost.</p></div></li>
+            <li class="msg"><span class="sketch-avatar">PV</span><p class="msg_by"><b>Paul Verbeek</b><span class="ui_meta">9:51</span></p><div class="msg_body"><p class="msg_text">I sowed in December once. Half came up in March.</p></div></li>
+            <li class="msg"><span class="sketch-avatar">RS</span><p class="msg_by"><b>Ravi Shah</b><span class="ui_meta">10:02</span></p><div class="msg_body"><p class="msg_text">Soak the seed for one night before you sow it.</p></div></li>
+          </ul>
+        </div>
+        <div class="ui_pane_foot">
+          <form class="sketch-frame composer" aria-label="Message #questions">
+            <textarea class="message-input" aria-label="Message #questions" rows="1" placeholder="Message #questions"></textarea>
+          </form>
+        </div>
+      </section>
+      <div class="ui_resize ui_resize_panel" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the panel" aria-valuemin="300" aria-valuemax="520" aria-valuenow="400" data-resize="panel" data-part="open"></div>
+      <section class="ui_pane ui_panel" aria-label="Thread" data-part="open">
+        <header class="ui_pane_bar"><div class="ui_pane_title"><b>Which sort did you sow?</b><span class="ui_meta">Thread in #questions</span></div><button class="sketch-icon-button" type="button" aria-label="Close the panel" data-act="close"><i data-icon="close"></i></button></header>
+        <div class="ui_scroll"><div class="sketch-placeholder">Panel content. Pattern: communication/thread-panel</div></div>
+        <div class="ui_pane_foot"></div>
+      </section>
+    </div>
+  </div>
+</main>
+</template>
+
+<script>
+/* Screens of a pattern sketch. This script runs before the kit script. */
+(() => {
+  const has_part = (shown, names) => {
+    const list = names.split(' '), wanted = list.filter(name => name[0] !== '!');
+    return list.every(name => name[0] !== '!' || !shown.includes(name.slice(1))) && (!wanted.length || wanted.some(name => shown.includes(name)));
+  };
+  document.querySelectorAll('[data-screen]').forEach((block, index) => {
+    const copy = document.getElementById(block.dataset.screen).content.cloneNode(true);
+    const shown = (block.dataset.show || '').split(' ');
+    ['id', 'name', 'aria-controls', 'aria-labelledby', 'data-sketch-popover', 'data-sketch-open'].forEach(name =>
+      copy.querySelectorAll(`[${name}]`).forEach(node => node.setAttribute(name, `s${index}_${node.getAttribute(name)}`)));
+    copy.querySelectorAll('[data-part]').forEach(part => {
+      const on = has_part(shown, part.dataset.part);
+      if (part.matches('.sketch-menu, .sketch-popover, dialog')) part.toggleAttribute('data-open', on);
+      else part.hidden = !on;
+    });
+    if (shown.includes('open')) copy.querySelector('.ui_split')?.classList.add('is-open');
+    block.append(copy);
+  });
+})();
+/* The split: the width of the panel sits in --panel-w on the split. A state can name its start width with data-panel-w. A drag on the
+   resize line, or an arrow key on the focused line, sets the width between 300 px and the split minus 360 px for the main column. Below
+   1000 px the columns do not stand side by side, so the line is not on the page. */
+(() => {
+  document.querySelectorAll('[data-screen]').forEach(block => {
+    const w = block.closest('[data-state]')?.dataset.panelW;
+    const split = block.querySelector('.ui_split');
+    if (w && split) split.style.setProperty('--panel-w', `${w}px`);
+  });
+  const limit = split => [300, Math.max(300, Math.min(640, split.clientWidth - 360))];
+  const set_size = (handle, px) => {
+    const split = handle.parentElement;
+    const [min, max] = limit(split), value = Math.round(Math.min(max, Math.max(min, px)));
+    split.style.setProperty('--panel-w', `${value}px`);
+    handle.setAttribute('aria-valuenow', value); handle.setAttribute('aria-valuemax', max);
+  };
+  let drag = null;
+  document.addEventListener('pointerdown', event => {
+    const handle = event.target.closest('[data-resize]');
+    if (!handle || event.button !== 0) return;
+    event.preventDefault(); handle.focus(); handle.setPointerCapture(event.pointerId); handle.classList.add('is-dragging');
+    drag = { handle };
+  });
+  document.addEventListener('pointermove', event => {
+    if (!drag) return;
+    const box = drag.handle.parentElement.getBoundingClientRect();
+    set_size(drag.handle, box.right - event.clientX);
+  });
+  document.addEventListener('pointerup', () => { if (drag) { drag.handle.classList.remove('is-dragging'); drag = null; } });
+  document.addEventListener('click', event => {
+    if (event.target.closest('[data-act="close"]')) location.hash = 'closed';
+  });
+  document.addEventListener('keydown', event => {
+    const handle = event.target.closest('[data-resize]');
+    if (!handle) return;
+    const step = event.shiftKey ? 64 : 16, now = parseFloat(handle.parentElement.style.getPropertyValue('--panel-w')) || 400;
+    const to = { ArrowLeft: now + step, ArrowRight: now - step, Home: 640, End: 300 }[event.key];
+    if (to === undefined) return;
+    event.preventDefault(); set_size(handle, to);
+  });
+})();
+</script>
+<script src="../../../assets/sketch.js"></script>
+</body>
+</html>

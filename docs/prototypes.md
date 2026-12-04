@@ -1,10 +1,17 @@
 # Prototype library
 
-The library has 3 prototypes in 3 categories. A prototype is a whole recorded run of one task, drawn as one sketch for each side that takes part. A part of a page is a pattern, in [library.md](library.md). A whole page is a template, in [templates.md](templates.md).
+The library has 5 prototypes in 4 categories. A prototype is a whole recorded run of one task, drawn as one sketch for each side that takes part. A part of a page is a pattern, in [library.md](library.md). A whole page is a template, in [templates.md](templates.md).
 
 Each prototype folder holds `prototype.md`, which names each side and each state of each side. Each side holds its sketch, `<side>.html`, and its record, `<side>.md`. A sketch opens on its first state. The address `#state-id` shows another state.
 
 Start a review of a task that has more than one screen and more than one side from the prototype whose "Best for" line fits the task. A prototype value is a proposal to the designer, not a design-system token.
+
+## communication
+
+| Prototype | Best for |
+| --- | --- |
+| [`communication/channels`](../prototypes/communication/channels/) | a team or community chat: the channel list with the threads that you follow and the unread counts, a channel with its messages, thread cards and composer, a thread panel next to the channel whose width a drag sets, a thread full view that opens from the side list or from the panel menu, the New line at the first unread message, an empty channel, a thread page on a phone, and a swipe from the left edge that drags a thread back to its channel. No forum. Each control works in place. The side is `prototypes/communication/channels/channels-prototype.html` with 27 states. |
+| [`communication/discussions`](../prototypes/communication/discussions/) | a community forum where members ask questions and share ideas: one column with the categories as a tab row, search, a new discussion, and a discussion with comments and replies. No side list and no channels. Each control works in place. The side is `prototypes/communication/discussions/discussions-prototype.html` with 19 states. |
 
 ## data
 
