@@ -1,6 +1,6 @@
 # Pattern library
 
-The library has 153 patterns in 15 categories. A pattern is a part of a page. A whole page is a template, in [templates.md](templates.md). A whole recorded prototype is in [prototypes.md](prototypes.md). A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation.
+The library has 155 patterns in 15 categories. A pattern is a part of a page. A whole page is a template, in [templates.md](templates.md). A whole recorded prototype is in [prototypes.md](prototypes.md). A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation.
 
 Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits the screen. A pattern value is a proposal to the designer, not a design-system token.
 
@@ -8,8 +8,8 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 
 | Pattern | Best for |
 | --- | --- |
-| [`account/email-code-signup`](../patterns/account/email-code-signup/) | the sign-up of a work tool that signs in with an emailed code, creates a workspace, and then runs a short paged onboarding. Use it for a passwordless sign-in, a "building your workspace" wait, and a 5-step setup pager with skip on each step. |
-| [`account/live-preview-signup`](../patterns/account/live-preview-signup/) | the sign-up of a team product, where each answer can show its result at once. Use it when a new team names its workspace, says what it uses the product for, and takes its first steps in the app. |
+| [`account/email-code-signup`](../patterns/account/email-code-signup/) | the sign-up of a work tool that signs in with an emailed code, creates a workspace, and waits while the workspace is built. Use it for a passwordless sign-in, a "building your workspace" wait, and the new-login security email. |
+| [`account/live-preview-signup`](../patterns/account/live-preview-signup/) | the sign-up of a team product, where each answer can show its result at once. Use it when a new team names its workspace, gives the name of the person who signs up, and gets the welcome email. |
 | [`account/oauth-consent`](../patterns/account/oauth-consent/) | a person lets an outside app act for their account, and later takes that right back in Settings. |
 | [`account/passkey-sign-in`](../patterns/account/passkey-sign-in/) | a product that holds money or private data, where people come back often on their own device. A passkey signs the person in with one press and the lock of the device, with no code to type. Use it when the product keeps a password as the other way. Use the template `sign-in/email` when the product has only a password. Use `account/email-code-signup` when the product has no password and sends a code to the e-mail. |
 | [`account/step-up-check`](../patterns/account/step-up-check/) | a product that holds money or private data, where a signed-in person proves again who they are before a risky change, such as a new sign-in method. |
@@ -185,11 +185,13 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`onboarding/feature-intro-benefits`](../patterns/onboarding/feature-intro-benefits/) | a product with a feature that works only after other people join, where the first visit must give the reasons to invite them and still show the page that the feature becomes. |
 | [`onboarding/feature-intro-steps`](../patterns/onboarding/feature-intro-steps/) | a product with a feature that a customer did not start yet, where the first visit must say in a few seconds what the feature does and how it works, and give one action to start. |
 | [`onboarding/feature-tour`](../patterns/onboarding/feature-tour/) | a product with a feature that has several sub pages, where a new customer must see what each sub page is for and start the first record from the page itself. |
+| [`onboarding/first-steps-checklist`](../patterns/onboarding/first-steps-checklist/) | the first tasks a new workspace does inside the app, where a card in the sidebar lists a few steps that each open in their own dialog, and the card counts what is done until the workspace is set up. |
 | [`onboarding/path-choice-cards`](../patterns/onboarding/path-choice-cards/) | a product that can do one job in 2 different ways, where a customer must choose one way before the feature starts, such as a built-in tool or a connection to a tool that they already use. |
 | [`onboarding/referral-page`](../patterns/onboarding/referral-page/) | a product that grows through its customers, where a customer shares one link, sees the reward for each side, and follows each invited company until the reward is paid. |
 | [`onboarding/setup-steps-card`](../patterns/onboarding/setup-steps-card/) | a business account that needs several steps over days or weeks before a change is complete, where some steps wait for the provider and not for the person. A card on the home page says what is done, what happens now and what comes next. |
 | [`onboarding/starter-tiles`](../patterns/onboarding/starter-tiles/) | a page with helpers that a person can turn on, where the page offers 2 to 4 ready ways to start, each as a tile with a glyph, a name and one line that says what it does. |
 | [`onboarding/team-setup-steps`](../patterns/onboarding/team-setup-steps/) | a product where a business lets its people spend with company cards, and an admin sets up the first people: who spends, what each role can see, how much each card gets, and which rules apply. |
+| [`onboarding/workspace-setup-steps`](../patterns/onboarding/workspace-setup-steps/) | the setup steps a new team does before the app, where a person tells who they are, invites the people they work with, connects one or more tools, says what they use the product for, and sees an optional plan offer. |
 
 ## pickers
 

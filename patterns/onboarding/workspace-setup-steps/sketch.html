@@ -1,0 +1,261 @@
+<!doctype html>
+<!--
+Best for: the setup steps a new team does before the app, where a person tells who they are, invites
+the people they work with, connects one or more tools, says what they use the product for, and sees
+an optional plan offer.
+Row opens: in place. A row of the plan offer opens its body under the row.
+Related: account/live-preview-signup collects the sign-up details that feed these steps, and
+account/email-code-signup signs in and creates the workspace that these steps open. The template
+onboarding/steps is the same wizard for a general setup.
+The setup is one paged wizard with 5 steps and a complete end screen. The steps are profile, invite,
+connect, purpose and plan-offer (optional). The Skip button on the invite step goes straight to the
+next step, with no confirmation. Every step after the first profile step has a Back control that
+returns to the previous step. Each step is one centred column; the plan offer is a wider column
+with one accordion row for each benefit, and each row has a picture of a fixed size.
+Transitions, with the values of transitions.json:
+- Field focus: border-color and box-shadow 80ms ease-out.
+- Button hover: background-color and color 150ms ease.
+- New step content: opacity 750ms with the linear() spring in --spring, delays 0, 80, 160 and 240ms.
+- Old step content: opacity 200ms cubic-bezier(0.4, 0, 1, 1).
+- Purpose choice: the radio card and the Next button change at once.
+- Plan page: fade-in 500ms linear. Header: opacity 700ms with the linear() spring in --spring.
+  Rows: opacity 160ms ease-out, delays 0, 50 and 100ms.
+- Row open: grid-template-rows 0fr to 1fr, row-open 300ms linear.
+- Complete: fade-in 500ms linear.
+Reduced motion: the movement stops. The state changes stay.
+No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workspace setup steps</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  [data-sketch] { --spring: linear(0 0%, 0.0065 1.3513513513513513%, 0.0245 2.7027027027027026%, 0.0517 4.054054054054054%, 0.0863 5.405405405405405%, 0.1265 6.756756756756756%, 0.1708 8.108108108108107%, 0.218 9.459459459459458%, 0.267 10.810810810810809%, 0.3169 12.16216216216216%, 0.3668 13.51351351351351%, 0.4161 14.864864864864861%, 0.4644 16.216216216216214%, 0.5111 17.567567567567565%, 0.556 18.918918918918916%, 0.5988 20.270270270270267%, 0.6393 21.621621621621617%, 0.6774 22.97297297297297%, 0.7131 24.32432432432432%, 0.7462 25.67567567567567%, 0.7769 27.02702702702702%, 0.8051 28.378378378378372%, 0.8309 29.729729729729723%, 0.8544 31.081081081081074%, 0.8758 32.43243243243243%, 0.895 33.78378378378378%, 0.9123 35.13513513513514%, 0.9277 36.48648648648649%, 0.9413 37.837837837837846%, 0.9534 39.1891891891892%, 0.9639 40.540540540540555%, 0.9732 41.89189189189191%, 0.9811 43.243243243243256%, 0.988 44.59459459459461%, 0.9938 45.945945945945965%, 0.9987 47.29729729729732%, 1.0027 48.648648648648674%, 1.0061 50.00000000000002%, 1.0088 51.35135135135137%, 1.0109 52.70270270270272%, 1.0125 54.05405405405408%, 1.0137 55.405405405405425%, 1.0145 56.75675675675677%, 1.0149 58.10810810810813%, 1.0151 59.459459459459474%, 1.0151 60.81081081081082%, 1.0149 62.162162162162176%, 1.0146 63.51351351351353%, 1.0141 64.86486486486488%, 1.0135 66.21621621621624%, 1.0128 67.5675675675676%, 1.0121 68.91891891891895%, 1.0114 70.2702702702703%, 1.0107 71.62162162162166%, 1.0099 72.97297297297301%, 1.0092 74.32432432432437%, 1.0084 75.67567567567572%, 1.0077 77.02702702702707%, 1.007 78.37837837837843%, 1.0063 79.72972972972978%, 1.0057 81.08108108108114%, 1.0051 82.43243243243248%, 1.0046 83.78378378378383%, 1.004 85.13513513513519%, 1.0036 86.48648648648653%, 1.0031 87.83783783783787%, 1.0027 89.18918918918922%, 1.0023 90.54054054054058%, 1.002 91.89189189189192%, 1.0017 93.24324324324326%, 1.0014 94.59459459459461%, 1.0012 95.94594594594597%, 1.001 97.2972972972973%, 1 98.64864864864865%, 1 100%); }
+  [data-sketch] .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  [data-sketch] h1 { margin: 0; }
+  [data-sketch] p { margin: 0; }
+  [data-sketch] [tabindex="-1"]:focus { outline: 0; }
+
+  /* Feedback: buttons answer in 150ms; a field focus answers in 80ms. */
+  [data-sketch] .sketch-button { transition: background-color 150ms ease, color 150ms ease; }
+  [data-sketch] .sketch-button:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--sketch-ink) 84%, transparent);
+    color: color-mix(in srgb, var(--sketch-page) 92%, transparent);
+  }
+  [data-sketch] .sketch-button.secondary:hover:not(:disabled) {
+    background-color: var(--sketch-wash);
+    color: color-mix(in srgb, var(--sketch-ink) 84%, transparent);
+  }
+  [data-sketch] .sketch-input {
+    border-color: var(--sketch-muted); box-shadow: 0 0 0 0 transparent;
+    transition: border-color 80ms ease-out, box-shadow 80ms ease-out;
+  }
+  [data-sketch] .sketch-input:focus {
+    outline: 0; border-color: var(--sketch-ink); box-shadow: 0 0 0 var(--sketch-stroke) var(--sketch-ink);
+  }
+
+  /* The wizard: one centred column. Each step is a card of the same width. */
+  [data-sketch] .setup { min-height: 100vh; display: grid; align-content: center; justify-items: center; padding: 32px 16px 64px; }
+  [data-sketch] .step { width: min(560px, 100%); display: grid; gap: 16px; }
+  [data-sketch] .step-dots { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  [data-sketch] .step-dots i { display: block; width: 10px; height: 10px; border-radius: 50%; background: var(--sketch-ink); opacity: .4; }
+  [data-sketch] .step-dots i.on { opacity: 1; }
+
+  /* Step content: four blocks. New content enters with the spring; old content leaves fast. */
+  [data-sketch] .step-block { transition: opacity 750ms var(--spring); }
+  [data-sketch] .step-block:nth-child(2) { transition-delay: 80ms; }
+  [data-sketch] .step-block:nth-child(3) { transition-delay: 160ms; }
+  [data-sketch] .step-block:nth-child(4) { transition-delay: 240ms; }
+  [data-sketch] .step-block.leaving { transition: opacity 200ms cubic-bezier(0.4, 0, 1, 1); transition-delay: 0ms; opacity: 0; }
+  @starting-style { [data-sketch] .step-block { opacity: 0; } }
+  [data-sketch] .photo { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  [data-sketch] .photo .sketch-placeholder { width: 56px; height: 56px; min-height: 0; }
+  [data-sketch] .feature-row { display: flex; align-items: flex-start; gap: 12px; }
+  [data-sketch] .feature-row .sketch-icon { margin-top: 2px; }
+  [data-sketch] .answers { display: grid; gap: 8px; }
+  [data-sketch] .answers .sketch-choice { margin: 0; width: 100%; }
+
+  /* Plan offer: the page fades in, the header springs in, the rows follow one by one. */
+  @keyframes fade-in { from { opacity: 0; } }
+  [data-sketch] .step.plan { width: min(720px, 100%); animation: fade-in 500ms linear; }
+  [data-sketch] .plan-head { display: grid; gap: 12px; transition: opacity 700ms var(--spring); }
+  @starting-style { [data-sketch] .plan-head { opacity: 0; } }
+  [data-sketch] .plan-head .step-dots { margin-bottom: 4px; }
+  /* The rows region reserves room for the three collapsed rows plus one open body, so opening a
+     different row does not move the footer below it. align-content keeps the rows at the top. */
+  [data-sketch] .plan-rows { display: grid; gap: 12px; align-content: start; min-height: 340px; }
+  [data-sketch] .plan-row { transition: opacity 160ms ease-out; }
+  [data-sketch] .plan-row:nth-child(2) { transition-delay: 50ms; }
+  [data-sketch] .plan-row:nth-child(3) { transition-delay: 100ms; }
+  @starting-style { [data-sketch] .plan-row { opacity: 0; } }
+  [data-sketch] .plan-row h2 { margin: 0; font-size: inherit; }
+  [data-sketch] .plan-row h2 button {
+    display: flex; width: 100%; min-height: 48px; padding: 12px 16px; align-items: center; gap: 12px;
+    background: none; border: 0; color: inherit; font: inherit; font-weight: 600; text-align: left; cursor: pointer;
+  }
+  [data-sketch] .plan-row h2 button .sketch-icon { margin-left: auto; }
+  [data-sketch] .plan-row h2 button[aria-expanded="true"] .sketch-icon { transform: rotate(180deg); }
+  @keyframes row-open { from { grid-template-rows: 0fr; } }
+  [data-sketch] .row-body { display: grid; grid-template-rows: 0fr; visibility: hidden; }
+  [data-sketch] .row-body > div { min-height: 0; overflow: hidden; }
+  [data-sketch] .row-body-in { display: grid; gap: 12px; padding: 0 16px 16px; }
+  [data-sketch] .row-body .sketch-placeholder { min-height: 96px; }
+  [data-sketch] .plan-row:has([aria-expanded="true"]) .row-body { grid-template-rows: 1fr; visibility: visible; animation: row-open 300ms linear; }
+
+  /* Complete: the end screen fades in. */
+  [data-sketch] .step.end { width: min(440px, 100%); animation: fade-in 500ms linear; }
+  [data-sketch] .end-inner { display: grid; gap: 12px; justify-items: start; }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-sketch] :is(.step-block, .plan-head, .plan-row, .sketch-button, .sketch-input) { transition: none !important; }
+    [data-sketch] :is(.step.plan, .step.end) { animation: none !important; }
+    [data-sketch] .plan-row:has([aria-expanded="true"]) .row-body { animation: none; }
+  }
+</style>
+<body data-sketch>
+
+<main class="setup">
+  <section data-state="profile" class="step" aria-labelledby="h-profile">
+    <div class="step-block"><div class="step-dots" role="img" aria-label="Step 1 of 5"><i class="on"></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="step-block sketch-stack" style="gap:8px"><span class="sketch-muted">Step 1 of 5</span><h1 id="h-profile" tabindex="-1">Tell us about yourself</h1><p>This sets up your profile in the workspace.</p></div>
+    <div class="step-block sketch-stack">
+      <label class="sketch-field">Name <input class="sketch-input" autocomplete="name" placeholder="Mira Okafor"></label>
+      <label class="sketch-field">Job title <input class="sketch-input" autocomplete="organization-title" placeholder="Product designer"></label>
+      <div class="photo"><div class="sketch-placeholder" role="img" aria-label="No photo"></div><button class="sketch-button secondary" type="button" data-sketch-toast="Photo picker opens in the built app">Choose a photo</button></div>
+    </div>
+    <div class="step-block"><div class="sketch-row"><span class="sketch-spacer"></span><button class="sketch-button secondary" type="button" data-go="invite">Skip</button><button class="sketch-button" type="button" data-go="invite">Continue</button></div></div>
+  </section>
+
+  <section data-state="invite" class="step" aria-labelledby="h-invite">
+    <div class="step-block"><div class="step-dots" role="img" aria-label="Step 2 of 5"><i></i><i class="on"></i><i></i><i></i><i></i></div></div>
+    <div class="step-block sketch-stack" style="gap:8px"><span class="sketch-muted">Step 2 of 5</span><h1 id="h-invite" tabindex="-1">Invite your teammates</h1><p>Add the people you work with most.</p></div>
+    <div class="step-block sketch-stack">
+      <label class="sketch-field">Email addresses <textarea class="sketch-input" inputmode="email" placeholder="sam@example.com, lee@example.com"></textarea></label>
+      <div class="sketch-row"><button class="sketch-button secondary" type="button" data-sketch-toast="Invite link copied in the built app"><i data-icon="link"></i>Copy invite link</button></div>
+    </div>
+    <div class="step-block"><div class="sketch-row"><button class="sketch-button secondary" type="button" data-go="profile">Back</button><span class="sketch-spacer"></span><button class="sketch-button secondary" type="button" data-go="connect">Skip</button><button class="sketch-button" type="button" data-go="connect" data-sketch-toast="Invitations are sent in the built app">Send invitations</button></div></div>
+  </section>
+
+  <section data-state="connect" class="step" aria-labelledby="h-connect">
+    <div class="step-block"><div class="step-dots" role="img" aria-label="Step 3 of 5"><i></i><i></i><i class="on"></i><i></i><i></i></div></div>
+    <div class="step-block sketch-stack" style="gap:8px"><span class="sketch-muted">Step 3 of 5</span><h1 id="h-connect" tabindex="-1">Connect your tools</h1><p>Bring in the tools your team already uses.</p></div>
+    <div class="step-block sketch-stack">
+      <div class="feature-row"><i data-icon="link"></i><span>Keep your work in one view.</span></div>
+      <div class="feature-row"><i data-icon="comment"></i><span>See messages next to the work.</span></div>
+      <div class="feature-row"><i data-icon="bell"></i><span>Get a mention when something changes.</span></div>
+    </div>
+    <div class="step-block"><div class="sketch-row"><button class="sketch-button secondary" type="button" data-go="invite">Back</button><span class="sketch-spacer"></span><button class="sketch-button secondary" type="button" data-go="purpose">Skip</button><button class="sketch-button" type="button" data-go="purpose" data-sketch-toast="Tool sign-in runs in the built app">Authenticate</button></div></div>
+  </section>
+
+  <section data-state="purpose" class="step" aria-labelledby="h-purpose">
+    <div class="step-block"><div class="step-dots" role="img" aria-label="Step 4 of 5"><i></i><i></i><i></i><i class="on"></i><i></i></div></div>
+    <div class="step-block sketch-stack" style="gap:8px"><span class="sketch-muted">Step 4 of 5</span><h1 id="h-purpose" tabindex="-1">What will you use [Product] for?</h1><p>Pick the one that fits best.</p></div>
+    <div class="step-block">
+      <fieldset class="answers" aria-label="Use">
+        <label class="sketch-choice sketch-frame"><input type="radio" name="use" value="work">Work with a team</label>
+        <label class="sketch-choice sketch-frame"><input type="radio" name="use" value="school">School or a course</label>
+        <label class="sketch-choice sketch-frame"><input type="radio" name="use" value="other">Something else</label>
+      </fieldset>
+    </div>
+    <div class="step-block"><div class="sketch-row"><button class="sketch-button secondary" type="button" data-go="connect">Back</button><span class="sketch-spacer"></span><button class="sketch-button" type="button" data-go="plan-offer" data-needs="[name=use]:checked">Next</button></div></div>
+  </section>
+
+  <section data-state="plan-offer" class="step plan" aria-labelledby="h-plan">
+    <div class="plan-head">
+      <div class="step-dots" role="img" aria-label="Step 5 of 5"><i></i><i></i><i></i><i></i><i class="on"></i></div>
+      <span class="sketch-muted">Step 5 of 5</span>
+      <h1 id="h-plan" tabindex="-1">Try [Plan name] free for [N] days</h1>
+      <p>Then [YOUR PRICE] for each person each month. Cancel at any time.</p>
+    </div>
+    <div class="plan-rows">
+      <div class="plan-row sketch-frame">
+        <h2><button type="button" aria-expanded="true" aria-controls="row-1">Full message history<i data-icon="chevron-down"></i></button></h2>
+        <div class="row-body" id="row-1"><div><div class="row-body-in">
+          <p>Search every message and file since the first day.</p>
+          <div class="sketch-placeholder" role="img" aria-label="Picture: a search that finds an old message"></div>
+        </div></div></div>
+      </div>
+      <div class="plan-row sketch-frame">
+        <h2><button type="button" aria-expanded="false" aria-controls="row-2">Calls with your whole team<i data-icon="chevron-down"></i></button></h2>
+        <div class="row-body" id="row-2"><div><div class="row-body-in">
+          <p>Talk with up to [N] people and share your screen.</p>
+          <div class="sketch-placeholder" role="img" aria-label="Picture: a call with four people"></div>
+        </div></div></div>
+      </div>
+      <div class="plan-row sketch-frame">
+        <h2><button type="button" aria-expanded="false" aria-controls="row-3">Channels with other companies<i data-icon="chevron-down"></i></button></h2>
+        <div class="row-body" id="row-3"><div><div class="row-body-in">
+          <p>Work in one channel with your clients and partners.</p>
+          <div class="sketch-placeholder" role="img" aria-label="Picture: a channel that two companies share"></div>
+        </div></div></div>
+      </div>
+    </div>
+    <div class="sketch-row"><button class="sketch-button secondary" type="button" data-go="purpose">Back</button><a href="#complete">Not now</a><span class="sketch-spacer"></span><a class="sketch-button" href="#complete">Start the free trial</a></div>
+  </section>
+
+  <section data-state="complete" class="step end" aria-labelledby="h-complete">
+    <div class="end-inner">
+      <h1 id="h-complete" tabindex="-1">You are ready</h1>
+      <p>Your workspace is set up. You can change any of these later in the settings.</p>
+      <button class="sketch-button" type="button" data-sketch-toast="The workspace opens in the built app">Open your workspace</button>
+    </div>
+  </section>
+</main>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+(() => {
+  const body = document.body;
+  const state_of = id => document.querySelector(`[data-state="${id}"]`);
+  const steps = ['profile', 'invite', 'connect', 'purpose', 'plan-offer'];
+
+  const update = () => {
+    document.querySelectorAll('[data-needs]').forEach(button => {
+      const need = document.querySelector(button.dataset.needs);
+      button.disabled = !need || (need.matches('.sketch-input') && !need.value.trim());
+    });
+  };
+
+  // A wizard step: the old content leaves first, then the new content enters.
+  const go_step = to => {
+    const current = document.querySelector('.step:not([hidden])');
+    if (current && current.dataset.state !== to && steps.includes(current.dataset.state)) {
+      current.querySelectorAll('.step-block').forEach(el => el.classList.add('leaving'));
+      setTimeout(() => {
+        current.querySelectorAll('.leaving').forEach(el => el.classList.remove('leaving'));
+        location.hash = to;
+      }, 200);
+    } else {
+      location.hash = to;
+    }
+  };
+
+  const sync = moved => {
+    const state = state_of(location.hash.slice(1)) || document.querySelector('[data-state]');
+    body.dataset.at = state.dataset.state;
+    if (!moved) return;
+    const target = state.querySelector('h1');
+    if (target) requestAnimationFrame(() => target.focus({ preventScroll: true }));
+  };
+
+  document.addEventListener('input', update);
+  document.addEventListener('change', update);
+  document.addEventListener('click', event => {
+    const go = event.target.closest('[data-go]');
+    if (go) {
+      const to = go.dataset.go;
+      if (steps.includes(to)) go_step(to);
+      else location.hash = to;
+      return;
+    }
+    const row = event.target.closest('.plan-row h2 button');
+    if (row) document.querySelectorAll('.plan-row h2 button').forEach(b => b.setAttribute('aria-expanded', String(b === row)));
+  });
+  addEventListener('hashchange', () => sync(true));
+  update();
+  sync(false);
+})();
+</script>
+</body>
+</html>
