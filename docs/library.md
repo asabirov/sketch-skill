@@ -8,8 +8,8 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 
 | Pattern | Best for |
 | --- | --- |
-| [`account/email-code-signup`](../patterns/account/email-code-signup/) | the sign-up of a work tool that signs in with an emailed code, creates a workspace, and then runs a short paged onboarding. Use it for a passwordless sign-in, a "building your workspace" wait, and a 5-step setup pager with skip on each step. |
-| [`account/live-preview-signup`](../patterns/account/live-preview-signup/) | the sign-up of a team product, where each answer can show its result at once. Use it when a new team names its workspace, says what it uses the product for, and takes its first steps in the app. |
+| [`account/email-code-signup`](../patterns/account/email-code-signup/) | the sign-up of a work tool that signs in with an emailed code, creates a workspace, and waits while the workspace is built. Use it for a passwordless sign-in, a "building your workspace" wait, and the new-login security email. |
+| [`account/live-preview-signup`](../patterns/account/live-preview-signup/) | the sign-up of a team product, where each answer can show its result at once. Use it when a new team names its workspace, gives the name of the person who signs up, and gets the welcome email. |
 | [`account/oauth-consent`](../patterns/account/oauth-consent/) | a person lets an outside app act for their account, and later takes that right back in Settings. |
 | [`account/passkey-sign-in`](../patterns/account/passkey-sign-in/) | a product that holds money or private data, where people come back often on their own device. A passkey signs the person in with one press and the lock of the device, with no code to type. Use it when the product keeps a password as the other way. Use the template `sign-in/email` when the product has only a password. Use `account/email-code-signup` when the product has no password and sends a code to the e-mail. |
 | [`account/step-up-check`](../patterns/account/step-up-check/) | a product that holds money or private data, where a signed-in person proves again who they are before a risky change, such as a new sign-in method. |
