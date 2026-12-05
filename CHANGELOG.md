@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.30.0 — 2026-12-05
+
+### Added
+
+- 2 onboarding patterns that split the sign-up flow from the setup flow: [`onboarding/workspace-setup-steps`](patterns/onboarding/workspace-setup-steps/sketch.html) with 6 states, the setup steps a new team does before the app (who you are, invite the team, connect tools, what you use the product for, and an optional plan offer), and [`onboarding/first-steps-checklist`](patterns/onboarding/first-steps-checklist/sketch.html) with 8 states, a sidebar card that lists the first tasks a new workspace does inside the app, each task in its own dialog with a small reward. ([#100](https://github.com/asabirov/sketch-skill/pull/100))
+
+### Changed
+
+- The 2 account sign-up patterns now cover only the sign-up. [`account/live-preview-signup`](patterns/account/live-preview-signup/sketch.html) keeps the workspace name, your name and the welcome email, and [`account/email-code-signup`](patterns/account/email-code-signup/sketch.html) keeps the emailed-code sign-in and the new workspace. Their onboarding steps now live in the 2 new onboarding patterns, which each pattern opens. ([#101](https://github.com/asabirov/sketch-skill/pull/101))
+
 ## 0.29.0 — 2026-12-04
 
 ### Added
