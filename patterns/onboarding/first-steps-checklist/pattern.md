@@ -12,8 +12,8 @@ Related: `account/live-preview-signup` collects the sign-up details and takes th
 - `task-dialog-error`: the same dialog, with the error "Enter a name for the space." and the name field marked invalid. The error keeps the dialog open. Opens on: Create with an empty name.
 - `task-done`: the card with the first task done: a tick, a line through the words, and the count down by one. The progress mark fills by one part. Opens on: Create with a name, or the other tasks in the built app.
 - `folded`: the card folded to its head. The head keeps the progress mark, the count and the fold button, now pointing down. Opens on: the fold button.
-- `all-done`: the card with all 4 tasks done, the count at "All 4 tasks are done", and a "Remove this card" button. Opens on: the last task.
-- `removed`: the app without the card, and a toast that says the card is removed. This is the end of the pattern. Opens on: "Remove this card".
+- `all-done`: the card with all 4 tasks done, the count at "All 4 tasks are done", and a "Hide the checklist" button. Opens on: the last task.
+- `removed`: the app without the card, and a toast that says the card is removed. This is the end of the pattern. Opens on: "Hide the checklist".
 
 The card is the same in every state; each state changes only its parts. The dialog and the error states show the card under them. The sketch draws the states `task-dialog-error`, `folded`, `all-done` and `removed` from the same card, because the capture has one picture of the first task.
 
@@ -30,7 +30,7 @@ The card is the same in every state; each state changes only its parts. The dial
 - Wide screen: the card stands at the foot of the sidebar, and the page is to its right.
 - A task done: the task is no longer a control. It keeps its place, with a tick and a line through its words.
 - A name that is empty: the dialog shows the error and marks the field invalid. The error goes when the person writes a name.
-- The last task done: the card shows "Remove this card", and the person removes it. The end is `removed`, with no way back.
+- The last task done: the card shows "Hide the checklist", and the person removes it. The end is `removed`, with no way back.
 - Keyboard: Escape or a click on the backdrop closes the dialog and gives the focus back to the first task. A done task reads as done.
 - A long task name: the name goes to a second line, and the tick stays at the first line.
 
