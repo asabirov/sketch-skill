@@ -9,7 +9,8 @@ account/email-code-signup signs in and creates the workspace that these steps op
 onboarding/steps is the same wizard for a general setup.
 The setup is one paged wizard with 5 steps and a complete end screen. The steps are profile, invite,
 connect, purpose and plan-offer (optional). The Skip button on the invite step goes straight to the
-next step, with no confirmation. Each step is one centred column; the plan offer is a wider column
+next step, with no confirmation. Every step after the first profile step has a Back control that
+returns to the previous step. Each step is one centred column; the plan offer is a wider column
 with one accordion row for each benefit, and each row has a picture of a fixed size.
 Transitions, with the values of transitions.json:
 - Field focus: border-color and box-shadow 80ms ease-out.
@@ -81,7 +82,9 @@ No value in this file is a design-system token.
   [data-sketch] .plan-head { display: grid; gap: 12px; transition: opacity 700ms var(--spring); }
   @starting-style { [data-sketch] .plan-head { opacity: 0; } }
   [data-sketch] .plan-head .step-dots { margin-bottom: 4px; }
-  [data-sketch] .plan-rows { display: grid; gap: 12px; }
+  /* The rows region reserves room for the three collapsed rows plus one open body, so opening a
+     different row does not move the footer below it. align-content keeps the rows at the top. */
+  [data-sketch] .plan-rows { display: grid; gap: 12px; align-content: start; min-height: 340px; }
   [data-sketch] .plan-row { transition: opacity 160ms ease-out; }
   [data-sketch] .plan-row:nth-child(2) { transition-delay: 50ms; }
   [data-sketch] .plan-row:nth-child(3) { transition-delay: 100ms; }
@@ -97,7 +100,7 @@ No value in this file is a design-system token.
   [data-sketch] .row-body { display: grid; grid-template-rows: 0fr; visibility: hidden; }
   [data-sketch] .row-body > div { min-height: 0; overflow: hidden; }
   [data-sketch] .row-body-in { display: grid; gap: 12px; padding: 0 16px 16px; }
-  [data-sketch] .row-body .sketch-placeholder { min-height: 140px; }
+  [data-sketch] .row-body .sketch-placeholder { min-height: 96px; }
   [data-sketch] .plan-row:has([aria-expanded="true"]) .row-body { grid-template-rows: 1fr; visibility: visible; animation: row-open 300ms linear; }
 
   /* Complete: the end screen fades in. */
@@ -131,7 +134,7 @@ No value in this file is a design-system token.
       <label class="sketch-field">Email addresses <textarea class="sketch-input" inputmode="email" placeholder="sam@example.com, lee@example.com"></textarea></label>
       <div class="sketch-row"><button class="sketch-button secondary" type="button" data-sketch-toast="Invite link copied in the built app"><i data-icon="link"></i>Copy invite link</button></div>
     </div>
-    <div class="step-block"><div class="sketch-row"><span class="sketch-spacer"></span><button class="sketch-button secondary" type="button" data-go="connect">Skip</button><button class="sketch-button" type="button" data-go="connect" data-sketch-toast="Invitations are sent in the built app">Send invitations</button></div></div>
+    <div class="step-block"><div class="sketch-row"><button class="sketch-button secondary" type="button" data-go="profile">Back</button><span class="sketch-spacer"></span><button class="sketch-button secondary" type="button" data-go="connect">Skip</button><button class="sketch-button" type="button" data-go="connect" data-sketch-toast="Invitations are sent in the built app">Send invitations</button></div></div>
   </section>
 
   <section data-state="connect" class="step" aria-labelledby="h-connect">
@@ -142,7 +145,7 @@ No value in this file is a design-system token.
       <div class="feature-row"><i data-icon="comment"></i><span>See messages next to the work.</span></div>
       <div class="feature-row"><i data-icon="bell"></i><span>Get a mention when something changes.</span></div>
     </div>
-    <div class="step-block"><div class="sketch-row"><span class="sketch-spacer"></span><button class="sketch-button secondary" type="button" data-go="purpose">Skip</button><button class="sketch-button" type="button" data-go="purpose" data-sketch-toast="Tool sign-in runs in the built app">Authenticate</button></div></div>
+    <div class="step-block"><div class="sketch-row"><button class="sketch-button secondary" type="button" data-go="invite">Back</button><span class="sketch-spacer"></span><button class="sketch-button secondary" type="button" data-go="purpose">Skip</button><button class="sketch-button" type="button" data-go="purpose" data-sketch-toast="Tool sign-in runs in the built app">Authenticate</button></div></div>
   </section>
 
   <section data-state="purpose" class="step" aria-labelledby="h-purpose">
@@ -155,7 +158,7 @@ No value in this file is a design-system token.
         <label class="sketch-choice sketch-frame"><input type="radio" name="use" value="other">Something else</label>
       </fieldset>
     </div>
-    <div class="step-block"><div class="sketch-row"><span class="sketch-spacer"></span><button class="sketch-button" type="button" data-go="plan-offer" data-needs="[name=use]:checked">Next</button></div></div>
+    <div class="step-block"><div class="sketch-row"><button class="sketch-button secondary" type="button" data-go="connect">Back</button><span class="sketch-spacer"></span><button class="sketch-button" type="button" data-go="plan-offer" data-needs="[name=use]:checked">Next</button></div></div>
   </section>
 
   <section data-state="plan-offer" class="step plan" aria-labelledby="h-plan">
@@ -188,7 +191,7 @@ No value in this file is a design-system token.
         </div></div></div>
       </div>
     </div>
-    <div class="sketch-row"><a href="#complete">Not now</a><span class="sketch-spacer"></span><a class="sketch-button" href="#complete">Start the free trial</a></div>
+    <div class="sketch-row"><button class="sketch-button secondary" type="button" data-go="purpose">Back</button><a href="#complete">Not now</a><span class="sketch-spacer"></span><a class="sketch-button" href="#complete">Start the free trial</a></div>
   </section>
 
   <section data-state="complete" class="step end" aria-labelledby="h-complete">
