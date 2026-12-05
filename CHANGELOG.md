@@ -4,7 +4,7 @@
 
 ### Added
 
-- 2 onboarding patterns that split the sign-up flow from the setup flow: [`onboarding/workspace-setup-steps`](patterns/onboarding/workspace-setup-steps/sketch.html) with 6 states, the setup steps a new team does before the app (who you are, invite the team, connect tools, what you use the product for, and an optional plan offer), and [`onboarding/first-steps-checklist`](patterns/onboarding/first-steps-checklist/sketch.html) with 8 states, a sidebar card that lists the first tasks a new workspace does inside the app, each task in its own dialog with a small reward. ([#100](https://github.com/asabirov/sketch-skill/pull/100))
+- 2 onboarding patterns that split the sign-up flow from the setup flow: [`onboarding/workspace-setup-steps`](patterns/onboarding/workspace-setup-steps/sketch.html) with 6 states, the setup steps a new team does before the app (who you are, invite the team, connect tools, what you use the product for, and an optional plan offer), and [`onboarding/first-steps-checklist`](patterns/onboarding/first-steps-checklist/sketch.html) with 7 states, a sidebar card that lists the first tasks a new workspace does inside the app, each task in its own dialog with a small reward. ([#100](https://github.com/asabirov/sketch-skill/pull/100))
 
 ### Changed
 
