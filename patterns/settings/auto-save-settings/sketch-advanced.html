@@ -16,6 +16,12 @@
   [data-sketch] .as_head h1 { margin: 0; font-size: 22px; }
   [data-sketch] .as_group { margin: 16px 0 0; font-size: 16px; }
   [data-sketch] .as_edit { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; color: inherit; text-decoration: underline; cursor: pointer; justify-self: start; }
+  [data-sketch] .as_pick { display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; width: 280px; max-width: 100%; text-align: start; cursor: pointer; }
+  [data-sketch] .as_theme { min-width: 280px; }
+  [data-sketch] .as_theme .sketch-menu-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  [data-sketch] .as_opt { display: grid; gap: 2px; }
+  [data-sketch] .as_opt > .sketch-muted { font-size: 13px; font-weight: 400; }
+  [data-sketch] .as_theme [aria-checked="false"] > .sketch-icon { visibility: hidden; }
   [data-sketch] .as_title { display: inline-flex; align-items: center; gap: 6px; }
   [data-sketch] .as_hint { display: inline-grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
   [data-sketch] .as_rows { display: grid; margin: 0; }
@@ -44,6 +50,7 @@
 <section data-state="advanced-saving" data-template="advanced_page" data-row="name" data-status="saving" data-value="Sam Rivera-Lee" data-settle="advanced-saved"></section>
 <section data-state="advanced-saved" data-template="advanced_page" data-row="name" data-status="saved" data-value="Sam Rivera-Lee"></section>
 <section data-state="advanced-failed" data-template="advanced_page" data-row="name" data-status="failed" data-value="Sam Rivera-Lee"></section>
+<section data-state="advanced-theme-open" data-template="advanced_page" data-back="advanced-idle"></section>
 <section data-state="advanced-hint" data-template="advanced_page" data-back="advanced-idle"></section>
 <section data-state="advanced-delete-confirm" data-template="advanced_page" data-back="advanced-idle"></section>
 <section data-state="advanced-name-editor" data-template="advanced_page" data-back="advanced-idle"></section>
@@ -69,8 +76,9 @@
         <div class="as_ctl"><p class="as_value">+44 20 7946 0000</p></div></div>
       <div class="as_row" data-row="address"><div class="as_label"><b>Mailing address</b><span class="sketch-muted">We send printed letters to this address.</span></div>
         <div class="as_ctl"><p class="as_value">12 Quay Road<br>Northport NP4 2AB<br>United Kingdom</p><div class="as_line"><button type="button" class="as_edit" data-go="advanced-address-editor">Edit<i data-icon="chevron-right"></i></button><span class="as_status" role="status" data-status="idle"></span></div></div></div>
-      <div class="as_row" data-row="theme"><div class="as_label"><label for="theme___state__"><b>Appearance</b></label><span class="sketch-muted">The colour theme of the product.</span></div>
-        <div class="as_ctl"><div class="as_line"><select class="sketch-input" id="theme___state__" data-autosave><option>System default</option><option>Dark mode</option><option>Light mode</option></select><span class="as_status" role="status" data-status="idle"></span></div></div></div>
+      <div class="as_row" data-row="theme"><div class="as_label"><b>Appearance</b><span class="sketch-muted">The colour theme of the product.</span></div>
+        <div class="as_ctl"><span class="sketch-muted" id="tl___state__">Theme</span><div class="as_line"><button type="button" class="sketch-input as_pick" aria-labelledby="tl___state__ tv___state__" aria-haspopup="menu" data-sketch-popover="tm___state__"><span id="tv___state__">System default</span><i data-icon="chevron-down"></i></button><span class="as_status" role="status" data-status="idle"></span></div>
+          <div class="sketch-menu as_theme" id="tm___state__" role="menu" hidden data-open-in="advanced-theme-open"><button type="button" class="sketch-menu-item" data-theme-item aria-checked="true"><span class="as_opt"><span>System default</span><span class="sketch-muted">Matches your system setting</span></span><i data-icon="check"></i></button><button type="button" class="sketch-menu-item" data-theme-item aria-checked="false"><span class="as_opt"><span>Dark mode</span></span><i data-icon="check"></i></button><button type="button" class="sketch-menu-item" data-theme-item aria-checked="false"><span class="as_opt"><span>Light mode</span></span><i data-icon="check"></i></button></div></div></div>
       <div class="as_row" data-row="analytics"><div class="as_label"><b>Analytics</b><span class="sketch-muted">Helps us see how people use the product.</span></div>
         <div class="as_ctl"><div class="as_line"><label class="sketch-switch"><input type="checkbox" role="switch" aria-label="Analytics" data-autosave></label><span class="as_status" role="status" data-status="idle"></span></div></div></div>
       <div class="as_row" data-row="ads"><div class="as_label"><b>Advertising</b><span class="sketch-muted">Shows you more relevant offers.</span></div>
@@ -198,6 +206,19 @@
   document.addEventListener('keydown', sync_address);
   document.addEventListener('close', sync_address, true);
   // A control with data-autosave saves when it changes, or when a text field loses focus after a change.
+  // A theme item sets the shown value, moves the check mark and saves the row at once.
+  document.addEventListener('click', event => {
+    const item = event.target.closest('[data-theme-item]');
+    if (!item) return;
+    // The open-list state goes back to advanced-idle on a pick, so the pick lands on the row of that state.
+    let section = item.closest('section');
+    if (section.dataset.state === 'advanced-theme-open') section = document.querySelector('section[data-state="advanced-idle"]');
+    const index = [...item.parentElement.querySelectorAll('[data-theme-item]')].indexOf(item);
+    const row = section.querySelector('[data-row="theme"]');
+    row.querySelectorAll('[data-theme-item]').forEach((other, i) => other.setAttribute('aria-checked', String(i === index)));
+    row.querySelector('[id^="tv_"]').textContent = item.querySelector('.as_opt > span').textContent;
+    start_save(row);
+  });
   document.addEventListener('change', event => { const control = event.target.closest('[data-autosave]'); if (control) start_save(control.closest('.as_row')); });
   initSketch();
 </script>
