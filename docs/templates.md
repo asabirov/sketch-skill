@@ -1,6 +1,6 @@
 # Templates
 
-The skill has 36 page templates in 18 categories. Copy the file at the path of an entry to start a sketch. A click on a picture opens it at its full size. The patterns are in [library.md](library.md) and the prototypes are in [prototypes.md](prototypes.md).
+The skill has 37 page templates in 18 categories. Copy the file at the path of an entry to start a sketch. A click on a picture opens it at its full size. The patterns are in [library.md](library.md) and the prototypes are in [prototypes.md](prototypes.md).
 
 Run `python3 docs/render.py` from the repository root to refresh these pictures after a template changes. It needs Python 3 with Pillow and the `agent-browser` CLI.
 
@@ -201,6 +201,11 @@ Run `python3 docs/render.py` from the repository root to refresh these pictures 
 ## Settings
 
 <table>
+<tr>
+<td width="460"><a href="templates/settings/auto-save-simple.png"><img src="templates/settings/auto-save-simple.png" width="440" alt="Settings: Auto-save, Simple"></a><br>Simple</td>
+<td width="460"><a href="templates/settings/auto-save-advanced.png"><img src="templates/settings/auto-save-advanced.png" width="440" alt="Settings: Auto-save, Advanced"></a><br>Advanced</td>
+<td><b>Auto-save</b><br>A settings page with no Save button, where each change saves by itself and each row shows saving, saved or failed with a retry.<br><a href="../templates/settings/auto-save/sketch.html"><code>templates/settings/auto-save/sketch.html</code></a></td>
+</tr>
 <tr>
 <td width="460"><a href="templates/settings/icon-grid.png"><img src="templates/settings/icon-grid.png" width="440" alt="Settings: Icon grid"></a></td>
 <td><b>Icon grid</b><br>A choice of one app icon or picture from a grid of small tiles.<br><a href="../templates/settings/icon-grid/sketch.html"><code>templates/settings/icon-grid/sketch.html</code></a></td>

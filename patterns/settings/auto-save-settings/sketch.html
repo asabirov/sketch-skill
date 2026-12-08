@@ -1,0 +1,156 @@
+<!doctype html>
+<!--
+  Best for: a product where a person keeps their own settings and expects each change to save at once, with no Save button. Variation simple: a short page of settings that each take one control, such as a name, a choice from a list and a switch. Variation advanced: a profile page where some facts have more than one part, or are a list, so they open in a small window with Cancel and Update, and the page also has controls that save on change.
+  Row opens: in place for each control. In the advanced variation, the Edit link under a fact opens a small window over the page. An info hint next to a fixed fact opens a short note. The agent chose it.
+  Transition values, from transitions.json: the word of the save status fades in, 150 ms, ease-out, estimated. The thumb of a switch moves 160 ms, the easing of the kit, estimated. The small window shows and goes at once, 0 ms. estimated.
+  New components: none. The classes with the prefix as_ are the row and the save status of this page.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings: Auto-save</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  [data-sketch] .as_head { gap: 12px; padding-bottom: 8px; }
+  [data-sketch] .as_head h1 { margin: 0; font-size: 22px; }
+  [data-sketch] .as_group { margin: 16px 0 0; font-size: 16px; }
+  [data-sketch] .as_edit { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; color: inherit; text-decoration: underline; cursor: pointer; justify-self: start; }
+  [data-sketch] .as_title { display: inline-flex; align-items: center; gap: 6px; }
+  [data-sketch] .as_hint { display: inline-grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+  [data-sketch] .as_rows { display: grid; margin: 0; }
+  [data-sketch] .as_row { display: grid; gap: 8px 32px; padding: 16px 0; border-top: 1px solid var(--sketch-wash); align-items: start; }
+  [data-sketch] .as_label { display: grid; gap: 4px; align-content: start; }
+  [data-sketch] .as_label > .sketch-muted { font-size: 13px; }
+  [data-sketch] .as_ctl { display: grid; gap: 4px; justify-items: start; min-width: 0; }
+  /* The control and its save status stand on one line, so a status never moves the rows below it. */
+  [data-sketch] .as_line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; width: 100%; }
+  [data-sketch] .as_line > .sketch-input { width: auto; flex: 0 1 280px; }
+  [data-sketch] .as_status { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; min-height: 24px; }
+  [data-sketch] .as_status > span { animation: as_fade 150ms ease-out both; }
+  @keyframes as_fade { from { opacity: 0; } to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { [data-sketch] .as_status > span { animation: none; } }
+  [data-sketch] .as_value { margin: 0; overflow-wrap: anywhere; }
+  [data-sketch] .as_window { width: min(440px, calc(100vw - 32px)); }
+  [data-sketch] .as_window form, [data-sketch] .as_window .as_list { display: grid; gap: 16px; }
+  [data-sketch] .as_window .as_two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  [data-sketch] .as_item { flex-wrap: nowrap; gap: 12px; padding: 4px 0; }
+  [data-sketch] .as_item > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+  @media (min-width: 600px) { [data-sketch] .as_row { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); } }
+</style>
+<body data-sketch>
+<!-- The page script copies the template into each state. A part with data-only stays only in the states that it names. -->
+<section data-state="simple-idle" data-template="simple_page"></section>
+<section data-state="simple-saving" data-template="simple_page" data-row="name" data-status="saving" data-value="Sam Rivera-Lee" data-settle="simple-saved"></section>
+<section data-state="simple-saved" data-template="simple_page" data-row="name" data-status="saved" data-value="Sam Rivera-Lee"></section>
+<section data-state="simple-failed" data-template="simple_page" data-row="name" data-status="failed" data-value="Sam Rivera-Lee"></section>
+<section data-state="simple-delete-confirm" data-template="simple_page" data-back="simple-idle"></section>
+
+<template id="simple_page">
+  <header class="sketch-bar"><strong>Harbor</strong></header>
+  <main class="sketch-main" style="max-width:760px">
+    <div class="sketch-row as_head"><h1>General</h1></div>
+    <h2 class="as_group">Preferences</h2>
+    <div class="as_rows">
+      <div class="as_row" data-row="name"><div class="as_label"><label for="name___state__"><b>Display name</b></label><span class="sketch-muted">Shown to your team.</span></div>
+        <div class="as_ctl"><div class="as_line"><input class="sketch-input" id="name___state__" type="text" value="Sam Rivera" data-autosave><span class="as_status" role="status" data-status="idle"></span></div></div></div>
+      <div class="as_row" data-row="language"><div class="as_label"><label for="language___state__"><b>Language</b></label></div>
+        <div class="as_ctl"><div class="as_line"><select class="sketch-input" id="language___state__" data-autosave><option>English</option><option>Español</option><option>Deutsch</option></select><span class="as_status" role="status" data-status="idle"></span></div></div></div>
+      <div class="as_row" data-row="zone"><div class="as_label"><label for="zone___state__"><b>Time zone</b></label></div>
+        <div class="as_ctl"><div class="as_line"><select class="sketch-input" id="zone___state__" data-autosave><option>GMT+1</option><option>GMT</option><option>GMT-5</option></select><span class="as_status" role="status" data-status="idle"></span></div></div></div>
+    </div>
+    <h2 class="as_group">Features</h2>
+    <div class="as_rows">
+      <div class="as_row" data-row="shortcuts"><div class="as_label"><b>Keyboard shortcuts</b><span class="sketch-muted">Move around the product with the keyboard.</span></div>
+        <div class="as_ctl"><div class="as_line"><label class="sketch-switch"><input type="checkbox" role="switch" aria-label="Keyboard shortcuts" checked data-autosave></label><span class="as_status" role="status" data-status="idle"></span></div></div></div>
+    </div>
+    <h2 class="as_group">Delete account</h2>
+    <div class="as_rows">
+      <div class="as_row"><div class="as_label"><b>Delete your account</b><span class="sketch-muted">Delete the account of sam@example.com for good.</span></div>
+        <div class="as_ctl"><button type="button" class="sketch-button" data-go="simple-delete-confirm"><i data-icon="trash"></i>Delete account</button></div></div>
+    </div>
+  </main>
+  <dialog class="sketch-dialog as_window" aria-labelledby="del_title___state__" data-open-in="simple-delete-confirm">
+    <h2 id="del_title___state__" style="margin:0">Delete this account?</h2>
+    <p style="margin:0">This deletes the account of sam@example.com and all of its data. You cannot undo this.</p>
+    <div class="sketch-row"><span class="sketch-spacer"></span><button type="button" class="sketch-button secondary" data-go="simple-idle" autofocus>Cancel</button><button type="button" class="sketch-button" data-go="simple-idle" data-sketch-toast="Account deleted (sample)">Delete account</button></div>
+  </dialog>
+</template>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+  const state_sections = [...document.querySelectorAll('[data-state]')];
+  const shown_section = () => state_sections.find(section => !section.hidden);
+  const status_words = {saving: 'Saving…', saved: 'Saved'};
+  const save_timers = new Map();
+
+  // Draw the save status of one row from its data-status value.
+  function render_status(slot) {
+    const kind = slot.dataset.status || 'idle';
+    slot.replaceChildren();
+    if (kind === 'idle') return;
+    const word = document.createElement('span');
+    if (kind === 'failed') {
+      word.className = 'sketch-error';
+      word.textContent = 'Error: Not saved.';
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.className = 'sketch-button secondary';
+      retry.dataset.retry = '';
+      retry.textContent = 'Retry';
+      slot.append(word, retry);
+    } else {
+      word.textContent = status_words[kind];
+      slot.append(word);
+    }
+  }
+  const set_status = (slot, kind) => { slot.dataset.status = kind; render_status(slot); };
+
+  // A change saves at once. The save is a sample and always works, after 700 ms.
+  function start_save(row) {
+    const slot = row.querySelector('.as_status');
+    clearTimeout(save_timers.get(slot));
+    set_status(slot, 'saving');
+    save_timers.set(slot, setTimeout(() => set_status(slot, 'saved'), 700));
+  }
+
+  // Copy the template into each state that names one, and set the status and the value of the row that the state names.
+  state_sections.forEach(section => {
+    const state = section.dataset.state;
+    section.innerHTML = document.getElementById(section.dataset.template).innerHTML.replaceAll('___state__', '_' + state);
+    section.querySelectorAll('[data-only]').forEach(part => { if (!part.dataset.only.split(' ').includes(state)) part.remove(); });
+    section.querySelectorAll('[data-open-in]').forEach(layer => { if (layer.dataset.openIn.split(' ').includes(state)) layer.setAttribute('data-open', ''); else if (layer.matches('dialog')) layer.remove(); else layer.removeAttribute('data-open-in'); });
+    const row = section.querySelector(`[data-row="${section.dataset.row}"]`);
+    if (row) {
+      row.querySelector('.as_status').dataset.status = section.dataset.status;
+      const target = row.querySelector('input.sketch-input, .as_value');
+      if (section.dataset.value && target) { if (target.matches('input')) target.value = section.dataset.value; else target.textContent = section.dataset.value; }
+    }
+    section.querySelectorAll('.as_status').forEach(render_status);
+  });
+
+  // A control with data-go opens a state. A layer that the kit closes in place sends the sketch to the state in data-back.
+  let settle_timer;
+  function sync_address() {
+    const section = shown_section();
+    if (!section.dataset.back) return;
+    const closed = [...section.querySelectorAll('[data-open]')].some(layer => (layer.matches('dialog') ? !layer.open : layer.hidden));
+    if (closed) location.hash = section.dataset.back;
+  }
+  document.addEventListener('click', event => {
+    const retry = event.target.closest('[data-retry]');
+    if (retry) { start_save(retry.closest('.as_row')); return; }
+    const opener = event.target.closest('[data-go]');
+    if (opener && opener.dataset.go !== shown_section().dataset.state) {
+      location.hash = opener.dataset.go;
+      clearTimeout(settle_timer);
+      // Update opens the saving state. A person who clicked it sees the save end after 700 ms.
+      if (opener.hasAttribute('data-settle-click')) settle_timer = setTimeout(() => { const section = shown_section(); if (section.dataset.settle) location.hash = section.dataset.settle; }, 700);
+    } else sync_address();
+  });
+  document.addEventListener('keydown', sync_address);
+  document.addEventListener('close', sync_address, true);
+  // A control with data-autosave saves when it changes, or when a text field loses focus after a change.
+  document.addEventListener('change', event => { const control = event.target.closest('[data-autosave]'); if (control) start_save(control.closest('.as_row')); });
+  initSketch();
+</script>
