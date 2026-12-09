@@ -29,14 +29,45 @@ A capture in the private repository `asabirov/anything-to-sketch` ends with a pr
 
 A sketch-skill coordinator takes the issue with the `proposal` pipeline of `.amberstone.yaml`. The issue has no effort label, so give the pipeline by name: `run_pipeline.py --pipeline proposal --reason "Proposal issue from anything-to-sketch"`.
 
-1. **Check the proposal.** Open one PR from the proposal branch into `main`. Line 1 of its body is `Part of #<issue>`, because the merge gate refuses a closing verb. Then check each item and fix each failure on the same branch:
-   - The issue body has each part above. The branch holds only the public files of each record: `pattern.md`, `sketch.html` and `transitions.json` for a pattern, or `prototype.md` and the `<side>.html` and `<side>.md` of each side for a prototype.
-   - `python3 scripts/check_library.py` passes. No file, folder name or issue text holds a source note, a web address or a third-party name.
-   - The record is new to the library. If it is a state or a variation of a record that the library has, move it into that record. Add a new state, or add a `sketch-<variation>.html` file and list it in the `## Variations` section of that `pattern.md`.
-   - The index rows, the counts and the gallery entry are added, as "Keep the lists up to date" says.
-   - The PR carries the version bump in `SKILL.md` and the changelog entry, as each release PR does.
-   - `python3 -m unittest discover -s tests` passes, with the browser tests.
+### 1. Search the library
 
-   A small fix is the coordinator's own work. A redraw of the sketch goes to a designer worker on the same branch.
-2. **Review.** One reviewer on another model reviews the PR at its head. The reviewer opens each sketch in a headless browser, clicks each state at a narrow and a wide size, and checks the record against the sketch. The reviewer also checks the index rows and the privacy items of step 1. Fix each finding on the branch. The reviewer checks the later head as a diff.
-3. **Accept and release.** Send the outcome round. It shows each sketch as a clickable prototype and the release notes. After the accept, merge the PR when `merge_check.py --merge` passes. Then tag the release, publish it, and post the tag on the proposal issue. If the owner refuses the proposal, close the PR and the issue with the owner's reason. Keep the branch.
+Before any fix, search `patterns/`, `templates/` and `prototypes/` for records that are like the proposal. Read `docs/library.md`, `docs/prototypes.md` and `docs/templates.md`, then open the nearest records. Write the result on the proposal issue:
+
+- **Same need.** Each record that serves the same need. For each one, say if the proposal is a new record, a variation of it, or a better form that replaces it.
+- **Parts to reuse.** Each part of the proposal that the library already has, such as a pager, a message box, a date range picker, a settings row or a reaction bar. Use the library part, not a new copy.
+- **Place and name.** The category and the name of the record. Offer 2 or 3 name variants.
+
+Show the result to the owner in a round, with the proposal and the nearest records as clickable prototypes. The owner picks the place, the name and the records to merge.
+
+### 2. Fit and check
+
+Open one PR from the proposal branch into `main`. Line 1 of its body is `Part of #<issue>`, because the merge gate refuses a closing verb. On the same branch, do what the owner picked in step 1. Then check each item and fix each failure:
+
+- The issue body has each part above. The branch holds only the public files of each record: `pattern.md`, `sketch.html` and `transitions.json` for a pattern, or `prototype.md` and the `<side>.html` and `<side>.md` of each side for a prototype.
+- `python3 scripts/check_library.py` passes. No file, folder name or issue text holds a source note, a web address or a third-party name.
+- A variation has its own `sketch-<variation>.html` file and a line in the `## Variations` section of its `pattern.md`.
+- The index rows, the counts and the gallery entry are added, as "Keep the lists up to date" says.
+- The PR carries the version bump in `SKILL.md` and the changelog entry, as each release PR does.
+- `python3 -m unittest discover -s tests` passes, with the browser tests.
+
+A small fix is the coordinator's own work. A redraw of the sketch goes to a designer worker on the same branch.
+
+### 3. Review
+
+One reviewer on another model reviews the PR at its head. The reviewer opens each sketch in a headless browser and clicks through each state before the owner does. It requests changes for each item that fails:
+
+1. **Whole flow.** The record covers the whole task, with its end state, its error, empty and loading states, and a way back from each step.
+2. **Each control works.** Each control does its job at the first click. The label of a control takes the click, not only its icon. A choice does not reset, and nothing needs a second click.
+3. **No jumps.** A tab, a panel or a page does not jump or scroll when it opens, and the page does not scroll when the user already sees the top.
+4. **Each screen size.** The sketch works on a phone, a tablet and a wide screen. A wide screen uses its space, for example a dialog in place of a full page. A narrow screen shows one panel at a time.
+5. **No extra parts.** The sketch shows only the pattern. It has no button, filter, side panel or menu that the pattern does not need.
+6. **Reuse.** Each part that step 1 named comes from the library, and the record is not a copy of a record that the library has.
+7. **Motion.** Each change uses a named motion of the kit, as "Motion" in `SKILL.md` says. A motion has no bounce and helps the user see the change.
+8. **Drawing.** The spacing and the borders are the same across the sketch.
+9. **Index and privacy.** The index rows and the privacy items of step 2 are correct.
+
+Fix each finding on the branch. The reviewer checks the later head as a diff.
+
+### 4. Accept and release
+
+Send the outcome round. It shows each sketch as a clickable prototype and the release notes. After the accept, merge the PR when `merge_check.py --merge` passes. Then tag the release, publish it, close the proposal issue, and post the tag on it. If the owner refuses the proposal, close the PR and the issue with the owner's reason. Keep the branch.
