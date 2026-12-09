@@ -51,7 +51,7 @@ An early mockup that looks finished gets feedback about colours and fonts. A ske
 | `patterns/` | Reusable pattern records and sketches, listed in [`docs/library.md`](docs/library.md). A pattern is a part of a page. |
 | `templates/` | Whole pages, listed in [`docs/templates.md`](docs/templates.md). A template is one whole page. |
 | `prototypes/` | Whole recorded prototypes, listed in [`docs/prototypes.md`](docs/prototypes.md). A prototype is one recorded run, with a sketch for each side. |
-| `.amberstone.yaml` | The `proposal` pipeline that takes a new pattern or prototype into the library, described in [`docs/proposals.md`](docs/proposals.md) |
+| `.amberstone.yaml` | The `proposal` pipeline, with its instructions, that takes a new pattern or prototype into the library |
 
 Each root holds `{category}/` folders, and each category holds one folder for each record: `patterns/{category}/{name}/`, `templates/{category}/{name}/` and `prototypes/{category}/{name}/`.
 

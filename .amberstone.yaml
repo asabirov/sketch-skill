@@ -1,24 +1,40 @@
-# The pipelines of this repository. docs/proposals.md says how a coordinator uses the proposal pipeline.
+# The pipelines of this repository. Each stage holds its own instructions.
 pipelines:
   proposal:
-    use-for: One pattern or prototype proposal issue from the private capture repository, reviewed and shipped to the public library.
+    use-for: >-
+      One pattern or prototype proposal issue from the private capture repository, titled `Pattern proposal: <name>` or `Prototype proposal: <name>`, with its public files on the branch `proposal/<category>-<name>`.
     review: one
     stages:
       - id: fit
         name: Search the library, fit and check
-        does: The coordinator searches the library for similar records and parts to reuse, asks the owner only when a similar record exists or the name is not clear, opens one PR from the proposal branch, passes the checks and clicks through each sketch.
+        does: |
+          Pick this pipeline with the `run_pipeline.py` script of the `coordinator` skill: `--pipeline proposal --reason "Proposal issue"`.
+
+          Search the library. Find the records that serve the same need. Find the library parts that the proposal can reuse. Choose a place and a name. If a similar record exists, or the name is not clear, ask the owner in one round, with clickable sketches: make the proposal a variant of that record, replace that record, or keep both. If no similar record exists and the name is clear, decide yourself and ask nothing.
+
+          Fit and check. Open one PR from the proposal branch. Write `Part of #<issue>` on line 1 of the PR body. Apply the choices of the search. If a record moves, add it to `scripts/name_map.json`. Update the lists as the section "Keep the lists up to date" of `AGENTS.md` tells you. Add the version and the changelog entry. Make sure that `scripts/check_library.py` and the tests pass. Then click through each sketch yourself, and fix what fails, before a reviewer sees it.
         result: A PR whose checks pass at its head
         who: coordinator
         check: ship_check
       - id: review
         name: Review
-        does: One reviewer on another model clicks through each sketch and checks the list of docs/proposals.md step 3.
+        does: |
+          One reviewer on a different model clicks through each sketch. The reviewer checks these points:
+          - The record has the right category and a name that fits.
+          - One flow is one record. Each variant has its own file and is not mixed into another.
+          - The flow is complete. It has its end, error, empty and loading states, and a way back from each screen.
+          - Each control works at the first click, and the whole label takes the click. A control that does not work is disabled or removed. Nothing jumps or scrolls when a tab or a page changes.
+          - The sketch works on a phone, a tablet and a wide screen.
+          - The sketch has no extra parts and reuses the library parts.
+          - The spacing, the borders, the backgrounds, the icons and the sample content are clean and the same across the sketch.
+          - Each motion is a named motion of the kit, with no bounce.
+          - No file contains a source, a web address or a third-party name.
         result: An approve record at the PR head
         who: reviewer
         check: review_record
       - id: release
         name: Accept and release
-        does: The owner accepts the sketch and the release notes. The coordinator merges, tags the release and closes the issue.
+        does: In the outcome round, the owner clicks through the sketch and reads the release notes. Then merge the PR. Tag the release. Close the issue with the tag.
         result: A merged PR and a release tag
         who: coordinator
         check: merge_check
