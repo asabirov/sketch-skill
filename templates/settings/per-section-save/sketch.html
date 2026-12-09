@@ -18,7 +18,7 @@
   [data-sketch] .as_group { margin: 24px 0 0; font-size: 16px; }
   [data-sketch] .as_group:first-of-type { margin-top: 8px; }
   [data-sketch] .as_checks { display: grid; gap: 0; }
-  [data-sketch] .as_checks .sketch-choice { margin: 0 -12px; }
+  [data-sketch] .as_checks .sketch-choice { margin: 0 -12px; min-height: 36px; padding: 6px 12px; align-items: center; }
   [data-sketch] .as_edit { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; color: inherit; text-decoration: underline; cursor: pointer; justify-self: start; }
   [data-sketch] .as_theme { min-width: 280px; }
   [data-sketch] .as_theme .sketch-menu-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -43,7 +43,11 @@
   [data-sketch] .as_window { width: min(440px, calc(100vw - 32px)); }
   [data-sketch] .as_window form, [data-sketch] .as_window .as_list { display: grid; gap: 16px; }
   [data-sketch] .as_window .as_two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  [data-sketch] .as_item { flex-wrap: nowrap; gap: 12px; padding: 4px 0; }
+  [data-sketch] .as_window .as_list { gap: 0; }
+  [data-sketch] .as_window .as_list > .as_item { flex-wrap: nowrap; gap: 12px; min-height: 48px; margin: 0; padding: 4px 0; border-radius: 0; }
+  [data-sketch] .as_window .as_list > .as_item + .as_item { border-top: 1px solid var(--sketch-wash); }
+  [data-sketch] .as_window select.sketch-input { max-width: none; }
+  [data-sketch] .as_add { display: grid; gap: 12px; }
   [data-sketch] .as_item > span:first-child { min-width: 0; overflow-wrap: anywhere; }
   @media (min-width: 600px) { [data-sketch] .as_row { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); } }
 </style>
@@ -77,9 +81,9 @@
       <div class="as_row" data-row="emails"><div class="as_label"><b>Emails</b><span class="sketch-muted">Log in with any verified address.</span></div>
         <div class="as_ctl"><p class="as_value">sam@example.com<br>sam.work@example.com</p><div class="as_line"><button type="button" class="as_edit" data-go="emails-editor">Edit emails<i data-icon="chevron-right"></i></button><span class="as_status" role="status" data-status="idle"></span></div></div></div>
       <div class="as_row"><div class="as_label"><span class="as_title"><b>Legal name</b><button type="button" class="as_hint" data-sketch-popover="hl___state__" aria-label="About legal name"><i data-icon="info"></i></button></span></div>
-        <div class="as_ctl"><p class="as_value">Sam Rivera</p><div class="as_line"><button type="button" class="as_edit" data-go="request-change">Request change<i data-icon="chevron-right"></i></button></div></div></div>
+        <div class="as_ctl"><p class="as_value">Sam Rivera</p><div class="as_line"><button type="button" class="as_edit" data-go="request-change" data-request="legal name">Request change<i data-icon="chevron-right"></i></button></div></div></div>
       <div class="as_row"><div class="as_label"><span class="as_title"><b>Date of birth</b><button type="button" class="as_hint" data-sketch-popover="hb___state__" aria-label="About date of birth"><i data-icon="info"></i></button></span></div>
-        <div class="as_ctl"><p class="as_value">1 February 1990</p><div class="as_line"><button type="button" class="as_edit" data-go="request-change">Request change<i data-icon="chevron-right"></i></button></div></div></div>
+        <div class="as_ctl"><p class="as_value">1 February 1990</p><div class="as_line"><button type="button" class="as_edit" data-go="request-change" data-request="date of birth">Request change<i data-icon="chevron-right"></i></button></div></div></div>
       <div class="as_row"><div class="as_label"><b>Password</b><span class="sketch-muted">Changed 3 months ago.</span></div>
         <div class="as_ctl"><p class="as_value" aria-label="Hidden password">••••••••••</p><div class="as_line"><button type="button" class="as_edit" data-go="password-editor">Change<i data-icon="chevron-right"></i></button></div></div></div>
     </div>
@@ -143,10 +147,10 @@
   </dialog>
 
   <dialog class="sketch-dialog as_window" aria-labelledby="rt___state__" data-open-in="request-change">
-    <h2 id="rt___state__" style="margin:0">Request a change</h2>
+    <h2 id="rt___state__" style="margin:0">Request a change to your legal name</h2>
     <form>
       <p style="margin:0">Support checks each request. You get an answer by email.</p>
-      <label class="sketch-field">What should change?<input class="sketch-input" type="text" placeholder="Write the new value" autofocus></label>
+      <label class="sketch-field"><span data-request-label>New legal name</span><input class="sketch-input" type="text" autofocus></label>
       <div class="sketch-row"><span class="sketch-spacer"></span><button type="button" class="sketch-button secondary" data-go="idle">Cancel</button><button type="button" class="sketch-button" data-go="idle" data-sketch-toast="Request sent (sample)">Send request</button></div>
     </form>
   </dialog>
@@ -173,8 +177,8 @@
     <div class="sketch-menu" id="menu1___state__" role="menu" hidden><button type="button" class="sketch-menu-item" role="menuitem" disabled>Remove (the primary address stays)</button></div>
     <div class="sketch-menu" id="menu2___state__" role="menu" hidden data-open-in="email-menu"><button type="button" class="sketch-menu-item" role="menuitem" data-go="emails-editor" data-sketch-toast="Saved (sample)">Make primary</button><button type="button" class="sketch-menu-item" role="menuitem" data-go="emails-editor" data-sketch-toast="Saved (sample)">Remove</button></div>
     <button type="button" class="sketch-button secondary" data-go="email-add" data-only="emails-editor email-menu"><i data-icon="plus"></i>Add email</button>
-    <div class="as_line" data-only="email-add"><label class="sketch-field" style="flex:1 1 200px">New email address<input class="sketch-input" type="email" placeholder="name@example.com" autofocus></label><button type="button" class="sketch-button" data-go="emails-editor" data-sketch-toast="Saved (sample)">Add</button><button type="button" class="sketch-button secondary" data-go="emails-editor">Cancel</button></div>
-    <div class="sketch-row"><span class="sketch-spacer"></span><button type="button" class="sketch-button" data-go="idle">Done</button></div>
+    <div class="as_add" data-only="email-add"><label class="sketch-field">New email address<input class="sketch-input" type="email" placeholder="name@example.com" autofocus></label><div class="sketch-row"><span class="sketch-spacer"></span><button type="button" class="sketch-button secondary" data-go="emails-editor">Cancel</button><button type="button" class="sketch-button" data-go="emails-editor" data-sketch-toast="Saved (sample)">Add email</button></div></div>
+    <div class="sketch-row" data-only="emails-editor email-menu"><span class="sketch-spacer"></span><button type="button" class="sketch-button" data-go="idle">Done</button></div>
   </dialog>
 </template>
 
@@ -196,7 +200,7 @@
       word.textContent = 'Error: Not saved.';
       const retry = document.createElement('button');
       retry.type = 'button';
-      retry.className = 'sketch-button secondary';
+      retry.className = 'as_edit';
       retry.dataset.retry = '';
       retry.textContent = 'Retry';
       slot.append(word, retry);
@@ -241,6 +245,12 @@
     const retry = event.target.closest('[data-retry]');
     if (retry) { start_save(retry.closest('.as_row')); return; }
     const opener = event.target.closest('[data-go]');
+    // One request window serves each fixed fact, so it takes the name of the fact that opened it.
+    if (opener?.dataset.request) {
+      const request_window = document.querySelector('section[data-state="request-change"] dialog');
+      request_window.querySelector('h2').textContent = `Request a change to your ${opener.dataset.request}`;
+      request_window.querySelector('[data-request-label]').textContent = `New ${opener.dataset.request}`;
+    }
     if (opener && opener.dataset.go !== shown_section().dataset.state) {
       location.hash = opener.dataset.go;
       // Update closes its window and the row that it names starts to save.
@@ -265,4 +275,14 @@
   });
   document.addEventListener('change', event => { const control = event.target.closest('[data-autosave]'); if (control) start_save(control.closest('.as_row')); });
   initSketch();
+  // The kit places an open layer under its trigger. Bring the trigger into view first, then let the kit place the layer again.
+  function reveal_layer() {
+    const section = shown_section();
+    const layer = section?.querySelector('.sketch-menu[data-open], .sketch-popover[data-open]');
+    if (!layer || layer.hidden) return;
+    section.querySelector(`[data-sketch-popover="${layer.id}"]`).scrollIntoView({block: 'center'});
+    dispatchEvent(new Event('resize'));
+  }
+  addEventListener('hashchange', reveal_layer);
+  reveal_layer();
 </script>
