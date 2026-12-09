@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.32.0 — 2026-12-09
+
+### Changed
+
+- **Proposal pipeline for maintainers.** A pattern or prototype proposal from the private capture workshop now has a stored pipeline in this repository. A coordinator checks the proposal, one reviewer on another model reviews it, and the owner accepts the clickable sketch before the release. The sketch skill itself does not change. ([issue](https://github.com/asabirov/sketch-skill/issues/106), [PR](https://github.com/asabirov/sketch-skill/pull/107))
+
 ## 0.31.0 — 2026-12-09
 
 ### Added
