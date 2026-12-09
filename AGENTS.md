@@ -29,7 +29,7 @@ A capture in the private repository `asabirov/anything-to-sketch` ends with a pr
 
 A sketch-skill coordinator takes the issue with the `proposal` pipeline of `.amberstone.yaml`. The issue has no effort label, so give the pipeline by name: `run_pipeline.py --pipeline proposal --reason "Proposal issue from anything-to-sketch"`.
 
-1. **Check the proposal.** Open one PR from the proposal branch into `main`, with `Closes #<issue>`. Then check each item and fix each failure on the same branch:
+1. **Check the proposal.** Open one PR from the proposal branch into `main`. Line 1 of its body is `Part of #<issue>`, because the merge gate refuses a closing verb. Then check each item and fix each failure on the same branch:
    - The issue body has each part above. The branch holds only the public files of each record: `pattern.md`, `sketch.html` and `transitions.json` for a pattern, or `prototype.md` and the `<side>.html` and `<side>.md` of each side for a prototype.
    - `python3 scripts/check_library.py` passes. No file, folder name or issue text holds a source note, a web address or a third-party name.
    - The record is new to the library. If it is a state or a variation of a record that the library has, move it into that record. Add a new state, or add a `sketch-<variation>.html` file and list it in the `## Variations` section of that `pattern.md`.
