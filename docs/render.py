@@ -41,28 +41,6 @@ READY_JS = (
     "[document, ...[...document.querySelectorAll('iframe')].map(f => f.contentDocument)]"
     ".every(d => d && d.readyState === 'complete' && d.fonts.status === 'loaded')"
 )
-# A template that holds more than one gallery example names each in an Examples
-# comment as `#state Label`, one per semicolon.
-EXAMPLES = re.compile(r"<!-- Examples: (.*?) -->")
-
-
-def examples_of(text):
-    """Return the gallery examples of a template as (suffix, hash) pairs.
-
-    A template with one picture has no Examples comment, and its one pair is
-    ("", None). The suffix is the label in lowercase with spaces as hyphens.
-    """
-    match = EXAMPLES.search(text)
-    if not match:
-        return [("", None)]
-    examples = []
-    for part in match.group(1).split(";"):
-        part = part.strip()
-        if not part:
-            continue
-        hash_, label = part.split(None, 1)
-        examples.append((label.strip().lower().replace(" ", "-"), hash_))
-    return examples
 
 
 def run(*args):
@@ -114,14 +92,9 @@ def start_server(directory):
     return server, server.server_address[1]
 
 
-def shoot(port, path, width, height, scale, out, hash_=None):
-    """Capture one page as a PNG at the given viewport size and device scale.
-
-    hash_ opens the page on one state, such as "advanced-idle".
-    """
+def shoot(port, path, width, height, scale, out):
+    """Capture one page as a PNG at the given viewport size and device scale."""
     url = f"http://127.0.0.1:{port}/{path}?theme=light"
-    if hash_:
-        url += "#" + hash_.lstrip("#")
     run(AGENT_BROWSER, "--session", "sketch-render", "set", "viewport", str(width), str(height), str(scale))
     run(AGENT_BROWSER, "--session", "sketch-render", "open", url)
     run(AGENT_BROWSER, "--session", "sketch-render", "wait", "--fn", READY_JS)
@@ -143,19 +116,10 @@ def template_rows(folder):
         category, name = re.search(r"<title>(.*?): (.*?)</title>", text).groups()
         best_for = re.match(r"<!-- Best for: (.*?) -->", text).group(1)
         path = f"{folder.name}/{page.parent.name}"
-        pictures = ""
-        for suffix, _ in examples_of(text):
-            file = f"{path}{'-' + suffix if suffix else ''}.png"
-            label = suffix.replace("-", " ").title()
-            caption = f"<br>{label}" if label else ""
-            alt = f"{category}: {name}" + (f", {label}" if label else "")
-            pictures += (
-                f'<td width="460"><a href="templates/{file}"><img src="templates/{file}" width="440" alt="{alt}"></a>{caption}</td>\n'
-            )
         rows.append(
             "<tr>\n"
-            + pictures
-            + f'<td><b>{name}</b><br>{best_for}<br><a href="../templates/{path}/sketch.html"><code>templates/{path}/sketch.html</code></a></td>\n'
+            f'<td width="460"><a href="templates/{path}.png"><img src="templates/{path}.png" width="440" alt="{category}: {name}"></a></td>\n'
+            f'<td><b>{name}</b><br>{best_for}<br><a href="../templates/{path}/sketch.html"><code>templates/{path}/sketch.html</code></a></td>\n'
             "</tr>"
         )
     return rows
@@ -235,18 +199,16 @@ def main():
                     name = page.parent.name
                     built = work / f"templates--{category}--{name}.html"
                     built.write_text(build(page, font))
-                    templates.append((category, name, built, examples_of(page.read_text())))
+                    templates.append((category, name, built))
 
             server, port = start_server(work)
             try:
                 if not library_only:
                     shoot(port, "readme-option-b.html", 1280, 800, 2, REPO / "assets" / "preview.png")
-                for category, name, built, examples in templates:
+                for category, name, built in templates:
                     out = REPO / "docs" / "templates" / category
                     out.mkdir(parents=True, exist_ok=True)
-                    for suffix, hash_ in examples:
-                        file = f"{name}{'-' + suffix if suffix else ''}.png"
-                        shoot(port, built.name, 1024, 640, 1, out / file, hash_)
+                    shoot(port, built.name, 1024, 640, 1, out / f"{name}.png")
             finally:
                 server.shutdown()
                 server.server_close()

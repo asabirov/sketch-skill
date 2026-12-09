@@ -1,11 +1,11 @@
 # Changelog
 
-## 0.31.0 — 2026-12-08
+## 0.31.0 — 2026-12-09
 
 ### Added
 
-- **Auto-save settings page.** You can start a sketch of a settings page where each change saves by itself, with no Save button. The template has 2 examples: a simple page of grouped settings, and an advanced profile page where a fact with more parts opens in a small editor window with Cancel and Update. Each row shows when it is saving, when it is saved, and when the save failed, with a retry. ([issue](https://github.com/asabirov/sketch-skill/issues/104), [PR](https://github.com/asabirov/sketch-skill/pull/105))
-- **Auto-save settings pattern.** The pattern library has a settings pattern with the same 2 variations, for a part of a page that saves each change at once. ([issue](https://github.com/asabirov/sketch-skill/issues/104), [PR](https://github.com/asabirov/sketch-skill/pull/105))
+- **Per-section save settings page.** You can start a sketch of a settings page with no Save button, where each row saves by itself and shows when it is saving, saved or failed, with a retry. The page has 5 groups of settings with many kinds of rows: switches, choices, text fields, fixed values with a hint, and Edit links that open a small editor window. ([issue](https://github.com/asabirov/sketch-skill/issues/104), [PR](https://github.com/asabirov/sketch-skill/pull/105))
+- **Per-section save settings pattern.** The pattern library has the same page as a pattern, with each of its states. ([issue](https://github.com/asabirov/sketch-skill/issues/104), [PR](https://github.com/asabirov/sketch-skill/pull/105))
 
 ## 0.30.0 — 2026-12-05
 

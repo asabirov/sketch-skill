@@ -202,17 +202,16 @@ Run `python3 docs/render.py` from the repository root to refresh these pictures 
 
 <table>
 <tr>
-<td width="460"><a href="templates/settings/auto-save-simple.png"><img src="templates/settings/auto-save-simple.png" width="440" alt="Settings: Auto-save, Simple"></a><br>Simple</td>
-<td width="460"><a href="templates/settings/auto-save-advanced.png"><img src="templates/settings/auto-save-advanced.png" width="440" alt="Settings: Auto-save, Advanced"></a><br>Advanced</td>
-<td><b>Auto-save</b><br>A settings page with no Save button, where each change saves by itself and each row shows saving, saved or failed with a retry.<br><a href="../templates/settings/auto-save/sketch.html"><code>templates/settings/auto-save/sketch.html</code></a></td>
-</tr>
-<tr>
 <td width="460"><a href="templates/settings/icon-grid.png"><img src="templates/settings/icon-grid.png" width="440" alt="Settings: Icon grid"></a></td>
 <td><b>Icon grid</b><br>A choice of one app icon or picture from a grid of small tiles.<br><a href="../templates/settings/icon-grid/sketch.html"><code>templates/settings/icon-grid/sketch.html</code></a></td>
 </tr>
 <tr>
 <td width="460"><a href="templates/settings/option-form.png"><img src="templates/settings/option-form.png" width="440" alt="Settings: Option form"></a></td>
 <td><b>Option form</b><br>Settings in sections with checkboxes, menus and key shortcuts, in a window with tabs.<br><a href="../templates/settings/option-form/sketch.html"><code>templates/settings/option-form/sketch.html</code></a></td>
+</tr>
+<tr>
+<td width="460"><a href="templates/settings/per-section-save.png"><img src="templates/settings/per-section-save.png" width="440" alt="Settings: Per-section save"></a></td>
+<td><b>Per-section save</b><br>A settings page with no Save button, where each row saves by itself and shows saving, saved or failed with a retry.<br><a href="../templates/settings/per-section-save/sketch.html"><code>templates/settings/per-section-save/sketch.html</code></a></td>
 </tr>
 <tr>
 <td width="460"><a href="templates/settings/sliders.png"><img src="templates/settings/sliders.png" width="440" alt="Settings: Sliders"></a></td>
