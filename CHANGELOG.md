@@ -9,7 +9,7 @@
 
 ### Fixed
 
-- An icon next to text, such as the chevron on an Edit link, now matches the text size and sits on its centre line. ([issue](https://github.com/asabirov/sketch-skill/issues/104), [PR](https://github.com/asabirov/sketch-skill/pull/105))
+- An icon next to text, such as the chevron on an Edit link, now matches the text size and sits on its centre line. An icon alone, such as a workspace icon in a rail or a tab-bar icon, keeps 20px. ([issue](https://github.com/asabirov/sketch-skill/issues/104), [PR](https://github.com/asabirov/sketch-skill/pull/105))
 
 ## 0.30.0 — 2026-12-05
 
