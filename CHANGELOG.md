@@ -7,6 +7,10 @@
 - **Per-section save settings page.** You can start a sketch of a settings page with no Save button, where each row saves by itself and shows when it is saving, saved or failed, with a retry. The page has 4 groups of settings and shows each value as text. An Edit link opens a small window for that value, a theme picker, or one window for a group of check boxes, choices and switches that the row sums up. ([issue](https://github.com/asabirov/sketch-skill/issues/104), [PR](https://github.com/asabirov/sketch-skill/pull/105))
 - **Per-section save settings pattern.** The pattern library has the same page as a pattern, with each of its states. ([issue](https://github.com/asabirov/sketch-skill/issues/104), [PR](https://github.com/asabirov/sketch-skill/pull/105))
 
+### Fixed
+
+- An icon next to text, such as the chevron on an Edit link, now matches the text size and sits on its centre line. ([issue](https://github.com/asabirov/sketch-skill/issues/104), [PR](https://github.com/asabirov/sketch-skill/pull/105))
+
 ## 0.30.0 — 2026-12-05
 
 ### Added
