@@ -1,0 +1,332 @@
+<!-- Best for: A settings page with no Save button, where each row saves by itself and shows saving, saved or failed with a retry. -->
+<!-- Patterns: settings/per-section-save-settings -->
+<!doctype html>
+<!--
+  Best for: a settings page of a product where a person keeps their own settings. The page shows only the current values as text. Each Edit link opens a small window, and the change saves for that row or that section, with no Save button on the page. The page shows many kinds of value: text, parts, a list, a theme, a web address, check boxes, a radio group, switches, a fixed value, a secret and a danger row.
+  Row opens: a small window over the page from each Edit link. A row edits one value. A group of check boxes, radio buttons and switches shows as one row that sums up its settings, with one Edit link. The theme window shows a picture of each theme and applies the pick at once. An info hint next to a fixed value opens a short note. The agent chose the rows that the source pictures do not show.
+  Transition values, from transitions.json: the word of the save status fades in, 150 ms, ease-out, estimated. The thumb of a switch moves 160 ms, the easing of the kit, estimated. The small window shows and goes at once, 0 ms, estimated.
+  New components: none. The classes with the prefix as_ are the row and the save status of this page. The classes with the prefix mode_ are the theme cards of the pattern settings/theme-switch-preview-cards.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings: Per-section save</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  [data-sketch] .as_page h1 { margin: 0 0 8px; font-size: 22px; }
+  [data-sketch] .as_group { margin: 24px 0 0; font-size: 16px; }
+  [data-sketch] .as_group:first-of-type { margin-top: 8px; }
+  [data-sketch] .as_checks { display: grid; gap: 0; margin: 0; padding: 0; border: 0; min-width: 0; }
+  [data-sketch] .as_checks > b { margin-bottom: 4px; }
+  [data-sketch] .as_checks .sketch-choice { margin: 0 -12px; min-height: 36px; padding: 6px 12px; align-items: center; }
+  /* A switch in a window stands at the end of its label. */
+  [data-sketch] .as_toggle { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  [data-sketch] .as_toggle .as_label { flex: 1 1 auto; min-width: 0; }
+  [data-sketch] .as_window .as_part + .as_part { padding-top: 16px; border-top: 1px solid var(--sketch-wash); }
+  /* The theme cards: 3 cards share the width, each a picture with its name below it. */
+  [data-sketch] .mode_cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; border: 0; min-width: 0; }
+  [data-sketch] .mode_card { position: relative; display: grid; gap: 8px; justify-items: center; min-width: 0; cursor: pointer; text-align: center; overflow-wrap: anywhere; font-size: 14px; }
+  [data-sketch] .mode_card > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  [data-sketch] .mode_picture { display: grid; place-items: center; width: 100%; aspect-ratio: 2 / 1.1; padding: 10%; border: var(--sketch-stroke) solid var(--sketch-ink); overflow: hidden; }
+  /* The chosen card has a ring with a gap, so the ring shows also round the dark picture. The ring also marks the focus on the chosen card. */
+  [data-sketch] .mode_card:has(input:checked) .mode_picture { box-shadow: 0 0 0 3px var(--sketch-page), 0 0 0 5px var(--sketch-ink); }
+  [data-sketch] .mode_card:has(input:focus-visible:not(:checked)) .mode_picture { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 4px; }
+  [data-sketch] .mode_cards { --mode-light: var(--sketch-page); --mode-dark: var(--sketch-ink); }
+  [data-sketch] .mode_picture { --mode-line: var(--mode-dark); background: var(--mode-light); }
+  [data-sketch] .mode_picture.dark { --mode-line: var(--mode-light); background: var(--mode-dark); }
+  [data-sketch] .mode_box { display: grid; gap: 8%; align-content: center; width: 100%; height: 100%; padding: 8%; border: 1px solid var(--mode-line); }
+  [data-sketch] .mode_box > i { display: block; height: 4px; border-radius: 2px; background: var(--mode-line); }
+  [data-sketch] .mode_box > i:last-child { width: 55%; opacity: .5; }
+  [data-sketch] .mode_picture.split { background: conic-gradient(var(--mode-dark) 0 50%, var(--mode-light) 0); }
+  [data-sketch] .mode_picture.split .mode_box { border-image: conic-gradient(var(--mode-light) 0 50%, var(--mode-dark) 0) 1; }
+  [data-sketch] .mode_picture.split .mode_box > i { background: conic-gradient(var(--mode-light) 0 50%, var(--mode-dark) 0); }
+  [data-sketch] .mode_picture.split .mode_box > i:last-child { background: conic-gradient(at 91% 50%, var(--mode-light) 0 50%, var(--mode-dark) 0); }
+  @media (max-width: 359px) { [data-sketch] .mode_cards { grid-template-columns: minmax(0, 1fr); } }
+  [data-sketch] .as_edit { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; color: inherit; text-decoration: underline; cursor: pointer; justify-self: start; }
+  [data-sketch] .as_title { display: inline-flex; align-items: center; gap: 6px; }
+  [data-sketch] .as_hint { display: inline-grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+  [data-sketch] .as_rows { display: grid; margin: 0; }
+  [data-sketch] .as_row { display: grid; gap: 8px 32px; padding: 16px 0; border-top: 1px solid var(--sketch-wash); align-items: start; }
+  [data-sketch] .as_label { display: grid; gap: 4px; align-content: start; }
+  [data-sketch] .as_label > .sketch-muted { font-size: 13px; }
+  [data-sketch] .as_ctl { display: grid; gap: 4px; justify-items: start; min-width: 0; }
+  /* The control and its save status stand on one line, so a status never moves the rows below it. */
+  [data-sketch] .as_line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; width: 100%; }
+  [data-sketch] .as_line > .sketch-input { width: auto; flex: 0 1 280px; }
+  [data-sketch] .as_status { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; min-height: 24px; }
+  [data-sketch] .as_status > span { animation: as_fade 150ms ease-out both; }
+  @keyframes as_fade { from { opacity: 0; } to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { [data-sketch] .as_status > span { animation: none; } }
+  [data-sketch] .as_value { margin: 0; overflow-wrap: anywhere; }
+  [data-sketch] .as_window { width: min(440px, calc(100vw - 32px)); }
+  [data-sketch] .as_window form, [data-sketch] .as_window .as_list { display: grid; gap: 16px; }
+  [data-sketch] .as_window .as_two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  [data-sketch] .as_window .as_list { gap: 0; }
+  [data-sketch] .as_window .as_list > .as_item { flex-wrap: nowrap; gap: 12px; min-height: 48px; margin: 0; padding: 4px 0; border-radius: 0; }
+  [data-sketch] .as_window .as_list > .as_item + .as_item { border-top: 1px solid var(--sketch-wash); }
+  [data-sketch] .as_window select.sketch-input { max-width: none; }
+  [data-sketch] .as_add { display: grid; gap: 12px; }
+  [data-sketch] .as_item > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+  @media (min-width: 600px) { [data-sketch] .as_row { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); } }
+</style>
+<body data-sketch>
+<!-- The page script copies the template into each state. A part with data-only stays only in the states that it names. -->
+<section data-state="idle" data-template="settings_page"></section>
+<section data-state="saving" data-template="settings_page" data-row="name" data-status="saving" data-value="Sam Rivera"></section>
+<section data-state="saved" data-template="settings_page" data-row="name" data-status="saved" data-value="Sam Rivera"></section>
+<section data-state="failed" data-template="settings_page" data-row="name" data-status="failed" data-value="Sam Rivera"></section>
+<section data-state="theme-editor" data-template="settings_page" data-back="idle"></section>
+<section data-state="workspace-editor" data-template="settings_page" data-back="idle"></section>
+<section data-state="notifications-editor" data-template="settings_page" data-back="idle"></section>
+<section data-state="privacy-editor" data-template="settings_page" data-back="idle"></section>
+<section data-state="hint" data-template="settings_page" data-back="idle"></section>
+<section data-state="delete-confirm" data-template="settings_page" data-back="idle"></section>
+<section data-state="name-editor" data-template="settings_page" data-back="idle"></section>
+<section data-state="address-editor" data-template="settings_page" data-back="idle"></section>
+<section data-state="emails-editor" data-template="settings_page" data-back="idle"></section>
+<section data-state="email-menu" data-template="settings_page" data-back="emails-editor"></section>
+<section data-state="email-add" data-template="settings_page" data-back="emails-editor"></section>
+<section data-state="password-editor" data-template="settings_page" data-back="idle"></section>
+<section data-state="request-change" data-template="settings_page" data-back="idle"></section>
+
+<template id="settings_page">
+  <header class="sketch-bar"><strong>Harbor</strong></header>
+  <main class="sketch-main as_page" style="max-width:880px">
+    <h1>Settings</h1>
+    <h2 class="as_group">Account</h2>
+    <div class="as_rows">
+      <div class="as_row" data-row="name"><div class="as_label"><b>Display name</b><span class="sketch-muted">Other people see this name.</span></div>
+        <div class="as_ctl"><p class="as_value">Sam R.</p><div class="as_line"><button type="button" class="as_edit" data-go="name-editor">Edit<i data-icon="chevron-right"></i></button><span class="as_status" role="status" data-status="idle"></span></div></div></div>
+      <div class="as_row" data-row="address"><div class="as_label"><b>Address</b><span class="sketch-muted">We send printed letters to this address.</span></div>
+        <div class="as_ctl"><p class="as_value">12 Quay Road<br>Northport NP4 2AB<br>United Kingdom</p><div class="as_line"><button type="button" class="as_edit" data-go="address-editor">Edit<i data-icon="chevron-right"></i></button><span class="as_status" role="status" data-status="idle"></span></div></div></div>
+      <div class="as_row" data-row="emails"><div class="as_label"><b>Emails</b><span class="sketch-muted">Log in with any verified address.</span></div>
+        <div class="as_ctl"><p class="as_value">sam@example.com<br>sam.work@example.com</p><div class="as_line"><button type="button" class="as_edit" data-go="emails-editor">Edit emails<i data-icon="chevron-right"></i></button><span class="as_status" role="status" data-status="idle"></span></div></div></div>
+      <div class="as_row"><div class="as_label"><span class="as_title"><b>Legal name</b><button type="button" class="as_hint" data-sketch-popover="hl___state__" aria-label="About legal name"><i data-icon="info"></i></button></span></div>
+        <div class="as_ctl"><p class="as_value">Sam Rivera</p><div class="as_line"><button type="button" class="as_edit" data-go="request-change" data-request="legal name">Request change<i data-icon="chevron-right"></i></button></div></div></div>
+      <div class="as_row"><div class="as_label"><span class="as_title"><b>Date of birth</b><button type="button" class="as_hint" data-sketch-popover="hb___state__" aria-label="About date of birth"><i data-icon="info"></i></button></span></div>
+        <div class="as_ctl"><p class="as_value">1 February 1990</p><div class="as_line"><button type="button" class="as_edit" data-go="request-change" data-request="date of birth">Request change<i data-icon="chevron-right"></i></button></div></div></div>
+      <div class="as_row"><div class="as_label"><b>Password</b><span class="sketch-muted">Changed 3 months ago.</span></div>
+        <div class="as_ctl"><p class="as_value" aria-label="Hidden password">••••••••••</p><div class="as_line"><button type="button" class="as_edit" data-go="password-editor">Change<i data-icon="chevron-right"></i></button></div></div></div>
+    </div>
+    <h2 class="as_group">Preferences</h2>
+    <div class="as_rows">
+      <div class="as_row" data-row="theme"><div class="as_label"><b>Theme</b><span class="sketch-muted">The colour theme of the product.</span></div>
+        <div class="as_ctl"><p class="as_value">Match system</p><div class="as_line"><button type="button" class="as_edit" data-go="theme-editor">Edit<i data-icon="chevron-right"></i></button><span class="as_status" role="status" data-status="idle"></span></div></div></div>
+      <div class="as_row" data-row="workspace"><div class="as_label"><b>Workspace URL</b><span class="sketch-muted">The address of your team's workspace.</span></div>
+        <div class="as_ctl"><p class="as_value">harbor-team</p><div class="as_line"><button type="button" class="as_edit" data-go="workspace-editor">Edit<i data-icon="chevron-right"></i></button><span class="as_status" role="status" data-status="idle"></span></div></div></div>
+      <div class="as_row" data-row="notifications"><div class="as_label"><b>Notifications</b><span class="sketch-muted">What we send you, and how often.</span></div>
+        <div class="as_ctl"><p class="as_value">Email for comments and security alerts<br>A summary email every week<br>Desktop alerts on</p><div class="as_line"><button type="button" class="as_edit" data-go="notifications-editor">Edit<i data-icon="chevron-right"></i></button><span class="as_status" role="status" data-status="idle"></span></div></div></div>
+    </div>
+    <h2 class="as_group">Privacy</h2>
+    <div class="as_rows">
+      <div class="as_row" data-row="privacy"><div class="as_label"><b>Data use</b><span class="sketch-muted">How we use data about your visits.</span></div>
+        <div class="as_ctl"><p class="as_value">Analytics and advertising are off</p><div class="as_line"><button type="button" class="as_edit" data-go="privacy-editor">Edit<i data-icon="chevron-right"></i></button><span class="as_status" role="status" data-status="idle"></span></div></div></div>
+    </div>
+    <h2 class="as_group">Danger zone</h2>
+    <div class="as_rows">
+      <div class="as_row"><div class="as_label"><b>Delete account</b><span class="sketch-muted">Delete the account of sam@example.com for good.</span></div>
+        <div class="as_ctl"><button type="button" class="sketch-button" data-go="delete-confirm"><i data-icon="trash"></i>Delete account</button></div></div>
+    </div>
+  </main>
+
+  <div class="sketch-popover" id="hl___state__" role="dialog" aria-label="About legal name" data-open-in="hint" hidden><p style="margin:0">Your legal name comes from your identity check. Support changes it.</p></div>
+  <div class="sketch-popover" id="hb___state__" role="dialog" aria-label="About date of birth" hidden><p style="margin:0">Your date of birth comes from your identity check. Support changes it.</p></div>
+
+  <dialog class="sketch-dialog as_window" aria-labelledby="dt___state__" data-open-in="delete-confirm">
+    <h2 id="dt___state__" style="margin:0; outline:none" tabindex="-1" autofocus>Delete this account?</h2>
+    <p style="margin:0">This deletes the account of sam@example.com and all of its data. You cannot undo this.</p>
+    <div class="sketch-row"><span class="sketch-spacer"></span><button type="button" class="sketch-button secondary" data-go="idle">Cancel</button><button type="button" class="sketch-button" data-go="idle" data-sketch-toast="Account deleted (sample)">Delete account</button></div>
+  </dialog>
+
+  <dialog class="sketch-dialog as_window" aria-labelledby="nt___state__" data-open-in="name-editor">
+    <h2 id="nt___state__" style="margin:0">Edit display name</h2>
+    <form>
+      <label class="sketch-field">Display name<input class="sketch-input" type="text" value="Sam R." autofocus></label>
+      <div class="sketch-row"><span class="sketch-spacer"></span><button type="button" class="sketch-button secondary" data-go="idle">Cancel</button><button type="button" class="sketch-button" data-go="idle" data-save-row="name">Update</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="sketch-dialog as_window" aria-labelledby="pt___state__" data-open-in="password-editor">
+    <h2 id="pt___state__" style="margin:0">Change password</h2>
+    <form>
+      <label class="sketch-field">Current password<input class="sketch-input" type="password" autofocus></label>
+      <label class="sketch-field">New password<input class="sketch-input" type="password"></label>
+      <div class="sketch-row"><span class="sketch-spacer"></span><button type="button" class="sketch-button secondary" data-go="idle">Cancel</button><button type="button" class="sketch-button" data-go="idle" data-sketch-toast="Password changed (sample)">Update</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="sketch-dialog as_window" aria-labelledby="rt___state__" data-open-in="request-change">
+    <h2 id="rt___state__" style="margin:0">Request a change to your legal name</h2>
+    <form>
+      <p style="margin:0">Support checks each request. You get an answer by email.</p>
+      <label class="sketch-field"><span data-request-label>New legal name</span><input class="sketch-input" type="text" autofocus></label>
+      <div class="sketch-row"><span class="sketch-spacer"></span><button type="button" class="sketch-button secondary" data-go="idle">Cancel</button><button type="button" class="sketch-button" data-go="idle" data-sketch-toast="Request sent (sample)">Send request</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="sketch-dialog as_window" aria-labelledby="at___state__" data-open-in="address-editor">
+    <h2 id="at___state__" style="margin:0">Edit address</h2>
+    <form>
+      <label class="sketch-field">Country<select class="sketch-input" autofocus><option>United Kingdom</option><option>Spain</option><option>Germany</option></select></label>
+      <label class="sketch-field">Address line 1<input class="sketch-input" type="text" value="12 Quay Road"></label>
+      <label class="sketch-field">Address line 2<input class="sketch-input" type="text"></label>
+      <label class="sketch-field">City<input class="sketch-input" type="text" value="Northport"></label>
+      <div class="as_two"><label class="sketch-field">Region<input class="sketch-input" type="text" value="Kent"></label><label class="sketch-field">Postal code<input class="sketch-input" type="text" value="NP4 2AB"></label></div>
+      <div class="sketch-row"><span class="sketch-spacer"></span><button type="button" class="sketch-button secondary" data-go="idle">Cancel</button><button type="button" class="sketch-button" data-go="idle" data-save-row="address">Update</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="sketch-dialog as_window" aria-labelledby="et___state__" data-open-in="emails-editor email-menu email-add">
+    <h2 id="et___state__" style="margin:0; outline:none" tabindex="-1" autofocus>Emails</h2>
+    <p class="sketch-muted" style="margin:0">You can log in with your verified addresses. Each change saves at once.</p>
+    <ul class="sketch-list as_list">
+      <li class="sketch-row as_item"><span>sam@example.com <span class="sketch-badge">Primary</span></span><span class="sketch-spacer"></span><button type="button" class="sketch-icon-button" aria-label="Options for sam@example.com" data-sketch-popover="menu1___state__"><i data-icon="more"></i></button></li>
+      <li class="sketch-row as_item"><span>sam.work@example.com</span><span class="sketch-spacer"></span><button type="button" class="sketch-icon-button" aria-label="Options for sam.work@example.com" data-sketch-popover="menu2___state__"><i data-icon="more"></i></button></li>
+    </ul>
+    <div class="sketch-menu" id="menu1___state__" role="menu" hidden><button type="button" class="sketch-menu-item" role="menuitem" disabled>Remove (the primary address stays)</button></div>
+    <div class="sketch-menu" id="menu2___state__" role="menu" hidden data-open-in="email-menu"><button type="button" class="sketch-menu-item" role="menuitem" data-go="emails-editor" data-sketch-toast="Saved (sample)">Make primary</button><button type="button" class="sketch-menu-item" role="menuitem" data-go="emails-editor" data-sketch-toast="Saved (sample)">Remove</button></div>
+    <button type="button" class="sketch-button secondary" data-go="email-add" data-only="emails-editor email-menu"><i data-icon="plus"></i>Add email</button>
+    <div class="as_add" data-only="email-add"><label class="sketch-field">New email address<input class="sketch-input" type="email" placeholder="name@example.com" autofocus></label><div class="sketch-row"><span class="sketch-spacer"></span><button type="button" class="sketch-button secondary" data-go="emails-editor">Cancel</button><button type="button" class="sketch-button" data-go="emails-editor" data-sketch-toast="Saved (sample)">Add email</button></div></div>
+    <div class="sketch-row" data-only="emails-editor email-menu"><span class="sketch-spacer"></span><button type="button" class="sketch-button" data-go="idle">Done</button></div>
+  </dialog>
+
+  <dialog class="sketch-dialog as_window" aria-labelledby="tt___state__" data-open-in="theme-editor">
+    <h2 id="tt___state__" style="margin:0; outline:none" tabindex="-1" autofocus>Theme</h2>
+    <p class="sketch-muted" style="margin:0">Your pick applies and saves at once.</p>
+    <fieldset class="mode_cards" aria-label="Theme">
+      <label class="mode_card"><input type="radio" name="mode___state__" value="Light"><span class="mode_picture" aria-hidden="true"><span class="mode_box"><i></i><i></i></span></span><span>Light</span></label>
+      <label class="mode_card"><input type="radio" name="mode___state__" value="Match system" checked><span class="mode_picture split" aria-hidden="true"><span class="mode_box"><i></i><i></i></span></span><span>Match system</span></label>
+      <label class="mode_card"><input type="radio" name="mode___state__" value="Dark"><span class="mode_picture dark" aria-hidden="true"><span class="mode_box"><i></i><i></i></span></span><span>Dark</span></label>
+    </fieldset>
+    <div class="sketch-row"><span class="sketch-spacer"></span><button type="button" class="sketch-button" data-go="idle">Done</button></div>
+  </dialog>
+
+  <dialog class="sketch-dialog as_window" aria-labelledby="wt___state__" data-open-in="workspace-editor">
+    <h2 id="wt___state__" style="margin:0">Edit workspace URL</h2>
+    <form>
+      <label class="sketch-field">Workspace URL<input class="sketch-input" type="text" value="harbor-team" autofocus></label>
+      <p class="sketch-muted" style="margin:0">Use letters, numbers and dashes. Old links stop working after the change.</p>
+      <div class="sketch-row"><span class="sketch-spacer"></span><button type="button" class="sketch-button secondary" data-go="idle">Cancel</button><button type="button" class="sketch-button" data-go="idle" data-save-row="workspace">Update</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="sketch-dialog as_window" aria-labelledby="ot___state__" data-open-in="notifications-editor">
+    <h2 id="ot___state__" style="margin:0; outline:none" tabindex="-1" autofocus>Edit notifications</h2>
+    <form>
+      <div class="as_checks as_part" role="group" aria-labelledby="oe___state__"><b id="oe___state__">Email notifications</b><label class="sketch-choice"><input type="checkbox" checked>Comments on my work</label><label class="sketch-choice"><input type="checkbox">Product news</label><label class="sketch-choice"><input type="checkbox" checked>Security alerts</label></div>
+      <div class="as_checks as_part" role="radiogroup" aria-labelledby="os___state__"><b id="os___state__">Summary email</b><label class="sketch-choice"><input type="radio" name="summary___state__">Every day</label><label class="sketch-choice"><input type="radio" name="summary___state__" checked>Every week</label><label class="sketch-choice"><input type="radio" name="summary___state__">Never</label></div>
+      <div class="as_toggle as_part"><div class="as_label"><b>Desktop alerts</b><span class="sketch-muted">An alert on your screen when something happens.</span></div><label class="sketch-switch"><input type="checkbox" role="switch" aria-label="Desktop alerts" checked></label></div>
+      <div class="sketch-row"><span class="sketch-spacer"></span><button type="button" class="sketch-button secondary" data-go="idle">Cancel</button><button type="button" class="sketch-button" data-go="idle" data-save-row="notifications">Update</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="sketch-dialog as_window" aria-labelledby="vt___state__" data-open-in="privacy-editor">
+    <h2 id="vt___state__" style="margin:0; outline:none" tabindex="-1" autofocus>Edit privacy</h2>
+    <form>
+      <div class="as_toggle as_part"><div class="as_label"><b>Analytics</b><span class="sketch-muted">Helps us see how people use the product.</span></div><label class="sketch-switch"><input type="checkbox" role="switch" aria-label="Analytics"></label></div>
+      <div class="as_toggle as_part"><div class="as_label"><b>Advertising</b><span class="sketch-muted">Shows you more relevant offers.</span></div><label class="sketch-switch"><input type="checkbox" role="switch" aria-label="Advertising"></label></div>
+      <div class="sketch-row"><span class="sketch-spacer"></span><button type="button" class="sketch-button secondary" data-go="idle">Cancel</button><button type="button" class="sketch-button" data-go="idle" data-save-row="privacy">Update</button></div>
+    </form>
+  </dialog>
+</template>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+  const state_sections = [...document.querySelectorAll('[data-state]')];
+  const shown_section = () => state_sections.find(section => !section.hidden);
+  const status_words = {saving: 'Saving…', saved: 'Saved'};
+  const save_timers = new Map();
+
+  // Draw the save status of one row from its data-status value.
+  function render_status(slot) {
+    const kind = slot.dataset.status || 'idle';
+    slot.replaceChildren();
+    if (kind === 'idle') return;
+    const word = document.createElement('span');
+    if (kind === 'failed') {
+      word.className = 'sketch-error';
+      word.textContent = 'Error: Not saved.';
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.className = 'as_edit';
+      retry.dataset.retry = '';
+      retry.textContent = 'Retry';
+      slot.append(word, retry);
+    } else {
+      word.textContent = status_words[kind];
+      slot.append(word);
+    }
+  }
+  const set_status = (slot, kind) => { slot.dataset.status = kind; render_status(slot); };
+
+  // A change saves at once. The save is a sample and always works, after 700 ms.
+  function start_save(row) {
+    const slot = row.querySelector('.as_status');
+    clearTimeout(save_timers.get(slot));
+    set_status(slot, 'saving');
+    save_timers.set(slot, setTimeout(() => set_status(slot, 'saved'), 700));
+  }
+
+  // Copy the template into each state that names one, and set the status and the value of the row that the state names.
+  state_sections.forEach(section => {
+    const state = section.dataset.state;
+    section.innerHTML = document.getElementById(section.dataset.template).innerHTML.replaceAll('___state__', '_' + state);
+    section.querySelectorAll('[data-only]').forEach(part => { if (!part.dataset.only.split(' ').includes(state)) part.remove(); });
+    section.querySelectorAll('[data-open-in]').forEach(layer => { if (layer.dataset.openIn.split(' ').includes(state)) layer.setAttribute('data-open', ''); else if (layer.matches('dialog')) layer.remove(); else layer.removeAttribute('data-open-in'); });
+    const row = section.querySelector(`[data-row="${section.dataset.row}"]`);
+    if (row) {
+      row.querySelector('.as_status').dataset.status = section.dataset.status;
+      const target = row.querySelector('input.sketch-input, .as_value');
+      if (section.dataset.value && target) { if (target.matches('input')) target.value = section.dataset.value; else target.textContent = section.dataset.value; }
+    }
+    section.querySelectorAll('.as_status').forEach(render_status);
+  });
+
+  // A control with data-go opens a state. A layer that the kit closes in place sends the sketch to the state in data-back.
+  function sync_address() {
+    const section = shown_section();
+    if (!section.dataset.back) return;
+    const closed = [...section.querySelectorAll('[data-open]')].some(layer => (layer.matches('dialog') ? !layer.open : layer.hidden));
+    if (closed) location.hash = section.dataset.back;
+  }
+  document.addEventListener('click', event => {
+    const retry = event.target.closest('[data-retry]');
+    if (retry) { start_save(retry.closest('.as_row')); return; }
+    const opener = event.target.closest('[data-go]');
+    // One request window serves each fixed fact, so it takes the name of the fact that opened it.
+    if (opener?.dataset.request) {
+      const request_window = document.querySelector('section[data-state="request-change"] dialog');
+      request_window.querySelector('h2').textContent = `Request a change to your ${opener.dataset.request}`;
+      request_window.querySelector('[data-request-label]').textContent = `New ${opener.dataset.request}`;
+    }
+    if (opener && opener.dataset.go !== shown_section().dataset.state) {
+      location.hash = opener.dataset.go;
+      // Update closes its window, and the row that it names starts to save, in view.
+      const saved_row = opener.dataset.saveRow && document.querySelector(`section[data-state="idle"] [data-row="${opener.dataset.saveRow}"]`);
+      if (saved_row) { start_save(saved_row); addEventListener('hashchange', () => setTimeout(() => saved_row.scrollIntoView({block: 'center'})), {once: true}); }
+    } else sync_address();
+  });
+  document.addEventListener('keydown', sync_address);
+  document.addEventListener('close', sync_address, true);
+  // A theme card applies at once: the Theme row behind the window and the row of the page show the new value and save.
+  document.addEventListener('change', event => {
+    const card = event.target.closest('.mode_card > input');
+    if (!card) return;
+    document.querySelectorAll('[data-row="theme"] .as_value').forEach(value => { value.textContent = card.value; });
+    document.querySelectorAll('.mode_card > input').forEach(other => { other.checked = other.value === card.value; });
+    start_save(document.querySelector('section[data-state="idle"] [data-row="theme"]'));
+    start_save(card.closest('section').querySelector('[data-row="theme"]'));
+  });
+  initSketch();
+  // The kit places an open layer under its trigger. Bring the trigger into view first, then let the kit place the layer again.
+  function reveal_layer() {
+    const section = shown_section();
+    const layer = section?.querySelector('.sketch-menu[data-open], .sketch-popover[data-open]');
+    if (!layer || layer.hidden) return;
+    section.querySelector(`[data-sketch-popover="${layer.id}"]`).scrollIntoView({block: 'center'});
+    dispatchEvent(new Event('resize'));
+  }
+  addEventListener('hashchange', reveal_layer);
+  reveal_layer();
+</script>

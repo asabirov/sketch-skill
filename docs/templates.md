@@ -1,6 +1,6 @@
 # Templates
 
-The skill has 36 page templates in 18 categories. Copy the file at the path of an entry to start a sketch. A click on a picture opens it at its full size. The patterns are in [library.md](library.md) and the prototypes are in [prototypes.md](prototypes.md).
+The skill has 37 page templates in 18 categories. Copy the file at the path of an entry to start a sketch. A click on a picture opens it at its full size. The patterns are in [library.md](library.md) and the prototypes are in [prototypes.md](prototypes.md).
 
 Run `python3 docs/render.py` from the repository root to refresh these pictures after a template changes. It needs Python 3 with Pillow and the `agent-browser` CLI.
 
@@ -208,6 +208,10 @@ Run `python3 docs/render.py` from the repository root to refresh these pictures 
 <tr>
 <td width="460"><a href="templates/settings/option-form.png"><img src="templates/settings/option-form.png" width="440" alt="Settings: Option form"></a></td>
 <td><b>Option form</b><br>Settings in sections with checkboxes, menus and key shortcuts, in a window with tabs.<br><a href="../templates/settings/option-form/sketch.html"><code>templates/settings/option-form/sketch.html</code></a></td>
+</tr>
+<tr>
+<td width="460"><a href="templates/settings/per-section-save.png"><img src="templates/settings/per-section-save.png" width="440" alt="Settings: Per-section save"></a></td>
+<td><b>Per-section save</b><br>A settings page with no Save button, where each row saves by itself and shows saving, saved or failed with a retry.<br><a href="../templates/settings/per-section-save/sketch.html"><code>templates/settings/per-section-save/sketch.html</code></a></td>
 </tr>
 <tr>
 <td width="460"><a href="templates/settings/sliders.png"><img src="templates/settings/sliders.png" width="440" alt="Settings: Sliders"></a></td>

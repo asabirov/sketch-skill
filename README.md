@@ -37,7 +37,7 @@ An early mockup that looks finished gets feedback about colours and fonts. A ske
 
 ## How it works
 
-1. The agent chooses a category and starts from one of its 36 templates, or from a pattern or a prototype of the library.
+1. The agent chooses a category and starts from one of its 37 templates, or from a pattern or a prototype of the library.
 2. The kit in `assets/` gives the marks, controls, themes and focus states.
 3. The agent changes the template words and rows for the screen.
 
@@ -74,12 +74,12 @@ Each root holds `{category}/` folders, and each category holds one folder for ea
 | Onboarding | 3 | Setting up a product |
 | Project | 1 | Viewing one workspace |
 | Projects | 1 | Opening workspaces |
-| Settings | 7 | Product preferences |
+| Settings | 8 | Product preferences |
 | Sign in | 1 | Signing in |
 
 ## Pattern library
 
-The library has 155 patterns in 15 categories. Each pattern holds a record, its transitions and a sketch. See each pattern and its "Best for" line in [`docs/library.md`](docs/library.md).
+The library has 156 patterns in 15 categories. Each pattern holds a record, its transitions and a sketch. See each pattern and its "Best for" line in [`docs/library.md`](docs/library.md).
 
 | Category | Patterns | Holds |
 | --- | ---: | --- |
@@ -97,7 +97,7 @@ The library has 155 patterns in 15 categories. Each pattern holds a record, its 
 | Onboarding | 13 | Feature intro, tours, referrals and setup |
 | Pickers | 4 | Method choice and record picker |
 | Profile | 4 | Member page, profile card, avatar upload and character builder |
-| Settings | 18 | Settings page and its sections |
+| Settings | 19 | Settings page and its sections |
 
 ## Prototype library
 
