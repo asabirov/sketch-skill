@@ -25,15 +25,17 @@ A pattern is a part of a page and sits in `patterns/{category}/{name}/`. A templ
 
 ## Take a proposal from anything-to-sketch
 
-A capture in `asabirov/anything-to-sketch` ends with an issue `Pattern proposal: <name>` or `Prototype proposal: <name>` here. The public files are on the branch `proposal/<category>-<name>`. Take the issue with the `proposal` pipeline of `.amberstone.yaml`: `run_pipeline.py --pipeline proposal --reason "Proposal issue"`.
+A capture in `asabirov/anything-to-sketch` ends with an issue in this repository. The issue title is `Pattern proposal: <name>` or `Prototype proposal: <name>`. The public files are on the branch `proposal/<category>-<name>`.
 
-1. **Search the library.** Find the records that serve the same need, and the library parts that the proposal can reuse. Offer a place and 2 or 3 names. The owner picks them in a round, with clickable sketches.
-2. **Fit and check.** Open one PR from the proposal branch. Line 1 of its body is `Part of #<issue>`. Apply the owner's choices. Update the lists as "Keep the lists up to date" says. Add the version and the changelog entry. `scripts/check_library.py` and the tests pass.
-3. **Review.** One reviewer on another model clicks through each sketch. It checks that:
-   - the flow is whole, with its end, error, empty and loading states, and a way back;
-   - each control works at the first click, and nothing jumps;
-   - the sketch works on a phone, a tablet and a wide screen;
-   - the sketch has no extra parts and reuses the library parts;
-   - each motion is a named motion of the kit, with no bounce;
-   - no file holds a source, a web address or a third-party name.
-4. **Accept and release.** The owner clicks through the sketch and reads the release notes in the outcome round. Then merge, tag the release, and close the issue with the tag.
+Handle the issue with the `proposal` pipeline of `.amberstone.yaml`. Run `run_pipeline.py --pipeline proposal --reason "Proposal issue"`.
+
+1. **Search the library.** Find the records that serve the same need. Find the library parts that the proposal can reuse. Offer a place and two or three names. The owner chooses the place and the name in a round, with clickable sketches.
+2. **Fit and check.** Open one PR from the proposal branch. Write `Part of #<issue>` on line 1 of the PR body. Apply the owner's choices. Update the lists as the section "Keep the lists up to date" tells you. Add the version and the changelog entry. Make sure that `scripts/check_library.py` and the tests pass.
+3. **Review.** One reviewer on a different model clicks through each sketch. The reviewer checks these points:
+   - The flow is complete. It has its end, error, empty and loading states, and a way back.
+   - Each control works at the first click, and nothing jumps.
+   - The sketch works on a phone, a tablet and a wide screen.
+   - The sketch has no extra parts and reuses the library parts.
+   - Each motion is a named motion of the kit, with no bounce.
+   - No file contains a source, a web address or a third-party name.
+4. **Accept and release.** In the outcome round, the owner clicks through the sketch and reads the release notes. Then merge the PR. Tag the release. Close the issue with the tag.
