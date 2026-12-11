@@ -14,7 +14,7 @@ Related: `settings/add-ons` has a search field with a short list below it, for o
 
 ## Transitions
 
-- `closed` to `search-open`. Trigger: a click on the search button. Moves: the backdrop goes from clear to dim (animation `search-overlay-enter`). 180 ms, cubic-bezier(0.16, 1, 0.3, 1). measured.
+- `closed` to `search-open`. Trigger: a click on the search button. Moves: the backdrop fades in and blurs the page (animation `search-overlay-enter`). 180 ms, cubic-bezier(0.16, 1, 0.3, 1). measured.
 - `closed` to `search-open`. Trigger: the same click. Moves: the window goes from clear to solid and moves a little down (animation `search-card-enter`). 180 ms, cubic-bezier(0.2, 0, 0, 1). measured duration and easing. The movement of the window is estimated, because the capture read the timing and not the frames.
 - `search-open`, the focus. Trigger: the search field gets the focus. Moves: the line below the field gets darker (border-bottom-color). 160 ms, ease-out. measured.
 - `search-open`, the load. Trigger: the window opens before the examples are ready. Moves: rows of grey blocks pulse (animation `search-pulse`, opacity) until the examples show. 1000 ms for each pulse, ease. measured. The sketch shows the blocks for 500 ms.
