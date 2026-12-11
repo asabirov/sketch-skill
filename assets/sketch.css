@@ -137,11 +137,11 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 html[data-theme="dark"] [data-sketch] .sketch-dialog::backdrop { background: color-mix(in srgb, var(--sketch-page) 80%, transparent); }
 @media (max-width: 600px) {
   [data-sketch] .sketch-dialog { padding: 16px 16px 20px; }
-  [data-sketch] dialog.sketch-dialog:modal {
+  [data-sketch] dialog.sketch-dialog:is(:modal, .sketch-dialog-moves) {
     inset: auto 0 0; width: 100%; max-width: none; max-height: 100dvh; margin: 0; overflow-y: auto; background: var(--sketch-page);
     border: var(--sketch-stroke) solid var(--sketch-ink); border-bottom: 0; border-radius: 24px 20px 0 0 / 20px 24px 0 0;
   }
-  [data-sketch] dialog.sketch-dialog:modal > .sketch-outline { display: none; }
+  [data-sketch] dialog.sketch-dialog:is(:modal, .sketch-dialog-moves) > .sketch-outline { display: none; }
 }
 [data-sketch] .sketch-toast { left: 50%; bottom: 24px; transform: translateX(-50%); max-width: calc(100vw - 32px); padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
 
@@ -344,13 +344,29 @@ html[data-theme="dark"] [data-sketch] .sketch-dialog::backdrop { background: col
 @keyframes sketch-motion-layout { from { opacity: 0; transform: translateY(8px); } }
 @keyframes sketch-motion-push { 50% { transform: scale(0.96); } }
 @media (prefers-reduced-motion: no-preference) {
-  [data-sketch] .sketch-motion-open, [data-sketch] .sketch-dialog.sketch-motion-open::backdrop { animation: sketch-motion-open var(--sketch-motion-open-duration) var(--sketch-motion-open-easing) both; }
+  [data-sketch] .sketch-motion-open { animation: sketch-motion-open var(--sketch-motion-open-duration) var(--sketch-motion-open-easing) both; }
   [data-sketch] .sketch-motion-close { animation: sketch-motion-close var(--sketch-motion-close-duration) var(--sketch-motion-close-easing) both; }
   [data-sketch] .sketch-motion-dismiss { animation: sketch-motion-dismiss var(--sketch-motion-dismiss-duration) var(--sketch-motion-dismiss-easing) both; }
   [data-sketch] .sketch-motion-move-in { animation: sketch-motion-move-in var(--sketch-motion-move-in-duration) var(--sketch-motion-move-in-easing) both; }
   [data-sketch] .sketch-motion-move-out { animation: sketch-motion-move-out var(--sketch-motion-move-out-duration) var(--sketch-motion-move-out-easing) both; }
   [data-sketch] .sketch-motion-layout { animation: sketch-motion-layout var(--sketch-motion-layout-duration) var(--sketch-motion-layout-easing) both; }
   [data-sketch] .sketch-motion-push { animation: sketch-motion-push var(--sketch-motion-push-duration) var(--sketch-motion-push-easing) both; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-sketch] dialog.sketch-dialog-moves, [data-sketch] dialog.sketch-dialog-moves::backdrop {
+    transition: opacity 150ms var(--sketch-motion-close-easing), translate 150ms var(--sketch-motion-close-easing), display 150ms allow-discrete, overlay 150ms allow-discrete;
+  }
+  [data-sketch] dialog.sketch-dialog-moves[open], [data-sketch] dialog.sketch-dialog-moves[open]::backdrop { transition-duration: 200ms; transition-timing-function: var(--sketch-motion-open-easing); }
+  [data-sketch] dialog.sketch-dialog-moves:not([open]), [data-sketch] dialog.sketch-dialog-moves:not([open])::backdrop { opacity: 0; }
+  [data-sketch] dialog.sketch-dialog-moves:not([open]) { translate: 0 8px; }
+  @starting-style {
+    [data-sketch] dialog.sketch-dialog-moves[open], [data-sketch] dialog.sketch-dialog-moves[open]::backdrop { opacity: 0; }
+    [data-sketch] dialog.sketch-dialog-moves[open] { translate: 0 8px; }
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 600px) {
+  [data-sketch] dialog.sketch-dialog-moves:not([open]) { translate: 0 100%; }
+  @starting-style { [data-sketch] dialog.sketch-dialog-moves[open] { translate: 0 100%; } }
 }
 /* With reduced motion, the three exit motions end at once: the element is gone. */
 @media (prefers-reduced-motion: reduce) {

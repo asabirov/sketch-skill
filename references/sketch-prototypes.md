@@ -44,7 +44,7 @@ Overlays fill their outline with the page, so the page under them does not show 
 - Popover: a `sketch-popover` with an `id`, and `data-sketch-popover="<id>"` on its trigger. It opens below the trigger and stays on the screen. If it is taller than the screen, it scrolls.
 - Menu: a `sketch-menu` that holds `sketch-menu-item` buttons, opened the same way as a popover. The arrow keys move between the items.
 - Dialog: a `<dialog class="sketch-dialog">` with an `id`, and `data-sketch-open="<id>"` on its trigger. Put `autofocus` on the safe action.
-- Up to 600 px, a dialog is a full-width sheet at the foot of the screen. Above 600 px, it is a centred window. On a phone, the sheet replaces the width and the place that a sketch style gives the dialog. The dialog fades in when its trigger opens it. It shows at once when an address opens it or when reduced motion is on.
+- Up to 600 px, a dialog is a full-width sheet at the foot of the screen. Above 600 px, it is a centred window. On a phone, the sheet replaces the width and the place that a sketch style gives the dialog. When its trigger opens a dialog, the dialog and its backdrop fade in over 200 ms with the `open` easing. They fade out over 150 ms with the `close` easing. Above 600 px, the window also rises 8 px. Up to 600 px, the sheet slides up from the foot of the screen and slides down when it closes. A dialog that an address opens shows and closes at once, with no motion. With reduced motion, no dialog moves.
 - Toast: `data-sketch-toast="<text>"` on a button, or `sketchToast(text)` in a script. Escape hides it.
 - A popover, a menu and a dialog close on Escape and on a `data-sketch-close` button. A popover and a menu also close on a click outside them. Focus then goes back to the trigger.
 

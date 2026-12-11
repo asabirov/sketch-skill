@@ -30,6 +30,16 @@ PAGE = "rgb(251, 251, 248)"
 INK_40 = "color(srgb 0.105882 0.105882 0.0980392 / 0.4)"
 DARK_PAGE_80 = "color(srgb 0.0784314 0.0823529 0.0745098 / 0.8)"
 
+OPEN_EASING = "cubic-bezier(0.23, 1, 0.32, 1)"
+CLOSE_EASING = "cubic-bezier(0.4, 0, 1, 1)"
+MOTION = """id => document.getAnimations()
+  .filter(animation => animation.effect.target === document.getElementById(id))
+  .map(animation => {
+    const timing = animation.effect.getTiming();
+    const [from, to] = animation.effect.getKeyframes().map(frame => frame[animation.transitionProperty]);
+    return [animation.effect.pseudoElement || 'box', animation.transitionProperty, timing.duration, timing.easing, from, to];
+  })"""
+
 DIALOG = """id => {
   const dialog = document.getElementById(id);
   const box = dialog.getBoundingClientRect();
@@ -42,7 +52,6 @@ DIALOG = """id => {
     border_bottom: style.borderBottomWidth,
     outline_shown: !!outline && getComputedStyle(outline).display !== 'none',
     backdrop: getComputedStyle(dialog, '::backdrop').backgroundColor,
-    fades: document.getAnimations().filter(animation => animation.effect.target === dialog).map(animation => animation.effect.pseudoElement || 'box'),
     sideways: document.documentElement.scrollWidth > innerWidth,
   };
 }"""
@@ -121,21 +130,38 @@ class KitDialogBrowserTest(unittest.TestCase):
         self.assertLess(bottom, 800)
         self.assertTrue(dialog["outline_shown"])
 
-    def test_only_the_trigger_fades_the_dialog_and_its_backdrop_in(self):
-        for opened_by, motion, fades in (("trigger", "no-preference", ["::backdrop", "box"]), ("trigger", "reduce", []), ("address", "no-preference", [])):
-            with self.subTest(opened_by=opened_by, motion=motion):
+    def test_only_the_trigger_moves_the_dialog_and_its_backdrop(self):
+        for opened_by, motion, width in (("trigger", "no-preference", 390), ("trigger", "no-preference", 1280), ("trigger", "reduce", 390), ("address", "no-preference", 390)):
+            with self.subTest(opened_by=opened_by, motion=motion, width=width):
+                page = self.open("saved" if opened_by == "trigger" else "open", width=width, motion=motion)
                 if opened_by == "trigger":
-                    page = self.open("saved", motion=motion)
                     page.get_by_role("button", name="Edit the display name").click()
                     dialog_id = "edit_saved"
                 else:
-                    page = self.open("open", motion=motion)
                     page.wait_for_function("() => document.getElementById('edit_open').open")
                     dialog_id = "edit_open"
-                dialog = page.evaluate(DIALOG, dialog_id)
-                self.assertTrue(dialog["open"])
-                self.assertEqual(sorted(dialog["fades"]), fades)
-
+                self.assertTrue(page.evaluate(DIALOG, dialog_id)["open"])
+                opening = page.evaluate(MOTION, dialog_id)
+                page.wait_for_function("() => !document.getAnimations().length")
+                page.keyboard.press("Escape")
+                closing = page.evaluate(MOTION, dialog_id)
+                if motion == "reduce" or opened_by == "address":
+                    self.assertEqual(opening, [])
+                    self.assertEqual(closing, [])
+                    continue
+                rise = "0px 100%" if width == 390 else "0px 8px"
+                self.assertEqual(opening, [
+                    ["box", "opacity", 200, OPEN_EASING, "0", "1"],
+                    ["box", "translate", 200, OPEN_EASING, rise, "none"],
+                    ["::backdrop", "opacity", 200, OPEN_EASING, "0", "1"],
+                ])
+                self.assertEqual([step for step in closing if step[1] in ("opacity", "translate")], [
+                    ["box", "opacity", 150, CLOSE_EASING, "1", "0"],
+                    ["box", "translate", 150, CLOSE_EASING, "none", rise],
+                    ["::backdrop", "opacity", 150, CLOSE_EASING, "1", "0"],
+                ])
+                if width == 390:
+                    self.assertEqual(page.evaluate(DIALOG, dialog_id)["box"][:2], [0, 390])
 
     def check_step(self, page, box=None):
         facts = page.evaluate("""() => ({
