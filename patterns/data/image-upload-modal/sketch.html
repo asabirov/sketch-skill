@@ -14,7 +14,6 @@
 [data-sketch] .um-slot { position: relative; display: block; flex: none; width: calc(72px * var(--um-aspect, 1)); max-width: 100%; aspect-ratio: var(--um-aspect, 1); border: 1.5px dashed var(--sketch-ink); border-radius: 8px; overflow: hidden; }
 [data-sketch] .um-slot[data-filled] { border-style: solid; }
 [data-sketch] .um-slot svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-[data-sketch] .um-dialog h2 { margin: 0; font-size: 20px; }
 [data-sketch] .um-words { display: grid; gap: 6px; align-content: start; }
 [data-sketch] .um-words:has(+ .um-stage-work) { min-height: 2lh; }
 [data-sketch] .um-words > p { margin: 0; overflow-wrap: anywhere; }
@@ -39,11 +38,17 @@
 [data-sketch] .av-stage[data-dragging] { outline: 3px dashed var(--sketch-ink); outline-offset: -8px; }
 [data-sketch] .av-stage[data-dragging]::after { content: 'Drop the image to use it'; position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); padding: 4px 10px; border-radius: 6px; background: var(--sketch-ink); color: var(--sketch-page); font-size: 13px; font-weight: 600; white-space: nowrap; z-index: 1; }
 [data-sketch] .av-stage svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-[data-sketch] .um-words .sketch-meter { height: 8px; }
-[data-sketch] .um-words .sketch-meter i { transition: width 300ms linear; }
-[data-sketch] .um-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+[data-sketch] .um-veil { position: absolute; inset: 0; background: var(--sketch-page); opacity: .6; }
+[data-sketch] .um-ring { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; width: 96px; height: 96px; margin: auto; }
+[data-sketch] .av-stage .um-ring svg { transform: rotate(-90deg); }
+[data-sketch] .um-ring circle { stroke-width: 6; }
+[data-sketch] .um-ring .um-ring-track { fill: var(--sketch-page); stroke: var(--sketch-muted); stroke-opacity: .35; }
+[data-sketch] .um-ring .um-ring-fill { fill: none; stroke: var(--sketch-ink); stroke-linecap: round; transition: stroke-dashoffset 300ms linear; }
+[data-sketch] .um-percent { position: relative; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+[data-sketch] .sketch-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-decoration-color: var(--sketch-muted); text-underline-offset: 3px; cursor: pointer; }
+[data-sketch] .sketch-link:hover { text-decoration-color: currentColor; }
 @media (prefers-reduced-motion: reduce) {
-[data-sketch] .ff-zone, [data-sketch] .um-words .sketch-meter i { transition: none; }
+[data-sketch] .ff-zone, [data-sketch] .um-ring .um-ring-fill { transition: none; }
 }
 @media (max-height: 500px) {
 [data-sketch] .um-work { --um-stage-h: max(80px, calc(100dvh - 240px)); }
@@ -62,11 +67,12 @@
 <section data-state="drag-over" aria-label="An image dragged over the drop zone" hidden><div class="mount"></div></section>
 <section data-state="wrong-type" aria-label="A file that is not an image" hidden><div class="mount"></div></section>
 <section data-state="too-large" aria-label="An image that is too large" hidden><div class="mount"></div></section>
-<section data-state="crop" aria-label="Crop step" hidden><div class="mount"></div></section>
-<section data-state="crop-zoomed" aria-label="Crop step, zoomed and moved" hidden><div class="mount"></div></section>
+<section data-state="edit" aria-label="Edit step" hidden><div class="mount"></div></section>
+<section data-state="edit-zoomed" aria-label="Edit step, zoomed and moved" hidden><div class="mount"></div></section>
 <section data-state="uploading" aria-label="Upload in progress" hidden><div class="mount"></div></section>
 <section data-state="upload-failed" aria-label="Upload failed, with Try again" hidden><div class="mount"></div></section>
 <section data-state="done" aria-label="Logo saved, with the toast" hidden><div class="mount"></div></section>
+<section data-state="edit-current" aria-label="Edit step with the current logo" hidden><div class="mount"></div></section>
 </main>
 <input id="um-input" type="file" accept="image/png,image/jpeg,image/webp" hidden aria-label="Choose an image">
 <script src="../../../assets/sketch.js"></script>
@@ -111,11 +117,12 @@
     'drag-over': () => make({ step: 'pick', drag: true }),
     'wrong-type': () => make({ step: 'pick', error: 'Error: notes.pdf is not a PNG, JPG or WebP image.' }),
     'too-large': () => make({ step: 'pick', error: `Error: team-photo-raw.png is 14 MB. The limit is ${LIMIT_MB} MB.` }),
-    'crop': () => make({ step: 'crop', file_name: 'team-logo.png' }),
-    'crop-zoomed': () => make({ step: 'crop', file_name: 'team-logo.png', crop: clamp_crop({ zoom: 1.8, x: -60, y: 30 }) }),
+    'edit': () => make({ step: 'edit', file_name: 'team-logo.png' }),
+    'edit-zoomed': () => make({ step: 'edit', file_name: 'team-logo.png', crop: clamp_crop({ zoom: 1.8, x: -60, y: 30 }) }),
     'uploading': () => make({ step: 'uploading', file_name: 'team-logo.png', crop: saved(), progress: 45 }),
     'upload-failed': () => make({ step: 'failed', file_name: 'team-logo.png', crop: saved() }),
-    'done': () => make({ image: saved(), file_name: 'team-logo.png', toast: true })
+    'done': () => make({ image: saved(), file_name: 'team-logo.png', crop: saved(), toast: true }),
+    'edit-current': () => make({ image: saved(), step: 'edit', crop: saved() })
   };
 
   const ids = [...document.querySelectorAll('[data-state]')].map(section => section.dataset.state);
@@ -145,7 +152,7 @@
   const pick_html = () => {
     const described = `um-types${model.error ? ' um-error' : ''}`;
     return `<span class="um-zone-label" id="um-zone-label">New ${NOUN}</span>
-      <button type="button" class="ff-zone" data-zone aria-labelledby="um-zone-label um-zone-action" aria-describedby="${described}"${model.drag ? ' data-dragging' : ''}${model.error ? ' aria-invalid="true"' : ''} autofocus>
+      <button type="button" class="ff-zone" data-zone aria-labelledby="um-zone-label um-zone-action" aria-describedby="${described}"${model.drag ? ' data-dragging' : ''}${model.error ? ' aria-invalid="true"' : ''}>
         ${file_icon}
         <span class="ff-zone-words"><span id="um-zone-action"><strong class="ff-idle">Drag and drop here or click to upload</strong><strong class="ff-drop">Drop to add the image</strong></span>
         <span class="sketch-muted" id="um-types">PNG, JPG or WebP, up to ${LIMIT_MB} MB</span></span>
@@ -156,33 +163,40 @@
     const x = W / 2 - HALF_W, y = H / 2 - HALF_H, w = 2 * HALF_W, h = 2 * HALF_H;
     const thirds = [1, 2].map(n => `M${x + w * n / 3} ${y}v${h}M${x} ${y + h * n / 3}h${w}`).join('');
     const crop_area = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><path fill-rule="evenodd" fill="var(--sketch-ink)" opacity=".45" d="M0 0H${W}V${H}H0Z M${x} ${y}h${w}v${h}h${-w}Z"/><path d="${thirds}" stroke="var(--sketch-ink)" stroke-width="1" opacity=".6"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="var(--sketch-ink)" stroke-width="2.5"/></svg>`;
-    const live = step === 'crop';
-    return `<div class="av-stage"${live ? ' tabindex="0" role="application" aria-label="Crop area. Plus and minus zoom the image. The arrow keys move it." aria-describedby="um-words"' : ' aria-disabled="true"'}>${image_svg(crop_box(model.crop), 'av-stage-photo')}${crop_area}</div>`;
+    const live = step === 'edit';
+    return `<div class="av-stage"${live ? ' tabindex="0" role="application" aria-label="Crop area. Plus and minus zoom the image. The arrow keys move it." aria-describedby="um-words"' : ' aria-disabled="true"'}>${image_svg(crop_box(model.crop), 'av-stage-photo')}${crop_area}${step === 'uploading' ? `<span class="um-veil"></span>${ring_html()}` : ''}</div>`;
   };
 
-  const progress_words = () => `Uploading ${model.file_name}, ${Math.round(model.progress)}%`;
+  const RING_R = 42, RING_LENGTH = 2 * Math.PI * RING_R;
+  const ring_offset = () => RING_LENGTH * (1 - model.progress / 100);
+  const ring_html = () => `<div class="um-ring" role="progressbar" aria-labelledby="um-progress-words" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(model.progress)}">
+      <svg viewBox="0 0 96 96" aria-hidden="true"><circle class="um-ring-track" cx="48" cy="48" r="${RING_R}"/><circle class="um-ring-fill" cx="48" cy="48" r="${RING_R}" stroke-dasharray="${RING_LENGTH}" stroke-dashoffset="${ring_offset()}"/></svg>
+      <span class="um-percent" aria-hidden="true">${Math.round(model.progress)}%</span>
+    </div>`;
+  const progress_words = () => `Uploading ${model.file_name || `the ${NOUN}`}`;
   const words_html = step => ({
     pick: `<p class="sketch-muted">Use an image of at least ${MIN_PX * ASPECT} × ${MIN_PX} pixels.</p>`,
-    crop: '<p class="sketch-muted">Scroll to resize the image. Drag to move it.</p>',
-    uploading: `<p id="um-progress-words">${esc(progress_words())}</p>
-      <div class="sketch-meter" role="progressbar" aria-labelledby="um-progress-words" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(model.progress)}"><i style="width:${model.progress}%"></i></div>`,
+    edit: '<p class="sketch-muted">Scroll to resize the image. Drag to move it.</p>',
+    uploading: `<p id="um-progress-words">${esc(progress_words())}</p>`,
     failed: '<p class="sketch-error" id="um-error" role="alert">Error: The upload failed. Check the connection, then try again.</p>'
   })[step];
 
+  const spacer = '<span class="sketch-spacer"></span>';
   const foot_html = step => ({
-    pick: '<button type="button" class="sketch-button secondary" data-sketch-close>Cancel</button>',
-    crop: '<button type="button" class="sketch-button secondary" data-sketch-close>Cancel</button><button type="button" class="sketch-button" data-act="save" autofocus>Save</button>',
-    uploading: '<button type="button" class="sketch-button secondary" data-act="cancel-upload" autofocus>Cancel upload</button><button type="button" class="sketch-button" disabled>Save</button>',
-    failed: '<button type="button" class="sketch-button secondary" data-sketch-close>Cancel</button><button type="button" class="sketch-button" data-act="retry" aria-describedby="um-error" autofocus>Try again</button>'
+    pick: `${spacer}<button type="button" class="sketch-button secondary" data-sketch-close>Cancel</button>`,
+    edit: `<button type="button" class="sketch-link" data-act="replace">Replace image</button>${spacer}<button type="button" class="sketch-button secondary" data-sketch-close>Cancel</button><button type="button" class="sketch-button" data-act="save">Save</button>`,
+    uploading: `${spacer}<button type="button" class="sketch-button secondary" data-act="cancel-upload">Cancel</button><button type="button" class="sketch-button" disabled>Save</button>`,
+    failed: `${spacer}<button type="button" class="sketch-button secondary" data-sketch-close>Cancel</button><button type="button" class="sketch-button" data-act="retry" aria-describedby="um-error">Try again</button>`
   })[step];
+  const title_words = step => step === 'pick' ? `${model.image ? 'Change' : 'Upload'} ${NOUN}` : `Edit ${NOUN}`;
 
   const dialog_html = () => {
-    const step = model.step === 'closed' ? 'pick' : model.step;
-    return `<dialog class="sketch-dialog um-dialog" id="um-dialog" aria-labelledby="um-title" aria-describedby="um-words"${model.step === 'closed' ? '' : ' data-open'}>
-      <h2 id="um-title">${model.image ? 'Change' : 'Upload'} ${NOUN}</h2>
+    const step = model.step === 'closed' ? (model.image ? 'edit' : 'pick') : model.step;
+    return `<dialog class="sketch-dialog um-dialog" id="um-dialog" aria-labelledby="um-title" aria-describedby="um-words" tabindex="-1"${model.step === 'closed' ? '' : ' data-open'}>
+      <h2 id="um-title">${title_words(step)}</h2>
       <div class="um-words" id="um-words">${words_html(step)}</div>
       <div class="um-work ${step === 'pick' ? 'um-pick' : 'um-stage-work'}">${step === 'pick' ? pick_html() : stage_html(step)}</div>
-      <div class="um-foot">${foot_html(step)}</div>
+      <div class="sketch-row">${foot_html(step)}</div>
     </dialog>`;
   };
 
@@ -202,15 +216,16 @@
     }
     dialog.addEventListener('close', () => {
       if (rendering || !dialog.isConnected) return;
-      if (model.step === 'uploading') { back_to_crop(); return; }
+      if (model.step === 'uploading') { back_to_edit(); return; }
       after_motion(dialog, dismiss);
     });
     if (model.toast) { model.toast = false; window.sketchToast(`${noun_title} updated.`); }
-    if (focus_after) document.querySelector(focus_after)?.focus();
+    if (dialog.open) (document.querySelector(focus_after || '#um-dialog') || dialog).focus();
+    else if (focus_after) document.querySelector(focus_after)?.focus();
     focus_after = '';
   };
 
-  const back_to_crop = () => { clearInterval(timer); model.step = 'crop'; model.progress = 0; go('crop', '[data-act="save"]'); };
+  const back_to_edit = () => { clearInterval(timer); model.step = 'edit'; model.progress = 0; go('edit', '.av-stage'); };
   const dismiss = () => {
     model.step = 'closed'; model.error = ''; model.drag = false; model.moves = false;
     go(model.image ? 'done' : 'no-image', '.um-open');
@@ -218,7 +233,7 @@
 
   const update_stage = () => {
     const dialog = dialog_now();
-    if (!dialog || model.step !== 'crop') return;
+    if (!dialog || !['edit', 'closed'].includes(model.step)) return;
     dialog.querySelector('.av-stage-photo').setAttribute('viewBox', crop_box(model.crop).join(' '));
   };
   const zoom_to = zoom => { model.crop.zoom = zoom; clamp_crop(model.crop); update_stage(); };
@@ -231,9 +246,9 @@
       model.progress = Math.min(100, model.progress + 12 + Math.random() * 14);
       const dialog = dialog_now();
       if (model.progress < 100) {
-        dialog.querySelector('#um-progress-words').textContent = progress_words();
-        dialog.querySelector('.sketch-meter').setAttribute('aria-valuenow', Math.round(model.progress));
-        dialog.querySelector('.sketch-meter i').style.width = `${model.progress}%`;
+        dialog.querySelector('.um-ring').setAttribute('aria-valuenow', Math.round(model.progress));
+        dialog.querySelector('.um-ring-fill').setAttribute('stroke-dashoffset', ring_offset());
+        dialog.querySelector('.um-percent').textContent = `${Math.round(model.progress)}%`;
         return;
       }
       clearInterval(timer);
@@ -243,13 +258,13 @@
   };
 
   const take_file = picked => {
-    if (model.step !== 'pick' && model.step !== 'crop') return;
+    if (model.step !== 'pick' && model.step !== 'edit') return;
     model.drag = false;
     const type_ok = /^image\/(png|jpeg|webp)$/.test(picked.type) || /\.(png|jpe?g|webp)$/i.test(picked.name);
     if (!type_ok) { model.step = 'pick'; model.error = `Error: ${picked.name} is not a PNG, JPG or WebP image.`; go('wrong-type', '[data-zone]'); return; }
     if (picked.size > LIMIT_MB * MB) { model.step = 'pick'; model.error = `Error: ${picked.name} is ${size_words(picked.size)}. The limit is ${LIMIT_MB} MB.`; go('too-large', '[data-zone]'); return; }
-    model.error = ''; model.file_name = picked.name; model.crop = fresh_crop(); model.step = 'crop';
-    go('crop', '[data-act="save"]');
+    model.error = ''; model.file_name = picked.name; model.crop = fresh_crop(); model.step = 'edit';
+    go('edit', '.av-stage');
   };
 
   const input = document.getElementById('um-input');
@@ -257,13 +272,18 @@
 
   document.addEventListener('click', event => {
     const act = event.target.closest('[data-act]')?.dataset.act;
-    if (act === 'open') { model.step = 'pick'; model.moves = true; history.replaceState(null, '', '#pick'); }
+    if (act === 'open') {
+      model.moves = true; model.file_name = '';
+      if (model.image) { model.crop = { ...model.image }; update_stage(); model.step = 'edit'; history.replaceState(null, '', '#edit-current'); }
+      else { model.step = 'pick'; history.replaceState(null, '', '#pick'); }
+    }
     if (event.target.closest('[data-zone]')) input.click();
+    if (act === 'replace') { model.step = 'pick'; model.error = ''; go('pick', '[data-zone]'); }
     if (act === 'save' || act === 'retry') start_upload();
-    if (act === 'cancel-upload') back_to_crop();
+    if (act === 'cancel-upload') back_to_edit();
   });
   document.addEventListener('keydown', event => {
-    if (!event.target.classList?.contains('av-stage') || model.step !== 'crop') return;
+    if (!event.target.classList?.contains('av-stage') || model.step !== 'edit') return;
     const zoom = { '+': ZOOM_STEP, '=': ZOOM_STEP, '-': -ZOOM_STEP }[event.key];
     if (zoom) { event.preventDefault(); zoom_to(model.crop.zoom + zoom); return; }
     const step = event.shiftKey ? 2 : 10;
@@ -279,7 +299,7 @@
   const spread = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
   document.addEventListener('pointerdown', event => {
     const stage = event.target.closest?.('.av-stage');
-    if (!stage || model.step !== 'crop') return;
+    if (!stage || model.step !== 'edit') return;
     fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     stage.setPointerCapture(event.pointerId);
     if (fingers.size === 2) { pan = null; pinch = { spread: spread(), zoom: model.crop.zoom }; return; }
@@ -303,12 +323,12 @@
   document.addEventListener('pointerup', lift);
   document.addEventListener('pointercancel', lift);
   document.addEventListener('wheel', event => {
-    if (!event.target.closest?.('.av-stage') || model.step !== 'crop') return;
+    if (!event.target.closest?.('.av-stage') || model.step !== 'edit') return;
     event.preventDefault();
     zoom_to(Math.round((model.crop.zoom - Math.sign(event.deltaY) * ZOOM_STEP) * 10) / 10);
   }, { passive: false });
 
-  const drop_target = () => model.step === 'pick' ? '.ff-zone' : model.step === 'crop' ? '.av-stage' : '';
+  const drop_target = () => model.step === 'pick' ? '.ff-zone' : model.step === 'edit' ? '.av-stage' : '';
   const set_drag = on => {
     if (model.drag === on || !drop_target()) return;
     model.drag = on;
