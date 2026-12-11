@@ -44,6 +44,7 @@ Overlays fill their outline with the page, so the page under them does not show 
 - Popover: a `sketch-popover` with an `id`, and `data-sketch-popover="<id>"` on its trigger. It opens below the trigger and stays on the screen. If it is taller than the screen, it scrolls.
 - Menu: a `sketch-menu` that holds `sketch-menu-item` buttons, opened the same way as a popover. The arrow keys move between the items.
 - Dialog: a `<dialog class="sketch-dialog">` with an `id`, and `data-sketch-open="<id>"` on its trigger. Put `autofocus` on the safe action.
+- Up to 600 px, a dialog is a full-width sheet at the foot of the screen. Above 600 px, it is a centred window. On a phone, the sheet replaces the width and the place that a sketch style gives the dialog. The dialog fades in when its trigger opens it. It shows at once when an address opens it or when reduced motion is on.
 - Toast: `data-sketch-toast="<text>"` on a button, or `sketchToast(text)` in a script. Escape hides it.
 - A popover, a menu and a dialog close on Escape and on a `data-sketch-close` button. A popover and a menu also close on a click outside them. Focus then goes back to the trigger.
 
@@ -198,6 +199,6 @@ If an answer is no, draw the state again before you send it.
 
 A browser paints its own colours into a native control, and `color` does not reach most native controls. The stylesheet draws the button, the input, the checkbox and the radio. It also takes back a link and an autofilled field. It sets `accent-color`, which a range and a progress bar follow.
 
-The rest is your task. A `meter` paints its value on its own vendor pseudo-element. So the `background` and the border that you set on the element do not reach the value. A native `dialog` arrives with a filled surface and a dark backdrop. `sketch-dialog` fills it with the page and makes the backdrop a wash of the page.
+The rest is your task. A `meter` paints its value on its own vendor pseudo-element. So the `background` and the border that you set on the element do not reach the value. A native `dialog` arrives with a filled surface and a dark backdrop. `sketch-dialog` fills it with the page. Its backdrop dims the page with the ink at 40%. In the dark theme, the backdrop is the page at 80%.
 
 Build a bar from ordinary elements and the variables, and do not fight the control. Never put a `background` or a `box-shadow` on an outlined overlay. The outline is drawn inside the box, so a fill or a shadow shows past its corners. A control that nobody thought about is where the colour comes back. So, before you show the sketch, look at it in a browser.
