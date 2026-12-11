@@ -1,11 +1,3 @@
-"""Browser checks of the kit dialog, in the headless Chromium of Playwright.
-
-Up to 600 px, the kit dialog is a full-width sheet at the foot of the screen, with a solid page fill and a backdrop that dims the page.
-Above 600 px, it stays a centred window. It fades in only when its trigger opens it.
-
-Install: pip install -r requirements-dev.txt && python3 -m playwright install chromium
-Without Playwright or its browser, these tests skip. With REQUIRE_BROWSER_TESTS=1, they fail instead.
-"""
 import os
 import pathlib
 import unittest
