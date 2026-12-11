@@ -1,8 +1,9 @@
 """Browser checks of the Logo row of the per-section save settings, in the headless Chromium of Playwright.
 
-The logo is the control, as the avatar of profile/avatar-upload. A click opens the pick step of
-data/image-upload-modal, and the x removes the logo at once. Each save shows a kit toast that names the
-change, and a refused save shows an error toast with Retry.
+The logo is the control, as the avatar of profile/avatar-upload. A click opens the modal of
+data/image-upload-modal: the pick step for an empty row, and the edit step for a set logo. The modal
+does the pick, the edit and the upload with its ring. The x removes the logo at once. Each save shows a
+kit toast that names the change, and a refused save shows an error toast with Retry.
 The pattern and the template draw the same page, so each check runs on both files.
 
 By default, the checks run on a phone in portrait and in landscape. With UI_FULL=1, they also run
@@ -87,7 +88,13 @@ class PerSectionSaveLogoBrowserTest(unittest.TestCase):
         self.assertEqual(page.evaluate("document.documentElement.scrollWidth - innerWidth"), 0)
         self.assertLess(page.evaluate("window.__shift"), 0.1)
 
-    def test_the_logo_opens_the_pick_step_and_escape_closes_it(self):
+    def dialog(self, page, state):
+        return page.locator(f'section[data-state="{state}"] dialog')
+
+    def crop_area(self, dialog):
+        return dialog.get_by_role("application", name="Crop area. Plus and minus zoom the image. The arrow keys move it.")
+
+    def test_the_logo_opens_the_edit_step_and_escape_closes_it(self):
         for name, options in self.targets():
             for kind, url in FILES.items():
                 with self.subTest(target=name, file=kind):
@@ -95,10 +102,11 @@ class PerSectionSaveLogoBrowserTest(unittest.TestCase):
                     logo = self.row(page, "idle").get_by_role("button", name="Change logo")
                     expect(self.row(page, "idle").get_by_role("button", name="Upload")).to_have_count(0)
                     logo.click()
-                    expect(page).to_have_url(f"{url}#logo-upload")
-                    dialog = page.locator('section[data-state="logo-upload"] dialog')
-                    expect(dialog.get_by_role("heading", name="Change logo")).to_be_visible()
-                    expect(dialog.get_by_role("button", name="Choose file")).to_be_focused()
+                    expect(page).to_have_url(f"{url}#logo-edit")
+                    dialog = self.dialog(page, "logo-edit")
+                    expect(dialog.get_by_role("heading", name="Edit logo")).to_be_visible()
+                    expect(self.crop_area(dialog)).to_be_focused()
+                    expect(dialog.get_by_role("slider")).to_have_count(0)
                     box = dialog.bounding_box()
                     page.keyboard.press("Tab")
                     self.assertTrue(dialog.evaluate("node => node.contains(document.activeElement)"))
@@ -222,21 +230,98 @@ class PerSectionSaveLogoBrowserTest(unittest.TestCase):
                 expect(page).to_have_url(f"{url}#no-logo")
                 expect(row.get_by_role("button", name="Upload logo")).to_be_focused()
 
-    def test_a_chosen_file_sets_the_logo_and_a_toast_says_so(self):
+    def view(self, locator):
+        return locator.locator("svg").first.get_attribute("viewBox")
+
+    def test_a_chosen_file_is_edited_and_saved_with_the_ring_and_a_toast(self):
+        for name, options in self.targets():
+            for kind, url in FILES.items():
+                with self.subTest(target=name, file=kind):
+                    page = self.open(url, "logo-removed", options)
+                    row = self.row(page, "logo-removed")
+                    expect(self.toast(page).get_by_role("status")).to_have_text("Logo removed.")
+                    row.get_by_role("button", name="Upload logo").click()
+                    dialog = self.dialog(page, "logo-upload")
+                    expect(dialog.get_by_role("heading", name="Upload logo")).to_be_visible()
+                    dialog.locator('[data-um="file"]').set_input_files(
+                        files=[{"name": "harbor-logo.png", "mimeType": "image/png", "buffer": b"\x89PNG"}]
+                    )
+                    expect(page).to_have_url(f"{url}#logo-edit")
+                    dialog = self.dialog(page, "logo-edit")
+                    stage = self.crop_area(dialog)
+                    expect(stage).to_be_focused()
+                    first = self.view(stage)
+                    page.keyboard.press("+")
+                    page.keyboard.press("+")
+                    page.keyboard.press("ArrowLeft")
+                    self.assertNotEqual(self.view(stage), first)
+                    zoomed = self.view(stage)
+                    self.assert_steady(page)
+                    dialog.get_by_role("button", name="Save").click()
+                    uploading = self.dialog(page, "logo-uploading")
+                    ring = uploading.get_by_role("progressbar", name="Uploading harbor-logo.png")
+                    expect(ring).to_be_visible()
+                    page.wait_for_function("() => +document.querySelector('.um-ring').getAttribute('aria-valuenow') > 0")
+                    self.assertEqual(uploading.locator(".um-percent").inner_text(), f"{ring.get_attribute('aria-valuenow')}%")
+                    expect(page).to_have_url(f"{url}#logo-removed", timeout=10000)
+                    expect(row.get_by_role("button", name="Change logo")).to_be_focused()
+                    expect(self.toast(page).get_by_role("status")).to_have_text("Logo updated.")
+                    self.assertNotEqual(self.view(row.locator(".av-logo")), zoomed)
+                    row.get_by_role("button", name="Change logo").click()
+                    expect(page).to_have_url(f"{url}#logo-edit")
+                    self.assertEqual(self.view(self.crop_area(self.dialog(page, "logo-edit"))), zoomed)
+
+    def test_replace_image_goes_to_the_pick_step_and_cancel_keeps_the_logo(self):
         for kind, url in FILES.items():
             with self.subTest(file=kind):
-                page = self.open(url, "logo-removed")
-                row = self.row(page, "logo-removed")
-                expect(self.toast(page).get_by_role("status")).to_have_text("Logo removed.")
-                row.get_by_role("button", name="Upload logo").click()
-                expect(page.locator('section[data-state="logo-upload"] dialog').get_by_role("heading", name="Upload logo")).to_be_visible()
-                page.locator('section[data-state="logo-upload"] [data-logo-file]').set_input_files(
-                    files=[{"name": "harbor-logo.png", "mimeType": "image/png", "buffer": b"\x89PNG"}]
-                )
-                expect(page).to_have_url(f"{url}#logo-removed")
+                page = self.open(url, "idle")
+                row = self.row(page, "idle")
+                row.get_by_role("button", name="Change logo").click()
+                self.dialog(page, "logo-edit").get_by_role("button", name="Replace image").click()
+                dialog = self.dialog(page, "logo-upload")
+                expect(dialog.get_by_role("heading", name="Change logo")).to_be_visible()
+                expect(dialog.get_by_role("button", name="Drag and drop here or click to upload")).to_be_focused()
+                dialog.get_by_role("button", name="Cancel").click()
+                expect(page).to_have_url(f"{url}#idle")
                 expect(row.get_by_role("button", name="Change logo")).to_be_focused()
-                expect(self.toast(page).get_by_role("status")).to_have_text("Logo updated.")
+                expect(row.get_by_role("button", name="Remove logo")).to_be_attached()
 
+    def test_cancel_and_escape_stop_the_upload_and_try_again_starts_it(self):
+        for kind, url in FILES.items():
+            with self.subTest(file=kind):
+                page = self.open(url, "logo-edit")
+                for stop in ("Cancel", "Escape"):
+                    dialog = self.dialog(page, "logo-edit")
+                    dialog.get_by_role("button", name="Save").click()
+                    expect(page).to_have_url(f"{url}#logo-uploading")
+                    uploading = self.dialog(page, "logo-uploading")
+                    expect(uploading.get_by_role("progressbar")).to_be_visible()
+                    if stop == "Cancel":
+                        uploading.get_by_role("button", name="Cancel").click()
+                    else:
+                        page.keyboard.press("Escape")
+                    expect(page).to_have_url(f"{url}#logo-edit")
+                    expect(self.crop_area(self.dialog(page, "logo-edit"))).to_be_focused()
+                page.wait_for_timeout(700)
+                expect(page).to_have_url(f"{url}#logo-edit")
+                expect(self.toast(page)).to_be_hidden()
+                page.goto(f"{url}#logo-failed")
+                failed = self.dialog(page, "logo-failed")
+                expect(failed.get_by_role("alert")).to_have_text("Error: The upload failed. Check the connection, then try again.")
+                failed.get_by_role("button", name="Try again").click()
+                expect(page).to_have_url(f"{url}#logo-uploading")
+                expect(self.dialog(page, "logo-uploading").get_by_role("progressbar")).to_be_visible()
+
+    def test_a_state_opened_by_its_address_shows_no_focus_ring(self):
+        for kind, url in FILES.items():
+            for state in ("logo-upload", "logo-edit", "logo-uploading", "logo-failed"):
+                with self.subTest(file=kind, state=state):
+                    page = self.open(url, state)
+                    expect(self.dialog(page, state)).to_be_visible()
+                    rings = page.evaluate("""() => [...document.querySelectorAll('dialog[open], dialog[open] *')]
+                        .filter(part => part.matches(':focus-visible') && getComputedStyle(part).outlineStyle !== 'none')
+                        .map(part => part.outerHTML.slice(0, 80))""")
+                    self.assertEqual(rings, [])
 
 if __name__ == "__main__":
     unittest.main()
