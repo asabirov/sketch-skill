@@ -88,6 +88,7 @@ Use this rule when one row needs two actions on its value, such as a change and 
 - Narrow screen: the label and its help line stand above the value. The toast is as wide as its words, and at most as wide as the screen less 16 px on each side. The theme cards share the width, and below 360 px they stand in one column.
 - Row below the fold: after "Update", the page brings the saved row into view, so the person sees the new value with the toast.
 - Toast over a window: a change in an open window, such as a theme pick or a new email, shows its toast in that window, so the backdrop does not cover it.
+- End of the page: the page keeps 96 px of room under its last row, so at the end of the scroll a toast does not cover the Delete account button.
 - Touch screen: a touch screen has no hover, so the upload glyph and the pencil badge show at all times.
 - Screen reader: the done toast is a polite status, and the error toast is an alert, as `notices/toast` says. Escape closes the toast.
 
