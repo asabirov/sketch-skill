@@ -1,9 +1,9 @@
 """Browser checks of the Logo row of the per-section save settings, in the headless Chromium of Playwright.
 
-The logo is the control, as the avatar of profile/avatar-upload. A click opens the modal of
-data/image-upload-modal: the pick step for an empty row, and the edit step for a set logo. The modal
-does the pick, the edit and the upload with its ring. The x removes the logo at once. Each save shows a
-kit toast that names the change, and a refused save shows an error toast with Retry.
+The Logo row shows the logo as a round picture with an Edit link below it. Edit opens the modal of
+data/image-upload-modal at its pick step, with the current logo and Remove when the row has one. The
+modal does the pick, the edit and the upload with its ring. Remove takes the logo away only at Save.
+Each save shows a kit toast that names the change, and a refused save shows an error toast with Retry.
 The pattern and the template draw the same page, so each check runs on both files.
 
 By default, the checks run on a phone in portrait and in landscape. With UI_FULL=1, they also run
@@ -94,19 +94,27 @@ class PerSectionSaveLogoBrowserTest(unittest.TestCase):
     def crop_area(self, dialog):
         return dialog.get_by_role("application", name="Crop area. Plus and minus zoom the image. The arrow keys move it.")
 
-    def test_the_logo_opens_the_edit_step_and_escape_closes_it(self):
+    def save(self, dialog):
+        return dialog.get_by_role("button", name="Save", exact=True)
+
+    def test_edit_opens_the_current_logo_and_escape_closes_it(self):
         for name, options in self.targets():
             for kind, url in FILES.items():
                 with self.subTest(target=name, file=kind):
                     page = self.open(url, "idle", options)
-                    logo = self.row(page, "idle").get_by_role("button", name="Change logo")
-                    expect(self.row(page, "idle").get_by_role("button", name="Upload")).to_have_count(0)
-                    logo.click()
-                    expect(page).to_have_url(f"{url}#logo-edit")
-                    dialog = self.dialog(page, "logo-edit")
+                    row = self.row(page, "idle")
+                    expect(row.get_by_role("img", name="Current logo")).to_be_visible()
+                    expect(row.get_by_role("button")).to_have_count(1)
+                    edit = row.get_by_role("button", name="Edit")
+                    edit.click()
+                    expect(page).to_have_url(f"{url}#logo-current")
+                    dialog = self.dialog(page, "logo-current")
                     expect(dialog.get_by_role("heading", name="Edit logo")).to_be_visible()
-                    expect(self.crop_area(dialog)).to_be_focused()
-                    expect(dialog.get_by_role("slider")).to_have_count(0)
+                    expect(dialog.locator(".um-name")).to_have_text("harbor-logo.png")
+                    zone = dialog.get_by_role("button", name="Drag and drop here or click to upload")
+                    expect(zone).to_be_focused()
+                    expect(zone).to_have_accessible_name("Upload new logo Drag and drop here or click to upload PNG, JPG or WebP, up to 10 MB")
+                    expect(self.save(dialog)).to_be_disabled()
                     box = dialog.bounding_box()
                     page.keyboard.press("Tab")
                     self.assertTrue(dialog.evaluate("node => node.contains(document.activeElement)"))
@@ -115,50 +123,40 @@ class PerSectionSaveLogoBrowserTest(unittest.TestCase):
                     self.assert_steady(page)
                     page.keyboard.press("Escape")
                     expect(page).to_have_url(f"{url}#idle")
-                    expect(logo).to_be_focused()
+                    expect(edit).to_be_focused()
                     self.assert_steady(page)
 
     def toast(self, page, kind="done"):
         return page.locator(f'.as_toast[data-toast="{kind}"]')
 
-    def test_the_x_removes_the_logo_and_a_toast_says_so(self):
+    def test_remove_takes_the_logo_away_only_at_save(self):
         for name, options in self.targets():
             for kind, url in FILES.items():
                 with self.subTest(target=name, file=kind):
                     page = self.open(url, "idle", options)
                     row = self.row(page, "idle")
-                    row.get_by_role("button", name="Remove logo").click()
-                    expect(row.get_by_role("button", name="Upload logo")).to_be_focused()
-                    expect(row.get_by_role("button", name="Remove logo")).to_be_hidden()
+                    edit = row.get_by_role("button", name="Edit")
+                    edit.click()
+                    dialog = self.dialog(page, "logo-current")
+                    dialog.get_by_role("button", name="Remove").click()
+                    expect(page).to_have_url(f"{url}#logo-remove")
+                    dialog = self.dialog(page, "logo-remove")
+                    expect(dialog.locator(".um-name")).to_have_text("No logo")
+                    expect(self.save(dialog)).to_be_enabled()
+                    expect(self.save(dialog)).to_be_focused()
+                    dialog.get_by_role("button", name="Cancel").click()
+                    expect(page).to_have_url(f"{url}#idle")
+                    expect(row.get_by_role("img", name="Current logo")).to_be_visible()
+                    edit.click()
+                    self.dialog(page, "logo-current").get_by_role("button", name="Remove").click()
+                    self.save(self.dialog(page, "logo-remove")).click()
+                    expect(page).to_have_url(f"{url}#idle")
+                    expect(row.get_by_role("img", name="No logo")).to_be_visible()
+                    expect(edit).to_be_focused()
                     expect(self.toast(page).get_by_role("status")).to_have_text("Logo removed.")
                     expect(page.get_by_role("button", name="Undo")).to_have_count(0)
                     expect(page.locator("section:not([hidden]) main")).not_to_contain_text("Removed")
                     self.assert_steady(page)
-
-    def test_the_glyphs_show_on_hover_and_focus_or_always_on_touch(self):
-        for name, options in self.targets():
-            for kind, url in FILES.items():
-                for state, glyph in (("no-logo", ".av-add"), ("idle", ".av-badge")):
-                    with self.subTest(target=name, file=kind, state=state):
-                        page = self.open(url, state, options)
-                        row = self.row(page, state)
-                        zone, mark = row.locator(".av-zone"), row.locator(glyph)
-                        zone.scroll_into_view_if_needed()
-                        page.mouse.move(0, 0)
-                        if page.evaluate("matchMedia('(hover: none)').matches"):
-                            expect(mark).to_be_visible()
-                            continue
-                        expect(mark).to_be_hidden()
-                        zone.hover()
-                        expect(mark).to_be_visible()
-                        page.mouse.move(0, 0)
-                        expect(mark).to_be_hidden()
-                        zone.focus()
-                        page.keyboard.press("Shift+Tab")
-                        page.keyboard.press("Tab")
-                        expect(zone).to_be_focused()
-                        expect(mark).to_be_visible()
-                        self.assert_steady(page)
 
     def test_update_shows_a_toast_that_names_the_change(self):
         for name, options in self.targets():
@@ -222,13 +220,15 @@ class PerSectionSaveLogoBrowserTest(unittest.TestCase):
             with self.subTest(file=kind):
                 page = self.open(url, "no-logo")
                 row = self.row(page, "no-logo")
-                expect(row.get_by_role("button", name="Remove logo")).to_be_hidden()
-                row.get_by_role("button", name="Upload logo").press("Enter")
+                expect(row.get_by_role("img", name="No logo")).to_be_visible()
+                row.get_by_role("button", name="Edit").press("Enter")
                 dialog = page.locator('section[data-state="logo-upload"] dialog')
                 expect(dialog.get_by_role("heading", name="Upload logo")).to_be_visible()
+                expect(dialog.get_by_role("button", name="Remove")).to_have_count(0)
+                expect(self.save(dialog)).to_be_disabled()
                 dialog.get_by_role("button", name="Cancel").click()
                 expect(page).to_have_url(f"{url}#no-logo")
-                expect(row.get_by_role("button", name="Upload logo")).to_be_focused()
+                expect(row.get_by_role("button", name="Edit")).to_be_focused()
 
     def view(self, locator):
         return locator.locator("svg").first.get_attribute("viewBox")
@@ -240,7 +240,7 @@ class PerSectionSaveLogoBrowserTest(unittest.TestCase):
                     page = self.open(url, "logo-removed", options)
                     row = self.row(page, "logo-removed")
                     expect(self.toast(page).get_by_role("status")).to_have_text("Logo removed.")
-                    row.get_by_role("button", name="Upload logo").click()
+                    row.get_by_role("button", name="Edit").click()
                     dialog = self.dialog(page, "logo-upload")
                     expect(dialog.get_by_role("heading", name="Upload logo")).to_be_visible()
                     dialog.locator('[data-um="file"]').set_input_files(
@@ -255,38 +255,44 @@ class PerSectionSaveLogoBrowserTest(unittest.TestCase):
                     page.keyboard.press("+")
                     page.keyboard.press("ArrowLeft")
                     self.assertNotEqual(self.view(stage), first)
-                    zoomed = self.view(stage)
                     self.assert_steady(page)
-                    dialog.get_by_role("button", name="Save").click()
+                    self.save(dialog).click()
                     uploading = self.dialog(page, "logo-uploading")
                     ring = uploading.get_by_role("progressbar", name="Uploading harbor-logo.png")
                     expect(ring).to_be_visible()
                     page.wait_for_function("() => +document.querySelector('.um-ring').getAttribute('aria-valuenow') > 0")
                     self.assertEqual(uploading.locator(".um-percent").inner_text(), f"{ring.get_attribute('aria-valuenow')}%")
                     expect(page).to_have_url(f"{url}#logo-removed", timeout=10000)
-                    expect(row.get_by_role("button", name="Change logo")).to_be_focused()
+                    expect(row.get_by_role("button", name="Edit")).to_be_focused()
                     expect(self.toast(page).get_by_role("status")).to_have_text("Logo updated.")
-                    self.assertNotEqual(self.view(row.locator(".av-logo")), zoomed)
-                    row.get_by_role("button", name="Change logo").click()
-                    expect(page).to_have_url(f"{url}#logo-edit")
-                    self.assertEqual(self.view(self.crop_area(self.dialog(page, "logo-edit"))), zoomed)
+                    picture = row.get_by_role("img", name="Current logo")
+                    expect(picture).to_be_visible()
+                    saved = self.view(picture)
+                    row.get_by_role("button", name="Edit").click()
+                    expect(page).to_have_url(f"{url}#logo-current")
+                    current = self.dialog(page, "logo-current")
+                    expect(current.locator(".um-name")).to_have_text("harbor-logo.png")
+                    self.assertEqual(self.view(current.locator(".um-thumb")), saved)
 
     def test_replace_image_goes_to_the_pick_step_and_cancel_keeps_the_logo(self):
         for kind, url in FILES.items():
             with self.subTest(file=kind):
                 page = self.open(url, "idle")
                 row = self.row(page, "idle")
-                row.get_by_role("button", name="Change logo").click()
+                row.get_by_role("button", name="Edit").click()
+                self.dialog(page, "logo-current").locator('[data-um="file"]').set_input_files(
+                    files=[{"name": "new-logo.png", "mimeType": "image/png", "buffer": b"\x89PNG"}]
+                )
                 self.dialog(page, "logo-edit").get_by_role("button", name="Replace image").click()
-                dialog = self.dialog(page, "logo-upload")
-                expect(dialog.get_by_role("heading", name="Change logo")).to_be_visible()
-                zone = dialog.get_by_role("button", name="Drag and drop here or click to upload")
-                expect(zone).to_be_focused()
-                expect(zone).to_have_accessible_name("New logo Drag and drop here or click to upload PNG, JPG or WebP, up to 10 MB")
+                expect(page).to_have_url(f"{url}#logo-current")
+                dialog = self.dialog(page, "logo-current")
+                expect(dialog.get_by_role("heading", name="Edit logo")).to_be_visible()
+                expect(dialog.get_by_role("button", name="Drag and drop here or click to upload")).to_be_focused()
+                expect(dialog.locator(".um-name")).to_have_text("harbor-logo.png")
                 dialog.get_by_role("button", name="Cancel").click()
                 expect(page).to_have_url(f"{url}#idle")
-                expect(row.get_by_role("button", name="Change logo")).to_be_focused()
-                expect(row.get_by_role("button", name="Remove logo")).to_be_attached()
+                expect(row.get_by_role("button", name="Edit")).to_be_focused()
+                expect(row.get_by_role("img", name="Current logo")).to_be_visible()
 
     def test_cancel_and_escape_stop_the_upload_and_try_again_starts_it(self):
         for kind, url in FILES.items():
@@ -294,7 +300,7 @@ class PerSectionSaveLogoBrowserTest(unittest.TestCase):
                 page = self.open(url, "logo-edit")
                 for stop in ("Cancel", "Escape"):
                     dialog = self.dialog(page, "logo-edit")
-                    dialog.get_by_role("button", name="Save").click()
+                    self.save(dialog).click()
                     expect(page).to_have_url(f"{url}#logo-uploading")
                     uploading = self.dialog(page, "logo-uploading")
                     expect(uploading.get_by_role("progressbar")).to_be_visible()
@@ -316,7 +322,7 @@ class PerSectionSaveLogoBrowserTest(unittest.TestCase):
 
     def test_a_state_opened_by_its_address_shows_no_focus_ring(self):
         for kind, url in FILES.items():
-            for state in ("logo-upload", "logo-edit", "logo-uploading", "logo-failed"):
+            for state in ("logo-upload", "logo-current", "logo-remove", "logo-edit", "logo-uploading", "logo-failed"):
                 with self.subTest(file=kind, state=state):
                     page = self.open(url, state)
                     expect(self.dialog(page, state)).to_be_visible()

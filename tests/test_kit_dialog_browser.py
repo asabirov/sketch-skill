@@ -30,6 +30,7 @@ LIBRARY = tuple((ROOT / path).as_uri() + "#" + state for path, state in (
     ("patterns/data/image-upload-modal/sketch.html", "uploading"),
     ("patterns/data/image-upload-modal/sketch.html", "current"),
     ("patterns/settings/per-section-save-settings/sketch.html", "logo-upload"),
+    ("patterns/settings/per-section-save-settings/sketch.html", "logo-current"),
     ("patterns/settings/per-section-save-settings/sketch.html", "logo-edit"),
 ))
 OPEN_DIALOG = """() => {
