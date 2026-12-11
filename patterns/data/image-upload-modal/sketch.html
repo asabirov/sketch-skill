@@ -15,6 +15,8 @@
 [data-sketch] .um-slot[data-filled] { border-style: solid; }
 [data-sketch] .um-slot svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 [data-sketch] .um-dialog[open] { width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 16px); overflow-y: auto; grid-auto-rows: max-content; padding: 20px; }
+[data-sketch] .um-dialog::backdrop { background: color-mix(in srgb, var(--sketch-ink) 40%, transparent); }
+html[data-theme="dark"] [data-sketch] .um-dialog::backdrop { background: color-mix(in srgb, var(--sketch-page) 80%, transparent); }
 [data-sketch] .um-dialog.um-enter[open], [data-sketch] .um-dialog.um-enter[open]::backdrop { animation: um-fade-in 100ms ease; }
 [data-sketch] .um-dialog.um-closing, [data-sketch] .um-dialog.um-closing::backdrop { animation: um-fade-out 100ms ease forwards; }
 @keyframes um-fade-in { from { opacity: 0; } }
@@ -53,9 +55,13 @@
 [data-sketch] .um-dialog[open] { gap: 8px; padding: 14px; }
 [data-sketch] .um-work { --um-stage-h: max(120px, calc(100dvh - 300px)); }
 }
+@media (max-width: 600px) {
+[data-sketch] .um-dialog[open] { inset: auto 0 0; width: 100%; max-width: none; max-height: 100dvh; padding: 16px 16px 20px; gap: 12px; background: var(--sketch-page); border: var(--sketch-stroke) solid var(--sketch-ink); border-bottom: 0; border-radius: 24px 20px 0 0 / 20px 24px 0 0; }
+[data-sketch] .um-dialog > .sketch-outline { display: none; }
+[data-sketch] .um-work { --um-stage-h: max(120px, min(calc(100dvh - 300px), calc((100vw - 32px) * 0.75))); }
+}
 @media (max-width: 440px) {
 [data-sketch] .um-page { padding: 16px 12px 40px; }
-[data-sketch] .um-dialog[open] { padding: 16px; gap: 12px; }
 }
 </style>
 <body data-sketch>
@@ -191,9 +197,10 @@
 
   const mount_now = () => document.querySelector(`[data-state="${current_id()}"] .mount`);
   const render = () => {
+    const opened = carry && !!model && last_step === 'closed';
     if (!carry || !model) { clearInterval(timer); model = presets[current_id()](); last_step = 'closed'; }
     carry = false;
-    const entering = last_step === 'closed' && model.step !== 'closed';
+    const entering = opened && model.step !== 'closed';
     last_step = model.step;
     rendering = true;
     document.querySelectorAll('.mount').forEach(mount => mount.replaceChildren());

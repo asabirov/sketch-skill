@@ -87,6 +87,36 @@ class ImageUploadModalBrowserTest(unittest.TestCase):
                 self.assertLessEqual(abs(now[key] - dialog_box[key]), 1, key)
         self.assertEqual(self.errors, [])
 
+    def check_cover(self, page):
+        facts = page.evaluate("""() => {
+            const dialog = document.querySelector('dialog[open]');
+            const style = getComputedStyle(dialog);
+            const outline = dialog.querySelector(':scope > .sketch-outline');
+            const box = dialog.getBoundingClientRect();
+            return {
+                width: innerWidth, height: innerHeight,
+                page: getComputedStyle(document.body).backgroundColor,
+                ink: getComputedStyle(document.body).color,
+                fill: getComputedStyle(outline).display === 'none' ? style.backgroundColor : getComputedStyle(outline.firstChild).fill,
+                backdrop: getComputedStyle(dialog, '::backdrop').backgroundColor,
+                animation: style.animationName, opacity: style.opacity,
+                box: { left: box.left, right: box.right, bottom: box.bottom },
+                scrolls: dialog.scrollHeight > dialog.clientHeight,
+                foot: dialog.querySelector('.um-foot').getBoundingClientRect().bottom,
+            };
+        }""")
+        self.assertEqual(facts["fill"], facts["page"])
+        self.assertEqual(facts["animation"], "none")
+        self.assertEqual(facts["opacity"], "1")
+        ink = [round(int(part) / 255, 4) for part in facts["ink"][4:-1].split(",")]
+        backdrop = facts["backdrop"].removeprefix("color(srgb ").removesuffix(")").replace("/", " ").split()
+        self.assertEqual([round(float(part), 4) for part in backdrop[:3]], ink)
+        self.assertEqual(float(backdrop[3]), 0.4)
+        self.assertFalse(facts["scrolls"])
+        self.assertLessEqual(facts["foot"], facts["height"])
+        if facts["width"] <= 600:
+            self.assertEqual(facts["box"], {"left": 0, "right": facts["width"], "bottom": facts["height"]})
+
     def pick(self, page, name, mime, size):
         page.set_input_files("#um-input", files=[{"name": name, "mimeType": mime, "buffer": b"0" * size}])
 
@@ -153,11 +183,12 @@ class ImageUploadModalBrowserTest(unittest.TestCase):
                 self.check(page)
 
     def test_try_again_sends_the_same_crop(self):
-        for label, options in screens(self.playwright.devices):
+        for label, options in screens(self.playwright.devices) + [("390x664", {"viewport": {"width": 390, "height": 664}})]:
             with self.subTest(screen=label):
                 page = self.open(options, "upload-failed")
                 retry = page.get_by_role("button", name="Try again")
                 expect(retry).to_be_focused()
+                self.check_cover(page)
                 self.assertIn("The upload failed", retry.evaluate("button => document.getElementById(button.getAttribute('aria-describedby')).textContent"))
                 box = page.locator("dialog[open]").bounding_box()
                 view = page.locator(".um-stage-image").get_attribute("viewBox")

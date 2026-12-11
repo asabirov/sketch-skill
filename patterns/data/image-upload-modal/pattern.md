@@ -8,7 +8,7 @@ Related: `profile/avatar-upload` shows each state on the avatar, and keeps the c
 
 ## States
 
-The sketch shows the field Logo of a Workspace form. The field has a 72 px slot in the shape of the crop area and one button. Each step after the button opens in one kit dialog. The dialog keeps one height in each step, so no step moves its buttons: a 4:3 crop stage with one row of 68 px under it. In the steps `pick`, `drag-over`, `wrong-type` and `too-large`, the drop zone fills both rows.
+The sketch shows the field Logo of a Workspace form. The field has a 72 px slot in the shape of the crop area and one button. Each step after the button opens in one kit dialog with the page fill. A backdrop dims the page behind it: the ink at 40%, or the page at 80% in the dark theme. The dialog keeps one height in each step, so no step moves its buttons: a 4:3 crop stage with one row of 68 px under it. In the steps `pick`, `drag-over`, `wrong-type` and `too-large`, the drop zone fills both rows.
 
 The crop area is a rectangle in the shape of the slot. One constant in the script sets the shape: `ASPECT = 1` for a logo, and `ASPECT = 3` for a cover. A second constant, `NOUN`, gives the word in the title, the button and the lines, such as "logo" or "cover".
 
@@ -25,7 +25,7 @@ The crop area is a rectangle in the shape of the slot. One constant in the scrip
 
 ## Transitions
 
-- `no-image` or `done` to `pick`. Trigger: the button of the field. Moves: the dialog and its backdrop fade in. 100 ms, ease. estimated: copied from the crop dialog of `profile/avatar-upload`. The fade plays only when the modal opens, not between steps.
+- `no-image` or `done` to `pick`. Trigger: the button of the field. Moves: the dialog and its backdrop fade in. 100 ms, ease. estimated: copied from the crop dialog of `profile/avatar-upload`. The fade plays only when the button opens the modal. It does not play between steps or when an address opens a state directly.
 - `pick` to `drag-over`. Trigger: a file dragged over the modal. Moves: the zone changes `border-color` and `background-color`. 150 ms, cubic-bezier(0.4, 0, 0.2, 1). estimated: copied from `profile/avatar-upload`.
 - `pick` to `wrong-type`, `too-large` or `crop`. Trigger: a chosen or dropped file. Moves: the contents of the modal change at once. 0 ms. estimated.
 - `crop` to `crop-zoomed`. Trigger: the slider, the wheel, a drag or the arrow keys. Moves: the image follows at once. 0 ms. estimated.
@@ -40,7 +40,7 @@ The crop area is a rectangle in the shape of the slot. One constant in the scrip
 - Escape: in the pick step, after a file error, in the crop step and after a failure, Escape, the x and a click outside close the modal, and the field keeps its old image. During an upload, they stop the upload and go back to the crop step with the crop kept, so one stray key loses no work.
 - Errors for a screen reader: each error has `role="alert"` and starts with "Error:". The button after it names it with `aria-describedby`. The progress bar has `role="progressbar"` and its value.
 - Crop limits: the crop area never leaves the image. The zoom stays between 1 and 3. A press with no move on the crop area opens the file picker, and a drop on it takes another image.
-- Small screen: the modal takes the width minus 24 px. On a short screen, the stage gets shorter, so the modal needs no scroll. The foot buttons wrap. Each target is 44 px. No width from 360 px makes the page scroll sideways.
+- Small screen: on a phone, up to 600 px wide, the modal is a full-width sheet at the foot of the screen, with no side gap. So the crop area is as large as the width permits, and the foot buttons stay in view with no scroll at 390 x 844 and 390 x 664. From 601 px, the modal takes the width minus 24 px, to at most 560 px. On a short screen, the stage gets shorter, so the modal needs no scroll. The foot buttons wrap. Each target is 44 px. No width from 360 px makes the page scroll sideways.
 - Reduced motion: the modal, the zone and the progress bar change at once.
 - Slow network: the bar and the percent move only with real progress. "Cancel upload" works at each moment. No timer closes the modal.
 - Upload error: the old image stays in the field until a new one is saved. "Try again" sends the same crop.
