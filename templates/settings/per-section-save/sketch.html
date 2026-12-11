@@ -1,11 +1,11 @@
-<!-- Best for: A settings page with no Save button, where each row saves by itself and shows saving, saved or failed with a retry. -->
+<!-- Best for: A settings page with no Save button, where each row saves by itself and a toast names the change, or the failed save with a retry. -->
 <!-- Patterns: settings/per-section-save-settings -->
 <!doctype html>
 <!--
   Best for: a settings page of a product where a person keeps their own settings. The page shows only the current values as text. Each Edit link opens a small window, and the change saves for that row or that section, with no Save button on the page. The page shows many kinds of value: text, parts, a list, a theme, a web address, check boxes, a radio group, switches, a fixed value, a secret and a danger row.
-  Row opens: a small window over the page from each Edit link. A row edits one value. A group of check boxes, radio buttons and switches shows as one row that sums up its settings, with one Edit link. The theme window shows a picture of each theme and applies the pick at once. An info hint next to a fixed value opens a short note. In the Logo row, the logo is the control: a click opens the image upload modal, and the x on the logo removes it at once. The agent chose the rows that the source pictures do not show.
-  Transition values, from transitions.json: the word of the save status fades in, 150 ms, ease-out, estimated. The thumb of a switch moves 160 ms, the easing of the kit, estimated. The small window shows and goes at once, 0 ms, estimated. The drop zone of the logo window changes its border and fill in 150 ms, cubic-bezier(0.4, 0, 0.2, 1), estimated.
-  New components: none. The classes with the prefix as_ are the row and the save status of this page. The classes with the prefix mode_ are the theme cards of the pattern settings/theme-switch-preview-cards. The classes with the prefix av- are the avatar control of the pattern profile/avatar-upload, and the classes with the prefix um- are the pick step of the pattern data/image-upload-modal.
+  Row opens: a small window over the page from each Edit link. A row edits one value, and a toast names each saved change. A group of check boxes, radio buttons and switches shows as one row that sums up its settings, with one Edit link. The theme window shows a picture of each theme and applies the pick at once. An info hint next to a fixed value opens a short note. In the Logo row, the logo is the control: a click opens the image upload modal, and the x on the logo removes it at once. The upload glyph and the change glyph show on hover and on focus, and at all times on a touch screen. The agent chose the rows that the source pictures do not show.
+  Transition values, from transitions.json: the thumb of a switch moves 160 ms, the easing of the kit, estimated. The small window and the toast show and go at once, 0 ms, estimated. The drop zone of the logo window changes its border and fill in 150 ms, cubic-bezier(0.4, 0, 0.2, 1), estimated.
+  New components: none. The classes with the prefix as_ are the row of this page and its toast, the kit toast with the done and failed glyphs of the pattern notices/toast. The classes with the prefix mode_ are the theme cards of the pattern settings/theme-switch-preview-cards. The classes with the prefix av- are the avatar control of the pattern profile/avatar-upload, and the classes with the prefix um- are the pick step of the pattern data/image-upload-modal.
   No value in this file is a design-system token.
 -->
 <html lang="en">
@@ -50,15 +50,18 @@
   [data-sketch] .av-zone:focus-visible { outline: 2px dashed var(--sketch-ink); outline-offset: 3px; }
   [data-sketch] .av-logo { position: relative; display: grid; place-items: center; width: 96px; height: 96px; border: 1.5px solid var(--sketch-ink); border-radius: 12px; overflow: hidden; }
   [data-sketch] .av-logo svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  [data-sketch] .av-badge { position: absolute; right: 2px; bottom: 2px; z-index: 1; display: grid; place-items: center; width: 32px; height: 32px; border: 1.5px solid var(--sketch-ink); border-radius: 50%; background: var(--sketch-page); }
-  [data-sketch] .av-badge .sketch-icon, [data-sketch] .av-badge svg { width: 16px; height: 16px; }
+  [data-sketch] .av-badge { position: absolute; right: 2px; bottom: 2px; z-index: 1; display: none; place-items: center; width: 32px; height: 32px; border: 1.5px solid var(--sketch-ink); border-radius: 50%; background: var(--sketch-page); }
+  [data-sketch] .av-add { position: absolute; inset: 0; display: none; place-items: center; }
+  [data-sketch] [data-logo="set"] .av-zone:is(:hover, :focus-visible) .av-badge, [data-sketch] [data-logo="none"] .av-zone:is(:hover, :focus-visible) .av-add { display: grid; }
+  @media (hover: none) { [data-sketch] [data-logo="set"] .av-badge, [data-sketch] [data-logo="none"] .av-add { display: grid; } }
+  [data-sketch] .av-badge svg { width: 16px; height: 16px; }
   [data-sketch] .av-badge svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
   [data-sketch] .av-x { position: absolute; top: 6px; right: 6px; z-index: 2; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: var(--sketch-ink); color: var(--sketch-page); cursor: pointer; }
   [data-sketch] .av-x::before { content: ""; position: absolute; inset: -10px; }
   [data-sketch] .av-x:focus-visible { outline: 2px dashed var(--sketch-ink); outline-offset: 3px; }
   [data-sketch] .av-x .sketch-icon { width: 14px; height: 14px; }
   [data-sketch] [data-logo="none"] .av-logo { border-style: dashed; }
-  [data-sketch] [data-logo="none"] .av-logo svg, [data-sketch] [data-logo="none"] .av-x, [data-sketch] [data-logo="none"] .av-badge-set, [data-sketch] [data-logo="set"] .av-badge-empty { display: none; }
+  [data-sketch] [data-logo="none"] :is(.av-logo svg, .av-x) { display: none; }
   [data-sketch] .um-dialog[open] { width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 16px); overflow-y: auto; grid-auto-rows: max-content; padding: 20px; }
   [data-sketch] .um-dialog::backdrop { background: color-mix(in srgb, var(--sketch-ink) 40%, transparent); }
   html[data-theme="dark"] [data-sketch] .um-dialog::backdrop { background: color-mix(in srgb, var(--sketch-page) 80%, transparent); }
@@ -92,13 +95,12 @@
   [data-sketch] .as_label { display: grid; gap: 4px; align-content: start; }
   [data-sketch] .as_label > .sketch-muted { font-size: 13px; }
   [data-sketch] .as_ctl { display: grid; gap: 4px; justify-items: start; min-width: 0; }
-  /* The control and its save status stand on one line, so a status never moves the rows below it. */
   [data-sketch] .as_line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; width: 100%; }
   [data-sketch] .as_line > .sketch-input { width: auto; flex: 0 1 280px; }
-  [data-sketch] .as_status { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; min-height: 24px; }
-  [data-sketch] .as_status > span { animation: as_fade 150ms ease-out both; }
-  @keyframes as_fade { from { opacity: 0; } to { opacity: 1; } }
-  @media (prefers-reduced-motion: reduce) { [data-sketch] .as_status > span { animation: none; } }
+  [data-sketch] .as_toast { width: max-content; }
+  [data-sketch] .as_toast > .sketch-button { min-height: 36px; padding-inline: 12px; }
+  [data-sketch] .as_toast > .sketch-icon-button { margin-right: -8px; }
+  @media (hover: none) { [data-sketch] .as_toast > .sketch-button { min-height: 44px; } }
   [data-sketch] .as_value { margin: 0; overflow-wrap: anywhere; }
   [data-sketch] .as_window { width: min(440px, calc(100vw - 32px)); }
   [data-sketch] .as_window form, [data-sketch] .as_window .as_list { display: grid; gap: 16px; }
@@ -114,10 +116,9 @@
 <body data-sketch>
 <!-- The page script copies the template into each state. A part with data-only stays only in the states that it names. -->
 <section data-state="idle" data-template="settings_page"></section>
-<section data-state="saving" data-template="settings_page" data-row="name" data-status="saving" data-value="Sam Rivera"></section>
-<section data-state="saved" data-template="settings_page" data-row="name" data-status="saved" data-value="Sam Rivera"></section>
-<section data-state="failed" data-template="settings_page" data-row="name" data-status="failed" data-value="Sam Rivera"></section>
-<section data-state="logo-removed" data-template="settings_page" data-row="logo" data-status="removed" data-logo="none"></section>
+<section data-state="saved" data-template="settings_page" data-row="name" data-value="Sam Rivera" data-toast="done"></section>
+<section data-state="failed" data-template="settings_page" data-row="name" data-value="Sam Rivera" data-toast="failed"></section>
+<section data-state="logo-removed" data-template="settings_page" data-row="logo" data-logo="none" data-toast="done"></section>
 <section data-state="no-logo" data-template="settings_page" data-row="logo" data-logo="none"></section>
 <section data-state="logo-upload" data-template="settings_page" data-back="idle"></section>
 <section data-state="theme-editor" data-template="settings_page" data-back="idle"></section>
@@ -141,11 +142,11 @@
     <h2 class="as_group">Account</h2>
     <div class="as_rows">
       <div class="as_row" data-row="name"><div class="as_label"><b>Display name</b><span class="sketch-muted">Other people see this name.</span></div>
-        <div class="as_ctl"><p class="as_value">Sam R.</p><div class="as_line"><button type="button" class="as_edit" data-go="name-editor">Edit<i data-icon="chevron-right"></i></button><span class="as_status" role="status" data-status="idle"></span></div></div></div>
+        <div class="as_ctl"><p class="as_value">Sam R.</p><div class="as_line"><button type="button" class="as_edit" data-go="name-editor">Edit<i data-icon="chevron-right"></i></button></div></div></div>
       <div class="as_row" data-row="address"><div class="as_label"><b>Address</b><span class="sketch-muted">We send printed letters to this address.</span></div>
-        <div class="as_ctl"><p class="as_value">12 Quay Road<br>Northport NP4 2AB<br>United Kingdom</p><div class="as_line"><button type="button" class="as_edit" data-go="address-editor">Edit<i data-icon="chevron-right"></i></button><span class="as_status" role="status" data-status="idle"></span></div></div></div>
+        <div class="as_ctl"><p class="as_value">12 Quay Road<br>Northport NP4 2AB<br>United Kingdom</p><div class="as_line"><button type="button" class="as_edit" data-go="address-editor">Edit<i data-icon="chevron-right"></i></button></div></div></div>
       <div class="as_row" data-row="emails"><div class="as_label"><b>Emails</b><span class="sketch-muted">Log in with any verified address.</span></div>
-        <div class="as_ctl"><p class="as_value">sam@example.com<br>sam.work@example.com</p><div class="as_line"><button type="button" class="as_edit" data-go="emails-editor">Edit emails<i data-icon="chevron-right"></i></button><span class="as_status" role="status" data-status="idle"></span></div></div></div>
+        <div class="as_ctl"><p class="as_value">sam@example.com<br>sam.work@example.com</p><div class="as_line"><button type="button" class="as_edit" data-go="emails-editor">Edit emails<i data-icon="chevron-right"></i></button></div></div></div>
       <div class="as_row"><div class="as_label"><span class="as_title"><b>Legal name</b><button type="button" class="as_hint" data-sketch-popover="hl___state__" aria-label="About legal name"><i data-icon="info"></i></button></span></div>
         <div class="as_ctl"><p class="as_value">Sam Rivera</p><div class="as_line"><button type="button" class="as_edit" data-go="request-change" data-request="legal name">Request change<i data-icon="chevron-right"></i></button></div></div></div>
       <div class="as_row"><div class="as_label"><span class="as_title"><b>Date of birth</b><button type="button" class="as_hint" data-sketch-popover="hb___state__" aria-label="About date of birth"><i data-icon="info"></i></button></span></div>
@@ -156,18 +157,18 @@
     <h2 class="as_group">Preferences</h2>
     <div class="as_rows">
       <div class="as_row" data-row="theme"><div class="as_label"><b>Theme</b><span class="sketch-muted">The colour theme of the product.</span></div>
-        <div class="as_ctl"><p class="as_value">Match system</p><div class="as_line"><button type="button" class="as_edit" data-go="theme-editor">Edit<i data-icon="chevron-right"></i></button><span class="as_status" role="status" data-status="idle"></span></div></div></div>
+        <div class="as_ctl"><p class="as_value">Match system</p><div class="as_line"><button type="button" class="as_edit" data-go="theme-editor">Edit<i data-icon="chevron-right"></i></button></div></div></div>
       <div class="as_row" data-row="workspace"><div class="as_label"><b>Workspace URL</b><span class="sketch-muted">The address of your team's workspace.</span></div>
-        <div class="as_ctl"><p class="as_value">harbor-team</p><div class="as_line"><button type="button" class="as_edit" data-go="workspace-editor">Edit<i data-icon="chevron-right"></i></button><span class="as_status" role="status" data-status="idle"></span></div></div></div>
+        <div class="as_ctl"><p class="as_value">harbor-team</p><div class="as_line"><button type="button" class="as_edit" data-go="workspace-editor">Edit<i data-icon="chevron-right"></i></button></div></div></div>
       <div class="as_row" data-row="logo" data-logo="set"><div class="as_label"><b>Logo</b><span class="sketch-muted">Shows next to the workspace name.</span></div>
-        <div class="as_ctl"><div class="as_line"><div class="av-slot"><button type="button" class="av-zone" data-go="logo-upload" aria-label="Change logo" title="Change logo"><span class="av-logo"><svg viewBox="160 85 280 280" aria-hidden="true"><circle cx="300" cy="225" r="130" fill="var(--sketch-page)" stroke="var(--sketch-ink)" stroke-width="6"/><path d="M196 290 L262 178 L300 238 L338 170 L404 290Z" fill="var(--sketch-wash)" stroke="var(--sketch-ink)" stroke-width="6" stroke-linejoin="round"/><circle cx="352" cy="140" r="16" fill="var(--sketch-ink)"/></svg></span><span class="av-badge" aria-hidden="true"><span class="av-badge-empty"><i data-icon="upload"></i></span><svg class="av-badge-set" viewBox="0 0 16 16"><path d="M10.5 2.5l3 3L5 14H2v-3z M9 4l3 3"/></svg></span></button><button type="button" class="av-x" data-remove aria-label="Remove logo" title="Remove logo"><i data-icon="close"></i></button></div><span class="as_status" role="status" data-status="idle"></span></div></div></div>
+        <div class="as_ctl"><div class="as_line"><div class="av-slot"><button type="button" class="av-zone" data-go="logo-upload" aria-label="Change logo" title="Change logo"><span class="av-logo"><svg viewBox="160 85 280 280" aria-hidden="true"><circle cx="300" cy="225" r="130" fill="var(--sketch-page)" stroke="var(--sketch-ink)" stroke-width="6"/><path d="M196 290 L262 178 L300 238 L338 170 L404 290Z" fill="var(--sketch-wash)" stroke="var(--sketch-ink)" stroke-width="6" stroke-linejoin="round"/><circle cx="352" cy="140" r="16" fill="var(--sketch-ink)"/></svg></span><span class="av-add" aria-hidden="true"><i data-icon="upload"></i></span><span class="av-badge" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M10.5 2.5l3 3L5 14H2v-3z M9 4l3 3"/></svg></span></button><button type="button" class="av-x" data-remove aria-label="Remove logo" title="Remove logo"><i data-icon="close"></i></button></div></div></div></div>
       <div class="as_row" data-row="notifications"><div class="as_label"><b>Notifications</b><span class="sketch-muted">What we send you, and how often.</span></div>
-        <div class="as_ctl"><p class="as_value">Email for comments and security alerts<br>A summary email every week<br>Desktop alerts on</p><div class="as_line"><button type="button" class="as_edit" data-go="notifications-editor">Edit<i data-icon="chevron-right"></i></button><span class="as_status" role="status" data-status="idle"></span></div></div></div>
+        <div class="as_ctl"><p class="as_value">Email for comments and security alerts<br>A summary email every week<br>Desktop alerts on</p><div class="as_line"><button type="button" class="as_edit" data-go="notifications-editor">Edit<i data-icon="chevron-right"></i></button></div></div></div>
     </div>
     <h2 class="as_group">Privacy</h2>
     <div class="as_rows">
       <div class="as_row" data-row="privacy"><div class="as_label"><b>Data use</b><span class="sketch-muted">How we use data about your visits.</span></div>
-        <div class="as_ctl"><p class="as_value">Analytics and advertising are off</p><div class="as_line"><button type="button" class="as_edit" data-go="privacy-editor">Edit<i data-icon="chevron-right"></i></button><span class="as_status" role="status" data-status="idle"></span></div></div></div>
+        <div class="as_ctl"><p class="as_value">Analytics and advertising are off</p><div class="as_line"><button type="button" class="as_edit" data-go="privacy-editor">Edit<i data-icon="chevron-right"></i></button></div></div></div>
     </div>
     <h2 class="as_group">Danger zone</h2>
     <div class="as_rows">
@@ -182,7 +183,7 @@
   <dialog class="sketch-dialog as_window" aria-labelledby="dt___state__" data-open-in="delete-confirm">
     <h2 id="dt___state__" style="margin:0; outline:none" tabindex="-1" autofocus>Delete this account?</h2>
     <p style="margin:0">This deletes the account of sam@example.com and all of its data. You cannot undo this.</p>
-    <div class="sketch-row"><span class="sketch-spacer"></span><button type="button" class="sketch-button secondary" data-go="idle">Cancel</button><button type="button" class="sketch-button" data-go="idle" data-sketch-toast="Account deleted (sample)">Delete account</button></div>
+    <div class="sketch-row"><span class="sketch-spacer"></span><button type="button" class="sketch-button secondary" data-go="idle">Cancel</button><button type="button" class="sketch-button" data-go="idle" data-done="Account deleted.">Delete account</button></div>
   </dialog>
 
   <dialog class="sketch-dialog um-dialog" aria-labelledby="ut___state__" aria-describedby="uw___state__" data-open-in="logo-upload">
@@ -206,7 +207,7 @@
     <form>
       <label class="sketch-field">Current password<input class="sketch-input" type="password" autofocus></label>
       <label class="sketch-field">New password<input class="sketch-input" type="password"></label>
-      <div class="sketch-row"><span class="sketch-spacer"></span><button type="button" class="sketch-button secondary" data-go="idle">Cancel</button><button type="button" class="sketch-button" data-go="idle" data-sketch-toast="Password changed (sample)">Update</button></div>
+      <div class="sketch-row"><span class="sketch-spacer"></span><button type="button" class="sketch-button secondary" data-go="idle">Cancel</button><button type="button" class="sketch-button" data-go="idle" data-done="Password changed.">Update</button></div>
     </form>
   </dialog>
 
@@ -215,7 +216,7 @@
     <form>
       <p style="margin:0">Support checks each request. You get an answer by email.</p>
       <label class="sketch-field"><span data-request-label>New legal name</span><input class="sketch-input" type="text" autofocus></label>
-      <div class="sketch-row"><span class="sketch-spacer"></span><button type="button" class="sketch-button secondary" data-go="idle">Cancel</button><button type="button" class="sketch-button" data-go="idle" data-sketch-toast="Request sent (sample)">Send request</button></div>
+      <div class="sketch-row"><span class="sketch-spacer"></span><button type="button" class="sketch-button secondary" data-go="idle">Cancel</button><button type="button" class="sketch-button" data-go="idle" data-done="Request sent.">Send request</button></div>
     </form>
   </dialog>
 
@@ -239,9 +240,9 @@
       <li class="sketch-row as_item"><span>sam.work@example.com</span><span class="sketch-spacer"></span><button type="button" class="sketch-icon-button" aria-label="Options for sam.work@example.com" data-sketch-popover="menu2___state__"><i data-icon="more"></i></button></li>
     </ul>
     <div class="sketch-menu" id="menu1___state__" role="menu" hidden><button type="button" class="sketch-menu-item" role="menuitem" disabled>Remove (the primary address stays)</button></div>
-    <div class="sketch-menu" id="menu2___state__" role="menu" hidden data-open-in="email-menu"><button type="button" class="sketch-menu-item" role="menuitem" data-go="emails-editor" data-sketch-toast="Saved (sample)">Make primary</button><button type="button" class="sketch-menu-item" role="menuitem" data-go="emails-editor" data-sketch-toast="Saved (sample)">Remove</button></div>
+    <div class="sketch-menu" id="menu2___state__" role="menu" hidden data-open-in="email-menu"><button type="button" class="sketch-menu-item" role="menuitem" data-go="emails-editor" data-done="Primary email changed.">Make primary</button><button type="button" class="sketch-menu-item" role="menuitem" data-go="emails-editor" data-done="Email removed.">Remove</button></div>
     <button type="button" class="sketch-button secondary" data-go="email-add" data-only="emails-editor email-menu"><i data-icon="plus"></i>Add email</button>
-    <div class="as_add" data-only="email-add"><label class="sketch-field">New email address<input class="sketch-input" type="email" placeholder="name@example.com" autofocus></label><div class="sketch-row"><span class="sketch-spacer"></span><button type="button" class="sketch-button secondary" data-go="emails-editor">Cancel</button><button type="button" class="sketch-button" data-go="emails-editor" data-sketch-toast="Saved (sample)">Add email</button></div></div>
+    <div class="as_add" data-only="email-add"><label class="sketch-field">New email address<input class="sketch-input" type="email" placeholder="name@example.com" autofocus></label><div class="sketch-row"><span class="sketch-spacer"></span><button type="button" class="sketch-button secondary" data-go="emails-editor">Cancel</button><button type="button" class="sketch-button" data-go="emails-editor" data-done="Email added.">Add email</button></div></div>
     <div class="sketch-row" data-only="emails-editor email-menu"><span class="sketch-spacer"></span><button type="button" class="sketch-button" data-go="idle">Done</button></div>
   </dialog>
 
@@ -285,46 +286,50 @@
   </dialog>
 </template>
 
+<div class="sketch-toast as_toast" data-toast="done" hidden><i data-glyph="done"></i><span role="status"></span></div>
+<div class="sketch-toast as_toast" data-toast="failed" hidden><i data-glyph="failed"></i><span class="sketch-error" role="alert"></span><button type="button" class="sketch-button secondary" data-retry>Retry</button><button type="button" class="sketch-icon-button" aria-label="Close" data-toast-close><i data-icon="close"></i></button></div>
+
+<script>
+  window.sketchGlyphs = {
+    done: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM8 12.5l3 3l5-6',
+    failed: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM9 9l6 6M15 9l-6 6',
+  };
+</script>
 <script src="../../../assets/sketch.js"></script>
 <script>
   const state_sections = [...document.querySelectorAll('[data-state]')];
   const shown_section = () => state_sections.find(section => !section.hidden);
-  const status_words = {saving: 'Saving…', saved: 'Saved', removed: 'Removed', failed: 'Error: Not saved.'};
-  const status_links = {failed: ['retry', 'Retry'], removed: ['undo', 'Undo']};
-  const save_timers = new Map();
+  const toasts = Object.fromEntries([...document.querySelectorAll('.as_toast')].map(toast => [toast.dataset.toast, toast]));
+  const row_name = row => row.querySelector('.as_label b').textContent;
+  let toast_timer = 0, toast_row = null;
 
-  // Draw the save status of one row from its data-status value.
-  function render_status(slot) {
-    const kind = slot.dataset.status || 'idle';
-    slot.replaceChildren();
-    if (kind === 'idle') return;
-    const word = document.createElement('span');
-    if (kind === 'failed') word.className = 'sketch-error';
-    word.textContent = status_words[kind];
-    slot.append(word);
-    if (!status_links[kind]) return;
-    const link = document.createElement('button');
-    link.type = 'button';
-    link.className = 'as_edit';
-    link.dataset[status_links[kind][0]] = '';
-    link.textContent = status_links[kind][1];
-    slot.append(link);
-  }
-  const set_status = (slot, kind) => { slot.dataset.status = kind; render_status(slot); };
-
-  // A change saves at once. The save is a sample and always works, after 700 ms.
-  function start_save(row, done = 'saved') {
-    const slot = row.querySelector('.as_status');
-    clearTimeout(save_timers.get(slot));
-    set_status(slot, 'saving');
-    save_timers.set(slot, setTimeout(() => set_status(slot, done), 700));
+  function hide_toasts() {
+    clearTimeout(toast_timer);
+    Object.values(toasts).forEach(toast => { toast.hidden = true; document.body.append(toast); });
   }
 
-  function set_logo(row, has, done) {
+  function run_toast_clock() {
+    clearTimeout(toast_timer);
+    toast_timer = setTimeout(() => { if (!toasts.done.matches(':hover')) toasts.done.hidden = true; }, 4000);
+  }
+
+  function show_toast(kind, text, row = null) {
+    hide_toasts();
+    const toast = toasts[kind];
+    (shown_section().querySelector('dialog[open]') || document.body).append(toast);
+    toast.querySelector('[role]').textContent = text;
+    toast.hidden = false;
+    toast_row = row;
+    if (kind === 'done') run_toast_clock();
+  }
+  toasts.done.addEventListener('pointerleave', () => { if (!toasts.done.hidden) run_toast_clock(); });
+
+  const after_state = then => addEventListener('hashchange', () => setTimeout(then), {once: true});
+
+  function set_logo(row, has) {
     row.dataset.logo = has ? 'set' : 'none';
     const zone = row.querySelector('.av-zone');
     zone.ariaLabel = zone.title = has ? 'Change logo' : 'Upload logo';
-    if (done) start_save(row, done);
   }
 
   function open_logo_window(row) {
@@ -338,13 +343,13 @@
   }
 
   function take_logo() {
-    const back = shown_section().dataset.back;
+    const back = document.querySelector('section[data-state="logo-upload"]').dataset.back;
     const row = document.querySelector(`section[data-state="${back}"] [data-row="logo"]`);
-    set_logo(row, true, 'saved');
+    set_logo(row, true);
+    after_state(() => show_toast('done', 'Logo updated.', row));
     location.hash = back;
   }
 
-  // Copy the template into each state that names one, and set the status and the value of the row that the state names.
   state_sections.forEach(section => {
     const state = section.dataset.state;
     section.innerHTML = document.getElementById(section.dataset.template).innerHTML.replaceAll('___state__', '_' + state);
@@ -352,13 +357,20 @@
     section.querySelectorAll('[data-open-in]').forEach(layer => { if (layer.dataset.openIn.split(' ').includes(state)) layer.setAttribute('data-open', ''); else if (layer.matches('dialog')) layer.remove(); else layer.removeAttribute('data-open-in'); });
     const row = section.querySelector(`[data-row="${section.dataset.row}"]`);
     if (row) {
-      row.querySelector('.as_status').dataset.status = section.dataset.status || 'idle';
       const target = row.querySelector('input.sketch-input, .as_value');
       if (section.dataset.logo) set_logo(row, section.dataset.logo === 'set');
       if (section.dataset.value && target) { if (target.matches('input')) target.value = section.dataset.value; else target.textContent = section.dataset.value; }
     }
-    section.querySelectorAll('.as_status').forEach(render_status);
   });
+
+  function open_state_toast() {
+    const section = shown_section();
+    Object.values(toasts).forEach(toast => { if (!section.contains(toast)) document.body.append(toast); });
+    const row = section.querySelector(`[data-row="${section.dataset.row}"]`);
+    const says = {saved: () => `${row_name(row)} updated.`, failed: () => `${row_name(row)} was not saved.`, 'logo-removed': () => 'Logo removed.'}[section.dataset.state];
+    if (says) show_toast(section.dataset.toast, says(), row);
+    else if (!toasts.failed.hidden) hide_toasts();
+  }
 
   // A control with data-go opens a state. A layer that the kit closes in place sends the sketch to the state in data-back.
   function sync_address() {
@@ -368,11 +380,10 @@
     if (closed) location.hash = section.dataset.back;
   }
   document.addEventListener('click', event => {
-    const retry = event.target.closest('[data-retry]');
-    if (retry) { start_save(retry.closest('.as_row')); return; }
+    if (event.target.closest('[data-retry]')) { show_toast('done', `${row_name(toast_row)} updated.`, toast_row); toast_row.querySelector('button').focus(); return; }
+    if (event.target.closest('[data-toast-close]')) { hide_toasts(); toast_row?.querySelector('button').focus(); return; }
     const logo_row = event.target.closest('[data-row="logo"]');
-    const logo_act = event.target.closest('[data-remove], [data-undo]');
-    if (logo_act) { set_logo(logo_row, logo_act.matches('[data-undo]'), logo_act.matches('[data-undo]') ? 'saved' : 'removed'); logo_row.querySelector('.av-zone').focus(); return; }
+    if (event.target.closest('[data-remove]')) { set_logo(logo_row, false); logo_row.querySelector('.av-zone').focus(); show_toast('done', 'Logo removed.', logo_row); return; }
     if (event.target.closest('[data-logo-browse]')) { event.target.closest('dialog').querySelector('[data-logo-file]').click(); return; }
     const opener = event.target.closest('[data-go]');
     if (opener?.dataset.go === 'logo-upload') open_logo_window(logo_row);
@@ -384,12 +395,15 @@
     }
     if (opener && opener.dataset.go !== shown_section().dataset.state) {
       location.hash = opener.dataset.go;
-      // Update closes its window, and the row that it names starts to save, in view.
       const saved_row = opener.dataset.saveRow && document.querySelector(`section[data-state="idle"] [data-row="${opener.dataset.saveRow}"]`);
-      if (saved_row) { start_save(saved_row); addEventListener('hashchange', () => setTimeout(() => saved_row.scrollIntoView({block: 'center'})), {once: true}); }
+      if (saved_row) after_state(() => { saved_row.scrollIntoView({block: 'center'}); show_toast('done', `${row_name(saved_row)} updated.`, saved_row); });
+      else if (opener.dataset.done) after_state(() => show_toast('done', opener.dataset.done));
     } else sync_address();
   });
-  document.addEventListener('keydown', sync_address);
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && event.target.closest('.as_toast')) toast_row?.querySelector('button').focus();
+    sync_address();
+  });
   document.addEventListener('close', sync_address, true);
   // A theme card applies at once: the Theme row behind the window and the row of the page show the new value and save.
   document.addEventListener('change', event => {
@@ -398,8 +412,7 @@
     if (!card) return;
     document.querySelectorAll('[data-row="theme"] .as_value').forEach(value => { value.textContent = card.value; });
     document.querySelectorAll('.mode_card > input').forEach(other => { other.checked = other.value === card.value; });
-    start_save(document.querySelector('section[data-state="idle"] [data-row="theme"]'));
-    start_save(card.closest('section').querySelector('[data-row="theme"]'));
+    show_toast('done', 'Theme updated.');
   });
   const logo_zone = () => shown_section().querySelector('.um-zone');
   document.addEventListener('dragover', event => {
@@ -430,5 +443,7 @@
     if (was === 'logo-upload') setTimeout(() => shown_section().querySelector('[data-row="logo"] .av-zone').focus());
   });
   addEventListener('hashchange', reveal_layer);
+  addEventListener('hashchange', open_state_toast);
   reveal_layer();
+  open_state_toast();
 </script>

@@ -1,7 +1,8 @@
 """Browser checks of the Logo row of the per-section save settings, in the headless Chromium of Playwright.
 
 The logo is the control, as the avatar of profile/avatar-upload. A click opens the pick step of
-data/image-upload-modal, and the x removes the logo with "Removed" and "Undo".
+data/image-upload-modal, and the x removes the logo at once. Each save shows a kit toast that names the
+change, and a refused save shows an error toast with Retry.
 The pattern and the template draw the same page, so each check runs on both files.
 
 By default, the checks run on a phone in portrait and in landscape. With UI_FULL=1, they also run
@@ -109,7 +110,10 @@ class PerSectionSaveLogoBrowserTest(unittest.TestCase):
                     expect(logo).to_be_focused()
                     self.assert_steady(page)
 
-    def test_the_x_removes_the_logo_and_undo_puts_it_back(self):
+    def toast(self, page, kind="done"):
+        return page.locator(f'.as_toast[data-toast="{kind}"]')
+
+    def test_the_x_removes_the_logo_and_a_toast_says_so(self):
         for name, options in self.targets():
             for kind, url in FILES.items():
                 with self.subTest(target=name, file=kind):
@@ -118,12 +122,89 @@ class PerSectionSaveLogoBrowserTest(unittest.TestCase):
                     row.get_by_role("button", name="Remove logo").click()
                     expect(row.get_by_role("button", name="Upload logo")).to_be_focused()
                     expect(row.get_by_role("button", name="Remove logo")).to_be_hidden()
-                    expect(row.get_by_role("status")).to_have_text("RemovedUndo")
-                    row.get_by_role("button", name="Undo").click()
-                    expect(row.get_by_role("button", name="Change logo")).to_be_focused()
-                    expect(row.get_by_role("button", name="Remove logo")).to_be_visible()
-                    expect(row.get_by_role("status")).to_have_text("Saved")
+                    expect(self.toast(page).get_by_role("status")).to_have_text("Logo removed.")
+                    expect(page.get_by_role("button", name="Undo")).to_have_count(0)
+                    expect(page.locator("section:not([hidden]) main")).not_to_contain_text("Removed")
                     self.assert_steady(page)
+
+    def test_the_glyphs_show_on_hover_and_focus_or_always_on_touch(self):
+        for name, options in self.targets():
+            for kind, url in FILES.items():
+                for state, glyph in (("no-logo", ".av-add"), ("idle", ".av-badge")):
+                    with self.subTest(target=name, file=kind, state=state):
+                        page = self.open(url, state, options)
+                        row = self.row(page, state)
+                        zone, mark = row.locator(".av-zone"), row.locator(glyph)
+                        zone.scroll_into_view_if_needed()
+                        page.mouse.move(0, 0)
+                        if page.evaluate("matchMedia('(hover: none)').matches"):
+                            expect(mark).to_be_visible()
+                            continue
+                        expect(mark).to_be_hidden()
+                        zone.hover()
+                        expect(mark).to_be_visible()
+                        page.mouse.move(0, 0)
+                        expect(mark).to_be_hidden()
+                        zone.focus()
+                        page.keyboard.press("Shift+Tab")
+                        page.keyboard.press("Tab")
+                        expect(zone).to_be_focused()
+                        expect(mark).to_be_visible()
+                        self.assert_steady(page)
+
+    def test_update_shows_a_toast_that_names_the_change(self):
+        for name, options in self.targets():
+            for kind, url in FILES.items():
+                with self.subTest(target=name, file=kind):
+                    page = self.open(url, "name-editor", options)
+                    page.locator('section[data-state="name-editor"]').get_by_role("button", name="Update").click()
+                    expect(page).to_have_url(f"{url}#idle")
+                    expect(self.toast(page).get_by_role("status")).to_have_text("Display name updated.")
+                    main = page.locator('section[data-state="idle"] main')
+                    for word in ("Saving", "Saved"):
+                        expect(main).not_to_contain_text(word)
+                    self.assert_steady(page)
+
+    def test_a_theme_pick_shows_its_toast_over_the_window(self):
+        for kind, url in FILES.items():
+            with self.subTest(file=kind):
+                page = self.open(url, "theme-editor")
+                dialog = page.locator('section[data-state="theme-editor"] dialog')
+                dialog.get_by_role("radio", name="Dark").click()
+                expect(dialog.locator(".as_toast").get_by_role("status")).to_have_text("Theme updated.")
+                expect(self.toast(page)).to_be_visible()
+
+    def test_a_refused_save_shows_an_error_toast_with_retry(self):
+        for name, options in self.targets():
+            for kind, url in FILES.items():
+                with self.subTest(target=name, file=kind):
+                    page = self.open(url, "failed", options)
+                    row = page.locator('section[data-state="failed"] [data-row="name"]')
+                    expect(row.locator(".as_value")).to_have_text("Sam Rivera")
+                    expect(row).not_to_contain_text("Error")
+                    failed = self.toast(page, "failed")
+                    expect(failed.get_by_role("alert")).to_have_text("Display name was not saved.")
+                    box = failed.bounding_box()
+                    failed.get_by_role("button", name="Retry").focus()
+                    after = failed.bounding_box()
+                    self.assertLessEqual(max(abs(box[k] - after[k]) for k in box), 1)
+                    failed.get_by_role("button", name="Retry").click()
+                    expect(failed).to_be_hidden()
+                    expect(self.toast(page).get_by_role("status")).to_have_text("Display name updated.")
+                    expect(row.get_by_role("button", name="Edit")).to_be_focused()
+                    expect(row.locator(".as_value")).to_have_text("Sam Rivera")
+                    self.assert_steady(page)
+
+    def test_escape_closes_the_error_toast_and_keeps_the_focus_on_the_row(self):
+        for kind, url in FILES.items():
+            with self.subTest(file=kind):
+                page = self.open(url, "failed")
+                failed = self.toast(page, "failed")
+                failed.get_by_role("button", name="Retry").focus()
+                page.keyboard.press("Escape")
+                expect(failed).to_be_hidden()
+                expect(page.locator('section[data-state="failed"] [data-row="name"]').get_by_role("button", name="Edit")).to_be_focused()
+                expect(page).to_have_url(f"{url}#failed")
 
     def test_an_empty_row_opens_upload_and_cancel_goes_back(self):
         for kind, url in FILES.items():
@@ -138,19 +219,20 @@ class PerSectionSaveLogoBrowserTest(unittest.TestCase):
                 expect(page).to_have_url(f"{url}#no-logo")
                 expect(row.get_by_role("button", name="Upload logo")).to_be_focused()
 
-    def test_a_chosen_file_sets_the_logo_and_saves_the_row(self):
+    def test_a_chosen_file_sets_the_logo_and_a_toast_says_so(self):
         for kind, url in FILES.items():
             with self.subTest(file=kind):
                 page = self.open(url, "logo-removed")
                 row = self.row(page, "logo-removed")
-                expect(row.get_by_role("status")).to_have_text("RemovedUndo")
+                expect(self.toast(page).get_by_role("status")).to_have_text("Logo removed.")
                 row.get_by_role("button", name="Upload logo").click()
+                expect(page.locator('section[data-state="logo-upload"] dialog').get_by_role("heading", name="Upload logo")).to_be_visible()
                 page.locator('section[data-state="logo-upload"] [data-logo-file]').set_input_files(
                     files=[{"name": "harbor-logo.png", "mimeType": "image/png", "buffer": b"\x89PNG"}]
                 )
                 expect(page).to_have_url(f"{url}#logo-removed")
                 expect(row.get_by_role("button", name="Change logo")).to_be_focused()
-                expect(row.get_by_role("status")).to_have_text("Saved")
+                expect(self.toast(page).get_by_role("status")).to_have_text("Logo updated.")
 
 
 if __name__ == "__main__":
