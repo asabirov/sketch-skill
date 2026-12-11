@@ -15,7 +15,7 @@ Each other change is immediate. No value in this file is a design-system token.
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Edit profile</title>
-<style data-sketch-kit="0.28.0">
+<style data-sketch-kit="0.31.0">
 /* One black marker on bare paper. Scoped foundation for disposable review prototypes.
    There is one ink; everything quieter is that ink thinned. A fill is only ever that ink or the
    page, so a drawn frame sits on the page rather than around a card of some other colour. A
@@ -149,15 +149,28 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 [data-sketch] .sketch-menu-group-label { padding: 12px 12px 4px; font-weight: 600; }
 [data-sketch] .sketch-menu-group[aria-disabled="true"] > .sketch-menu-group-label { color: var(--sketch-muted); cursor: not-allowed; }
 [data-sketch] .sketch-menu-item[aria-selected="true"] { background: var(--sketch-wash); font-weight: 600; }
-/* A native dialog arrives with a filled box and a dark backdrop; both are taken back. */
 [data-sketch] .sketch-dialog { inset: 0; width: min(480px, calc(100vw - 32px)); height: fit-content; margin: auto; padding: 24px; }
 [data-sketch] .sketch-dialog[open] { display: grid; gap: 16px; }
-[data-sketch] .sketch-dialog::backdrop { background: color-mix(in srgb, var(--sketch-page) 72%, transparent); }
+[data-sketch] .sketch-dialog h2 { margin: 0; font-size: 20px; }
+[data-sketch] .sketch-dialog:focus-visible { outline: 0; }
+[data-sketch] .sketch-dialog::backdrop { background: color-mix(in srgb, var(--sketch-ink) 40%, transparent); }
+html[data-theme="dark"] [data-sketch] .sketch-dialog::backdrop { background: color-mix(in srgb, var(--sketch-page) 80%, transparent); }
+@media (max-width: 600px) {
+  [data-sketch] dialog.sketch-dialog:is([open], .sketch-dialog-moves) {
+    inset: auto 0 0; width: 100%; max-width: none; max-height: 100dvh; margin: 0; overflow-y: auto; background: var(--sketch-page);
+    padding: 16px 16px calc(20px + env(safe-area-inset-bottom));
+    border: var(--sketch-stroke) solid var(--sketch-ink); border-bottom: 0; border-radius: 24px 20px 0 0 / 20px 24px 0 0;
+  }
+  [data-sketch] dialog.sketch-dialog:is([open], .sketch-dialog-moves) > .sketch-outline { display: none; }
+}
 [data-sketch] .sketch-toast { left: 50%; bottom: 24px; transform: translateX(-50%); max-width: calc(100vw - 32px); padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
 
 /* Icons: one line set drawn with the marker. Write <i data-icon="close"></i>. */
-/* An icon in a line of words sits on the middle of the words. */
+/* An icon alone keeps 20px. An icon in a line of words matches the text size and sits on the middle of the words. */
 [data-sketch] .sketch-icon { vertical-align: middle; width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+[data-sketch] :is(a, button, li):not([aria-label]) .sketch-icon { width: 1em; height: 1em; }
+/* The shell tab bar keeps 20px icons. */
+[data-sketch] .sketch-shell > .sketch-nav .sketch-icon { width: 20px; height: 20px; }
 [data-sketch] .sketch-icon-button {
   display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; flex: none;
   background: none; border: 0; border-radius: var(--sketch-wobble); cursor: pointer; touch-action: manipulation;
@@ -358,6 +371,22 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
   [data-sketch] .sketch-motion-move-out { animation: sketch-motion-move-out var(--sketch-motion-move-out-duration) var(--sketch-motion-move-out-easing) both; }
   [data-sketch] .sketch-motion-layout { animation: sketch-motion-layout var(--sketch-motion-layout-duration) var(--sketch-motion-layout-easing) both; }
   [data-sketch] .sketch-motion-push { animation: sketch-motion-push var(--sketch-motion-push-duration) var(--sketch-motion-push-easing) both; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-sketch] dialog.sketch-dialog-moves, [data-sketch] dialog.sketch-dialog-moves::backdrop {
+    transition: opacity 150ms var(--sketch-motion-close-easing), translate 150ms var(--sketch-motion-close-easing), display 150ms allow-discrete, overlay 150ms allow-discrete;
+  }
+  [data-sketch] dialog.sketch-dialog-moves[open], [data-sketch] dialog.sketch-dialog-moves[open]::backdrop { transition-duration: 200ms; transition-timing-function: var(--sketch-motion-open-easing); }
+  [data-sketch] dialog.sketch-dialog-moves:not([open]), [data-sketch] dialog.sketch-dialog-moves:not([open])::backdrop { opacity: 0; }
+  [data-sketch] dialog.sketch-dialog-moves:not([open]) { translate: 0 8px; }
+  @starting-style {
+    [data-sketch] dialog.sketch-dialog-moves[open], [data-sketch] dialog.sketch-dialog-moves[open]::backdrop { opacity: 0; }
+    [data-sketch] dialog.sketch-dialog-moves[open] { translate: 0 8px; }
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 600px) {
+  [data-sketch] dialog.sketch-dialog-moves:not([open]) { translate: 0 100%; }
+  @starting-style { [data-sketch] dialog.sketch-dialog-moves[open] { translate: 0 100%; } }
 }
 /* With reduced motion, the three exit motions end at once: the element is gone. */
 @media (prefers-reduced-motion: reduce) {
@@ -639,7 +668,7 @@ html:has([data-sketch]) { scroll-padding-bottom: 96px; }
 [data-sketch] .pp-save { margin-bottom: 72px; }
 [data-sketch] .pp-save .sketch-error { flex-basis: 100%; margin: 0; }
 /* The crop dialog of the photo. Measured: opacity in 100 ms, ease. */
-[data-sketch] .av-dialog[open] { animation: av-fade-in 100ms ease; width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 16px); overflow-y: auto; grid-auto-rows: max-content; padding: 20px; }
+[data-sketch] .av-dialog[open] { animation: av-fade-in 100ms ease; width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 16px); overflow-y: auto; grid-auto-rows: max-content; }
 [data-sketch] .av-dialog[open]::backdrop { animation: av-fade-in 100ms ease; }
 [data-sketch] .av-dialog.av-closing, [data-sketch] .av-dialog.av-closing::backdrop { animation: av-fade-out 100ms ease forwards; }
 @keyframes av-fade-in { from { opacity: 0; } }
@@ -663,7 +692,7 @@ html:has([data-sketch]) { scroll-padding-bottom: 96px; }
 [data-sketch] .av-dialog[open], [data-sketch] .av-dialog[open]::backdrop, [data-sketch] .av-dialog.av-closing, [data-sketch] .av-dialog.av-closing::backdrop { animation: none; }
 }
 @media (max-height: 500px) {
-[data-sketch] .av-dialog[open] { gap: 8px; padding: 14px; }
+[data-sketch] .av-dialog[open] { gap: 8px; }
 [data-sketch] .av-stage { height: max(120px, calc(100dvh - 250px)); }
 }
 @media (max-width: 600px) {
@@ -672,7 +701,7 @@ html:has([data-sketch]) { scroll-padding-bottom: 96px; }
 [data-sketch] .pp-cover-empty { padding-bottom: 8px; }
 [data-sketch] .pp-cover-empty .pp-hint { display: none; }
 [data-sketch] .pp-mark span, [data-sketch] .pp-wide-only { display: none; }
-[data-sketch] .av-dialog[open] { padding: 16px; gap: 12px; }
+[data-sketch] .av-dialog[open] { gap: 12px; }
 }
 </style>
 <body data-sketch>
@@ -698,7 +727,7 @@ html:has([data-sketch]) { scroll-padding-bottom: 96px; }
 </main>
 <input id="pp-cover-input" type="file" accept="image/png,image/jpeg,image/webp" hidden aria-label="Choose a header image">
 <input id="pp-photo-input" type="file" accept="image/png,image/jpeg,image/webp" hidden aria-label="Choose a photo">
-<script data-sketch-kit="0.28.0">
+<script data-sketch-kit="0.31.0">
 /* Local-only presentation helper. Load after markup; no network requests. */
 (() => {
   const page = document.querySelector('[data-sketch]');
@@ -870,6 +899,7 @@ html:has([data-sketch]) { scroll-padding-bottom: 96px; }
   const showDialog = (dialog, opener) => {
     if (dialog.open) return;
     /* Focus goes back to something that stays visible: the trigger of a menu that held the opener. */
+    dialog.classList.toggle('sketch-dialog-moves', !!opener);
     opener = opener || page.querySelector(`[data-sketch-open="${dialog.id}"]`);
     dialog.sketchOpener = open?.layer.contains(opener) ? open.trigger : opener;
     dialog.showModal();

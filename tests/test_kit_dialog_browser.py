@@ -15,6 +15,38 @@ SHEETS = (
     ((ROOT / "patterns" / "settings" / "settings" / "sketch.html").as_uri(), "sign-out-confirm", "fw_confirm"),
     ((ROOT / "templates" / "menu" / "command-palette" / "sketch.html").as_uri(), "palette", "palette"),
 )
+LIBRARY = tuple((ROOT / path).as_uri() + "#" + state for path, state in (
+    ("patterns/data/edit-dialog/sketch.html", "open"),
+    ("patterns/settings/recovery-codes/sketch.html", "replace-confirm"),
+    ("patterns/settings/notification-settings/sketch-by-group.html", "by-group-group-edit"),
+    ("patterns/settings/members-list/sketch.html", "invite"),
+    ("patterns/settings/members-list/sketch.html", "remove"),
+    ("patterns/account/step-up-check/sketch.html", "code"),
+    ("patterns/onboarding/explainer-dialog/sketch.html", "dialog-open"),
+    ("patterns/profile/avatar-upload/sketch.html", "crop"),
+    ("patterns/onboarding/first-steps-checklist/sketch.html", "task-dialog"),
+))
+OPEN_DIALOG = """() => {
+  const dialog = document.querySelector('dialog.sketch-dialog[open]');
+  const box = dialog.getBoundingClientRect();
+  const style = getComputedStyle(dialog);
+  const heading = dialog.querySelector('h2');
+  const text = dialog.querySelector(':scope > .text');
+  const inner = text ? getComputedStyle(text) : null;
+  const pad = side => parseFloat(style['padding' + side]) + (inner ? parseFloat(inner['padding' + side]) : 0);
+  const buttons = [...dialog.querySelectorAll('.sketch-button')].filter(button => button.checkVisibility({ visibilityProperty: true, opacityProperty: true }));
+  const foot = buttons.at(-1).getBoundingClientRect();
+  const row = buttons.filter(button => button.parentElement === buttons.at(-1).parentElement);
+  return {
+    padding: [pad('Top'), pad('Right'), pad('Left')],
+    under_foot: Math.round(box.bottom - foot.bottom),
+    foot_right: Math.round(text ? text.getBoundingClientRect().right - parseFloat(inner.paddingRight) - foot.right : box.right - parseFloat(style.borderRightWidth) - parseFloat(style.paddingRight) - foot.right),
+    foot_rows: new Set(row.map(button => Math.round(button.getBoundingClientRect().top))).size,
+    main_last: row.length < 2 || !buttons.at(-1).classList.contains('secondary'),
+    title: heading && [getComputedStyle(heading).fontSize, getComputedStyle(heading).fontWeight],
+    radius: style.borderTopLeftRadius,
+  };
+}"""
 REQUIRED = os.environ.get("REQUIRE_BROWSER_TESTS") == "1"
 PHONE = [(390, 844), (844, 390)]
 SIZES = [(390, 844), (844, 390), (820, 1180), (1280, 800), (1920, 1080), (360, 800), (466, 678), (984, 1016), (1536, 864), (2560, 1440)]
@@ -111,6 +143,32 @@ class KitDialogBrowserTest(unittest.TestCase):
                 self.assertFalse(dialog["outline_shown"])
                 self.assertEqual(dialog["backdrop"], INK_40)
                 self.assertFalse(dialog["sideways"])
+
+    def test_each_library_dialog_has_the_same_padding_title_and_foot(self):
+        for url in LIBRARY:
+            for width, height, side, under in ((390, 844, 16, 20), (1280, 800, 24, 24)):
+                with self.subTest(url=url.rsplit("/", 2)[-2:], width=width):
+                    context = self.browser.new_context(viewport={"width": width, "height": height}, reduced_motion="reduce")
+                    self.addCleanup(context.close)
+                    page = context.new_page()
+                    page.goto(url)
+                    page.wait_for_function("() => document.querySelector('dialog.sketch-dialog[open]')")
+                    dialog = page.evaluate(OPEN_DIALOG)
+                    self.assertEqual(dialog["padding"], [side, side, side])
+                    self.assertEqual(dialog["under_foot"], under)
+                    self.assertEqual(dialog["foot_right"], 0)
+                    self.assertEqual(dialog["foot_rows"], 1)
+                    self.assertTrue(dialog["main_last"])
+                    self.assertIn(dialog["title"], (None, ["20px", "700"]))
+                    if width == 390:
+                        self.assertEqual(dialog["radius"], "24px 20px")
+
+    def test_the_dialog_box_shows_no_focus_ring_of_its_own(self):
+        page = self.open("palette", url=SHEETS[2][0])
+        page.wait_for_function("() => document.getElementById('palette').open")
+        page.keyboard.press("Tab")
+        page.evaluate("() => document.getElementById('palette').focus()")
+        self.assertEqual(page.evaluate("() => getComputedStyle(document.getElementById('palette')).outlineStyle"), "none")
 
     def test_the_dark_backdrop_dims_with_the_page(self):
         page = self.open("open", theme="dark")
