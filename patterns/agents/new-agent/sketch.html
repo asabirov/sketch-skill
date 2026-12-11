@@ -3,7 +3,7 @@
   Best for: an app where a person makes a new agent and gives it an avatar that tells it apart from the other agents.
   Row opens: no rows. Create opens the page of the new agent. The sketch shows the new agent above the list in place of the page.
   Related: The variation with initials draws the avatar from the initials of the name. The variation with a picture uses a picture as the avatar. navigation/bottom-sheet draws the sheet. communication/messenger draws the list.
-  All screen sizes: below 600 px, the form is a sheet that rises from the bottom of the screen. From 600 px, the form is a dialog in the centre of the screen, with no grab handle.
+  All screen sizes: up to 600 px, the form is a sheet that rises from the bottom of the screen. From 601 px, the form is a dialog in the centre of the screen, with no grab handle.
   One flow: the address names the state, and the page script draws the page and the form for that state.
   Transition values, from transitions.json:
   - The scrim shows and goes in 120 ms. The sheet rises in 300 ms. The dialog shows with the kit motion open.
@@ -41,26 +41,26 @@
   [data-sketch] .create_body > :is(.create_avatar, .create_photo, .sketch-button) { justify-self: center; }
   [data-sketch] .create_body .sketch-error { margin: -8px 0 0; }
   [data-sketch] .create_body [aria-invalid="true"] { border-width: calc(var(--sketch-stroke) * 2); }
-  [data-sketch] .create_foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 24px 16px; border-top: var(--sketch-stroke) solid var(--sketch-muted); }
+  [data-sketch] .create_foot { display: flex; align-items: center; justify-content: end; gap: 8px; padding: 12px 24px 24px; border-top: var(--sketch-stroke) solid var(--sketch-muted); }
   /* Create is quiet until the form has a name. */
   [data-sketch] .create_dialog .create_submit:disabled { opacity: 1; background-color: var(--sketch-wash); border-color: transparent; color: var(--sketch-muted); }
-  /* From 600 px the dialog has a fixed distance from the top, so the form does not jump when the error line shows. */
-  @media (min-width: 600px) { [data-sketch] .create_dialog.sketch-dialog { --create_top: clamp(24px, 10vh, 96px); max-height: calc(100dvh - var(--create_top) - 24px); margin-block: var(--create_top) auto; } }
-  /* Below 600 px the dialog is a sheet: it has the full width, it stands on the bottom of the screen, and its head has a grab handle. */
-  @media (max-width: 599px) {
+  /* From 601 px the dialog has a fixed distance from the top, so the form does not jump when the error line shows. */
+  @media (min-width: 601px) { [data-sketch] .create_dialog.sketch-dialog { --create_top: clamp(24px, 10vh, 96px); max-height: calc(100dvh - var(--create_top) - 24px); margin-block: var(--create_top) auto; } }
+  /* Up to 600 px the dialog is a sheet: it has the full width, it stands on the bottom of the screen, and its head has a grab handle. */
+  @media (max-width: 600px) {
     [data-sketch] .create_dialog.sketch-dialog { inset: auto 0 0; box-sizing: border-box; width: 100%; max-width: none; margin: 0; background: var(--sketch-page); border: var(--sketch-stroke) solid var(--sketch-ink); border-bottom: 0; border-radius: 24px 20px 0 0 / 20px 24px 0 0; }
     [data-sketch] .create_dialog > .sketch-outline { display: none; }
     [data-sketch] .create_head { padding: 0 8px 4px 16px; touch-action: none; }
     [data-sketch] .create_grab { display: block; grid-column: 1 / -1; justify-self: center; width: 36px; height: 4px; margin: 8px 0 4px; border-radius: 2px; background: var(--sketch-ink); }
     [data-sketch] .create_body { padding-inline: 16px; }
-    [data-sketch] .create_foot { padding-inline: 16px; }
+    [data-sketch] .create_foot { padding: 12px 16px calc(20px + env(safe-area-inset-bottom)); }
   }
   /* Each motion value below comes from transitions.json. */
   @media (prefers-reduced-motion: no-preference) {
     [data-sketch] .create_scrim.enter { animation: scrim-enter 120ms cubic-bezier(0.23, 1, 0.32, 1); }
     [data-sketch] .create_scrim.exit { animation: scrim-exit 120ms cubic-bezier(0.23, 1, 0.32, 1) forwards; }
     [data-sketch] .create_dialog.enter { animation: sketch-motion-open var(--sketch-motion-open-duration) var(--sketch-motion-open-easing); }
-    @media (max-width: 599px) {
+    @media (max-width: 600px) {
       [data-sketch] .create_dialog.enter { animation: directory-enter 300ms cubic-bezier(0.23, 1, 0.32, 1); }
       [data-sketch] .create_dialog.settle { transition: transform var(--sketch-motion-move-in-duration) var(--sketch-motion-move-in-easing); }
     }
@@ -123,7 +123,7 @@
   <div class="sketch-placeholder pattern_part"><b>Agent list</b><span>Pattern: communication/messenger</span></div>
 </main>
 
-<!-- The form. Below 600 px it is a sheet at the bottom of the screen. From 600 px it is a dialog in the centre. -->
+<!-- The form. Up to 600 px it is a sheet at the bottom of the screen. From 601 px it is a dialog in the centre. -->
 <div class="create_scrim" data-close hidden></div>
 <div class="sketch-dialog create_dialog" id="create_dialog" role="dialog" aria-modal="true" aria-labelledby="create_title" hidden>
   <form class="create_form" novalidate>
@@ -155,7 +155,7 @@
   const states = markers.map(marker => marker.dataset.state);
   const safe = text => String(text).replace(/[&<>"]/g, sign => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[sign]));
   const name_field = part('name'), opener = document.querySelector('[data-new-agent]');
-  const phone = matchMedia('(max-width: 599px)'), reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const phone = matchMedia('(max-width: 600px)'), reduced = matchMedia('(prefers-reduced-motion: reduce)');
   // The names that the agent list has. The list is a part of another pattern, so the sketch keeps the names here.
   const used = ['Garden club', 'Weekend market'];
   const shapes = ['Circle', 'Square', 'Diamond', 'Hexagon', 'Octagon', 'Shield', 'Cross', 'Triangle', 'Leaf', 'Star'];
