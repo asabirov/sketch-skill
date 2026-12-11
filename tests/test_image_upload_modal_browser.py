@@ -141,7 +141,7 @@ class ImageUploadModalBrowserTest(unittest.TestCase):
                 expect(dialog).to_have_accessible_description("Use an image of at least 256 × 256 pixels.")
                 zone = page.get_by_role("button", name="New logo Drag and drop here or click to upload")
                 expect(zone).to_be_focused()
-                expect(zone).to_have_accessible_description("PNG, JPG or WebP, up to 10 MB")
+                expect(zone).to_have_accessible_name("New logo Drag and drop here or click to upload PNG, JPG or WebP, up to 10 MB")
                 expect(page.get_by_role("button", name="Cancel")).to_be_visible()
                 self.check(page)
                 pick_box = page.locator("dialog[open]").bounding_box()
