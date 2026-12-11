@@ -128,13 +128,14 @@ class ImageUploadModalBrowserTest(unittest.TestCase):
                 opener_box = opener.bounding_box()
                 opener.click()
                 expect(page.get_by_role("dialog", name="Upload logo")).to_be_visible()
-                expect(page.get_by_role("button", name="Choose file")).to_be_focused()
+                expect(page.get_by_role("dialog", name="Upload logo")).to_have_class("sketch-dialog sketch-motion-open")
+                expect(page.get_by_role("button", name="Choose an image", exact=True)).to_be_focused()
                 box = page.locator("dialog[open]").bounding_box()
                 self.check(page, box)
 
                 self.pick(page, "notes.pdf", "application/pdf", 10)
                 expect(page.get_by_role("alert")).to_have_text("Error: notes.pdf is not a PNG, JPG or WebP image.")
-                expect(page.get_by_role("button", name="Choose another file")).to_be_focused()
+                expect(page.get_by_role("button", name="Choose an image", exact=True)).to_be_focused()
                 self.check(page, box)
 
                 self.pick(page, "team-photo-raw.png", "image/png", 11 * MB)
@@ -146,7 +147,7 @@ class ImageUploadModalBrowserTest(unittest.TestCase):
                 self.check(page, box)
                 page.get_by_role("slider", name="Zoom").fill("1.8")
                 expect(page.locator("[data-zoom-words]")).to_have_text("1.8×")
-                image = page.locator(".um-stage-image")
+                image = page.locator(".av-stage-photo")
                 before = image.get_attribute("viewBox")
                 page.get_by_role("application").press("ArrowLeft")
                 self.assertNotEqual(image.get_attribute("viewBox"), before)
@@ -191,10 +192,10 @@ class ImageUploadModalBrowserTest(unittest.TestCase):
                 self.check_cover(page)
                 self.assertIn("The upload failed", retry.evaluate("button => document.getElementById(button.getAttribute('aria-describedby')).textContent"))
                 box = page.locator("dialog[open]").bounding_box()
-                view = page.locator(".um-stage-image").get_attribute("viewBox")
+                view = page.locator(".av-stage-photo").get_attribute("viewBox")
                 retry.click()
                 expect(page.get_by_role("progressbar")).to_be_visible()
-                self.assertEqual(page.locator(".um-stage-image").get_attribute("viewBox"), view)
+                self.assertEqual(page.locator(".av-stage-photo").get_attribute("viewBox"), view)
                 self.check(page, box)
 
     def test_a_drop_outside_the_modal_opens_no_file(self):
@@ -208,7 +209,7 @@ class ImageUploadModalBrowserTest(unittest.TestCase):
         }"""
         self.assertTrue(page.evaluate(drop, "h1"))
         self.assertTrue(page.url.endswith("#pick"))
-        self.assertTrue(page.evaluate(drop, ".um-zone"))
+        self.assertTrue(page.evaluate(drop, ".ff-zone"))
         expect(page.get_by_role("alert")).to_have_text("Error: notes.pdf is not a PNG, JPG or WebP image.")
         self.check(page)
 
