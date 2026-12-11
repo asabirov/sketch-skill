@@ -312,6 +312,14 @@ class ImageUploadModalBrowserTest(unittest.TestCase):
                 expect(page.get_by_role("button", name="Upload logo")).to_be_focused()
                 self.check(page)
 
+    def test_a_new_file_cancels_a_pending_remove(self):
+        page = self.open({"viewport": {"width": 390, "height": 844}}, "remove-pending")
+        self.pick(page, "new-logo.png", "image/png", 1000)
+        page.get_by_role("button", name="Replace image").click()
+        expect(page.locator("dialog[open] .um-name")).to_have_text("team-logo.png")
+        expect(page.get_by_role("button", name="Remove")).to_be_visible()
+        expect(page.get_by_role("button", name="Save", exact=True)).to_be_disabled()
+
     def test_replace_image_goes_back_to_the_pick_step(self):
         page = self.open({"viewport": {"width": 390, "height": 844}}, "edit")
         page.get_by_role("button", name="Replace image").click()
