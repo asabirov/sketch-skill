@@ -70,7 +70,11 @@ class ImageUploadModalBrowserTest(unittest.TestCase):
         page.goto(f"{MODAL}#{state}")
         return page
 
+    def settle(self, page):
+        page.wait_for_function("() => !document.getAnimations().some(motion => motion.effect.target?.matches('dialog'))")
+
     def check(self, page, dialog_box=None):
+        self.settle(page)
         facts = page.evaluate("""() => ({
             sideways: document.documentElement.scrollWidth > innerWidth,
             cls: window.um_cls,
@@ -88,6 +92,7 @@ class ImageUploadModalBrowserTest(unittest.TestCase):
         self.assertEqual(self.errors, [])
 
     def check_cover(self, page):
+        self.settle(page)
         facts = page.evaluate("""() => {
             const dialog = document.querySelector('dialog[open]');
             const style = getComputedStyle(dialog);
@@ -99,14 +104,14 @@ class ImageUploadModalBrowserTest(unittest.TestCase):
                 ink: getComputedStyle(document.body).color,
                 fill: getComputedStyle(outline).display === 'none' ? style.backgroundColor : getComputedStyle(outline.firstChild).fill,
                 backdrop: getComputedStyle(dialog, '::backdrop').backgroundColor,
-                animation: style.animationName, opacity: style.opacity,
+                moves: dialog.classList.contains('sketch-dialog-moves'), opacity: style.opacity,
                 box: { left: box.left, right: box.right, bottom: box.bottom },
                 scrolls: dialog.scrollHeight > dialog.clientHeight,
-                foot: dialog.querySelector('.um-foot').getBoundingClientRect().bottom,
+                foot: dialog.querySelector(':scope > .sketch-row').getBoundingClientRect().bottom,
             };
         }""")
         self.assertEqual(facts["fill"], facts["page"])
-        self.assertEqual(facts["animation"], "none")
+        self.assertFalse(facts["moves"])
         self.assertEqual(facts["opacity"], "1")
         ink = [round(int(part) / 255, 4) for part in facts["ink"][4:-1].split(",")]
         backdrop = facts["backdrop"].removeprefix("color(srgb ").removesuffix(")").replace("/", " ").split()
@@ -120,6 +125,9 @@ class ImageUploadModalBrowserTest(unittest.TestCase):
     def pick(self, page, name, mime, size):
         page.set_input_files("#um-input", files=[{"name": name, "mimeType": mime, "buffer": b"0" * size}])
 
+    def view_width(self, page):
+        return float(page.locator(".av-stage-photo").get_attribute("viewBox").split()[2])
+
     def test_whole_upload_stays_in_one_modal(self):
         for label, options in screens(self.playwright.devices):
             with self.subTest(screen=label):
@@ -127,57 +135,104 @@ class ImageUploadModalBrowserTest(unittest.TestCase):
                 opener = page.get_by_role("button", name="Upload logo")
                 opener_box = opener.bounding_box()
                 opener.click()
-                expect(page.get_by_role("dialog", name="Upload logo")).to_be_visible()
-                expect(page.get_by_role("button", name="Choose file")).to_be_focused()
-                box = page.locator("dialog[open]").bounding_box()
-                self.check(page, box)
+                dialog = page.get_by_role("dialog", name="Upload logo")
+                expect(dialog).to_be_visible()
+                expect(dialog).to_have_class("sketch-dialog um-dialog sketch-dialog-moves")
+                expect(dialog).to_have_accessible_description("Use an image of at least 256 × 256 pixels.")
+                zone = page.get_by_role("button", name="New logo Drag and drop here or click to upload")
+                expect(zone).to_be_focused()
+                expect(zone).to_have_accessible_description("PNG, JPG or WebP, up to 10 MB")
+                expect(page.get_by_role("button", name="Cancel")).to_be_visible()
+                self.check(page)
+                pick_box = page.locator("dialog[open]").bounding_box()
 
-                self.pick(page, "notes.pdf", "application/pdf", 10)
+                with page.expect_file_chooser() as chooser:
+                    zone.click()
+                chooser.value.set_files(files=[{"name": "notes.pdf", "mimeType": "application/pdf", "buffer": b"0" * 10}])
                 expect(page.get_by_role("alert")).to_have_text("Error: notes.pdf is not a PNG, JPG or WebP image.")
-                expect(page.get_by_role("button", name="Choose another file")).to_be_focused()
-                self.check(page, box)
+                expect(zone).to_be_focused()
+                self.check(page, pick_box)
 
                 self.pick(page, "team-photo-raw.png", "image/png", 11 * MB)
                 expect(page.get_by_role("alert")).to_have_text("Error: team-photo-raw.png is 11 MB. The limit is 10 MB.")
-                self.check(page, box)
+                self.check(page, pick_box)
 
                 self.pick(page, "team-logo.png", "image/png", 2 * MB)
-                expect(page.get_by_role("button", name="Save", exact=True)).to_be_focused()
-                self.check(page, box)
-                page.get_by_role("slider", name="Zoom").fill("1.8")
-                expect(page.locator("[data-zoom-words]")).to_have_text("1.8×")
-                image = page.locator(".um-stage-image")
+                expect(page.get_by_role("dialog", name="Edit logo")).to_have_accessible_description("Scroll to resize the image. Drag to move it.")
+                expect(page.get_by_role("slider")).to_have_count(0)
+                self.check(page)
+                crop_box = page.locator("dialog[open]").bounding_box()
+                stage = page.get_by_role("application")
+                expect(stage).to_be_focused()
+                self.assertEqual(self.view_width(page), 600)
+                stage.hover()
+                page.mouse.wheel(0, -100)
+                self.assertAlmostEqual(self.view_width(page), 600 / 1.1, places=3)
+                stage.press("+")
+                self.assertAlmostEqual(self.view_width(page), 600 / 1.2, places=3)
+                stage.press("-")
+                self.assertAlmostEqual(self.view_width(page), 600 / 1.1, places=3)
+                for _ in range(30):
+                    stage.press("+")
+                self.assertAlmostEqual(self.view_width(page), 200, places=3)
+                image = page.locator(".av-stage-photo")
                 before = image.get_attribute("viewBox")
-                page.get_by_role("application").press("ArrowLeft")
+                stage.press("ArrowLeft")
                 self.assertNotEqual(image.get_attribute("viewBox"), before)
-                self.check(page, box)
+                zoomed = image.get_attribute("viewBox")
+                self.check(page, crop_box)
 
                 page.get_by_role("button", name="Save", exact=True).click()
-                expect(page.get_by_role("progressbar")).to_be_visible()
-                expect(page.get_by_role("button", name="Cancel upload")).to_be_focused()
-                self.check(page, box)
+                expect(page.get_by_role("progressbar", name="Uploading team-logo.png")).to_be_visible()
+                expect(page.get_by_role("button", name="Cancel", exact=True)).to_be_focused()
+                self.check(page, crop_box)
                 page.keyboard.press("Escape")
-                expect(page.get_by_role("button", name="Save", exact=True)).to_be_focused()
-                expect(page.locator("[data-zoom-words]")).to_have_text("1.8×")
-                self.check(page, box)
+                expect(stage).to_be_focused()
+                self.assertEqual(image.get_attribute("viewBox"), zoomed)
+                self.check(page, crop_box)
 
                 page.get_by_role("button", name="Save", exact=True).click()
                 page.wait_for_url("**#done", timeout=10000)
                 expect(page.locator("dialog[open]")).to_have_count(0)
+                expect(page.get_by_role("status")).to_have_text("Logo updated.")
                 expect(page.get_by_role("img", name="Current logo")).to_be_visible()
                 changer = page.get_by_role("button", name="Change logo")
                 expect(changer).to_be_focused()
                 self.assertLessEqual(abs(changer.bounding_box()["y"] - opener_box["y"]), 1)
                 self.check(page)
 
+                changer.click()
+                expect(page.get_by_role("dialog", name="Edit logo")).to_be_visible()
+                self.assertEqual(image.get_attribute("viewBox"), zoomed)
+                page.get_by_role("button", name="Replace image").click()
+                expect(page.get_by_role("dialog", name="Change logo")).to_be_visible()
+                expect(zone).to_be_focused()
+                self.check(page)
+
+    def test_two_fingers_zoom_the_image_on_a_phone(self):
+        context = self.browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=3, is_mobile=True, has_touch=True)
+        self.addCleanup(context.close)
+        page = context.new_page()
+        page.goto(f"{MODAL}#edit")
+        stage = page.get_by_role("application").bounding_box()
+        x, y = stage["x"] + stage["width"] / 2, stage["y"] + stage["height"] / 2
+        touch = context.new_cdp_session(page)
+        fingers = lambda gap: [{"x": x - gap, "y": y, "id": 0}, {"x": x + gap, "y": y, "id": 1}]
+        touch.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": fingers(40)})
+        for gap in (50, 60, 70, 80):
+            touch.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": fingers(gap)})
+        touch.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+        self.assertAlmostEqual(self.view_width(page), 300, places=3)
+
     def test_escape_closes_and_keeps_the_old_image(self):
         for label, options in screens(self.playwright.devices):
             with self.subTest(screen=label):
                 page = self.open(options, "done")
                 page.get_by_role("button", name="Change logo").click()
-                expect(page.get_by_role("dialog", name="Change logo")).to_be_visible()
+                expect(page.get_by_role("dialog", name="Edit logo")).to_be_visible()
                 page.keyboard.press("Escape")
                 expect(page.locator("dialog[open]")).to_have_count(0)
+                page.wait_for_function("() => !document.getElementById('um-dialog').classList.contains('sketch-dialog-moves')")
                 expect(page.get_by_role("img", name="Current logo")).to_be_visible()
                 expect(page.get_by_role("button", name="Change logo")).to_be_focused()
                 self.check(page)
@@ -187,15 +242,64 @@ class ImageUploadModalBrowserTest(unittest.TestCase):
             with self.subTest(screen=label):
                 page = self.open(options, "upload-failed")
                 retry = page.get_by_role("button", name="Try again")
-                expect(retry).to_be_focused()
                 self.check_cover(page)
                 self.assertIn("The upload failed", retry.evaluate("button => document.getElementById(button.getAttribute('aria-describedby')).textContent"))
                 box = page.locator("dialog[open]").bounding_box()
-                view = page.locator(".um-stage-image").get_attribute("viewBox")
+                view = page.locator(".av-stage-photo").get_attribute("viewBox")
                 retry.click()
                 expect(page.get_by_role("progressbar")).to_be_visible()
-                self.assertEqual(page.locator(".um-stage-image").get_attribute("viewBox"), view)
+                self.assertEqual(page.locator(".av-stage-photo").get_attribute("viewBox"), view)
                 self.check(page, box)
+
+    def test_the_ring_shows_the_percent_over_the_image_and_cancel_stops_the_upload(self):
+        for reduce, motion in (("no-preference", "stroke-dashoffset 0.3s linear"), ("reduce", "none 0s")):
+            with self.subTest(reduced_motion=reduce):
+                page = self.open({"viewport": {"width": 390, "height": 844}, "reduced_motion": reduce}, "edit")
+                page.get_by_role("button", name="Save", exact=True).click()
+                ring = page.get_by_role("progressbar", name="Uploading team-logo.png")
+                expect(ring).to_be_visible()
+                fill = page.locator(".um-ring-fill")
+                stage = page.locator("dialog[open] .av-stage").bounding_box()
+                box = ring.bounding_box()
+                self.assertAlmostEqual(box["x"] + box["width"] / 2, stage["x"] + stage["width"] / 2, delta=1)
+                self.assertAlmostEqual(box["y"] + box["height"] / 2, stage["y"] + stage["height"] / 2, delta=1)
+                self.assertEqual(fill.evaluate("circle => { const s = getComputedStyle(circle); return `${s.transitionProperty} ${s.transitionDuration} ${s.transitionTimingFunction}`.replace(' ease', ''); }"), motion)
+                page.wait_for_function("() => +document.querySelector('.um-ring').getAttribute('aria-valuenow') > 0")
+                value = ring.get_attribute("aria-valuenow")
+                expect(page.locator(".um-percent")).to_have_text(f"{value}%")
+                self.assertAlmostEqual(float(fill.get_attribute("stroke-dashoffset")), 2 * 3.14159265 * 42 * (1 - int(value) / 100), delta=2)
+                page.get_by_role("button", name="Cancel", exact=True).click()
+                expect(ring).to_have_count(0)
+                expect(page.get_by_role("dialog", name="Edit logo")).to_be_visible()
+                page.wait_for_timeout(1500)
+                expect(page.get_by_role("dialog", name="Edit logo")).to_be_visible()
+                self.assertTrue(page.url.endswith("#edit"))
+                self.assertEqual(self.errors, [])
+
+    def test_a_set_image_opens_the_edit_step_and_replace_image_goes_back_to_the_pick_step(self):
+        page = self.open({"viewport": {"width": 390, "height": 844}}, "edit-current")
+        dialog = page.get_by_role("dialog", name="Edit logo")
+        expect(dialog).to_be_visible()
+        expect(page.get_by_role("img", name="Current logo")).to_be_visible()
+        self.assertEqual(self.view_width(page), 600 / 1.4)
+        page.get_by_role("button", name="Replace image").click()
+        expect(page.get_by_role("dialog", name="Change logo")).to_be_visible()
+        expect(page.get_by_role("button", name="New logo Drag and drop here or click to upload")).to_be_focused()
+        page.get_by_role("button", name="Cancel").click()
+        expect(page.locator("dialog[open]")).to_have_count(0)
+        expect(page.get_by_role("img", name="Current logo")).to_be_visible()
+        self.check(page)
+
+    def test_a_state_opened_by_its_address_shows_no_focus_ring(self):
+        for state in ("pick", "wrong-type", "edit", "edit-zoomed", "uploading", "upload-failed", "edit-current"):
+            with self.subTest(state=state):
+                page = self.open({"viewport": {"width": 390, "height": 844}}, state)
+                self.settle(page)
+                rings = page.evaluate("""() => [...document.querySelectorAll('dialog[open], dialog[open] *')]
+                    .filter(part => part.matches(':focus-visible') && getComputedStyle(part).outlineStyle !== 'none')
+                    .map(part => part.className)""")
+                self.assertEqual(rings, [])
+                expect(page.locator("dialog[open]")).to_be_focused()
 
     def test_a_drop_outside_the_modal_opens_no_file(self):
         page = self.open({"viewport": {"width": 390, "height": 844}}, "pick")
@@ -208,7 +312,8 @@ class ImageUploadModalBrowserTest(unittest.TestCase):
         }"""
         self.assertTrue(page.evaluate(drop, "h1"))
         self.assertTrue(page.url.endswith("#pick"))
-        self.assertTrue(page.evaluate(drop, ".um-zone"))
+        self.assertTrue(page.evaluate(drop, ".ff-zone"))
+        expect(page.get_by_role("dialog", name="Upload logo")).to_be_visible()
         expect(page.get_by_role("alert")).to_have_text("Error: notes.pdf is not a PNG, JPG or WebP image.")
         self.check(page)
 

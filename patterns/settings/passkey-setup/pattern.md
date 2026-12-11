@@ -34,5 +34,5 @@ Related: `settings/sign-in-methods` is the page with each sign-in method, and it
 - The 2 add buttons name where the passkey lives: this device, or a phone. The person makes the choice before a window opens.
 - The words above the table say what a passkey is good for in plain words. A person understands why a passkey is better before they add one.
 - The new row is the one change of the page. In `added` the table grows by one row, and the parts below it move down by the height of the row. No other state moves a part.
-- Local components: `sketch-dialog system` is the window of the device and of the browser, with a dashed frame and a line that says whose window it is. `sketch-button quiet` is each add button and "Remove". `sketch-button soft` is "Close". The glyph `key` is the icon of a passkey.
+- Local components: `sketch-dialog system` is the window of the device and of the browser, with a dashed frame and a line that says whose window it is. `sketch-button quiet` is each add button and "Remove". The glyph `key` is the icon of a passkey.
 - Parts of the source that the sketch leaves out: the other groups of the page, which `settings/sign-in-methods` owns, and the names of the source's device kinds.
