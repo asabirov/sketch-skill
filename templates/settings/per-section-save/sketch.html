@@ -2,10 +2,10 @@
 <!-- Patterns: settings/per-section-save-settings -->
 <!doctype html>
 <!--
-  Best for: a settings page of a product where a person keeps their own settings. The page shows only the current values as text. Each Edit link opens a small window, and the change saves for that row or that section, with no Save button on the page. The page shows many kinds of value: text, parts, a list, a theme, a web address, check boxes, a radio group, switches, a fixed value, a secret and a danger row.
-  Row opens: a small window over the page from each Edit link. A row edits one value. A group of check boxes, radio buttons and switches shows as one row that sums up its settings, with one Edit link. The theme window shows a picture of each theme and applies the pick at once. An info hint next to a fixed value opens a short note. The agent chose the rows that the source pictures do not show.
+  Best for: a settings page of a product where a person keeps their own settings. The page shows only the current values as text. Each Edit link opens a small window, and the change saves for that row or that section, with no Save button on the page. The page shows many kinds of value: text, parts, a list, a theme, a web address, check boxes, a radio group, switches, a fixed value, a secret, a file with two actions and a danger row.
+  Row opens: a small window over the page from each Edit link. A row edits one value. A group of check boxes, radio buttons and switches shows as one row that sums up its settings, with one Edit link. The theme window shows a picture of each theme and applies the pick at once. An info hint next to a fixed value opens a short note. The Logo row has two actions side by side, Upload and Remove. Upload opens the file picker, and Remove acts at once. The agent chose the rows that the source pictures do not show.
   Transition values, from transitions.json: the word of the save status fades in, 150 ms, ease-out, estimated. The thumb of a switch moves 160 ms, the easing of the kit, estimated. The small window shows and goes at once, 0 ms, estimated.
-  New components: none. The classes with the prefix as_ are the row and the save status of this page. The classes with the prefix mode_ are the theme cards of the pattern settings/theme-switch-preview-cards.
+  New components: none. The classes with the prefix as_ are the row and the save status of this page, and as_actions holds the two actions of one row. The classes with the prefix mode_ are the theme cards of the pattern settings/theme-switch-preview-cards.
   No value in this file is a design-system token.
 -->
 <html lang="en">
@@ -44,6 +44,9 @@
   [data-sketch] .mode_picture.split .mode_box > i:last-child { background: conic-gradient(at 91% 50%, var(--mode-light) 0 50%, var(--mode-dark) 0); }
   @media (max-width: 359px) { [data-sketch] .mode_cards { grid-template-columns: minmax(0, 1fr); } }
   [data-sketch] .as_edit { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; color: inherit; text-decoration: underline; cursor: pointer; justify-self: start; }
+  /* A row with two actions: the main action first, then the second action, with a gap wide enough to tell them apart. */
+  [data-sketch] .as_actions { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; min-width: 0; }
+  [data-sketch] .as_actions > .as_edit { min-height: 24px; }
   [data-sketch] .as_title { display: inline-flex; align-items: center; gap: 6px; }
   [data-sketch] .as_hint { display: inline-grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
   [data-sketch] .as_rows { display: grid; margin: 0; }
@@ -76,6 +79,7 @@
 <section data-state="saving" data-template="settings_page" data-row="name" data-status="saving" data-value="Sam Rivera"></section>
 <section data-state="saved" data-template="settings_page" data-row="name" data-status="saved" data-value="Sam Rivera"></section>
 <section data-state="failed" data-template="settings_page" data-row="name" data-status="failed" data-value="Sam Rivera"></section>
+<section data-state="logo-removed" data-template="settings_page" data-row="logo" data-status="removed" data-value="No logo"></section>
 <section data-state="theme-editor" data-template="settings_page" data-back="idle"></section>
 <section data-state="workspace-editor" data-template="settings_page" data-back="idle"></section>
 <section data-state="notifications-editor" data-template="settings_page" data-back="idle"></section>
@@ -115,6 +119,8 @@
         <div class="as_ctl"><p class="as_value">Match system</p><div class="as_line"><button type="button" class="as_edit" data-go="theme-editor">Edit<i data-icon="chevron-right"></i></button><span class="as_status" role="status" data-status="idle"></span></div></div></div>
       <div class="as_row" data-row="workspace"><div class="as_label"><b>Workspace URL</b><span class="sketch-muted">The address of your team's workspace.</span></div>
         <div class="as_ctl"><p class="as_value">harbor-team</p><div class="as_line"><button type="button" class="as_edit" data-go="workspace-editor">Edit<i data-icon="chevron-right"></i></button><span class="as_status" role="status" data-status="idle"></span></div></div></div>
+      <div class="as_row" data-row="logo"><div class="as_label"><b>Logo</b><span class="sketch-muted">Shows next to the workspace name.</span></div>
+        <div class="as_ctl"><p class="as_value">harbor-logo.png</p><div class="as_line"><span class="as_actions" role="group" aria-label="Logo"><button type="button" class="as_edit" data-upload>Upload<i data-icon="chevron-right"></i></button><button type="button" class="as_edit" data-remove>Remove</button></span><span class="as_status" role="status" data-status="idle"></span></div><input type="file" accept="image/*" aria-label="Logo file" data-logo-file hidden></div></div>
       <div class="as_row" data-row="notifications"><div class="as_label"><b>Notifications</b><span class="sketch-muted">What we send you, and how often.</span></div>
         <div class="as_ctl"><p class="as_value">Email for comments and security alerts<br>A summary email every week<br>Desktop alerts on</p><div class="as_line"><button type="button" class="as_edit" data-go="notifications-editor">Edit<i data-icon="chevron-right"></i></button><span class="as_status" role="status" data-status="idle"></span></div></div></div>
     </div>
@@ -235,7 +241,8 @@
 <script>
   const state_sections = [...document.querySelectorAll('[data-state]')];
   const shown_section = () => state_sections.find(section => !section.hidden);
-  const status_words = {saving: 'Saving…', saved: 'Saved'};
+  const status_words = {saving: 'Saving…', saved: 'Saved', removed: 'Removed', failed: 'Error: Not saved.'};
+  const status_links = {failed: ['retry', 'Retry'], removed: ['undo', 'Undo']};
   const save_timers = new Map();
 
   // Draw the save status of one row from its data-status value.
@@ -244,28 +251,35 @@
     slot.replaceChildren();
     if (kind === 'idle') return;
     const word = document.createElement('span');
-    if (kind === 'failed') {
-      word.className = 'sketch-error';
-      word.textContent = 'Error: Not saved.';
-      const retry = document.createElement('button');
-      retry.type = 'button';
-      retry.className = 'as_edit';
-      retry.dataset.retry = '';
-      retry.textContent = 'Retry';
-      slot.append(word, retry);
-    } else {
-      word.textContent = status_words[kind];
-      slot.append(word);
-    }
+    if (kind === 'failed') word.className = 'sketch-error';
+    word.textContent = status_words[kind];
+    slot.append(word);
+    if (!status_links[kind]) return;
+    const link = document.createElement('button');
+    link.type = 'button';
+    link.className = 'as_edit';
+    link.dataset[status_links[kind][0]] = '';
+    link.textContent = status_links[kind][1];
+    slot.append(link);
   }
   const set_status = (slot, kind) => { slot.dataset.status = kind; render_status(slot); };
 
   // A change saves at once. The save is a sample and always works, after 700 ms.
-  function start_save(row) {
+  function start_save(row, done = 'saved') {
     const slot = row.querySelector('.as_status');
     clearTimeout(save_timers.get(slot));
     set_status(slot, 'saving');
-    save_timers.set(slot, setTimeout(() => set_status(slot, 'saved'), 700));
+    save_timers.set(slot, setTimeout(() => set_status(slot, done), 700));
+  }
+
+  // The Logo row has two actions. A row with no logo shows only Upload, and the focus goes to it, because Remove and Undo leave the row.
+  function set_logo(row, name, done) {
+    const value = row.querySelector('.as_value');
+    if (!name) row.dataset.before = value.textContent;
+    value.textContent = name || 'No logo';
+    row.querySelector('[data-remove]').hidden = !name;
+    row.querySelector('[data-upload]').focus();
+    start_save(row, done);
   }
 
   // Copy the template into each state that names one, and set the status and the value of the row that the state names.
@@ -278,6 +292,7 @@
     if (row) {
       row.querySelector('.as_status').dataset.status = section.dataset.status;
       const target = row.querySelector('input.sketch-input, .as_value');
+      if (section.dataset.status === 'removed') { row.dataset.before = target.textContent; row.querySelector('[data-remove]').hidden = true; }
       if (section.dataset.value && target) { if (target.matches('input')) target.value = section.dataset.value; else target.textContent = section.dataset.value; }
     }
     section.querySelectorAll('.as_status').forEach(render_status);
@@ -293,6 +308,11 @@
   document.addEventListener('click', event => {
     const retry = event.target.closest('[data-retry]');
     if (retry) { start_save(retry.closest('.as_row')); return; }
+    // Upload opens the file picker. Remove acts at once, with no confirm, and Undo puts the logo back.
+    const logo_row = event.target.closest('[data-row="logo"]');
+    if (event.target.closest('[data-upload]')) { logo_row.querySelector('[data-logo-file]').click(); return; }
+    if (event.target.closest('[data-remove]')) { set_logo(logo_row, '', 'removed'); return; }
+    if (event.target.closest('[data-undo]')) { set_logo(logo_row, logo_row.dataset.before); return; }
     const opener = event.target.closest('[data-go]');
     // One request window serves each fixed fact, so it takes the name of the fact that opened it.
     if (opener?.dataset.request) {
@@ -311,6 +331,8 @@
   document.addEventListener('close', sync_address, true);
   // A theme card applies at once: the Theme row behind the window and the row of the page show the new value and save.
   document.addEventListener('change', event => {
+    const picked = event.target.closest('[data-logo-file]')?.files[0];
+    if (picked) { set_logo(event.target.closest('.as_row'), picked.name); return; }
     const card = event.target.closest('.mode_card > input');
     if (!card) return;
     document.querySelectorAll('[data-row="theme"] .as_value').forEach(value => { value.textContent = card.value; });

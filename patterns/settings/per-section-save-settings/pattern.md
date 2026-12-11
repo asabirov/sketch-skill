@@ -1,10 +1,10 @@
 # Per-section save settings
 
 Captured: 2026-12-08, from 10 screenshots
-Best for: a settings page of a product where a person keeps their own settings. The page shows only the current values as text, and each change saves for its row, with no Save button on the page. The page has many kinds of value: one-part text, parts, a list, a theme, a web address, check boxes, a radio group, switches, a fixed value, a secret and a danger row.
-Row opens: in a small window over the page. The Edit link under a value opens the window of that one value. A group of check boxes, radio buttons and switches shows as one row that sums up its settings in short lines. Its Edit link opens one window that edits the whole group. An info hint next to a fixed value opens a short note.
+Best for: a settings page of a product where a person keeps their own settings. The page shows only the current values as text, and each change saves for its row, with no Save button on the page. The page has many kinds of value: one-part text, parts, a list, a theme, a web address, check boxes, a radio group, switches, a fixed value, a secret, a file with two actions and a danger row.
+Row opens: in a small window over the page. The Edit link under a value opens the window of that one value. A group of check boxes, radio buttons and switches shows as one row that sums up its settings in short lines. Its Edit link opens one window that edits the whole group. An info hint next to a fixed value opens a short note. In the Logo row, Upload opens the file picker of the system, and Remove acts at once with no window.
 Layer: region
-Contains: read-row: kit text and link (needs state id `idle`); save-status: kit text (needs state ids `saving`, `saved`, `failed`); editor-window: kit dialog with kit fields, check boxes, radio buttons and switches (needs state ids `name-editor`, `address-editor`, `emails-editor`, `email-menu`, `email-add`, `password-editor`, `request-change`, `workspace-editor`, `notifications-editor`, `privacy-editor`); theme-window: `settings/theme-switch-preview-cards` in a kit dialog (needs state id `theme-editor`); delete-confirm: kit dialog
+Contains: read-row: kit text and link (needs state id `idle`); action-pair: 2 kit links in one group (needs state ids `idle`, `logo-removed`); save-status: kit text (needs state ids `saving`, `saved`, `failed`, `logo-removed`); editor-window: kit dialog with kit fields, check boxes, radio buttons and switches (needs state ids `name-editor`, `address-editor`, `emails-editor`, `email-menu`, `email-add`, `password-editor`, `request-change`, `workspace-editor`, `notifications-editor`, `privacy-editor`); theme-window: `settings/theme-switch-preview-cards` in a kit dialog (needs state id `theme-editor`); delete-confirm: kit dialog
 Related: `settings/fact-rows` has the same read rows with an Edit link, but its small window has a Save button, and it has no save status. `settings/theme-switch-preview-cards` gives the cards of the theme window. `settings/settings` is the frame of this page. `settings/notification-settings` shows the word "Saved" before one switch, and this pattern gives that word to each row and section.
 
 ## States
@@ -19,14 +19,16 @@ Each row has its current value in view as text, and a way to change it. The page
   - Password: the masked value and a "Change" link.
   - Theme: the theme as text, "Match system", and an Edit link.
   - Workspace URL: the address as text, "harbor-team", and an Edit link.
+  - Logo: the file name "harbor-logo.png" and two actions side by side, "Upload" with a chevron and then "Remove". "Row with two actions" gives the rule.
   - Notifications, in the Preferences group: one summary row with 3 short lines, "Email for comments and security alerts", "A summary email every week" and "Desktop alerts on", and an Edit link.
   - Data use, in the Privacy group: one summary row, "Analytics and advertising are off", and an Edit link.
   - Delete account: a "Delete account" button.
 
-  Each row with an Edit link has an empty save status on the line of its link. Opens on: the first visit. The source shows the Edit rows, the hints, the theme and the delete row. The agent drew the other rows and the summary rows.
+  Each row with an Edit link has an empty save status on the line of its link. Opens on: the first visit. The source shows the Edit rows, the hints, the theme and the delete row. The agent drew the other rows, the summary rows and the Logo row.
 - `saving`: the Display name row shows the new value "Sam Rivera" and the word "Saving…" after the Edit link. Opens on: "Update" in a window, or a pick in the theme window. Drawn by the agent, because the source pictures show no such state.
 - `saved`: the word "Saved" stands after the Edit link. Opens on: the end of the save. Drawn by the agent, because the source pictures show no such state.
 - `failed`: the row shows the new value, the error "Error: Not saved." and a "Retry" link on the same line, so the row does not grow. A click on "Retry" starts the save again. Opens on: a refused save. Drawn by the agent, because the source pictures show no such state.
+- `logo-removed`: the Logo row shows the value "No logo" and one action, "Upload". The status shows the word "Removed" and an "Undo" link on the line of the action, so the row does not grow. A click on "Undo" puts the logo back, and the row shows `saving`, then `saved`. Opens on: the end of the save after a click on "Remove". Drawn by the agent, because the source pictures show no such state.
 - `theme-editor`: a small window with the title "Theme", the line "Your pick applies and saves at once." and 3 cards, each a small picture with its name: "Light", "Match system" and "Dark". The chosen card has a ring with a gap. A click on a card applies it at once: the Theme row shows the new name and saves, with no Update. One "Done" button closes the window. Opens on: a click on Edit in the Theme row. The source shows a simple menu here. The owner asked for the cards of `settings/theme-switch-preview-cards`.
 - `workspace-editor`: a small window with the title "Edit workspace URL", one field, the line "Use letters, numbers and dashes. Old links stop working after the change.", "Cancel" and "Update". "Update" closes the window, and the row shows `saving`. Opens on: a click on Edit in the Workspace URL row. Drawn by the agent.
 - `notifications-editor`: a small window with the title "Edit notifications". It has 3 parts with a divider between them: the check boxes of Email notifications, the radio buttons of Summary email, and the Desktop alerts switch at the end of its label. "Cancel" closes it with no save. "Update" closes it, and the Notifications row shows `saving`. Opens on: a click on Edit in the Notifications row. Drawn by the agent.
@@ -48,11 +50,29 @@ Each row has its current value in view as text, and a way to change it. The page
 - `saving` to `saved`. Trigger: a timer of 700 ms, a sample of the server. Moves: the word "Saved" fades in (opacity 150 ms, ease-out). estimated.
 - `saving` to `failed`. Trigger: a refused save. Moves: the error and the "Retry" link fade in (opacity 150 ms, ease-out). estimated. The sketch has no real server, so the state opens from its address.
 - `failed` to `saving`. Trigger: a click on "Retry". Moves: the same fade. estimated.
+- `idle` to `logo-removed`. Trigger: a click on "Remove" in the Logo row. Moves: the value changes to "No logo" and the "Remove" link goes at once (0 ms, none), and the word "Saving…" fades in. After the save, the word "Removed" fades in (opacity 150 ms, ease-out), and the "Undo" link shows. estimated.
+- `logo-removed` to `idle`. Trigger: a click on "Undo". Moves: the file name and the "Remove" link come back at once (0 ms, none), and the word "Saving…" fades in (opacity 150 ms, ease-out). estimated.
 - `idle` to each editor state, and back. Trigger: a click on Edit, on "Cancel", on "Done" or Escape. Moves: the small window shows and goes at once. 0 ms, none. estimated. The pictures show no motion.
 - Each window with "Update" to `idle` with `saving` on its row. Trigger: a click on "Update". Moves: the window goes at once, the page shows the row, and the word "Saving…" fades in (opacity 150 ms, ease-out). estimated.
 - `emails-editor` to `email-menu` and `email-add`. Trigger: a click on the options button, or on "Add email". Moves: the menu or the field shows at once. 0 ms, none. estimated.
 
 The sketch does not draw the duration of the real save. A real product saves in about 200 ms to 1 s. A product that answers faster than 300 ms can show "Saved" with no "Saving…".
+
+## Row with two actions
+
+Use this rule when one row needs two actions on its value, such as "Upload" and "Remove" for a logo. A row with one action stays as it is.
+
+- Markup: put the two actions in one wrapper, `<span class="as_actions" role="group" aria-label="Logo">`, in the place of the one Edit link. The status stays after the wrapper, on the same line. The label of the group is the label of the row, so a screen reader says "Logo, Upload" and "Logo, Remove".
+- Order: the main action stands first. The main action is the one that sets or changes the value, such as "Upload". The action that takes the value away, such as "Remove", stands second. The two actions have the same look, and the order alone shows which one is the main action.
+- Chevron: an action that opens a window has a chevron, as "Upload" does for the file picker. An action that acts at once has none.
+- Gap: 24 px between the two actions, and 12 px before the status, as in a row with one action. The gap between the actions is wider, so the pair does not read as one link, and a finger does not hit the wrong one. Each action is at least 24 px high.
+- Small screen: the two actions stay side by side while the line holds them. When the line is too narrow, the status goes below the actions first. Only then the second action goes below the main action, with 8 px between the lines, and both start at the left edge. No action shortens to an icon.
+- Keyboard: the Tab key goes to the main action, then to the second action, then to a link in the status, such as "Retry" or "Undo". This is the order that a person reads. Enter or Space starts an action. The arrow keys do nothing, because the pair is not a toolbar.
+- Remove: it acts at once, with no confirm window. The value changes to "No logo", the status shows "Saving…" and then "Removed" with an "Undo" link. A confirm window is for an act that a person cannot undo, such as the delete of the account. A person can undo the remove: "Undo" puts the file back, and a new upload replaces it. "Undo" stays until the person changes the row again or leaves the page, so the product keeps the removed file that long.
+- No value: a row with no logo shows only the main action. "Remove" does not show, because it has nothing to remove. A disabled link would need a line of text for its reason.
+- Focus: when "Remove" or "Undo" leaves the row after its click, the focus goes to the main action, so the focus is never lost.
+- Refused save: a refused remove or upload shows `failed` on the row, with "Retry", as each other row does.
+- More than two actions: do not add a third link. Give the row one Edit link that opens a small window with the actions.
 
 ## Hard cases
 
@@ -63,7 +83,7 @@ The sketch does not draw the duration of the real save. A real product saves in 
 - Fixed value: a value that only support changes, such as a legal name, has an info hint that says who changes it, and a "Request change" link. The link opens a short window. It does not change the value on the page.
 - Secret: a password shows masked, and its "Change" link opens a window. The page never shows the value.
 - Several parts or a list: a fact with more than one part, or with a list, opens in a small window. In the window, "Update" is the commit of the parts, not a Save button of the page. The list window saves each change at once.
-- Delete: the destructive button never acts alone. It opens a window with "Cancel" first, and the person confirms.
+- Delete: the destructive button of the account never acts alone. It opens a window with "Cancel" first, and the person confirms. "Remove" in the Logo row is not such an act, because "Undo" puts the logo back, as "Row with two actions" says.
 - Narrow screen: the label and its help line stand above the value. The status stays on the line of the Edit link. The theme cards share the width, and below 360 px they stand in one column.
 - Row below the fold: after "Update", the page brings the saved row into view, so the person sees "Saving…".
 - Screen reader: the status is a live region, so a person hears "Saving…", "Saved" or the error.
