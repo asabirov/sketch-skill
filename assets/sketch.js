@@ -169,6 +169,7 @@
   const showDialog = (dialog, opener) => {
     if (dialog.open) return;
     /* Focus goes back to something that stays visible: the trigger of a menu that held the opener. */
+    dialog.classList.toggle('sketch-dialog-moves', !!opener);
     opener = opener || page.querySelector(`[data-sketch-open="${dialog.id}"]`);
     dialog.sketchOpener = open?.layer.contains(opener) ? open.trigger : opener;
     dialog.showModal();
@@ -392,8 +393,8 @@
     page.querySelectorAll('i[data-icon]').forEach(drawIcon);
     page.querySelectorAll('i[data-glyph]').forEach(drawGlyph);
     page.querySelectorAll(outlined).forEach(outline);
-    page.querySelectorAll('.sketch-popover, .sketch-menu').forEach(layer => {
-      if (!layer.matches('dialog')) layer.hidden = !open || open.layer !== layer;
+    page.querySelectorAll('.sketch-popover, .sketch-menu, .sketch-dialog').forEach(layer => {
+      if (!layer.matches('dialog, .sketch-dialog')) layer.hidden = !open || open.layer !== layer;
       if (!layer.sketchReady) {
         layer.sketchReady = true;
         /* A layer taller than the screen scrolls, and its outline stays on the visible box. */
@@ -401,6 +402,7 @@
           const svg = layer.querySelector(':scope > .sketch-outline');
           if (svg) svg.style.transform = `translateY(${layer.scrollTop}px)`;
         });
+        if (layer.matches('dialog')) layer.addEventListener('close', () => layer.sketchOpener?.focus());
       }
       if (layer.matches('.sketch-menu:not([role="listbox"])')) {
         layer.setAttribute('role', 'menu');
@@ -411,11 +413,6 @@
       trigger.setAttribute('aria-controls', trigger.dataset.sketchPopover);
       trigger.setAttribute('aria-haspopup', document.getElementById(trigger.dataset.sketchPopover)?.matches('.sketch-menu') ? 'menu' : 'dialog');
       if (!trigger.hasAttribute('aria-expanded')) trigger.setAttribute('aria-expanded', 'false');
-    });
-    page.querySelectorAll('dialog.sketch-dialog').forEach(dialog => {
-      if (dialog.sketchReady) return;
-      dialog.sketchReady = true;
-      dialog.addEventListener('close', () => dialog.sketchOpener?.focus());
     });
     page.querySelectorAll('.sketch-split > .sketch-split-handle').forEach(handle => {
       if (handle.sketchReady) return;
