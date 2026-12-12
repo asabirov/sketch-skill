@@ -70,6 +70,28 @@ DARK_PAGE_40 = "color(srgb 0.0784314 0.0823529 0.0745098 / 0.4)"
 BLUR = "blur(8px)"
 SEARCH = (ROOT / "patterns" / "navigation" / "global-search" / "sketch.html").as_uri()
 NEW_AGENT = (ROOT / "patterns" / "agents" / "new-agent" / "sketch.html").as_uri()
+CONTENT_HIGH = tuple((ROOT / "patterns" / "settings" / path).as_uri() + "#" + state for path, state in (
+    ("per-section-save-settings/sketch.html", "logo-edit"),
+    ("sign-in-methods/sketch.html", "remove-confirm"),
+    ("sign-in-methods/sketch.html", "new-codes"),
+))
+HEIGHT = """() => {
+  const dialog = document.querySelector('dialog.sketch-dialog[open]');
+  const box = dialog.getBoundingClientRect();
+  const kit = dialog.style.cssText;
+  dialog.style.inset = 'auto';
+  dialog.style.top = '0px';
+  const content = dialog.getBoundingClientRect().height;
+  dialog.style.cssText = kit;
+  return { height: box.height, content, above: box.top, below: innerHeight - box.bottom };
+}"""
+OLDER_WEBKIT = """
+new MutationObserver((records, watch) => {
+  if (!document.head) return;
+  watch.disconnect();
+  document.head.append(Object.assign(document.createElement('style'), { textContent: 'html [data-sketch] dialog.sketch-dialog.sketch-dialog { height: auto; }' }));
+}).observe(document, { childList: true, subtree: true });
+"""
 
 OPEN_EASING = "cubic-bezier(0.23, 1, 0.32, 1)"
 CLOSE_EASING = "cubic-bezier(0.4, 0, 1, 1)"
@@ -80,6 +102,8 @@ MOTION = """id => document.getAnimations()
     const [from, to] = animation.effect.getKeyframes().map(frame => frame[animation.transitionProperty]);
     return [animation.effect.pseudoElement || 'box', animation.transitionProperty, timing.duration, timing.easing, from, to];
   })"""
+
+WEBKIT_MISSING = "the Playwright WebKit is not installed. Run: python3 -m playwright install webkit"
 
 DIALOG = """id => {
   const dialog = document.getElementById(id);
@@ -330,6 +354,91 @@ class KitDialogBrowserTest(unittest.TestCase):
                 self.assertFalse(self.check_step(page)["open"])
                 self.assertTrue(trigger.evaluate("button => button === document.activeElement"))
 
+
+class KitDialogHeightBrowserTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        if sync_playwright is None:
+            skip_or_fail("Playwright is not installed. Run: pip install -r requirements-dev.txt")
+        cls.playwright = sync_playwright().start()
+        cls.browsers = {}
+        for engine in ("chromium", "webkit"):
+            if engine == "webkit" and not pathlib.Path(cls.playwright.webkit.executable_path).exists():
+                cls.browsers[engine] = None
+                continue
+            try:
+                cls.browsers[engine] = getattr(cls.playwright, engine).launch()
+            except PlaywrightError as error:
+                for browser in filter(None, cls.browsers.values()):
+                    browser.close()
+                cls.playwright.stop()
+                skip_or_fail(f"the Playwright {engine} does not start. Run: python3 -m playwright install {engine} ({error.message.splitlines()[0]})")
+
+    @classmethod
+    def tearDownClass(cls):
+        for browser in filter(None, cls.browsers.values()):
+            browser.close()
+        cls.playwright.stop()
+
+    def launched(self, engine):
+        if self.browsers[engine] is None:
+            self.skipTest(WEBKIT_MISSING)
+        return self.browsers[engine]
+
+    def open(self, browser, url, engine, width=390, height=844):
+        context = browser.new_context(viewport={"width": width, "height": height}, reduced_motion="reduce")
+        self.addCleanup(context.close)
+        if engine == "older WebKit":
+            context.add_init_script(OLDER_WEBKIT)
+        page = context.new_page()
+        page.goto(url)
+        page.wait_for_function("() => document.querySelector('dialog.sketch-dialog[open]')")
+        return page
+
+    def test_each_window_is_as_tall_as_its_content_and_centred(self):
+        for name in self.browsers:
+            for engine in ("kit", "older WebKit"):
+                for url in CONTENT_HIGH:
+                    with self.subTest(browser=name, engine=engine, window=url.rsplit("/", 2)[-2:]):
+                        window = self.open(self.launched(name), url, engine).evaluate(HEIGHT)
+                        self.assertLessEqual(window["height"], window["content"] + 1)
+                        self.assertLessEqual(abs(window["above"] - window["below"]), 1)
+
+    def test_a_window_with_its_own_top_margin_keeps_it_in_an_older_webkit(self):
+        for name in self.browsers:
+            for engine in ("kit", "older WebKit"):
+                with self.subTest(browser=name, engine=engine):
+                    page = self.open(self.launched(name), SEARCH + "#results", engine)
+                    self.assertEqual(round(page.locator("dialog.search_window[open]").bounding_box()["y"]), 96)
+    def test_an_older_webkit_window_keeps_its_place_while_it_closes_and_clears_it_after(self):
+        cleared = "id => !document.getElementById(id).style.insetBlock && !document.getElementById(id).style.top"
+        for name in self.browsers:
+            with self.subTest(browser=name):
+                context = self.launched(name).new_context(viewport={"width": 390, "height": 844}, reduced_motion="no-preference")
+                self.addCleanup(context.close)
+                context.add_init_script(OLDER_WEBKIT)
+                page = context.new_page()
+                page.goto(EDIT + "#saved")
+                page.get_by_role("button", name="Edit the display name").click()
+                page.wait_for_function("() => document.getElementById('edit_saved').open && !document.getAnimations().length")
+                opened = page.evaluate(HEIGHT)
+                self.assertLessEqual(opened["height"], opened["content"] + 1)
+                heights = page.evaluate("""async () => {
+                  const dialog = document.getElementById('edit_saved');
+                  dialog.querySelector('[data-sketch-close]').click();
+                  const heights = [];
+                  while (dialog.checkVisibility()) {
+                    heights.push(dialog.getBoundingClientRect().height);
+                    await new Promise(requestAnimationFrame);
+                  }
+                  return heights;
+                }""")
+                self.assertLessEqual(max(heights, default=0), opened["height"] + 1)
+                page.wait_for_function(cleared, arg="edit_saved")
+                page.evaluate("() => { location.hash = 'open'; }")
+                page.wait_for_function("() => document.getElementById('edit_open').style.top")
+                page.evaluate("() => { location.hash = 'saved'; }")
+                page.wait_for_function(cleared, arg="edit_open")
 
 if __name__ == "__main__":
     unittest.main()

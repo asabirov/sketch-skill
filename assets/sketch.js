@@ -19,7 +19,29 @@
     watch.takeRecords();
   }
   system.addEventListener('change', applyTheme);
+  /* Why: an older WebKit lets height: fit-content stretch a modal dialog to its insets, so the script places it by its top. */
+  const placeDialog = dialog => {
+    if (!dialog.open) {
+      if (dialog.offsetHeight) return;
+      if (dialog.sketchPlaced) dialog.style.insetBlock = dialog.style.top = '';
+      dialog.sketchPlaced = null;
+      return;
+    }
+    if (!dialog.sketchPlaced) {
+      const height = dialog.offsetHeight, margins = getComputedStyle(dialog);
+      const centred = margins.marginTop === margins.marginBottom;
+      dialog.style.insetBlock = centred ? 'auto' : '0 auto';
+      if (dialog.offsetHeight >= height - 1) {
+        dialog.style.insetBlock = '';
+        return;
+      }
+      dialog.sketchPlaced = centred ? 'centre' : 'start';
+    }
+    if (dialog.sketchPlaced === 'centre') dialog.style.top = `${Math.max(0, (innerHeight - dialog.offsetHeight) / 2)}px`;
+  };
+  addEventListener('resize', () => page.querySelectorAll('dialog.sketch-dialog[open]').forEach(placeDialog));
   const observer = new ResizeObserver(entries => entries.forEach(({target}) => {
+    if (target.matches('dialog.sketch-dialog')) placeDialog(target);
     const w = target.clientWidth, h = target.clientHeight;
     const svg = target.querySelector(':scope > .sketch-outline');
     svg.setAttribute('viewBox', `0 0 ${w} ${h}`);

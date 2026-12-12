@@ -12,7 +12,7 @@ No value in this file is a design-system token.
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spreadsheet import</title>
-<style data-sketch-kit="0.31.0">
+<style data-sketch-kit="0.32.0">
 /* One black marker on bare paper. Scoped foundation for disposable review prototypes.
    There is one ink; everything quieter is that ink thinned. A fill is only ever that ink or the
    page, so a drawn frame sits on the page rather than around a card of some other colour. A
@@ -147,8 +147,8 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 [data-sketch] .sketch-menu-group-label { padding: 12px 12px 4px; font-weight: 600; }
 [data-sketch] .sketch-menu-group[aria-disabled="true"] > .sketch-menu-group-label { color: var(--sketch-muted); cursor: not-allowed; }
 [data-sketch] .sketch-menu-item[aria-selected="true"] { background: var(--sketch-wash); font-weight: 600; }
-[data-sketch] .sketch-dialog { inset: 0; width: min(480px, var(--sketch-dialog-room)); max-width: none; height: fit-content; max-height: calc(100dvh - 32px); margin: auto; padding: 24px; overflow-y: auto; overscroll-behavior: contain; }
-[data-sketch] .sketch-dialog[open] { display: grid; gap: 16px; }
+[data-sketch] .sketch-dialog { inset: 0; width: min(480px, var(--sketch-dialog-room)); max-width: none; height: -webkit-fit-content; height: fit-content; max-height: calc(100dvh - 32px); margin: auto; padding: 24px; overflow-y: auto; overscroll-behavior: contain; }
+[data-sketch] .sketch-dialog[open] { display: grid; gap: 16px; align-content: start; }
 [data-sketch] .sketch-dialog h2 { margin: 0; font-size: 20px; }
 [data-sketch] .sketch-dialog:focus-visible { outline: 0; }
 [data-sketch] .sketch-dialog::backdrop, [data-sketch] .sketch-scrim { background: color-mix(in srgb, var(--sketch-page) 40%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
@@ -629,7 +629,7 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 <script>
 window.sketchGlyphs = { sheet: 'M6 3h8l4 4v14H6zM14 3v4h4M8 11h8v7H8zM8 14.5h8M12 11v7' };
 </script>
-<script data-sketch-kit="0.31.0">
+<script data-sketch-kit="0.32.0">
 /* Local-only presentation helper. Load after markup; no network requests. */
 (() => {
   const page = document.querySelector('[data-sketch]');
@@ -651,7 +651,29 @@ window.sketchGlyphs = { sheet: 'M6 3h8l4 4v14H6zM14 3v4h4M8 11h8v7H8zM8 14.5h8M1
     watch.takeRecords();
   }
   system.addEventListener('change', applyTheme);
+  /* Why: an older WebKit lets height: fit-content stretch a modal dialog to its insets, so the script places it by its top. */
+  const placeDialog = dialog => {
+    if (!dialog.open) {
+      if (dialog.offsetHeight) return;
+      if (dialog.sketchPlaced) dialog.style.insetBlock = dialog.style.top = '';
+      dialog.sketchPlaced = null;
+      return;
+    }
+    if (!dialog.sketchPlaced) {
+      const height = dialog.offsetHeight, margins = getComputedStyle(dialog);
+      const centred = margins.marginTop === margins.marginBottom;
+      dialog.style.insetBlock = centred ? 'auto' : '0 auto';
+      if (dialog.offsetHeight >= height - 1) {
+        dialog.style.insetBlock = '';
+        return;
+      }
+      dialog.sketchPlaced = centred ? 'centre' : 'start';
+    }
+    if (dialog.sketchPlaced === 'centre') dialog.style.top = `${Math.max(0, (innerHeight - dialog.offsetHeight) / 2)}px`;
+  };
+  addEventListener('resize', () => page.querySelectorAll('dialog.sketch-dialog[open]').forEach(placeDialog));
   const observer = new ResizeObserver(entries => entries.forEach(({target}) => {
+    if (target.matches('dialog.sketch-dialog')) placeDialog(target);
     const w = target.clientWidth, h = target.clientHeight;
     const svg = target.querySelector(':scope > .sketch-outline');
     svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
