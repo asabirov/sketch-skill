@@ -192,14 +192,35 @@ class KitDialogBrowserTest(unittest.TestCase):
         self.assertEqual(dialog["outline_shift"], 200)
 
     def test_a_sketch_scrim_blurs_the_page_and_its_dialog_is_a_centred_window(self):
-        page = self.open("empty", motion="reduce", url=NEW_AGENT)
-        page.wait_for_function("() => !document.getElementById('create_dialog').hidden")
-        facts = page.evaluate("""() => {
-          const box = document.getElementById('create_dialog').getBoundingClientRect();
-          const scrim = getComputedStyle(document.querySelector('.create_scrim'));
-          return { box: [box.left, box.right].map(Math.round), scrim: [scrim.backgroundColor, scrim.backdropFilter] };
-        }""")
-        self.assertEqual(facts, {"box": [16, 374], "scrim": [PAGE_40, BLUR]})
+        for url in (NEW_AGENT, NEW_AGENT.replace("sketch.html", "sketch-initials.html"), NEW_AGENT.replace("sketch.html", "sketch-picture.html")):
+            for height in (844, 1400):
+                with self.subTest(url=url.rsplit("/", 1)[-1], height=height):
+                    page = self.open("empty" if url == NEW_AGENT else url.rsplit("-", 1)[-1][:-5] + "-empty", height=height, motion="reduce", url=url)
+                    page.wait_for_function("() => !document.getElementById('create_dialog').hidden")
+                    facts = page.evaluate("""() => {
+                      const box = document.getElementById('create_dialog').getBoundingClientRect();
+                      const scrim = getComputedStyle(document.querySelector('.create_scrim'));
+                      return { box: [box.left, box.right].map(Math.round), above_minus_below: Math.round(box.top - (innerHeight - box.bottom)), top: box.top, scrim: [scrim.backgroundColor, scrim.backdropFilter] };
+                    }""")
+                    self.assertEqual(facts["box"], [16, 374])
+                    self.assertLessEqual(abs(facts["above_minus_below"]), 1)
+                    self.assertGreaterEqual(facts["top"], 16)
+                    self.assertEqual(facts["scrim"], [PAGE_40, BLUR])
+
+    def test_each_scrim_blurs_except_the_wide_account_menu(self):
+        for path, state, width, height, scrim in (
+            ("prototypes/support/support-chat/agent.html", "a11-assign-menu", 390, 844, [PAGE_40, BLUR]),
+            ("prototypes/support/support-chat/agent.html", "a12-snooze-menu", 1280, 800, [PAGE_40, BLUR]),
+            ("patterns/navigation/bottom-sheet/sketch.html", "open", 390, 844, [PAGE_40, BLUR]),
+            ("patterns/navigation/bottom-sheet/sketch.html", "open", 1280, 800, ["rgba(0, 0, 0, 0)", "none"]),
+            ("patterns/navigation/bottom-sheet/sketch.html", "dragging", 844, 390, ["rgba(0, 0, 0, 0)", "none"]),
+        ):
+            with self.subTest(path=path, state=state, width=width):
+                page = self.open(state, width=width, height=height, motion="reduce", url=(ROOT / path).as_uri())
+                shown = page.evaluate("""() => [...document.querySelectorAll('.sketch-scrim')]
+                  .filter(scrim => scrim.checkVisibility())
+                  .map(scrim => [getComputedStyle(scrim).backgroundColor, getComputedStyle(scrim).backdropFilter])""")
+                self.assertEqual(shown, [scrim])
 
     def test_only_the_trigger_moves_the_dialog_and_its_backdrop(self):
         for opened_by, motion, width in (("trigger", "no-preference", 390), ("trigger", "no-preference", 1280), ("trigger", "reduce", 390), ("address", "no-preference", 390)):
@@ -233,6 +254,21 @@ class KitDialogBrowserTest(unittest.TestCase):
                 ])
                 if width == 390:
                     self.assertEqual(page.evaluate(DIALOG, dialog_id)["box"][:2], [16, 374])
+
+    def test_a_dialog_from_a_menu_returns_focus_to_the_menu_trigger(self):
+        page = self.open("saved", motion="reduce")
+        page.evaluate("""() => {
+          document.body.insertAdjacentHTML('beforeend', '<button class="sketch-button" type="button" data-sketch-popover="test_menu">Actions</button>'
+            + '<div class="sketch-menu" id="test_menu" aria-label="Actions"><button class="sketch-menu-item" type="button" data-sketch-open="edit_saved">Rename</button></div>');
+          window.initSketch();
+        }""")
+        trigger = page.get_by_role("button", name="Actions")
+        trigger.click()
+        page.get_by_role("menuitem", name="Rename").click()
+        page.wait_for_function("() => document.getElementById('edit_saved').open")
+        page.keyboard.press("Escape")
+        page.evaluate("() => new Promise(requestAnimationFrame)")
+        self.assertTrue(trigger.evaluate("button => button === document.activeElement"))
 
     def check_step(self, page, box=None):
         facts = page.evaluate("""() => ({

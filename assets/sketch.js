@@ -402,6 +402,7 @@
           const svg = layer.querySelector(':scope > .sketch-outline');
           if (svg) svg.style.transform = `translateY(${layer.scrollTop}px)`;
         });
+        if (layer.matches('dialog')) layer.addEventListener('close', () => layer.sketchOpener?.focus());
       }
       if (layer.matches('.sketch-menu:not([role="listbox"])')) {
         layer.setAttribute('role', 'menu');
@@ -412,11 +413,6 @@
       trigger.setAttribute('aria-controls', trigger.dataset.sketchPopover);
       trigger.setAttribute('aria-haspopup', document.getElementById(trigger.dataset.sketchPopover)?.matches('.sketch-menu') ? 'menu' : 'dialog');
       if (!trigger.hasAttribute('aria-expanded')) trigger.setAttribute('aria-expanded', 'false');
-    });
-    page.querySelectorAll('dialog.sketch-dialog').forEach(dialog => {
-      if (dialog.sketchReady) return;
-      dialog.sketchReady = true;
-      dialog.addEventListener('close', () => dialog.sketchOpener?.focus());
     });
     page.querySelectorAll('.sketch-split > .sketch-split-handle').forEach(handle => {
       if (handle.sketchReady) return;

@@ -31,7 +31,7 @@ Related: the variation with initials draws the avatar from the initials of the n
 - Tall content: the dialog keeps at least 16 px to the top and to the bottom of the screen. The choices scroll. The head and the two buttons do not move.
 - Keyboard: the shapes are one group of choices, and the colours are a second group. The arrow keys move in a group.
 - Screen size: the form is a dialog in the centre at each width, at most 480 px wide. On a phone, it keeps 16 px from each side. The page behind the form uses the full width of its column at each size. The source shows a sheet up to 736 px. The sketch shows the kit dialog at each width, as the owner asked in round 5 of issue #109.
-- Error line: the dialog has a fixed distance from the top of the screen. So the form does not jump when the error line shows.
+- Error line: the dialog stays in the centre of the screen. When the error line shows, the dialog grows by one line, and its top moves up by half a line.
 - Error and slow network: the source shows no such state. Create is immediate in the source.
 
 ## Notes
@@ -85,7 +85,7 @@ Related: `agents/new-agent` has a grid of shapes for the avatar. The variation w
 - Tall content: the dialog keeps at least 16 px to the top and to the bottom of the screen. The choices scroll. The head and the two buttons do not move.
 - Keyboard: the colours are one group of choices. The arrow keys move in the group.
 - Screen size: the form is a dialog in the centre at each width, at most 480 px wide. On a phone, it keeps 16 px from each side. The page behind the form uses the full width of its column at each size. The source shows a sheet up to 736 px. The sketch shows the kit dialog at each width, as the owner asked in round 5 of issue #109.
-- Error line: the dialog has a fixed distance from the top of the screen. So the form does not jump when the error line shows.
+- Error line: the dialog stays in the centre of the screen. When the error line shows, the dialog grows by one line, and its top moves up by half a line.
 - Error and slow network: the source shows no such state. Create is immediate in the source.
 - Initials: the preview shows the first letter of each of the first two words of the name.
 
@@ -134,7 +134,7 @@ Related: `agents/new-agent` has a grid of shapes and colours for the avatar. The
 - Tall content: the dialog keeps at least 16 px to the top and to the bottom of the screen. The content scrolls. The head and the two buttons do not move.
 - No picture: Create works with a name alone.
 - Screen size: the form is a dialog in the centre at each width, at most 480 px wide. On a phone, it keeps 16 px from each side. The page behind the form uses the full width of its column at each size. The source shows a sheet up to 736 px. The sketch shows the kit dialog at each width, as the owner asked in round 5 of issue #109.
-- Error line: the dialog has a fixed distance from the top of the screen. So the form does not jump when the error line shows.
+- Error line: the dialog stays in the centre of the screen. When the error line shows, the dialog grows by one line, and its top moves up by half a line.
 - Error and slow network: the source shows no such state. Create is immediate in the source.
 - Choice of a picture: the sketch shows a sample message in place of the pictures of the device, and puts a crossed box in the frame.
 
