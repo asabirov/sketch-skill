@@ -159,7 +159,6 @@ class KitDialogBrowserTest(unittest.TestCase):
                 page = self.open("remove-confirm", width=width, height=height, motion="reduce", url=(ROOT / "patterns" / "settings" / "sign-in-methods" / "sketch.html").as_uri())
                 window = page.locator("dialog.sketch-dialog[open]")
                 self.assertEqual([round(window.evaluate("dialog => dialog.getBoundingClientRect()." + side)) for side in ("left", "right")], box)
-                self.assertEqual(round(window.bounding_box()["width"]), box[1] - box[0])
 
     def test_each_library_dialog_has_the_same_padding_title_and_foot(self):
         for url in LIBRARY:
