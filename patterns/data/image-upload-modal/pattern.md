@@ -54,7 +54,7 @@ The crop area is a rectangle in the shape of the slot. One constant in the scrip
 - Slow network: the ring and the percent move only with real progress. Cancel works at each moment. No timer closes the modal.
 - Upload error: the old image stays in the field until a new one is saved. The error stays in the modal, and no toast shows. "Try again" sends the same crop.
 - A drop outside the modal while it is open: the browser does not open the file. More than one file: the modal takes the first file.
-- Long file name: the error line and the name of the current image wrap.
+- Long file name: the error line wraps. The name of the current image stays on one line and ends with "…". The Remove button keeps its width.
 - Remove: Remove only marks the image. The image goes at Save, so one stray tap loses nothing.
 
 ## Notes
