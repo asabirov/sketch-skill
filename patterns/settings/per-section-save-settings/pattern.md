@@ -80,8 +80,8 @@ Use this rule for a row whose value is an image, such as a logo. The row shows t
 - Remove: Remove is only in the modal, next to the current image. It marks the image, and the image goes at "Save". The empty picture shows, and the toast "Logo removed." shows. "Cancel" keeps the image, so one stray tap loses nothing.
 - Other values: give the row one Edit link that opens a small window with the actions, such as "Make primary" and "Remove" in the Emails window.
 - No value: a row with no image shows the empty picture with a dashed line and the same Edit link.
-- Keyboard: the Tab key goes to the image button, then to the x. Enter or Space on the image button opens the modal. In the modal, the drop zone or the crop area has the focus, and + and - zoom the image.
-- Focus: when the x leaves the row after its click, the focus goes to the image button, so the focus is never lost. When the modal closes, the focus goes back to the image button.
+- Keyboard: the Tab key goes past the picture to the Edit link. Enter or Space on the Edit link opens the modal. In the modal, the drop zone or the crop area has the focus, and + and - zoom the image.
+- Focus: when the modal closes, the focus goes back to the Edit link, also after Save or Remove.
 - Refused save: a refused remove or upload shows the error toast with "Retry", as each other row does.
 
 ## Hard cases

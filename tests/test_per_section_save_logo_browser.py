@@ -38,6 +38,11 @@ new PerformanceObserver(list => { for (const entry of list.getEntries()) if (!en
   .observe({type: 'layout-shift', buffered: true});
 """
 
+HIT_44 = """button => {
+  const box = button.getBoundingClientRect(), x = box.left + box.width / 2, y = box.top + box.height / 2;
+  return [[x, y - 21.5], [x, y + 21.5], [x - 21.5, y], [x + 21.5, y]].every(([px, py]) => button.contains(document.elementFromPoint(px, py)));
+}"""
+
 
 def skip_or_fail(reason):
     if REQUIRED:
@@ -106,6 +111,11 @@ class PerSectionSaveLogoBrowserTest(unittest.TestCase):
                     expect(row.get_by_role("img", name="Current logo")).to_be_visible()
                     expect(row.get_by_role("button")).to_have_count(1)
                     edit = row.get_by_role("button", name="Edit")
+                    edit.scroll_into_view_if_needed()
+                    self.assertTrue(edit.evaluate(HIT_44))
+                    rest = edit.evaluate("button => getComputedStyle(button).textDecorationColor")
+                    edit.hover()
+                    self.assertNotEqual(edit.evaluate("button => getComputedStyle(button).textDecorationColor"), rest)
                     edit.click()
                     expect(page).to_have_url(f"{url}#logo-current")
                     dialog = self.dialog(page, "logo-current")
