@@ -400,6 +400,35 @@ class KitDialogHeightBrowserTest(unittest.TestCase):
                 with self.subTest(browser=browser.browser_type.name, engine=engine):
                     page = self.open(browser, SEARCH + "#results", engine)
                     self.assertEqual(round(page.locator("dialog.search_window[open]").bounding_box()["y"]), 96)
+    def test_an_older_webkit_window_keeps_its_place_while_it_closes_and_clears_it_after(self):
+        cleared = "id => !document.getElementById(id).style.insetBlock && !document.getElementById(id).style.top"
+        for browser in self.browsers:
+            with self.subTest(browser=browser.browser_type.name):
+                context = browser.new_context(viewport={"width": 390, "height": 844}, reduced_motion="no-preference")
+                self.addCleanup(context.close)
+                context.add_init_script(OLDER_WEBKIT)
+                page = context.new_page()
+                page.goto(EDIT + "#saved")
+                page.get_by_role("button", name="Edit the display name").click()
+                page.wait_for_function("() => document.getElementById('edit_saved').open && !document.getAnimations().length")
+                opened = page.evaluate(HEIGHT)
+                self.assertLessEqual(opened["height"], opened["content"] + 1)
+                heights = page.evaluate("""async () => {
+                  const dialog = document.getElementById('edit_saved');
+                  dialog.querySelector('[data-sketch-close]').click();
+                  const heights = [];
+                  while (dialog.checkVisibility()) {
+                    heights.push(dialog.getBoundingClientRect().height);
+                    await new Promise(requestAnimationFrame);
+                  }
+                  return heights;
+                }""")
+                self.assertLessEqual(max(heights, default=0), opened["height"] + 1)
+                page.wait_for_function(cleared, arg="edit_saved")
+                page.evaluate("() => { location.hash = 'open'; }")
+                page.wait_for_function("() => document.getElementById('edit_open').style.top")
+                page.evaluate("() => { location.hash = 'saved'; }")
+                page.wait_for_function(cleared, arg="edit_open")
 
 if __name__ == "__main__":
     unittest.main()

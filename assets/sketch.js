@@ -22,6 +22,7 @@
   /* Why: an older WebKit lets height: fit-content stretch a modal dialog to its insets, so the script places it by its top. */
   const placeDialog = dialog => {
     if (!dialog.open) {
+      if (dialog.offsetHeight) return;
       if (dialog.sketchPlaced) dialog.style.insetBlock = dialog.style.top = '';
       dialog.sketchPlaced = null;
       return;
