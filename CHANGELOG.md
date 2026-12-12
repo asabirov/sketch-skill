@@ -9,7 +9,7 @@
 
 ### Changed
 
-- **Kit dialogs.** Every kit dialog is now a centred window at each screen width, not a bottom sheet on a phone. The backdrop blurs the page and does not darken it. The rules list each dialog that may be wider, such as the 640 px global search window. ([issue](https://github.com/asabirov/sketch-skill/issues/109), [PR](https://github.com/asabirov/sketch-skill/pull/113))
+- **Kit dialogs.** Every kit dialog is now a centred window at each screen width, not a bottom sheet on a phone. The backdrop blurs the page and does not darken it. The rules list each dialog that may be wider, such as the 640 px global search window. On a phone, a window keeps 32 px from each side of the screen. ([issue](https://github.com/asabirov/sketch-skill/issues/109), [PR](https://github.com/asabirov/sketch-skill/pull/113))
 
 ## 0.31.0 — 2026-12-09
 
