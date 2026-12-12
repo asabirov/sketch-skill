@@ -13,7 +13,7 @@ Related: `pickers/record-picker` selects many records in a sheet or a dialog for
 - `applied`: the selected rows show the new value at once. The selection and the bar stay, so the person can make the next change on the same rows. A short message says what changed. The message shows above the bar, so it does not cover the bar. Opens on: a click on a value in a picker. The source shows no Apply button and no Undo.
 - `all-selected`: every row is selected, the head check box is ticked, and the count says "12 selected". Opens on: a tick in the head check box, or in "Select all" on a phone. The frames show only 1 and 2 selected rows. This is drawn.
 - `more-open`: the More menu opens above the bar. It holds each action that the bar has no room for, then Export and Copy links. Opens on: a click on More.
-- `confirm-delete`: a dialog asks "Delete 2 invoices?" and gives Delete and Keep. Keep has the focus. Opens on: a click on Delete. The source shows no such state. This is drawn.
+- `confirm-delete`: a dialog asks "Delete 2 invoices?" and gives Keep and Delete, at the right of the foot. Keep has the focus. Opens on: a click on Delete. The source shows no such state. This is drawn.
 - `record`: a link back to the list and one plain box. The box names the record. The record page is not part of this pattern. Opens on: a click on the record number.
 
 ## Transitions

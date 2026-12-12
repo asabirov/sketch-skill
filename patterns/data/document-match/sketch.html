@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bill review: Document match</title>
-<style data-sketch-kit="0.13.0">
+<style data-sketch-kit="0.31.0">
 /* One black marker on bare paper. Scoped foundation for disposable review prototypes.
    There is one ink; everything quieter is that ink thinned. A fill is only ever that ink or the
    page, so a drawn frame sits on the page rather than around a card of some other colour. A
@@ -21,6 +21,14 @@
   --sketch-stroke: 1.7px; --sketch-space: 8px;
   /* A drawn box: four unequal corner radii, so no edge looks machine-made. */
   --sketch-wobble: 18px 5px 14px 7px / 6px 16px 5px 17px;
+  /* The seven named motions, one per job, taken from the measured transitions. */
+  --sketch-motion-open-duration: 120ms; --sketch-motion-open-easing: cubic-bezier(0.23, 1, 0.32, 1);
+  --sketch-motion-close-duration: 100ms; --sketch-motion-close-easing: cubic-bezier(0.4, 0, 1, 1);
+  --sketch-motion-dismiss-duration: 120ms; --sketch-motion-dismiss-easing: cubic-bezier(0.23, 1, 0.32, 1);
+  --sketch-motion-move-in-duration: 520ms; --sketch-motion-move-in-easing: linear(0 0%, 0.009 1.05%, 0.035 2.1%, 0.141 4.4%, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017 18.6%, 1.077 20.5%, 1.121 22.4%, 1.149 24.3%, 1.159 25.7%, 1.163 27.1%, 1.161 28.5%, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991 47.05%, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1 100%);
+  --sketch-motion-move-out-duration: 520ms; --sketch-motion-move-out-easing: var(--sketch-motion-move-in-easing);
+  --sketch-motion-layout-duration: 300ms; --sketch-motion-layout-easing: cubic-bezier(0, 0, 0.2, 1);
+  --sketch-motion-push-duration: 120ms; --sketch-motion-push-easing: cubic-bezier(0.23, 1, 0.32, 1);
   margin: 0; color: var(--sketch-ink); background: var(--sketch-page);
   font: 14px/1.5 Geist, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
@@ -62,6 +70,9 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 
 /* A panel is spacing, not a surface: no fill, so the drawn outline is the only edge. */
 [data-sketch] .sketch-panel { background: none; padding: 24px; }
+/* Two quiet fills, each the ink thinned on the page: a ground under one side of a split area, and an accent under the block that needs a decision. */
+[data-sketch] .sketch-ground { background: color-mix(in srgb, var(--sketch-ink) 6%, var(--sketch-page)); }
+[data-sketch] .sketch-accent { background: color-mix(in srgb, var(--sketch-ink) 12%, var(--sketch-page)); }
 [data-sketch] .sketch-frame { position: relative; isolation: isolate; border: 0; }
 [data-sketch] .sketch-outline { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; overflow: visible; }
 [data-sketch] .sketch-outline path {
@@ -86,6 +97,8 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
   border: var(--sketch-stroke) solid var(--sketch-ink);
   border-radius: 6px 16px 5px 15px / 15px 5px 17px 6px;
 }
+/* A choice of a few short values does not need the full line. */
+[data-sketch] :is(select, button).sketch-input { max-width: 320px; }
 /* The native clear button of a search field is blue. It is drawn again as a cross in the ink. */
 [data-sketch] input[type="search"]::-webkit-search-cancel-button {
   -webkit-appearance: none; width: 14px; height: 14px; cursor: pointer;
@@ -128,14 +141,19 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 [data-sketch] .sketch-menu-group-label { padding: 12px 12px 4px; font-weight: 600; }
 [data-sketch] .sketch-menu-group[aria-disabled="true"] > .sketch-menu-group-label { color: var(--sketch-muted); cursor: not-allowed; }
 [data-sketch] .sketch-menu-item[aria-selected="true"] { background: var(--sketch-wash); font-weight: 600; }
-/* A native dialog arrives with a filled box and a dark backdrop; both are taken back. */
-[data-sketch] .sketch-dialog { inset: 0; width: min(480px, calc(100vw - 32px)); height: fit-content; margin: auto; padding: 24px; }
+[data-sketch] .sketch-dialog { inset: 0; width: min(480px, calc(100vw - 32px)); max-width: none; height: fit-content; max-height: calc(100dvh - 32px); margin: auto; padding: 24px; overflow-y: auto; overscroll-behavior: contain; }
 [data-sketch] .sketch-dialog[open] { display: grid; gap: 16px; }
-[data-sketch] .sketch-dialog::backdrop { background: color-mix(in srgb, var(--sketch-page) 72%, transparent); }
+[data-sketch] .sketch-dialog h2 { margin: 0; font-size: 20px; }
+[data-sketch] .sketch-dialog:focus-visible { outline: 0; }
+[data-sketch] .sketch-dialog::backdrop, [data-sketch] .sketch-scrim { background: color-mix(in srgb, var(--sketch-page) 40%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 [data-sketch] .sketch-toast { left: 50%; bottom: 24px; transform: translateX(-50%); max-width: calc(100vw - 32px); padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
 
 /* Icons: one line set drawn with the marker. Write <i data-icon="close"></i>. */
+/* An icon alone keeps 20px. An icon in a line of words matches the text size and sits on the middle of the words. */
 [data-sketch] .sketch-icon { vertical-align: middle; width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+[data-sketch] :is(a, button, li):not([aria-label]) .sketch-icon { width: 1em; height: 1em; }
+/* The shell tab bar keeps 20px icons. */
+[data-sketch] .sketch-shell > .sketch-nav .sketch-icon { width: 20px; height: 20px; }
 [data-sketch] .sketch-icon-button {
   display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; flex: none;
   background: none; border: 0; border-radius: var(--sketch-wobble); cursor: pointer; touch-action: manipulation;
@@ -250,7 +268,7 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
   background: linear-gradient(to top right, transparent calc(50% - 1px), var(--sketch-wash) 50%, transparent calc(50% + 1px)),
               linear-gradient(to bottom right, transparent calc(50% - 1px), var(--sketch-wash) 50%, transparent calc(50% + 1px));
 }
-/* Page layouts for templates/<category>/<name>.html. Phone first, then a tablet step at 600 px and a desktop step at 1000 px.
+/* Page layouts for templates/<category>/<name>/sketch.html. Phone first, then a tablet step at 600 px and a desktop step at 1000 px.
    .sketch-phone-only, .sketch-from-tablet, .sketch-from-desktop and .sketch-until-desktop show an element only at those widths. */
 [data-sketch] :is(.sketch-main, .sketch-narrow, .sketch-stack) > :is(h1, h2, h3, p, fieldset) { margin: 0; }
 [data-sketch] .sketch-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 16px; border-bottom: var(--sketch-stroke) solid var(--sketch-ink); }
@@ -297,11 +315,64 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 [data-sketch] fieldset { border: 0; padding: 0; margin: 0; } [data-sketch] legend { padding: 0; } [data-sketch] fieldset > .sketch-choice { margin: 0 -12px; }
 [data-sketch] .sketch-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 24px; margin: 0; }
 [data-sketch] .sketch-facts dt { color: var(--sketch-muted); } [data-sketch] .sketch-facts dd { margin: 0; }
+/* A label beside a control sits on the centre of that control. */
+[data-sketch] .sketch-facts dt:has(+ dd > :is(.sketch-switch, button, input, select)) { align-self: center; }
+/* A wrapper that gives its .sketch-facts groups one shared label column, with a 16 px gap between the groups. */
+[data-sketch] .sketch-facts-share { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 16px 24px; }
+[data-sketch] .sketch-facts-share > .sketch-facts { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
+/* A heading between the groups spans both columns, so it does not sit in the label column. */
+[data-sketch] .sketch-facts-share > :not(.sketch-facts) { grid-column: 1 / -1; }
 /* A bar chart: each <i> gets its value as a height. */
 [data-sketch] .sketch-bars { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; align-items: end; height: 160px; text-align: center; }
 [data-sketch] .sketch-bars i { background: var(--sketch-ink); border-radius: 5px 3px 0 0; }
 [data-sketch] .sketch-split { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; }
 [data-sketch] .sketch-split.panes { align-content: stretch; } /* On a phone, the open column fills the screen, so its last form is at the foot. */
+/* A handle on the line between 2 columns of a split: <div class="sketch-split-handle" aria-label="Width of the list"></div>. A drag or an arrow key sets --pane on the split:
+   the width of the column before the handle, or with "end" the column after it. Below 600 px the columns stack, so the handle is gone. */
+[data-sketch] .sketch-split-handle { display: none; }
+/* A panel that slides in from the right edge each time it shows: <aside class="sketch-slide-in" hidden>. It covers what is under it,
+   and its left edge is the line. The parent must clip it, for example with overflow: clip. With reduced motion, it shows at once. */
+@keyframes sketch-slide-in { from { transform: translateX(100%); } }
+[data-sketch] .sketch-slide-in { background: var(--sketch-page); box-shadow: calc(-1 * var(--sketch-stroke)) 0 0 var(--sketch-ink); }
+@media (prefers-reduced-motion: no-preference) { [data-sketch] .sketch-slide-in { animation: sketch-slide-in 300ms cubic-bezier(0.2, 0, 0, 1); } }
+/* The seven named motions. Add one class to an element, or call sketch.motion(element, name). Each
+   duration and easing is a custom property above, so the class and the script run the same motion.
+   open fades in, close fades out, dismiss fades out and drops, move-in and move-out slide a page or
+   a panel in from or out to the right edge, layout settles reflowed content, and push is a press. */
+@keyframes sketch-motion-open { from { opacity: 0; } }
+@keyframes sketch-motion-close { to { opacity: 0; } }
+@keyframes sketch-motion-dismiss { to { opacity: 0; translate: 0 24px; } }
+@keyframes sketch-motion-move-in { from { transform: translateX(100%); } }
+@keyframes sketch-motion-move-out { to { transform: translateX(100%); } }
+@keyframes sketch-motion-layout { from { opacity: 0; transform: translateY(8px); } }
+@keyframes sketch-motion-push { 50% { transform: scale(0.96); } }
+@media (prefers-reduced-motion: no-preference) {
+  [data-sketch] .sketch-motion-open { animation: sketch-motion-open var(--sketch-motion-open-duration) var(--sketch-motion-open-easing) both; }
+  [data-sketch] .sketch-motion-close { animation: sketch-motion-close var(--sketch-motion-close-duration) var(--sketch-motion-close-easing) both; }
+  [data-sketch] .sketch-motion-dismiss { animation: sketch-motion-dismiss var(--sketch-motion-dismiss-duration) var(--sketch-motion-dismiss-easing) both; }
+  [data-sketch] .sketch-motion-move-in { animation: sketch-motion-move-in var(--sketch-motion-move-in-duration) var(--sketch-motion-move-in-easing) both; }
+  [data-sketch] .sketch-motion-move-out { animation: sketch-motion-move-out var(--sketch-motion-move-out-duration) var(--sketch-motion-move-out-easing) both; }
+  [data-sketch] .sketch-motion-layout { animation: sketch-motion-layout var(--sketch-motion-layout-duration) var(--sketch-motion-layout-easing) both; }
+  [data-sketch] .sketch-motion-push { animation: sketch-motion-push var(--sketch-motion-push-duration) var(--sketch-motion-push-easing) both; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-sketch] dialog.sketch-dialog-moves, [data-sketch] dialog.sketch-dialog-moves::backdrop {
+    transition: opacity 150ms var(--sketch-motion-close-easing), translate 150ms var(--sketch-motion-close-easing), display 150ms allow-discrete, overlay 150ms allow-discrete;
+  }
+  [data-sketch] dialog.sketch-dialog-moves[open], [data-sketch] dialog.sketch-dialog-moves[open]::backdrop { transition-duration: 200ms; transition-timing-function: var(--sketch-motion-open-easing); }
+  [data-sketch] dialog.sketch-dialog-moves:not([open]), [data-sketch] dialog.sketch-dialog-moves:not([open])::backdrop { opacity: 0; }
+  [data-sketch] dialog.sketch-dialog-moves:not([open]) { translate: 0 8px; }
+  @starting-style {
+    [data-sketch] dialog.sketch-dialog-moves[open], [data-sketch] dialog.sketch-dialog-moves[open]::backdrop { opacity: 0; }
+    [data-sketch] dialog.sketch-dialog-moves[open] { translate: 0 8px; }
+  }
+}
+/* With reduced motion, the three exit motions end at once: the element is gone. */
+@media (prefers-reduced-motion: reduce) {
+  [data-sketch] .sketch-motion-close { opacity: 0; }
+  [data-sketch] .sketch-motion-dismiss { opacity: 0; translate: 0 24px; }
+  [data-sketch] .sketch-motion-move-out { transform: translateX(100%); }
+}
 /* A board scrolls inside its own box until its columns fit. */
 [data-sketch] .sketch-board { display: grid; grid-auto-flow: column; grid-auto-columns: 85%; gap: 16px; align-items: start; overflow-x: auto; scroll-snap-type: x mandatory; }
 [data-sketch] .sketch-board > * { scroll-snap-align: start; } [data-sketch] .sketch-board .sketch-frame { padding: 12px 16px; }
@@ -310,37 +381,153 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 [data-sketch] .sketch-thread > p.own { justify-self: end; background: var(--sketch-ink); color: var(--sketch-page); }
 /* A sparkline: an inline <svg viewBox="0 0 100 24" preserveAspectRatio="none"> with one <polyline>. */
 [data-sketch] .sketch-spark { width: 100%; height: 32px; fill: none; stroke: currentColor; stroke-width: var(--sketch-stroke); stroke-linejoin: round; } [data-sketch] .sketch-spark * { vector-effect: non-scaling-stroke; }
+/* A chart over time: a sketch-plot and a sketch-periods row, both with --n columns, one for each period. Each column of the plot gets its value as --v, a percent of the plot height.
+   An actual value is solid and a projected value is hatched, as in the IBCS notation. "projected" marks a future period. "partial" marks the current period, which is not complete:
+   its first <i class="rest"> is the projected rest of the period, and its second <i> is the actual value to date. Below 600 px, a "minor" column hides its value and its label. Nothing scrolls. */
+[data-sketch] .sketch-chart { display: grid; gap: 6px; min-width: 0; }
+[data-sketch] .sketch-chart:has(.sketch-tick) { padding-left: 44px; }
+[data-sketch] :is(.sketch-plot, .sketch-periods) { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); margin: 0; }
+[data-sketch] .sketch-plot { position: relative; height: var(--h, 180px); border-bottom: var(--sketch-stroke) solid var(--sketch-ink); }
+[data-sketch] .sketch-plot > div { position: relative; display: flex; flex-direction: column; justify-content: end; align-items: center; min-width: 0; padding: 0 clamp(1px, .6vw, 8px); }
+[data-sketch] .sketch-plot:has(> div > b) { margin-top: 20px; } /* Room for the value label of a full-height bar. */
+[data-sketch] .sketch-plot > div > i { flex-shrink: 0; width: 100%; max-width: 48px; height: var(--v); background: var(--sketch-ink); border-radius: 4px 4px 0 0; }
+[data-sketch] .sketch-plot > div > i + i { border-radius: 0; }
+[data-sketch] .sketch-plot > div > b { margin-bottom: 4px; font-size: 12px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+[data-sketch] .sketch-plot > div:last-child > b { align-self: end; } /* The last value stays inside the plot. */
+[data-sketch] .sketch-plot > :is(.projected, .partial) > i:is(.rest, :only-of-type) { background: repeating-linear-gradient(135deg, var(--sketch-ink) 0 2px, transparent 2px 6px); border: var(--sketch-stroke) solid var(--sketch-ink); border-bottom: 0; }
+/* In a line plot, each <i> is a point on the line, and the line is one <svg class="sketch-line" viewBox="0 0 <n × 10> 100" preserveAspectRatio="none">. Point k sits at x = 10k + 5 and y = 100 − value. */
+[data-sketch] .sketch-plot.line > div > i { position: absolute; left: 50%; bottom: var(--v); width: 10px; height: 10px; translate: -50% 50%; border-radius: 50%; z-index: 2; }
+[data-sketch] .sketch-plot.line > :is(.partial, .projected) > i { background: var(--sketch-page); border-bottom: var(--sketch-stroke) solid var(--sketch-ink); }
+[data-sketch] .sketch-plot.line > .projected > i { border-style: dashed; }
+[data-sketch] .sketch-plot.line > div > b { position: absolute; bottom: calc(var(--v) + 10px); margin: 0; }
+[data-sketch] .sketch-plot.line > div:last-child > b { right: 0; }
+[data-sketch] .sketch-line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: currentColor; stroke-width: var(--sketch-stroke); stroke-linejoin: round; pointer-events: none; z-index: 1; }
+[data-sketch] .sketch-line .halo { stroke: var(--sketch-page); stroke-width: 6px; } /* A line that crosses filled bars keeps a gap of page around it. */
+[data-sketch] .sketch-line * { vector-effect: non-scaling-stroke; }
+[data-sketch] :is(.sketch-line, .sketch-spark) .projected { stroke-dasharray: 6 5; } /* A line cannot be hatched, so its projected part is dashed. */
+/* A grid line with its value outside the plot, on the left. */
+[data-sketch] .sketch-tick { position: absolute; left: 0; right: 0; bottom: var(--v); border-bottom: 1px dashed var(--sketch-muted); pointer-events: none; }
+[data-sketch] .sketch-tick > span { position: absolute; right: calc(100% + 8px); bottom: -.6em; font-size: 12px; line-height: 1.2; color: var(--sketch-muted); white-space: nowrap; }
+[data-sketch] .sketch-periods { padding: 0; list-style: none; font-size: 12px; line-height: 1.3; color: var(--sketch-muted); text-align: center; }
+[data-sketch] .sketch-periods > li { min-width: 0; white-space: nowrap; } [data-sketch] .sketch-periods small { display: block; font-size: inherit; }
+/* The key names each mark in words: a solid or a hatched sample, or a solid or a dashed line. */
+[data-sketch] .sketch-key { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; padding: 0; list-style: none; font-size: 12px; color: var(--sketch-muted); }
+[data-sketch] .sketch-key i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; background: var(--sketch-ink); border-radius: 2px; }
+[data-sketch] .sketch-key i.projected { background: repeating-linear-gradient(135deg, var(--sketch-ink) 0 2px, transparent 2px 5px); border: 1px solid var(--sketch-ink); }
+[data-sketch] .sketch-key i.line { width: 18px; height: 0; border-radius: 0; background: none; border-top: var(--sketch-stroke) solid var(--sketch-ink); vertical-align: 3px; }
+[data-sketch] .sketch-key i.line.projected { border: 0; border-top: var(--sketch-stroke) dashed var(--sketch-ink); }
+/* A summary above a chart: <dl class="sketch-summary"> with one <div> of <dt> and <dd> for each value. The first value is the largest. A <span> after the value is its change. */
+[data-sketch] .sketch-summary { display: flex; flex-wrap: wrap; gap: 8px 48px; margin: 0; }
+[data-sketch] .sketch-summary dt { font-size: 12px; color: var(--sketch-muted); }
+[data-sketch] .sketch-summary dd { margin: 0; }
+[data-sketch] .sketch-summary dd > b { font-size: 18px; font-variant-numeric: tabular-nums; }
+[data-sketch] .sketch-summary > div:first-child dd > b { font-size: 30px; line-height: 1.2; }
+[data-sketch] .sketch-summary dd > span { display: block; font-size: 12px; }
+/* A bar of two parts: <i class="second"> is the upper part, in a thinned ink, with a gap of page below it. */
+[data-sketch] :is(.sketch-plot > div, .sketch-key) i.second { background: color-mix(in srgb, var(--sketch-ink) 55%, var(--sketch-page)); }
+[data-sketch] .sketch-plot > div > i.second { box-shadow: inset 0 -2px var(--sketch-page); }
+/* An area below a line: a <polygon class="area"> in a sketch-line or a sketch-spark. "compare" is a thin line for an earlier period. */
+[data-sketch] :is(.sketch-line, .sketch-spark) .area { fill: var(--sketch-wash); stroke: none; }
+[data-sketch] .sketch-line .compare { stroke: var(--sketch-muted); stroke-width: 1px; }
+[data-sketch] .sketch-key i.line.compare { border-top: 1px solid var(--sketch-muted); }
+/* A reference level in a plot, such as a minimum: <span class="sketch-ref" style="--v:25%"><span>Minimum €100k</span></span>. Its label is on the right. */
+[data-sketch] .sketch-ref { position: absolute; left: 0; right: 0; bottom: var(--v); border-bottom: var(--sketch-stroke) dotted var(--sketch-ink); pointer-events: none; }
+[data-sketch] .sketch-ref > span { position: absolute; right: 0; bottom: 3px; padding: 0 4px; font-size: 12px; line-height: 1.2; background: var(--sketch-page); }
+/* "ends" on a sketch-periods row keeps its first and last label inside the chart. A label that is wider than its period spills to both sides. */
+[data-sketch] .sketch-periods.ends > li { display: flex; flex-direction: column; align-items: center; }
+[data-sketch] .sketch-periods.ends > li:first-child { align-items: flex-start; }
+[data-sketch] .sketch-periods.ends > li:last-child { align-items: flex-end; }
+/* A trend cell in a table row: <td class="sketch-trend"> with the change in a <span> above a sketch-spark. */
+[data-sketch] .sketch-trend { text-align: right; white-space: nowrap; }
+[data-sketch] .sketch-trend > span { display: block; font-variant-numeric: tabular-nums; }
+[data-sketch] .sketch-trend > svg { width: 120px; height: 28px; }
+/* A plan or a target on a period: <span class="plan" style="--p:90%"></span> and <b class="plan-value" style="--t:95%">54k</b> before the bars of the period. The tick is dashed.
+   A band of page around it keeps it visible on a solid bar. "below" on a period draws its bar in the thinned ink, so a bar below its plan differs in tone and in its place against the tick. */
+[data-sketch] .sketch-plot:has(> div > .plan) { margin-top: 20px; }
+[data-sketch] .sketch-plot > div > .plan { position: absolute; left: 0; right: 0; bottom: var(--p); z-index: 1; height: 6px; translate: 0 50%; background: var(--sketch-page); }
+[data-sketch] .sketch-plot > div > .plan::before { content: ""; position: absolute; left: 0; right: 0; top: 2px; border-top: 2px dashed var(--sketch-ink); }
+[data-sketch] .sketch-plot > div > b.plan-value { position: absolute; bottom: calc(var(--t) + 4px); left: 50%; translate: -50%; margin: 0; font-size: 11px; } /* The plan value: --t is the top of the plan tick or of the bar, whichever is higher. */
+[data-sketch] .sketch-plot > div.below > i { background: color-mix(in srgb, var(--sketch-ink) 55%, var(--sketch-page)); }
+[data-sketch] .sketch-key i.plan { width: 18px; height: 0; border-radius: 0; background: none; border-top: 2px dashed var(--sketch-ink); vertical-align: 3px; }
+/* Today in a plot: <span class="sketch-today" style="--x:83.6%"><span>Today</span></span>. A dashed vertical line with its label on the left, above the plot and its value labels. */
+[data-sketch] .sketch-plot:has(> .sketch-today) { margin-top: 36px; } /* Room for the label of today above the plan values. */
+[data-sketch] .sketch-today { position: absolute; top: -36px; bottom: 0; left: var(--x); z-index: 2; border-left: var(--sketch-stroke) dashed var(--sketch-ink); pointer-events: none; }
+[data-sketch] .sketch-today > span { position: absolute; top: 0; right: 4px; font-size: 12px; line-height: 1.2; white-space: nowrap; }
+@media (max-width: 599px) {
+  [data-sketch] .sketch-plot > div > b.plan-value { display: none; } /* Below 600 px, a plan value is wider than its period. */
+}
+/* Stat tiles that choose a chart: <div class="sketch-tabs sketch-tiles"> with a <button role="tab"> for each tile. A tile holds a label, a <b> value, a change and a sketch-spark. The chosen tile has a drawn frame. */
+[data-sketch] .sketch-tabs.sketch-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; overflow: visible; }
+[data-sketch] .sketch-tiles [role="tab"] { display: grid; gap: 2px; align-content: start; justify-items: start; padding: 12px; text-align: left; white-space: normal; border-bottom: 0; border-radius: var(--sketch-wobble); }
+[data-sketch] .sketch-tiles [role="tab"] > b { font-size: 24px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+[data-sketch] .sketch-tiles [role="tab"] > span:not(.sketch-muted) { font-size: 12px; }
+[data-sketch] .sketch-tiles [role="tab"] > svg { justify-self: stretch; margin-top: 8px; }
+[data-sketch] .sketch-tiles [role="tab"][aria-selected="true"] { font-weight: inherit; box-shadow: inset 0 0 0 var(--sketch-stroke) var(--sketch-ink); }
+[data-sketch] .sketch-tiles [role="tab"]:focus-visible { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 2px; }
+/* A value against a total: <div class="sketch-goal" role="meter"> with a <span class="mark" style="--v:68%"> label, a <div class="track"> with an <i style="--v:68%">, and a row of the two ends.
+   The actual part is solid and the projected rest is hatched. */
+[data-sketch] .sketch-goal { display: grid; gap: 4px; font-size: 12px; }
+[data-sketch] .sketch-goal > .mark { position: relative; left: var(--v); justify-self: start; translate: -50%; font-weight: 600; white-space: nowrap; }
+[data-sketch] .sketch-goal > .mark::after { content: ""; display: block; width: 0; margin: 2px auto 0; border: 5px solid transparent; border-bottom: 0; border-top-color: var(--sketch-ink); }
+[data-sketch] .sketch-goal > .track { height: 16px; overflow: hidden; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 4px; background: repeating-linear-gradient(135deg, var(--sketch-ink) 0 2px, transparent 2px 6px); }
+[data-sketch] .sketch-goal > .track > i { display: block; width: var(--v); height: 100%; background: var(--sketch-ink); }
+@media (min-width: 600px) {
+  [data-sketch] .sketch-tabs.sketch-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 599px) {
+  [data-sketch] .sketch-trend > svg { width: 80px; }
+}
+[data-sketch] details > summary { min-height: 44px; line-height: 44px; cursor: pointer; } [data-sketch] details > summary:hover { text-decoration: underline; }
 /* Step dots: one <i> for each step, the current one with class "on". */
 [data-sketch] .sketch-dots { display: flex; gap: 8px; margin: 0; } [data-sketch] .sketch-dots i { width: 10px; height: 10px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 50%; } [data-sketch] .sketch-dots .on { background: var(--sketch-ink); }
 [data-sketch] .sketch-steps { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 0; padding: 0; list-style: decimal inside; } [data-sketch] .sketch-steps [aria-current] { font-weight: 600; }
 /* A meter: a drawn track with an <i> that gets its value as a width. Give the box role="meter" and the aria-value attributes. */
 [data-sketch] .sketch-meter { height: 12px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 7px 5px 6px 4px; overflow: hidden; }
 [data-sketch] .sketch-meter i { display: block; height: 100%; background: var(--sketch-ink); }
+/* A chart's data table is for screen readers only. The chart's aria-label and key give the values to a sighted reader. */
+[data-sketch] .sketch-chart-data { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* A menu button shows or hides the element right after it, below 1000 px. */
 [data-sketch] .sketch-collapse { display: grid; flex-basis: 100%; }
 @media (max-width: 599px) {
   [data-sketch] :is(.sketch-from-tablet, .sketch-from-desktop, .sketch-table thead) { display: none !important; }
   [data-sketch] .sketch-table tr { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; padding: 12px 0; border-bottom: var(--sketch-stroke) solid var(--sketch-wash); }
   [data-sketch] .sketch-table td { padding: 0; border: 0; }
+  [data-sketch] .sketch-data thead { display: table-header-group !important; } /* A data table keeps its headers and rows, so each value keeps its period and its series. */
+  [data-sketch] .sketch-data tr { display: table-row; padding: 0; }
+  [data-sketch] .sketch-data :is(th, td) { padding: 6px 8px; }
+  [data-sketch] .sketch-plot:not(.line) > div:last-child > b { position: absolute; top: -20px; right: 0; margin: 0; } /* A narrow last bar puts its value above the plot, clear of a taller bar before it. */
+  [data-sketch] :is(.sketch-plot > .minor > b, .sketch-periods > .minor, .sketch-periods small) { visibility: hidden; }
+  [data-sketch] .sketch-periods small { display: none; }
 }
 @media (max-width: 999px) {
   [data-sketch] .sketch-from-desktop, [data-sketch] .sketch-menu-button[aria-expanded="false"] + .sketch-collapse { display: none !important; }
   [data-sketch] .sketch-bar > .sketch-collapse { order: 1; }
-  [data-sketch] .sketch-split > :has(+ .sketch-from-desktop:last-child) { border-right: 0; } /* A desktop side panel is hidden, so its neighbour is the last column. */
+  [data-sketch] .sketch-split > :is(:has(+ .sketch-from-desktop:last-child), :has(+ .sketch-split-handle + .sketch-from-desktop:last-child)) { border-right: 0; } /* A desktop side panel is hidden, so its neighbour is the last column. */
 }
 @media (min-width: 600px) {
   [data-sketch] .sketch-phone-only { display: none !important; }
   [data-sketch] .sketch-rail { grid-template: auto 1fr / 88px minmax(0, 1fr); }
   [data-sketch] .sketch-rail > .sketch-nav { order: 0; position: static; grid-auto-flow: row; align-content: start; padding: 16px 8px; border-top: 0; border-right: var(--sketch-stroke) solid var(--sketch-ink); }
   [data-sketch] .sketch-grid { grid-template-columns: repeat(var(--tablet, 2), minmax(0, 1fr)); }
-  [data-sketch] .sketch-split { grid-template-columns: 260px minmax(0, 1fr); min-height: calc(100vh - 62px); align-content: stretch; }
+  [data-sketch] .sketch-split { grid-template-columns: var(--pane, 260px) minmax(0, 1fr); min-height: calc(100vh - 62px); align-content: stretch; }
   [data-sketch] .sketch-split > :not(:last-child) { border-right: var(--sketch-stroke) solid var(--sketch-ink); }
   /* With "panes", the split fills the screen below the bar, each column scrolls on its own, and a column's last form stays at its foot. */
   [data-sketch] .sketch-shell:has(> .sketch-split.panes) { height: 100vh; } [data-sketch] .sketch-split.panes { grid-template-rows: minmax(0, 1fr); min-height: 0; }
-  [data-sketch] .sketch-split.panes { grid-template-columns: var(--split, 260px minmax(0, 1fr)); }
+  [data-sketch] .sketch-split.panes { grid-template-columns: var(--split, var(--pane, 260px) minmax(0, 1fr)); }
   [data-sketch] .sketch-split.panes > * { min-height: 0; overflow-y: auto; }
   [data-sketch] .sketch-split.panes > * > form:last-child { position: sticky; bottom: 0; padding-block: 8px; background: var(--sketch-page); }
   [data-sketch] .sketch-split > .sketch-nav { flex-direction: column; padding: 24px 16px; } [data-sketch] .sketch-split > .sketch-nav a { justify-content: start; }
+  /* The handle takes no column. It lies on the line after the column before it, with a grip at the middle of the line. It is 16 px wide and not 44 px, so that it covers no control
+     at the edge of a column. --lead is its part before the line: the smaller part, because a scrollbar is there. */
+  [data-sketch] .sketch-split:has(> .sketch-split-handle) { position: relative; }
+  [data-sketch] .sketch-split > .sketch-split-handle { display: block; position: absolute; z-index: 2; grid-area: 1 / 2 / -1; --lead: 4px; top: 0; bottom: 0; left: calc(-1 * var(--lead)); width: 16px; min-height: 0; overflow: visible; border: 0; cursor: col-resize; touch-action: none; user-select: none; }
+  [data-sketch] .sketch-split > :nth-child(2 of :not(.sketch-split-handle, .sketch-outline)) + .sketch-split-handle { grid-column-start: 3; } /* The handle after the second column. */
+  [data-sketch] .sketch-split > .sketch-split-handle::after { content: ""; position: absolute; top: 50%; left: calc(var(--lead) - var(--sketch-stroke) / 2); width: 6px; height: 32px; translate: -50% -50%; background: var(--sketch-page); border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 3px; }
+  [data-sketch] .sketch-split > .sketch-split-handle:is(:hover, :active, :focus-visible)::after { background: var(--sketch-ink); }
+  /* The focus outline goes around the grip. Around the handle it is 2 more lines next to the line of the split. */
+  [data-sketch] .sketch-split > .sketch-split-handle:focus-visible { outline: 0; }
+  [data-sketch] .sketch-split > .sketch-split-handle:focus-visible::after { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
+  @media (pointer: coarse) { [data-sketch] .sketch-split > .sketch-split-handle { --lead: 22px; width: 44px; } } /* A finger needs a target of 44 px. */
   [data-sketch] .sketch-board { grid-auto-columns: 280px; }
   [data-sketch] .sketch-main { padding: 32px; }
 }
@@ -353,8 +540,8 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
   [data-sketch] .sketch-cols { grid-template-columns: var(--cols, minmax(0, 1fr) 300px); }
   [data-sketch] .sketch-grid { grid-template-columns: repeat(var(--wide, 4), minmax(0, 1fr)); }
   [data-sketch] .sketch-grid > .sketch-span { grid-column: span 3; } [data-sketch] .sketch-grid > .sketch-span + * { grid-column: auto; }
-  [data-sketch] .sketch-split { grid-template-columns: var(--split, 260px minmax(0, 1fr)); }
-  [data-sketch] .sketch-split:has(> :nth-child(3)) { grid-template-columns: var(--split, 200px 300px minmax(0, 1fr)); }
+  [data-sketch] .sketch-split { grid-template-columns: var(--split, var(--pane, 260px) minmax(0, 1fr)); }
+  [data-sketch] .sketch-split:has(> :nth-child(3 of :where(:not(.sketch-split-handle)))) { grid-template-columns: var(--split, 200px 300px minmax(0, 1fr)); }
   [data-sketch] .sketch-board { grid-auto-columns: minmax(0, 1fr); }
   [data-sketch] .sketch-steps { flex-direction: column; }
   [data-sketch] .sketch-cols.flip > :first-child { order: 1; } /* A band with its picture on the other side. */
@@ -415,7 +602,7 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
       <button class="sketch-menu-item" type="button" data-payee="new"><i data-icon="plus"></i>Create a new payee</button>
     </div>
     <button class="doc-bar" type="button" data-sketch-open="drawer-match-review"><span class="doc-thumb" aria-hidden="true"></span><span style="flex:1"><strong style="display:block">Invoice INV-1042</strong><span class="sketch-muted">Photo from phone, 18 Sep 2026</span></span><i data-icon="chevron-down"></i></button>
-    <dialog class="sketch-dialog doc-drawer" id="drawer-match-review" aria-label="Invoice document"><div class="sketch-row"><strong>Invoice INV-1042</strong><span class="sketch-spacer"></span><button class="sketch-icon-button" type="button" data-sketch-close aria-label="Close"><i data-icon="chevron-down"></i></button></div><div class="doc-slot" data-zoom="payee"></div></dialog>
+    <dialog class="sketch-dialog doc-drawer" id="drawer-match-review" aria-label="Invoice document"><div class="sketch-row"><strong>Invoice INV-1042</strong><span class="sketch-spacer"></span><button class="sketch-icon-button" type="button" data-sketch-close aria-label="Close"><i data-icon="close"></i></button></div><div class="doc-slot" data-zoom="payee"></div></dialog>
   </div>
   <div class="sketch-from-tablet doc-slot" data-zoom="" style="padding:24px"></div>
 </main></section>
@@ -427,7 +614,7 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
     <label class="sketch-field">Issued<input class="sketch-input" value="2026-09-18" data-zoom="date" data-field="date"></label>
     <div class="sketch-row"><a class="sketch-button secondary" href="#match-review"><i data-icon="chevron-left"></i>Back</a><a class="sketch-button" href="#mismatch">Next<i data-icon="chevron-right"></i></a></div>
     <button class="doc-bar" type="button" data-sketch-open="drawer-field-review"><span class="doc-thumb" aria-hidden="true"></span><span style="flex:1"><strong style="display:block">Invoice INV-1042</strong><span class="sketch-muted">Photo from phone, 18 Sep 2026</span></span><i data-icon="chevron-down"></i></button>
-    <dialog class="sketch-dialog doc-drawer" id="drawer-field-review" aria-label="Invoice document"><div class="sketch-row"><strong>Invoice INV-1042</strong><span class="sketch-spacer"></span><button class="sketch-icon-button" type="button" data-sketch-close aria-label="Close"><i data-icon="chevron-down"></i></button></div><div class="doc-slot" data-zoom="total"></div></dialog>
+    <dialog class="sketch-dialog doc-drawer" id="drawer-field-review" aria-label="Invoice document"><div class="sketch-row"><strong>Invoice INV-1042</strong><span class="sketch-spacer"></span><button class="sketch-icon-button" type="button" data-sketch-close aria-label="Close"><i data-icon="close"></i></button></div><div class="doc-slot" data-zoom="total"></div></dialog>
   </div>
   <div class="sketch-from-tablet doc-slot" data-zoom="total" style="padding:24px"></div>
 </main></section>
@@ -439,7 +626,7 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
     <p class="sketch-error">Error: the document says EUR 1,704.00.</p>
     <div class="sketch-row"><a class="sketch-button secondary" href="#field-review"><i data-icon="chevron-left"></i>Back</a><a class="sketch-button" href="#match-finish" data-use-total="1,704.00">Use 1,704.00</a></div>
     <button class="doc-bar" type="button" data-sketch-open="drawer-mismatch"><span class="doc-thumb" aria-hidden="true"></span><span style="flex:1"><strong style="display:block">Invoice INV-1042</strong><span class="sketch-muted">Photo from phone, 18 Sep 2026</span></span><i data-icon="chevron-down"></i></button>
-    <dialog class="sketch-dialog doc-drawer" id="drawer-mismatch" aria-label="Invoice document"><div class="sketch-row"><strong>Invoice INV-1042</strong><span class="sketch-spacer"></span><button class="sketch-icon-button" type="button" data-sketch-close aria-label="Close"><i data-icon="chevron-down"></i></button></div><div class="doc-slot" data-zoom="total"></div></dialog>
+    <dialog class="sketch-dialog doc-drawer" id="drawer-mismatch" aria-label="Invoice document"><div class="sketch-row"><strong>Invoice INV-1042</strong><span class="sketch-spacer"></span><button class="sketch-icon-button" type="button" data-sketch-close aria-label="Close"><i data-icon="close"></i></button></div><div class="doc-slot" data-zoom="total"></div></dialog>
   </div>
   <div class="sketch-from-tablet doc-slot" data-zoom="total" style="padding:24px"></div>
 </main></section>
@@ -454,7 +641,7 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
     <div class="sketch-row"><a class="sketch-button secondary" href="#mismatch"><i data-icon="chevron-left"></i>Back</a><a class="sketch-button" href="#match-start" data-sketch-toast="Match confirmed (sample)">Confirm match</a></div>
     <a href="#edit-mode">Edit the details</a>
     <button class="doc-bar" type="button" data-sketch-open="drawer-match-finish"><span class="doc-thumb" aria-hidden="true"></span><span style="flex:1"><strong style="display:block">Invoice INV-1042</strong><span class="sketch-muted">Photo from phone, 18 Sep 2026</span></span><i data-icon="chevron-down"></i></button>
-    <dialog class="sketch-dialog doc-drawer" id="drawer-match-finish" aria-label="Invoice document"><div class="sketch-row"><strong>Invoice INV-1042</strong><span class="sketch-spacer"></span><button class="sketch-icon-button" type="button" data-sketch-close aria-label="Close"><i data-icon="chevron-down"></i></button></div><div class="doc-slot" data-zoom=""></div></dialog>
+    <dialog class="sketch-dialog doc-drawer" id="drawer-match-finish" aria-label="Invoice document"><div class="sketch-row"><strong>Invoice INV-1042</strong><span class="sketch-spacer"></span><button class="sketch-icon-button" type="button" data-sketch-close aria-label="Close"><i data-icon="close"></i></button></div><div class="doc-slot" data-zoom=""></div></dialog>
   </div>
   <div class="sketch-from-tablet doc-slot" data-zoom="" style="padding:24px"></div>
 </main></section>
@@ -469,14 +656,14 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
     <label class="sketch-field">Total (EUR)<input class="sketch-input" value="1,704.00" data-zoom="total" data-edit="total"></label>
     <div class="sketch-row"><a class="sketch-button secondary" href="#match-finish" data-edit-cancel>Cancel</a><a class="sketch-button" href="#match-finish" data-edit-save data-sketch-toast="Details saved (sample)">Save</a></div>
     <button class="doc-bar" type="button" data-sketch-open="drawer-edit-mode"><span class="doc-thumb" aria-hidden="true"></span><span style="flex:1"><strong style="display:block">Invoice INV-1042</strong><span class="sketch-muted">Photo from phone, 18 Sep 2026</span></span><i data-icon="chevron-down"></i></button>
-    <dialog class="sketch-dialog doc-drawer" id="drawer-edit-mode" aria-label="Invoice document"><div class="sketch-row"><strong>Invoice INV-1042</strong><span class="sketch-spacer"></span><button class="sketch-icon-button" type="button" data-sketch-close aria-label="Close"><i data-icon="chevron-down"></i></button></div><div class="doc-slot" data-zoom=""></div></dialog>
+    <dialog class="sketch-dialog doc-drawer" id="drawer-edit-mode" aria-label="Invoice document"><div class="sketch-row"><strong>Invoice INV-1042</strong><span class="sketch-spacer"></span><button class="sketch-icon-button" type="button" data-sketch-close aria-label="Close"><i data-icon="close"></i></button></div><div class="doc-slot" data-zoom=""></div></dialog>
   </div>
   <div class="sketch-from-tablet doc-slot" data-zoom="" style="padding:24px"></div>
 </main></section>
 
 
 
-<script data-sketch-kit="0.13.0">
+<script data-sketch-kit="0.31.0">
 /* Local-only presentation helper. Load after markup; no network requests. */
 (() => {
   const page = document.querySelector('[data-sketch]');
@@ -507,7 +694,7 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
   const outlined = '.sketch-frame, .sketch-popover, .sketch-menu, .sketch-dialog, .sketch-toast';
   const outline = frame => {
     if (frame.querySelector(':scope > .sketch-outline')) return;
-    const svg = new DOMParser().parseFromString('<svg></svg>', 'text/html').querySelector('svg');
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('class', 'sketch-outline');
     svg.setAttribute('aria-hidden', 'true');
     svg.append(document.createElementNS(svg.namespaceURI, 'path'));
@@ -521,10 +708,10 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
     'arrow-left': 'M19 12H5M11 6l-6 6 6 6', 'arrow-right': 'M5 12h14M13 6l6 6-6 6',
     search: 'M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13zM15.5 15.5L20 20', menu: 'M4 7h16M4 12h16M4 17h16',
     more: 'M5 12h1M11.5 12h1M18 12h1', edit: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4',
-    trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', sliders: 'M4 7h10M18 7h2M16 5v4M4 17h4M12 17h8M10 15v4',
+    trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', archive: 'M4 5h16v4H4zM6 9v10h12V9M10 13h4', sliders: 'M4 7h10M18 7h2M16 5v4M4 17h4M12 17h8M10 15v4',
     settings: 'M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1',
     comment: 'M4 5h16v11H9l-5 4z', user: 'M12 4a4 4 0 1 0 0 8a4 4 0 1 0 0-8zM4 21c1-4 4-6 8-6s7 2 8 6',
-    home: 'M4 11l8-7 8 7M6 9.5V20h12V9.5', bell: 'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4',
+    home: 'M4 11l8-7 8 7M6 9.5V20h12V9.5', bell: 'M4 17h16c-1.3-1-2-2.5-2-4.5V10a6 6 0 0 0-12 0v2.5c0 2-.7 3.5-2 4.5zM10 20a2.3 2.3 0 0 0 4 0', inbox: 'M3 13l3-8h12l3 8v6H3zM3 13h5l1.5 3h5L16 13h5',
     calendar: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', copy: 'M8 8h12v12H8zM16 8V4H4v12h4',
     link: 'M10 14l4-4M9 7l2-2a4 4 0 0 1 6 6l-2 2M15 17l-2 2a4 4 0 0 1-6-6l2-2',
     upload: 'M12 16V4M7 9l5-5 5 5M4 20h16', download: 'M12 4v12M7 11l5 5 5-5M4 20h16',
@@ -535,12 +722,23 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
     smile: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM8 14c1 1.5 2.4 2 4 2s3-.5 4-2M9 9.5v.5M15 9.5v.5', box: 'M4 7.5L12 3l8 4.5v9L12 21l-8-4.5zM4 7.5L12 12l8-4.5M12 12v9',
   };
   const drawIcon = slot => {
-    const svg = new DOMParser().parseFromString('<svg></svg>', 'text/html').querySelector('svg');
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('class', 'sketch-icon');
     svg.setAttribute('viewBox', '0 0 24 24');
     svg.setAttribute('aria-hidden', 'true');
     const path = document.createElementNS(svg.namespaceURI, 'path');
     path.setAttribute('d', icons[slot.dataset.icon] || icons.image);
+    svg.append(path);
+    slot.replaceWith(svg);
+  };
+  /* A pattern that needs more icons sets window.sketchGlyphs before the kit loads. <i data-glyph="name"></i> becomes the svg. */
+  const drawGlyph = slot => {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'sketch-icon');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS(svg.namespaceURI, 'path');
+    path.setAttribute('d', window.sketchGlyphs[slot.dataset.glyph]);
     svg.append(path);
     slot.replaceWith(svg);
   };
@@ -637,6 +835,7 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
   const showDialog = (dialog, opener) => {
     if (dialog.open) return;
     /* Focus goes back to something that stays visible: the trigger of a menu that held the opener. */
+    dialog.classList.toggle('sketch-dialog-moves', !!opener);
     opener = opener || page.querySelector(`[data-sketch-open="${dialog.id}"]`);
     dialog.sketchOpener = open?.layer.contains(opener) ? open.trigger : opener;
     dialog.showModal();
@@ -679,6 +878,43 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
     if (moveFocus) tab.focus();
   };
 
+  /* A split handle: the line between 2 columns of a sketch-split. It sets --pane on the split: the width of the
+     column before the handle, or with "end" the column after it. The other column takes the space that is left.
+     Each column keeps its --pane-min, a width in px. Without a value, the minimum is 240 px. */
+  const handlePanes = handle => {
+    const panes = [handle.previousElementSibling, handle.nextElementSibling];
+    return handle.classList.contains('end') ? panes.reverse() : panes;
+  };
+  const paneMin = pane => parseFloat(getComputedStyle(pane).getPropertyValue('--pane-min')) || 240;
+  const paneLimits = handle => {
+    const [pane, rest] = handlePanes(handle), min = paneMin(pane), now = pane.getBoundingClientRect().width;
+    return {min, max: Math.max(min, now + rest.getBoundingClientRect().width - paneMin(rest)), now};
+  };
+  /* Shows the width that the person chose, within the limits of the window. No chosen width shows the start width.
+     The handle shows only while the 2 columns next to it show. */
+  const fitPane = handle => {
+    const split = handle.parentElement;
+    if (handle.sketchPane == null) split.style.removeProperty('--pane');
+    handle.hidden = handlePanes(handle).some(pane => !pane.offsetWidth);
+    if (!handle.offsetWidth) return;
+    const {min, max} = paneLimits(handle);
+    if (handle.sketchPane != null) split.style.setProperty('--pane', `${Math.max(min, Math.min(handle.sketchPane, max))}px`);
+    handle.setAttribute('aria-valuemin', Math.round(min));
+    handle.setAttribute('aria-valuemax', Math.round(max));
+    handle.setAttribute('aria-valuenow', Math.round(paneLimits(handle).now));
+  };
+  const paneKey = handle => `sketch-pane:${location.pathname}:${handle.id || [...page.querySelectorAll('.sketch-split-handle')].indexOf(handle)}`;
+  /* A width from the person, or null for the start width. The browser keeps it for the next visit. */
+  const choosePane = (handle, width) => {
+    const {min, max} = paneLimits(handle);
+    handle.sketchPane = width == null ? null : Math.max(min, Math.min(width, max));
+    fitPane(handle);
+    try {
+      if (width == null) localStorage.removeItem(paneKey(handle)); else localStorage.setItem(paneKey(handle), handle.sketchPane);
+    } catch {}
+  };
+  let paneDrag = null;
+
   page.addEventListener('click', event => {
     const target = event.target;
     /* A menu button opens or closes the .sketch-collapse right after it. */
@@ -713,6 +949,19 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
   });
   page.addEventListener('pointerdown', event => {
     if (open && !open.layer.contains(event.target) && !open.trigger.contains(event.target)) closeLayer(false);
+    const handle = event.target.closest('.sketch-split-handle');
+    if (!handle || event.button) return;
+    /* The width follows the pointer, with no duration. */
+    paneDrag = {handle, from: paneLimits(handle).now, x: event.clientX, way: handle.classList.contains('end') ? -1 : 1};
+    handle.setPointerCapture(event.pointerId);
+  });
+  page.addEventListener('pointermove', event => {
+    if (paneDrag) choosePane(paneDrag.handle, paneDrag.from + paneDrag.way * (event.clientX - paneDrag.x));
+  });
+  page.addEventListener('lostpointercapture', () => { paneDrag = null; });
+  page.addEventListener('dblclick', event => {
+    const handle = event.target.closest('.sketch-split-handle');
+    if (handle) choosePane(handle, null);
   });
   page.addEventListener('mousedown', event => {
     if (!ownsList(event.target)) return;
@@ -729,6 +978,13 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
       const items = menuItems(menu), at = items.indexOf(event.target);
       const next = {ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: items.length - 1}[event.key];
       items[(next + items.length) % items.length]?.focus();
+      event.preventDefault();
+    }
+    /* The arrow keys move the line by 16 px. Home and End give the column its smallest and its largest width. Enter gives the start width. */
+    const handle = event.target.closest('.sketch-split-handle');
+    if (handle && ['ArrowLeft', 'ArrowRight', 'Home', 'End', 'Enter'].includes(event.key)) {
+      const {min, max, now} = paneLimits(handle), step = handle.classList.contains('end') ? -16 : 16;
+      choosePane(handle, {ArrowLeft: now - step, ArrowRight: now + step, Home: min, End: max, Enter: null}[event.key]);
       event.preventDefault();
     }
     const tab = event.target.closest('.sketch-tabs [role="tab"]');
@@ -758,11 +1014,53 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
   };
   addEventListener('hashchange', showState);
 
+  /* The seven named motions. sketch.motion(element, name) runs one and returns the promise of its
+     end. The duration and the easing are the --sketch-motion-<name> custom properties in sketch.css,
+     so the script and the CSS classes run the same motion. With reduced motion, the motion ends at once. */
+  const motions = {
+    open: [{opacity: 0}, {opacity: 1}],
+    close: [{opacity: 1}, {opacity: 0}],
+    dismiss: [{opacity: 1, translate: '0 0'}, {opacity: 0, translate: '0 24px'}],
+    'move-in': [{transform: 'translateX(100%)'}, {transform: 'none'}],
+    'move-out': [{transform: 'none'}, {transform: 'translateX(100%)'}],
+    layout: [{opacity: 0, transform: 'translateY(8px)'}, {opacity: 1, transform: 'none'}],
+    push: [{transform: 'scale(1)'}, {transform: 'scale(0.96)'}, {transform: 'scale(1)'}],
+  };
+  /* A CSS time such as "120ms", "0.5s" or "300" becomes milliseconds. */
+  const toMilliseconds = value => {
+    const text = String(value).trim();
+    if (text.endsWith('ms')) return parseFloat(text) || 0;
+    if (text.endsWith('s')) return (parseFloat(text) || 0) * 1000;
+    return parseFloat(text) || 0;
+  };
+  window.sketch = window.sketch || {};
+  window.sketch.motion = (element, name) => {
+    const keyframes = motions[name];
+    if (!keyframes) return Promise.reject(new Error(`No sketch motion named "${name}"`));
+    const style = getComputedStyle(element);
+    const duration = toMilliseconds(style.getPropertyValue(`--sketch-motion-${name}-duration`));
+    const easing = style.getPropertyValue(`--sketch-motion-${name}-easing`).trim() || 'ease';
+    element.sketchMotion?.cancel();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const end = keyframes[keyframes.length - 1];
+      Object.entries(end).forEach(([property, value]) => { element.style[property] = value; });
+      return Promise.resolve();
+    }
+    /* CSS applies the easing to each pair of keyframes, so copy it onto each keyframe and keep the
+       whole animation linear. This gives a motion with three keyframes, such as push, the same
+       timing in the script as in its CSS class. */
+    const eased = keyframes.map((keyframe, index) =>
+      index < keyframes.length - 1 ? { ...keyframe, easing } : keyframe);
+    element.sketchMotion = element.animate(eased, { duration, easing: 'linear', fill: 'forwards' });
+    return element.sketchMotion.finished;
+  };
+
   window.initSketch = () => {
     page.querySelectorAll('i[data-icon]').forEach(drawIcon);
+    page.querySelectorAll('i[data-glyph]').forEach(drawGlyph);
     page.querySelectorAll(outlined).forEach(outline);
-    page.querySelectorAll('.sketch-popover, .sketch-menu').forEach(layer => {
-      if (!layer.matches('dialog')) layer.hidden = !open || open.layer !== layer;
+    page.querySelectorAll('.sketch-popover, .sketch-menu, .sketch-dialog').forEach(layer => {
+      if (!layer.matches('dialog, .sketch-dialog')) layer.hidden = !open || open.layer !== layer;
       if (!layer.sketchReady) {
         layer.sketchReady = true;
         /* A layer taller than the screen scrolls, and its outline stays on the visible box. */
@@ -770,6 +1068,7 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
           const svg = layer.querySelector(':scope > .sketch-outline');
           if (svg) svg.style.transform = `translateY(${layer.scrollTop}px)`;
         });
+        if (layer.matches('dialog')) layer.addEventListener('close', () => layer.sketchOpener?.focus());
       }
       if (layer.matches('.sketch-menu:not([role="listbox"])')) {
         layer.setAttribute('role', 'menu');
@@ -781,10 +1080,19 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
       trigger.setAttribute('aria-haspopup', document.getElementById(trigger.dataset.sketchPopover)?.matches('.sketch-menu') ? 'menu' : 'dialog');
       if (!trigger.hasAttribute('aria-expanded')) trigger.setAttribute('aria-expanded', 'false');
     });
-    page.querySelectorAll('dialog.sketch-dialog').forEach(dialog => {
-      if (dialog.sketchReady) return;
-      dialog.sketchReady = true;
-      dialog.addEventListener('close', () => dialog.sketchOpener?.focus());
+    page.querySelectorAll('.sketch-split > .sketch-split-handle').forEach(handle => {
+      if (handle.sketchReady) return;
+      handle.sketchReady = true;
+      handle.setAttribute('role', 'separator');
+      handle.setAttribute('aria-orientation', 'vertical');
+      if (!handle.hasAttribute('aria-label')) handle.setAttribute('aria-label', 'Column width');
+      handle.tabIndex = 0;
+      const [pane, rest] = handlePanes(handle);
+      if (pane.id) handle.setAttribute('aria-controls', pane.id);
+      try { handle.sketchPane = parseFloat(localStorage.getItem(paneKey(handle))) || null; } catch { handle.sketchPane = null; }
+      const fit = new ResizeObserver(() => fitPane(handle));
+      fit.observe(pane);
+      fit.observe(rest);
     });
     page.querySelectorAll('.sketch-tabs').forEach(list => {
       list.setAttribute('role', 'tablist');
@@ -860,7 +1168,6 @@ if(!location.hash) location.hash='match-start';
   [data-sketch] .doc-thumb {width:28px;height:36px;flex:none;border:var(--sketch-stroke) solid var(--sketch-ink);border-radius:3px;background:repeating-linear-gradient(to bottom,transparent 0 6px,var(--sketch-muted) 6px 7px) content-box;padding:6px 5px}
   [data-sketch] main {padding-bottom:96px}
   [data-sketch] .doc-bar svg {transform:rotate(180deg)}
-  [data-sketch] .sketch-dialog.doc-drawer {inset:auto 0 0 0;width:100vw;max-width:none;margin:0;max-height:88vh;overflow:auto;border-radius:16px 16px 0 0}
 }
 </style>
 <script>

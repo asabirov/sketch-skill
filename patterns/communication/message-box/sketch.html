@@ -10,7 +10,7 @@ No value in this file is a design-system token.
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Message box</title>
-<style data-sketch-kit="0.25.0">
+<style data-sketch-kit="0.31.0">
 /* One black marker on bare paper. Scoped foundation for disposable review prototypes.
    There is one ink; everything quieter is that ink thinned. A fill is only ever that ink or the
    page, so a drawn frame sits on the page rather than around a card of some other colour. A
@@ -24,6 +24,14 @@ No value in this file is a design-system token.
   --sketch-stroke: 1.7px; --sketch-space: 8px;
   /* A drawn box: four unequal corner radii, so no edge looks machine-made. */
   --sketch-wobble: 18px 5px 14px 7px / 6px 16px 5px 17px;
+  /* The seven named motions, one per job, taken from the measured transitions. */
+  --sketch-motion-open-duration: 120ms; --sketch-motion-open-easing: cubic-bezier(0.23, 1, 0.32, 1);
+  --sketch-motion-close-duration: 100ms; --sketch-motion-close-easing: cubic-bezier(0.4, 0, 1, 1);
+  --sketch-motion-dismiss-duration: 120ms; --sketch-motion-dismiss-easing: cubic-bezier(0.23, 1, 0.32, 1);
+  --sketch-motion-move-in-duration: 520ms; --sketch-motion-move-in-easing: linear(0 0%, 0.009 1.05%, 0.035 2.1%, 0.141 4.4%, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017 18.6%, 1.077 20.5%, 1.121 22.4%, 1.149 24.3%, 1.159 25.7%, 1.163 27.1%, 1.161 28.5%, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991 47.05%, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1 100%);
+  --sketch-motion-move-out-duration: 520ms; --sketch-motion-move-out-easing: var(--sketch-motion-move-in-easing);
+  --sketch-motion-layout-duration: 300ms; --sketch-motion-layout-easing: cubic-bezier(0, 0, 0.2, 1);
+  --sketch-motion-push-duration: 120ms; --sketch-motion-push-easing: cubic-bezier(0.23, 1, 0.32, 1);
   margin: 0; color: var(--sketch-ink); background: var(--sketch-page);
   font: 14px/1.5 Geist, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
@@ -136,15 +144,19 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 [data-sketch] .sketch-menu-group-label { padding: 12px 12px 4px; font-weight: 600; }
 [data-sketch] .sketch-menu-group[aria-disabled="true"] > .sketch-menu-group-label { color: var(--sketch-muted); cursor: not-allowed; }
 [data-sketch] .sketch-menu-item[aria-selected="true"] { background: var(--sketch-wash); font-weight: 600; }
-/* A native dialog arrives with a filled box and a dark backdrop; both are taken back. */
-[data-sketch] .sketch-dialog { inset: 0; width: min(480px, calc(100vw - 32px)); height: fit-content; margin: auto; padding: 24px; }
+[data-sketch] .sketch-dialog { inset: 0; width: min(480px, calc(100vw - 32px)); max-width: none; height: fit-content; max-height: calc(100dvh - 32px); margin: auto; padding: 24px; overflow-y: auto; overscroll-behavior: contain; }
 [data-sketch] .sketch-dialog[open] { display: grid; gap: 16px; }
-[data-sketch] .sketch-dialog::backdrop { background: color-mix(in srgb, var(--sketch-page) 72%, transparent); }
+[data-sketch] .sketch-dialog h2 { margin: 0; font-size: 20px; }
+[data-sketch] .sketch-dialog:focus-visible { outline: 0; }
+[data-sketch] .sketch-dialog::backdrop, [data-sketch] .sketch-scrim { background: color-mix(in srgb, var(--sketch-page) 40%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 [data-sketch] .sketch-toast { left: 50%; bottom: 24px; transform: translateX(-50%); max-width: calc(100vw - 32px); padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
 
 /* Icons: one line set drawn with the marker. Write <i data-icon="close"></i>. */
-/* An icon in a line of words sits on the middle of the words. */
+/* An icon alone keeps 20px. An icon in a line of words matches the text size and sits on the middle of the words. */
 [data-sketch] .sketch-icon { vertical-align: middle; width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+[data-sketch] :is(a, button, li):not([aria-label]) .sketch-icon { width: 1em; height: 1em; }
+/* The shell tab bar keeps 20px icons. */
+[data-sketch] .sketch-shell > .sketch-nav .sketch-icon { width: 20px; height: 20px; }
 [data-sketch] .sketch-icon-button {
   display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; flex: none;
   background: none; border: 0; border-radius: var(--sketch-wobble); cursor: pointer; touch-action: manipulation;
@@ -259,7 +271,7 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
   background: linear-gradient(to top right, transparent calc(50% - 1px), var(--sketch-wash) 50%, transparent calc(50% + 1px)),
               linear-gradient(to bottom right, transparent calc(50% - 1px), var(--sketch-wash) 50%, transparent calc(50% + 1px));
 }
-/* Page layouts for templates/<category>/<name>.html. Phone first, then a tablet step at 600 px and a desktop step at 1000 px.
+/* Page layouts for templates/<category>/<name>/sketch.html. Phone first, then a tablet step at 600 px and a desktop step at 1000 px.
    .sketch-phone-only, .sketch-from-tablet, .sketch-from-desktop and .sketch-until-desktop show an element only at those widths. */
 [data-sketch] :is(.sketch-main, .sketch-narrow, .sketch-stack) > :is(h1, h2, h3, p, fieldset) { margin: 0; }
 [data-sketch] .sketch-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 16px; border-bottom: var(--sketch-stroke) solid var(--sketch-ink); }
@@ -326,6 +338,44 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 @keyframes sketch-slide-in { from { transform: translateX(100%); } }
 [data-sketch] .sketch-slide-in { background: var(--sketch-page); box-shadow: calc(-1 * var(--sketch-stroke)) 0 0 var(--sketch-ink); }
 @media (prefers-reduced-motion: no-preference) { [data-sketch] .sketch-slide-in { animation: sketch-slide-in 300ms cubic-bezier(0.2, 0, 0, 1); } }
+/* The seven named motions. Add one class to an element, or call sketch.motion(element, name). Each
+   duration and easing is a custom property above, so the class and the script run the same motion.
+   open fades in, close fades out, dismiss fades out and drops, move-in and move-out slide a page or
+   a panel in from or out to the right edge, layout settles reflowed content, and push is a press. */
+@keyframes sketch-motion-open { from { opacity: 0; } }
+@keyframes sketch-motion-close { to { opacity: 0; } }
+@keyframes sketch-motion-dismiss { to { opacity: 0; translate: 0 24px; } }
+@keyframes sketch-motion-move-in { from { transform: translateX(100%); } }
+@keyframes sketch-motion-move-out { to { transform: translateX(100%); } }
+@keyframes sketch-motion-layout { from { opacity: 0; transform: translateY(8px); } }
+@keyframes sketch-motion-push { 50% { transform: scale(0.96); } }
+@media (prefers-reduced-motion: no-preference) {
+  [data-sketch] .sketch-motion-open { animation: sketch-motion-open var(--sketch-motion-open-duration) var(--sketch-motion-open-easing) both; }
+  [data-sketch] .sketch-motion-close { animation: sketch-motion-close var(--sketch-motion-close-duration) var(--sketch-motion-close-easing) both; }
+  [data-sketch] .sketch-motion-dismiss { animation: sketch-motion-dismiss var(--sketch-motion-dismiss-duration) var(--sketch-motion-dismiss-easing) both; }
+  [data-sketch] .sketch-motion-move-in { animation: sketch-motion-move-in var(--sketch-motion-move-in-duration) var(--sketch-motion-move-in-easing) both; }
+  [data-sketch] .sketch-motion-move-out { animation: sketch-motion-move-out var(--sketch-motion-move-out-duration) var(--sketch-motion-move-out-easing) both; }
+  [data-sketch] .sketch-motion-layout { animation: sketch-motion-layout var(--sketch-motion-layout-duration) var(--sketch-motion-layout-easing) both; }
+  [data-sketch] .sketch-motion-push { animation: sketch-motion-push var(--sketch-motion-push-duration) var(--sketch-motion-push-easing) both; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-sketch] dialog.sketch-dialog-moves, [data-sketch] dialog.sketch-dialog-moves::backdrop {
+    transition: opacity 150ms var(--sketch-motion-close-easing), translate 150ms var(--sketch-motion-close-easing), display 150ms allow-discrete, overlay 150ms allow-discrete;
+  }
+  [data-sketch] dialog.sketch-dialog-moves[open], [data-sketch] dialog.sketch-dialog-moves[open]::backdrop { transition-duration: 200ms; transition-timing-function: var(--sketch-motion-open-easing); }
+  [data-sketch] dialog.sketch-dialog-moves:not([open]), [data-sketch] dialog.sketch-dialog-moves:not([open])::backdrop { opacity: 0; }
+  [data-sketch] dialog.sketch-dialog-moves:not([open]) { translate: 0 8px; }
+  @starting-style {
+    [data-sketch] dialog.sketch-dialog-moves[open], [data-sketch] dialog.sketch-dialog-moves[open]::backdrop { opacity: 0; }
+    [data-sketch] dialog.sketch-dialog-moves[open] { translate: 0 8px; }
+  }
+}
+/* With reduced motion, the three exit motions end at once: the element is gone. */
+@media (prefers-reduced-motion: reduce) {
+  [data-sketch] .sketch-motion-close { opacity: 0; }
+  [data-sketch] .sketch-motion-dismiss { opacity: 0; translate: 0 24px; }
+  [data-sketch] .sketch-motion-move-out { transform: translateX(100%); }
+}
 /* A board scrolls inside its own box until its columns fit. */
 [data-sketch] .sketch-board { display: grid; grid-auto-flow: column; grid-auto-columns: 85%; gap: 16px; align-items: start; overflow-x: auto; scroll-snap-type: x mandatory; }
 [data-sketch] .sketch-board > * { scroll-snap-align: start; } [data-sketch] .sketch-board .sketch-frame { padding: 12px 16px; }
@@ -836,7 +886,7 @@ window.sketchGlyphs = {
  text: 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6'
 };
 </script>
-<script data-sketch-kit="0.25.0">
+<script data-sketch-kit="0.31.0">
 /* Local-only presentation helper. Load after markup; no network requests. */
 (() => {
   const page = document.querySelector('[data-sketch]');
@@ -867,7 +917,7 @@ window.sketchGlyphs = {
   const outlined = '.sketch-frame, .sketch-popover, .sketch-menu, .sketch-dialog, .sketch-toast';
   const outline = frame => {
     if (frame.querySelector(':scope > .sketch-outline')) return;
-    const svg = document.createElementNS(document.querySelector('svg').namespaceURI, 'svg');
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('class', 'sketch-outline');
     svg.setAttribute('aria-hidden', 'true');
     svg.append(document.createElementNS(svg.namespaceURI, 'path'));
@@ -881,10 +931,10 @@ window.sketchGlyphs = {
     'arrow-left': 'M19 12H5M11 6l-6 6 6 6', 'arrow-right': 'M5 12h14M13 6l6 6-6 6',
     search: 'M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13zM15.5 15.5L20 20', menu: 'M4 7h16M4 12h16M4 17h16',
     more: 'M5 12h1M11.5 12h1M18 12h1', edit: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4',
-    trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', sliders: 'M4 7h10M18 7h2M16 5v4M4 17h4M12 17h8M10 15v4',
+    trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', archive: 'M4 5h16v4H4zM6 9v10h12V9M10 13h4', sliders: 'M4 7h10M18 7h2M16 5v4M4 17h4M12 17h8M10 15v4',
     settings: 'M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1',
     comment: 'M4 5h16v11H9l-5 4z', user: 'M12 4a4 4 0 1 0 0 8a4 4 0 1 0 0-8zM4 21c1-4 4-6 8-6s7 2 8 6',
-    home: 'M4 11l8-7 8 7M6 9.5V20h12V9.5', bell: 'M4 17h16c-1.3-1-2-2.5-2-4.5V10a6 6 0 0 0-12 0v2.5c0 2-.7 3.5-2 4.5zM10 20a2.3 2.3 0 0 0 4 0',
+    home: 'M4 11l8-7 8 7M6 9.5V20h12V9.5', bell: 'M4 17h16c-1.3-1-2-2.5-2-4.5V10a6 6 0 0 0-12 0v2.5c0 2-.7 3.5-2 4.5zM10 20a2.3 2.3 0 0 0 4 0', inbox: 'M3 13l3-8h12l3 8v6H3zM3 13h5l1.5 3h5L16 13h5',
     calendar: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', copy: 'M8 8h12v12H8zM16 8V4H4v12h4',
     link: 'M10 14l4-4M9 7l2-2a4 4 0 0 1 6 6l-2 2M15 17l-2 2a4 4 0 0 1-6-6l2-2',
     upload: 'M12 16V4M7 9l5-5 5 5M4 20h16', download: 'M12 4v12M7 11l5 5 5-5M4 20h16',
@@ -895,7 +945,7 @@ window.sketchGlyphs = {
     smile: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM8 14c1 1.5 2.4 2 4 2s3-.5 4-2M9 9.5v.5M15 9.5v.5', box: 'M4 7.5L12 3l8 4.5v9L12 21l-8-4.5zM4 7.5L12 12l8-4.5M12 12v9',
   };
   const drawIcon = slot => {
-    const svg = document.createElementNS(document.querySelector('svg').namespaceURI, 'svg');
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('class', 'sketch-icon');
     svg.setAttribute('viewBox', '0 0 24 24');
     svg.setAttribute('aria-hidden', 'true');
@@ -906,7 +956,7 @@ window.sketchGlyphs = {
   };
   /* A pattern that needs more icons sets window.sketchGlyphs before the kit loads. <i data-glyph="name"></i> becomes the svg. */
   const drawGlyph = slot => {
-    const svg = document.createElementNS(document.querySelector('svg').namespaceURI, 'svg');
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('class', 'sketch-icon');
     svg.setAttribute('viewBox', '0 0 24 24');
     svg.setAttribute('aria-hidden', 'true');
@@ -1008,6 +1058,7 @@ window.sketchGlyphs = {
   const showDialog = (dialog, opener) => {
     if (dialog.open) return;
     /* Focus goes back to something that stays visible: the trigger of a menu that held the opener. */
+    dialog.classList.toggle('sketch-dialog-moves', !!opener);
     opener = opener || page.querySelector(`[data-sketch-open="${dialog.id}"]`);
     dialog.sketchOpener = open?.layer.contains(opener) ? open.trigger : opener;
     dialog.showModal();
@@ -1186,12 +1237,53 @@ window.sketchGlyphs = {
   };
   addEventListener('hashchange', showState);
 
+  /* The seven named motions. sketch.motion(element, name) runs one and returns the promise of its
+     end. The duration and the easing are the --sketch-motion-<name> custom properties in sketch.css,
+     so the script and the CSS classes run the same motion. With reduced motion, the motion ends at once. */
+  const motions = {
+    open: [{opacity: 0}, {opacity: 1}],
+    close: [{opacity: 1}, {opacity: 0}],
+    dismiss: [{opacity: 1, translate: '0 0'}, {opacity: 0, translate: '0 24px'}],
+    'move-in': [{transform: 'translateX(100%)'}, {transform: 'none'}],
+    'move-out': [{transform: 'none'}, {transform: 'translateX(100%)'}],
+    layout: [{opacity: 0, transform: 'translateY(8px)'}, {opacity: 1, transform: 'none'}],
+    push: [{transform: 'scale(1)'}, {transform: 'scale(0.96)'}, {transform: 'scale(1)'}],
+  };
+  /* A CSS time such as "120ms", "0.5s" or "300" becomes milliseconds. */
+  const toMilliseconds = value => {
+    const text = String(value).trim();
+    if (text.endsWith('ms')) return parseFloat(text) || 0;
+    if (text.endsWith('s')) return (parseFloat(text) || 0) * 1000;
+    return parseFloat(text) || 0;
+  };
+  window.sketch = window.sketch || {};
+  window.sketch.motion = (element, name) => {
+    const keyframes = motions[name];
+    if (!keyframes) return Promise.reject(new Error(`No sketch motion named "${name}"`));
+    const style = getComputedStyle(element);
+    const duration = toMilliseconds(style.getPropertyValue(`--sketch-motion-${name}-duration`));
+    const easing = style.getPropertyValue(`--sketch-motion-${name}-easing`).trim() || 'ease';
+    element.sketchMotion?.cancel();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const end = keyframes[keyframes.length - 1];
+      Object.entries(end).forEach(([property, value]) => { element.style[property] = value; });
+      return Promise.resolve();
+    }
+    /* CSS applies the easing to each pair of keyframes, so copy it onto each keyframe and keep the
+       whole animation linear. This gives a motion with three keyframes, such as push, the same
+       timing in the script as in its CSS class. */
+    const eased = keyframes.map((keyframe, index) =>
+      index < keyframes.length - 1 ? { ...keyframe, easing } : keyframe);
+    element.sketchMotion = element.animate(eased, { duration, easing: 'linear', fill: 'forwards' });
+    return element.sketchMotion.finished;
+  };
+
   window.initSketch = () => {
     page.querySelectorAll('i[data-icon]').forEach(drawIcon);
     page.querySelectorAll('i[data-glyph]').forEach(drawGlyph);
     page.querySelectorAll(outlined).forEach(outline);
-    page.querySelectorAll('.sketch-popover, .sketch-menu').forEach(layer => {
-      if (!layer.matches('dialog')) layer.hidden = !open || open.layer !== layer;
+    page.querySelectorAll('.sketch-popover, .sketch-menu, .sketch-dialog').forEach(layer => {
+      if (!layer.matches('dialog, .sketch-dialog')) layer.hidden = !open || open.layer !== layer;
       if (!layer.sketchReady) {
         layer.sketchReady = true;
         /* A layer taller than the screen scrolls, and its outline stays on the visible box. */
@@ -1199,6 +1291,7 @@ window.sketchGlyphs = {
           const svg = layer.querySelector(':scope > .sketch-outline');
           if (svg) svg.style.transform = `translateY(${layer.scrollTop}px)`;
         });
+        if (layer.matches('dialog')) layer.addEventListener('close', () => layer.sketchOpener?.focus());
       }
       if (layer.matches('.sketch-menu:not([role="listbox"])')) {
         layer.setAttribute('role', 'menu');
@@ -1209,11 +1302,6 @@ window.sketchGlyphs = {
       trigger.setAttribute('aria-controls', trigger.dataset.sketchPopover);
       trigger.setAttribute('aria-haspopup', document.getElementById(trigger.dataset.sketchPopover)?.matches('.sketch-menu') ? 'menu' : 'dialog');
       if (!trigger.hasAttribute('aria-expanded')) trigger.setAttribute('aria-expanded', 'false');
-    });
-    page.querySelectorAll('dialog.sketch-dialog').forEach(dialog => {
-      if (dialog.sketchReady) return;
-      dialog.sketchReady = true;
-      dialog.addEventListener('close', () => dialog.sketchOpener?.focus());
     });
     page.querySelectorAll('.sketch-split > .sketch-split-handle').forEach(handle => {
       if (handle.sketchReady) return;

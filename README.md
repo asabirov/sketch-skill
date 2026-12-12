@@ -80,7 +80,7 @@ Each root holds `{category}/` folders, and each category holds one folder for ea
 
 ## Pattern library
 
-The library has 156 patterns in 15 categories. Each pattern holds a record, its transitions and a sketch. See each pattern and its "Best for" line in [`docs/library.md`](docs/library.md).
+The library has 157 patterns in 15 categories. Each pattern holds a record, its transitions and a sketch. See each pattern and its "Best for" line in [`docs/library.md`](docs/library.md).
 
 | Category | Patterns | Holds |
 | --- | ---: | --- |
@@ -88,7 +88,7 @@ The library has 156 patterns in 15 categories. Each pattern holds a record, its 
 | Agents | 1 | A form that makes a new agent with an avatar |
 | Analytics | 15 | Reports, dashboards, totals and charts |
 | Communication | 12 | Chats, an assistant, a thread panel, replies, reactions and a post editor |
-| Data | 28 | Lists, catalogs, tables, panes, forms, file uploads, loading states and their parts |
+| Data | 29 | Lists, catalogs, tables, panes, forms, file uploads, an image upload modal, loading states and their parts |
 | Docs | 5 | Help centre and API references |
 | Layouts | 3 | App frame, focus page and split panel |
 | Marketing | 23 | Public pages, previews and price tables |
@@ -116,6 +116,8 @@ The library has 5 prototypes in 4 categories. Each prototype holds a record and 
 Open `assets/sketch-pages.html` in a browser to see the gallery of the templates, the prototypes and the patterns. See a picture of each template in [`docs/templates.md`](docs/templates.md).
 
 Run the tests with `python3 -m unittest discover -s tests`. The browser tests skip until you install Playwright and its Chromium: `pip install -r requirements-dev.txt` and `python3 -m playwright install chromium`. CI sets `REQUIRE_BROWSER_TESTS=1`, so there a missing Playwright fails the tests.
+
+`tests/test_image_upload_modal_browser.py` runs on a phone in portrait and in landscape. With `UI_MATRIX=full`, it runs on 10 screen sizes, the Galaxy Z Fold 7 and Z Flip 7 devices with their cover screens, and an iPhone Duo of 466×678 and 890×626.
 
 A pull request gate checks each file under `patterns/`, `templates/` and `prototypes/` for a Source note or a web address. A name check runs in a private flow before a pattern reaches this repository. The repository keeps no name or hash list.
 

@@ -4,7 +4,7 @@ Captured: 2026-12-04, recorded by an agent
 Best for: a form where a person adds one or more files to a record before saving, such as an application, a claim or a request.
 Row opens: no rows. A file row has Retry, Replace and Remove in place, and the list has Remove all.
 Layer: part
-Related: `communication/post-editor` attaches files to a post, and its whole box is the drop zone. This pattern is one labelled field among other fields of a form. `data/form-add-rows` adds rows of typed values, not files.
+Related: `communication/post-editor` attaches files to a post, and its whole box is the drop zone. This pattern is one labelled field among other fields of a form. `data/form-add-rows` adds rows of typed values, not files. `data/image-upload-modal` takes one image, with a crop, in one window over the page.
 
 ## States
 
