@@ -122,8 +122,9 @@ class ImageUploadModalBrowserTest(unittest.TestCase):
         if fits:
             self.assertFalse(facts["scrolls"])
             self.assertLessEqual(facts["foot"], facts["height"])
-        if facts["width"] <= 600:
-            self.assertEqual([facts["box"]["left"], facts["box"]["right"]], [16, facts["width"] - 16])
+        side = (facts["width"] - min(480, max(312, facts["width"] - 64), facts["width"] - 32)) / 2
+        self.assertLessEqual(abs(facts["box"]["left"] - side), 0.5)
+        self.assertLessEqual(abs(facts["box"]["right"] - (facts["width"] - side)), 0.5)
         self.assertLessEqual(facts["box"]["bottom"], facts["height"] - 16)
 
     def pick(self, page, name, mime, size):

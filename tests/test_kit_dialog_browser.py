@@ -146,12 +146,19 @@ class KitDialogBrowserTest(unittest.TestCase):
                 page = self.open(state, motion="reduce", url=url)
                 page.wait_for_function("id => document.getElementById(id).open", arg=dialog_id)
                 dialog = page.evaluate(DIALOG, dialog_id)
-                self.assertEqual(dialog["box"][:2], [16, 374])
+                self.assertEqual(dialog["box"][:2], [32, 358])
                 self.assertGreater(dialog["box"][3], 0)
                 self.assertLess(dialog["box"][3], 844)
                 self.assertTrue(dialog["outline_shown"])
                 self.assertEqual(dialog["backdrop"], [PAGE_40, BLUR])
                 self.assertFalse(dialog["sideways"])
+
+    def test_a_confirm_window_keeps_32_px_from_each_side_of_a_phone(self):
+        for width, height, box in ((390, 844, [32, 358]), (360, 800, [24, 336]), (1280, 800, [400, 880])):
+            with self.subTest(width=width):
+                page = self.open("remove-confirm", width=width, height=height, motion="reduce", url=(ROOT / "patterns" / "settings" / "sign-in-methods" / "sketch.html").as_uri())
+                window = page.locator("dialog.sketch-dialog[open]")
+                self.assertEqual([round(window.evaluate("dialog => dialog.getBoundingClientRect()." + side)) for side in ("left", "right")], box)
 
     def test_each_library_dialog_has_the_same_padding_title_and_foot(self):
         for url in LIBRARY:
@@ -192,7 +199,7 @@ class KitDialogBrowserTest(unittest.TestCase):
         }""")
         page.locator("#edit_open").evaluate("dialog => { dialog.scrollTop = 200; dialog.dispatchEvent(new Event('scroll')); }")
         dialog = page.evaluate(DIALOG, "edit_open")
-        self.assertEqual(dialog["box"], [16, 374, 16, 484])
+        self.assertEqual(dialog["box"], [32, 358, 16, 484])
         self.assertTrue(dialog["scrolls"])
         self.assertEqual(dialog["outline_shift"], 200)
 
@@ -216,7 +223,7 @@ class KitDialogBrowserTest(unittest.TestCase):
                       const scrim = getComputedStyle(document.querySelector('.create_scrim'));
                       return { box: [box.left, box.right].map(Math.round), above_minus_below: Math.round(box.top - (innerHeight - box.bottom)), top: box.top, scrim: [scrim.backgroundColor, scrim.backdropFilter] };
                     }""")
-                    self.assertEqual(facts["box"], [16, 374])
+                    self.assertEqual(facts["box"], [32, 358])
                     self.assertLessEqual(abs(facts["above_minus_below"]), 1)
                     self.assertGreaterEqual(facts["top"], 16)
                     self.assertEqual(facts["scrim"], [PAGE_40, BLUR])
@@ -267,7 +274,7 @@ class KitDialogBrowserTest(unittest.TestCase):
                     ["::backdrop", "opacity", 150, CLOSE_EASING, "1", "0"],
                 ])
                 if width == 390:
-                    self.assertEqual(page.evaluate(DIALOG, dialog_id)["box"][:2], [16, 374])
+                    self.assertEqual(page.evaluate(DIALOG, dialog_id)["box"][:2], [32, 358])
 
     def test_a_dialog_from_a_menu_returns_focus_to_the_menu_trigger(self):
         page = self.open("saved", motion="reduce")
