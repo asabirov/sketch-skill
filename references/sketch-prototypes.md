@@ -45,7 +45,7 @@ Overlays fill their outline with the page, so the page under them does not show 
 - Menu: a `sketch-menu` that holds `sketch-menu-item` buttons, opened the same way as a popover. The arrow keys move between the items.
 - Dialog: a `<dialog class="sketch-dialog">` with an `id`, and `data-sketch-open="<id>"` on its trigger. Put `autofocus` on the safe action.
 - Each dialog has one look at each width. It is a centred window, at most 480 px wide, with a padding of 24 px. On a phone, it keeps 16 px from each side of the screen. When it is taller than the screen, it keeps 16 px to the top and the bottom, and it scrolls inside. The title is an `h2` of 20 px. The foot is the last `sketch-row`: a `sketch-spacer`, then the safe action, then the main action, in one row at the right. A sketch style does not change the padding, the border or the title. The dialog box shows no focus ring of its own, because it is not a control. These dialogs are the only exceptions:
-  - `navigation/global-search`: its search bar and its key line run from edge to edge.
+  - `navigation/global-search`: at most 640 px wide. It is not centred up and down. Its top is at 12% of the screen height, at most 96 px. On a short screen it keeps 16 px to the bottom. Its search bar and its key line run from edge to edge.
   - `analytics/usage-overview` and `onboarding/explainer-dialog`: a split window that is at most 860 px wide, with a padding of 0. Each half has its own padding.
   - `pickers/rule-start-dialog`: at most 720 px wide.
   - `data/record-summary`: the page viewer is at most 1100 px wide.

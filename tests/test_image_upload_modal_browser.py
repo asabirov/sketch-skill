@@ -312,6 +312,31 @@ class ImageUploadModalBrowserTest(unittest.TestCase):
                 expect(page.get_by_role("button", name="Upload logo")).to_be_focused()
                 self.check(page)
 
+    def test_a_long_file_name_shortens_and_keeps_the_remove_button_whole(self):
+        current_row = """() => {
+            const row = document.querySelector('dialog[open] .um-current');
+            const name = row.querySelector('.um-name'), remove = row.querySelector('[data-act="remove"]');
+            return { name_height: name.offsetHeight, remove_width: remove.offsetWidth, label_out: remove.scrollWidth > remove.clientWidth };
+        }"""
+        for label, options in screens(self.playwright.devices) + [("360x800", {"viewport": {"width": 360, "height": 800}})]:
+            with self.subTest(screen=label):
+                page = self.open(options, "current")
+                self.settle(page)
+                short = page.evaluate(current_row)
+                page = self.open(options, "no-image")
+                page.get_by_role("button", name="Upload logo").click()
+                self.pick(page, "northwind-studio-logo-2026.png", "image/png", 1000)
+                page.get_by_role("button", name="Save", exact=True).click()
+                page.wait_for_url("**#done", timeout=10000)
+                page.get_by_role("button", name="Edit logo").click()
+                expect(page.locator("dialog[open] .um-name")).to_have_text("northwind-studio-logo-2026.png")
+                self.settle(page)
+                long = page.evaluate(current_row)
+                self.assertEqual(long["remove_width"], short["remove_width"])
+                self.assertFalse(long["label_out"])
+                self.assertEqual(long["name_height"], short["name_height"])
+                self.check(page)
+
     def test_a_new_file_cancels_a_pending_remove(self):
         page = self.open({"viewport": {"width": 390, "height": 844}}, "remove-pending")
         self.pick(page, "new-logo.png", "image/png", 1000)
