@@ -29,6 +29,7 @@ LIBRARY = tuple((ROOT / path).as_uri() + "#" + state for path, state in (
     ("patterns/data/image-upload-modal/sketch.html", "edit"),
     ("patterns/data/image-upload-modal/sketch.html", "uploading"),
     ("patterns/data/image-upload-modal/sketch.html", "current"),
+    ("patterns/settings/sign-in-methods/sketch.html", "new-codes"),
 ))
 OPEN_DIALOG = """() => {
   const dialog = document.querySelector('dialog.sketch-dialog[open]');
@@ -64,6 +65,7 @@ new PerformanceObserver(list => {
 PAGE_40 = "color(srgb 0.984314 0.984314 0.972549 / 0.4)"
 DARK_PAGE_40 = "color(srgb 0.0784314 0.0823529 0.0745098 / 0.4)"
 BLUR = "blur(8px)"
+SEARCH = (ROOT / "patterns" / "navigation" / "global-search" / "sketch.html").as_uri()
 NEW_AGENT = (ROOT / "patterns" / "agents" / "new-agent" / "sketch.html").as_uri()
 
 OPEN_EASING = "cubic-bezier(0.23, 1, 0.32, 1)"
@@ -150,7 +152,7 @@ class KitDialogBrowserTest(unittest.TestCase):
 
     def test_each_library_dialog_has_the_same_padding_title_and_foot(self):
         for url in LIBRARY:
-            for width, height in ((390, 844), (1280, 800)):
+            for width, height in ((360, 800), (390, 844), (1280, 800)):
                 with self.subTest(url=url.rsplit("/", 2)[-2:], width=width):
                     context = self.browser.new_context(viewport={"width": width, "height": height}, reduced_motion="reduce")
                     self.addCleanup(context.close)
@@ -190,6 +192,15 @@ class KitDialogBrowserTest(unittest.TestCase):
         self.assertEqual(dialog["box"], [16, 374, 16, 484])
         self.assertTrue(dialog["scrolls"])
         self.assertEqual(dialog["outline_shift"], 200)
+
+    def test_the_search_window_keeps_16_px_to_the_bottom_of_a_short_screen(self):
+        page = self.open("results", width=844, height=390, motion="reduce", url=SEARCH)
+        window = page.locator("dialog.search_window[open]")
+        box = window.bounding_box()
+        self.assertEqual(round(390 - box["y"] - box["height"]), 16)
+        list_bottom = window.locator(".search_list").evaluate("list => list.getBoundingClientRect().bottom")
+        foot_top = window.locator(".search_foot").evaluate("foot => foot.getBoundingClientRect().top")
+        self.assertLessEqual(list_bottom, foot_top)
 
     def test_a_sketch_scrim_blurs_the_page_and_its_dialog_is_a_centred_window(self):
         for url in (NEW_AGENT, NEW_AGENT.replace("sketch.html", "sketch-initials.html"), NEW_AGENT.replace("sketch.html", "sketch-picture.html")):
