@@ -254,7 +254,7 @@ class PerSectionSaveLogoBrowserTest(unittest.TestCase):
                     dialog = self.dialog(page, "logo-upload")
                     expect(dialog.get_by_role("heading", name="Upload logo")).to_be_visible()
                     dialog.locator('[data-um="file"]').set_input_files(
-                        files=[{"name": "harbor-logo.png", "mimeType": "image/png", "buffer": b"\x89PNG"}]
+                        files=[{"name": "northwind-studio-logo-2026.png", "mimeType": "image/png", "buffer": b"\x89PNG"}]
                     )
                     expect(page).to_have_url(f"{url}#logo-edit")
                     dialog = self.dialog(page, "logo-edit")
@@ -268,7 +268,7 @@ class PerSectionSaveLogoBrowserTest(unittest.TestCase):
                     self.assert_steady(page)
                     self.save(dialog).click()
                     uploading = self.dialog(page, "logo-uploading")
-                    ring = uploading.get_by_role("progressbar", name="Uploading harbor-logo.png")
+                    ring = uploading.get_by_role("progressbar", name="Uploading northwind-studio-logo-2026.png")
                     expect(ring).to_be_visible()
                     page.wait_for_function("() => +document.querySelector('.um-ring').getAttribute('aria-valuenow') > 0")
                     self.assertEqual(uploading.locator(".um-percent").inner_text(), f"{ring.get_attribute('aria-valuenow')}%")
@@ -281,8 +281,10 @@ class PerSectionSaveLogoBrowserTest(unittest.TestCase):
                     row.get_by_role("button", name="Edit").click()
                     expect(page).to_have_url(f"{url}#logo-current")
                     current = self.dialog(page, "logo-current")
-                    expect(current.locator(".um-name")).to_have_text("harbor-logo.png")
+                    expect(current.locator(".um-name")).to_have_text("northwind-studio-logo-2026.png")
                     self.assertEqual(self.view(current.locator(".um-thumb")), saved)
+                    self.assertTrue(current.locator(".um-name").evaluate("name => name.offsetHeight < 2 * parseFloat(getComputedStyle(name).fontSize)"))
+                    self.assertTrue(current.get_by_role("button", name="Remove").evaluate("button => button.scrollWidth <= button.clientWidth"))
 
     def test_replace_image_goes_to_the_pick_step_and_cancel_keeps_the_logo(self):
         for kind, url in FILES.items():
