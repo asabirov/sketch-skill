@@ -103,6 +103,8 @@ MOTION = """id => document.getAnimations()
     return [animation.effect.pseudoElement || 'box', animation.transitionProperty, timing.duration, timing.easing, from, to];
   })"""
 
+WEBKIT_MISSING = "the Playwright WebKit is not installed. Run: python3 -m playwright install webkit"
+
 DIALOG = """id => {
   const dialog = document.getElementById(id);
   const box = dialog.getBoundingClientRect();
@@ -359,21 +361,29 @@ class KitDialogHeightBrowserTest(unittest.TestCase):
         if sync_playwright is None:
             skip_or_fail("Playwright is not installed. Run: pip install -r requirements-dev.txt")
         cls.playwright = sync_playwright().start()
-        cls.browsers = []
+        cls.browsers = {}
         for engine in ("chromium", "webkit"):
+            if engine == "webkit" and not pathlib.Path(cls.playwright.webkit.executable_path).exists():
+                cls.browsers[engine] = None
+                continue
             try:
-                cls.browsers.append(getattr(cls.playwright, engine).launch())
+                cls.browsers[engine] = getattr(cls.playwright, engine).launch()
             except PlaywrightError as error:
-                for browser in cls.browsers:
+                for browser in filter(None, cls.browsers.values()):
                     browser.close()
                 cls.playwright.stop()
                 skip_or_fail(f"the Playwright {engine} does not start. Run: python3 -m playwright install {engine} ({error.message.splitlines()[0]})")
 
     @classmethod
     def tearDownClass(cls):
-        for browser in cls.browsers:
+        for browser in filter(None, cls.browsers.values()):
             browser.close()
         cls.playwright.stop()
+
+    def launched(self, engine):
+        if self.browsers[engine] is None:
+            self.skipTest(WEBKIT_MISSING)
+        return self.browsers[engine]
 
     def open(self, browser, url, engine, width=390, height=844):
         context = browser.new_context(viewport={"width": width, "height": height}, reduced_motion="reduce")
@@ -386,25 +396,25 @@ class KitDialogHeightBrowserTest(unittest.TestCase):
         return page
 
     def test_each_window_is_as_tall_as_its_content_and_centred(self):
-        for browser in self.browsers:
+        for name in self.browsers:
             for engine in ("kit", "older WebKit"):
                 for url in CONTENT_HIGH:
-                    with self.subTest(browser=browser.browser_type.name, engine=engine, window=url.rsplit("/", 2)[-2:]):
-                        window = self.open(browser, url, engine).evaluate(HEIGHT)
+                    with self.subTest(browser=name, engine=engine, window=url.rsplit("/", 2)[-2:]):
+                        window = self.open(self.launched(name), url, engine).evaluate(HEIGHT)
                         self.assertLessEqual(window["height"], window["content"] + 1)
                         self.assertLessEqual(abs(window["above"] - window["below"]), 1)
 
     def test_a_window_with_its_own_top_margin_keeps_it_in_an_older_webkit(self):
-        for browser in self.browsers:
+        for name in self.browsers:
             for engine in ("kit", "older WebKit"):
-                with self.subTest(browser=browser.browser_type.name, engine=engine):
-                    page = self.open(browser, SEARCH + "#results", engine)
+                with self.subTest(browser=name, engine=engine):
+                    page = self.open(self.launched(name), SEARCH + "#results", engine)
                     self.assertEqual(round(page.locator("dialog.search_window[open]").bounding_box()["y"]), 96)
     def test_an_older_webkit_window_keeps_its_place_while_it_closes_and_clears_it_after(self):
         cleared = "id => !document.getElementById(id).style.insetBlock && !document.getElementById(id).style.top"
-        for browser in self.browsers:
-            with self.subTest(browser=browser.browser_type.name):
-                context = browser.new_context(viewport={"width": 390, "height": 844}, reduced_motion="no-preference")
+        for name in self.browsers:
+            with self.subTest(browser=name):
+                context = self.launched(name).new_context(viewport={"width": 390, "height": 844}, reduced_motion="no-preference")
                 self.addCleanup(context.close)
                 context.add_init_script(OLDER_WEBKIT)
                 page = context.new_page()
