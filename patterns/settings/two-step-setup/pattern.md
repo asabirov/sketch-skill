@@ -37,5 +37,5 @@ Related: `settings/sign-in-methods` is the page with each sign-in method. `accou
 - The window keeps one size in each step, and the buttons keep their place at its foot. The plain box of the code field has the height of the field and its error line.
 - The empty row of `off` has the height of a method row, so from 600 px no part moves when the method shows. On a phone the row of the method is higher than the empty row, and the parts below it move down by the difference.
 - The sketch has no field to type in. The first press of "Turn on" opens `wrong-code`, and the second press opens `on`. In the product, the field has the focus, and "Turn on" works when the field has 6 digits.
-- Local components: `sketch-secret` is the row of dots in the place of the setup key. `sketch-button quiet` is the add button and "Remove". `sketch-button soft` is "Cancel" and "Back".
+- Local components: `sketch-secret` is the row of dots in the place of the setup key. `sketch-button quiet` is the add button and "Remove".
 - Parts of the source that the sketch leaves out: the other groups of the page and the advice box, which `settings/sign-in-methods` and `notices/inline-notice` own, and the names of the source's methods.

@@ -4,7 +4,7 @@ Captured: 2026-12-04, recorded by an agent
 Best for: a person adds, replaces, crops or removes the photo that stands for them in a product.
 Row opens: no rows.
 Layer: part
-Related: `agents/new-agent` gives a new agent an avatar from a shape, initials or a picture while the person makes it. This pattern changes the photo of a person who already has an account. `data/file-field` takes files for a form.
+Related: `agents/new-agent` gives a new agent an avatar from a shape, initials or a picture while the person makes it. This pattern changes the photo of a person who already has an account. `data/file-field` takes files for a form. `data/image-upload-modal` shows each step of an image upload, with the choice of the file and the file errors, in one window over the page.
 
 ## States
 

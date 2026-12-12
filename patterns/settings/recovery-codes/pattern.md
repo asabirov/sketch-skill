@@ -39,5 +39,5 @@ Related: `settings/sign-in-methods` is the page with each sign-in method. `accou
 - `settings/sign-in-methods` has a state `new-codes` too. It shows the window in short. This pattern has the full flow.
 - In the sketch, the backup code 0000 is the wrong code. Each other text is correct.
 - The buttons "Security page" and "Log out" in `code-used` are parts of the sketch only. The agent drew them, so that a person can go on in the sketch.
-- Local components: `sketch-secret` is the dots in the place of each code. `sketch-badge soft` is the pale badge "Required". `sketch-button quiet` is the button of the row. `sketch-button soft` is "Cancel", "Copy" and "Download". `sketch-link` is the link back to the code app.
+- Local components: `sketch-secret` is the dots in the place of each code. `sketch-badge soft` is the pale badge "Required". `sketch-button quiet` is the button of the row. `sketch-link` is the link back to the code app.
 - Parts of the source that the sketch leaves out: the other groups of the page, which `settings/sign-in-methods` owns, and the bar and the note half of the sign-in card, which `account/passkey-sign-in` owns.

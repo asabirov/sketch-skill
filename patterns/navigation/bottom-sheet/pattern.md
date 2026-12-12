@@ -50,7 +50,7 @@ Best for: a phone app where a person works with the screen and a sheet together,
 
 Row opens: no rows. The content of the sheet is not part of this pattern.
 
-Related: `navigation/bottom-sheet` dims the screen behind it, and its closed sheet does not show. `navigation/bottom-sheet` opens at half of the screen height and can become tall.
+Related: `navigation/bottom-sheet` blurs the screen behind it, and its closed sheet does not show. `navigation/bottom-sheet` opens at half of the screen height and can become tall.
 
 #### States
 

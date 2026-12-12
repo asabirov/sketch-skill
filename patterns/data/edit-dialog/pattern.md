@@ -29,7 +29,7 @@ The 3 source records draw these states, and each says that its capture did not p
 - Long value: the field keeps one line and scrolls its text. The row wraps the value.
 - A value that is on: a product can add one more button at the left, such as "Turn off". `settings/rule-list` does this.
 - Keyboard: the focus starts in the field. Enter saves. Escape closes the window with no change. The focus returns to the Edit button.
-- Narrow screen: the window keeps a margin of 16 px at each side, and the buttons stay on one line.
+- Narrow screen: the window keeps a margin of 32 px at each side, and the buttons stay on one line.
 - Reduced motion: the focus line changes at once.
 
 ## Notes

@@ -34,5 +34,5 @@ Related: `settings/sign-in-methods` is the page with each sign-in method. `accou
 - The check box is on at the start. The safe choice needs no action.
 - Each field has a line below it that keeps its room, so no part moves when an error shows.
 - In the sketch, the word "wrong" as the old password opens `wrong-old`. No password in the sketch is a real one.
-- Local components: `sketch-input-group` with `sketch-addon` is each field with its eye button. `sketch-info-button` with `sketch-tooltip` is the info mark and its note. `sketch-button soft` is the button of the group and "Cancel". The glyph is `eye-off`.
+- Local components: `sketch-input-group` with `sketch-addon` is each field with its eye button. `sketch-info-button` with `sketch-tooltip` is the info mark and its note. `sketch-button soft` is the button of the group. The glyph is `eye-off`.
 - Parts of the source that the sketch leaves out: the other groups of the page, which `settings/sign-in-methods` owns, and the assistant button at the corner of the page.

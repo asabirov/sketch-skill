@@ -12,7 +12,7 @@ Row opens: on the record's own page. A row of the source's bill list opens a sid
 - `mismatch`: the field value differs from the document value. The field shows an error line with the two values, and the document marks its own value. The primary button copies the document value and goes on to `match-finish`. Back is beside it. Opens on: a step where the read value and the field value differ. The source shows no such state: each demo bill matches its document. The designer drew it for the use case.
 - `match-finish`: a summary of the payment and the invoice: the supplier, the invoice number, the date and the total, beside the whole document. Back and the primary button "Confirm match" are at the foot. A link opens the edit mode. Confirm match returns to `match-start` with a short message. Opens on: the last step. This state is drawn.
 - `edit-mode`: all read fields in one form beside the document: supplier, invoice number, date and total. The focus of a field zooms the document to its source value. Save writes the fields into the summary, and Cancel puts the saved values back. Both return to `match-finish`. Opens on: Edit the details. This state is drawn.
-- Document drawer, on a phone: a bar at the foot of each step that has a document, from `match-review` to `edit-mode`, shows a page icon, the invoice number and where the photo came from. A tap opens a drawer from the bottom with the whole document, zoomed to the value of the step and marked. A down arrow closes it. `match-start` has no bar, because no invoice is picked yet. Opens on: a tap on the bar. The owner asked for it. This part is drawn.
+- Document dialog, on a phone: a bar at the foot of each step that has a document, from `match-review` to `edit-mode`, shows a page icon, the invoice number and where the photo came from. A tap opens the whole document in a dialog in the centre of the screen, zoomed to the value of the step and marked. The Close button closes it. `match-start` has no bar, because no invoice is picked yet. Opens on: a tap on the bar. The owner asked for it. This part is drawn.
 
 ## Transitions
 
@@ -24,11 +24,11 @@ The agent read each value with the capture script on the public demo.
 - `mismatch` to `field-review`, and `match-finish` to `mismatch`. Trigger: Back. Moves: the page changes at once. 0 ms, none. estimated. The source shows neither state.
 - `field-review` to `mismatch`. Trigger: a field value that differs from the document. Moves: the error line shows at once. 0 ms, none. estimated. The source shows no mismatch.
 - `match-start` to `match-review`, `mismatch` to `match-finish`, `match-finish` to `match-start`, and `match-finish` to `edit-mode` and back. Trigger: the pick of an invoice, the copy of the document value, Confirm match, Edit the details, Save or Cancel. Moves: the page changes at once. 0 ms, none. estimated. The source shows none of these states.
-- the bar to the document drawer, and back. Trigger: a tap on the bar, or the down arrow. Moves: the drawer shows at once. 0 ms, none. estimated. The source has no drawer.
+- the bar to the document dialog, and back. Trigger: a tap on the bar, or the Close button. Moves: the dialog fades in and rises 8 px with the kit dialog motion. 200 ms, cubic-bezier(0.23, 1, 0.32, 1). estimated. The source has no such dialog.
 
 ## Hard cases
 
-- Narrow screen: at 390 px the source shows the form only. The document column and its chevron are gone, so a person on a phone cannot see the source value. The sketch keeps a bar at the foot of each step. It opens the document in a drawer.
+- Narrow screen: at 390 px the source shows the form only. The document column and its chevron are gone, so a person on a phone cannot see the source value. The sketch keeps a bar at the foot of each step. It opens the document in a dialog.
 - Value not found: not seen. The sketch shows the whole document with no marker, and the field shows no error.
 - Long document: the source scrolls the document inside its column and keeps the zoom bar at its foot.
 - Where the document came from: the source does not say where the document came from. The sketch shows one line above the document that names it, such as a photo from a phone with its date. The owner asked for it. This line is drawn.

@@ -211,7 +211,7 @@ Run `python3 docs/render.py` from the repository root to refresh these pictures 
 </tr>
 <tr>
 <td width="460"><a href="templates/settings/per-section-save.png"><img src="templates/settings/per-section-save.png" width="440" alt="Settings: Per-section save"></a></td>
-<td><b>Per-section save</b><br>A settings page with no Save button, where each row saves by itself and shows saving, saved or failed with a retry.<br><a href="../templates/settings/per-section-save/sketch.html"><code>templates/settings/per-section-save/sketch.html</code></a></td>
+<td><b>Per-section save</b><br>A settings page with no Save button, where each row saves by itself and a toast names the change, or the failed save with a retry.<br><a href="../templates/settings/per-section-save/sketch.html"><code>templates/settings/per-section-save/sketch.html</code></a></td>
 </tr>
 <tr>
 <td width="460"><a href="templates/settings/sliders.png"><img src="templates/settings/sliders.png" width="440" alt="Settings: Sliders"></a></td>
