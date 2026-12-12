@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.32.0 — 2026-12-12
+
+### Added
+
+- **Image upload window.** You can sketch the whole upload of an image in one window: the current image with its name and Remove, a drop zone, the crop, the upload and the save. A long file name stays on one line and shows in full when you point at it. ([issue](https://github.com/asabirov/sketch-skill/issues/109), [PR](https://github.com/asabirov/sketch-skill/pull/110))
+- **Logo row in per-section save.** The per-section save page and pattern have a Logo row. It shows the logo with an Edit link, and Edit opens the image upload window. A saved or removed logo shows a short message. ([issue](https://github.com/asabirov/sketch-skill/issues/109), [PR](https://github.com/asabirov/sketch-skill/pull/112))
+
+### Changed
+
+- **Kit dialogs.** Every kit dialog is now a centred window at each screen width, not a bottom sheet on a phone. The backdrop blurs the page and does not darken it. The rules list each dialog that may be wider, such as the 640 px global search window. ([issue](https://github.com/asabirov/sketch-skill/issues/109), [PR](https://github.com/asabirov/sketch-skill/pull/113))
+
 ## 0.31.0 — 2026-12-09
 
 ### Added
