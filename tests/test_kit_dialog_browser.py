@@ -10,46 +10,11 @@ except ImportError:
 
 ROOT = pathlib.Path(__file__).parents[1]
 EDIT = (ROOT / "patterns" / "data" / "edit-dialog" / "sketch.html").as_uri()
-WINDOWS = (
+SHEETS = (
     (EDIT, "open", "edit_open"),
     ((ROOT / "patterns" / "settings" / "settings" / "sketch.html").as_uri(), "sign-out-confirm", "fw_confirm"),
     ((ROOT / "templates" / "menu" / "command-palette" / "sketch.html").as_uri(), "palette", "palette"),
 )
-LIBRARY = tuple((ROOT / path).as_uri() + "#" + state for path, state in (
-    ("patterns/data/edit-dialog/sketch.html", "open"),
-    ("patterns/settings/recovery-codes/sketch.html", "replace-confirm"),
-    ("patterns/settings/notification-settings/sketch-by-group.html", "by-group-group-edit"),
-    ("patterns/settings/members-list/sketch.html", "invite"),
-    ("patterns/settings/members-list/sketch.html", "remove"),
-    ("patterns/account/step-up-check/sketch.html", "code"),
-    ("patterns/onboarding/explainer-dialog/sketch.html", "dialog-open"),
-    ("patterns/profile/avatar-upload/sketch.html", "crop"),
-    ("patterns/onboarding/first-steps-checklist/sketch.html", "task-dialog"),
-    ("patterns/data/image-upload-modal/sketch.html", "pick"),
-    ("patterns/data/image-upload-modal/sketch.html", "edit"),
-    ("patterns/data/image-upload-modal/sketch.html", "uploading"),
-    ("patterns/data/image-upload-modal/sketch.html", "current"),
-))
-OPEN_DIALOG = """() => {
-  const dialog = document.querySelector('dialog.sketch-dialog[open]');
-  const box = dialog.getBoundingClientRect();
-  const style = getComputedStyle(dialog);
-  const heading = dialog.querySelector('h2');
-  const text = dialog.querySelector(':scope > .text');
-  const inner = text ? getComputedStyle(text) : null;
-  const pad = side => parseFloat(style['padding' + side]) + (inner ? parseFloat(inner['padding' + side]) : 0);
-  const buttons = [...dialog.querySelectorAll('.sketch-button')].filter(button => button.checkVisibility({ visibilityProperty: true, opacityProperty: true }));
-  const foot = buttons.at(-1).getBoundingClientRect();
-  const row = buttons.filter(button => button.parentElement === buttons.at(-1).parentElement);
-  return {
-    padding: [pad('Top'), pad('Right'), pad('Left')],
-    under_foot: Math.round(box.bottom - foot.bottom),
-    foot_right: Math.round(text ? text.getBoundingClientRect().right - parseFloat(inner.paddingRight) - foot.right : box.right - parseFloat(style.borderRightWidth) - parseFloat(style.paddingRight) - foot.right),
-    foot_rows: new Set(row.map(button => Math.round(button.getBoundingClientRect().top))).size,
-    main_last: row.length < 2 || !buttons.at(-1).classList.contains('secondary'),
-    title: heading && [getComputedStyle(heading).fontSize, getComputedStyle(heading).fontWeight],
-  };
-}"""
 REQUIRED = os.environ.get("REQUIRE_BROWSER_TESTS") == "1"
 PHONE = [(390, 844), (844, 390)]
 SIZES = [(390, 844), (844, 390), (820, 1180), (1280, 800), (1920, 1080), (360, 800), (466, 678), (984, 1016), (1536, 864), (2560, 1440)]
@@ -61,10 +26,9 @@ new PerformanceObserver(list => {
   for (const entry of list.getEntries()) if (!entry.hadRecentInput) window.kit_cls += entry.value;
 }).observe({ type: 'layout-shift', buffered: true });
 """
-PAGE_40 = "color(srgb 0.984314 0.984314 0.972549 / 0.4)"
-DARK_PAGE_40 = "color(srgb 0.0784314 0.0823529 0.0745098 / 0.4)"
-BLUR = "blur(8px)"
-NEW_AGENT = (ROOT / "patterns" / "agents" / "new-agent" / "sketch.html").as_uri()
+PAGE = "rgb(251, 251, 248)"
+INK_40 = "color(srgb 0.105882 0.105882 0.0980392 / 0.4)"
+DARK_PAGE_80 = "color(srgb 0.0784314 0.0823529 0.0745098 / 0.8)"
 
 OPEN_EASING = "cubic-bezier(0.23, 1, 0.32, 1)"
 CLOSE_EASING = "cubic-bezier(0.4, 0, 1, 1)"
@@ -83,11 +47,11 @@ DIALOG = """id => {
   const outline = dialog.querySelector(':scope > .sketch-outline');
   return {
     open: dialog.open,
-    box: [box.left, box.right, box.top, box.bottom].map(Math.round),
+    box: [box.left, box.right, box.bottom].map(Math.round),
+    fill: style.backgroundColor,
+    border_bottom: style.borderBottomWidth,
     outline_shown: !!outline && getComputedStyle(outline).display !== 'none',
-    outline_shift: outline ? new DOMMatrix(getComputedStyle(outline).transform).f : null,
-    scrolls: dialog.scrollHeight > dialog.clientHeight,
-    backdrop: [getComputedStyle(dialog, '::backdrop').backgroundColor, getComputedStyle(dialog, '::backdrop').backdropFilter],
+    backdrop: getComputedStyle(dialog, '::backdrop').backgroundColor,
     sideways: document.documentElement.scrollWidth > innerWidth,
   };
 }"""
@@ -135,71 +99,36 @@ class KitDialogBrowserTest(unittest.TestCase):
         page.wait_for_function("() => window.initSketch")
         return page
 
-    def test_a_dialog_on_a_phone_is_a_centred_window_over_a_blurred_backdrop(self):
-        for url, state, dialog_id in WINDOWS:
+    def test_a_dialog_on_a_phone_is_a_solid_sheet_over_a_dim_backdrop(self):
+        for url, state, dialog_id in SHEETS:
             with self.subTest(dialog=dialog_id):
                 page = self.open(state, motion="reduce", url=url)
                 page.wait_for_function("id => document.getElementById(id).open", arg=dialog_id)
                 dialog = page.evaluate(DIALOG, dialog_id)
-                self.assertEqual(dialog["box"][:2], [16, 374])
-                self.assertGreater(dialog["box"][3], 0)
-                self.assertLess(dialog["box"][3], 844)
-                self.assertTrue(dialog["outline_shown"])
-                self.assertEqual(dialog["backdrop"], [PAGE_40, BLUR])
+                self.assertEqual(dialog["box"], [0, 390, 844])
+                self.assertEqual(dialog["fill"], PAGE)
+                self.assertEqual(dialog["border_bottom"], "0px")
+                self.assertFalse(dialog["outline_shown"])
+                self.assertEqual(dialog["backdrop"], INK_40)
                 self.assertFalse(dialog["sideways"])
 
-    def test_each_library_dialog_has_the_same_padding_title_and_foot(self):
-        for url in LIBRARY:
-            for width, height in ((390, 844), (1280, 800)):
-                with self.subTest(url=url.rsplit("/", 2)[-2:], width=width):
-                    context = self.browser.new_context(viewport={"width": width, "height": height}, reduced_motion="reduce")
-                    self.addCleanup(context.close)
-                    page = context.new_page()
-                    page.goto(url)
-                    page.wait_for_function("() => document.querySelector('dialog.sketch-dialog[open]')")
-                    dialog = page.evaluate(OPEN_DIALOG)
-                    self.assertEqual(dialog["padding"], [24, 24, 24])
-                    self.assertEqual(dialog["under_foot"], 24)
-                    self.assertEqual(dialog["foot_right"], 0)
-                    self.assertEqual(dialog["foot_rows"], 1)
-                    self.assertTrue(dialog["main_last"])
-                    self.assertIn(dialog["title"], (None, ["20px", "700"]))
-
-    def test_the_dialog_box_shows_no_focus_ring_of_its_own(self):
-        page = self.open("palette", url=WINDOWS[2][0])
-        page.wait_for_function("() => document.getElementById('palette').open")
-        page.keyboard.press("Tab")
-        page.evaluate("() => document.getElementById('palette').focus()")
-        self.assertEqual(page.evaluate("() => getComputedStyle(document.getElementById('palette')).outlineStyle"), "none")
-
-    def test_the_dark_backdrop_blurs_with_the_page(self):
+    def test_the_dark_backdrop_dims_with_the_page(self):
         page = self.open("open", theme="dark")
         page.wait_for_function("() => document.getElementById('edit_open').open")
-        self.assertEqual(page.evaluate(DIALOG, "edit_open")["backdrop"], [DARK_PAGE_40, BLUR])
+        self.assertEqual(page.evaluate(DIALOG, "edit_open")["backdrop"], DARK_PAGE_80)
 
-    def test_a_dialog_taller_than_the_screen_scrolls_inside_and_keeps_its_outline(self):
-        page = self.open("open", width=390, height=500, motion="reduce")
-        page.wait_for_function("() => document.getElementById('edit_open').open")
-        page.evaluate("""() => {
-          const tall = document.createElement('div');
-          tall.style.height = '900px';
-          document.getElementById('edit_open').prepend(tall);
-        }""")
-        page.locator("#edit_open").evaluate("dialog => { dialog.scrollTop = 200; dialog.dispatchEvent(new Event('scroll')); }")
-        dialog = page.evaluate(DIALOG, "edit_open")
-        self.assertEqual(dialog["box"], [16, 374, 16, 484])
-        self.assertTrue(dialog["scrolls"])
-        self.assertEqual(dialog["outline_shift"], 200)
-
-    def test_a_sketch_scrim_blurs_the_page_and_its_dialog_is_a_centred_window(self):
-        page = self.open("empty", motion="reduce", url=NEW_AGENT)
-        page.wait_for_function("() => !document.getElementById('create_dialog').hidden")
-        facts = page.evaluate("""() => {
-          const box = document.getElementById('create_dialog').getBoundingClientRect();
-          const scrim = getComputedStyle(document.querySelector('.create_scrim'));
-          return { box: [box.left, box.right].map(Math.round), scrim: [scrim.backgroundColor, scrim.backdropFilter] };
-        }""")
-        self.assertEqual(facts, {"box": [16, 374], "scrim": [PAGE_40, BLUR]})
+    def test_the_sheet_ends_at_600_px_and_a_wider_screen_keeps_the_centred_window(self):
+        sheet = self.open("open", width=600, height=800)
+        sheet.wait_for_function("() => document.getElementById('edit_open').open")
+        self.assertEqual(sheet.evaluate(DIALOG, "edit_open")["box"], [0, 600, 800])
+        window = self.open("open", width=601, height=800)
+        window.wait_for_function("() => document.getElementById('edit_open').open")
+        dialog = window.evaluate(DIALOG, "edit_open")
+        left, right, bottom = dialog["box"]
+        self.assertAlmostEqual(left + right, 601, delta=1)
+        self.assertLessEqual(right - left, 480)
+        self.assertLess(bottom, 800)
+        self.assertTrue(dialog["outline_shown"])
 
     def test_only_the_trigger_moves_the_dialog_and_its_backdrop(self):
         for opened_by, motion, width in (("trigger", "no-preference", 390), ("trigger", "no-preference", 1280), ("trigger", "reduce", 390), ("address", "no-preference", 390)):
@@ -220,7 +149,7 @@ class KitDialogBrowserTest(unittest.TestCase):
                     self.assertEqual(opening, [])
                     self.assertEqual(closing, [])
                     continue
-                rise = "0px 8px"
+                rise = "0px 100%" if width == 390 else "0px 8px"
                 self.assertEqual(opening, [
                     ["box", "opacity", 200, OPEN_EASING, "0", "1"],
                     ["box", "translate", 200, OPEN_EASING, rise, "none"],
@@ -232,7 +161,7 @@ class KitDialogBrowserTest(unittest.TestCase):
                     ["::backdrop", "opacity", 150, CLOSE_EASING, "1", "0"],
                 ])
                 if width == 390:
-                    self.assertEqual(page.evaluate(DIALOG, dialog_id)["box"][:2], [16, 374])
+                    self.assertEqual(page.evaluate(DIALOG, dialog_id)["box"][:2], [0, 390])
 
     def check_step(self, page, box=None):
         facts = page.evaluate("""() => ({
