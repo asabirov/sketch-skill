@@ -3,6 +3,7 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a visitor of a public page sees which companies use or back the product, in one glance.
 Row opens: no rows. The strip holds logos, and it holds no records and no links.
+Patterns: none
 Related: `marketing/trust-evidence-strip` gives the same proof with numbers. `marketing/press-card-grid` gives it with press articles.
 
 A title in the middle is above one row of logos. The row is wider than the page, and the logos at its 2 ends fade out.

@@ -3,6 +3,7 @@
 Captured: 2026-11-24, recorded by an agent
 Best for: a person looks for an add-on for a product, searches and filters a large catalog, reads about one item and adds it to their account.
 Row opens: on the record's own page
+Patterns: none
 Related: `settings/integrations` shows about 10 connections that the product itself offers and disconnects one. `data/catalog` shows the records of one workspace. A marketplace shows what a person can add.
 
 ## States

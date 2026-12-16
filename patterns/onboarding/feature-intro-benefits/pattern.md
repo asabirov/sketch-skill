@@ -3,6 +3,7 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a product with a feature that works only after other people join, where the first visit must give the reasons to invite them and still show the page that the feature becomes.
 Row opens: no rows
+Patterns: none
 Related: `onboarding/feature-intro-steps` gives the steps of a feature that one person starts. `data/empty-state` is an empty page of one record kind. `analytics/report-controls` is the filter bar when it is on. The template `data/empty-with-suggestions` is an empty list with suggested first records.
 
 ## States

@@ -3,6 +3,7 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a visitor of a public product page finds the rate for the size of the company and for one of 3 options.
 Row opens: no rows. A row holds one band of volume and its rates, and it opens nothing.
+Patterns: none
 Related: `data/sort-heads` is a table with heads that sort. `data/table-pager` is a table of records with pages. `marketing/pricing-feature-matrix` compares features, not rates.
 
 A title and a small button are above a table of rates. The rows are bands of volume, and the columns are options.

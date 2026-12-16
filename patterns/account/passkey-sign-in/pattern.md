@@ -3,6 +3,7 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a product that holds money or private data, where people come back often on their own device. A passkey signs the person in with one press and the lock of the device, with no code to type. Use it when the product keeps a password as the other way. Use the template `account/sign-in-email` when the product has only a password. Use `account/email-code-signup` when the product has no password and sends a code to the e-mail.
 Row opens: no rows.
+Patterns: layouts/app-frame
 Related: the template `account/sign-in-email` is the sign-in with an e-mail and a password only, and this sketch shows its form as a plain box. `account/two-step-sign-in` is the second step after a password. `account/email-code-signup` signs in with a code from an e-mail and has no password. `account/oauth-consent` gives an outside app access to the account, and it is not the sign-in of the person. `account/step-up-check` proves the person again inside the product. `settings/passkey-setup` adds the passkey. `settings/sign-in-methods` is the page with each sign-in method.
 
 ## States

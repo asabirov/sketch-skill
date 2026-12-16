@@ -2,7 +2,8 @@
 
 Best for: a person edits their own profile page: the header image, the photo, and the profile fields with Save. The prototype shows the whole page, from the first look at the profile to a saved change and a failed save.
 Sides: 1. The member side has 18 states.
-Related: `profile/avatar-upload`, the pattern of the photo. `data/file-field`, the pattern of the file checks and the progress. `profile/member-profile`, the page of a member that other people see.
+Patterns: data/file-field; profile/avatar-upload
+Related: `profile/member-profile`, the page of a member that other people see.
 
 A prototype is a whole run of one task, with one sketch for each side. Each state is one picture or one step between pictures. Use a prototype to review the order of the steps and what each side sees at each step. Use a pattern to draw one part of a page, and a template to draw one whole page.
 

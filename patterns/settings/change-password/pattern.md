@@ -3,7 +3,8 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a product with a password, where a signed-in person changes it in a small window: the old password, the new one 2 times, and one choice to log out the other devices.
 Row opens: no rows.
-Related: `settings/sign-in-methods` is the page with each sign-in method. `account/step-up-check` is the check before a risky change. `account/passkey-sign-in` is the sign-in page that takes the new password. `settings/recovery-codes` is the group above this one.
+Patterns: settings/sign-in-methods
+Related: `account/step-up-check` is the check before a risky change. `account/passkey-sign-in` is the sign-in page that takes the new password. `settings/recovery-codes` is the group above this one.
 
 ## States
 
