@@ -36,3 +36,6 @@ Before you draw a sketch, choose the category that fits the screen. Then copy on
 ## Motion
 
 The kit has seven named motions: `open`, `close`, `dismiss`, `move-in`, `move-out`, `layout` and `push`. Each one is a CSS class `sketch-motion-<name>` and a call `sketch.motion(element, name)`. Read "Motion" in [references/sketch-prototypes.md](references/sketch-prototypes.md) for the names, what each one is for, and an example.
+
+Use the [shared kit modifiers](references/sketch-prototypes.md) before you define a local part.
+The kit rules live in `assets/sketch.css`.
