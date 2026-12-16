@@ -1,5 +1,6 @@
+import importlib.util
 import pathlib
-import re
+import tempfile
 import unittest
 
 
@@ -32,20 +33,33 @@ class TemplateListTests(unittest.TestCase):
                 for side in sorted(prototype.parent.glob("*.html")):
                     self.assertIn(f"['{side.stem}',", gallery)
 
-    def test_render_orders_every_category(self):
-        render = (ROOT / "docs" / "render.py").read_text(encoding="utf-8")
-        order = re.findall(r'"([a-z-]+)"', re.search(r"CATEGORY_ORDER = \[(.*?)\]", render, re.S).group(1))
-        self.assertEqual(sorted(order), sorted(p.name for p in TEMPLATES.iterdir() if p.is_dir()))
+    def test_render_indexes_every_category_folder(self):
+        spec = importlib.util.spec_from_file_location("render", ROOT / "docs" / "render.py")
+        render = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(render)
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = pathlib.Path(tmp)
+            (repo / "docs").mkdir()
+            for category in ("zeta", "alpha"):
+                page = repo / "templates" / category / "page" / "sketch.html"
+                page.parent.mkdir(parents=True)
+                page.write_text("<!-- Best for: a test -->\n<title>Screen: Variant</title>\n", encoding="utf-8")
+            render.REPO = repo
+            render.make_templates_md()
+            index = (repo / "docs" / "templates.md").read_text(encoding="utf-8")
+        self.assertIn("in 2 categories", index)
+        self.assertLess(index.index("## Alpha"), index.index("## Zeta"))
 
 
 class ChartTemplateTests(unittest.TestCase):
     def test_each_chart_has_a_rule_page(self):
-        for page in sorted((TEMPLATES / "chart").glob("*/sketch.html")):
+        for page in sorted((TEMPLATES / "analytics").glob("chart-*/sketch.html")):
             with self.subTest(page=page.parent.name):
-                self.assertTrue((ROOT / "references" / "charts" / f"{page.parent.name}.md").is_file())
+                chart = page.parent.name[len("chart-"):]
+                self.assertTrue((ROOT / "references" / "charts" / f"{chart}.md").is_file())
 
     def test_no_chart_scrolls(self):
-        for page in sorted((TEMPLATES / "chart").glob("*/sketch.html")):
+        for page in sorted((TEMPLATES / "analytics").glob("chart-*/sketch.html")):
             with self.subTest(page=page.parent.name):
                 self.assertNotRegex(page.read_text(encoding="utf-8"), r"overflow(-x)?\s*:\s*(auto|scroll)")
 

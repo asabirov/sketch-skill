@@ -54,7 +54,7 @@
 ### Added
 
 - 4 patterns cover notifications and a loading state: [`notifications/notification-panel`](patterns/notifications/notification-panel/sketch.html), [`notifications/inbox`](patterns/notifications/inbox/sketch.html), [`notices/toast`](patterns/notices/toast/sketch.html) and [`data/loading-state`](patterns/data/loading-state/sketch.html).
-- The first prototype, [`prototypes/support/support-chat`](prototypes/support/support-chat/prototype.md): the 2 sides of one support chat. [`agent.html`](prototypes/support/support-chat/agent.html) has 24 states, and [`customer.html`](prototypes/support/support-chat/customer.html) has 44 states. Each side has its record, `agent.md` and `customer.md`, and `prototype.md` names both sides and their states. The owner accepted the agent side at version 7 and the customer side at version 5.
+- The first prototype, [`prototypes/communication/support-chat`](prototypes/communication/support-chat/prototype.md): the 2 sides of one support chat. [`agent.html`](prototypes/communication/support-chat/agent.html) has 24 states, and [`customer.html`](prototypes/communication/support-chat/customer.html) has 44 states. Each side has its record, `agent.md` and `customer.md`, and `prototype.md` names both sides and their states. The owner accepted the agent side at version 7 and the customer side at version 5.
 
 ### Changed
 

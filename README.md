@@ -59,24 +59,15 @@ Each root holds `{category}/` folders, and each category holds one folder for ea
 
 | Category | Templates | Best for |
 | --- | ---: | --- |
-| Board | 1 | Moving items by stage |
-| Chart | 4 | Showing values over time |
-| Checkout | 1 | Completing a purchase |
-| Conversation | 3 | Chat screens |
-| Dashboard | 1 | Viewing key metrics |
-| Empty | 2 | Showing no data |
-| Form | 1 | Completing one form |
-| Home | 3 | Starting a task |
-| List | 3 | Browsing items |
+| Account | 1 | Signing in |
+| Analytics | 5 | Values over time and key metrics |
+| Communication | 3 | Chat screens |
+| Data | 10 | Lists, tables, forms, boards and workspaces |
+| Layouts | 4 | Starting a task and writing items |
 | Marketing | 1 | A public product page |
-| Menu | 1 | Account actions and search |
-| Mobile | 1 | Phone navigation |
-| Notes | 1 | Writing and reading items |
+| Navigation | 2 | Search, menus and phone navigation |
 | Onboarding | 3 | Setting up a product |
-| Project | 1 | Viewing one workspace |
-| Projects | 1 | Opening workspaces |
 | Settings | 8 | Product preferences |
-| Sign in | 1 | Signing in |
 
 ## Pattern library
 
@@ -102,14 +93,13 @@ The library has 157 patterns in 15 categories. Each pattern holds a record, its 
 
 ## Prototype library
 
-The library has 5 prototypes in 4 categories. Each prototype holds a record and a sketch for each side. See each prototype and its "Best for" line in [`docs/prototypes.md`](docs/prototypes.md).
+The library has 5 prototypes in 3 categories. Each prototype holds a record and a sketch for each side. See each prototype and its "Best for" line in [`docs/prototypes.md`](docs/prototypes.md).
 
 | Category | Prototypes | Holds |
 | --- | ---: | --- |
-| Communication | 2 | A chat with channels and a thread panel, and a forum of discussions |
+| Communication | 3 | A chat with channels and a thread panel, a forum of discussions, and a support chat |
 | Data | 1 | A CSV import, with the column match and the fix of the rows with errors |
 | Profile | 1 | A profile page, with the header image, the photo and the fields |
-| Support | 1 | A support chat, with the customer side and the agent side |
 
 ## Run and verify
 

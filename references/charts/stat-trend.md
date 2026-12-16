@@ -1,6 +1,6 @@
 # Chart: Stat with a small trend
 
-Template: `templates/chart/stat-trend/sketch.html`. The rules for every chart are in [../charts.md](../charts.md).
+Template: `templates/analytics/chart-stat-trend/sketch.html`. The rules for every chart are in [../charts.md](../charts.md).
 
 ## When to use it
 

@@ -1,6 +1,6 @@
 # Chart: Monthly bars
 
-Template: `templates/chart/monthly-bars/sketch.html`. The rules for every chart are in [../charts.md](../charts.md).
+Template: `templates/analytics/chart-monthly-bars/sketch.html`. The rules for every chart are in [../charts.md](../charts.md).
 
 ## When to use it
 
