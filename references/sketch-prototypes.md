@@ -19,6 +19,26 @@ After you add frames or icons by script, call `initSketch()`. Run step 3 again a
 
 `assets/sketch-gallery.html` shows components below in use. Copy markup from it. Do not draw your own version of a component that the library has.
 
+Kit modifier rules live in [assets/sketch.css](../assets/sketch.css).
+Use a modifier to keep a different form of a shared part.
+Do not copy the shared declarations into a record.
+The nine pages with `data-sketch-kit` keep their existing inline kit.
+The duplicate check excludes these pages in [tests/test_kit_parts.py](../tests/test_kit_parts.py).
+
+| Part | Modifier | Result |
+| --- | --- | --- |
+| `sketch-button quiet` | `compact`, `expanded-wash` | Narrow padding, or a wash when expanded. |
+| `sketch-button small` | `small-icon` | A 14 px icon. |
+| `sketch-icon-button` | `round`, `muted-disabled`, `copy-feedback` | Round quiet buttons, muted disabled soft buttons, or copy feedback. |
+| `sketch-input-group` | `spaced`, `rounded`, `full-height`, `ellipsis`, `inset-error`, `disabled-frame` | Spacing, shape, field height, truncated text, inset error line, or disabled frame. |
+| `sketch-addon` | `prefix`, `plain`, `suffix`, `action`, `divided` | Prefix, plain prefix, suffix, action, or divided action. |
+| `sketch-link` | `inherit`, `start` | Inherited type, or alignment at the start. |
+| `sketch-row-card` | `wrap-title` | A title that wraps with its badge. |
+| `sketch-tooltip-anchor` | `lowered`, `controlled` | Lower alignment, or explicit open and closed states. |
+| `sketch-tooltip` | `align-start` | Left-aligned text. |
+| `sketch-dot` | `corner`, `hollow` | A corner mark, or an unfilled mark. |
+| `sketch-count` | `corner` | A small count in the corner. |
+
 Use these names:
 
 - Layout: `sketch-stack` puts children in a column, `sketch-row` puts them in a wrapping row, and `sketch-spacer` pushes the rest of a row to the end. `sketch-muted` is secondary text.
