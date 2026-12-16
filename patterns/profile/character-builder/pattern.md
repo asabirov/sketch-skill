@@ -3,7 +3,6 @@
 Captured: 2026-11-11, recorded by an agent from the public frames. Frame time 00:00.00 is 0:20 of the video.
 Best for: a mobile character or avatar builder where the user picks parts and sees the result at once, then saves to a profile. Use it for a profile avatar maker or a game character maker.
 Row opens: no rows.
-Patterns: none
 
 ## States
 

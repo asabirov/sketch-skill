@@ -3,7 +3,6 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a visitor of a public product page reads 3 to 5 benefits in turn, each with its own picture as proof.
 Row opens: no rows. A band holds text and one picture, and it holds no records.
-Patterns: none
 Related: `marketing/benefit-summary-grid` gives the short form of the same benefits before the bands. `marketing/feature-preview` shows one benefit at a time. `marketing/vertical-feature-story` puts each picture above its text.
 
 A title is above a column of bands. A band is split in 2, with text on one side and a picture on the other side. The sides change in each band.

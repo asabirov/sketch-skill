@@ -3,7 +3,6 @@
 Captured: 2026-11-20, recorded by an agent
 Best for: a phone app shows a short set of choices over the screen, such as the menu of the account, and the person goes back to the screen with one move. On a tablet and a large screen, the same menu opens beside the foot of a narrow side rail.
 Row opens: no rows. The content of the sheet is not part of this pattern.
-Patterns: none
 Related: `navigation/bottom-sheet` opens at half of the screen height and can become tall. `navigation/bottom-sheet` has no scrim, and its closed sheet shows a handle. `pickers/record-picker` and `agents/new-agent` put content in this sheet.
 
 ## States

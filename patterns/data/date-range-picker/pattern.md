@@ -3,7 +3,6 @@
 Captured: 2026-12-02, recorded by an agent from the records of `data/filter-bar`, `analytics/report-controls` and `settings/audit-log`. The agent read no new page.
 Best for: a popover or a strip that sets a start date and an end date, in months or in days.
 Row opens: no rows.
-Patterns: none
 Related: `data/filter-bar` and `analytics/report-controls` open this picker from a button. `settings/audit-log` has the strip of days above its list. `analytics/range-brush` sets a range on a chart.
 
 ## Parts

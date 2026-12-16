@@ -3,8 +3,7 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a visitor of a public product page reads what one product does, sees its screen and starts with an email address.
 Row opens: no rows. The hero holds one form, and it holds no records.
-Patterns: navigation/site-mega-menu
-Related: `marketing/scene-hero` has a scene picture behind the text and no product screen. `marketing/split-product-hero` puts the text and the picture side by side. `account/email-code-signup` is the page that the form opens.
+Related: `marketing/scene-hero` has a scene picture behind the text and no product screen. `marketing/split-product-hero` puts the text and the picture side by side. `account/email-code-signup` is the page that the form opens. `navigation/site-mega-menu` is the header.
 
 The title, the lead and one row of actions are in the middle. A large picture of the product screen is below them.
 

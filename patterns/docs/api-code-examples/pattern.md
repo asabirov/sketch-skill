@@ -3,7 +3,7 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a developer copies a request for one API operation in the language of the developer, and sees an example of the response.
 Row opens: no rows
-Patterns: docs/api-endpoint-reference; docs/api-navigation; docs/docs-header
+Related: `docs/api-endpoint-reference` is the page beside this column. `docs/api-navigation` is the list of the endpoints.
 
 The code column of an API reference. A row of language buttons and a credentials field are above a request box and a response box.
 

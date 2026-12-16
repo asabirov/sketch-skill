@@ -4,7 +4,6 @@ Captured: 2026-11-09, recorded by an agent
 Best for: the sign-up of a team product, where each answer can show its result at once. Use it when a new team names its workspace, gives the name of the person who signs up, and gets the welcome email.
 Row opens: no rows.
 Opens: `onboarding/workspace-setup-steps` at `profile`.
-Patterns: none
 Related: `account/email-code-signup`, a sign-up with an emailed code. `onboarding/workspace-setup-steps` opens at the profile step after the sign-up.
 
 ## States

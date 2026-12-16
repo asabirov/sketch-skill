@@ -3,7 +3,6 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a product that can do one job in 2 different ways, where a customer must choose one way before the feature starts, such as a built-in tool or a connection to a tool that they already use.
 Row opens: no rows
-Patterns: none
 Related: the template `pricing/plans` compares paid plans in columns. `onboarding/feature-intro-steps` starts a feature that has one way. `settings/integrations` manages the connections after this choice.
 
 ## States

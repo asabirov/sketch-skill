@@ -3,7 +3,6 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a visitor of a public page reads what the press says about a company and opens an article.
 Row opens: on the record's own page. A card opens the article on the site of its publication, in a new tab.
-Patterns: none
 Related: `marketing/article-card-carousel` is a row of the company's own articles. `marketing/customer-logo-strip` shows logos with no link. `data/card-strips` is a row of cards that scrolls sideways.
 
 A title is above a grid of filled cards, one for each article. The source has 2 forms of this grid, and the sketch draws each form as one state. No control changes one form to the other.

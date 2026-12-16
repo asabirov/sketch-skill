@@ -3,7 +3,6 @@
 Captured: 2026-11-20, from public pictures.
 Best for: a product where members meet in a conversation. A visitor needs a short answer to "who is this" and then continues the conversation.
 Row opens: no rows.
-Patterns: none
 Related: `profile/member-profile` is the public page of a member, with the posts of the member under the identity. The link of the card opens it.
 
 ## States

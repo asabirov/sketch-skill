@@ -3,7 +3,6 @@
 Captured: 2026-11-25, recorded by an agent
 Best for: the top of an overview page, where a person starts the most common jobs of the product without a menu.
 Row opens: no rows.
-Patterns: none
 Related: `analytics/summary-card` holds one direct action for one part of the product. `analytics/balance-card` is often the first card below this row.
 
 ## Scenarios

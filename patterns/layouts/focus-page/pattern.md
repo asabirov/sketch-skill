@@ -3,8 +3,7 @@
 Captured: 2026-12-02, recorded by an agent from the records of `data/new-item`, `pickers/method-choice` and `pickers/record-picker`. The agent read no new page.
 Best for: the full page of one task, where a person sees only the task and one way out: a top line, a body, and a foot with Back and Next.
 Row opens: no rows.
-Patterns: data/new-item#live-preview; data/new-item#steps; pickers/method-choice; pickers/record-picker
-Related: `layouts/app-frame` is the frame that this page leaves. `settings/settings` is a different page that leaves the frame.
+Related: `layouts/app-frame` is the frame that this page leaves. `data/new-item`, `pickers/method-choice` and `pickers/record-picker` fill the body slot. `settings/settings` is a different page that leaves the frame.
 
 ## Slots
 

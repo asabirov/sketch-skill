@@ -3,7 +3,6 @@
 Captured: 2026-12-02, recorded by an agent from the record of `data/new-item`, in its variation live-preview. The agent read no new page.
 Best for: rows that a person adds and removes in a form, with a total below them.
 Row opens: no rows. Each row is a set of fields, and it opens nothing.
-Patterns: none
 Related: `data/new-item` holds these rows in the form of its variation live-preview, and shows them in a preview. Its variation form is a form with fixed fields. `data/table-cell-edit` changes one cell of a list of records.
 
 ## States

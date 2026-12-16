@@ -3,7 +3,6 @@
 Captured: 2026-11-20, recorded by an agent
 Best for: a team product where a member wants a look at each group of records before a choice.
 Row opens: on the record's own page. Each small card of the source is a link to the page of its record. That page has its own pattern, `record-product-page`.
-Patterns: data/fact-cards; data/record-summary
 
 ## States
 

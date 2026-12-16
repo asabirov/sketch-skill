@@ -3,7 +3,6 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a product where a business lets its people spend with company cards, and an admin sets up the first people: who spends, what each role can see, how much each card gets, and which rules apply.
 Row opens: no rows
-Patterns: none
 Related: `onboarding/setup-steps-card` is a card that lists setup tasks, and this box does the tasks inside itself. The template `onboarding/steps` is a general setup in steps. `settings/members-list` manages the people after the setup. `settings/rule-list` is the full page of the rules that the last step starts.
 
 ## States

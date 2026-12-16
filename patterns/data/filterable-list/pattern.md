@@ -3,8 +3,7 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a list that a person narrows with filters, puts in groups and sorts, such as the page of a business tool with each action that waits for this person: an approval, a missing receipt or a document to sign, each with its due date. The variation fixed-groups is a list of tickets in groups by who must act next. The variation stage-tabs is an inbox with one tab for each stage of a record, such as a bill.
 Row opens: on the record's own page. The row opens the list page of the records that the task is about, with a filter for these records.
-Patterns: data/filter-bar; data/list-with-pane; data/table-cell-edit; layouts/app-frame; navigation/action-menu
-Related: `notifications/updates-panel` lists the news of the product, and no item of it asks for an action. Each row of this list is an action with a due date, and it stays until the action is done. `analytics/report-controls` is the bar of filters above a report, with a date range.
+Related: `notifications/updates-panel` lists the news of the product, and no item of it asks for an action. Each row of this list is an action with a due date, and it stays until the action is done. `layouts/app-frame` holds the link of this page and its count. `data/table-cell-edit` with `data/filter-bar` is a page that a row opens. `analytics/report-controls` is the bar of filters above a report, with a date range.
 
 ## The need and the case
 
@@ -33,7 +32,7 @@ Best for: a customer portal of a support team, where a customer sees each ticket
 
 Row opens: in a pane. The pane pushes the list to the left. `data/list-with-pane` draws the pane.
 
-Related: `data/kanban` shows groups of records as columns of cards. `data/table-view-menus` groups a table by a field that the person chooses. `data/table-pager` draws the foot of a long table. `data/empty-state` is the page before the first record.
+Related: `data/list-with-pane` is the pane that a row opens. `navigation/action-menu` is the button at the right end of the tool line. `data/filter-bar` draws a line of filter buttons. `data/kanban` shows groups of records as columns of cards. `data/table-view-menus` groups a table by a field that the person chooses. `data/table-pager` draws the foot of a long table. `data/empty-state` is the page before the first record.
 
 #### States
 
@@ -77,7 +76,7 @@ Best for: a business that gets bills from suppliers, where a person collects the
 
 Row opens: on the record's own page. The source shows no bill, so this value is the designer's choice.
 
-Related: `data/document-match` puts an uploaded document beside the record that it becomes. `pickers/record-picker` starts a payment with no bill.
+Related: `data/document-match` puts an uploaded document beside the record that it becomes. `pickers/record-picker` starts a payment with no bill. `data/table-cell-edit` lists the payments after they leave.
 
 #### States
 

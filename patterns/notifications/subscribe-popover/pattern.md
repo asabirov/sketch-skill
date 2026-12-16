@@ -3,7 +3,6 @@
 Captured: 2026-11-20, recorded by an agent on the public page at 1280 px. The capture opened each tab and sent no form.
 Best for: a product that a person follows with no account. The person chooses where the alerts go: an email address, a phone number or a feed reader.
 Row opens: no rows.
-Patterns: none
 Related: `notifications/follow-menu` lets a member with an account follow a product and set the alert level.
 
 ## States

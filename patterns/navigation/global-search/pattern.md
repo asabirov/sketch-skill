@@ -3,7 +3,6 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a business tool with many kinds of record, where a person goes from any screen to a page or a record by its name, without the menus.
 Row opens: on the record's own page. The search window closes, and the page of the row shows.
-Patterns: none
 Related: `settings/add-ons` has a search field with a short list below it, for one catalog. This record searches the whole product in a window over the page. `layouts/app-frame` holds the top bar with the search button.
 
 ## States

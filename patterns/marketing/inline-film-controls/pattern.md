@@ -3,7 +3,6 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a visitor of a public page watches a short film that starts alone with no sound, and controls it with 2 buttons.
 Row opens: no rows. The film is one part, and it holds no records.
-Patterns: none
 Related: `marketing/alternating-feature-bands` has a play button on a moving picture. `marketing/scene-hero` has a still picture behind the title. `communication/message-box` is a different set of round buttons on a part.
 
 One wide film is below the title of the page. 2 round buttons on its lower left corner control the film and its sound.

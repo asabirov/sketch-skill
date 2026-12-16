@@ -3,8 +3,7 @@
 Captured: 2026-12-04, recorded by an agent, from the app of `prototypes/communication/channels`. An agent split the thread part of the channel view into this pattern.
 Best for: a product where a message of a main column starts a thread, and the thread opens in a panel beside that column.
 Row opens: no rows. The panel shows the first message, a line with the number of replies, the replies and the box that writes a reply.
-Patterns: communication/message-box
-Related: `layouts/split-panel` is the frame that holds this panel beside the main column.
+Related: `layouts/split-panel` is the frame that holds this panel beside the main column. `communication/message-box` draws the reply box.
 
 ## States
 

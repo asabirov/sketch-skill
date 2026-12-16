@@ -3,7 +3,6 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a business product with a short, fixed set of connections to other tools, where an admin sees which are on and finds one more to connect. For a large catalog with a search, use `settings/add-ons`.
 Row opens: on the record's own page. The designer chose it, because the capture did not press a row.
-Patterns: none
 Related: `settings/add-ons` is a large catalog with a search and sections. This page holds about 10 connections that the product itself offers. `settings/settings` is the settings page that holds this page.
 
 ## States

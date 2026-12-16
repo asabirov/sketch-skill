@@ -5,8 +5,7 @@ Best for: a person adds or replaces one image of a record or a setting, such as 
 Row opens: no rows.
 Layer: part
 Contains: window: kit dialog (needs state ids `pick` to `upload-failed`, `current` and `remove-pending`); toast: kit toast (needs state ids `done` and `removed`); drop-zone: the drop zone of `data/file-field`, with its `ff-` classes (needs state ids `pick`, `drag-over`, `wrong-type`, `too-large`, `current`); crop-stage: the crop area and the crop rules of `profile/avatar-upload`, with its `av-` classes, and a grid of thirds (needs state ids `edit`, `edit-zoomed`, `uploading`, `upload-failed`); progress-ring: the progress ring of `profile/avatar-upload`, with the percent in its middle (needs state id `uploading`).
-Patterns: data/file-field; profile/avatar-upload
-Related: `settings/per-section-save-settings` can open this modal from the row of an image value.
+Related: `profile/avatar-upload` shows each state on the avatar, and keeps the choice of the file and the file errors on the page. `data/file-field` takes files for a form and has no crop. `settings/per-section-save-settings` can open this modal from the row of an image value.
 
 ## States
 

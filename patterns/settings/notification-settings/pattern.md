@@ -3,8 +3,7 @@
 Captured: 2026-11-20, recorded by an agent.
 Best for: a product that sends events on more than one channel and has more than 15 kinds of event. A member chooses which events notify them on each channel, and turns a channel off without losing the choices for its events.
 Row opens: on the record's own page. A channel row opens the page of that channel, and a back link returns to the list. In the group for the hours, a time opens a menu of times in place, and the copy button of a day opens a menu of days in place.
-Patterns: settings/settings
-Related: `settings/notification-settings` has one page for each kind of event, for a product with fewer than 13 kinds. `notifications/follow-menu` sets the alert level of one product that a member follows. `notifications/inbox` shows the group for the hours as a plain box in its preferences page.
+Related: `settings/notification-settings` has one page for each kind of event, for a product with fewer than 13 kinds. `notifications/follow-menu` sets the alert level of one product that a member follows. `notifications/inbox` shows the group for the hours as a plain box in its preferences page. `settings/settings` is the frame of this page: its list of sections stands at the left on a wide screen, and this pattern is the open section.
 
 ## States
 

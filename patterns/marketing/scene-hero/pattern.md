@@ -3,8 +3,7 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a visitor of a public product page reads one promise and starts with an email address.
 Row opens: no rows. The hero holds one form, and it holds no records.
-Patterns: navigation/site-mega-menu
-Related: `account/email-code-signup` is the page that the form opens. `account/waitlist` takes an email address when the product is not open yet. `marketing/product-preview-hero` shows the product in place of a scene.
+Related: `account/email-code-signup` is the page that the form opens. `account/waitlist` takes an email address when the product is not open yet. `marketing/product-preview-hero` shows the product in place of a scene. `navigation/site-mega-menu` is the header.
 
 A scene picture fills the first screen behind the header. The title, 2 lines of lead and one row of actions are in the middle of its upper half.
 

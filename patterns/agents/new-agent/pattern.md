@@ -3,8 +3,7 @@
 Captured: 2026-11-20, recorded by an agent
 Best for: an app where a person makes a new agent and gives it an avatar that tells it apart from the other agents.
 Row opens: no rows. Create opens the page of the new agent. The sketch shows the new agent above the list in place of the page.
-Patterns: communication/messenger
-Related: the variation with initials draws the avatar from the initials of the name. The variation with a picture uses a picture as the avatar.
+Related: the variation with initials draws the avatar from the initials of the name. The variation with a picture uses a picture as the avatar. `communication/messenger` draws the list.
 
 ## States
 
@@ -58,7 +57,7 @@ Best for: an app with many agents that a person knows by name, where a new agent
 
 Row opens: no rows. Create opens the page of the new agent. The sketch shows the new agent above the list in place of the page.
 
-Related: `agents/new-agent` has a grid of shapes for the avatar. The variation with a picture uses a picture as the avatar.
+Related: `agents/new-agent` has a grid of shapes for the avatar. The variation with a picture uses a picture as the avatar. `communication/messenger` draws the list.
 
 #### States
 
@@ -107,7 +106,7 @@ Best for: an app where an agent stands for a real person, place or thing, and a 
 
 Row opens: no rows. Create opens the page of the new agent. The sketch shows the new agent above the list in place of the page.
 
-Related: `agents/new-agent` has a grid of shapes and colours for the avatar. The variation with initials draws the avatar from the initials of the name.
+Related: `agents/new-agent` has a grid of shapes and colours for the avatar. The variation with initials draws the avatar from the initials of the name. `communication/messenger` draws the list.
 
 #### States
 

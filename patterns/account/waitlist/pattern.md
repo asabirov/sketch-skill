@@ -3,7 +3,6 @@
 Captured: 2026-11-13, recorded by an agent
 Best for: a person asks for access to a new service and needs a clear result.
 Row opens: no rows.
-Patterns: none
 Related: `account/email-code-signup`, an emailed code that opens a new workspace.
 
 ## States

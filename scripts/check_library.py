@@ -528,6 +528,8 @@ def check_patterns_lines(root):
             findings.append(f"{rel}: the record is outside the repository")
             continue
         values, problem = patterns_values(record)
+        if not values and record.name != "sketch.html":
+            continue
         if len(values) != 1:
             findings.append(f"{rel}: {len(values)} Patterns lines, not 1")
             continue

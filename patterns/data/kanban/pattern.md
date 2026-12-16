@@ -3,8 +3,7 @@
 Captured: 2026-11-20, recorded by an agent
 Best for: a team product where a member compares the groups of its records, such as the stages, and then opens one record.
 Row opens: on the record's own page. Each small card of the source is a link to the page of its record. That page has its own pattern, `data/record-summary`.
-Patterns: data/record-summary
-Related: `data/fact-cards` has the same head above a grid of larger cards. `data/wide-grid` is the page of one group, with no filters. `data/leaderboard`, `data/sort-heads` and `data/ranked-groups` have the same head above ranked rows. `navigation/bottom-sheet` has the motion and the drag of a sheet.
+Related: `data/fact-cards` has the same head above a grid of larger cards. `data/wide-grid` is the page of one group, with no filters. `data/leaderboard`, `data/sort-heads` and `data/ranked-groups` have the same head above ranked rows. `data/record-summary` is the page that a card opens. `navigation/bottom-sheet` has the motion and the drag of a sheet.
 
 ## States
 

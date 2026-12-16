@@ -3,7 +3,6 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a visitor of a public product page reads 3 to 5 areas of a product one at a time, each with its own preview.
 Row opens: in place. A title in the list opens its lines of text and changes the preview beside the list.
-Patterns: none
 Related: `marketing/question-accordion` is a list that opens answers with no preview. `marketing/feature-preview` changes a preview from a row of tabs. `marketing/feature-preview` shows the steps of one task.
 
 The section is split. The text column holds the title at its top and the list at its foot. The preview fills the other column. One item of the list is open at a time.

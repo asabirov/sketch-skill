@@ -3,7 +3,6 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a visitor of a public pricing page compares 3 plans side by side and changes the billing period.
 Row opens: no rows. A column holds one plan, and it holds no records.
-Patterns: none
 Related: `marketing/pricing-feature-matrix` lists each feature of the 3 plans below this card. `marketing/paired-service-offer` is the same card with 2 columns and no switch. `marketing/question-accordion` follows on the page.
 
 One card holds 3 plans as 3 columns. A switch in the head of the card changes the prices between annual and monthly billing.

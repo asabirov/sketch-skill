@@ -3,7 +3,6 @@
 Captured: 2026-11-29, from public pictures
 Best for: A person writes a message or a reply in a chat, comment thread, or support conversation.
 Row opens: no rows. The attach menu changes the draft.
-Patterns: none
 Related: `communication/conversation-pane` covers reading a conversation. This pattern covers writing a message or a reply.
 
 ## States

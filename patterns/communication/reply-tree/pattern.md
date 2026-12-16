@@ -3,7 +3,7 @@
 Captured: 2026-11-20, from public pictures. An agent took a picture of the public page at 1280 px. An agent split this part from the library record on 2026-12-01. An agent changed it to the app of `prototypes/communication/discussions` on 2026-12-04.
 Best for: a product where many members answer one post, and an answer gets its own answers. A reader sees each reply, and a line shows which comment a reply answers.
 Row opens: in place. A reply box opens under its comment, and a click on the age of a comment marks that comment.
-Patterns: communication/message-box; communication/reaction-bar
+Related: `communication/message-box` draws the 2 fields of this pattern: the box for a new comment and the reply box. `communication/reaction-bar` draws the reaction chips in the foot line of a comment.
 
 ## States
 

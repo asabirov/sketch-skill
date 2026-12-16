@@ -3,7 +3,6 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a visitor at the end of a public product page starts with the product or talks to a person.
 Row opens: no rows. The section holds actions, and it holds no records.
-Patterns: none
 Related: `marketing/scene-hero` has the same main action at the start of the page. `marketing/closing-call-to-action` is 2 cards with one contact action each. `navigation/site-directory-footer` follows this section.
 
 The last section before the footer repeats the main action of the page. The source has 2 forms of it, and the sketch draws each form as one state. No control changes one form to the other.

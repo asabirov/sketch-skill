@@ -3,8 +3,7 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a product with a second sign-in step, where a person gets a set of one-time backup codes, saves them, replaces them, and signs in with one code when the phone or the passkey is not there.
 Row opens: no rows. The backup codes have their action at the end of the row, and the row does not open.
-Patterns: account/passkey-sign-in; layouts/app-frame; notices/inline-notice; settings/change-password; settings/sign-in-methods
-Related: `account/two-step-sign-in` is the second step that leads to the backup code field. `account/step-up-check` is the check before a risky change.
+Related: `settings/sign-in-methods` is the page with each sign-in method. `account/two-step-sign-in` is the second step that leads to the backup code field. `account/passkey-sign-in` owns the bar and the card of the sign-in page. `account/step-up-check` is the check before a risky change. `notices/inline-notice` is the line that says how many codes are left. `settings/change-password` is the group below this one.
 
 ## States
 

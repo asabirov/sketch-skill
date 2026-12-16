@@ -4,7 +4,6 @@ Captured: 2026-12-03, recorded by an agent
 Best for: a product where an action of the person takes effect at once, and the person can take it back for a short time. One short message at the foot of the screen says what just happened on this page. A failed action gets a message that stays, and an action that takes time gets one message that turns into its result.
 Row opens: no rows
 Layer: part
-Patterns: none
 Related: `notices/inline-notice` gives a fact that stays on the page, next to the part that it is about. This toast is the result of one action, and it leaves. `notifications/notification-panel` shows a toast about an event in a different place, with its own place and time. `data/loading-state` shows the wait for content.
 
 ## States

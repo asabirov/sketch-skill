@@ -4,8 +4,7 @@ Captured: 2026-12-04, recorded by an agent
 Best for: a person writes a short post for a team feed, a community or a project page, and attaches files to it.
 Row opens: no rows. A file tile has Remove in place. A failed tile has Retry below the tiles.
 Layer: part
-Patterns: communication/message-box
-Related: `data/file-field` is one labelled file field in a form, with a full row for each file.
+Related: `communication/message-box` writes a reply in a conversation. This pattern uses its box and its attachment tiles, adds progress and failed tiles, and makes the whole box the drop zone. `data/file-field` is one labelled file field in a form, with a full row for each file.
 
 ## States
 

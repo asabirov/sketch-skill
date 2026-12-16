@@ -3,8 +3,7 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a visitor of the page of one add-on product reads its name and its promise beside one picture, and starts with an email address.
 Row opens: no rows. The hero holds one form, and it holds no records.
-Patterns: navigation/site-mega-menu
-Related: `marketing/product-preview-hero` puts the picture below the text. `marketing/scene-hero` has a scene picture behind the text. `account/email-code-signup` is the page that the form opens.
+Related: `marketing/product-preview-hero` puts the picture below the text. `marketing/scene-hero` has a scene picture behind the text. `account/email-code-signup` is the page that the form opens. `navigation/site-mega-menu` is the header.
 
 The hero is split in 2. The text and the form are in the first column, and one picture is in the second column.
 

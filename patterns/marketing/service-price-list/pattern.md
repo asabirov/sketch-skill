@@ -3,7 +3,6 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a visitor of a public product page reads the price and the delivery time of each single service.
 Row opens: no rows. A row holds one service and its price, and it opens nothing.
-Patterns: none
 Related: `marketing/service-price-list` is a list with one word at the end of each row. `marketing/pricing-plan-columns` compares plans. `data/table-pager` is a table of records in an app.
 
 One row for each service, with a rule below it. The source has 2 forms of the list, and the sketch draws each form as one state. No control changes one form to the other.

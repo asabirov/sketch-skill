@@ -3,7 +3,6 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a product with a feature that a customer did not start yet, where the first visit must say in a few seconds what the feature does and how it works, and give one action to start.
 Row opens: no rows
-Patterns: none
 Related: `onboarding/feature-intro-benefits` gives reasons for a feature that needs other people, and this pattern gives the steps of a feature that one person starts. The template `data/empty-full-screen` is a general empty page. The template `onboarding/welcome` greets a new customer of the whole product.
 
 ## States

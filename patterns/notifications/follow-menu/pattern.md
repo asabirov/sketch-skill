@@ -3,7 +3,6 @@
 Captured: 2026-11-20, from a documentation page. The capture did not open the menu in the real app, because the menu needs a sign-in.
 Best for: a product where a member follows a product, a topic or a person with one button, and sets how many alerts come.
 Row opens: no rows.
-Patterns: none
 Related: `notifications/subscribe-popover` lets a person with no account follow a product. `settings/notification-settings` and `settings/notification-settings` set where the alerts go. `communication/discussions` draws the posts under the head.
 
 ## States

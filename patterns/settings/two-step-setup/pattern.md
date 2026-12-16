@@ -3,8 +3,7 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a product that holds money or private data, where a signed-in person turns on a second sign-in step with a code app: a check, a choice of method, a code to scan and a first code as the proof.
 Row opens: no rows. A method has its action at the end of its row, and the row does not open.
-Patterns: account/step-up-check; notices/inline-notice; settings/sign-in-methods
-Related: `account/two-step-sign-in` is the sign-in with the new method. `settings/recovery-codes` has the backup codes. `settings/passkey-setup` has the window of the device.
+Related: `settings/sign-in-methods` is the page with each sign-in method. `account/step-up-check` is the check before the setup, and it owns the code field. `account/two-step-sign-in` is the sign-in with the new method. `settings/recovery-codes` has the backup codes. `notices/inline-notice` is the advice box. `settings/passkey-setup` has the window of the device.
 
 ## States
 
