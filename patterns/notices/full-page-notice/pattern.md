@@ -3,7 +3,8 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a product that changes something that each account must act on before a date, such as a move to a new provider. After the sign-in, one page with only the notice stands before the product. It gives the date, what the tool does, what happens without it, and one action to start.
 Row opens: no rows
-Related: `onboarding/setup-steps-card` is the card on the home page that follows the work after the start. `onboarding/feature-intro-steps` and `onboarding/feature-intro-benefits` present a feature that a person can ignore, and this notice is about a change with a date. `onboarding/explainer-dialog` explains one rule in a dialog over its page. `notices/inline-notice` gives one fact on the page that it is about, and the page works without it. `notifications/updates-panel` lists news that asks for no action. `layouts/app-frame` holds the logo and the workspace switcher.
+Patterns: layouts/app-frame; onboarding/setup-steps-card
+Related: `onboarding/feature-intro-steps` and `onboarding/feature-intro-benefits` present a feature that a person can ignore, and this notice is about a change with a date. `onboarding/explainer-dialog` explains one rule in a dialog over its page. `notices/inline-notice` gives one fact on the page that it is about, and the page works without it. `notifications/updates-panel` lists news that asks for no action.
 
 ## States
 

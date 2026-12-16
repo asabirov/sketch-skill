@@ -4,6 +4,7 @@ Captured: 2026-12-04, drawn by an agent from the parts of the source and the lib
 Best for: a page of files, such as a project folder or a document store, where a person drops files anywhere on the page to upload them to the open folder.
 Row opens: a folder row opens the folder. A file row opens nothing in the sketch.
 Layer: page
+Patterns: none
 Related: `data/document-library` is a page of files that a product made, and it takes no upload. `data/file-field` is one file field in a form. `communication/post-editor` makes one box the drop zone.
 
 ## States

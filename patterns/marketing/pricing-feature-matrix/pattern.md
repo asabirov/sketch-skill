@@ -3,6 +3,7 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a visitor of a public pricing page checks each feature of 3 plans, group by group.
 Row opens: in place. A group title opens the rows of that group below it.
+Patterns: none
 Related: `marketing/pricing-plan-columns` is the short form above this table. `marketing/service-price-list` lists one plan. `marketing/question-accordion` opens answers in the same way. `analytics/breakdown-table` is a table of numbers in an app.
 
 A head row with the names of 3 plans is above a list of groups. Each group opens its rows of features in place.

@@ -6,6 +6,7 @@ Row opens: on the record's own page. The source shows no row that opens, so this
 Layer: region
 Contains: toast of a new notification (optional). It has no pattern of its own. This record owns its words, its place and its time.
 Opens: `settings/notification-settings`, from the cog in the head of the panel, in the base and in each variation.
+Patterns: none
 Related: `notifications/updates-panel` lists the news of the product, and each person gets the same list. This panel lists the events of one person's own work, and each row has the same look. `settings/notification-settings` sets which events reach a person, and when. `notices/toast` is the toast about the page that shows it. `notifications/inbox` is for a person who works through many notifications: its button in the top bar has an inbox icon, its rows have buttons to snooze and to archive, and its head has a menu of views.
 
 ## States

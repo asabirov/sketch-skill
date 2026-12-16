@@ -3,6 +3,7 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a visitor of a public page reads 2 to 5 short customer stories, each with a large photo.
 Row opens: in place. A line below the card shows the story of that line in the same card.
+Patterns: none
 Related: `marketing/customer-story-carousel` is the same carousel with no photo. `data/card-strips` is a row of cards that scrolls sideways.
 
 One wide photo card holds a tag, a quote, a name and a role. One line for each story is below the card.

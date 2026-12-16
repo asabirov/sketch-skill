@@ -6,7 +6,8 @@ Row opens: on the record's own page. The source shows no row that opens, so this
 Layer: region
 Contains: the group for the hours of `settings/notification-settings`, as a card in the preferences page of the panel. The sketch shows a plain box with its name there.
 Opens: nothing. The preferences are a page inside the panel.
-Related: `notifications/notification-panel` is for a person who only reads the newest events. It has a bell, a read mark and one archive button, and it has no snooze, no views and no tabs. `notifications/updates-panel` lists the news of the product, and each person gets the same list. `settings/notification-settings` is the full settings page of a product. `data/filterable-list` has tabs and a filter for a list on a page.
+Patterns: settings/notification-settings
+Related: `notifications/notification-panel` is for a person who only reads the newest events. It has a bell, a read mark and one archive button, and it has no snooze, no views and no tabs. `notifications/updates-panel` lists the news of the product, and each person gets the same list. `data/filterable-list` has tabs and a filter for a list on a page.
 
 ## States
 

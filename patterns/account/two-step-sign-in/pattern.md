@@ -3,7 +3,8 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a product that holds money or private data, where a correct password is not enough proof of the person. Use it as the step after a sign-in with a password, for a person who has a code app. A sign-in with a passkey does not need this step, because the device has already checked the person. Use `account/step-up-check` when the person is already in the product and starts a risky change.
 Row opens: no rows.
-Related: `account/passkey-sign-in` is the sign-in page before this step, and it owns the bar, the card and the window of the device. The template `account/sign-in-email` is the form with the password that leads to this step. `account/step-up-check` asks for the same code inside the product, and it owns the code field. `account/email-code-signup` has a code from an e-mail as its only step, with no password. `account/oauth-consent` gives an outside app access to the account, and it is not the sign-in of the person. `settings/two-step-setup` turns the second step on. `settings/recovery-codes` has the backup code field. `settings/sign-in-methods` is the page with each sign-in method.
+Patterns: account/passkey-sign-in; account/step-up-check; layouts/app-frame; settings/recovery-codes
+Related: The template `account/sign-in-email` is the form with the password that leads to this step. `account/email-code-signup` has a code from an e-mail as its only step, with no password. `account/oauth-consent` gives an outside app access to the account, and it is not the sign-in of the person. `settings/two-step-setup` turns the second step on. `settings/sign-in-methods` is the page with each sign-in method.
 
 ## States
 

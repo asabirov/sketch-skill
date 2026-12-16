@@ -3,7 +3,8 @@
 Captured: 2026-11-20, recorded by an agent
 Best for: a team product where a member compares groups of records by one number first, and then wants the best records of each group.
 Row opens: on the record's own page. Each record of the source is a link to the page of that record. That page has its own pattern, `data/record-summary`.
-Related: `data/fact-cards` has the same head above cards. `data/leaderboard` ranks the records in one table. `data/sort-heads` has one column for each number. `data/wide-grid` draws the page of one group. `data/record-summary` is the page that a record opens.
+Patterns: data/record-summary
+Related: `data/fact-cards` has the same head above cards. `data/leaderboard` ranks the records in one table. `data/sort-heads` has one column for each number. `data/wide-grid` draws the page of one group.
 
 ## States
 

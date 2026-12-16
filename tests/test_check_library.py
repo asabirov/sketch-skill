@@ -549,11 +549,9 @@ class PatternsLineTests(unittest.TestCase):
         template = "<!-- Best for: a list. -->\n<!-- Patterns: data/sheet#browse (slot side); data/sheet -->\n"
         self.assertEqual(self.findings("templates/data/list/sketch.html", template), [])
 
-    def test_accepts_a_pattern_or_prototype_record_with_no_patterns_line(self):
-        self.assertEqual(self.findings("patterns/data/list/pattern.md", "Related: `data/sheet` is a sheet.\n"), [])
-        self.assertEqual(self.findings("prototypes/data/import/prototype.md", "Related: `data/sheet` is a sheet.\n"), [])
-
-    def test_rejects_a_template_with_no_patterns_comment(self):
+    def test_rejects_a_record_with_no_patterns_line(self):
+        findings = self.findings("prototypes/data/import/prototype.md", "Related: `data/sheet` is a sheet.\n")
+        self.assertIn("prototypes/data/import/prototype.md: 0 Patterns lines, not 1", findings)
         findings = self.findings("templates/data/list/sketch.html", "<!-- Best for: a list. -->\n<!doctype html>\n")
         self.assertIn("templates/data/list/sketch.html: 0 Patterns lines, not 1", findings)
 
