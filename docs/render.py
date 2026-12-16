@@ -31,9 +31,8 @@ FONT_SHA256 = "28258d0621216948416a859d32487ab6ad1c9effa0d08795698e70be3c917630"
 
 # The order of the categories in the README "Template categories" table.
 CATEGORY_ORDER = [
-    "board", "chart", "checkout", "conversation", "dashboard", "empty",
-    "form", "home", "list", "marketing", "menu", "mobile", "notes",
-    "onboarding", "project", "projects", "settings", "sign-in",
+    "account", "analytics", "communication", "data", "layouts",
+    "marketing", "navigation", "onboarding", "settings",
 ]
 
 # Wait for the page and every same-origin iframe to finish loading and fonts.
@@ -133,7 +132,7 @@ def make_templates_md():
     sections = []
     for folder in folders:
         rows = template_rows(folder)
-        category = re.search(r"<title>(.*?): (.*?)</title>", sorted(folder.glob("*/sketch.html"))[0].read_text()).group(1)
+        category = folder.name.title()
         sections.append((category, rows))
 
     lines = ["# Templates", ""]

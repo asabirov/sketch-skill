@@ -125,5 +125,28 @@ class EveryRecordIsIndexedTest(unittest.TestCase):
                     self.assertTrue(entry.is_dir())
 
 
+class OneCategoryListTest(unittest.TestCase):
+    """The category folders of patterns are the only category list.
+
+    A template or a prototype that sits in a category with no pattern folder
+    fails here, so templates and prototypes use only the pattern categories.
+    """
+
+    def categories(self, root):
+        return sorted(p.name for p in (ROOT / root).iterdir() if p.is_dir())
+
+    def test_template_categories_are_pattern_categories(self):
+        pattern_categories = set(self.categories("patterns"))
+        for name in self.categories("templates"):
+            with self.subTest(root="templates", category=name):
+                self.assertIn(name, pattern_categories)
+
+    def test_prototype_categories_are_pattern_categories(self):
+        pattern_categories = set(self.categories("patterns"))
+        for name in self.categories("prototypes"):
+            with self.subTest(root="prototypes", category=name):
+                self.assertIn(name, pattern_categories)
+
+
 if __name__ == "__main__":
     unittest.main()

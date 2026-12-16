@@ -40,12 +40,13 @@ class TemplateListTests(unittest.TestCase):
 
 class ChartTemplateTests(unittest.TestCase):
     def test_each_chart_has_a_rule_page(self):
-        for page in sorted((TEMPLATES / "chart").glob("*/sketch.html")):
+        for page in sorted((TEMPLATES / "analytics").glob("chart-*/sketch.html")):
             with self.subTest(page=page.parent.name):
-                self.assertTrue((ROOT / "references" / "charts" / f"{page.parent.name}.md").is_file())
+                chart = page.parent.name[len("chart-"):]
+                self.assertTrue((ROOT / "references" / "charts" / f"{chart}.md").is_file())
 
     def test_no_chart_scrolls(self):
-        for page in sorted((TEMPLATES / "chart").glob("*/sketch.html")):
+        for page in sorted((TEMPLATES / "analytics").glob("chart-*/sketch.html")):
             with self.subTest(page=page.parent.name):
                 self.assertNotRegex(page.read_text(encoding="utf-8"), r"overflow(-x)?\s*:\s*(auto|scroll)")
 

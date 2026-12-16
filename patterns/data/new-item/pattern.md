@@ -3,7 +3,7 @@
 Captured: 2026-12-01, recorded by an agent. The 3 variations come from 3 earlier records of this library: a form, a set of steps and a form with a live preview.
 Best for: a product where a person makes a new record, such as a ticket, a recipient, a payment or an invoice. The variation form asks on one page. The variation steps asks in steps. The variation live-preview shows the result beside the form.
 Row opens: no rows.
-Related: `data/edit-dialog` changes one value of a record that exists. `layouts/focus-page` is the page that holds each variation. `pickers/record-picker` is the screen before the steps. `data/form-add-rows` is the list of rows in the form of the variation live-preview. `navigation/action-menu` opens the form. `communication/support-widget` shows the form in one narrow column. The template `form/single-column` is a general form, and the template `onboarding/steps` is a general setup in steps.
+Related: `data/edit-dialog` changes one value of a record that exists. `layouts/focus-page` is the page that holds each variation. `pickers/record-picker` is the screen before the steps. `data/form-add-rows` is the list of rows in the form of the variation live-preview. `navigation/action-menu` opens the form. `communication/support-widget` shows the form in one narrow column. The template `data/form-single-column` is a general form, and the template `onboarding/steps` is a general setup in steps.
 
 ## Variations
 
@@ -80,7 +80,7 @@ Best for: a money product where a person adds a party to pay, and the product ne
 
 Row opens: no rows.
 
-Related: `pickers/record-picker` has the button that opens this form. The variation steps asks for the method and the bank details after this form. `data/record-table` lists the recipients. The template `form/single-column` is a general form.
+Related: `pickers/record-picker` has the button that opens this form. The variation steps asks for the method and the bank details after this form. `data/record-table` lists the recipients. The template `data/form-single-column` is a general form.
 
 ##### States
 
@@ -114,7 +114,7 @@ Best for: a money product where a person moves an amount between 2 of their own 
 
 Row opens: no rows.
 
-Related: The variation steps pays another party in steps. `pickers/rule-start-dialog` makes the rule behind the last row of this form. `data/record-table` has the button that opens this form. `pickers/option-row-cards` is the row card below the form. The template `form/single-column` is a general form.
+Related: The variation steps pays another party in steps. `pickers/rule-start-dialog` makes the rule behind the last row of this form. `data/record-table` has the button that opens this form. `pickers/option-row-cards` is the row card below the form. The template `data/form-single-column` is a general form.
 
 ##### States
 
@@ -153,7 +153,7 @@ Best for: a payment to another party, where a person must set the method, the am
 
 Row opens: no rows.
 
-Related: `pickers/record-picker` is the screen before these steps. The sub-variation short of the variation form moves money between the person's own accounts on one screen. The template `onboarding/steps` is a general setup in steps. The template `checkout/one-page` is a purchase on one page.
+Related: `pickers/record-picker` is the screen before these steps. The sub-variation short of the variation form moves money between the person's own accounts on one screen. The template `onboarding/steps` is a general setup in steps. The template `data/checkout-one-page` is a purchase on one page.
 
 #### States
 
