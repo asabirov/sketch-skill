@@ -55,7 +55,7 @@ class MessageBoxTest(unittest.TestCase):
         rules = re.findall(r"^(\[data-sketch\][^{]*\.send-reason\b[^{]*)\{([^}]*)\}", self.sketch, re.MULTILINE)
         self.assertEqual(len(rules), 1)
         self.assertIn("clip-path: inset(50%)", rules[0][1])
-        self.assertIn("send.setAttribute('aria-describedby', send_reason.id);", self.sketch)
+        self.assertIn("const reasons = [upload_note, send_reason].filter(reason => !reason.hidden)", self.sketch)
         self.assertNotIn("Beside Send", self.record)
 
     def test_failed_send_keeps_the_tiles(self):
