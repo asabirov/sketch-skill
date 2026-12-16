@@ -29,17 +29,15 @@ AGENT_BROWSER = shutil.which("agent-browser")
 FONT_PATH = REPO / "assets" / "fonts" / "Geist-Variable.woff2"
 FONT_SHA256 = "28258d0621216948416a859d32487ab6ad1c9effa0d08795698e70be3c917630"
 
-# The order of the categories in the README "Template categories" table.
-CATEGORY_ORDER = [
-    "account", "analytics", "communication", "data", "layouts",
-    "marketing", "navigation", "onboarding", "settings",
-]
-
 # Wait for the page and every same-origin iframe to finish loading and fonts.
 READY_JS = (
     "[document, ...[...document.querySelectorAll('iframe')].map(f => f.contentDocument)]"
     ".every(d => d && d.readyState === 'complete' && d.fonts.status === 'loaded')"
 )
+
+
+def template_folders():
+    return sorted(p for p in (REPO / "templates").iterdir() if p.is_dir())
 
 
 def run(*args):
@@ -126,8 +124,7 @@ def template_rows(folder):
 
 def make_templates_md():
     """Write the full docs/templates.md, in README table order."""
-    root = REPO / "templates"
-    folders = [root / name for name in CATEGORY_ORDER]
+    folders = template_folders()
     total = sum(len(list(p.glob("*/sketch.html"))) for p in folders)
     sections = []
     for folder in folders:
@@ -137,7 +134,7 @@ def make_templates_md():
 
     lines = ["# Templates", ""]
     lines.append(
-        f"The skill has {total} page templates in {len(CATEGORY_ORDER)} categories. "
+        f"The skill has {total} page templates in {len(folders)} categories. "
         "Copy the file at the path of an entry to start a sketch. A click on a picture opens it at its full size. "
         "The patterns are in [library.md](library.md) and the prototypes are in [prototypes.md](prototypes.md)."
     )
@@ -193,8 +190,9 @@ def main():
 
             # Each template becomes one self-contained page.
             templates = []
-            for category in CATEGORY_ORDER:
-                for page in sorted((REPO / "templates" / category).glob("*/sketch.html")):
+            for folder in template_folders():
+                category = folder.name
+                for page in sorted(folder.glob("*/sketch.html")):
                     name = page.parent.name
                     built = work / f"templates--{category}--{name}.html"
                     built.write_text(build(page, font))

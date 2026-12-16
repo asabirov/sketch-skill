@@ -80,12 +80,12 @@ Draw all of your own elements, such as charts, rules, markers and icons, with th
 
 ## Page templates
 
-Each `templates/<category>/<name>/sketch.html` file is one whole page. Its title is "[Screen]: [Variant]". The templates are in 18 categories:
+Each `templates/<category>/<name>/sketch.html` file is one whole page. Its title is "[Screen]: [Variant]". The templates use the category names of `patterns/`, in 9 categories:
 
-- Board, Chart and Dashboard hold data and chart screens. Before you draw a chart, read [charts.md](charts.md).
-- Home, List, Conversation, Project and Projects hold product structure screens.
-- Form, Notes, Menu, Settings and Empty hold common work screens.
-- Checkout, Sign in, Onboarding, Mobile, Marketing and Support hold focused flows.
+- Analytics holds chart and dashboard screens. Before you draw a chart, read [charts.md](charts.md).
+- Data holds board, list, form, empty, checkout and project screens.
+- Layouts, Communication and Navigation hold home, notes, conversation, menu and mobile screens.
+- Account, Onboarding, Settings and Marketing hold focused flows.
 
 Each file starts with a `<!-- Best for: ... -->` comment that says which product it fits.
 
