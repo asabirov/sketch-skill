@@ -2,7 +2,7 @@
 
 Best for: a community forum where members ask questions and share ideas: one column with the categories as a tab row, search, a new discussion, and a discussion with comments and replies. No side list and no channels. Each control works in place.
 Sides: 1. The forum side has 19 states.
-Patterns: communication/message-box; communication/reply-tree
+Patterns: communication/message-box; communication/reply-tree; layouts/app-frame
 
 A prototype is a whole recorded run, with one sketch for each side. Each state is one recorded picture or one step between pictures. Use a prototype to review the order of the steps and what each side sees at each step. Use a pattern to draw one part of a page, and a template to draw one whole page.
 

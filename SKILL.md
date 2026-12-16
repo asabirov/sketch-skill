@@ -26,7 +26,7 @@ Put a new record in the first root that fits it, in this order:
 
 A part is a kit part or a pattern. A kit part is a `sketch-*` class or a glyph in `assets/sketch.css` or `assets/sketch.js`. A pattern has the name `category/name` or `category/name#variation`.
 
-Each `pattern.md` and each `prototype.md` has one `Patterns:` line. The line names the patterns that the record uses, with `; ` between them, such as `Patterns: data/filter-bar; data/empty-state#plain`. If the record uses no pattern, the line is `Patterns: none`. A template names its patterns in the `<!-- Patterns: ... -->` comment on its line 2. A kit part needs no line, because the classes in the sketch name it. The `Related:` line names only records that are related but not used. `scripts/check_library.py` fails when a record has no `Patterns:` line or more than one, and when a name is not a pattern or a variation.
+Each `pattern.md` and each `prototype.md` has one `Patterns:` line. The line names the patterns that the record uses, with `; ` between them, such as `Patterns: data/filter-bar; data/empty-state#plain`. If the record uses no pattern, the line is `Patterns: none`. A template names its patterns in the same way, in the one `<!-- Patterns: ... -->` comment on its line 2. A name can have a note in brackets after it, such as `layouts/app-frame (slot tabs)`. A kit part needs no line, because the classes in the sketch name it. The `Related:` line names only records that are related but not used. `scripts/check_library.py` fails when a pattern, a prototype or a template has no `Patterns:` line or more than one, and when a name is not a pattern or a variation.
 
 ## No sketch value is a design-system token
 

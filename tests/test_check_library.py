@@ -546,22 +546,52 @@ class PatternsLineTests(unittest.TestCase):
     def test_accepts_patterns_variations_and_none(self):
         self.assertEqual(self.findings("patterns/data/list/pattern.md", "Patterns: data/sheet; data/sheet#browse\n"), [])
         self.assertEqual(self.findings("prototypes/data/import/prototype.md", "Patterns: data/sheet\n"), [])
+        template = "<!-- Best for: a list. -->\n<!-- Patterns: data/sheet#browse (slot side); data/sheet -->\n"
+        self.assertEqual(self.findings("templates/data/list/sketch.html", template), [])
 
     def test_rejects_a_record_with_no_patterns_line(self):
         findings = self.findings("prototypes/data/import/prototype.md", "Related: `data/sheet` is a sheet.\n")
         self.assertIn("prototypes/data/import/prototype.md: 0 Patterns lines, not 1", findings)
+        findings = self.findings("templates/data/list/sketch.html", "<!-- Best for: a list. -->\n<!doctype html>\n")
+        self.assertIn("templates/data/list/sketch.html: 0 Patterns lines, not 1", findings)
 
     def test_rejects_a_record_with_two_patterns_lines(self):
         findings = self.findings("patterns/data/list/pattern.md", "Patterns: none\nPatterns: data/sheet\n")
         self.assertIn("patterns/data/list/pattern.md: 2 Patterns lines, not 1", findings)
+        template = "<!-- Best for: a list. -->\n<!-- Patterns: data/sheet -->\n<!-- Patterns: data/sheet -->\n"
+        findings = self.findings("templates/data/list/sketch.html", template)
+        self.assertIn("templates/data/list/sketch.html: 2 Patterns lines, not 1", findings)
+
+    def test_rejects_a_patterns_comment_that_is_not_on_line_2(self):
+        findings = self.findings("templates/data/list/sketch.html", "<!doctype html>\n<html>\n<!-- Patterns: data/sheet -->\n")
+        self.assertEqual(findings, ["templates/data/list/sketch.html: the Patterns comment is not on line 2"])
 
     def test_rejects_a_name_that_does_not_resolve(self):
-        findings = self.findings("patterns/data/list/pattern.md", "Patterns: data/sheet#peek; data/missing; data/sheet,\n")
+        line = "Patterns: data/sheet#peek; data/missing; data/sheet,; data/sheet/../sheet\n"
+        findings = self.findings("patterns/data/list/pattern.md", line)
         self.assertEqual(findings, [
             "patterns/data/list/pattern.md: the Patterns line names 'data/sheet#peek', which is no pattern or variation",
             "patterns/data/list/pattern.md: the Patterns line names 'data/missing', which is no pattern or variation",
             "patterns/data/list/pattern.md: the Patterns line names 'data/sheet,', which is no pattern or variation",
+            "patterns/data/list/pattern.md: the Patterns line names 'data/sheet/../sheet', which is no pattern or variation",
         ])
+        template = "<!-- Best for: a list. -->\n<!-- Patterns: data/sheet#does-not-exist -->\n"
+        findings = self.findings("templates/data/list/sketch.html", template)
+        self.assertIn(
+            "templates/data/list/sketch.html: the Patterns line names 'data/sheet#does-not-exist', which is no pattern or variation",
+            findings)
+
+    def test_rejects_a_link_out_of_the_repository(self):
+        with tempfile.TemporaryDirectory() as outside:
+            outside = pathlib.Path(outside)
+            (outside / "pattern.md").write_text("Patterns: none\n", encoding="utf-8")
+            (self.repo / "patterns" / "data" / "away").symlink_to(outside, target_is_directory=True)
+            (self.repo / "prototypes" / "data" / "import").mkdir(parents=True)
+            (self.repo / "prototypes" / "data" / "import" / "prototype.md").symlink_to(outside / "pattern.md")
+            findings = self.findings("patterns/data/list/pattern.md", "Patterns: data/away\n")
+        self.assertIn("patterns/data/away/pattern.md: the record is outside the repository", findings)
+        self.assertIn("prototypes/data/import/prototype.md: the record is outside the repository", findings)
+        self.assertIn("patterns/data/list/pattern.md: the Patterns line names 'data/away', which is no pattern or variation", findings)
 
     def test_rejects_an_empty_patterns_line(self):
         findings = self.findings("patterns/data/list/pattern.md", "Patterns:\n")

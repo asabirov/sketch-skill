@@ -3,8 +3,8 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a product that gives a business a credit line for its cards, where an admin checks how much of the limit is in use, when the next repayment leaves, and what changed the balance each month.
 Row opens: in a pane. The capture opened no row, so this value is the designer's choice.
-Patterns: none
-Related: `onboarding/explainer-dialog` is the dialog behind How limits work. `analytics/usage-meter` is the same meter with Show details. `analytics/balance-card` shows one balance with its change. `data/table-cell-edit` lists single payments, and this page lists one row for each day. `data/empty-state` is a full page for a product with no data.
+Patterns: analytics/usage-meter
+Related: `onboarding/explainer-dialog` is the dialog behind How limits work. `analytics/balance-card` shows one balance with its change. `data/table-cell-edit` lists single payments, and this page lists one row for each day. `data/empty-state` is a full page for a product with no data.
 
 ## States
 
