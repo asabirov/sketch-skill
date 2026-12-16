@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.33.0 — 2026-12-16
+
+### Migration
+
+1. If you open a template or a prototype by its folder path, use its new path. Each moved record keeps its name with its old category in front, such as `templates/data/board-kanban` for the old `templates/board/kanban`. `scripts/name_map.json` lists each old and new path. (See **One category list**.)
+
+### Added
+
+- **Attachment states in the message box.** The message box pattern shows each attached file as a compact tile while it uploads, with its progress, and shows a failed or refused file with its reason. Retry and Remove act on the failed file only, Send waits for the uploads, and the attach control is a "+" named Attach. ([issue](https://github.com/asabirov/sketch-skill/issues/122), [PR](https://github.com/asabirov/sketch-skill/pull/127))
+- **Rule for where a new record goes.** The skill says when a new sketch is a prototype, a pattern or a template, and each record names the patterns it uses in one `Patterns:` line, which the library check reads. ([issue](https://github.com/asabirov/sketch-skill/issues/121), [PR](https://github.com/asabirov/sketch-skill/pull/125), [PR](https://github.com/asabirov/sketch-skill/pull/128))
+
+### Changed
+
+- **One category list.** Templates and prototypes now use the same 15 categories as patterns, so 25 templates and 1 prototype moved to a new folder. ([issue](https://github.com/asabirov/sketch-skill/issues/121), [PR](https://github.com/asabirov/sketch-skill/pull/123))
+- **More parts in the kit.** 26 components that many sketches drew for themselves, such as the soft and quiet buttons, are now kit parts, and the sketches use the kit parts. ([issue](https://github.com/asabirov/sketch-skill/issues/121), [PR](https://github.com/asabirov/sketch-skill/pull/124))
+
 ## 0.32.0 — 2026-12-12
 
 ### Added
