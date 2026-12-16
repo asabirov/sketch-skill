@@ -33,7 +33,10 @@ class KitMotionTest(unittest.TestCase):
                                 media.dataset.playing = '';
                                 media.style.setProperty('--run-time', '10s');
                                 document.body.append(media);
-                                const card = document.querySelector('.sketch-choice-card');
+                                const card = document.createElement('div');
+                                card.className = 'sketch-choice-card';
+                                card.innerHTML = '<label><input type="radio"><small>Choice</small></label>';
+                                document.body.append(card);
                                 return [getComputedStyle(media, '::after').animationName,
                                     getComputedStyle(card).transitionDuration,
                                     getComputedStyle(card.querySelector('small')).transitionDuration];
