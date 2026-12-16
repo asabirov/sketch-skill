@@ -2,7 +2,7 @@
 
 Best for: a support chat inside a product, where a customer asks a question in a chat window and a support agent answers from an inbox. The prototype shows both sides of the same conversation, from the first question to a rating, an answer by email and a second conversation.
 Sides: 2. The agent side has 24 states and the customer side has 44 states.
-Related: `communication/support-widget`, the pattern of the chat window of a support team. `communication/message-box`, the box that writes a reply. `data/filterable-list`, the pattern of the filter bar of the inbox. `data/list-with-pane`, the pattern of the quiet filter buttons.
+Patterns: communication/conversation-pane; communication/message-box; communication/support-widget; data/empty-state; data/filterable-list; data/list-with-pane; layouts/app-frame
 
 A prototype is a whole recorded run, with one sketch for each side. Each state is one recorded picture or one step between pictures. Use a prototype to review the order of the steps and what each side sees at each step. Use a pattern to draw one part of a page, and a template to draw one whole page.
 

@@ -3,6 +3,7 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a visitor of the page of an add-on product reads the offer of the add-on beside the base product that it needs.
 Row opens: no rows. The card holds 2 offers, and it holds no records.
+Patterns: none
 Related: `marketing/pricing-plan-columns` compares 3 plans with a switch for the billing period. `marketing/closing-call-to-action` ends a page with one action. `marketing/pricing-feature-matrix` lists each feature of each plan.
 
 A title and a lead are above one card with 2 columns. The first column is the add-on, and the second column is the base product.

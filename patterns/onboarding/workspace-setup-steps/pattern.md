@@ -3,6 +3,7 @@
 Captured: 2026-12-05, recorded by an agent
 Best for: the setup steps a new team does before the app, where a person tells who they are, invites the people they work with, connects one or more tools, says what they use the product for, and sees an optional plan offer.
 Row opens: in place. A row of the plan offer opens its body under the row.
+Patterns: none
 Related: `account/live-preview-signup` collects the sign-up details that feed these steps, and `account/email-code-signup` signs in and creates the workspace that these steps open. The template `onboarding/steps` is the same wizard for a general setup. `onboarding/setup-steps-card` lists steps that wait for a provider over days or weeks. `onboarding/first-steps-checklist` continues the setup inside the app.
 
 ## States

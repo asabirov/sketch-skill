@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.33.0 — 2026-12-16
+
+### Migration
+
+1. If you open a template or a prototype by its folder path, use its new path. A moved template has its old category in front of its name, such as `templates/data/board-kanban` for the old `templates/board/kanban`. The support chat prototype is now `prototypes/communication/support-chat`. `scripts/name_map.json` lists each old and new path. (See **One category list**.)
+
+### Added
+
+- **Attachment states in the message box.** The message box pattern shows each attached file as a compact tile while it uploads, with its progress, and shows a failed or refused file with its reason. Retry and Remove act on the failed file only, Send waits for the uploads, and the attach control is a "+" named Attach. ([issue](https://github.com/asabirov/sketch-skill/issues/122), [PR](https://github.com/asabirov/sketch-skill/pull/127))
+- **Rule for where a new record goes.** The skill says when a new sketch is a prototype, a pattern or a template, and each record names the patterns it uses in one `Patterns:` line, which the library check reads. ([issue](https://github.com/asabirov/sketch-skill/issues/121), [PR](https://github.com/asabirov/sketch-skill/pull/125), [PR](https://github.com/asabirov/sketch-skill/pull/128))
+
+### Changed
+
+- **One category list.** Templates and prototypes now use the same 15 categories as patterns, so 25 templates and 1 prototype moved to a new folder. ([issue](https://github.com/asabirov/sketch-skill/issues/121), [PR](https://github.com/asabirov/sketch-skill/pull/123))
+- **More parts in the kit.** 26 components that many sketches drew for themselves, such as the soft and quiet buttons, are now kit parts, and the sketches use the kit parts. ([issue](https://github.com/asabirov/sketch-skill/issues/121), [PR](https://github.com/asabirov/sketch-skill/pull/124))
+
 ## 0.32.0 — 2026-12-12
 
 ### Added
@@ -54,7 +70,7 @@
 ### Added
 
 - 4 patterns cover notifications and a loading state: [`notifications/notification-panel`](patterns/notifications/notification-panel/sketch.html), [`notifications/inbox`](patterns/notifications/inbox/sketch.html), [`notices/toast`](patterns/notices/toast/sketch.html) and [`data/loading-state`](patterns/data/loading-state/sketch.html).
-- The first prototype, [`prototypes/support/support-chat`](prototypes/support/support-chat/prototype.md): the 2 sides of one support chat. [`agent.html`](prototypes/support/support-chat/agent.html) has 24 states, and [`customer.html`](prototypes/support/support-chat/customer.html) has 44 states. Each side has its record, `agent.md` and `customer.md`, and `prototype.md` names both sides and their states. The owner accepted the agent side at version 7 and the customer side at version 5.
+- The first prototype, [`prototypes/communication/support-chat`](prototypes/communication/support-chat/prototype.md): the 2 sides of one support chat. [`agent.html`](prototypes/communication/support-chat/agent.html) has 24 states, and [`customer.html`](prototypes/communication/support-chat/customer.html) has 44 states. Each side has its record, `agent.md` and `customer.md`, and `prototype.md` names both sides and their states. The owner accepted the agent side at version 7 and the customer side at version 5.
 
 ### Changed
 

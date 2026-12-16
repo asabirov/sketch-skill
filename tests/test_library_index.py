@@ -1,8 +1,11 @@
+import json
 import pathlib
 import re
+import subprocess
 import unittest
 
 ROOT = pathlib.Path(__file__).parents[1]
+BEFORE_CATEGORY_MOVES = "408e608"
 
 
 def read(path):
@@ -123,6 +126,54 @@ class EveryRecordIsIndexedTest(unittest.TestCase):
             for entry in sorted((ROOT / root).iterdir()):
                 with self.subTest(root=root, entry=entry.name):
                     self.assertTrue(entry.is_dir())
+
+
+class OneCategoryListTest(unittest.TestCase):
+    """The category folders of patterns are the only category list.
+
+    A template or a prototype that sits in a category with no pattern folder
+    fails here, so templates and prototypes use only the pattern categories.
+    """
+
+    def categories(self, root):
+        return sorted(p.name for p in (ROOT / root).iterdir() if p.is_dir())
+
+    def test_template_categories_are_pattern_categories(self):
+        pattern_categories = set(self.categories("patterns"))
+        for name in self.categories("templates"):
+            with self.subTest(root="templates", category=name):
+                self.assertIn(name, pattern_categories)
+
+    def test_prototype_categories_are_pattern_categories(self):
+        pattern_categories = set(self.categories("patterns"))
+        for name in self.categories("prototypes"):
+            with self.subTest(root="prototypes", category=name):
+                self.assertIn(name, pattern_categories)
+
+
+class NameMapTest(unittest.TestCase):
+    def folders_at(self, commit):
+        result = subprocess.run(
+            ["git", "-C", str(ROOT), "ls-tree", "-r", "--name-only", commit, "--", "templates", "prototypes"],
+            capture_output=True,
+            text=True,
+        )
+        if result.returncode != 0:
+            self.skipTest(f"git history of {commit} is not available here")
+        return sorted({"/".join(path.split("/")[:3]) for path in result.stdout.splitlines()})
+
+    def test_each_moved_record_folder_maps_to_its_current_folder(self):
+        name_map = json.loads(read("scripts/name_map.json"))
+        for old in self.folders_at(BEFORE_CATEGORY_MOVES):
+            if (ROOT / old).is_dir():
+                continue
+            with self.subTest(record=old):
+                new = name_map["paths"].get(old)
+                self.assertIsNotNone(new)
+                self.assertTrue((ROOT / new).is_dir())
+                root, _, name = old.partition("/")
+                if root == "templates":
+                    self.assertEqual(f"templates/{name_map['templates'].get(name)}", new)
 
 
 if __name__ == "__main__":

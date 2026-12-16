@@ -134,7 +134,7 @@ class LibraryCheckTests(unittest.TestCase):
             root = pathlib.Path(directory)
             (root / "data" / "sample").mkdir(parents=True)
             (root / "data" / "sample" / "pattern.md").write_text(
-                "The ratio is 44/100 and the date is 2026/11.\n", encoding="utf-8")
+                "Patterns: none\nThe ratio is 44/100 and the date is 2026/11.\n", encoding="utf-8")
             result = self.module.main(["--root", str(root)])
         self.assertEqual(0, result)
 
@@ -524,6 +524,78 @@ class RootLayoutTests(unittest.TestCase):
             findings = self.module.check_names(repo / "patterns")
         self.assertFalse(any("0/0" in finding for finding in findings))
         self.assertTrue(any("data/missing" in finding for finding in findings))
+
+
+class PatternsLineTests(unittest.TestCase):
+    def setUp(self):
+        self.module = load_module()
+        self.directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.directory.cleanup)
+        self.repo = pathlib.Path(self.directory.name)
+        self.write("patterns/data/sheet/pattern.md", "Patterns: none\n\n## Variations\n\n- `browse`: File: sketch.html\n")
+
+    def write(self, name, text):
+        path = self.repo / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+
+    def findings(self, record, text):
+        self.write(record, text)
+        return self.module.check_patterns_lines(self.repo / "patterns")
+
+    def test_accepts_patterns_variations_and_none(self):
+        self.assertEqual(self.findings("patterns/data/list/pattern.md", "Patterns: data/sheet; data/sheet#browse\n"), [])
+        self.assertEqual(self.findings("prototypes/data/import/prototype.md", "Patterns: data/sheet\n"), [])
+        template = "<!-- Best for: a list. -->\n<!-- Patterns: data/sheet#browse (slot side); data/sheet -->\n"
+        self.assertEqual(self.findings("templates/data/list/sketch.html", template), [])
+
+    def test_rejects_a_record_with_no_patterns_line(self):
+        findings = self.findings("prototypes/data/import/prototype.md", "Related: `data/sheet` is a sheet.\n")
+        self.assertIn("prototypes/data/import/prototype.md: 0 Patterns lines, not 1", findings)
+        findings = self.findings("templates/data/list/sketch.html", "<!-- Best for: a list. -->\n<!doctype html>\n")
+        self.assertIn("templates/data/list/sketch.html: 0 Patterns lines, not 1", findings)
+
+    def test_rejects_a_record_with_two_patterns_lines(self):
+        findings = self.findings("patterns/data/list/pattern.md", "Patterns: none\nPatterns: data/sheet\n")
+        self.assertIn("patterns/data/list/pattern.md: 2 Patterns lines, not 1", findings)
+        template = "<!-- Best for: a list. -->\n<!-- Patterns: data/sheet -->\n<!-- Patterns: data/sheet -->\n"
+        findings = self.findings("templates/data/list/sketch.html", template)
+        self.assertIn("templates/data/list/sketch.html: 2 Patterns lines, not 1", findings)
+
+    def test_rejects_a_patterns_comment_that_is_not_on_line_2(self):
+        findings = self.findings("templates/data/list/sketch.html", "<!doctype html>\n<html>\n<!-- Patterns: data/sheet -->\n")
+        self.assertEqual(findings, ["templates/data/list/sketch.html: the Patterns comment is not on line 2"])
+
+    def test_rejects_a_name_that_does_not_resolve(self):
+        line = "Patterns: data/sheet#peek; data/missing; data/sheet,; data/sheet/../sheet\n"
+        findings = self.findings("patterns/data/list/pattern.md", line)
+        self.assertEqual(findings, [
+            "patterns/data/list/pattern.md: the Patterns line names 'data/sheet#peek', which is no pattern or variation",
+            "patterns/data/list/pattern.md: the Patterns line names 'data/missing', which is no pattern or variation",
+            "patterns/data/list/pattern.md: the Patterns line names 'data/sheet,', which is no pattern or variation",
+            "patterns/data/list/pattern.md: the Patterns line names 'data/sheet/../sheet', which is no pattern or variation",
+        ])
+        template = "<!-- Best for: a list. -->\n<!-- Patterns: data/sheet#does-not-exist -->\n"
+        findings = self.findings("templates/data/list/sketch.html", template)
+        self.assertIn(
+            "templates/data/list/sketch.html: the Patterns line names 'data/sheet#does-not-exist', which is no pattern or variation",
+            findings)
+
+    def test_rejects_a_link_out_of_the_repository(self):
+        with tempfile.TemporaryDirectory() as outside:
+            outside = pathlib.Path(outside)
+            (outside / "pattern.md").write_text("Patterns: none\n", encoding="utf-8")
+            (self.repo / "patterns" / "data" / "away").symlink_to(outside, target_is_directory=True)
+            (self.repo / "prototypes" / "data" / "import").mkdir(parents=True)
+            (self.repo / "prototypes" / "data" / "import" / "prototype.md").symlink_to(outside / "pattern.md")
+            findings = self.findings("patterns/data/list/pattern.md", "Patterns: data/away\n")
+        self.assertIn("patterns/data/away/pattern.md: the record is outside the repository", findings)
+        self.assertIn("prototypes/data/import/prototype.md: the record is outside the repository", findings)
+        self.assertIn("patterns/data/list/pattern.md: the Patterns line names 'data/away', which is no pattern or variation", findings)
+
+    def test_rejects_an_empty_patterns_line(self):
+        findings = self.findings("patterns/data/list/pattern.md", "Patterns:\n")
+        self.assertIn("patterns/data/list/pattern.md: the Patterns line names '', which is no pattern or variation", findings)
 
 
 if __name__ == "__main__":

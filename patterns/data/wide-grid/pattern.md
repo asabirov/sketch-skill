@@ -3,7 +3,8 @@
 Captured: 2026-11-20, recorded by an agent
 Best for: a team product where a member chooses one group of records, and then scans all records of that group.
 Row opens: on the record's own page. Each card of the source is a link to the page of its record. That page has its own pattern, `data/record-summary`.
-Related: `data/fact-cards` draws the card, and it has a search field and filters. `data/kanban` shows the records of each group in one column. `data/record-summary` is the page that a card opens.
+Patterns: data/fact-cards; data/record-summary
+Related: `data/kanban` shows the records of each group in one column.
 
 ## States
 

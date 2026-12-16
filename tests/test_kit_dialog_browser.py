@@ -13,7 +13,7 @@ EDIT = (ROOT / "patterns" / "data" / "edit-dialog" / "sketch.html").as_uri()
 WINDOWS = (
     (EDIT, "open", "edit_open"),
     ((ROOT / "patterns" / "settings" / "settings" / "sketch.html").as_uri(), "sign-out-confirm", "fw_confirm"),
-    ((ROOT / "templates" / "menu" / "command-palette" / "sketch.html").as_uri(), "palette", "palette"),
+    ((ROOT / "templates" / "navigation" / "menu-command-palette" / "sketch.html").as_uri(), "palette", "palette"),
 )
 LIBRARY = tuple((ROOT / path).as_uri() + "#" + state for path, state in (
     ("patterns/data/edit-dialog/sketch.html", "open"),
@@ -254,8 +254,8 @@ class KitDialogBrowserTest(unittest.TestCase):
 
     def test_each_scrim_blurs_except_the_wide_account_menu(self):
         for path, state, width, height, scrim in (
-            ("prototypes/support/support-chat/agent.html", "a11-assign-menu", 390, 844, [PAGE_40, BLUR]),
-            ("prototypes/support/support-chat/agent.html", "a12-snooze-menu", 1280, 800, [PAGE_40, BLUR]),
+            ("prototypes/communication/support-chat/agent.html", "a11-assign-menu", 390, 844, [PAGE_40, BLUR]),
+            ("prototypes/communication/support-chat/agent.html", "a12-snooze-menu", 1280, 800, [PAGE_40, BLUR]),
             ("patterns/navigation/bottom-sheet/sketch.html", "open", 390, 844, [PAGE_40, BLUR]),
             ("patterns/navigation/bottom-sheet/sketch.html", "open", 1280, 800, ["rgba(0, 0, 0, 0)", "none"]),
             ("patterns/navigation/bottom-sheet/sketch.html", "dragging", 844, 390, ["rgba(0, 0, 0, 0)", "none"]),

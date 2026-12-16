@@ -3,6 +3,7 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a business tool with an assistant that answers questions about the person's own data and does commands. One conversation shows as a full page for long work, and as a small window on each other page for a short question.
 Row opens: on the record's own page. A row of the past conversations opens that conversation on the page of the assistant, in the place of the open one. The source shows no row, so this is the designer's choice.
+Patterns: none
 Related: `communication/message-box` is the field where the person writes. `layouts/app-frame` holds the assistant button on each page and the link to the page of the assistant. `communication/support-widget` is a window where a person of the support team answers. `communication/conversation-pane` shows the conversations in a list beside the open one, at all times.
 
 ## States

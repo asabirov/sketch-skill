@@ -3,6 +3,7 @@
 Captured: 2026-11-25, recorded by an agent
 Best for: a report that shows how one value, or 2 values and their difference, moved over the periods of a range, with the totals of the range above the chart.
 Row opens: no rows.
+Patterns: none
 Related: `analytics/report-controls` sets the range and the series. `analytics/flow-chart` shows where the money came from and went. `analytics/breakdown-table` splits the same totals by source or category. `analytics/balance-card` shows the total of today.
 
 ## Parts
