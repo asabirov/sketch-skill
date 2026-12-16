@@ -3,6 +3,7 @@
 Captured: 2026-11-20, recorded by an agent
 Best for: an app where a person talks with people, groups and agents in separate chats. The person picks one chat from all their chats, reads it, answers, and goes back to the list.
 Row opens: on the record's own page. On a phone, a tap on a row opens the chat on the full screen. From 600 px, the chat opens beside the list.
+Patterns: none
 Related: `communication/message-box` is the field where the person writes a message. `communication/voice-message` is a spoken message in a chat. `communication/conversation-pane` is the list of conversations of a team chat. `navigation/swipe-back` is the drag that goes back from a chat on a phone. `navigation/bottom-sheet` is the sheet that the Menu button opens on a phone.
 
 ## States

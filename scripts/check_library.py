@@ -3,8 +3,9 @@
 
 The library has 3 roots: `patterns/`, `templates/` and `prototypes/`. The checker
 fails on a Source note or a web address in a file of a root, on a component
-reference that names no pattern, and on a template or a prototype whose folder does
-not follow its layout.
+reference that names no pattern, on a pattern or a prototype record without one
+Patterns line of patterns and variations, and on a template or a prototype whose
+folder does not follow its layout.
 """
 
 import argparse
@@ -48,6 +49,8 @@ INLINE_OPEN = re.compile(
 )
 # A count such as 1/3 is a number, not a name.
 RATIO = re.compile(r"^\d+/\d+$")
+PATTERNS_LINE = re.compile(r"^Patterns:(.*)$", re.MULTILINE)
+USED_PART = re.compile(r"([a-z0-9]+(?:-[a-z0-9]+)*/[a-z0-9]+(?:-[a-z0-9]+)*)(?:#([a-z0-9]+(?:-[a-z0-9]+)*))?")
 # A text-only HTML element: an opening tag, text with no angle brackets, then
 # a closing tag. A nested element does not match this rule.
 ELEMENT_TEXT = re.compile(r"<[^>]*>([^<>]+)</[^>]*>")
@@ -300,8 +303,8 @@ def check_names(root):
                 findings.add(f"{rel}: unknown name {token}")
         findings.update(related_findings(rel, text, name_map, root))
         findings.update(patterns_comment_findings(rel, text, name_map, root))
-        findings.update(pattern_element_findings(rel, text, name_map, root))
         if path.suffix == ".html":
+            findings.update(pattern_element_findings(rel, text, name_map, root))
             findings.update(element_text_findings(rel, text, name_map, root))
     return sorted(findings)
 
@@ -484,6 +487,35 @@ def check_variation_files(root):
     return findings
 
 
+def used_part_findings(rel, part, root):
+    match = USED_PART.fullmatch(part)
+    if match:
+        record = root / match.group(1) / "pattern.md"
+        if record.is_file():
+            variation = match.group(2)
+            if variation is None or variation in variation_names(record.read_text(encoding="utf-8")):
+                return []
+    return [f"{rel}: the Patterns line names '{part}', which is no pattern or variation"]
+
+
+def check_patterns_lines(root):
+    repo = root.parent
+    records = sorted(root.glob("*/*/pattern.md")) + sorted((repo / "prototypes").glob("*/*/prototype.md"))
+    findings = []
+    for record in records:
+        rel = record.relative_to(repo)
+        lines = PATTERNS_LINE.findall(record.read_text(encoding="utf-8"))
+        if len(lines) != 1:
+            findings.append(f"{rel}: {len(lines)} Patterns lines, not 1")
+            continue
+        value = lines[0].strip()
+        if value == "none":
+            continue
+        for part in value.split(";"):
+            findings.extend(used_part_findings(rel, part.strip(), root))
+    return findings
+
+
 def check_template_folders(templates):
     """Fail when a template is not a folder with one sketch.html.
 
@@ -565,6 +597,7 @@ def main(argv=None):
             findings.extend(check_tree(folder))
     findings.extend(check_names(root))
     findings.extend(check_variation_files(root))
+    findings.extend(check_patterns_lines(root))
     findings.extend(check_template_folders(repo / "templates"))
     findings.extend(check_prototypes(repo / "prototypes"))
     if findings:

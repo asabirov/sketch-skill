@@ -3,6 +3,7 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a visitor of a public product page compares 4 to 6 areas of a product that have the same weight.
 Row opens: on the record's own page, in the second form. In the first form a card opens no page.
+Patterns: none
 Related: `data/fact-cards` is a grid of facts with no picture. `data/wide-grid` is a grid of records in an app. `marketing/benefit-summary-grid` is a grid with icons and no pictures.
 
 A title is above a grid of cards with equal size. The source has 2 forms of this grid, and the sketch draws each form as one state. No control changes one form to the other.

@@ -19,6 +19,6 @@ When a pull request adds, removes or renames a prototype in `prototypes/`, updat
 - The "Prototype library" section of `README.md`: the prototype and category counts, and the row of each category.
 - The entry of the prototype in `assets/sketch-pages.html`, as the gallery lists every pattern, template and prototype.
 
-A pattern is a part of a page and sits in `patterns/{category}/{name}/`. A template is one whole page and sits in `templates/{category}/{name}/sketch.html`. A prototype is one whole recorded run and sits in `prototypes/{category}/{name}/`. Put a new record in the root that fits it, and add each moved record to `scripts/name_map.json`.
+A pattern is a part of a page and sits in `patterns/{category}/{name}/`. A template is one whole page and sits in `templates/{category}/{name}/sketch.html`. A prototype is one whole recorded run and sits in `prototypes/{category}/{name}/`. Put a new record in the root that the root rule in `SKILL.md` gives, and add each moved record to `scripts/name_map.json`.
 
 `tests/test_library_index.py` fails when a record of any of the 3 roots is missing from its index, or when the counts of the indexes, `README.md` or `SKILL.md` do not match the roots.

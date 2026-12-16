@@ -3,7 +3,8 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a page that offers a savings or an investment product, where a person wants to see what their own balance earns, and what a higher balance earns.
 Row opens: no rows.
-Related: `onboarding/feature-intro-benefits` is the intro card above this part. `analytics/balance-card` shows one balance with its change. `analytics/summary-card` shows one total. The template `settings/sliders` is a general page of sliders. The template `pricing/plans` compares fixed plans.
+Patterns: onboarding/feature-intro-benefits
+Related: `analytics/balance-card` shows one balance with its change. `analytics/summary-card` shows one total. The template `settings/sliders` is a general page of sliders. The template `pricing/plans` compares fixed plans.
 
 ## States
 

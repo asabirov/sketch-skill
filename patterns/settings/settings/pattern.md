@@ -3,7 +3,8 @@
 Captured: 2026-11-23, recorded by an agent from the public source code of the desktop app
 Best for: a desktop work app with many groups of settings, where a person leaves the work for a time to find, change and check settings, then goes back to the work.
 Row opens: no rows. The page holds settings, and it holds no records.
-Related: this record replaces the whole window. These parts sit inside this page, and the sketch draws each as a dashed box with its name: `settings/theme-switch-preview-cards` is the theme choice, and `settings/notification-settings` and `settings/notification-settings` are the notification choices.
+Patterns: settings/notification-settings; settings/theme-switch-preview-cards
+Related: this record replaces the whole window.
 
 ## States
 

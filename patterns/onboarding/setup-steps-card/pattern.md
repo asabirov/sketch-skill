@@ -3,6 +3,7 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a business account that needs several steps over days or weeks before a change is complete, where some steps wait for the provider and not for the person. A card on the home page says what is done, what happens now and what comes next.
 Row opens: no rows. The card holds steps, and it holds no records.
+Patterns: analytics/dashboard-grid; layouts/app-frame
 
 ## Variations
 
@@ -11,7 +12,7 @@ Each variation is for the owner to confirm.
 - `card`: the steps take days or weeks, and some steps wait for the provider. File: sketch.html.
 - `page`: the person can do all steps in one sitting, directly after the sign-up. File: sketch.html.
 
-Related: `account/email-code-signup` and `account/live-preview-signup` are the steps of a sign-up in one sitting. This card is for steps that take weeks, on the home page of an account that already works. `analytics/dashboard-grid` is the home page that holds the card above its other cards. `layouts/app-frame` is the frame around the page.
+Related: `account/email-code-signup` and `account/live-preview-signup` are the steps of a sign-up in one sitting. This card is for steps that take weeks, on the home page of an account that already works.
 
 ## States
 

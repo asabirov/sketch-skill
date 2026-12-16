@@ -3,7 +3,8 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a developer reads what one API operation needs and what it returns, before the developer writes the call.
 Row opens: no rows
-Related: `docs/api-navigation` is the list that opens this page. `docs/api-code-examples` is the column of code beside this page. `marketing/question-accordion` opens an answer below its row in the same way.
+Patterns: docs/api-code-examples; docs/api-navigation; docs/docs-header
+Related: `marketing/question-accordion` opens an answer below its row in the same way.
 
 The page of one API operation. It gives the address, the last requests, the parameters and the responses in one reading column.
 

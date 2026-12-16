@@ -2,7 +2,7 @@
 
 Best for: a team or community chat: the channel list with the threads that you follow and the unread counts, a channel with its messages, thread cards and composer, a thread panel next to the channel whose width a drag sets, a thread full view that opens from the side list or from the panel menu, the New line at the first unread message, an empty channel, a thread page on a phone, and a swipe from the left edge that drags a thread back to its channel. No forum. Each control works in place.
 Sides: 1. The chat side has 27 states.
-Related: `navigation/swipe-back` draws the back gesture of the thread page, the thread panel and the full view.
+Patterns: navigation/swipe-back
 
 A prototype is a whole recorded run, with one sketch for each side. Each state is one recorded picture or one step between pictures. Use a prototype to review the order of the steps and what each side sees at each step. Use a pattern to draw one part of a page, and a template to draw one whole page.
 

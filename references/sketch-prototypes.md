@@ -197,9 +197,11 @@ A sketch that starts from an empty page becomes a stack of text. The human canno
 4. Copy the templates. Then change the words and the rows. Keep their layout classes.
 5. If no template fits a screen, name the closest template and the reason in the review.
 
-Each pattern holds one `sketch.html`. A pattern with variations holds `sketch.html` for the base states and `sketch-<variation>.html` for each other variation. Offer every variation to the person and let them choose. Read the `## Variations` section of the pattern's `pattern.md` to list the variations and find the file of each one. Open the file of the variation that you copy.
+Each pattern holds one `sketch.html`. A pattern with variations holds `sketch.html` for the base states and `sketch-<variation>.html` for each other variation. Offer every variation to the person and let them choose. Read the `## Variations` section of the pattern's `pattern.md` to list the variations and find the file of each one. Open the file of the variation that you copy. The `Patterns:` line of `pattern.md` names the patterns that the sketch uses.
 
-Each prototype in `prototypes/<category>/<name>/` holds `prototype.md` and, for each side of the prototype, a sketch `<side>.html` and its record `<side>.md`. A prototype sketch has one `data-state` section for each recorded state, and the address `#state-id` shows a state. Start from a prototype when the review is of a task with more than one screen and more than one side. The list is in [prototypes.md](../docs/prototypes.md).
+Each prototype in `prototypes/<category>/<name>/` holds `prototype.md` and, for each side of the prototype, a sketch `<side>.html` and its record `<side>.md`. A prototype sketch has one `data-state` section for each recorded state, and the address `#state-id` shows a state. Start from a prototype when the review is of a task with more than one screen and more than one side. The list is in [prototypes.md](../docs/prototypes.md). The `Patterns:` line of `prototype.md` names the patterns that the sides use. The `Related:` line names only records that are related but not used.
+
+A new record goes in the root that the root rule in [SKILL.md](../SKILL.md) gives. A new record names the patterns that it uses in its one `Patterns:` line. It names no kit part, because the classes of the sketch name each kit part.
 
 ## Draw the product, not the task
 
