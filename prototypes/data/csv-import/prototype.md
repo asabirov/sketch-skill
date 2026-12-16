@@ -2,7 +2,7 @@
 
 Best for: a person brings many records into a product from a CSV or spreadsheet file, such as contacts, products or members, and checks them before the import. The prototype shows the whole import, from the choice of the file to the column match, the fix of the rows with errors, and the import.
 Sides: 1. The importer side has 11 states.
-Related: `data/file-field`, the pattern of the drop zone and the progress bar. `data/table-cell-edit`, a table whose cell becomes a field in place.
+Patterns: data/file-field; data/table-cell-edit
 
 A prototype is a whole run of one task, with one sketch for each side. Each state is one picture or one step between pictures. Use a prototype to review the order of the steps and what each side sees at each step. Use a pattern to draw one part of a page, and a template to draw one whole page.
 

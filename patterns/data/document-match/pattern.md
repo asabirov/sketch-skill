@@ -3,6 +3,7 @@
 Captured: 2026-11-22, recorded by an agent
 Best for: a finance product where a person matches a bank transaction with an invoice, and checks the data read from the invoice against the document, one decision at a time.
 Row opens: on the record's own page. A row of the source's bill list opens a side panel with a Review button, and Review opens this screen as its own page.
+Patterns: none
 
 ## States
 

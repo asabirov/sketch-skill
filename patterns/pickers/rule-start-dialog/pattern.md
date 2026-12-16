@@ -3,7 +3,8 @@
 Captured: 2026-12-01, recorded by an agent
 Best for: a product where a person sets an automation, and can start it from a ready-made rule, from an empty form, or from a sentence in their own words.
 Row opens: no rows.
-Related: `data/record-table` has the Create rule button that opens this dialog. `data/new-item` moves money one time, in its variation form. `data/filter-bar` also takes a request in plain words. The template `settings/option-form` is a general form of options.
+Patterns: data/record-table
+Related: `data/new-item` moves money one time, in its variation form. `data/filter-bar` also takes a request in plain words. The template `settings/option-form` is a general form of options.
 
 ## States
 

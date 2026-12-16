@@ -3,7 +3,8 @@
 Captured: 2026-11-20, recorded by an agent
 Best for: a team product where a signed-in member reaches their own account: who is signed in, their settings and the way out.
 Row opens: no rows. The menu holds actions, and it holds no records.
-Related: `navigation/account-menu`, the same menu at the foot of the side list, with the name and the email of the member at its head. `settings/settings`, the window that the settings row opens.
+Patterns: layouts/app-frame; settings/settings
+Related: `navigation/account-menu`, the same menu at the foot of the side list, with the name and the email of the member at its head.
 
 ## States
 
@@ -65,7 +66,7 @@ Best for: a team product where a signed-in member checks which account is signed
 
 Row opens: no rows. The menu holds actions, and it holds no records.
 
-Related: `navigation/account-menu`, the same menu at the head of the side list, with no name and no email in the menu. It also draws the signed-out page. `settings/settings`, the window that the settings row opens.
+Related: `navigation/account-menu`, the same menu at the head of the side list, with no name and no email in the menu. It also draws the signed-out page.
 
 #### States
 
@@ -118,7 +119,7 @@ Best for: a business tool where one person can work for more than one business. 
 
 Row opens: no rows. The menu holds links and actions, and it holds no records.
 
-Related: `navigation/account-menu` is the menu of the member: the profile, the theme and the way out. This record is the menu of the business. `layouts/app-frame` holds the head of the side list that opens this menu. `onboarding/referral-page` is the page that the link with the reward badge opens.
+Related: `navigation/account-menu` is the menu of the member: the profile, the theme and the way out. This record is the menu of the business. `onboarding/referral-page` is the page that the link with the reward badge opens.
 
 #### States
 
@@ -155,7 +156,7 @@ Best for: a signed-in product whose frame has no side list. A bare avatar button
 
 Row opens: no rows. The menu holds actions, and it holds no records.
 
-Related: `navigation/account-menu` is the same menu at the head of the side list, with a name and a chevron on the trigger. `settings/settings` is the window that the settings row opens.
+Related: `navigation/account-menu` is the same menu at the head of the side list, with a name and a chevron on the trigger.
 
 #### States
 
