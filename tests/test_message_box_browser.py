@@ -174,6 +174,17 @@ class MessageBoxBrowserTest(unittest.TestCase):
                     self.assertEqual(height, 56)
                 self.check(page)
 
+    def test_the_note_keeps_the_kit_row_gap_before_send(self):
+        for width, height in ((360, 800), (1280, 800)):
+            for state in ("uploading", "file-refused"):
+                with self.subTest(width=width, state=state):
+                    page = self.open({"viewport": {"width": width, "height": height}}, state)
+                    note = page.locator("section:not([hidden]) .upload-note").bounding_box()
+                    send = self.send(page).bounding_box()
+                    self.assertAlmostEqual(note["y"] + note["height"] / 2, send["y"] + send["height"] / 2, delta=1)
+                    self.assertAlmostEqual(send["x"] - (note["x"] + note["width"]), 8, delta=0.5)
+                    self.check(page)
+
 
 if __name__ == "__main__":
     unittest.main()
