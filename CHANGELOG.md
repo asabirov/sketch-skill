@@ -4,7 +4,7 @@
 
 ### Migration
 
-1. If you open a template or a prototype by its folder path, use its new path. Each moved record keeps its name with its old category in front, such as `templates/data/board-kanban` for the old `templates/board/kanban`. `scripts/name_map.json` lists each old and new path. (See **One category list**.)
+1. If you open a template or a prototype by its folder path, use its new path. A moved template has its old category in front of its name, such as `templates/data/board-kanban` for the old `templates/board/kanban`. The support chat prototype is now `prototypes/communication/support-chat`. `scripts/name_map.json` lists each old and new path. (See **One category list**.)
 
 ### Added
 
