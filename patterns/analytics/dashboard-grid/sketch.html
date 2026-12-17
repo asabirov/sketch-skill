@@ -311,6 +311,10 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
       const {menu,button}=openSettings;openSettings=null;menu.remove();button.setAttribute('aria-expanded','false');
       if(returnFocus&&button.isConnected)button.focus();
     }
+    function place_settings(){
+      if(!openSettings)return;
+      const {menu,button}=openSettings,r=button.getBoundingClientRect();menu.style.left=Math.max(8,Math.min(r.right-menu.offsetWidth,innerWidth-menu.offsetWidth-8))+'px';menu.style.top=Math.max(8,Math.min(r.bottom+8,innerHeight-menu.offsetHeight-8))+'px';
+    }
     function settings(el){
       const button=el.querySelector('[data-settings-button]'),key=el.dataset.key;
       if(openSettings?.button===button){close_settings();return;}
@@ -322,7 +326,7 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
       if(window.initSketch)initSketch();
       menu.querySelectorAll('[data-span]').forEach(item=>item.setAttribute('role','menuitemradio'));
       menu.hidden=false;button.setAttribute('aria-expanded','true');openSettings={menu,button};
-      const r=button.getBoundingClientRect();menu.style.left=Math.max(8,Math.min(r.right-menu.offsetWidth,innerWidth-menu.offsetWidth-8))+'px';menu.style.top=Math.max(8,Math.min(r.bottom+8,innerHeight-menu.offsetHeight-8))+'px';
+      place_settings();
       menu.querySelectorAll('button').forEach(item=>item.addEventListener('click',()=>{
         close_settings(false);
         flip(()=>{
@@ -344,7 +348,7 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
       menu.querySelector('button:not(:disabled)').focus();
     }
     document.addEventListener('pointerdown',event=>{if(openSettings&&!openSettings.menu.contains(event.target)&&!openSettings.button.contains(event.target))close_settings(false);});
-    addEventListener('resize',()=>close_settings(false));
+    addEventListener('resize',place_settings);
     addEventListener('hashchange',()=>close_settings(false));
     section.openSettings=()=>settings(grid.querySelector(`[data-key="${ds.settings}"]`));
     function wire(el) {
@@ -362,6 +366,7 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 
         const before = st.cards.map(c => [...c]);
         const card = el;
+        card.sketchMotion?.cancel();
         card.classList.add('cg_drag');
         const x0 = e.clientX, y0 = e.clientY, home = card.getBoundingClientRect();
         let last_over = null;
@@ -401,10 +406,8 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
           document.removeEventListener('pointermove', on_move);
           document.removeEventListener('pointerup', on_up);
           document.removeEventListener('pointercancel', on_up);
-          const from = card.getBoundingClientRect();
           card.style.transform = '';
           card.classList.remove('cg_drag');
-          const to = card.getBoundingClientRect();
           if (!reduce) sketch.motion(card, 'layout');
           const n = st.cards.findIndex(([k]) => k === key);
           draw_cards();
@@ -430,9 +433,11 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
       if (!w) return;
       const cols = cols_for(w);
       if (cols === st.cols) return;
+      const settings_key = openSettings?.button.closest('[data-key]').dataset.key;
       close_settings(false);
-      if (slide) flip(() => { st.cols = cols; draw_cards(); });
+      if (slide && !settings_key) flip(() => { st.cols = cols; draw_cards(); });
       else {st.cols=cols;draw_cards();}
+      if (settings_key) settings(grid.querySelector(`[data-key="${settings_key}"]`));
     }).observe(grid);
 
     if(st.edit) say('Drag a card, or focus it and press Alt + Up or Down.');
