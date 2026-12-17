@@ -1,0 +1,78 @@
+<!doctype html>
+<!-- Best for: People send feedback about the current page without leaving it.
+Row opens: no rows. Transitions: opacity 120 ms, ease, delay 0 ms, estimated.
+No sketch value is a design-system token. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Page feedback</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+.stage {padding:32px;max-width:1100px;margin:auto;min-height:700px;grid-template-columns:minmax(0,1fr);align-content:start}
+.line {display:flex;align-items:center;gap:8px;min-width:0}
+.grow {flex:1;min-width:0}
+.stack {display:grid;gap:16px}
+@media (max-width:599px) {.stage {padding:20px}}
+@media (prefers-reduced-motion:no-preference) {.appear {animation:reveal 120ms ease}}
+@keyframes reveal {from {opacity:0}to {opacity:1}}
+
+.controls {display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+[data-sketch] .feedback {width:min(440px,calc(100vw - 32px));max-width:calc(100vw - 32px);padding:16px;gap:16px}
+.feedback textarea {width:100%;resize:vertical}
+.feedback kbd {font-size:12px}
+.feedback p {margin:0}
+[data-sketch] .feedback a {display:inline-flex;align-items:center;min-height:44px}
+[data-sketch] .feedback .sketch-icon {width:28px;height:28px}
+[data-sketch] .feedback h2 {margin:0}
+</style></head><body data-sketch>
+<section data-state="closed" hidden></section>
+<section data-state="empty" hidden></section>
+<section data-state="writing" hidden></section>
+<section data-state="sent" hidden></section>
+<section data-state="send-error" hidden></section>
+<section data-state="support" hidden></section>
+<section data-state="documents" hidden></section>
+<script src="../../../assets/sketch.js"></script>
+<script>
+let draft='', internal_navigation=false;
+const current = () => document.querySelector(`[data-state="${location.hash.slice(1) || 'closed'}"]`) || document.querySelector('[data-state]');
+function go(id){if(location.hash==='#'+id)draw();else {internal_navigation=true;location.hash=id;}}
+function escape_text(value){return value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');}
+function draw(){
+ const id=current().dataset.state;
+ const open=!['closed','support','documents'].includes(id);
+ current().innerHTML=`<main class="stage stack"><div class="line"><h1 class="grow">Review page</h1><button class="sketch-button secondary" data-feedback aria-haspopup="dialog" aria-expanded="${open}"><i data-icon="comment"></i>Feedback</button></div>
+ ${open?`<div class="feedback sketch-popover appear" role="dialog" aria-label="Page feedback">${id==='sent'?`<div class="line"><i data-icon="check"></i><h2>Thanks for your feedback</h2></div><p role="status">Feedback sent (sample).</p><p>The team will review your feedback. You can keep working.</p><button class="sketch-button" data-done>Done</button>`:`<h2>Feedback</h2><textarea class="sketch-input" rows="5" aria-label="Feedback" placeholder="What could work better?">${escape_text(draft)}</textarea>${id==='send-error'?'<p role="alert">Could not send. Your text is safe. Try again.</p>':''}<div class="controls"><button class="sketch-button secondary" data-cancel>Cancel</button><span class="sketch-spacer"></span><button class="sketch-button" data-send ${draft.trim()?'':'disabled'}>Send <kbd>⌘ Enter</kbd></button></div><p>Need help? <a href="#support" data-destination="support">Support</a> or <a href="#documents" data-destination="documents">Documents</a></p>`}</div>`:''}
+ ${['support','documents'].includes(id)?`<div class="stack"><h2>${id==='support'?'Support':'Documents'}</h2><p>${id==='support'?'Support destination (sample).':'Document destination (sample).'}</p><button class="sketch-button secondary" data-back>Back to page</button></div>`:'<p>Work summary</p>'}
+ </main>`;
+ initSketch();
+ place_feedback();
+ if(['empty','writing','send-error'].includes(id))current().querySelector('textarea').focus();
+ if(id==='sent')current().querySelector('[data-done]').focus();
+ if(id==='closed')current().querySelector('[data-feedback]').focus();
+}
+function place_feedback(){
+ const section=current(), panel=section.querySelector('.feedback');if(!panel)return;panel.hidden=false;
+ const button=section.querySelector('[data-feedback]').getBoundingClientRect();
+ panel.style.left=Math.max(16,Math.min(button.right-panel.offsetWidth,innerWidth-panel.offsetWidth-16))+'px';
+ panel.style.top=(button.bottom+6)+'px';
+}
+function request_close(destination='closed'){go(destination);}
+function send(){if(!draft.trim())return;draft='';go('sent');}
+document.addEventListener('input',event=>{if(event.target.matches('textarea')){draft=event.target.value;current().querySelector('[data-send]').disabled=!draft.trim();}});
+document.addEventListener('click',event=>{
+ const button=event.target.closest('button'); const link=event.target.closest('[data-destination]');
+ if(button?.hasAttribute('data-feedback')){if(current().dataset.state==='closed'){go(draft?'writing':'empty');}else request_close();}
+ else if(button?.hasAttribute('data-cancel'))request_close();
+ else if(button?.hasAttribute('data-send'))send();
+ else if(button?.hasAttribute('data-done'))go('closed');
+ else if(button?.hasAttribute('data-back'))go('closed');
+ else if(link){event.preventDefault();request_close(link.dataset.destination);}
+ else if(current().querySelector('.feedback')&&!event.target.closest('.feedback'))request_close();
+});
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&current().querySelector('.feedback')){event.preventDefault();request_close();}
+ if(event.key==='Enter'&&(event.metaKey||event.ctrlKey)&&current().querySelector('[data-send]')){event.preventDefault();send();}
+});
+function seed(){const id=location.hash.slice(1);draft=['writing','send-error'].includes(id)?'Please keep the summary visible while I filter records.':'';draw();}
+addEventListener('resize',place_feedback);addEventListener('scroll',place_feedback,true);
+addEventListener('hashchange',()=>{if(internal_navigation){internal_navigation=false;draw();}else seed();});seed();
+
+</script></body></html>
