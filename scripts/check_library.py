@@ -114,9 +114,13 @@ def load_map(root):
     }
 
 
-def categories_of(root, name_map):
+def categories_of(root, name_map, repo):
     """Return the known categories: the library folders and the map keys."""
-    categories = {path.name for path in root.iterdir() if path.is_dir()}
+    categories = set()
+    entries, _ = safe_children(root, repo)
+    for path in entries:
+        if path.is_dir() and not path.is_symlink():
+            categories.add(path.name)
     for names in (name_map["library"], name_map["templates"]):
         for full in names:
             if "/" in full:
@@ -274,7 +278,7 @@ def check_names(root):
     """
     name_map = load_map(root)
     repo = root.parent
-    categories = categories_of(root, name_map)
+    categories = categories_of(root, name_map, repo)
     regex = name_regex(categories)
     findings = set()
     seen = {}

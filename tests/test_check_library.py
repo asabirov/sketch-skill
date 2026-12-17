@@ -627,9 +627,8 @@ class SymlinkScanTests(unittest.TestCase):
             self.assertNotIn("Source line", findings)
             self.assertNotIn("web address", findings)
 
-    def test_reports_a_directory_link_at_each_level_without_listing_it(self):
+    def test_reports_a_category_or_record_directory_link_without_listing_it(self):
         for level, link, path in (
-            ("root", "templates", "templates"),
             ("category", "awaycat", "patterns/awaycat"),
             ("record", "awayrec", "patterns/data/awayrec"),
         ):
@@ -647,8 +646,6 @@ class SymlinkScanTests(unittest.TestCase):
                     (outside / "rec").mkdir()
                     (outside / "rec" / "pattern.md").write_text(
                         "Source: example\nsee http://example.org/page\n", encoding="utf-8")
-                    if level == "root":
-                        (repo / "templates").rmdir()
                     (repo / path).symlink_to(outside, target_is_directory=True)
                     output = io.StringIO()
                     with contextlib.redirect_stderr(output):
@@ -658,6 +655,36 @@ class SymlinkScanTests(unittest.TestCase):
                     self.assertIn(link, findings)
                     self.assertIn("outside the repository", findings)
                     self.assertNotIn("pattern.md", findings)
+                    self.assertNotIn("Source line", findings)
+                    self.assertNotIn("web address", findings)
+
+    def test_reports_a_root_directory_link_without_listing_it(self):
+        for name in ("patterns", "templates", "prototypes"):
+            with self.subTest(root=name):
+                with tempfile.TemporaryDirectory() as directory:
+                    base = pathlib.Path(directory)
+                    repo = base / "repo"
+                    outside = base / "outside"
+                    for root_name in ("patterns", "templates", "prototypes"):
+                        (repo / root_name).mkdir(parents=True)
+                    outside.mkdir()
+                    (outside / "pattern.md").write_text(
+                        "Source: example\nsee http://example.org/page\n", encoding="utf-8")
+                    (outside / "awaycat").mkdir()
+                    if name == "patterns":
+                        (repo / "templates" / "readme.md").write_text(
+                            "See awaycat/xyz here.\n", encoding="utf-8")
+                    (repo / name).rmdir()
+                    (repo / name).symlink_to(outside, target_is_directory=True)
+                    output = io.StringIO()
+                    with contextlib.redirect_stderr(output):
+                        result = self.module.main(["--root", str(repo / "patterns")])
+                    findings = output.getvalue()
+                    self.assertEqual(1, result)
+                    self.assertIn(name, findings)
+                    self.assertIn("outside the repository", findings)
+                    self.assertNotIn("pattern.md", findings)
+                    self.assertNotIn("unknown name awaycat/xyz", findings)
                     self.assertNotIn("Source line", findings)
                     self.assertNotIn("web address", findings)
 
