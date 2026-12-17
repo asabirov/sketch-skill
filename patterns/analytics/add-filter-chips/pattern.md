@@ -35,6 +35,7 @@ All changes are immediate. Duration: 0 ms, estimated. Easing: none, estimated.
 - No match: the line and the Clear filters button take the place of the table, so the state has a way out.
 - A group with no matching account: the table shows no row for it.
 - A long range with a short interval: the table scrolls sideways in its box. The name of each row stays at the left.
+- The box of the table takes keyboard focus and has a name, so a keyboard scrolls the table sideways.
 - At 390 px, the chips wrap and each popover stays inside the viewport. The table keeps its columns and scrolls sideways.
 - Escape and a click outside close a menu or a popover. Escape returns focus to its chip.
 - Reduced motion keeps the same immediate changes.
