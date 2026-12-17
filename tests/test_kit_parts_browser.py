@@ -142,6 +142,7 @@ class DayStripTest(unittest.TestCase):
                     self.assertEqual(page.locator('select').count(), 0)
                     chip = page.locator('section:not([hidden]) .sketch-day-strip-controls')
                     original = chip.bounding_box()
+                    original['y'] += page.evaluate('scrollY')
                     self.assertTrue(chip.locator('button').evaluate("e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e, '::after'); return r.height - parseFloat(s.top) - parseFloat(s.bottom) >= 44; }"))
                     def check():
                         self.assertTrue(page.evaluate("() => document.documentElement.scrollWidth <= innerWidth"))
@@ -149,7 +150,7 @@ class DayStripTest(unittest.TestCase):
                         self.assertLess(page.evaluate('Math.max(window.strip_cls, window.strip_vitals_cls || 0)'), 0.1)
                         box = chip.bounding_box()
                         self.assertLessEqual(abs(box['x'] - original['x']), 1)
-                        self.assertLessEqual(abs(box['y'] - original['y']), 1)
+                        self.assertLessEqual(abs(box['y'] + page.evaluate('scrollY') - original['y']), 1)
                     if options.get('has_touch'):
                         days.last.tap()
                     else:
