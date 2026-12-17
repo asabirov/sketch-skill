@@ -36,7 +36,7 @@ class KitMotionTest(unittest.TestCase):
                             page.evaluate("document.fonts.ready")
                             self.assertGreaterEqual(page.get_by_role("link", name=link, exact=True).bounding_box()["height"], 44)
                             if second_line:
-                                self.assertTrue(page.get_by_text(second_line, exact=True).is_visible())
+                                self.assertTrue(page.get_by_role("table").get_by_text(second_line, exact=True).is_visible())
                             rows = page.get_by_role("table").get_by_role("row").filter(
                                 has=page.locator("td")
                             ).evaluate_all('''rows => rows.map(row => [...row.cells].map(cell => {
