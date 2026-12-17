@@ -105,8 +105,7 @@ class DayStripTest(unittest.TestCase):
         cls.server.server_close()
         cls.thread.join()
 
-    def test_strip_selection_and_recovery(self):
-        from playwright.sync_api import expect
+    def configurations(self):
         sizes = [(390, 844), (844, 390)]
         if os.environ.get("UI_FULL") == "1":
             sizes += [(820, 1180), (1180, 820), (1280, 800), (1920, 1080),
@@ -119,8 +118,12 @@ class DayStripTest(unittest.TestCase):
                 contexts.append((name, {key: value for key, value in self.playwright.devices[name].items() if key != "default_browser_type"}))
             for width, height in ((466, 678), (890, 626)):
                 contexts.append((f"iPhone Duo {width}", {"viewport": {"width": width, "height": height}, "device_scale_factor": 3, "is_mobile": True, "has_touch": True}))
+        return contexts
+
+    def test_strip_selection_and_recovery(self):
+        from playwright.sync_api import expect
         records = (("settings/audit-log/sketch.html", "log"), ("data/date-range-picker/sketch-day-strip.html", "day-strip-open"))
-        for name, options in contexts:
+        for name, options in self.configurations():
             for record, initial in records:
                 with self.subTest(device=name, record=record):
                     context = self.browser.new_context(**options, timezone_id="UTC", reduced_motion="reduce")
@@ -210,17 +213,13 @@ class DayStripTest(unittest.TestCase):
     def test_strip_open_states_and_touch_gestures(self):
         from datetime import datetime, timezone
         from playwright.sync_api import expect
-        sizes = [(390, 844), (844, 390)]
-        if os.environ.get("UI_FULL") == "1":
-            sizes += [(820, 1180), (1280, 800)]
         records = {
             "settings/audit-log/sketch.html": ("log", "personal", "day-chosen", "empty-day", "range-chosen", "empty"),
             "data/date-range-picker/sketch-day-strip.html": ("day-strip-open", "day-strip-day-set", "day-strip-empty-day", "day-strip-range-set"),
         }
-        for width, height in sizes:
+        for name, options in self.configurations():
             for record, states in records.items():
-                context = self.browser.new_context(viewport={"width": width, "height": height},
-                                                   has_touch=True, is_mobile=True, timezone_id="UTC", reduced_motion="reduce")
+                context = self.browser.new_context(**(options | {"has_touch": True}), timezone_id="UTC", reduced_motion="reduce")
                 if os.environ.get("WEB_VITALS_SCRIPT"):
                     context.add_init_script(path=os.environ["WEB_VITALS_SCRIPT"])
                     context.add_init_script("window.strip_vitals_cls = 0; addEventListener('DOMContentLoaded', () => webVitals.onCLS(metric => { window.strip_vitals_cls = metric.value; }, { reportAllChanges: true }));")
@@ -231,7 +230,7 @@ class DayStripTest(unittest.TestCase):
                     page.goto(self.address + record + "?state=" + state + "#" + state)
                     scroll = page.locator('section:not([hidden]) .sketch-day-strip-scroll')
                     page.wait_for_function("() => document.querySelector('section:not([hidden]) .sketch-day-strip').dataset.positioned")
-                    with self.subTest(width=width, state=state, check="initial view"):
+                    with self.subTest(device=name, state=state, check="initial view"):
                         self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
                         selected = scroll.locator('[aria-pressed="true"]')
                         self.assertTrue(selected.evaluate_all("es => es.every(e => { const r = e.getBoundingClientRect(), s = e.closest('.sketch-day-strip-scroll').getBoundingClientRect(); return r.left >= s.left - 1 && r.right <= s.right + 1; })"))
@@ -240,17 +239,17 @@ class DayStripTest(unittest.TestCase):
                             expect(icon).to_be_visible()
                         else:
                             expect(icon).to_be_hidden()
-                    with self.subTest(width=width, state=state, check="month"):
+                    with self.subTest(device=name, state=state, check="month"):
                         self.assertTrue(scroll.locator('.sketch-day-strip-months span').evaluate_all("es => es.some(e => { const r = e.getBoundingClientRect(), s = e.closest('.sketch-day-strip-scroll').getBoundingClientRect(); return r.left >= s.left && r.right <= s.right && r.width + 1 >= e.scrollWidth; })"))
                     if record.startswith('settings'):
-                        with self.subTest(width=width, state=state, check="filters"):
+                        with self.subTest(device=name, state=state, check="filters"):
                             row = page.locator('section:not([hidden]) .log_filters')
                             self.assertEqual(row.evaluate("e => e.offsetHeight - e.clientHeight"), 0)
                             self.assertEqual(row.evaluate("e => e.offsetWidth - e.clientWidth"), 0)
                         if state in ('log', 'personal'):
-                            with self.subTest(width=width, state=state, check="recent bars"):
+                            with self.subTest(device=name, state=state, check="recent bars"):
                                 self.assertTrue(scroll.locator('.sketch-day-strip-bar').evaluate_all("es => es.some(e => { const r = e.getBoundingClientRect(), s = e.closest('.sketch-day-strip-scroll').getBoundingClientRect(); return r.left >= s.left && r.right <= s.right; })"))
-                with self.subTest(width=width, record=record, check="touch scroll and hold"):
+                with self.subTest(device=name, record=record, check="touch scroll and hold"):
                     page.goto(self.address + record + "?gesture=scroll#" + states[0])
                     page.wait_for_function("() => document.querySelector('section:not([hidden]) .sketch-day-strip').dataset.positioned")
                     scroll = page.locator('section:not([hidden]) .sketch-day-strip-scroll')
