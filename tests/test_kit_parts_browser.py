@@ -115,7 +115,7 @@ class DayStripTest(unittest.TestCase):
         contexts = [(str(size), {"viewport": dict(zip(("width", "height"), size))}) for size in sizes]
         if os.environ.get("UI_FULL") == "1":
             for name in ("Galaxy Z Fold 7", "Galaxy Z Fold 7 Cover", "Galaxy Z Flip 7", "Galaxy Z Flip 7 Cover"):
-                contexts.append((name, self.playwright.devices[name]))
+                contexts.append((name, {key: value for key, value in self.playwright.devices[name].items() if key != "default_browser_type"}))
             for width, height in ((466, 678), (890, 626)):
                 contexts.append((f"iPhone Duo {width}", {"viewport": {"width": width, "height": height}, "device_scale_factor": 3, "is_mobile": True, "has_touch": True}))
         records = (("settings/audit-log/sketch.html", "log"), ("data/date-range-picker/sketch-day-strip.html", "day-strip-open"))
