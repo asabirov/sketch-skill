@@ -2,6 +2,7 @@
 
 Captured: 2026-11-25, recorded by an agent
 Best for: a report that splits the money in and the money out of a range into their largest parts, with each part's share of the total.
+Platforms: all
 Row opens: the transactions of that part, with the same range and direction.
 Patterns: none
 Related: `analytics/flow-chart` shows the same parts as bands. `analytics/time-chart` shows the totals by period. `analytics/report-controls` sets the range.

@@ -2,6 +2,7 @@
 
 Captured: 2026-12-01, recorded by an agent
 Best for: a long table of money records, where a person first wants the totals of the rows on show, and sometimes wants to see them as charts without leaving the table.
+Platforms: all
 Row opens: no rows. The table below the summary is `data/table-cell-edit`.
 Patterns: data/filter-bar; data/table-cell-edit
 Related: `analytics/time-chart` is a full chart over time, and its variation level-line is a general line chart. `analytics/summary-card` shows one total on an overview page.

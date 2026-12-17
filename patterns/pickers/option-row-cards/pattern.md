@@ -2,6 +2,7 @@
 
 Captured: 2026-12-01, recorded by an agent
 Best for: a page where a person chooses one of a few ways to do a task, and each way opens its own screen.
+Platforms: all
 Row opens: on the screen of that choice. The whole row is one link.
 Patterns: data/new-item#form
 Related: `pickers/method-choice` uses these rows below an open card. `data/new-item#steps` has a row of the same form that opens in place, with a chevron that points down. `onboarding/path-choice-cards` shows 2 large cards side by side for a first choice. `navigation/action-row` is a row of buttons, not of cards.

@@ -2,6 +2,7 @@
 
 Captured: 2026-12-04, recorded by an agent
 Best for: a person adds, replaces, crops or removes the photo that stands for them in a product.
+Platforms: all
 Row opens: no rows.
 Layer: part
 Patterns: none

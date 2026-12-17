@@ -2,6 +2,7 @@
 
 Captured: 2026-12-02, recorded by an agent
 Best for: a daily count over many weeks, such as activity, contributions or sales, in a grid that is wider than the screen. The reader cares most about the newest days, and goes back in time by scrolling sideways.
+Platforms: all
 Row opens: nowhere. A click, a tap, Enter or Space on a day does nothing. A hint with the date and the count of a day shows while the pointer is on the day or while the day has keyboard focus. The cells open no page.
 Patterns: none
 Related: `data/table-pager` pages a long list, but this grid scrolls. `analytics/range-brush` sets a range of a chart with a drag. This grid has no range.

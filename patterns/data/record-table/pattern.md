@@ -2,6 +2,7 @@
 
 Captured: 2026-12-01, recorded by an agent
 Best for: a money product where a business has a few accounts, and a person checks the balance of each, moves money between them, and sets rules that move money on a schedule.
+Platforms: all
 Row opens: on the record's own page, as `data/record-page` shows.
 Patterns: none
 Related: `analytics/account-list` is the short list of accounts on an overview page. `data/new-item` is the form behind Transfer funds, in its variation form. `pickers/rule-start-dialog` is the dialog behind Create rule. `analytics/usage-overview` is the page of a credit line. `pickers/option-row-cards` has the same icon in a round wash.

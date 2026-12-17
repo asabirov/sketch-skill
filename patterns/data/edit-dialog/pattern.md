@@ -2,6 +2,7 @@
 
 Captured: 2026-12-02, recorded by an agent from the records of `settings/fact-rows`, `settings/rule-list` and `data/list-with-pane`. The agent read no new page.
 Best for: a small window that changes one value, with one field, Cancel, Save and one error line.
+Platforms: all
 Row opens: no rows. The Edit button of one value opens the window over the page.
 Patterns: none
 Related: `settings/fact-rows` and `settings/rule-list` open this window from a row. `data/new-item` is a form with more than one field, for a new record.

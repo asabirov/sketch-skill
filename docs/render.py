@@ -112,11 +112,12 @@ def template_rows(folder):
         text = page.read_text()
         category, name = re.search(r"<title>(.*?): (.*?)</title>", text).groups()
         best_for = re.match(r"<!-- Best for: (.*?) -->", text).group(1)
+        platform = re.search(r"<!-- Platforms: (.*?) -->", text).group(1)
         path = f"{folder.name}/{page.parent.name}"
         rows.append(
             "<tr>\n"
             f'<td width="460"><a href="templates/{path}.png"><img src="templates/{path}.png" width="440" alt="{category}: {name}"></a></td>\n'
-            f'<td><b>{name}</b><br>{best_for}<br><a href="../templates/{path}/sketch.html"><code>templates/{path}/sketch.html</code></a></td>\n'
+            f'<td><b>{name}</b><br>{best_for}<br>Platforms: {platform}<br><a href="../templates/{path}/sketch.html"><code>templates/{path}/sketch.html</code></a></td>\n'
             "</tr>"
         )
     return rows

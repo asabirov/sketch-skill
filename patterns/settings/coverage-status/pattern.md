@@ -2,6 +2,7 @@
 
 Captured: 2026-12-01, recorded by an agent
 Best for: a product that keeps the money of a customer under a protection limit, where the customer checks how much of the balance is protected and what to do with the part above the limit.
+Platforms: all
 Row opens: no rows.
 Patterns: none
 Related: `analytics/balance-card` shows the balance and its change over time. This page shows the balance against one limit. `settings/settings` is the settings page that holds this page.

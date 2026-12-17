@@ -2,6 +2,7 @@
 
 Captured: 2026-12-01, recorded by an agent
 Best for: a business tool where an admin keeps one short list of labels that the team chooses from, such as categories, tags or cost centres, and decides in which parts of the product each label shows.
+Platforms: all
 Row opens: in place. The edit button opens the label in a small window over the table. The agent chose it, because the capture did not press the button.
 Patterns: none
 Related: `settings/settings` is the settings page with the side list that holds this page. `settings/members-list` is a table of people with a role in each row. This table holds labels, and each column is a place where the label shows. `onboarding/feature-banner` is a box that presents one feature with its own action, and the offer box of this page is such a box with a "Dismiss" button.

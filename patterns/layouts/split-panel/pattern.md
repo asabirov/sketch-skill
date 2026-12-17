@@ -2,6 +2,7 @@
 
 Captured: 2026-12-04, recorded by an agent, from the app of `prototypes/communication/channels`. An agent split the frame of the channel view into this pattern.
 Best for: a product where a person reads one main column and opens a panel beside it for one record, and a drag on the line between them sets the width of the panel.
+Platforms: all
 Row opens: no rows. The panel opens and closes in place, and the main column keeps its scroll position.
 Patterns: communication/thread-panel
 Related: `layouts/app-frame` is the frame of a whole product with sections.

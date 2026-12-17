@@ -2,6 +2,7 @@
 
 Captured: 2026-12-01, recorded by an agent
 Best for: a visitor of a public product page reads 4 to 6 short benefits of a service before the long sections.
+Platforms: web
 Row opens: no rows. The grid holds benefits, and it holds no records and no links.
 Patterns: none
 Related: `data/fact-cards` shows facts of a record in an app. `marketing/feature-card-grid` is a grid with pictures. `marketing/alternating-feature-bands` follows this grid with the long sections.

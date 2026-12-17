@@ -2,6 +2,7 @@
 
 Captured: 2026-12-01, recorded by an agent
 Best for: a product that holds money or private data, where a signed-in person adds a passkey of this device or of a phone, so that the next sign-in needs no password and no code.
+Platforms: all
 Row opens: no rows. A passkey has its action at the end of its row, and the row does not open.
 Patterns: settings/sign-in-methods
 Related: `account/passkey-sign-in` is the sign-in with the new passkey. `account/step-up-check` is the check before a risky change.

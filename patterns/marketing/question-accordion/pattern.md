@@ -2,6 +2,7 @@
 
 Captured: 2026-12-01, recorded by an agent
 Best for: a visitor reads a list of 6 to 15 questions and opens only the answers that the visitor needs.
+Platforms: web
 Row opens: in place. A question opens its answer below it.
 Patterns: none
 Related: `marketing/pricing-feature-matrix` opens groups of table rows in the same way. `communication/channels` opens levels of a tree. `data/fact-cards` shows short facts with no control.

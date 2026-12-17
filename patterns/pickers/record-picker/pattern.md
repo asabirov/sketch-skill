@@ -2,6 +2,7 @@
 
 Captured: 2026-11-20, recorded by an agent
 Best for: a task where a person chooses records from a long set. The variation page chooses one record with a search field on a full page. The variation sheet-many chooses many records with checkboxes, in a sheet on a phone and in a dialog from 600 px.
+Platforms: all
 Row opens: no rows. A row is a choice, and it does not open its record. Each variation says what follows the choice.
 Patterns: navigation/bottom-sheet
 Related: `navigation/bottom-sheet#browse` is a sheet that browses records, with one action on each row. `pickers/method-choice` is a choice between a few ways to do a task.

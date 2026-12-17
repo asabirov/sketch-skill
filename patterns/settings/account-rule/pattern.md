@@ -2,6 +2,7 @@
 
 Captured: 2026-12-01, recorded by an agent
 Best for: a product with a few safety rules for the whole account, where an admin sees for each rule if it is on, what it does now, and changes it with care.
+Platforms: all
 Row opens: no rows.
 Patterns: none
 Related: `settings/settings` is the settings page with the side list that holds this page. `settings/notification-settings` is a page of many small switches. A rule on this page changes what the account allows, so it has a sentence, a status and a question before it goes off. `settings/sign-in-methods` is a page of the same form for the sign-in of one person.

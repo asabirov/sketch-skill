@@ -2,6 +2,7 @@
 
 Captured: 2026-11-25, recorded by an agent
 Best for: a card on an overview page that compares the money in a few accounts, pots or wallets, and opens one of them.
+Platforms: all
 Row opens: on the record's own page. A row opens the page of that account.
 Patterns: none
 Related: `analytics/summary-card` shows one key number of one part of the product. `analytics/balance-card` shows the total of all accounts and how it moved.

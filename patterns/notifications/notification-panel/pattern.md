@@ -2,6 +2,7 @@
 
 Captured: 2026-12-02, recorded by an agent
 Best for: a product where events of a person's own work arrive while the person does a different job: a mention, a request, an approval or a finished job. The person sees at once that an event came, reads the newest events without a change of page, and goes to the record of one event.
+Platforms: all
 Row opens: on the record's own page. The source shows no row that opens, so this value is the choice of the designer.
 Layer: region
 Contains: toast of a new notification (optional). It has no pattern of its own. This record owns its words, its place and its time.

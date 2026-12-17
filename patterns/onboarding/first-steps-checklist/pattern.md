@@ -2,6 +2,7 @@
 
 Captured: 2026-12-05, recorded by an agent
 Best for: the first tasks a new workspace does inside the app, where a card in the sidebar lists a few steps that each open in their own dialog, and the card counts what is done until the workspace is set up.
+Platforms: all
 Row opens: no rows. Each task is one button, and the first task opens its own dialog over the card.
 Patterns: layouts/app-frame; navigation/side-list; navigation/top-bar
 Related: `account/live-preview-signup` collects the sign-up details and takes the first steps, and `account/email-code-signup` signs in and creates the workspace that these steps continue. `onboarding/workspace-setup-steps` does the setup steps before the app, and this card continues the setup inside the app. `onboarding/setup-steps-card` lists steps that wait for a provider over days or weeks.

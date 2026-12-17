@@ -2,6 +2,7 @@
 
 Captured: 2026-12-01, recorded by an agent
 Best for: a long list of payments, where a person narrows the list by date, by words or by amount, and sometimes by a less common field.
+Platforms: all
 Row opens: no rows.
 Patterns: data/table-cell-edit
 Related: `analytics/report-controls` sets one range and one direction for a whole report. `analytics/range-brush` sets a range on a chart. `data/table-view-menus` saves a set of filters as a view.

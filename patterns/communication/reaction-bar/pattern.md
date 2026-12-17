@@ -2,6 +2,7 @@
 
 Captured: 2026-11-20, recorded by an agent. An agent split this part from the library record on 2026-12-01.
 Best for: a product where a member answers a post or a comment with one mark, and sees which marks other members gave, without a new comment.
+Platforms: all
 Row opens: no rows. A reaction changes its chip in place, and the picker opens at its button.
 Patterns: communication/reply-tree
 Related: `communication/discussions` draws a reaction picker on the page of a post. `communication/vote-control` gives one kind of mark and sorts the comments by it.
