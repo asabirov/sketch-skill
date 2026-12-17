@@ -420,7 +420,7 @@
     const chip = root.querySelector('[data-clear]'), close = chip.querySelector('[data-icon]');
     const formatter = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
     const label = at => formatter.format(new Date(days[at].date));
-    const short = at => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(days[at].date));
+    const short = at => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(days[at].date));
     const most = Math.max(1, ...days.map(day => day.count));
     const buttons = days.map((day, at) => {
       const button = Object.assign(document.createElement('button'), { type: 'button', className: 'sketch-day-strip-day' });

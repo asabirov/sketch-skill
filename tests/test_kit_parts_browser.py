@@ -161,6 +161,7 @@ class DayStripTest(unittest.TestCase):
                     check()
                     page.keyboard.press('Escape')
                     check()
+                    expect(chip).to_contain_text(days.first.get_attribute('data-day')[:4])
                     expect(page.locator('section:not([hidden]) .sketch-day-strip-day[aria-pressed="true"]')).to_have_count(2)
                     page.get_by_role('button', name='Show all days.', exact=False).click()
                     check()
