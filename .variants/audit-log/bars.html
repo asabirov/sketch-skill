@@ -1,0 +1,217 @@
+<!doctype html>
+<!--
+Variant A for the audit-log follow-up of issue 121: a strip of bars, a drawn frame on the chosen day, and one chip that goes back to all days.
+The page starts from patterns/settings/audit-log and keeps its title and its list.
+The addresses #all, #day, #empty-day and #range are still frames. A click, a drag, Shift with a click and the arrow keys work in each of them.
+No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Activity log: bars with a frame</title>
+<link rel="stylesheet" href="../../assets/sketch.css">
+<style>
+/* The row keeps its height, so the chip moves no part when it shows. */
+[data-sketch] .log_controls { flex-wrap: nowrap; min-height: 44px; }
+[data-sketch] .log_span { width: auto; }
+/* The room above the strip holds the tip of a day, so the tip does not cover the range menu or the chip. */
+[data-sketch] .log_strip_box { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; min-width: 0; padding-top: 16px; }
+/* After a click with a mouse, the tip of a day goes when the pointer goes. With the keyboard, the tip stays with the focus. */
+[data-sketch] .sketch-tooltip-anchor:focus-within:not(:hover):not(:has(:focus-visible)) .sketch-tooltip { visibility: hidden; }
+[data-sketch] .log_strip { display: flex; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+[data-sketch] .log_strip > .sketch-tooltip-anchor { flex: 1 1 0; min-width: 0; }
+/* A day is a column that takes the click. */
+[data-sketch] .log_day { flex: 1; display: grid; grid-template-rows: 56px auto; justify-items: center; align-items: end; gap: 6px; min-width: 0; padding: 10px 0 6px; border: 0; border-radius: 0; background: none; font-size: 13px; white-space: nowrap; cursor: pointer; }
+[data-sketch] .log_bar { width: min(12px, 50%); height: calc(var(--count) / var(--most) * 56px); background: var(--sketch-ink); border-radius: 2px 2px 0 0; }
+[data-sketch] .log_day:hover { background: var(--sketch-wash); }
+[data-sketch] .log_day:focus-visible { outline-offset: -2px; }
+/* The frame goes around the chosen day, or around the whole range. It is drawn inside the column, so it moves no part, and the bar inside it stays as it is. */
+[data-sketch] .log_day[aria-pressed="true"] { font-weight: 600; box-shadow: inset 0 2px var(--sketch-ink), inset 0 -2px var(--sketch-ink), inset var(--log-first, 0) 0 var(--sketch-ink), inset var(--log-last, 0) 0 var(--sketch-ink); }
+[data-sketch] .log_day[data-first] { --log-first: 2px; border-top-left-radius: 6px; border-bottom-left-radius: 4px; }
+[data-sketch] .log_day[data-last] { --log-last: -2px; border-top-right-radius: 4px; border-bottom-right-radius: 7px; }
+/* Each month name starts below the first day of its month. */
+[data-sketch] .log_months { display: grid; font-size: 13px; color: var(--sketch-muted); }
+[data-sketch] .log_list { display: grid; gap: 16px; }
+[data-sketch] .log_list section { display: grid; gap: 4px; }
+[data-sketch] .log_group { display: flex; align-items: center; gap: 20px; margin: 0; font-size: 16px; }
+[data-sketch] .log_group::before { content: ""; flex: none; width: 5px; height: 5px; margin-left: 4px; border-radius: 50%; background: var(--sketch-muted); }
+[data-sketch] .log_rows { margin-left: 6px; padding-left: 20px; border-left: 1px solid var(--sketch-wash); }
+[data-sketch] .log_rows > li { flex-wrap: nowrap; gap: 12px; min-height: 44px; }
+[data-sketch] .log_rows > li > span:not([class]) { flex: 1; min-width: 0; }
+[data-sketch] .log_none { display: grid; gap: 8px; justify-items: center; padding: 32px 0; text-align: center; }
+[data-sketch] .log_none > * { margin: 0; }
+/* The 2 buttons have one width, below the line that names them. */
+[data-sketch] .log_none > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: min(340px, 100%); padding-top: 16px; }
+[data-sketch] .log_none > div > p { grid-column: 1 / -1; margin: 0; }
+/* Below 1000 px, a strip of 30 days names only each Monday. */
+@media (max-width: 999px) { [data-sketch] .log_strip[data-span="30"] .log_minor { visibility: hidden; } }
+</style>
+<body data-sketch>
+<main class="sketch-main">
+  <h1>Activity log</h1>
+  <div class="sketch-row log_controls">
+    <select class="sketch-input log_span" aria-label="Days shown" data-span><option value="7">Last 7 days</option><option value="14" selected>Last 14 days</option><option value="30">Last 30 days</option></select>
+    <button type="button" class="sketch-chip soft" data-all hidden><span></span><i data-icon="close"></i></button>
+  </div>
+  <div class="log_strip_box">
+    <div class="log_strip" role="group" aria-label="Actions on each day. Choose one day or a range of days." data-strip></div>
+    <div class="log_months" aria-hidden="true" data-months></div>
+  </div>
+  <div class="log_list" aria-live="polite" data-list></div>
+</main>
+<script src="../../assets/sketch.js"></script>
+<script>
+  const DAY_MS = 86400000, SAMPLE_DAY = Date.UTC(2026, 11, 16);
+  const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  // One count for each of the last 30 days. The last count is the sample day, 16 December 2026.
+  const COUNTS = [2, 0, 3, 1, 0, 0, 1, 4, 0, 2, 1, 0, 0, 3, 1, 0, 4, 1, 1, 0, 2, 0, 0, 0, 1, 0, 0, 2, 2, 0];
+  const PEOPLE = ['Ines Okafor', 'Tom Reyes'];
+  const ACTIONS = [['check', 'approved the order of Pine Street Cafe'], ['edit', 'changed the price list of Pine Street Cafe'], ['plus', 'created an invoice for Lakeside Books'], ['user', 'invited a member with the role Bookkeeper'], ['check', 'approved the order of Oakline Dental'], ['edit', 'changed the address of Oakline Dental']];
+  const days = COUNTS.map((count, at) => ({ at, count, date: new Date(SAMPLE_DAY - (COUNTS.length - 1 - at) * DAY_MS) }));
+  const LAST = days.length - 1;
+  const day_words = day => `${WEEKDAYS[day.date.getUTCDay()]} ${day.date.getUTCDate()} ${MONTHS[day.date.getUTCMonth()].slice(0, 3)}`;
+  const count_words = count => count ? `${count} ${count === 1 ? 'action' : 'actions'}` : 'no actions';
+
+  // The choices of the person. choice.from and choice.to are the 2 end days of the range, and choice.anchor is the day that the range grows from.
+  const choice = { span: 14, from: null, to: null, anchor: null };
+  const presets = { all: [null, null], day: [27, 27], 'empty-day': [22, 22], range: [20, 24] };
+  const state_of_choice = () => choice.from === null ? 'all' : choice.from !== choice.to ? 'range' : days[choice.from].count ? 'day' : 'empty-day';
+  const first_shown = () => days.length - choice.span;
+  const date_words = day => `${day.date.getUTCDate()} ${MONTHS[day.date.getUTCMonth()].slice(0, 3)}`;
+  // The chip names one day as "Wed 9 Dec", and a range as "7 – 11 Dec" or "30 Nov – 2 Dec".
+  function range_words() {
+    const from = days[choice.from], to = days[choice.to];
+    if (from === to) return day_words(from);
+    return `${from.date.getUTCMonth() === to.date.getUTCMonth() ? from.date.getUTCDate() : date_words(from)} – ${date_words(to)}`;
+  }
+  function pick(at, extend) {
+    if (!extend || choice.anchor === null) choice.anchor = at;
+    [choice.from, choice.to] = [Math.min(choice.anchor, at), Math.max(choice.anchor, at)];
+  }
+  function clear_days() { choice.from = choice.to = choice.anchor = null; }
+
+  const strip = document.querySelector('[data-strip]'), months = document.querySelector('[data-months]');
+  const chip = document.querySelector('[data-all]'), list = document.querySelector('[data-list]'), span = document.querySelector('[data-span]');
+  const day_button = at => strip.querySelector(`[data-at="${at}"]`);
+
+  function draw_strip() {
+    const shown = days.slice(first_shown()), most = Math.max(...shown.map(day => day.count));
+    strip.dataset.span = choice.span;
+    strip.innerHTML = shown.map((day, place) => {
+      const figure = day.count ? `<i class="log_bar" style="--count:${day.count};--most:${most}"></i>` : '<i class="sketch-dot hollow"></i>';
+      const edge = place < shown.length / 4 ? ' start' : place >= shown.length * 3 / 4 ? ' end' : '';
+      const minor = day.date.getUTCDay() === 1 ? '' : ' class="log_minor"';
+      return `<span class="sketch-tooltip-anchor"><button type="button" class="log_day" data-at="${day.at}" aria-label="${day_words(day)}, ${count_words(day.count)}">${figure}<span${minor}>${day.date.getUTCDate()}</span></button><span class="sketch-tooltip${edge}" aria-hidden="true">${day_words(day)}: ${count_words(day.count)}</span></span>`;
+    }).join('');
+    const names = [];
+    shown.forEach(day => {
+      const name = MONTHS[day.date.getUTCMonth()];
+      if (names.at(-1)?.name === name) names.at(-1).days++; else names.push({ name, days: 1, year: day.date.getUTCFullYear() });
+    });
+    months.style.gridTemplateColumns = names.map(month => `${month.days}fr`).join(' ');
+    months.innerHTML = names.map((month, place) => `<span>${month.name}${place ? '' : ` ${month.year}`}</span>`).join('');
+  }
+
+  function rows_html(day) {
+    return Array.from({ length: day.count }, (_, row) => {
+      const seed = day.at * 5 + row * 7, [icon, words] = ACTIONS[seed % ACTIONS.length], minutes = 1040 - row * 97 - day.at * 37 % 180;
+      const time = `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+      return `<li><span class="sketch-disc"><i data-icon="${icon}"></i></span><span>${PEOPLE[seed % PEOPLE.length]} ${words}</span><time class="sketch-muted">${time}</time></li>`;
+    }).join('');
+  }
+  // An empty day says why the list is empty. Its next step is the nearest day with actions, before it and after it.
+  function empty_html(from, to) {
+    const before = days.slice(first_shown(), from).findLast(day => day.count), after = days.slice(to + 1).find(day => day.count);
+    const go = (day, words) => day ? `<button type="button" class="sketch-button secondary" data-go="${day.at}">${words}</button>` : '';
+    const one_day = from === to;
+    return `<div class="log_none"><h2>No actions ${one_day ? `on ${day_words(days[from])}` : `from ${day_words(days[from])} to ${day_words(days[to])}`}</h2>
+      <p>Nobody in the company made a change on ${one_day ? 'this day' : 'these days'}.</p>
+      <div><p>Nearest days with actions</p>${go(before, `<i data-icon="arrow-left"></i>${before && day_words(before)}`)}${go(after, `${after && day_words(after)}<i data-icon="arrow-right"></i>`)}</div></div>`;
+  }
+
+  // focus_at is the day that takes the Tab key.
+  let focus_at = LAST;
+  function show() {
+    const chosen = choice.from !== null;
+    focus_at = Math.max(chosen ? choice.to : focus_at, first_shown());
+    strip.querySelectorAll('.log_day').forEach(button => {
+      const at = Number(button.dataset.at), inside = chosen && at >= choice.from && at <= choice.to;
+      button.setAttribute('aria-pressed', inside);
+      button.toggleAttribute('data-first', inside && at === choice.from);
+      button.toggleAttribute('data-last', inside && at === choice.to);
+      button.tabIndex = at === focus_at ? 0 : -1;
+    });
+    chip.hidden = !chosen;
+    if (chosen) { chip.firstElementChild.textContent = range_words(); chip.setAttribute('aria-label', `${range_words()}. Show all days.`); }
+    const [from, to] = chosen ? [choice.from, choice.to] : [first_shown(), LAST];
+    const busy = days.slice(from, to + 1).filter(day => day.count).reverse();
+    list.innerHTML = busy.length ? busy.map(day => `<section><h2 class="log_group">${day_words(day)}</h2><ul class="sketch-list log_rows">${rows_html(day)}</ul></section>`).join('') : empty_html(from, to);
+    initSketch();
+    if (location.hash.slice(1) !== state_of_choice()) history.replaceState(null, '', `#${state_of_choice()}`);
+  }
+  function show_address() {
+    const preset = presets[location.hash.slice(1)];
+    if (preset && location.hash.slice(1) !== state_of_choice()) [choice.from, choice.to, choice.anchor] = [...preset, preset[0]];
+    show();
+  }
+
+  // A press chooses one day at once. With Shift, or in a drag, the range goes from the day of the first press to this day.
+  let drag_at = null;
+  strip.addEventListener('pointerdown', event => {
+    const day = event.target.closest('.log_day');
+    if (!day || event.button) return;
+    drag_at = Number(day.dataset.at);
+    pick(drag_at, event.shiftKey);
+    show();
+  });
+  strip.addEventListener('pointermove', event => {
+    const day = drag_at !== null && document.elementFromPoint(event.clientX, event.clientY)?.closest('.log_day');
+    if (!day || Number(day.dataset.at) === drag_at) return;
+    drag_at = Number(day.dataset.at);
+    pick(drag_at, true);
+    show();
+  });
+  addEventListener('pointerup', () => { drag_at = null; });
+  addEventListener('pointercancel', () => { drag_at = null; });
+  // Enter and Space on a day send a click with no pointer. A pointer click is already done in pointerdown.
+  strip.addEventListener('click', event => {
+    const day = event.target.closest('.log_day');
+    if (day && event.detail === 0) { pick(Number(day.dataset.at), false); show(); }
+  });
+  strip.addEventListener('keydown', event => {
+    const day = event.target.closest('.log_day');
+    if (!day) return;
+    const at = Number(day.dataset.at), next = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: first_shown(), End: LAST }[event.key];
+    if (next === undefined || next < first_shown() || next > LAST) return;
+    event.preventDefault();
+    if (event.shiftKey && event.key.startsWith('Arrow')) {
+      // Shift with an arrow key makes the range longer from its other end. A day outside the range starts a new range.
+      choice.anchor = choice.from === null ? at : at === choice.to ? choice.from : at === choice.from ? choice.to : at;
+      pick(next, true);
+      show();
+    }
+    day.tabIndex = -1;
+    focus_at = next;
+    day_button(next).tabIndex = 0;
+    day_button(next).focus();
+  });
+  chip.addEventListener('click', () => { clear_days(); show(); day_button(focus_at).focus(); });
+  list.addEventListener('click', event => {
+    const go = event.target.closest('[data-go]');
+    if (!go) return;
+    pick(Number(go.dataset.go), false);
+    show();
+    day_button(choice.to).focus();
+  });
+  span.addEventListener('change', () => {
+    choice.span = Number(span.value);
+    if (choice.from !== null && choice.from < first_shown()) clear_days();
+    draw_strip();
+    show();
+  });
+  addEventListener('hashchange', show_address);
+
+  draw_strip();
+  show_address();
+</script>
