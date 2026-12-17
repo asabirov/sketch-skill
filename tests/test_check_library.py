@@ -813,6 +813,23 @@ class SymlinkScanTests(unittest.TestCase):
             self.assertNotIn("Source line", findings)
             self.assertNotIn("web address", findings)
 
+    def test_reports_a_directory_replaced_by_a_regular_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            base = pathlib.Path(directory)
+            repo = base / "repo"
+            (repo / "patterns" / "data").mkdir(parents=True)
+            (repo / "patterns" / "data" / "awaycat").write_text("not a directory\n", encoding="utf-8")
+            real_scandir = os.scandir
+
+            def lie(fd):
+                return _LyingScandir(real_scandir(fd), "awaycat", True)
+
+            with unittest.mock.patch.object(os, "scandir", side_effect=lie):
+                findings = self.module.check_tree(repo / "patterns")
+            self.assertIn("patterns/data/awaycat: cannot be opened", findings)
+            self.assertNotIn("Source line", findings)
+            self.assertNotIn("web address", findings)
+
     def test_does_not_read_a_file_replaced_by_an_outside_link(self):
         with tempfile.TemporaryDirectory() as directory:
             base = pathlib.Path(directory)
@@ -825,15 +842,42 @@ class SymlinkScanTests(unittest.TestCase):
             os.chmod(target, 0)
             (repo / "patterns" / "away.md").symlink_to(target)
             real_scandir = os.scandir
+            real_open = os.open
+            target_id = (os.stat(target).st_dev, os.stat(target).st_ino)
 
             def lie(fd):
                 return _LyingScandir(real_scandir(fd), "away.md", False)
 
-            with unittest.mock.patch.object(os, "scandir", side_effect=lie):
+            def guard(path, flags, *args, **kwargs):
+                try:
+                    fd = real_open(path, flags, *args, **kwargs)
+                except OSError:
+                    raise
+                try:
+                    info = os.fstat(fd)
+                except OSError:
+                    return fd
+                if (info.st_dev, info.st_ino) == target_id:
+                    self.fail("the checker opened the link target")
+                return fd
+
+            with unittest.mock.patch.object(os, "scandir", side_effect=lie), \
+                    unittest.mock.patch.object(os, "open", side_effect=guard):
                 findings = self.module.check_tree(repo / "patterns")
-            self.assertIn("patterns/away.md: invalid encoding", findings)
+            self.assertIn("patterns/away.md: a symbolic link outside the repository", findings)
             self.assertNotIn("Source line", findings)
             self.assertNotIn("web address", findings)
+
+    def test_reports_an_unreadable_documentation_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo = pathlib.Path(directory)
+            (repo / "patterns").mkdir(parents=True)
+            (repo / "docs").mkdir()
+            library = repo / "docs" / "library.md"
+            library.write_text("Patterns: data/sheet\n", encoding="utf-8")
+            os.chmod(library, 0)
+            findings = self.module.check_names(repo / "patterns")
+        self.assertIn("docs/library.md: cannot be opened", findings)
 
 
 if __name__ == "__main__":

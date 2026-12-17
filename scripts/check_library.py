@@ -14,6 +14,7 @@ import json
 import os
 import pathlib
 import re
+import stat
 import sys
 
 
@@ -583,8 +584,9 @@ class Entry:
     """One file or directory under a walked root.
 
     A file carries its decoded text, read during the walk while its parent
-    directory descriptor was open. bad is True when the text was not read or
-    not decoded.
+    directory descriptor was open. bad is True when the text is not valid
+    UTF-8. A file that fails to open is not added; its finding is reported
+    by the walker.
     """
 
     __slots__ = ("name", "rel", "is_dir", "text", "bad")
@@ -609,7 +611,7 @@ class Walker:
     The folder is opened relative to the repository descriptor with O_NOFOLLOW,
     so a scan cannot leave the repository. Each directory descriptor is closed
     when its subtree is done, so the open count stays bounded by the depth. A
-    directory that fails to open is a finding, never a silent skip.
+    directory or a file that fails to open is a finding, never a silent skip.
     """
 
     def __init__(self, repository, folder_rel):
@@ -646,10 +648,7 @@ class Walker:
                 dir_fd=parent_fd,
             )
         except OSError as problem:
-            if problem.errno in (errno.ELOOP, errno.ENOTDIR):
-                self._report_link(rel)
-            else:
-                self.findings.append(f"{rel}: cannot be opened")
+            self._report_open_failure(rel, problem, parent_fd, name)
             return None
 
     def _walk(self, fd, rel):
@@ -667,19 +666,35 @@ class Walker:
                     self._walk(child_fd, child_rel)
                     os.close(child_fd)
                 elif child.is_file(follow_symlinks=False):
-                    text, bad = self._read_file(fd, child.name)
+                    text, bad, unreadable = self._read_file(fd, child.name, child_rel)
+                    if unreadable:
+                        continue
                     self.entries.append(Entry(child.name, child_rel, False, text, bad))
 
-    def _read_file(self, parent_fd, name):
+    def _read_file(self, parent_fd, name, rel):
         try:
             fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=parent_fd)
-        except OSError:
-            return None, True
+        except OSError as problem:
+            self._report_open_failure(rel, problem, parent_fd, name)
+            return None, False, True
         try:
             with os.fdopen(fd, encoding="utf-8") as stream:
-                return stream.read(), False
+                return stream.read(), False, False
         except UnicodeDecodeError:
-            return None, True
+            return None, True, False
+
+    def _is_symlink(self, parent_fd, name):
+        try:
+            info = os.stat(name, dir_fd=parent_fd, follow_symlinks=False)
+        except OSError:
+            return False
+        return stat.S_ISLNK(info.st_mode)
+
+    def _report_open_failure(self, rel, problem, parent_fd, name):
+        if problem.errno in (errno.ELOOP, errno.ENOTDIR) and self._is_symlink(parent_fd, name):
+            self._report_link(rel)
+            return
+        self.findings.append(f"{rel}: cannot be opened")
 
     def _report_link(self, rel):
         try:
