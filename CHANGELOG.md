@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.34.0 — 2026-12-17
+
+### Added
+
+- **Platforms of each record.** Each pattern, template and prototype now says which platforms it fits: a mobile app, a desktop app, the web or all of them. The library lists show the platforms next to each record, and the library check refuses a record with no platforms or an unknown value. ([issue](https://github.com/asabirov/sketch-skill/issues/136), [PR](https://github.com/asabirov/sketch-skill/pull/137))
+- **Template proposals.** You can now propose a whole template from your capture repository, the same way as a pattern or a prototype. A template proposal waits until each pattern proposal that it lists is shipped or closed. ([issue](https://github.com/asabirov/sketch-skill/issues/134), [PR](https://github.com/asabirov/sketch-skill/pull/135))
+
+### Fixed
+
+- **Kit part comments and safe library scans.** Each shared part of the sketch kit has its short comment again, and the library check never reads a file outside the repository through a link. ([issue](https://github.com/asabirov/sketch-skill/issues/121), [PR](https://github.com/asabirov/sketch-skill/pull/130))
+
 ## 0.33.0 — 2026-12-16
 
 ### Migration
