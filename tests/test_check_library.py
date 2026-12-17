@@ -6,6 +6,7 @@ import os
 import pathlib
 import tempfile
 import unittest
+import unittest.mock
 
 
 SCRIPT = pathlib.Path(__file__).parents[1] / "scripts" / "check_library.py"
@@ -16,6 +17,49 @@ def load_module():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+class _FakeDirEntry:
+    """A directory entry that reports a link as a directory or a file."""
+
+    def __init__(self, name, is_dir):
+        self.name = name
+        self._is_dir = is_dir
+
+    def is_dir(self, follow_symlinks=True):
+        return self._is_dir
+
+    def is_file(self, follow_symlinks=True):
+        return not self._is_dir
+
+    def is_symlink(self):
+        return False
+
+
+class _LyingScandir:
+    """Wrap one scandir result and lie about one entry's type.
+
+    It simulates the race where an entry is a directory or a file when the
+    checker lists it, and a link when the checker opens it.
+    """
+
+    def __init__(self, real, lie_name, as_dir):
+        self._real = real
+        self._lie_name = lie_name
+        self._as_dir = as_dir
+
+    def __iter__(self):
+        for entry in self._real:
+            if entry.name == self._lie_name:
+                yield _FakeDirEntry(entry.name, self._as_dir)
+            else:
+                yield entry
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc_info):
+        self._real.close()
 
 
 class LibraryCheckTests(unittest.TestCase):
@@ -500,6 +544,29 @@ class RootLayoutTests(unittest.TestCase):
             findings = self.module.check_prototypes(repo / "prototypes")
         self.assertTrue(any("side.html has no side.md" in finding for finding in findings))
 
+    def test_rejects_a_directory_named_sketch_html(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo = pathlib.Path(directory)
+            (repo / "templates" / "board" / "kanban" / "sketch.html").mkdir(parents=True)
+            findings = self.module.check_template_folders(repo / "templates")
+        self.assertTrue(any("sketch.html is not a file" in finding for finding in findings))
+
+    def test_rejects_a_directory_named_prototype_md(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo = pathlib.Path(directory)
+            (repo / "prototypes" / "support" / "chat" / "prototype.md").mkdir(parents=True)
+            findings = self.module.check_prototypes(repo / "prototypes")
+        self.assertTrue(any("prototype.md is not a file" in finding for finding in findings))
+
+    def test_rejects_a_side_page_that_is_a_directory(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo = pathlib.Path(directory)
+            self.make_prototype(repo)
+            self.write(repo, "prototypes/support/chat/extra.md", "`first` `second`")
+            (repo / "prototypes" / "support" / "chat" / "extra.html").mkdir()
+            findings = self.module.check_prototypes(repo / "prototypes")
+        self.assertTrue(any("extra.md has no sketch" in finding for finding in findings))
+
     def test_a_name_of_a_template_or_a_prototype_is_known(self):
         with tempfile.TemporaryDirectory() as directory:
             repo = pathlib.Path(directory)
@@ -688,6 +755,85 @@ class SymlinkScanTests(unittest.TestCase):
                     self.assertNotIn("unknown name awaycat/xyz", findings)
                     self.assertNotIn("Source line", findings)
                     self.assertNotIn("web address", findings)
+
+    def test_reports_guarded_links_at_each_reader_path(self):
+        with tempfile.TemporaryDirectory() as directory:
+            base = pathlib.Path(directory)
+            repo = base / "repo"
+            outside = base / "outside"
+            for name in ("patterns/data/sample", "templates/board/kanban",
+                         "prototypes/support/chat", "scripts", "docs"):
+                (repo / name).mkdir(parents=True)
+            outside.mkdir()
+            target = outside / "target.md"
+            target.write_text("Source: example\nsee http://example.org/page\n", encoding="utf-8")
+            os.chmod(target, 0)
+            links = (
+                "patterns/data/sample/pattern.md",
+                "patterns/data/sample/sketch.html",
+                "templates/board/kanban/sketch.html",
+                "prototypes/support/chat/prototype.md",
+                "prototypes/support/chat/side.html",
+                "prototypes/support/chat/side.md",
+                "scripts/name_map.json",
+                "docs/library.md",
+                "docs/prototypes.md",
+            )
+            for link in links:
+                (repo / link).symlink_to(target)
+            output = io.StringIO()
+            with contextlib.redirect_stderr(output):
+                result = self.module.main(["--root", str(repo / "patterns")])
+            findings = output.getvalue()
+            self.assertEqual(1, result)
+            for link in links:
+                self.assertIn(f"{link}: a symbolic link outside the repository", findings)
+            self.assertNotIn("Source line", findings)
+            self.assertNotIn("web address", findings)
+
+    def test_reports_a_directory_replaced_by_an_outside_link(self):
+        with tempfile.TemporaryDirectory() as directory:
+            base = pathlib.Path(directory)
+            repo = base / "repo"
+            outside = base / "outside"
+            (repo / "patterns" / "data").mkdir(parents=True)
+            outside.mkdir()
+            target = outside / "pattern.md"
+            target.write_text("Source: example\nsee http://example.org/page\n", encoding="utf-8")
+            os.chmod(target, 0)
+            (repo / "patterns" / "data" / "awaycat").symlink_to(outside, target_is_directory=True)
+            real_scandir = os.scandir
+
+            def lie(fd):
+                return _LyingScandir(real_scandir(fd), "awaycat", True)
+
+            with unittest.mock.patch.object(os, "scandir", side_effect=lie):
+                findings = self.module.check_names(repo / "patterns")
+            self.assertIn("patterns/data/awaycat: a symbolic link outside the repository", findings)
+            self.assertNotIn("Source line", findings)
+            self.assertNotIn("web address", findings)
+
+    def test_does_not_read_a_file_replaced_by_an_outside_link(self):
+        with tempfile.TemporaryDirectory() as directory:
+            base = pathlib.Path(directory)
+            repo = base / "repo"
+            outside = base / "outside"
+            (repo / "patterns").mkdir(parents=True)
+            outside.mkdir()
+            target = outside / "away.md"
+            target.write_text("Source: example\nsee http://example.org/page\n", encoding="utf-8")
+            os.chmod(target, 0)
+            (repo / "patterns" / "away.md").symlink_to(target)
+            real_scandir = os.scandir
+
+            def lie(fd):
+                return _LyingScandir(real_scandir(fd), "away.md", False)
+
+            with unittest.mock.patch.object(os, "scandir", side_effect=lie):
+                findings = self.module.check_tree(repo / "patterns")
+            self.assertIn("patterns/away.md: invalid encoding", findings)
+            self.assertNotIn("Source line", findings)
+            self.assertNotIn("web address", findings)
 
 
 if __name__ == "__main__":

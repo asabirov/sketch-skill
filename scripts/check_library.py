@@ -98,64 +98,54 @@ def check_file(path):
     return check_text(path, text)
 
 
-def check_tree(root):
-    findings = []
-    walker = Walker(root, root.parent)
+def check_tree(root, repository=None):
+    own = repository is None
+    if own:
+        repository = Repository(root.parent)
     try:
+        findings = []
+        walker = Walker(repository, root.relative_to(repository.repo))
         findings.extend(walker.findings)
         for entry in walker.entries:
             if entry.is_dir:
                 continue
-            try:
-                text = entry.read()
-            except UnicodeDecodeError:
+            if entry.bad:
                 findings.append(f"{entry.rel}: invalid encoding")
                 continue
-            findings.extend(check_text(entry.rel, text))
+            findings.extend(check_text(entry.rel, entry.text))
+        return findings
     finally:
-        walker.close()
-    return findings
+        if own:
+            repository.close()
 
 
-def load_map(root):
-    """Read the name map and return it with the outside-link findings.
-
-    The scripts folder is walked with directory file descriptors, so a link in
-    the path of the map is never followed and each link outside the repository
-    is a finding.
-    """
-    repo = root.parent
-    walker = Walker(repo / "scripts", repo)
+def load_map(repository):
+    """Read the name map under the open repository and return it with the
+    walk findings."""
+    walker = Walker(repository, pathlib.Path("scripts"))
     data = {}
-    try:
-        for entry in walker.entries:
-            if entry.is_dir:
-                continue
-            if entry.rel == pathlib.Path("scripts") / "name_map.json":
-                try:
-                    data = json.loads(entry.read())
-                except (OSError, ValueError):
-                    data = {}
-                break
-    finally:
-        walker.close()
+    for entry in walker.entries:
+        if entry.is_dir:
+            continue
+        if entry.rel == pathlib.Path("scripts") / "name_map.json":
+            try:
+                data = json.loads(entry.read())
+            except (OSError, ValueError):
+                data = {}
+            break
     return {
         "library": set(data.get("library", {})),
         "templates": set(data.get("templates", {})),
     }, walker.findings
 
 
-def categories_of(root, name_map, repo):
-    """Return the known categories: the library folders and the map keys."""
+def categories_of(root_rel, entries, name_map):
+    """Return the known categories from the walked patterns entries and the
+    map keys."""
     categories = set()
-    walker = Walker(root, repo)
-    try:
-        root_rel = root.relative_to(repo)
-        for entry in walker.entries:
-            if entry.is_dir and entry.rel.parent == root_rel:
-                categories.add(entry.name)
-    finally:
-        walker.close()
+    for entry in entries:
+        if entry.is_dir and entry.rel.parent == root_rel:
+            categories.add(entry.name)
     for names in (name_map["library"], name_map["templates"]):
         for full in names:
             if "/" in full:
@@ -304,38 +294,45 @@ def element_text_findings(rel, text, name_map, root):
     return findings
 
 
-def check_names(root):
+def check_names(root, repository=None):
     """Fail on a component reference that names no pattern.
 
     root is the patterns directory to check. The files of the templates, the
-    prototypes and the references, and the index, are read from the repository that
-    holds root. The name map comes from the same repository.
+    prototypes and the references, and the index, are read from the repository
+    that holds root. The name map comes from the same repository. The patterns
+    tree is walked once and reused for the categories and the patterns files.
     """
-    name_map, map_findings = load_map(root)
-    repo = root.parent
-    categories = categories_of(root, name_map, repo)
-    regex = name_regex(categories)
-    findings = set(map_findings)
-    seen = {}
-    walkers = []
+    own = repository is None
+    if own:
+        repository = Repository(root.parent)
     try:
-        for folder, prefix in (
-            (root, ""),
-            (repo / "templates", "templates/"),
-            (repo / "prototypes", "prototypes/"),
-            (repo / "references", "references/"),
+        name_map, map_findings = load_map(repository)
+        repo = repository.repo
+        root_rel = root.relative_to(repo)
+        patterns = Walker(repository, root_rel)
+        categories = categories_of(root_rel, patterns.entries, name_map)
+        regex = name_regex(categories)
+        findings = set(map_findings)
+        findings.update(patterns.findings)
+        seen = {}
+        for entry in patterns.entries:
+            if entry.is_dir:
+                continue
+            if entry.rel.suffix in (".md", ".html", ".json", ".py"):
+                seen[str(entry.rel.relative_to(root_rel))] = entry
+        for folder_rel, prefix in (
+            (pathlib.Path("templates"), "templates/"),
+            (pathlib.Path("prototypes"), "prototypes/"),
+            (pathlib.Path("references"), "references/"),
         ):
-            walker = Walker(folder, repo)
-            walkers.append(walker)
+            walker = Walker(repository, folder_rel)
             findings.update(walker.findings)
-            folder_rel = folder.relative_to(repo)
             for entry in walker.entries:
                 if entry.is_dir:
                     continue
                 if entry.rel.suffix in (".md", ".html", ".json", ".py"):
                     seen[prefix + str(entry.rel.relative_to(folder_rel))] = entry
-        docs = Walker(repo / "docs", repo)
-        walkers.append(docs)
+        docs = Walker(repository, pathlib.Path("docs"))
         findings.update(docs.findings)
         for entry in docs.entries:
             if entry.is_dir:
@@ -364,8 +361,8 @@ def check_names(root):
                 findings.update(element_text_findings(rel, text, name_map, root))
         return sorted(findings)
     finally:
-        for walker in walkers:
-            walker.close()
+        if own:
+            repository.close()
 
 
 def variation_names(md_text):
@@ -460,7 +457,7 @@ def owns(name, state):
     return state == name or state.startswith(name + "-")
 
 
-def check_variation_files(root):
+def check_variation_files(root, repository=None):
     """Fail when a pattern's variation files do not match its record.
 
     The record is the Variations section of pattern.md: its bullets and its
@@ -470,11 +467,14 @@ def check_variation_files(root):
     base sketch holds the base states and the states of a variation whose File
     line names sketch.html.
     """
-    findings = []
-    walker = Walker(root, root.parent)
+    own = repository is None
+    if own:
+        repository = Repository(root.parent)
     try:
+        findings = []
+        walker = Walker(repository, root.relative_to(repository.repo))
         findings.extend(walker.findings)
-        root_rel = root.relative_to(root.parent)
+        root_rel = root.relative_to(repository.repo)
         siblings = {}
         for entry in walker.entries:
             siblings.setdefault(entry.rel.parent, []).append(entry)
@@ -557,93 +557,137 @@ def check_variation_files(root):
                 if variation is not None and variation not in base_owners:
                     findings.append(f"{rel}: sketch.html holds state {state} of {variation}")
     finally:
-        walker.close()
+        if own:
+            repository.close()
     return findings
 
 
+class Repository:
+    """The repository directory, opened once with O_NOFOLLOW.
+
+    Every scan opens its root relative to this descriptor, so a scan cannot
+    leave the repository even when the repository path is replaced by a link
+    between scans. Call close() when every scan is done.
+    """
+
+    def __init__(self, repo):
+        self.repo = repo
+        self.repo_resolved = repo.resolve()
+        self.fd = os.open(repo, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+
+    def close(self):
+        os.close(self.fd)
+
+
 class Entry:
-    """One real file or directory under a walked root."""
+    """One file or directory under a walked root.
 
-    __slots__ = ("name", "rel", "is_dir", "_parent_fd")
+    A file carries its decoded text, read during the walk while its parent
+    directory descriptor was open. bad is True when the text was not read or
+    not decoded.
+    """
 
-    def __init__(self, name, rel, is_dir, parent_fd):
+    __slots__ = ("name", "rel", "is_dir", "text", "bad")
+
+    def __init__(self, name, rel, is_dir, text=None, bad=False):
         self.name = name
         self.rel = rel
         self.is_dir = is_dir
-        self._parent_fd = parent_fd
+        self.text = text
+        self.bad = bad
 
     def read(self):
-        """Return the text of a file without following a link."""
-        fd = os.open(self.name, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=self._parent_fd)
-        with os.fdopen(fd, encoding="utf-8") as stream:
-            return stream.read()
+        """Return the decoded text; raise UnicodeDecodeError for a bad file."""
+        if self.bad:
+            raise UnicodeDecodeError("utf-8", b"", 0, 1, "the file is not utf-8")
+        return self.text
 
 
 class Walker:
-    """Walk one folder with directory fds and hold them until close().
+    """Walk one folder under the open repository descriptor.
 
-    Every directory is opened with O_DIRECTORY and O_NOFOLLOW, and every child
-    is opened relative to its parent directory, so a symbolic link is never
-    followed. Each link that resolves outside repo is a finding.
+    The folder is opened relative to the repository descriptor with O_NOFOLLOW,
+    so a scan cannot leave the repository. Each directory descriptor is closed
+    when its subtree is done, so the open count stays bounded by the depth. A
+    directory that fails to open is a finding, never a silent skip.
     """
 
-    def __init__(self, folder, repo):
-        self.repo = repo
-        self.repo_resolved = repo.resolve()
-        self._fds = []
+    def __init__(self, repository, folder_rel):
+        self.repository = repository
         self.entries = []
         self.findings = []
-        self._open(folder)
+        self._open_root(folder_rel)
 
-    def _open(self, folder):
-        if folder.is_symlink():
-            self._report(folder.relative_to(self.repo))
+    def _open_root(self, folder_rel):
+        try:
+            fd = os.open(
+                folder_rel,
+                os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW,
+                dir_fd=self.repository.fd,
+            )
+        except OSError as problem:
+            if problem.errno == errno.ENOENT:
+                return
+            if problem.errno in (errno.ELOOP, errno.ENOTDIR):
+                self._report_link(folder_rel)
+                return
+            self.findings.append(f"{folder_rel}: cannot be opened")
             return
         try:
-            fd = os.open(folder, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+            self._walk(fd, folder_rel)
+        finally:
+            os.close(fd)
+
+    def _open_dir(self, parent_fd, name, rel):
+        try:
+            return os.open(
+                name,
+                os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW,
+                dir_fd=parent_fd,
+            )
         except OSError as problem:
-            if problem.errno == errno.ELOOP:
-                self._report(folder.relative_to(self.repo))
-            elif problem.errno not in (errno.ENOENT, errno.ENOTDIR):
-                raise
-            return
-        self._fds.append(fd)
-        self._walk(fd, folder.relative_to(self.repo))
+            if problem.errno in (errno.ELOOP, errno.ENOTDIR):
+                self._report_link(rel)
+            else:
+                self.findings.append(f"{rel}: cannot be opened")
+            return None
 
     def _walk(self, fd, rel):
         with os.scandir(fd) as children:
             for child in sorted(children, key=lambda entry: entry.name):
                 child_rel = rel / child.name
                 if child.is_symlink():
-                    self._report(child_rel)
+                    self._report_link(child_rel)
                     continue
                 if child.is_dir(follow_symlinks=False):
-                    try:
-                        child_fd = os.open(
-                            child.name,
-                            os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW,
-                            dir_fd=fd,
-                        )
-                    except OSError:
+                    child_fd = self._open_dir(fd, child.name, child_rel)
+                    if child_fd is None:
                         continue
-                    self._fds.append(child_fd)
-                    self.entries.append(Entry(child.name, child_rel, True, fd))
+                    self.entries.append(Entry(child.name, child_rel, True))
                     self._walk(child_fd, child_rel)
+                    os.close(child_fd)
                 elif child.is_file(follow_symlinks=False):
-                    self.entries.append(Entry(child.name, child_rel, False, fd))
+                    text, bad = self._read_file(fd, child.name)
+                    self.entries.append(Entry(child.name, child_rel, False, text, bad))
 
-    def _report(self, rel):
+    def _read_file(self, parent_fd, name):
         try:
-            resolved = (self.repo / rel).resolve()
+            fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=parent_fd)
+        except OSError:
+            return None, True
+        try:
+            with os.fdopen(fd, encoding="utf-8") as stream:
+                return stream.read(), False
+        except UnicodeDecodeError:
+            return None, True
+
+    def _report_link(self, rel):
+        try:
+            resolved = (self.repository.repo / rel).resolve()
         except OSError:
             return
-        if not resolved.is_relative_to(self.repo_resolved):
+        if not resolved.is_relative_to(self.repository.repo_resolved):
             self.findings.append(f"{rel}: a symbolic link outside the repository")
-
-    def close(self):
-        for fd in self._fds:
-            os.close(fd)
-        self._fds = []
 
 
 def used_part_findings(rel, part, pattern_entries):
@@ -668,26 +712,27 @@ def patterns_values(record):
     return values, None
 
 
-def check_patterns_lines(root):
-    repo = root.parent
-    findings = []
-    pattern_entries = {}
-    records = []
-    walkers = []
+def check_patterns_lines(root, repository=None):
+    own = repository is None
+    if own:
+        repository = Repository(root.parent)
     try:
-        for folder, name in (
-            (root, "pattern.md"),
-            (repo / "prototypes", "prototype.md"),
-            (repo / "templates", "sketch.html"),
+        repo = repository.repo
+        findings = []
+        pattern_entries = {}
+        records = []
+        root_rel = root.relative_to(repo)
+        for folder_rel, name in (
+            (root_rel, "pattern.md"),
+            (pathlib.Path("prototypes"), "prototype.md"),
+            (pathlib.Path("templates"), "sketch.html"),
         ):
-            walker = Walker(folder, repo)
-            walkers.append(walker)
+            walker = Walker(repository, folder_rel)
             findings.extend(walker.findings)
-            folder_rel = folder.relative_to(repo)
             for entry in walker.entries:
                 if entry.is_dir:
                     continue
-                if folder == root and entry.name == "pattern.md":
+                if folder_rel == root_rel and entry.name == "pattern.md":
                     pattern_entries[str(entry.rel.relative_to(folder_rel))] = entry
                 if entry.name == name and entry.rel.parent.parent.parent == folder_rel:
                     records.append(entry)
@@ -707,64 +752,76 @@ def check_patterns_lines(root):
                 findings.extend(used_part_findings(rel, part.strip(), pattern_entries))
         return findings
     finally:
-        for walker in walkers:
-            walker.close()
+        if own:
+            repository.close()
 
 
-def check_template_folders(templates):
+def check_template_folders(templates, repository=None):
     """Fail when a template is not a folder with one sketch.html.
 
     A template sits in templates/{category}/{name}/sketch.html. A page that
     sits straight in a category folder, a template folder with no sketch.html
-    and a file beside the sketch are findings.
+    and a file beside the sketch are findings. The sketch.html must be a
+    regular file, so a directory with that name is a finding.
     """
     findings = []
     if not templates.is_dir():
         return findings
-    repo = templates.parent
-    walker = Walker(templates, repo)
+    own = repository is None
+    if own:
+        repository = Repository(templates.parent)
     try:
+        folder_rel = templates.relative_to(repository.repo)
+        walker = Walker(repository, folder_rel)
         findings.extend(walker.findings)
         children = {}
         for entry in walker.entries:
             children.setdefault(entry.rel.parent, []).append(entry)
-        for category in children.get(pathlib.Path("templates"), ()):
+        for category in children.get(folder_rel, ()):
             if not category.is_dir:
                 continue
             for entry in children.get(category.rel, ()):
                 if not entry.is_dir:
                     findings.append(f"{entry.rel}: a template is a folder, not a file")
                     continue
-                names = {child.name for child in children.get(entry.rel, ())}
-                if "sketch.html" not in names:
+                contents = children.get(entry.rel, ())
+                sketch = next((child for child in contents if child.name == "sketch.html"), None)
+                if sketch is None:
                     findings.append(f"{entry.rel}: no sketch.html")
-                for extra in children.get(entry.rel, ()):
+                elif sketch.is_dir:
+                    findings.append(f"{entry.rel}: sketch.html is not a file")
+                for extra in contents:
                     if extra.name != "sketch.html":
                         findings.append(f"{extra.rel}: not part of a template")
     finally:
-        walker.close()
+        if own:
+            repository.close()
     return findings
 
 
-def check_prototypes(prototypes):
+def check_prototypes(prototypes, repository=None):
     """Fail when a prototype does not match its record.
 
-    A prototype sits in prototypes/{category}/{name}/. Its prototype.md names each side of
-    the prototype by its sketch file, and each state of each side. Each sketch has
-    a record with the same name and the suffix .md, and that record names each
-    state of the sketch too.
+    A prototype sits in prototypes/{category}/{name}/. Its prototype.md names
+    each side of the prototype by its sketch file, and each state of each side.
+    Each sketch has a record with the same name and the suffix .md, and that
+    record names each state of the sketch too. The prototype.md and each side
+    match must be a regular file, so a directory with that name is a finding.
     """
     findings = []
     if not prototypes.is_dir():
         return findings
-    repo = prototypes.parent
-    walker = Walker(prototypes, repo)
+    own = repository is None
+    if own:
+        repository = Repository(prototypes.parent)
     try:
+        folder_rel = prototypes.relative_to(repository.repo)
+        walker = Walker(repository, folder_rel)
         findings.extend(walker.findings)
         children = {}
         for entry in walker.entries:
             children.setdefault(entry.rel.parent, []).append(entry)
-        for category in children.get(pathlib.Path("prototypes"), ()):
+        for category in children.get(folder_rel, ()):
             if not category.is_dir:
                 continue
             for prototype in children.get(category.rel, ()):
@@ -775,6 +832,9 @@ def check_prototypes(prototypes):
                 record = next((e for e in contents if e.name == "prototype.md"), None)
                 if record is None:
                     findings.append(f"{rel}: no prototype.md")
+                    continue
+                if record.is_dir:
+                    findings.append(f"{rel}: prototype.md is not a file")
                     continue
                 record_text = record.read()
                 pages = sorted(
@@ -808,11 +868,12 @@ def check_prototypes(prototypes):
                     key=lambda e: e.name,
                 ):
                     if record_file.name != "prototype.md" and not any(
-                        e.rel == record_file.rel.with_suffix(".html") for e in contents
+                        not e.is_dir and e.rel == record_file.rel.with_suffix(".html") for e in contents
                     ):
                         findings.append(f"{rel}: {record_file.name} has no sketch")
     finally:
-        walker.close()
+        if own:
+            repository.close()
     return findings
 
 
@@ -823,15 +884,19 @@ def main(argv=None):
     root = pathlib.Path(args.root) if args.root else ROOT / "patterns"
     repo = root.parent
     findings = []
-    for name in ROOTS:
-        folder = root if name == "patterns" else repo / name
-        if folder.is_dir():
-            findings.extend(check_tree(folder))
-    findings.extend(check_names(root))
-    findings.extend(check_variation_files(root))
-    findings.extend(check_patterns_lines(root))
-    findings.extend(check_template_folders(repo / "templates"))
-    findings.extend(check_prototypes(repo / "prototypes"))
+    repository = Repository(repo)
+    try:
+        for name in ROOTS:
+            folder = root if name == "patterns" else repo / name
+            if folder.is_dir():
+                findings.extend(check_tree(folder, repository))
+        findings.extend(check_names(root, repository))
+        findings.extend(check_variation_files(root, repository))
+        findings.extend(check_patterns_lines(root, repository))
+        findings.extend(check_template_folders(repo / "templates", repository))
+        findings.extend(check_prototypes(repo / "prototypes", repository))
+    finally:
+        repository.close()
     if findings:
         print("\n".join(findings), file=sys.stderr)
         return 1
