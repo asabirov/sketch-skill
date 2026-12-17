@@ -46,6 +46,7 @@ All changes are immediate. Duration: 0 ms, estimated. Easing: none, estimated.
 - Each control changes the table at once. Only a filter has an Apply button, because a filter has more than one field.
 - A set chip holds a clear button, a name, a short line and a bold value. Date range has no clear button, because a report always has a range.
 - A chip with a value from a list is a kit select, so it has the chevron of a select. A filter chip opens field controls, so it has no chevron.
+- The name of a select chip is the label of its select, so a click on the name moves focus to the value. The clear button stays a separate control.
 - The Interval chip has no name. Its values name it: Daily, Weekly and Monthly.
 - The field list and the field controls are steps of one popover. Back returns to the field list.
 - With a comparison and a grouping, each group has a second row for the earlier period.
