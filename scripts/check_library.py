@@ -94,7 +94,11 @@ def check_file(path):
 
 def check_tree(root):
     findings = []
+    repo = root.parent
     for path in sorted(root.rglob("*")):
+        if not inside(path, repo):
+            findings.append(f"{path}: a symbolic link outside the repository")
+            continue
         if path.is_file():
             findings.extend(check_file(path))
     return findings
@@ -290,6 +294,9 @@ def check_names(root):
     for rel, path in sorted(seen.items()):
         if "name_map.json" in rel:
             continue
+        if not inside(path, repo):
+            findings.add(f"{rel}: a symbolic link outside the repository")
+            continue
         try:
             text = path.read_text(encoding="utf-8")
         except UnicodeDecodeError:
@@ -413,13 +420,20 @@ def check_variation_files(root):
     line names sketch.html.
     """
     findings = []
+    repo = root.parent
     for pattern_md in sorted(root.glob("*/*/pattern.md")):
+        if not inside(pattern_md, repo):
+            findings.append(f"{pattern_md.relative_to(root)}: a symbolic link outside the repository")
+            continue
         rel = str(pattern_md.parent.relative_to(root))
         md_text = pattern_md.read_text(encoding="utf-8")
         names = variation_names(md_text)
         file_map = variation_file_map(md_text)
         sketch_files = {}
         for path in sorted(pattern_md.parent.glob("sketch*.html")):
+            if not inside(path, repo):
+                findings.append(f"{path.relative_to(root)}: a symbolic link outside the repository")
+                continue
             sketch_files[path.name] = state_ids(path.read_text(encoding="utf-8"))
 
         if not names:
@@ -552,8 +566,15 @@ def check_template_folders(templates):
     findings = []
     if not templates.is_dir():
         return findings
+    repo = templates.parent
     for category in sorted(p for p in templates.iterdir() if p.is_dir()):
+        if not inside(category, repo):
+            findings.append(f"{category.relative_to(repo)}: a symbolic link outside the repository")
+            continue
         for entry in sorted(category.iterdir()):
+            if not inside(entry, repo):
+                findings.append(f"{entry.relative_to(repo)}: a symbolic link outside the repository")
+                continue
             rel = entry.relative_to(templates.parent)
             if not entry.is_dir():
                 findings.append(f"{rel}: a template is a folder, not a file")
@@ -561,6 +582,9 @@ def check_template_folders(templates):
             if not (entry / "sketch.html").is_file():
                 findings.append(f"{rel}: no sketch.html")
             for extra in sorted(entry.iterdir()):
+                if not inside(extra, repo):
+                    findings.append(f"{extra.relative_to(repo)}: a symbolic link outside the repository")
+                    continue
                 if extra.name != "sketch.html":
                     findings.append(f"{extra.relative_to(templates.parent)}: not part of a template")
     return findings
@@ -577,9 +601,16 @@ def check_prototypes(prototypes):
     findings = []
     if not prototypes.is_dir():
         return findings
+    repo = prototypes.parent
     for prototype in sorted(p for p in prototypes.glob("*/*") if p.is_dir()):
+        if not inside(prototype, repo):
+            findings.append(f"{prototype.relative_to(repo)}: a symbolic link outside the repository")
+            continue
         rel = prototype.relative_to(prototypes.parent)
         record = prototype / "prototype.md"
+        if not inside(record, repo):
+            findings.append(f"{record.relative_to(repo)}: a symbolic link outside the repository")
+            continue
         if not record.is_file():
             findings.append(f"{rel}: no prototype.md")
             continue
@@ -588,6 +619,9 @@ def check_prototypes(prototypes):
         if not pages:
             findings.append(f"{rel}: no sketch")
         for page in pages:
+            if not inside(page, repo):
+                findings.append(f"{page.relative_to(repo)}: a symbolic link outside the repository")
+                continue
             if f"`{page.name}`" not in record_text:
                 findings.append(f"{rel}: prototype.md does not name {page.name}")
             states = state_ids(page.read_text(encoding="utf-8"))
@@ -595,7 +629,9 @@ def check_prototypes(prototypes):
                 findings.append(f"{rel}: {page.name} has no state")
             side_record = page.with_suffix(".md")
             side_text = ""
-            if side_record.is_file():
+            if not inside(side_record, repo):
+                findings.append(f"{side_record.relative_to(repo)}: a symbolic link outside the repository")
+            elif side_record.is_file():
                 side_text = side_record.read_text(encoding="utf-8")
             else:
                 findings.append(f"{rel}: {page.name} has no {side_record.name}")
@@ -605,6 +641,9 @@ def check_prototypes(prototypes):
                 if side_record.is_file() and f"`{state}`" not in side_text:
                     findings.append(f"{rel}: {side_record.name} does not name state {state}")
         for record_file in sorted(prototype.glob("*.md")):
+            if not inside(record_file, repo):
+                findings.append(f"{record_file.relative_to(repo)}: a symbolic link outside the repository")
+                continue
             if record_file.name != "prototype.md" and not record_file.with_suffix(".html").is_file():
                 findings.append(f"{rel}: {record_file.name} has no sketch")
     return findings

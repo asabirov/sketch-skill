@@ -1,4 +1,6 @@
+import contextlib
 import importlib.util
+import io
 import json
 import pathlib
 import tempfile
@@ -596,6 +598,34 @@ class PatternsLineTests(unittest.TestCase):
     def test_rejects_an_empty_patterns_line(self):
         findings = self.findings("patterns/data/list/pattern.md", "Patterns:\n")
         self.assertIn("patterns/data/list/pattern.md: the Patterns line names '', which is no pattern or variation", findings)
+
+
+class SymlinkScanTests(unittest.TestCase):
+    def setUp(self):
+        self.module = load_module()
+
+    def test_reports_an_outside_link_in_each_root_without_reading_it(self):
+        with tempfile.TemporaryDirectory() as directory:
+            base = pathlib.Path(directory)
+            repo = base / "repo"
+            outside = base / "outside"
+            for name in ("patterns", "templates", "prototypes"):
+                (repo / name).mkdir(parents=True)
+            outside.mkdir()
+            target = outside / "outside.md"
+            target.write_text("Source: example\nsee http://example.org/page\n", encoding="utf-8")
+            for link in ("patterns/away.md", "templates/away.md", "prototypes/away.md"):
+                (repo / link).symlink_to(target)
+            output = io.StringIO()
+            with contextlib.redirect_stderr(output):
+                result = self.module.main(["--root", str(repo / "patterns")])
+            findings = output.getvalue()
+            self.assertEqual(1, result)
+            for link in ("patterns/away.md", "templates/away.md", "prototypes/away.md"):
+                self.assertIn(link, findings)
+            self.assertIn("outside the repository", findings)
+            self.assertNotIn("Source line", findings)
+            self.assertNotIn("web address", findings)
 
 
 if __name__ == "__main__":
