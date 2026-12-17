@@ -2,6 +2,7 @@
 
 Captured: 2026-12-17, from owner pictures
 Best for: an operator reads and copies the properties of one record beside its main content.
+Platforms: web
 Row opens: no rows. The designer chose in-place controls.
 Layer: region
 Patterns: none
@@ -11,13 +12,15 @@ Patterns: none
 - `properties`: A property column beside a plain main-content box. Based on the picture. Opens on: the `properties` hash.
 - `narrow`: The property column follows the main-content box. Drawn. The source shows no such state. Opens on: the `narrow` hash or its control.
 - `copied`: The selected copy glyph changes to a check glyph without visible text. Drawn. The source shows no such state. Opens on: the `copied` hash or its control.
+- `full-time`: The Due date shows its full time in a kit tooltip. Drawn from the dotted underline in the picture. Opens on: the `full-time` hash. The pointer or the focus on the date opens the same tooltip in each state.
 
 ## Transitions
 
-- State changes fade the destination in. Duration: 160 ms. Delay: 0 ms. Easing: ease-out. All values are estimated.
+- State changes fade the destination in with the kit motion `open`. Duration: 120 ms. Delay: 0 ms. Easing: cubic-bezier(0.23, 1, 0.32, 1). All values are estimated.
+- The tooltip of the date shows at once. Duration: 0 ms, estimated.
 - Copy and check glyphs fade and scale into place. Duration: 120 ms. Delay: 0 ms. Easing: cubic-bezier(0.23, 1, 0.32, 1). Estimated.
 - The check glyph remains for 1500 ms before the copy glyph returns. Estimated.
-- Reduced motion removes the state fade and both glyph motions. The glyphs still change, and the 1500 ms hold remains.
+- Reduced motion ends the state fade at once and removes both glyph motions. The glyphs still change, and the 1500 ms hold remains.
 
 ## Hard cases
 
@@ -57,3 +60,15 @@ Patterns: none
 - This record defines the full copy interaction because the library has no separate copy pattern.
 
 - This icon feedback is the copy feedback of this record and a candidate for a kit part.
+
+## Restored details
+
+- Delivery has a mark before its value: the kit box glyph before Parcel 5810.
+- Status and Due each have an action link below the value: About statuses and View schedule.
+- Description has an inline Edit control next to its value. It is a kit link button with the edit glyph.
+- Phone number has no value and shows "-". Screen readers get the words No value.
+- The Due date is a kit link button with a dotted underline. The pointer or the focus opens a kit tooltip with the full time: the year, the seconds and the time zone.
+- The Group heading has its own action button. It is an icon-only kit secondary button with the accessible name Edit group.
+- Email address has a long value with a copy button. The value wraps in a narrow column, and the copy button stays on its line.
+- Edit, Edit group and each link show a sample message. They open no editor and no page.
+- Each link keeps the person in the current state.
