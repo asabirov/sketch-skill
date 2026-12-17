@@ -123,6 +123,9 @@ class DayStripTest(unittest.TestCase):
             for record, initial in records:
                 with self.subTest(device=name, record=record):
                     context = self.browser.new_context(**options, timezone_id="UTC", reduced_motion="reduce")
+                    if os.environ.get("WEB_VITALS_SCRIPT"):
+                        context.add_init_script(path=os.environ["WEB_VITALS_SCRIPT"])
+                        context.add_init_script("window.strip_vitals_cls = 0; addEventListener('DOMContentLoaded', () => webVitals.onCLS(metric => { window.strip_vitals_cls = metric.value; }, { reportAllChanges: true }));")
                     context.add_init_script("window.strip_cls = 0; new PerformanceObserver(list => list.getEntries().forEach(e => { if (!e.hadRecentInput) window.strip_cls += e.value; })).observe({ type: 'layout-shift', buffered: true });")
                     page = context.new_page()
                     page.goto((self.address + record) + "#" + initial)
@@ -137,10 +140,11 @@ class DayStripTest(unittest.TestCase):
                     self.assertEqual(page.locator('select').count(), 0)
                     chip = page.locator('section:not([hidden]) .sketch-day-strip-controls')
                     original = chip.bounding_box()
+                    self.assertTrue(chip.locator('button').evaluate("e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e, '::after'); return r.height - parseFloat(s.top) - parseFloat(s.bottom) >= 44; }"))
                     def check():
                         self.assertTrue(page.evaluate("() => document.documentElement.scrollWidth <= innerWidth"))
                         self.assertTrue(page.evaluate("() => !document.activeElement.closest('section[hidden]')"))
-                        self.assertLess(page.evaluate('window.strip_cls'), 0.1)
+                        self.assertLess(page.evaluate('Math.max(window.strip_cls, window.strip_vitals_cls || 0)'), 0.1)
                         box = chip.bounding_box()
                         self.assertLessEqual(abs(box['x'] - original['x']), 1)
                         self.assertLessEqual(abs(box['y'] - original['y']), 1)
