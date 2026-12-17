@@ -69,6 +69,7 @@ class KitMotionTest(unittest.TestCase):
                         "patterns/data/record-table/sketch-recipients.html",
                         "patterns/data/record-table/sketch.html",
                         "patterns/data/table-cell-edit/sketch.html",
+                        "patterns/settings/sign-in-methods/sketch.html",
                     ):
                         with self.subTest(width=width, controls=path):
                             page.goto((ROOT / path).as_uri())
@@ -87,6 +88,16 @@ class KitMotionTest(unittest.TestCase):
                             self.assertTrue(offsets)
                             for icon in offsets:
                                 self.assertLessEqual(abs(icon["offset"]), 1, icon)
+                            if path.endswith("usage-overview/sketch.html") and width == 390:
+                                row = page.get_by_role("row").filter(has=page.get_by_role(
+                                    "button", name="Cash back deposited", exact=True,
+                                )).first
+                                self.assertLessEqual(row.bounding_box()["height"], 108)
+                            if path.endswith("sign-in-methods/sketch.html") and width == 390:
+                                row = page.get_by_role("row").filter(has=page.get_by_role(
+                                    "button", name="About the code app", exact=True,
+                                ))
+                                self.assertLessEqual(row.bounding_box()["height"], 135)
                             if path.endswith("document-library/sketch.html") and width == 390:
                                 row = page.get_by_role("row").filter(has=page.get_by_role(
                                     "button", name="Actions for May 2026, Main account ··42", exact=True,
