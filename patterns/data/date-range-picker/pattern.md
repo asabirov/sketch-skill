@@ -46,8 +46,10 @@ The agent studied 4 common ways to set a range. The picker uses the first way, a
 - `days-open`: the same popover with days. From 600 px, 2 months stand side by side. Each month has a line of week days, from Monday to Sunday, and its days in 7 columns. A day has no frame, so the range is one band. The Range select has "Last 7 days", "Last 30 days", "This month", "Last month" and "Custom". The days after today are off. Opens on: a click on the button.
 - `days-start-set`: one day is filled, the From field names it, and the To field is empty and shows "End day". Opens on: a click on a day.
 - `days-range-set`: the range goes from a day of the first month to a day of the second month. The button and the fields name the 2 days. Opens on: a click on a second day, or a press and a drag.
-- `day-strip-open`: a strip on the page, with no popover. The strip has one thin bar for each day of the last 6 weeks, and a darker bar means more actions on that day. A line of dates below the strip names the first day of each 7 days. A line below the strip names the day below the pointer or the focus, with its count. Opens on: the page loads.
-- `day-strip-range-set`: the days of the range are one pale band, and the first day and the last day have a frame. One filled chip above the strip names the range and has a cross. The line below the strip gives only the count of the range, because the chip already names the range. Opens on: a press on a first day and a drag to a last day, Shift with a click on a last day, or Shift with an arrow key. A click on one day chooses that one day at once, and the chip names the day.
+- `day-strip-open`: every log day appears as a bar or hollow dot, with its date label. The strip starts at today. Opens on: the page loads or the all-days chip.
+- `day-strip-day-set`: a thin frame marks one day. The chip names it, and the result gives its action count. Opens on: a day with actions.
+- `day-strip-empty-day`: a hollow dot sits inside the frame. The result gives a reason and a next step. Opens on: a day without actions.
+- `day-strip-range-set`: one thin frame surrounds the range. The chip names its ends and stays above the strip. Opens on: press and drag, Shift with a click, or Shift with an arrow key.
 
 The source of the strip shows one chosen day. The owner asked for a range in the strip, and for this model there: a click chooses one day at once, and a press and a drag choose a range.
 
@@ -57,8 +59,8 @@ The source of the strip shows one chosen day. The owner asked for a range in the
 - `open` to `start-set` to `range-set` of each popover. Trigger: a click on a cell. Moves: nothing. The cell fills at once, and the fill moves to the other field at once. 0 ms, none. estimated.
 - In `start-set`. Trigger: the pointer or the focus on a later cell. Moves: the paler band from the start to that cell shows at once. 0 ms, none. estimated.
 - In the 3 popovers. Trigger: a click on an arrow. Moves: the cells of the other year or month show at once. 0 ms, none. estimated. No source record has a click on this arrow.
-- `day-strip-open` to `day-strip-range-set`. Trigger: a click on a day, a press and a drag over the days, or Shift with an arrow key. Moves: the band and the chip show at once and follow the pointer in a drag, and the list below changes at once. 0 ms, none. estimated.
-- `day-strip-range-set` to `day-strip-open`. Trigger: a click on the chip. Moves: the band and the chip go at once. The focus goes to the day that had it last. 0 ms, none. estimated.
+- `day-strip-open` to `day-strip-range-set`. Trigger: a click on a day, a press and a drag over the days, or Shift with an arrow key. Moves: the frame follows the pointer. The result changes on release. 0 ms, none. estimated.
+- `day-strip-range-set` to `day-strip-open`. Trigger: a click on the chip. Moves: the frame clears and the chip says "All days". The focus goes to the day that had it last. 0 ms, none. estimated.
 
 ## Hard cases
 
@@ -74,12 +76,12 @@ The source of the strip shows one chosen day. The owner asked for a range in the
 - A range that the popover does not show: the fields and the button still name the 2 ends.
 - A typed date: a person types "Apr 2026" or "14 Sep 2026" into From or To. A text that names no cell of the data changes nothing, and the field shows its old value again. A typed start after the end clears the end.
 - First block of the data: the arrow for earlier blocks is off and keeps its place.
-- Small target: a day of the strip is about 16 px wide, and 12 px on a phone. So the arrow keys move between the days, a drag sets a range, and one day takes the Tab key.
-- An end of the range in the strip: a press on the first day or the last day and a drag move that end. A click on it with no drag chooses that one day.
+- Day target: each day is at least 44 px wide and keeps its date label at every width.
+- A new strip range: a press starts a new range. Shift with a click extends the range from its anchor.
 - Keyboard in the popover: one cell takes the Tab key. The arrow keys move between the cells, also into a block that the popover does not show yet. Enter or Space is a click, so the first press sets the start and the second press sets the end.
 - Keyboard in the strip: the left and right arrow keys move one day. Home and End go to the first day and the last day. Enter or Space is a click. Shift with an arrow key on an end of the range moves that end. On another day, it starts a new range at that day.
 - Touch screen: 2 taps set the range. A drag over the cells also sets the range and does not scroll the popover. A drag along the strip sets the range, and a drag up or down scrolls the page.
-- Narrow screen: the 2 years stand one above the other, and the popover scrolls inside the window. The days show one month, with the 2 arrows beside its name. The strip shows the last 4 weeks.
+- Narrow screen: the 2 years stand one above the other, and the popover scrolls inside the window. The days show one month, with the 2 arrows beside its name. The full strip scrolls sideways with a visible scrollbar. The page does not scroll sideways.
 - Reduced motion: the chevron turns at once.
 
 ## Variations
@@ -87,7 +89,7 @@ The source of the strip shows one chosen day. The owner asked for a range in the
 - `one-year`: the 12 months of one year. Use it when most ranges are inside one year, such as a month or a quarter of a report. States: `one-year-open`, `one-year-start-set`, `one-year-range-set`. File: sketch.html.
 - `two-years`: 2 years side by side. Use it when a range often goes across the end of a year, such as a tax period. States: `two-years-open`, `two-years-start-set`, `two-years-range-set`. File: sketch-two-years.html.
 - `days`: the days of 2 months, or of one month on a phone. Use it when the range is a set of days, such as the dates of a list of orders. States: `days-open`, `days-start-set`, `days-range-set`. File: sketch-days.html.
-- `day-strip`: one bar for each day. Use it when the range is a few days of the last weeks, and the person must see which days were busy. States: `day-strip-open`, `day-strip-range-set`. File: sketch-day-strip.html.
+- `day-strip`: one bar for each day. Use it when the range is a few days of the last weeks, and the person must see which days were busy. States: `day-strip-open`, `day-strip-day-set`, `day-strip-empty-day`, `day-strip-range-set`. File: sketch-day-strip.html.
 
 The 4 scenario sentences are for the owner to confirm.
 
@@ -101,5 +103,11 @@ The 4 scenario sentences are for the owner to confirm.
 - One chip names the range of the strip and clears it. A range has one name and one way out. An earlier sketch also named the range in the line below the strip, and the owner marked it as a duplicate. The line now gives only the count.
 - The slot contract of this part is the states `open`, `start-set` and `range-set` of a variation. In `day-strip`, the state `day-strip-open` is the strip with no range, because the strip has no popover.
 - Each month is a square block with square corners, as the owner asked, and not a round kit chip. The source of `two-years` draws the range as one band with darker end months, and the sketch now does the same. The year arrows of `one-year` and the arrow for later years are drawn by the agent.
-- The strip has no kit control. Its days are local buttons, as in `settings/audit-log`. The kit has no tooltip, so the line below the strip names the day.
+- The strip uses `sketch.dayStrip`, as does `settings/audit-log`. Each day has an accessible date and count.
 - The sample day is 30 September 2026. The months, the days and the counts are sample content.
+
+## Day-strip implementation
+
+`sketch.dayStrip` in `assets/sketch.js` owns selection, date labels, the chip, and scrolling.
+The `.sketch-day-strip` rules in `assets/sketch.css` keep each day at least 44 px wide.
+`sketch-day-strip.html` supplies daily counts and renders the result. Its sample ends today in UTC.

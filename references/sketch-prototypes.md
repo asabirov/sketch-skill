@@ -156,6 +156,28 @@ Put a `sketch-split-handle` between 2 columns of a `sketch-split`. Use one handl
 - The handle shows from 600 px. It does not show while a column next to it is hidden. The change of the width has no motion.
 - On a touch screen, the handle is 44 px wide, so that a finger can drag it.
 
+### A strip of log days
+
+Use `sketch.dayStrip(root, { days, onChange })` for the shared `sketch-day-strip` component.
+Each `days` entry has a UTC `date` in `YYYY-MM-DD` form and a nonnegative `count`.
+Supply every day in ascending order, from the first log day to today.
+The component draws bars, hollow dots, date labels, month labels, and one all-days chip.
+The chip stays above the strip, including when all days are shown.
+Each day is at least 44 px wide. The strip scrolls sideways and opens at its newest end.
+A click selects one day. Press and drag select a range. Shift with a click extends it.
+Left and Right move focus. Home and End reach the first and last days.
+Shift with an arrow key extends the range. Enter or Space selects the focused day.
+`onChange({ from, to, focus })` gives UTC date strings. Both bounds are `null` for all days.
+The caller renders its own result. Pointer selection calls `onChange` on release.
+The returned object has these methods:
+
+- `setRange(from, to)` sets the ordered bounds without a callback. Pass two `null` values for all days.
+- `setCounts(counts)` changes counts from an object keyed by date. Missing dates have zero actions.
+- `focus(date)` focuses a day and scrolls it into view.
+
+The implementation is in `assets/sketch.js`. Its layout is in `assets/sketch.css`.
+Both `settings/audit-log` and `data/date-range-picker#day-strip` use it.
+
 ### A panel that slides in
 
 Add `sketch-slide-in` to a panel that opens at the right edge, such as a thread or a detail panel. Each time the panel shows, it slides in from the right edge in 300 ms, with cubic-bezier(0.2, 0, 0, 1).
