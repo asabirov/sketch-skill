@@ -51,6 +51,8 @@ Use these names:
 - Status: `sketch-badge` is an outlined word, and `sketch-badge strong` is a filled word. Add `soft` for a badge in a wash, and `method` for the short method word of an API reference.
 - Tabs: `sketch-tabs` holds buttons with `role="tab"` and `aria-controls`. The script shows the selected panel and moves with the arrow keys.
 - Table: `<div class="sketch-table-box"><table class="sketch-table">`. The box scrolls the table sideways on a narrow screen.
+  Cells start at the top, including phone rows, so a second name line does not centre the neighbouring cells.
+  See the `.sketch-table td` and phone `.sketch-table tr` rules in [assets/sketch.css](../assets/sketch.css).
 - Facts: `<dl class="sketch-facts">` holds `dt` and `dd` pairs, such as "Total" and "$48.00". The `dt` is muted. A `dt` beside a control, such as a `sketch-switch`, a button, an input or a select, is centred on that control. Wrap several `sketch-facts` groups in a `sketch-facts-share` div, so they share one label column. A heading can sit between the groups.
 - Thread: `sketch-thread` holds the messages as `p` elements. Add `own` to a message of the person who uses the screen.
 - Avatar: `<span class="sketch-avatar" aria-hidden="true">TP</span>` shows initials in a circle for a person. Add `square` for a group. It can stand next to a message in an open conversation.
