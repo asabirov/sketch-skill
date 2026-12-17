@@ -14,6 +14,7 @@
 
   --sketch-wobble: 18px 5px 14px 7px / 6px 16px 5px 17px;
   --sketch-dialog-room: min(max(312px, 100vw - 64px), 100vw - 32px);
+  --sketch-motion-layout-duration: 300ms; --sketch-motion-layout-easing: cubic-bezier(0, 0, 0.2, 1);
   margin: 0; color: var(--sketch-ink); background: var(--sketch-page);
   font: 14px/1.5 Geist, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
@@ -114,6 +115,7 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 [data-sketch] .empty_slot {min-height:180px;background:none;color:inherit;font:inherit;cursor:pointer;padding:16px;border:1px dashed var(--sketch-ink);border-radius:var(--sketch-wobble);display:grid;place-items:center}
 [data-sketch] .empty_slot:focus-visible {outline:2px solid var(--sketch-ink);outline-offset:4px}
 [data-sketch] .cg_empty {grid-column:1/-1;text-align:center;padding:32px}
+[data-sketch] [data-state="error"] .cg_empty {display:grid;gap:16px;justify-items:center}
 [data-sketch] .preview_dialog {width:min(1120px,94vw);max-width:94vw;height:88dvh;max-height:calc(100dvh - 32px);padding:24px;overflow:hidden}
 [data-sketch] .preview_dialog[open] {display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:16px;align-content:stretch}
 [data-sketch] .preview_search {display:grid;gap:8px;width:min(100%,540px)}
@@ -144,6 +146,7 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 <section data-state="tablet" data-width="820"></section>
 <section data-state="phone" data-width="390"></section>
 <section data-state="loading" data-loading></section>
+<section data-state="error" data-error></section>
 <section data-state="auto-edit" data-edit></section>
 <section data-state="card-settings" data-edit data-settings="number"></section>
 <section data-state="card-resized" data-edit data-wide="number"></section>
@@ -191,7 +194,7 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
         if (!a || el.classList.contains('cg_drag')) return;
         const b = el.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top;
         if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
-        el.animate([{transform: `translate(${dx}px, ${dy}px)`}, {transform: 'none'}], {duration: 250, easing: 'cubic-bezier(0.2, 0, 0, 1)'});
+        sketch.motion(el, 'layout');
       });
     }
 
@@ -201,6 +204,12 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 
     function draw_bar() {
       const bar=$('[data-bar]');
+      if (ds.loading !== undefined) {
+        bar.innerHTML='<button class="sketch-button secondary" type="button" data-loaded>Loaded</button>';
+        bar.querySelector('[data-loaded]').addEventListener('click',()=>{location.hash='grid';});
+        return;
+      }
+      if (ds.error !== undefined) { bar.innerHTML=''; return; }
       bar.innerHTML=st.edit?'<button class="sketch-button" type="button" data-done>Done</button>':'<button class="sketch-button secondary" type="button" data-customize>Customize</button>';
       bar.querySelector('[data-customize]')?.addEventListener('click',()=>{
         st.edit=true;draw();say('Drag a card, or focus it and press Alt + Up or Down.');bar.querySelector('button').focus();
@@ -270,6 +279,11 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 
     function draw_cards() {
       grid.style.setProperty('--cols', st.cols);
+      if (ds.error !== undefined) {
+        grid.innerHTML='<div class="cg_empty"><p role="alert">Home could not load the cards.</p><button class="sketch-button secondary" type="button" data-retry>Try again</button></div>';
+        grid.querySelector('[data-retry]').addEventListener('click',()=>{location.hash='loading';});
+        return;
+      }
       grid.innerHTML = st.cards.length ? st.cards.map(card_html).join('')
         : `<div class="cg_empty"><p>No cards on Home.</p><p>Customize to add charts.</p></div>`;
       if(st.edit) {
@@ -391,7 +405,7 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
           card.style.transform = '';
           card.classList.remove('cg_drag');
           const to = card.getBoundingClientRect();
-          if (!reduce) card.animate([{transform: `translate(${from.left - to.left}px, ${from.top - to.top}px)`}, {transform: 'none'}], {duration: 250, easing: 'cubic-bezier(0.2, 0, 0, 1)'});
+          if (!reduce) sketch.motion(card, 'layout');
           const n = st.cards.findIndex(([k]) => k === key);
           draw_cards();
           if (JSON.stringify(before) !== JSON.stringify(st.cards)) say(`${title} is now in place ${n + 1} of ${st.cards.length}.`, true);
@@ -416,6 +430,7 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
       if (!w) return;
       const cols = cols_for(w);
       if (cols === st.cols) return;
+      close_settings(false);
       if (slide) flip(() => { st.cols = cols; draw_cards(); });
       else {st.cols=cols;draw_cards();}
     }).observe(grid);
@@ -482,6 +497,39 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
     svg.append(document.createElementNS(svg.namespaceURI, 'path'));
     frame.prepend(svg);
     observer.observe(frame);
+  };
+  window.sketch = window.sketch || {};
+  const motions = {
+    open: [{opacity: 0}, {opacity: 1}],
+    close: [{opacity: 1}, {opacity: 0}],
+    dismiss: [{opacity: 1, translate: '0 0'}, {opacity: 0, translate: '0 24px'}],
+    'move-in': [{transform: 'translateX(100%)'}, {transform: 'none'}],
+    'move-out': [{transform: 'none'}, {transform: 'translateX(100%)'}],
+    layout: [{opacity: 0, transform: 'translateY(8px)'}, {opacity: 1, transform: 'none'}],
+    push: [{transform: 'scale(1)'}, {transform: 'scale(0.96)'}, {transform: 'scale(1)'}],
+  };
+  const toMilliseconds = value => {
+    const text = String(value).trim();
+    if (text.endsWith('ms')) return parseFloat(text) || 0;
+    if (text.endsWith('s')) return (parseFloat(text) || 0) * 1000;
+    return parseFloat(text) || 0;
+  };
+  window.sketch.motion = (element, name) => {
+    const keyframes = motions[name];
+    if (!keyframes) return Promise.reject(new Error(`No sketch motion named "${name}"`));
+    const style = getComputedStyle(element);
+    const duration = toMilliseconds(style.getPropertyValue(`--sketch-motion-${name}-duration`));
+    const easing = style.getPropertyValue(`--sketch-motion-${name}-easing`).trim() || 'ease';
+    element.sketchMotion?.cancel();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const end = keyframes[keyframes.length - 1];
+      Object.entries(end).forEach(([property, value]) => { element.style[property] = value; });
+      return Promise.resolve();
+    }
+    const eased = keyframes.map((keyframe, index) =>
+      index < keyframes.length - 1 ? { ...keyframe, easing } : keyframe);
+    element.sketchMotion = element.animate(eased, { duration, easing: 'linear', fill: 'forwards' });
+    return element.sketchMotion.finished;
   };
   window.initSketch=()=>{page.querySelectorAll(outlined).forEach(outline);applyTheme();};
   window.initSketch();

@@ -19,7 +19,8 @@ Related: the template `data/list-card-grid` shows records that people find by pi
 - `grid`: Home shows cards and Customize. Customize opens the single edit mode. The grid has four columns from 960 pixels. Drawn.
 - `tablet`: The page narrows to 820 pixels and shows two columns. Cards keep their order. Drawn.
 - `phone`: The page narrows to 390 pixels and shows one column. Cards keep their order. Drawn.
-- `loading`: Each card has its title and pulsing lines. Opens on: the first load.
+- `loading`: Each card has its title and pulsing lines. The bar shows Loaded, which ends the load and opens `grid`. Opens on: the first load. Drawn.
+- `error`: One sentence says that Home could not load the cards, and a Try again button follows it. Try again opens `loading`. Opens on: a failed load. Drawn.
 - `auto-edit`: Cards have a light lift and settings controls. One dashed + Add button follows the last card. Opens on: Customize. Done ends edit mode. Drawn.
 - `card-settings`: A card menu offers movement, Small, Medium, Large and Remove. Opens on: the settings button in edit mode. Drawn.
 - `card-resized`: The first card spans the full row after Large is selected. Opens on: Large in card settings. Drawn.
@@ -57,10 +58,10 @@ Related: the template `data/list-card-grid` shows records that people find by pi
 
 ## Transitions
 
-- `auto-edit`: Reorder, resizing, removal and Apply move cards into place over 250 ms, cubic-bezier(0.2, 0, 0, 1), estimated.
-- `phone`: A change in the column count moves cards into place over 250 ms, cubic-bezier(0.2, 0, 0, 1), estimated.
+- `auto-edit`: Reorder, resizing, removal and Apply move cards into place with the kit `layout` motion, 300 ms, cubic-bezier(0, 0, 0.2, 1), estimated.
+- `phone`: A change in the column count moves cards into place with the kit `layout` motion, 300 ms, cubic-bezier(0, 0, 0.2, 1), estimated.
 - `loading`: Lines pulse with opacity over 1000 ms, ease, estimated.
-- During a drag, the card follows the pointer. On release, it settles over 250 ms, estimated.
+- During a drag, the card follows the pointer. On release, it settles with the kit `layout` motion, 300 ms, cubic-bezier(0, 0, 0.2, 1), estimated.
 - With reduced motion, cards move at once and loading lines remain still.
 
 ## Hard cases
