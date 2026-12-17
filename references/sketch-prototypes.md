@@ -59,6 +59,7 @@ Use these names:
   A text button with a leading icon uses `sketch-table-action`, with a `sketch-action-icon` span and a `sketch-action-label` span.
   The label supplies the first baseline, including wrapped labels. The icon slot has no track height, so a tall icon cannot displace the label.
   The `.sketch-table-action` rules in [assets/sketch.css](../assets/sketch.css) centre both slots inside the control.
+  An empty `sketch-action-label` keeps a text baseline through its `:empty::before` rule in [assets/sketch.css](../assets/sketch.css).
   For example: `<button class="sketch-button sketch-table-action"><span class="sketch-action-icon"><i data-icon="plus"></i></span><span class="sketch-action-label">Create</span></button>`.
 - Facts: `<dl class="sketch-facts">` holds `dt` and `dd` pairs, such as "Total" and "$48.00". The `dt` is muted. A `dt` beside a control, such as a `sketch-switch`, a button, an input or a select, is centred on that control. Wrap several `sketch-facts` groups in a `sketch-facts-share` div, so they share one label column. A heading can sit between the groups.
 - Thread: `sketch-thread` holds the messages as `p` elements. Add `own` to a message of the person who uses the screen.
