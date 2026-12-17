@@ -77,3 +77,105 @@ class KitMotionTest(unittest.TestCase):
                             page.close()
             finally:
                 browser.close()
+
+
+class DayStripTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        if sync_playwright is None:
+            if os.environ.get("REQUIRE_BROWSER_TESTS") == "1":
+                raise RuntimeError("Playwright is required")
+            raise unittest.SkipTest("Playwright is not installed")
+        cls.playwright = sync_playwright().start()
+        cls.browser = cls.playwright.chromium.launch()
+        import functools
+        import http.server
+        import threading
+        handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(ROOT))
+        cls.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
+        cls.thread.start()
+        cls.address = f"http://127.0.0.1:{cls.server.server_port}/patterns/"
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+        cls.playwright.stop()
+        cls.server.shutdown()
+        cls.server.server_close()
+        cls.thread.join()
+
+    def test_strip_selection_and_recovery(self):
+        from playwright.sync_api import expect
+        sizes = [(390, 844), (844, 390)]
+        if os.environ.get("UI_FULL") == "1":
+            sizes += [(820, 1180), (1180, 820), (1280, 800), (1920, 1080),
+                      (360, 800), (466, 678), (984, 1016), (1536, 864),
+                      (2560, 1440), (1440, 900), (890, 626)]
+        contexts = [(str(size), {"viewport": dict(zip(("width", "height"), size))}) for size in sizes]
+        if os.environ.get("UI_FULL") == "1":
+            for name in ("Galaxy Z Fold 7", "Galaxy Z Fold 7 Cover", "Galaxy Z Flip 7", "Galaxy Z Flip 7 Cover"):
+                contexts.append((name, self.playwright.devices[name]))
+            for width, height in ((466, 678), (890, 626)):
+                contexts.append((f"iPhone Duo {width}", {"viewport": {"width": width, "height": height}, "device_scale_factor": 3, "is_mobile": True, "has_touch": True}))
+        records = (("settings/audit-log/sketch.html", "log"), ("data/date-range-picker/sketch-day-strip.html", "day-strip-open"))
+        for name, options in contexts:
+            for record, initial in records:
+                with self.subTest(device=name, record=record):
+                    context = self.browser.new_context(**options, timezone_id="UTC", reduced_motion="reduce")
+                    context.add_init_script("window.strip_cls = 0; new PerformanceObserver(list => list.getEntries().forEach(e => { if (!e.hadRecentInput) window.strip_cls += e.value; })).observe({ type: 'layout-shift', buffered: true });")
+                    page = context.new_page()
+                    page.goto((self.address + record) + "#" + initial)
+                    scroll = page.locator('section:not([hidden]) .sketch-day-strip-scroll')
+                    expect(scroll).to_be_visible()
+                    page.wait_for_function("() => document.querySelector('section:not([hidden]) .sketch-day-strip').dataset.positioned")
+                    self.assertLessEqual(scroll.evaluate("e => e.scrollWidth - e.clientWidth - e.scrollLeft"), 1)
+                    days = page.locator('section:not([hidden]) .sketch-day-strip-day')
+                    self.assertGreater(days.count(), 20)
+                    self.assertTrue(days.evaluate_all("es => es.every(e => e.getBoundingClientRect().width >= 44 && e.lastElementChild.textContent && getComputedStyle(e.lastElementChild).visibility === 'visible')"))
+                    self.assertEqual(scroll.evaluate("e => getComputedStyle(e).overflowX"), "scroll")
+                    self.assertEqual(page.locator('select').count(), 0)
+                    chip = page.locator('section:not([hidden]) .sketch-day-strip-controls')
+                    original = chip.bounding_box()
+                    def check():
+                        self.assertTrue(page.evaluate("() => document.documentElement.scrollWidth <= innerWidth"))
+                        self.assertTrue(page.evaluate("() => !document.activeElement.closest('section[hidden]')"))
+                        self.assertLess(page.evaluate('window.strip_cls'), 0.1)
+                        box = chip.bounding_box()
+                        self.assertLessEqual(abs(box['x'] - original['x']), 1)
+                        self.assertLessEqual(abs(box['y'] - original['y']), 1)
+                    days.last.click()
+                    check()
+                    expect(page.get_by_role('heading', name='No actions', exact=False)).to_be_visible() if record.startswith('settings') else expect(page.locator('section:not([hidden]) [data-result]')).to_contain_text('No actions')
+                    expect(page.locator('section:not([hidden]) .sketch-day-strip-day[aria-pressed="true"]')).to_have_count(1)
+                    expect(days.last.locator('.sketch-dot.hollow')).to_be_visible()
+                    page.keyboard.press('Home')
+                    check()
+                    page.keyboard.press('Enter')
+                    check()
+                    page.keyboard.press('Shift+ArrowRight')
+                    check()
+                    expect(page.locator('section:not([hidden]) .sketch-day-strip-day[aria-pressed="true"]')).to_have_count(2)
+                    page.get_by_role('button', name='Show all days.', exact=False).click()
+                    check()
+                    expect(page.locator('section:not([hidden]) .sketch-day-strip-day[aria-pressed="true"]')).to_have_count(0)
+                    days.first.focus()
+                    page.keyboard.press('End')
+                    check()
+                    last = days.last.bounding_box()
+                    earlier = days.nth(days.count() - 3).bounding_box()
+                    page.mouse.move(last['x'] + last['width'] / 2, last['y'] + 30)
+                    page.mouse.down()
+                    page.mouse.move(earlier['x'] + earlier['width'] / 2, earlier['y'] + 30, steps=3)
+                    page.mouse.up()
+                    check()
+                    expect(page.locator('section:not([hidden]) .sketch-day-strip-day[aria-pressed="true"]')).to_have_count(3)
+                    if record.startswith('settings'):
+                        page.goto((self.address + record) + '#empty-day')
+                        expect(page.get_by_role('heading', name='No actions on Tue 19 May')).to_be_visible()
+                        page.get_by_role('button', name='Mon 18 May').click()
+                        expect(page.locator('section:not([hidden]) [data-day-head]')).to_have_text('Mon 18 May')
+                        page.goto((self.address + record) + '#empty')
+                        page.get_by_role('button', name='Clear filters').click()
+                        expect(page.locator('section[data-state="log"]')).to_be_visible()
+                    context.close()
