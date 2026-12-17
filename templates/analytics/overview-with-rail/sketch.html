@@ -1,0 +1,350 @@
+<!-- Best for: An overview with charts and a guidance rail. -->
+<!-- Patterns: analytics/dashboard-grid (Customise); analytics/time-chart; analytics/report-controls; data/empty-state; onboarding/tip-carousel; onboarding/resource-links -->
+<!-- Slots: guidance rail (optional), header actions (optional), compare control (optional), interval control (optional), Updated time (optional). -->
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview: Guidance rail</title>
+<style data-sketch-kit="0.33.0">
+[data-sketch] {
+  color-scheme: light;
+  --sketch-page: #fbfbf8; --sketch-ink: #1b1b19;
+  --sketch-muted: color-mix(in srgb, var(--sketch-ink) 68%, transparent);
+  --sketch-wash: color-mix(in srgb, var(--sketch-ink) 10%, transparent);
+  --sketch-stroke: 1.7px; --sketch-space: 8px;
+
+  --sketch-wobble: 18px 5px 14px 7px / 6px 16px 5px 17px;
+  margin: 0; color: var(--sketch-ink); background: var(--sketch-page);
+  font: 14px/1.5 Geist, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
+
+  color-scheme: dark;
+  --sketch-page: #141513; --sketch-ink: #efeee6;
+}
+[data-sketch] *, [data-sketch] *::before, [data-sketch] *::after { box-sizing: border-box; }
+[data-sketch] h1 { font-size: 30px; line-height: 1.2; letter-spacing: -1px; }
+[data-sketch] h2 { font-size: 18px; line-height: 1.35; letter-spacing: -.3px; }
+[data-sketch] h3 { font-size: 14px; line-height: 1.5; }
+[data-sketch] :is(button, input, textarea, select) { font: inherit; color: inherit; }
+
+[data-sketch] :is(a, a:link, a:visited, a:active):not(.sketch-button) { color: inherit; text-decoration-color: var(--sketch-muted); }
+[data-sketch] ::placeholder { color: var(--sketch-muted); }
+[data-sketch] ::selection { background: var(--sketch-wash); }
+
+[data-sketch] .sketch-panel { background: none; padding: 24px; }
+[data-sketch] .sketch-frame { position: relative; isolation: isolate; border: 0; }
+[data-sketch] .sketch-outline { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; overflow: visible; }
+[data-sketch] .sketch-outline path {
+  stroke: var(--sketch-ink); stroke-width: var(--sketch-stroke); fill: none;
+  stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke;
+}
+[data-sketch] :focus-visible { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
+[data-sketch] :is(.sketch-menu, .sketch-toast) {
+  position: fixed; z-index: 40; isolation: isolate; margin: 0; border: 0; background: none; color: inherit; overflow: visible;
+}
+[data-sketch] :is(.sketch-menu, .sketch-toast) > .sketch-outline path { fill: var(--sketch-page); }
+[data-sketch] [hidden] { display: none !important; }
+[data-sketch] .sketch-toast { left: 50%; bottom: 24px; transform: translateX(-50%); max-width: calc(100vw - 32px); padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
+[data-sketch] .sketch-icon-button {
+  display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; flex: none;
+  background: none; border: 0; border-radius: var(--sketch-wobble); cursor: pointer; touch-action: manipulation;
+}
+[data-sketch] .sketch-icon-button:hover:not(:disabled) { background: var(--sketch-wash); }
+[data-sketch] .sketch-badge {
+  display: inline-block; padding: 1px 8px; font-size: 13px; font-weight: 600; white-space: nowrap;
+  border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 4px 9px 5px 8px / 8px 4px 9px 5px;
+}
+[data-sketch] .sketch-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; min-width: 44px; padding: 10px 16px; cursor: pointer; touch-action: manipulation;
+  background: var(--sketch-ink); color: var(--sketch-page); text-decoration: none;
+  border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble);
+}
+
+[data-sketch] .sketch-button.secondary { background: none; color: var(--sketch-ink); }
+[data-sketch] .sketch-button:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 84%, transparent); }
+[data-sketch] .sketch-button.secondary:hover:not(:disabled) { background: var(--sketch-wash); }
+[data-sketch] .sketch-button:active:not(:disabled) { transform: translateY(1px); }
+[data-sketch] .sketch-button:disabled { opacity: .4; cursor: not-allowed; }
+[data-sketch] .sketch-input {
+  min-height: 44px; width: 100%; padding: 10px 12px; background: none;
+  border: var(--sketch-stroke) solid var(--sketch-ink);
+  border-radius: 6px 16px 5px 15px / 15px 5px 17px 6px;
+}
+
+[data-sketch] .sketch-stack { display: grid; gap: 16px; align-content: start; }
+[data-sketch] .sketch-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+[data-sketch] .sketch-menu { min-width: 200px; max-width: calc(100vw - 16px); padding: 8px; display: grid; }
+[data-sketch] .sketch-menu-item {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 8px 12px;
+  background: none; border: 0; border-radius: var(--sketch-wobble); text-align: left; text-decoration: none; cursor: pointer;
+}
+[data-sketch] .sketch-menu-item:is(:hover, :focus-visible):not(:disabled) { background: var(--sketch-wash); outline: 0; }
+
+[data-sketch] .sketch-menu-item:disabled { color: var(--sketch-muted); cursor: not-allowed; }
+[data-sketch] .sketch-menu-group-label { padding: 12px 12px 4px; font-weight: 600; }
+[data-sketch] .sketch-menu-group[aria-disabled="true"] > .sketch-menu-group-label { color: var(--sketch-muted); cursor: not-allowed; }
+[data-sketch] .sketch-menu-item[aria-selected="true"] { background: var(--sketch-wash); font-weight: 600; }
+[data-sketch] select.sketch-input {
+  appearance:none;-webkit-appearance:none;padding-right:36px;cursor:pointer;
+  background: linear-gradient(45deg, transparent 50%, currentColor 50%) right 19px center / 6px 6px no-repeat,
+              linear-gradient(135deg, currentColor 50%, transparent 50%) right 13px center / 6px 6px no-repeat;
+}
+
+@supports (appearance: base-select) {
+  [data-sketch] select.sketch-input, [data-sketch] select.sketch-input::picker(select) { appearance: base-select; }
+  [data-sketch] select.sketch-input::picker-icon, [data-sketch] select.sketch-input option::checkmark { display: none; }
+
+  @position-try --sketch-list-short { max-block-size: stretch; min-block-size: 160px; }
+  [data-sketch] select.sketch-input::picker(select) {
+    position-try: normal flip-block, flip-inline, flip-block flip-inline, --sketch-list-short, --sketch-list-short flip-block;
+    max-block-size: none;
+    min-width: max(200px, anchor-size(width)); max-width: calc(100vw - 16px); margin-block: 8px; padding: 8px;
+    color: var(--sketch-ink); background: var(--sketch-page); font: inherit;
+    border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble);
+  }
+  [data-sketch] select.sketch-input option {
+    display: flex; align-items: center; min-height: 44px; padding: 8px 12px; border-radius: var(--sketch-wobble); cursor: pointer;
+  }
+  [data-sketch] select.sketch-input option:is(:hover, :focus-visible):not(:disabled) { background: var(--sketch-wash); outline: 0; }
+  [data-sketch] select.sketch-input option:checked { background: var(--sketch-wash); font-weight: 600; }
+  [data-sketch] select.sketch-input optgroup { padding-top: 4px; color: var(--sketch-ink); font-weight: 600; }
+  [data-sketch] select.sketch-input optgroup option { font-weight: 400; }
+  [data-sketch] select.sketch-input :is(option, optgroup):disabled { color: var(--sketch-muted); cursor: not-allowed; }
+}
+[data-sketch] .sketch-main { display: grid; gap: 24px; align-content: start; width: 100%; min-width: 0; max-width: 1080px; margin: 0 auto; padding: 24px 16px; }
+[data-sketch] .sketch-grid { display: grid; gap: 16px; grid-template-columns: repeat(var(--phone, 1), minmax(0, 1fr)); }
+[data-sketch] .sketch-chart { display: grid; gap: 6px; min-width: 0; }
+[data-sketch] .sketch-chart:has(.sketch-tick) { padding-left: 44px; }
+[data-sketch] :is(.sketch-plot, .sketch-periods) { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); margin: 0; }
+[data-sketch] .sketch-plot { position: relative; height: var(--h, 180px); border-bottom: var(--sketch-stroke) solid var(--sketch-ink); }
+[data-sketch] .sketch-line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: currentColor; stroke-width: var(--sketch-stroke); stroke-linejoin: round; pointer-events: none; z-index: 1; }
+[data-sketch] .sketch-line * { vector-effect: non-scaling-stroke; }
+[data-sketch] .sketch-tick { position: absolute; left: 0; right: 0; bottom: var(--v); border-bottom: 1px dashed var(--sketch-muted); pointer-events: none; }
+[data-sketch] .sketch-tick > span { position: absolute; right: calc(100% + 8px); bottom: -.6em; font-size: 12px; line-height: 1.2; color: var(--sketch-muted); white-space: nowrap; }
+[data-sketch] .sketch-periods { padding: 0; list-style: none; font-size: 12px; line-height: 1.3; color: var(--sketch-muted); text-align: center; }
+@media(min-width:600px){[data-sketch] .sketch-grid {grid-template-columns:repeat(var(--tablet,2),minmax(0,1fr))}}
+@media(min-width:1000px){[data-sketch] .sketch-grid {grid-template-columns:repeat(var(--wide,4),minmax(0,1fr))}}
+</style>
+<style>
+[data-sketch] .rail a {display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+[data-sketch] .rail {min-width:0;display:grid;align-content:start;gap:32px}
+[data-sketch] .rail_head {display:flex;align-items:center;justify-content:space-between;gap:8px}
+[data-sketch] .rail_head h2 {margin:0}
+[data-sketch] .tip_body {display:grid;gap:20px;min-height:290px}
+[data-sketch] .tip_body h3 {font-size:24px;margin:0}
+[data-sketch] .tip_body p {margin:0;line-height:1.55}
+[data-sketch] .tip_foot {display:flex;justify-content:space-between;align-items:center;gap:8px}
+[data-sketch] .rail_group {display:grid;gap:16px}
+[data-sketch] .resource {display:grid;gap:12px}
+[data-sketch] .resource h3,[data-sketch] .resource p {margin:0}
+[data-sketch] .overview_header {flex-wrap:wrap;justify-content:space-between}
+[data-sketch] .overview_actions {flex-wrap:nowrap;flex-shrink:0}
+[data-sketch] .overview_actions button {white-space:nowrap}
+[data-sketch] .overview {display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:36px}
+[data-sketch] .charts {display:grid;gap:28px;min-width:0}
+[data-sketch] .chart_group {display:grid;gap:12px}
+[data-sketch] .controls {display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+[data-sketch] .controls label {display:grid;gap:4px;flex:1;min-width:120px}
+[data-sketch] .controls .sketch-input {width:100%;max-width:none}
+[data-sketch] .updated {text-align:right;font-size:14px}
+[data-sketch] .empty_card {display:grid;gap:24px;min-height:160px}
+[data-sketch] .empty_card p {text-align:center}
+@media(max-width:999px){[data-sketch] .overview{grid-template-columns:minmax(0,1fr)}}
+</style>
+<body data-sketch><style>
+[data-sketch] [data-state="narrow"] .overview {grid-template-columns:minmax(0,1fr)}
+[data-sketch] [data-state="narrow"] .sketch-grid {grid-template-columns:minmax(0,1fr)}
+</style>
+<section data-state="overview"><main class="sketch-main" style="max-width:none"><header class="rail_head overview_header"><h1>Overview</h1><div class="sketch-row overview_actions"><button class="sketch-button secondary" data-sketch-toast="Customise uses the dashboard grid (sample)">Customise</button><button class="sketch-button secondary" data-sketch-toast="Feedback opened (sample)">Feedback</button></div></header><div class="overview"><div class="charts"><section class="chart_group"><h2>Volume</h2><div class="controls"><label>Date range<select class="sketch-input"><option>Last 12 months</option><option>Last 6 months</option></select></label><label>Interval<select class="sketch-input"><option>Monthly</option><option>Quarterly</option></select></label><label>Compare<select class="sketch-input"><option>Previous year</option><option>None</option></select></label></div><div class="sketch-panel sketch-frame sketch-stack"><b>Volume</b><strong style="font-size:28px">0</strong><div class="sketch-chart" style="--n:6"><div class="sketch-plot line" style="--h:130px"><span class="sketch-tick" style="--v:100%"><span>100</span></span><span class="sketch-tick" style="--v:0%"><span>0</span></span><svg class="sketch-line" viewBox="0 0 60 100" preserveAspectRatio="none" role="img" aria-label="Zero in each month"><polyline points="5,100 15,100 25,100 35,100 45,100 55,100"/></svg></div><div class="sketch-periods"><span>Jan</span><span>Mar</span><span>May</span><span>Jul</span><span>Sep</span><span>Nov</span></div></div></div><span class="updated">Updated 17 Dec, 05:00</span><p class="filter_status" aria-live="polite"></p></section><section class="chart_group"><h2>New accounts</h2><div class="controls"><label>Date range<select class="sketch-input"><option>Last 12 months</option><option>Last 6 months</option></select></label><label>Interval<select class="sketch-input"><option>Monthly</option><option>Quarterly</option></select></label><label>Compare<select class="sketch-input"><option>Previous year</option><option>None</option></select></label></div><div class="sketch-panel sketch-frame sketch-stack"><b>New accounts</b><strong style="font-size:28px">0</strong><div class="sketch-chart" style="--n:6"><div class="sketch-plot line" style="--h:130px"><span class="sketch-tick" style="--v:100%"><span>100</span></span><span class="sketch-tick" style="--v:0%"><span>0</span></span><svg class="sketch-line" viewBox="0 0 60 100" preserveAspectRatio="none" role="img" aria-label="Zero in each month"><polyline points="5,100 15,100 25,100 35,100 45,100 55,100"/></svg></div><div class="sketch-periods"><span>Jan</span><span>Mar</span><span>May</span><span>Jul</span><span>Sep</span><span>Nov</span></div></div></div><span class="updated">Updated 17 Dec, 05:00</span><p class="filter_status" aria-live="polite"></p></section><div class="sketch-grid" style="--phone:1;--tablet:2;--wide:2"><section class="sketch-panel sketch-frame empty_card"><h2>Top changes</h2><p>No data</p><span class="updated">Updated 17 Dec, 05:00</span></section><section class="sketch-panel sketch-frame empty_card"><h2>Top accounts</h2><p>No data</p><span class="updated">Updated 17 Dec, 05:00</span></section></div></div><aside class="rail" aria-label="Guidance rail"><section class="rail_group" data-tips="first-tip"></section><section class="rail_group"><h2>Resources</h2><article class="sketch-panel sketch-frame resource"><h3>Review guide</h3><p>Set a regular review schedule.</p><a href="#resource" aria-label="Learn more (opens a new tab)" data-sketch-toast="Resource opened in a new tab (sample)">Learn more ↗</a></article><article class="sketch-panel sketch-frame resource"><h3>Setup guide</h3><p>Choose the details for your team.</p><a href="#resource" aria-label="Learn more (opens a new tab)" data-sketch-toast="Resource opened in a new tab (sample)">Learn more ↗</a></article></section></aside></div></main></section>
+<!-- State narrow: the guidance rail follows the charts within 390 pixels. Drawn. -->
+<section data-state="narrow"><main class="sketch-main" style="max-width:390px"><header class="rail_head overview_header"><h1>Overview</h1><div class="sketch-row overview_actions"><button class="sketch-button secondary" data-sketch-toast="Customise uses the dashboard grid (sample)">Customise</button><button class="sketch-button secondary" data-sketch-toast="Feedback opened (sample)">Feedback</button></div></header><div class="overview"><div class="charts"><section class="chart_group"><h2>Volume</h2><div class="controls"><label>Date range<select class="sketch-input"><option>Last 12 months</option><option>Last 6 months</option></select></label><label>Interval<select class="sketch-input"><option>Monthly</option><option>Quarterly</option></select></label><label>Compare<select class="sketch-input"><option>Previous year</option><option>None</option></select></label></div><div class="sketch-panel sketch-frame sketch-stack"><b>Volume</b><strong style="font-size:28px">0</strong><div class="sketch-chart" style="--n:6"><div class="sketch-plot line" style="--h:130px"><span class="sketch-tick" style="--v:100%"><span>100</span></span><span class="sketch-tick" style="--v:0%"><span>0</span></span><svg class="sketch-line" viewBox="0 0 60 100" preserveAspectRatio="none" role="img" aria-label="Zero in each month"><polyline points="5,100 15,100 25,100 35,100 45,100 55,100"/></svg></div><div class="sketch-periods"><span>Jan</span><span>Mar</span><span>May</span><span>Jul</span><span>Sep</span><span>Nov</span></div></div></div><span class="updated">Updated 17 Dec, 05:00</span><p class="filter_status" aria-live="polite"></p></section><section class="chart_group"><h2>New accounts</h2><div class="controls"><label>Date range<select class="sketch-input"><option>Last 12 months</option><option>Last 6 months</option></select></label><label>Interval<select class="sketch-input"><option>Monthly</option><option>Quarterly</option></select></label><label>Compare<select class="sketch-input"><option>Previous year</option><option>None</option></select></label></div><div class="sketch-panel sketch-frame sketch-stack"><b>New accounts</b><strong style="font-size:28px">0</strong><div class="sketch-chart" style="--n:6"><div class="sketch-plot line" style="--h:130px"><span class="sketch-tick" style="--v:100%"><span>100</span></span><span class="sketch-tick" style="--v:0%"><span>0</span></span><svg class="sketch-line" viewBox="0 0 60 100" preserveAspectRatio="none" role="img" aria-label="Zero in each month"><polyline points="5,100 15,100 25,100 35,100 45,100 55,100"/></svg></div><div class="sketch-periods"><span>Jan</span><span>Mar</span><span>May</span><span>Jul</span><span>Sep</span><span>Nov</span></div></div></div><span class="updated">Updated 17 Dec, 05:00</span><p class="filter_status" aria-live="polite"></p></section><div class="sketch-grid" style="--phone:1;--tablet:2;--wide:2"><section class="sketch-panel sketch-frame empty_card"><h2>Top changes</h2><p>No data</p><span class="updated">Updated 17 Dec, 05:00</span></section><section class="sketch-panel sketch-frame empty_card"><h2>Top accounts</h2><p>No data</p><span class="updated">Updated 17 Dec, 05:00</span></section></div></div><aside class="rail" aria-label="Guidance rail"><section class="rail_group" data-tips="first-tip"></section><section class="rail_group"><h2>Resources</h2><article class="sketch-panel sketch-frame resource"><h3>Review guide</h3><p>Set a regular review schedule.</p><a href="#resource" aria-label="Learn more (opens a new tab)" data-sketch-toast="Resource opened in a new tab (sample)">Learn more ↗</a></article><article class="sketch-panel sketch-frame resource"><h3>Setup guide</h3><p>Choose the details for your team.</p><a href="#resource" aria-label="Learn more (opens a new tab)" data-sketch-toast="Resource opened in a new tab (sample)">Learn more ↗</a></article></section></aside></div></main></section>
+<script data-sketch-kit="0.33.0">
+
+(() => {
+  const page = document.querySelector('[data-sketch]');
+  if (!page) return;
+
+  const root = document.documentElement;
+  const system = matchMedia('(prefers-color-scheme: dark)');
+
+  const asked = new URLSearchParams(location.search).get('theme');
+  if (!root.hasAttribute('data-theme') && ['light', 'dark'].includes(asked)) root.dataset.theme = asked;
+  let pageTheme = root.hasAttribute('data-theme');
+  const watch = new MutationObserver(() => { pageTheme = true; watch.disconnect(); });
+  if (!pageTheme) watch.observe(root, {attributeFilter: ['data-theme']});
+  function applyTheme() {
+    if (watch.takeRecords().length) { pageTheme = true; watch.disconnect(); }
+    if (pageTheme) return;
+    root.dataset.theme = system.matches ? 'dark' : 'light';
+    watch.takeRecords();
+  }
+  system.addEventListener('change', applyTheme);
+
+  const observer = new ResizeObserver(entries => entries.forEach(({target}) => {
+    const w = target.clientWidth, h = target.clientHeight;
+    const svg = target.querySelector(':scope > .sketch-outline');
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    svg.firstChild.setAttribute('d', `M7 3 Q${w*.18} -.5 ${w*.38} 2.5 T${w*.7} 2 Q${w*.9} .5 ${w-7} 3 Q${w-1} 1 ${w-2} 8 Q${w+1} ${h*.45} ${w-2} ${h-8} Q${w} ${h-2} ${w-8} ${h-2} Q${w*.7} ${h+1} ${w*.5} ${h-2} T7 ${h-2} Q1 ${h-1} 2 ${h-8} Q-1 ${h*.6} 2 9 Q1 2 7 3`);
+  }));
+  const outlined = '.sketch-frame, .sketch-toast, .sketch-menu';
+  const outline = frame => {
+    if (frame.querySelector(':scope > .sketch-outline')) return;
+    const svg = document.createElementNS('http:\u002f\u002fwww\u002ew3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'sketch-outline');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.append(document.createElementNS(svg.namespaceURI, 'path'));
+    frame.prepend(svg);
+    observer.observe(frame);
+  };
+  let open = null;
+  const focusables = root => [...root.querySelectorAll('a[href], button:not(:disabled), input:not(:disabled), select, textarea, [tabindex="0"]')];
+  const place = (layer, trigger) => {
+    layer.style.maxHeight = `${innerHeight - 16}px`;
+    layer.style.overflowY = '';
+    if (layer.scrollHeight > layer.clientHeight) layer.style.overflowY = 'auto';
+    const t = trigger.getBoundingClientRect(), w = layer.offsetWidth, h = layer.offsetHeight;
+    const below = t.bottom + 8, above = t.top - h - 8;
+    const top = below + h > innerHeight - 8 && above > 8 ? above : below;
+    layer.style.top = `${Math.max(8, Math.min(top, innerHeight - h - 8))}px`;
+    const start = t.left + w > innerWidth - 8 ? t.right - w : t.left;
+    layer.style.left = `${Math.max(8, Math.min(start, innerWidth - w - 8))}px`;
+  };
+  const closeLayer = (returnFocus = true) => {
+    if (!open) return;
+    const {layer, trigger} = open;
+    open = null;
+    layer.hidden = true;
+    trigger.setAttribute('aria-expanded', 'false');
+    if (returnFocus) trigger.focus();
+  };
+  const openLayer = (layer, trigger, moveFocus = true) => {
+    closeLayer(false);
+    open = {layer, trigger};
+    layer.hidden = false;
+    trigger.setAttribute('aria-expanded', 'true');
+    place(layer, trigger);
+    if (moveFocus) focusables(layer)[0]?.focus();
+  };
+  const menuItems = menu => [...menu.querySelectorAll('.sketch-menu-item:not(:disabled)')];
+
+  const drawnList = !CSS.supports('appearance', 'base-select');
+  const ownsList = target => drawnList && target.matches?.('select.sketch-input:not([multiple], :disabled)') && target.size <= 1;
+
+  const fieldName = select => select.getAttribute('aria-label') || [...select.labels].map(label => {
+    const copy = label.cloneNode(true);
+    copy.querySelectorAll('select, .sketch-menu').forEach(part => part.remove());
+    return copy.textContent.trim();
+  }).join(' ');
+  let lists = 0;
+  const openList = select => {
+    if (!select.sketchList) {
+      select.sketchList = Object.assign(document.createElement('div'), {className: 'sketch-menu', hidden: true, id: `sketch-list-${++lists}`});
+      select.sketchList.setAttribute('role', 'listbox');
+      select.setAttribute('aria-controls', select.sketchList.id);
+
+      (select.closest('label') || select).after(select.sketchList);
+      outline(select.sketchList);
+    }
+    const list = select.sketchList;
+    list.setAttribute('aria-label', fieldName(select));
+    list.querySelectorAll(':scope > :is(.sketch-menu-item, .sketch-menu-group)').forEach(item => item.remove());
+
+    let group = null;
+    [...select.options].forEach((option, index) => {
+      if (option.hidden) return;
+      const optgroup = option.parentElement.closest('optgroup');
+      if (optgroup && optgroup !== group?.sketchGroup) {
+        group = Object.assign(document.createElement('div'), {className: 'sketch-menu-group', sketchGroup: optgroup});
+        group.setAttribute('role', 'group');
+        group.setAttribute('aria-label', optgroup.label);
+        if (optgroup.disabled) group.setAttribute('aria-disabled', 'true');
+        const label = Object.assign(document.createElement('div'), {className: 'sketch-menu-group-label', textContent: optgroup.label});
+        label.setAttribute('aria-hidden', 'true');
+        group.append(label);
+        list.append(group);
+      } else if (!optgroup) group = null;
+      const item = Object.assign(document.createElement('button'), {type: 'button', className: 'sketch-menu-item', textContent: option.text, disabled: option.matches(':disabled')});
+      item.setAttribute('role', 'option');
+      item.setAttribute('aria-selected', String(option.selected));
+      item.sketchIndex = index;
+      (group || list).append(item);
+    });
+    list.style.minWidth = `${select.offsetWidth}px`;
+    openLayer(list, select, false);
+    (list.querySelector('[aria-selected="true"]:not(:disabled)') || menuItems(list)[0])?.focus();
+  };
+  const chooseOption = (select, item) => {
+    if (select.selectedIndex === item.sketchIndex) return;
+    select.selectedIndex = item.sketchIndex;
+    select.dispatchEvent(new Event('input', {bubbles: true}));
+    select.dispatchEvent(new Event('change', {bubbles: true}));
+  };
+
+  let toastTimer, toastOpener;
+  const hideToast = () => {
+    const toast = page.querySelector(':scope > .sketch-toast:not([hidden])');
+    if (!toast) return false;
+    toast.hidden = true;
+    clearTimeout(toastTimer);
+    toastOpener?.focus();
+    return true;
+  };
+  window.sketchToast = (text, opener) => {
+    toastOpener = opener;
+    let toast = page.querySelector(':scope > .sketch-toast');
+    if (!toast) {
+      toast = Object.assign(document.createElement('div'), {className: 'sketch-toast', hidden: true});
+      toast.setAttribute('role', 'status');
+      toast.append(document.createElement('span'));
+      page.append(toast);
+      outline(toast);
+    }
+    toast.lastChild.textContent = text;
+    toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toast.hidden = true; }, 4000);
+  };
+
+  page.addEventListener('click',event=>{const target=event.target.closest('[data-sketch-toast]');if(target)sketchToast(target.dataset.sketchToast,target);});
+  page.addEventListener('keydown',event=>{if(event.key==='Escape'&&hideToast())event.preventDefault();});
+  page.addEventListener('mousedown',event=>{if(!ownsList(event.target))return;event.preventDefault();event.target.focus();if(open?.trigger===event.target)closeLayer();else openList(event.target);});
+  page.addEventListener('click',event=>{const item=open&&event.target.closest('[role="option"].sketch-menu-item');if(item){chooseOption(open.trigger,item);closeLayer();}});
+  page.addEventListener('pointerdown',event=>{if(open&&!open.layer.contains(event.target)&&!open.trigger.contains(event.target))closeLayer(false);});
+  page.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&open){event.preventDefault();closeLayer();return;}
+    if(ownsList(event.target)&&[' ','Enter','ArrowDown','ArrowUp'].includes(event.key)){event.preventDefault();openList(event.target);return;}
+    const menu=event.target.closest('.sketch-menu');
+    if(menu&&['ArrowDown','ArrowUp','Home','End'].includes(event.key)){
+      const items=menuItems(menu),at=items.indexOf(event.target),next={ArrowDown:at+1,ArrowUp:at-1,Home:0,End:items.length-1}[event.key];items[(next+items.length)%items.length]?.focus();event.preventDefault();
+    }
+  });
+  addEventListener('resize',()=>open&&place(open.layer,open.trigger));
+  function showState(){
+    const states=[...page.querySelectorAll('[data-state]')],current=states.find(s=>s.dataset.state===location.hash.slice(1))||states[0];
+    states.forEach(s=>s.hidden=s!==current);
+  }
+  addEventListener('hashchange',showState);
+  window.initSketch=()=>{page.querySelectorAll(outlined).forEach(outline);applyTheme();};
+  window.initSketch();showState();
+})();
+</script>
+<script>
+function show_tip(group, state) {
+ const tips=[['Planning','Choose useful numbers','Keep the numbers you check each week together.','3 min'],['Setup','Compare two periods','Use the same interval to see what changed.','2 min']];
+ const index=state==='tip-closed'||state==='next-tip'?1:0, tip=tips[index];
+ group.dataset.tip_state=state;
+ if(state==='all-closed'){group.replaceChildren();group.hidden=true;return;}
+ group.hidden=false;
+ group.innerHTML='<div class="rail_head"><h2>Opportunities</h2></div>';
+ group.innerHTML+=`<article class="sketch-panel sketch-frame tip_body"><div class="rail_head"><span class="sketch-badge">${tip[0]}</span><button class="sketch-icon-button" aria-label="Close tip" data-dismiss>×</button></div><h3>${tip[1]}</h3><p>${tip[2]}</p><div class="tip_foot"><a href="#documents" data-doc>View documents</a><span>${tip[3]}</span></div></article>`;
+ function change(next){show_tip(group,next); if(!group.hidden)group.querySelector('button')?.focus();else group.parentElement.querySelector('.resource a')?.focus();}
+ group.querySelector('[data-dismiss]')?.addEventListener('click',()=>change(index===tips.length-1?'all-closed':'tip-closed'));
+ group.querySelector('[data-doc]')?.addEventListener('click',event=>{event.preventDefault();sketchToast('Documents opened (sample)');});
+ if(window.initSketch) initSketch();
+}
+document.querySelectorAll('[data-tips]').forEach(group=>show_tip(group,group.dataset.tips));
+document.querySelectorAll('select').forEach(field=>field.addEventListener('change',()=>{field.closest('.chart_group').querySelector('.filter_status').textContent='Showing '+[...field.closest('.controls').querySelectorAll('select')].map(e=>e.value).join(', ')+' (sample)';}));</script>
+</body></html>
