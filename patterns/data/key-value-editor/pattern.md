@@ -2,14 +2,15 @@
 
 Captured: 2026-12-17, from owner pictures
 Best for: an operator maintains free key and value pairs on one record.
+Platforms: web
 Row opens: no rows. The designer chose a modal editor.
 Layer: region
 Patterns: none
 
 ## States
 
-- `empty`: An empty property box with Edit. Based on the picture. Opens on: the `empty` hash.
-- `filled`: The saved key and value pairs show with Edit. Drawn. The source shows no such state. Opens on: the `filled` hash or its control.
+- `empty`: An empty property box at the width of a side column, with an icon-only edit button at the heading. Based on the picture. Opens on: the `empty` hash.
+- `filled`: The saved key and value pairs show with the edit button. Drawn. The source shows no such state. Opens on: the `filled` hash or its control.
 - `editor-open`: A modal has Key inputs, Value text areas, trash buttons, Add another item, Cancel and Save. Drawn. The source shows no such state. Opens on: the `editor-open` hash or its control.
 - `row-added`: An empty third item follows two filled items inside the modal. Drawn. The source shows no such state. Opens on: the `row-added` hash or its control.
 - `row-removed`: One item remains inside the modal after a removal. Drawn. The source shows no such state. Opens on: the `row-removed` hash or its control.
@@ -19,9 +20,9 @@ Patterns: none
 
 ## Transitions
 
-- State changes fade the destination in. An open editor fades the modal itself. Duration: 160 ms. Delay: 0 ms. Easing: ease-out. All values are estimated.
+- State changes fade the destination in with the kit motion `open`. An open editor fades the modal itself. Duration: 120 ms. Delay: 0 ms. Easing: cubic-bezier(0.23, 1, 0.32, 1). All values are estimated.
 - Typing, adding rows and removing rows update in place. Duration: 0 ms, estimated.
-- Reduced motion removes the fade.
+- Reduced motion ends the fade at once.
 
 ## Hard cases
 
@@ -54,4 +55,11 @@ Patterns: none
 - Value grows as text wraps and also permits vertical resizing.
 - The person can remove every row and save an empty record.
 - Save uses a direct click action, so it also works inside a frame without native form submission.
-- The existing editor states remain Drawn. The new state uses the same estimated 160 ms entry fade.
+- The existing editor states remain Drawn. The new state uses the same estimated entry fade.
+
+## Restored details
+
+- The closed block is 320 px wide in each state, as in a side column. The modal keeps its own width.
+- The edit control is an icon-only button at the heading. It is a kit secondary button with the edit glyph and the accessible name Edit metadata. Its outline ends on the right edge of the block.
+- In the narrow block, a key takes 40% of the width at most. A long key and a long value wrap, each in its own column.
+- Not drawn: the side column and the content next to it. They belong to the whole page.
