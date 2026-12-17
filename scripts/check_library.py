@@ -9,9 +9,12 @@ prototype whose folder does not follow its layout.
 """
 
 import argparse
+import errno
 import json
+import os
 import pathlib
 import re
+import stat
 import sys
 
 
@@ -79,42 +82,71 @@ def has_source_note(text):
     return bool(SOURCE.search(plain))
 
 
+def check_text(rel, text):
+    findings = []
+    if has_source_note(text):
+        findings.append(f"{rel}: Source line")
+    if URL.search(text.replace(XML_NAMESPACE, "")):
+        findings.append(f"{rel}: web address")
+    return findings
+
+
 def check_file(path):
     try:
         text = path.read_text(encoding="utf-8")
     except UnicodeDecodeError:
         return [f"{path}: invalid encoding"]
-    findings = []
-    if has_source_note(text):
-        findings.append(f"{path}: Source line")
-    if URL.search(text.replace(XML_NAMESPACE, "")):
-        findings.append(f"{path}: web address")
-    return findings
+    return check_text(path, text)
 
 
-def check_tree(root):
-    findings = []
-    for path in sorted(root.rglob("*")):
-        if path.is_file():
-            findings.extend(check_file(path))
-    return findings
-
-
-def load_map(root):
-    """Read the name map from the repository that root selects."""
+def check_tree(root, repository=None):
+    own = repository is None
+    if own:
+        repository = Repository(root.parent)
     try:
-        data = json.loads((root.parent / "scripts" / "name_map.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        data = {}
+        findings = []
+        walker = Walker(repository, root.relative_to(repository.repo))
+        findings.extend(walker.findings)
+        for entry in walker.entries:
+            if entry.is_dir:
+                continue
+            if entry.bad:
+                findings.append(f"{entry.rel}: invalid encoding")
+                continue
+            findings.extend(check_text(entry.rel, entry.text))
+        return findings
+    finally:
+        if own:
+            repository.close()
+
+
+def load_map(repository):
+    """Read the name map under the open repository and return it with the
+    walk findings."""
+    walker = Walker(repository, pathlib.Path("scripts"))
+    data = {}
+    for entry in walker.entries:
+        if entry.is_dir:
+            continue
+        if entry.rel == pathlib.Path("scripts") / "name_map.json":
+            try:
+                data = json.loads(entry.read())
+            except (OSError, ValueError):
+                data = {}
+            break
     return {
         "library": set(data.get("library", {})),
         "templates": set(data.get("templates", {})),
-    }
+    }, walker.findings
 
 
-def categories_of(root, name_map):
-    """Return the known categories: the library folders and the map keys."""
-    categories = {path.name for path in root.iterdir() if path.is_dir()}
+def categories_of(root_rel, entries, name_map):
+    """Return the known categories from the walked patterns entries and the
+    map keys."""
+    categories = set()
+    for entry in entries:
+        if entry.is_dir and entry.rel.parent == root_rel:
+            categories.add(entry.name)
     for names in (name_map["library"], name_map["templates"]):
         for full in names:
             if "/" in full:
@@ -263,51 +295,75 @@ def element_text_findings(rel, text, name_map, root):
     return findings
 
 
-def check_names(root):
+def check_names(root, repository=None):
     """Fail on a component reference that names no pattern.
 
     root is the patterns directory to check. The files of the templates, the
-    prototypes and the references, and the index, are read from the repository that
-    holds root. The name map comes from the same repository.
+    prototypes and the references, and the index, are read from the repository
+    that holds root. The name map comes from the same repository. The patterns
+    tree is walked once and reused for the categories and the patterns files.
     """
-    name_map = load_map(root)
-    repo = root.parent
-    categories = categories_of(root, name_map)
-    regex = name_regex(categories)
-    findings = set()
-    seen = {}
-    for path in sorted(root.rglob("*")):
-        if path.is_file() and path.suffix in (".md", ".html", ".json", ".py"):
-            seen[str(path.relative_to(root))] = path
-    for folder in ("templates", "prototypes", "references"):
-        for path in sorted((repo / folder).rglob("*")):
-            if path.is_file() and path.suffix in (".md", ".html", ".json", ".py"):
-                seen[folder + "/" + str(path.relative_to(repo / folder))] = path
-    for index in ("library.md", "prototypes.md"):
-        path = repo / "docs" / index
-        if path.is_file():
-            seen["docs/" + index] = path
-    for rel, path in sorted(seen.items()):
-        if "name_map.json" in rel:
-            continue
-        try:
-            text = path.read_text(encoding="utf-8")
-        except UnicodeDecodeError:
-            continue
-        plain = strip_markup(text)
-        # A token that starts with a known category must name a pattern. A
-        # state selector such as #base sits after the name and is not part
-        # of it, so the name before the hash is what is checked.
-        for match in regex.finditer(plain):
-            token = strip_final_punct(match.group(0)).split("#", 1)[0]
-            if not known_name(token, name_map, root):
-                findings.add(f"{rel}: unknown name {token}")
-        findings.update(related_findings(rel, text, name_map, root))
-        findings.update(patterns_comment_findings(rel, text, name_map, root))
-        if path.suffix == ".html":
-            findings.update(pattern_element_findings(rel, text, name_map, root))
-            findings.update(element_text_findings(rel, text, name_map, root))
-    return sorted(findings)
+    own = repository is None
+    if own:
+        repository = Repository(root.parent)
+    try:
+        name_map, map_findings = load_map(repository)
+        repo = repository.repo
+        root_rel = root.relative_to(repo)
+        patterns = Walker(repository, root_rel)
+        categories = categories_of(root_rel, patterns.entries, name_map)
+        regex = name_regex(categories)
+        findings = set(map_findings)
+        findings.update(patterns.findings)
+        seen = {}
+        for entry in patterns.entries:
+            if entry.is_dir:
+                continue
+            if entry.rel.suffix in (".md", ".html", ".json", ".py"):
+                seen[str(entry.rel.relative_to(root_rel))] = entry
+        for folder_rel, prefix in (
+            (pathlib.Path("templates"), "templates/"),
+            (pathlib.Path("prototypes"), "prototypes/"),
+            (pathlib.Path("references"), "references/"),
+        ):
+            walker = Walker(repository, folder_rel)
+            findings.update(walker.findings)
+            for entry in walker.entries:
+                if entry.is_dir:
+                    continue
+                if entry.rel.suffix in (".md", ".html", ".json", ".py"):
+                    seen[prefix + str(entry.rel.relative_to(folder_rel))] = entry
+        docs = Walker(repository, pathlib.Path("docs"))
+        findings.update(docs.findings)
+        for entry in docs.entries:
+            if entry.is_dir:
+                continue
+            if entry.rel.parent == pathlib.Path("docs") and entry.name in ("library.md", "prototypes.md"):
+                seen["docs/" + entry.name] = entry
+        for rel, entry in sorted(seen.items()):
+            if "name_map.json" in rel:
+                continue
+            try:
+                text = entry.read()
+            except UnicodeDecodeError:
+                continue
+            plain = strip_markup(text)
+            # A token that starts with a known category must name a pattern. A
+            # state selector such as #base sits after the name and is not part
+            # of it, so the name before the hash is what is checked.
+            for match in regex.finditer(plain):
+                token = strip_final_punct(match.group(0)).split("#", 1)[0]
+                if not known_name(token, name_map, root):
+                    findings.add(f"{rel}: unknown name {token}")
+            findings.update(related_findings(rel, text, name_map, root))
+            findings.update(patterns_comment_findings(rel, text, name_map, root))
+            if entry.rel.suffix == ".html":
+                findings.update(pattern_element_findings(rel, text, name_map, root))
+                findings.update(element_text_findings(rel, text, name_map, root))
+        return sorted(findings)
+    finally:
+        if own:
+            repository.close()
 
 
 def variation_names(md_text):
@@ -402,7 +458,7 @@ def owns(name, state):
     return state == name or state.startswith(name + "-")
 
 
-def check_variation_files(root):
+def check_variation_files(root, repository=None):
     """Fail when a pattern's variation files do not match its record.
 
     The record is the Variations section of pattern.md: its bullets and its
@@ -412,99 +468,256 @@ def check_variation_files(root):
     base sketch holds the base states and the states of a variation whose File
     line names sketch.html.
     """
-    findings = []
-    for pattern_md in sorted(root.glob("*/*/pattern.md")):
-        rel = str(pattern_md.parent.relative_to(root))
-        md_text = pattern_md.read_text(encoding="utf-8")
-        names = variation_names(md_text)
-        file_map = variation_file_map(md_text)
-        sketch_files = {}
-        for path in sorted(pattern_md.parent.glob("sketch*.html")):
-            sketch_files[path.name] = state_ids(path.read_text(encoding="utf-8"))
-
-        if not names:
-            for fname in sketch_files:
-                if fname != "sketch.html":
-                    findings.append(f"{rel}: {fname} in a pattern with no variations")
-            continue
-
-        if "sketch.html" not in sketch_files:
-            findings.append(f"{rel}: has variations but no sketch.html")
-
-        # Every recorded variation names its file. A variation whose File
-        # line is gone has no file to check, so the checker cannot pass it.
-        named = {name for name, _ in file_map}
-        for name in names:
-            if name not in named:
-                findings.append(f"{rel}: variation {name} has no File line")
-
-        # The files that the record requires stay required even when their
-        # states are gone. A sketch file that the record does not name is
-        # extra.
-        record_files = {file for _, file in file_map}
-        for name, file in file_map:
-            if file != "sketch.html" and file not in sketch_files:
-                findings.append(f"{rel}: variation {name} names {file}, which is missing")
-        for fname in sketch_files:
-            if fname != "sketch.html" and fname not in record_files:
-                findings.append(f"{rel}: {fname} names no variation")
-
-        def owner(state):
-            for name in names:
-                if owns(name, state):
-                    return name
-            return None
-
-        # A state of a variation sits in one file only. A base state can
-        # repeat, so it is not counted here.
-        state_file = {}
-        for fname, states in sketch_files.items():
-            for state in states:
-                variation = owner(state)
-                if variation is None:
+    own = repository is None
+    if own:
+        repository = Repository(root.parent)
+    try:
+        findings = []
+        walker = Walker(repository, root.relative_to(repository.repo))
+        findings.extend(walker.findings)
+        root_rel = root.relative_to(repository.repo)
+        siblings = {}
+        for entry in walker.entries:
+            siblings.setdefault(entry.rel.parent, []).append(entry)
+        for pattern_md in sorted(
+            (e for e in walker.entries if not e.is_dir and e.name == "pattern.md" and e.rel.parent.parent.parent == root_rel),
+            key=lambda e: str(e.rel),
+        ):
+            rel = str(pattern_md.rel.parent.relative_to(root_rel))
+            md_text = pattern_md.read()
+            names = variation_names(md_text)
+            file_map = variation_file_map(md_text)
+            sketch_files = {}
+            for sibling in siblings.get(pattern_md.rel.parent, ()):
+                if sibling.is_dir:
                     continue
-                if state in state_file:
-                    findings.append(f"{rel}: state {state} is in both {state_file[state]} and {fname}")
-                else:
-                    state_file[state] = fname
+                if sibling.name.startswith("sketch") and sibling.name.endswith(".html"):
+                    sketch_files[sibling.name] = state_ids(sibling.read())
 
-        # A variation file holds only the states of its own variation.
-        for fname, states in sketch_files.items():
-            if fname == "sketch.html":
+            if not names:
+                for fname in sketch_files:
+                    if fname != "sketch.html":
+                        findings.append(f"{rel}: {fname} in a pattern with no variations")
                 continue
-            stem = fname[len("sketch-"):-len(".html")]
-            for state in states:
-                variation = owner(state)
-                if variation is not None and variation != stem:
-                    findings.append(f"{rel}: {fname} holds state {state}")
 
-        # The base sketch holds the base states and the states of a variation
-        # whose File line names sketch.html.
-        base_owners = {name for name, file in file_map if file == "sketch.html"}
-        for state in sketch_files.get("sketch.html", set()):
-            variation = owner(state)
-            if variation is not None and variation not in base_owners:
-                findings.append(f"{rel}: sketch.html holds state {state} of {variation}")
+            if "sketch.html" not in sketch_files:
+                findings.append(f"{rel}: has variations but no sketch.html")
+
+            # Every recorded variation names its file. A variation whose File
+            # line is gone has no file to check, so the checker cannot pass it.
+            named = {name for name, _ in file_map}
+            for name in names:
+                if name not in named:
+                    findings.append(f"{rel}: variation {name} has no File line")
+
+            # The files that the record requires stay required even when their
+            # states are gone. A sketch file that the record does not name is
+            # extra.
+            record_files = {file for _, file in file_map}
+            for name, file in file_map:
+                if file != "sketch.html" and file not in sketch_files:
+                    findings.append(f"{rel}: variation {name} names {file}, which is missing")
+            for fname in sketch_files:
+                if fname != "sketch.html" and fname not in record_files:
+                    findings.append(f"{rel}: {fname} names no variation")
+
+            def owner(state):
+                for name in names:
+                    if owns(name, state):
+                        return name
+                return None
+
+            # A state of a variation sits in one file only. A base state can
+            # repeat, so it is not counted here.
+            state_file = {}
+            for fname, states in sketch_files.items():
+                for state in states:
+                    variation = owner(state)
+                    if variation is None:
+                        continue
+                    if state in state_file:
+                        findings.append(f"{rel}: state {state} is in both {state_file[state]} and {fname}")
+                    else:
+                        state_file[state] = fname
+
+            # A variation file holds only the states of its own variation.
+            for fname, states in sketch_files.items():
+                if fname == "sketch.html":
+                    continue
+                stem = fname[len("sketch-"):-len(".html")]
+                for state in states:
+                    variation = owner(state)
+                    if variation is not None and variation != stem:
+                        findings.append(f"{rel}: {fname} holds state {state}")
+
+            # The base sketch holds the base states and the states of a variation
+            # whose File line names sketch.html.
+            base_owners = {name for name, file in file_map if file == "sketch.html"}
+            for state in sketch_files.get("sketch.html", set()):
+                variation = owner(state)
+                if variation is not None and variation not in base_owners:
+                    findings.append(f"{rel}: sketch.html holds state {state} of {variation}")
+    finally:
+        if own:
+            repository.close()
     return findings
 
 
-def inside(path, repo):
-    return path.resolve().is_relative_to(repo.resolve())
+class Repository:
+    """The repository directory, opened once with O_NOFOLLOW.
+
+    Every scan opens its root relative to this descriptor, so a scan cannot
+    leave the repository even when the repository path is replaced by a link
+    between scans. Call close() when every scan is done.
+    """
+
+    def __init__(self, repo):
+        self.repo = repo
+        self.repo_resolved = repo.resolve()
+        self.fd = os.open(repo, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+
+    def close(self):
+        os.close(self.fd)
 
 
-def used_part_findings(rel, part, root):
+class Entry:
+    """One file or directory under a walked root.
+
+    A file carries its decoded text, read during the walk while its parent
+    directory descriptor was open. bad is True when the text is not valid
+    UTF-8. A file that fails to open is not added; its finding is reported
+    by the walker.
+    """
+
+    __slots__ = ("name", "rel", "is_dir", "text", "bad")
+
+    def __init__(self, name, rel, is_dir, text=None, bad=False):
+        self.name = name
+        self.rel = rel
+        self.is_dir = is_dir
+        self.text = text
+        self.bad = bad
+
+    def read(self):
+        """Return the decoded text; raise UnicodeDecodeError for a bad file."""
+        if self.bad:
+            raise UnicodeDecodeError("utf-8", b"", 0, 1, "the file is not utf-8")
+        return self.text
+
+
+class Walker:
+    """Walk one folder under the open repository descriptor.
+
+    The folder is opened relative to the repository descriptor with O_NOFOLLOW,
+    so a scan cannot leave the repository. Each directory descriptor is closed
+    when its subtree is done, so the open count stays bounded by the depth. A
+    directory or a file that fails to open is a finding, never a silent skip.
+    """
+
+    def __init__(self, repository, folder_rel):
+        self.repository = repository
+        self.entries = []
+        self.findings = []
+        self._open_root(folder_rel)
+
+    def _open_root(self, folder_rel):
+        try:
+            fd = os.open(
+                folder_rel,
+                os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW,
+                dir_fd=self.repository.fd,
+            )
+        except OSError as problem:
+            if problem.errno == errno.ENOENT:
+                return
+            if problem.errno in (errno.ELOOP, errno.ENOTDIR):
+                self._report_link(folder_rel)
+                return
+            self.findings.append(f"{folder_rel}: cannot be opened")
+            return
+        try:
+            self._walk(fd, folder_rel)
+        finally:
+            os.close(fd)
+
+    def _open_dir(self, parent_fd, name, rel):
+        try:
+            return os.open(
+                name,
+                os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW,
+                dir_fd=parent_fd,
+            )
+        except OSError as problem:
+            self._report_open_failure(rel, problem, parent_fd, name)
+            return None
+
+    def _walk(self, fd, rel):
+        with os.scandir(fd) as children:
+            for child in sorted(children, key=lambda entry: entry.name):
+                child_rel = rel / child.name
+                if child.is_symlink():
+                    self._report_link(child_rel)
+                    continue
+                if child.is_dir(follow_symlinks=False):
+                    child_fd = self._open_dir(fd, child.name, child_rel)
+                    if child_fd is None:
+                        continue
+                    self.entries.append(Entry(child.name, child_rel, True))
+                    self._walk(child_fd, child_rel)
+                    os.close(child_fd)
+                elif child.is_file(follow_symlinks=False):
+                    text, bad, unreadable = self._read_file(fd, child.name, child_rel)
+                    if unreadable:
+                        continue
+                    self.entries.append(Entry(child.name, child_rel, False, text, bad))
+
+    def _read_file(self, parent_fd, name, rel):
+        try:
+            fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=parent_fd)
+        except OSError as problem:
+            self._report_open_failure(rel, problem, parent_fd, name)
+            return None, False, True
+        try:
+            with os.fdopen(fd, encoding="utf-8") as stream:
+                return stream.read(), False, False
+        except UnicodeDecodeError:
+            return None, True, False
+
+    def _is_symlink(self, parent_fd, name):
+        try:
+            info = os.stat(name, dir_fd=parent_fd, follow_symlinks=False)
+        except OSError:
+            return False
+        return stat.S_ISLNK(info.st_mode)
+
+    def _report_open_failure(self, rel, problem, parent_fd, name):
+        if problem.errno in (errno.ELOOP, errno.ENOTDIR) and self._is_symlink(parent_fd, name):
+            self._report_link(rel)
+            return
+        self.findings.append(f"{rel}: cannot be opened")
+
+    def _report_link(self, rel):
+        try:
+            resolved = (self.repository.repo / rel).resolve()
+        except OSError:
+            return
+        if not resolved.is_relative_to(self.repository.repo_resolved):
+            self.findings.append(f"{rel}: a symbolic link outside the repository")
+
+
+def used_part_findings(rel, part, pattern_entries):
     match = USED_PART.fullmatch(part)
     if match and NAME_GRAMMAR.fullmatch(match.group(1)):
-        record = root / match.group(1) / "pattern.md"
-        if record.is_file() and inside(record, root.parent):
+        entry = pattern_entries.get(match.group(1) + "/pattern.md")
+        if entry is not None:
             variation = match.group(2)
-            if variation is None or variation in variation_names(record.read_text(encoding="utf-8")):
+            if variation is None or variation in variation_names(entry.read()):
                 return []
     return [f"{rel}: the Patterns line names '{part}', which is no pattern or variation"]
 
 
 def patterns_values(record):
-    text = record.read_text(encoding="utf-8")
+    text = record.read()
     if record.name != "sketch.html":
         return PATTERNS_LINE.findall(text), None
     values = PATTERNS_COMMENT.findall(text)
@@ -514,99 +727,168 @@ def patterns_values(record):
     return values, None
 
 
-def check_patterns_lines(root):
-    repo = root.parent
-    records = (
-        sorted(root.glob("*/*/pattern.md"))
-        + sorted((repo / "prototypes").glob("*/*/prototype.md"))
-        + sorted((repo / "templates").glob("*/*/sketch.html"))
-    )
-    findings = []
-    for record in records:
-        rel = record.relative_to(repo)
-        if not inside(record, repo):
-            findings.append(f"{rel}: the record is outside the repository")
-            continue
-        values, problem = patterns_values(record)
-        if len(values) != 1:
-            findings.append(f"{rel}: {len(values)} Patterns lines, not 1")
-            continue
-        if problem:
-            findings.append(f"{rel}: {problem}")
-            continue
-        value = values[0].strip()
-        if value == "none":
-            continue
-        for part in value.split(";"):
-            findings.extend(used_part_findings(rel, part.strip(), root))
-    return findings
+def check_patterns_lines(root, repository=None):
+    own = repository is None
+    if own:
+        repository = Repository(root.parent)
+    try:
+        repo = repository.repo
+        findings = []
+        pattern_entries = {}
+        records = []
+        root_rel = root.relative_to(repo)
+        for folder_rel, name in (
+            (root_rel, "pattern.md"),
+            (pathlib.Path("prototypes"), "prototype.md"),
+            (pathlib.Path("templates"), "sketch.html"),
+        ):
+            walker = Walker(repository, folder_rel)
+            findings.extend(walker.findings)
+            for entry in walker.entries:
+                if entry.is_dir:
+                    continue
+                if folder_rel == root_rel and entry.name == "pattern.md":
+                    pattern_entries[str(entry.rel.relative_to(folder_rel))] = entry
+                if entry.name == name and entry.rel.parent.parent.parent == folder_rel:
+                    records.append(entry)
+        for record in sorted(records, key=lambda e: str(e.rel)):
+            rel = str(record.rel)
+            values, problem = patterns_values(record)
+            if len(values) != 1:
+                findings.append(f"{rel}: {len(values)} Patterns lines, not 1")
+                continue
+            if problem:
+                findings.append(f"{rel}: {problem}")
+                continue
+            value = values[0].strip()
+            if value == "none":
+                continue
+            for part in value.split(";"):
+                findings.extend(used_part_findings(rel, part.strip(), pattern_entries))
+        return findings
+    finally:
+        if own:
+            repository.close()
 
 
-def check_template_folders(templates):
+def check_template_folders(templates, repository=None):
     """Fail when a template is not a folder with one sketch.html.
 
     A template sits in templates/{category}/{name}/sketch.html. A page that
     sits straight in a category folder, a template folder with no sketch.html
-    and a file beside the sketch are findings.
+    and a file beside the sketch are findings. The sketch.html must be a
+    regular file, so a directory with that name is a finding.
     """
     findings = []
     if not templates.is_dir():
         return findings
-    for category in sorted(p for p in templates.iterdir() if p.is_dir()):
-        for entry in sorted(category.iterdir()):
-            rel = entry.relative_to(templates.parent)
-            if not entry.is_dir():
-                findings.append(f"{rel}: a template is a folder, not a file")
+    own = repository is None
+    if own:
+        repository = Repository(templates.parent)
+    try:
+        folder_rel = templates.relative_to(repository.repo)
+        walker = Walker(repository, folder_rel)
+        findings.extend(walker.findings)
+        children = {}
+        for entry in walker.entries:
+            children.setdefault(entry.rel.parent, []).append(entry)
+        for category in children.get(folder_rel, ()):
+            if not category.is_dir:
                 continue
-            if not (entry / "sketch.html").is_file():
-                findings.append(f"{rel}: no sketch.html")
-            for extra in sorted(entry.iterdir()):
-                if extra.name != "sketch.html":
-                    findings.append(f"{extra.relative_to(templates.parent)}: not part of a template")
+            for entry in children.get(category.rel, ()):
+                if not entry.is_dir:
+                    findings.append(f"{entry.rel}: a template is a folder, not a file")
+                    continue
+                contents = children.get(entry.rel, ())
+                sketch = next((child for child in contents if child.name == "sketch.html"), None)
+                if sketch is None:
+                    findings.append(f"{entry.rel}: no sketch.html")
+                elif sketch.is_dir:
+                    findings.append(f"{entry.rel}: sketch.html is not a file")
+                for extra in contents:
+                    if extra.name != "sketch.html":
+                        findings.append(f"{extra.rel}: not part of a template")
+    finally:
+        if own:
+            repository.close()
     return findings
 
 
-def check_prototypes(prototypes):
+def check_prototypes(prototypes, repository=None):
     """Fail when a prototype does not match its record.
 
-    A prototype sits in prototypes/{category}/{name}/. Its prototype.md names each side of
-    the prototype by its sketch file, and each state of each side. Each sketch has
-    a record with the same name and the suffix .md, and that record names each
-    state of the sketch too.
+    A prototype sits in prototypes/{category}/{name}/. Its prototype.md names
+    each side of the prototype by its sketch file, and each state of each side.
+    Each sketch has a record with the same name and the suffix .md, and that
+    record names each state of the sketch too. The prototype.md and each side
+    match must be a regular file, so a directory with that name is a finding.
     """
     findings = []
     if not prototypes.is_dir():
         return findings
-    for prototype in sorted(p for p in prototypes.glob("*/*") if p.is_dir()):
-        rel = prototype.relative_to(prototypes.parent)
-        record = prototype / "prototype.md"
-        if not record.is_file():
-            findings.append(f"{rel}: no prototype.md")
-            continue
-        record_text = record.read_text(encoding="utf-8")
-        pages = sorted(prototype.glob("*.html"))
-        if not pages:
-            findings.append(f"{rel}: no sketch")
-        for page in pages:
-            if f"`{page.name}`" not in record_text:
-                findings.append(f"{rel}: prototype.md does not name {page.name}")
-            states = state_ids(page.read_text(encoding="utf-8"))
-            if not states:
-                findings.append(f"{rel}: {page.name} has no state")
-            side_record = page.with_suffix(".md")
-            side_text = ""
-            if side_record.is_file():
-                side_text = side_record.read_text(encoding="utf-8")
-            else:
-                findings.append(f"{rel}: {page.name} has no {side_record.name}")
-            for state in sorted(states):
-                if f"`{state}`" not in record_text:
-                    findings.append(f"{rel}: prototype.md does not name state {state} of {page.name}")
-                if side_record.is_file() and f"`{state}`" not in side_text:
-                    findings.append(f"{rel}: {side_record.name} does not name state {state}")
-        for record_file in sorted(prototype.glob("*.md")):
-            if record_file.name != "prototype.md" and not record_file.with_suffix(".html").is_file():
-                findings.append(f"{rel}: {record_file.name} has no sketch")
+    own = repository is None
+    if own:
+        repository = Repository(prototypes.parent)
+    try:
+        folder_rel = prototypes.relative_to(repository.repo)
+        walker = Walker(repository, folder_rel)
+        findings.extend(walker.findings)
+        children = {}
+        for entry in walker.entries:
+            children.setdefault(entry.rel.parent, []).append(entry)
+        for category in children.get(folder_rel, ()):
+            if not category.is_dir:
+                continue
+            for prototype in children.get(category.rel, ()):
+                if not prototype.is_dir:
+                    continue
+                rel = str(prototype.rel)
+                contents = children.get(prototype.rel, ())
+                record = next((e for e in contents if e.name == "prototype.md"), None)
+                if record is None:
+                    findings.append(f"{rel}: no prototype.md")
+                    continue
+                if record.is_dir:
+                    findings.append(f"{rel}: prototype.md is not a file")
+                    continue
+                record_text = record.read()
+                pages = sorted(
+                    (e for e in contents if not e.is_dir and e.rel.suffix == ".html"),
+                    key=lambda e: e.name,
+                )
+                if not pages:
+                    findings.append(f"{rel}: no sketch")
+                for page in pages:
+                    if f"`{page.name}`" not in record_text:
+                        findings.append(f"{rel}: prototype.md does not name {page.name}")
+                    states = state_ids(page.read())
+                    if not states:
+                        findings.append(f"{rel}: {page.name} has no state")
+                    side = next(
+                        (e for e in contents if not e.is_dir and e.rel == page.rel.with_suffix(".md")),
+                        None,
+                    )
+                    side_text = ""
+                    if side is None:
+                        findings.append(f"{rel}: {page.name} has no {page.rel.with_suffix('.md').name}")
+                    else:
+                        side_text = side.read()
+                    for state in sorted(states):
+                        if f"`{state}`" not in record_text:
+                            findings.append(f"{rel}: prototype.md does not name state {state} of {page.name}")
+                        if side is not None and f"`{state}`" not in side_text:
+                            findings.append(f"{rel}: {side.name} does not name state {state}")
+                for record_file in sorted(
+                    (e for e in contents if not e.is_dir and e.rel.suffix == ".md"),
+                    key=lambda e: e.name,
+                ):
+                    if record_file.name != "prototype.md" and not any(
+                        not e.is_dir and e.rel == record_file.rel.with_suffix(".html") for e in contents
+                    ):
+                        findings.append(f"{rel}: {record_file.name} has no sketch")
+    finally:
+        if own:
+            repository.close()
     return findings
 
 
@@ -617,15 +899,19 @@ def main(argv=None):
     root = pathlib.Path(args.root) if args.root else ROOT / "patterns"
     repo = root.parent
     findings = []
-    for name in ROOTS:
-        folder = root if name == "patterns" else repo / name
-        if folder.is_dir():
-            findings.extend(check_tree(folder))
-    findings.extend(check_names(root))
-    findings.extend(check_variation_files(root))
-    findings.extend(check_patterns_lines(root))
-    findings.extend(check_template_folders(repo / "templates"))
-    findings.extend(check_prototypes(repo / "prototypes"))
+    repository = Repository(repo)
+    try:
+        for name in ROOTS:
+            folder = root if name == "patterns" else repo / name
+            if folder.is_dir():
+                findings.extend(check_tree(folder, repository))
+        findings.extend(check_names(root, repository))
+        findings.extend(check_variation_files(root, repository))
+        findings.extend(check_patterns_lines(root, repository))
+        findings.extend(check_template_folders(repo / "templates", repository))
+        findings.extend(check_prototypes(repo / "prototypes", repository))
+    finally:
+        repository.close()
     if findings:
         print("\n".join(findings), file=sys.stderr)
         return 1
