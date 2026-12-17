@@ -63,6 +63,40 @@ class KitMotionTest(unittest.TestCase):
                                         if min(cell["bottom"], other["bottom"]) > max(cell["top"], other["top"]):
                                             self.assertLessEqual(abs(cell["line"] - other["line"]), 2, row)
                             self.assertFalse(page.evaluate("document.documentElement.scrollWidth > innerWidth"))
+                    for path in (
+                        "patterns/analytics/usage-overview/sketch.html",
+                        "patterns/data/document-library/sketch.html",
+                        "patterns/data/record-table/sketch-recipients.html",
+                        "patterns/data/record-table/sketch.html",
+                        "patterns/data/table-cell-edit/sketch.html",
+                    ):
+                        with self.subTest(width=width, controls=path):
+                            page.goto((ROOT / path).as_uri())
+                            page.evaluate("document.fonts.ready")
+                            offsets = page.get_by_role("table").locator("td").locator("button, a").evaluate_all('''controls => controls.flatMap(control => {
+                                const box = control.getBoundingClientRect();
+                                if (!box.width || !box.height) return [];
+                                return [...control.querySelectorAll('svg, img')].flatMap(icon => {
+                                    const rect = icon.getBoundingClientRect();
+                                    return rect.width && rect.height ? [{
+                                        name: control.getAttribute('aria-label') || control.textContent.trim(),
+                                        offset: (rect.top + rect.bottom - box.top - box.bottom) / 2,
+                                    }] : [];
+                                });
+                            })''')
+                            self.assertTrue(offsets)
+                            for icon in offsets:
+                                self.assertLessEqual(abs(icon["offset"]), 1, icon)
+                            if path.endswith("document-library/sketch.html") and width == 390:
+                                row = page.get_by_role("row").filter(has=page.get_by_role(
+                                    "button", name="Actions for May 2026, Main account ··42", exact=True,
+                                ))
+                                self.assertLessEqual(row.bounding_box()["height"], 80)
+                            if path.endswith("sketch-recipients.html") and width >= 720:
+                                row = page.get_by_role("row").filter(has=page.get_by_role(
+                                    "link", name="Lena Ortiz", exact=True,
+                                ))
+                                self.assertLessEqual(row.bounding_box()["height"], 69)
                     page.close()
             finally:
                 browser.close()
