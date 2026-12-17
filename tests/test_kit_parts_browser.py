@@ -126,6 +126,10 @@ class KitMotionTest(unittest.TestCase):
                                     "link", name="Lena Ortiz", exact=True,
                                 ))
                                 self.assertLessEqual(row.bounding_box()["height"], 69)
+                            if path.endswith("table-cell-edit/sketch.html") and width >= 720:
+                                rows = page.get_by_role("table").get_by_role("row").filter(has=page.locator("td"))
+                                for row_height in rows.evaluate_all("rows => rows.map(row => row.getBoundingClientRect().height)"):
+                                    self.assertLessEqual(row_height, 69.25)
                     page.close()
             finally:
                 browser.close()
