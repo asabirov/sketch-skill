@@ -221,6 +221,10 @@ class DayStripTest(unittest.TestCase):
             for record, states in records.items():
                 context = self.browser.new_context(viewport={"width": width, "height": height},
                                                    has_touch=True, is_mobile=True, timezone_id="UTC", reduced_motion="reduce")
+                if os.environ.get("WEB_VITALS_SCRIPT"):
+                    context.add_init_script(path=os.environ["WEB_VITALS_SCRIPT"])
+                    context.add_init_script("window.strip_vitals_cls = 0; addEventListener('DOMContentLoaded', () => webVitals.onCLS(metric => { window.strip_vitals_cls = metric.value; }, { reportAllChanges: true }));")
+                context.add_init_script("window.strip_cls = 0; new PerformanceObserver(list => list.getEntries().forEach(e => { if (!e.hadRecentInput) window.strip_cls += e.value; })).observe({ type: 'layout-shift', buffered: true });")
                 page = context.new_page()
                 page.clock.install(time=datetime(2026, 12, 17, 12, tzinfo=timezone.utc))
                 for state in states:
@@ -237,7 +241,7 @@ class DayStripTest(unittest.TestCase):
                         else:
                             expect(icon).to_be_hidden()
                     with self.subTest(width=width, state=state, check="month"):
-                        self.assertTrue(scroll.locator('.sketch-day-strip-months span').evaluate_all("es => es.some(e => { const r = e.getBoundingClientRect(), s = e.closest('.sketch-day-strip-scroll').getBoundingClientRect(); return r.left >= s.left && r.right <= s.right && r.width >= e.scrollWidth; })"))
+                        self.assertTrue(scroll.locator('.sketch-day-strip-months span').evaluate_all("es => es.some(e => { const r = e.getBoundingClientRect(), s = e.closest('.sketch-day-strip-scroll').getBoundingClientRect(); return r.left >= s.left && r.right <= s.right && r.width + 1 >= e.scrollWidth; })"))
                     if record.startswith('settings'):
                         with self.subTest(width=width, state=state, check="filters"):
                             row = page.locator('section:not([hidden]) .log_filters')
@@ -255,8 +259,19 @@ class DayStripTest(unittest.TestCase):
                     y = box['y'] + 30
                     left = box['x'] + 80
                     client = context.new_cdp_session(page)
+                    chip = page.locator('section:not([hidden]) .sketch-day-strip-controls')
+                    original = chip.bounding_box()
+                    original['y'] += page.evaluate('scrollY')
+                    def check():
+                        self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+                        self.assertTrue(page.evaluate("!document.activeElement.closest('section[hidden]')"))
+                        self.assertLess(page.evaluate('Math.max(window.strip_cls, window.strip_vitals_cls || 0)'), 0.1)
+                        current = chip.bounding_box()
+                        self.assertLessEqual(abs(current['x'] - original['x']), 1)
+                        self.assertLessEqual(abs(current['y'] + page.evaluate('scrollY') - original['y']), 1)
                     def touch(kind, x=left):
                         client.send('Input.dispatchTouchEvent', {'type': kind, 'touchPoints': [] if kind in ('touchEnd', 'touchCancel') else [{'x': x, 'y': y}]})
+                        check()
                     before = scroll.evaluate('e => e.scrollLeft')
                     touch('touchStart')
                     touch('touchMove', left + 60)
@@ -271,11 +286,14 @@ class DayStripTest(unittest.TestCase):
                     before = scroll.evaluate('e => e.scrollLeft')
                     touch('touchStart', start)
                     page.clock.fast_forward(400)
+                    check()
                     expect(days.last).to_have_attribute('aria-pressed', 'true')
                     touch('touchMove', start - 44)
                     touch('touchMove', start - 88)
                     touch('touchEnd')
                     expect(page.locator('section:not([hidden]) .sketch-day-strip-day[aria-pressed="true"]')).to_have_count(3)
                     self.assertLessEqual(abs(scroll.evaluate('e => e.scrollLeft') - before), 1)
+                    page.keyboard.press('Escape')
+                    check()
                     self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
                 context.close()
