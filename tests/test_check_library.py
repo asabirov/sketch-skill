@@ -2,6 +2,7 @@ import contextlib
 import importlib.util
 import io
 import json
+import os
 import pathlib
 import tempfile
 import unittest
@@ -614,16 +615,18 @@ class SymlinkScanTests(unittest.TestCase):
             outside.mkdir()
             target = outside / "outside.md"
             target.write_text("Source: example\nsee http://example.org/page\n", encoding="utf-8")
+            os.chmod(target, 0)  # a reader of the link target cannot read it
             for link in ("patterns/away.md", "templates/away.md", "prototypes/away.md"):
                 (repo / link).symlink_to(target)
+            for name in ("patterns", "templates", "prototypes"):
+                (repo / name / "keep.md").write_text("Keep.\n", encoding="utf-8")
             output = io.StringIO()
             with contextlib.redirect_stderr(output):
                 result = self.module.main(["--root", str(repo / "patterns")])
             findings = output.getvalue()
             self.assertEqual(1, result)
             for link in ("patterns/away.md", "templates/away.md", "prototypes/away.md"):
-                self.assertIn(link, findings)
-            self.assertIn("outside the repository", findings)
+                self.assertIn(f"{link}: a symbolic link outside the repository", findings)
             self.assertNotIn("Source line", findings)
             self.assertNotIn("web address", findings)
 
@@ -652,8 +655,7 @@ class SymlinkScanTests(unittest.TestCase):
                         result = self.module.main(["--root", str(repo / "patterns")])
                     findings = output.getvalue()
                     self.assertEqual(1, result)
-                    self.assertIn(link, findings)
-                    self.assertIn("outside the repository", findings)
+                    self.assertIn(f"{path}: a symbolic link outside the repository", findings)
                     self.assertNotIn("pattern.md", findings)
                     self.assertNotIn("Source line", findings)
                     self.assertNotIn("web address", findings)
@@ -681,8 +683,7 @@ class SymlinkScanTests(unittest.TestCase):
                         result = self.module.main(["--root", str(repo / "patterns")])
                     findings = output.getvalue()
                     self.assertEqual(1, result)
-                    self.assertIn(name, findings)
-                    self.assertIn("outside the repository", findings)
+                    self.assertIn(f"{name}: a symbolic link outside the repository", findings)
                     self.assertNotIn("pattern.md", findings)
                     self.assertNotIn("unknown name awaycat/xyz", findings)
                     self.assertNotIn("Source line", findings)
