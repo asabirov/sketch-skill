@@ -77,13 +77,31 @@ class KitMotionTest(unittest.TestCase):
                             offsets = page.get_by_role("table").locator("td").locator("button, a").evaluate_all('''controls => controls.flatMap(control => {
                                 const box = control.getBoundingClientRect();
                                 if (!box.width || !box.height) return [];
-                                return [...control.querySelectorAll('svg, img')].flatMap(icon => {
+                                const measurements = [];
+                                if (Math.abs(box.height - 44) < 0.1) {
+                                    const walker = document.createTreeWalker(control, NodeFilter.SHOW_TEXT);
+                                    const rects = [];
+                                    let node;
+                                    while ((node = walker.nextNode())) {
+                                        if (!node.textContent.trim() || node.parentElement.closest(
+                                            'svg, [aria-hidden="true"], .sketch-tooltip, .sketch-disc'
+                                        )) continue;
+                                        const range = document.createRange();
+                                        range.selectNodeContents(node);
+                                        rects.push(...[...range.getClientRects()].filter(r => r.width && r.height));
+                                    }
+                                    if (rects.length) measurements.push({
+                                        name: control.textContent.trim(), kind: 'label',
+                                        offset: (Math.min(...rects.map(r => r.top)) + Math.max(...rects.map(r => r.bottom)) - box.top - box.bottom) / 2,
+                                    });
+                                }
+                                return measurements.concat([...control.querySelectorAll('svg, img')].flatMap(icon => {
                                     const rect = icon.getBoundingClientRect();
                                     return rect.width && rect.height ? [{
                                         name: control.getAttribute('aria-label') || control.textContent.trim(),
                                         offset: (rect.top + rect.bottom - box.top - box.bottom) / 2,
                                     }] : [];
-                                });
+                                }));
                             })''')
                             self.assertTrue(offsets)
                             for icon in offsets:
