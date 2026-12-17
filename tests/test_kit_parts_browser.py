@@ -129,7 +129,7 @@ class KitMotionTest(unittest.TestCase):
                             if path.endswith("table-cell-edit/sketch.html") and width >= 720:
                                 rows = page.get_by_role("table").get_by_role("row").filter(has=page.locator("td"))
                                 for row_height in rows.evaluate_all("rows => rows.map(row => row.getBoundingClientRect().height)"):
-                                    self.assertLessEqual(row_height, 69.25)
+                                    self.assertLessEqual(row_height, 65.25)
                     page.close()
             finally:
                 browser.close()
