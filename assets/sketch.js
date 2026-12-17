@@ -412,6 +412,7 @@
   };
 
   window.sketch.dayStrip = (root, { days, onChange }) => {
+    document.documentElement.classList.add('sketch-day-strip-page');
     root.classList.add('sketch-day-strip');
     root.innerHTML = '<div class="sketch-day-strip-controls"><button type="button" class="sketch-chip soft" data-clear><span>All days</span><i data-icon="close"></i></button></div><div class="sketch-day-strip-scroll"><div class="sketch-day-strip-days" role="group" aria-label="Actions on each day"></div><div class="sketch-day-strip-months" aria-hidden="true"></div></div>';
     const scroll = root.querySelector('.sketch-day-strip-scroll');
