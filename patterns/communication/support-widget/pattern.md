@@ -2,6 +2,7 @@
 
 Captured: 2026-12-01, from public pictures. The pictures are frames of a public video of 1920 by 1080 px at 30 frames in a second.
 Best for: a product whose support team answers its customers inside the product. A customer starts a chat, opens an earlier conversation or sends a ticket form, and stays on the page of the product.
+Platforms: all
 Row opens: in place. A row changes the content of the window, and a back arrow returns to the first screen.
 Patterns: communication/conversation-pane; communication/message-box; data/new-item
 Related: `communication/assistant` is an assistant with a small window on each page. `data/filterable-list` lists the same conversations as tickets on a full page. `docs/help-center-home` is a full page of help.

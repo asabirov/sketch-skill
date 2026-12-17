@@ -2,6 +2,7 @@
 
 Captured: 2026-12-01, recorded by an agent
 Best for: a developer finds one endpoint in an API reference with 100 endpoints or more, by group or by name.
+Platforms: web
 Row opens: on the record's own page. A link opens the page of its endpoint, and the list stays beside it.
 Patterns: docs/api-code-examples; docs/api-endpoint-reference; docs/docs-header
 Related: `communication/channels` is a side list with groups that fold, in a chat product.

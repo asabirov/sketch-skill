@@ -2,6 +2,7 @@
 
 Captured: 2026-12-01, recorded by an agent
 Best for: a suite of 2 to 4 products under one sign-in, where a person changes the product many times a day and the frame stays the same.
+Platforms: all
 Row opens: no rows. The switch changes the links of the side list, and it holds no records.
 Patterns: layouts/app-frame
 Related: `navigation/account-menu` changes the business, and this switch changes the product. `onboarding/coachmark-tip` is the tip that points at this switch after a new product comes.

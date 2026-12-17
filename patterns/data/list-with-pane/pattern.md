@@ -2,6 +2,7 @@
 
 Captured: 2026-12-01, recorded by an agent
 Best for: a list of records where a person checks one record after the other in a pane, and keeps the place in the list.
+Platforms: all
 Row opens: in a pane
 Patterns: none
 Related: `data/filterable-list` has a list of tickets whose row opens this pane. `data/table-cell-edit` is a full table with an edit in the row. `settings/fact-rows` changes a fact in its row. `data/filter-bar` is the menu that Add filter opens. `layouts/split-panel` opens a pane beside a list of messages. `data/catalog` opens one record in a dialog over the list.

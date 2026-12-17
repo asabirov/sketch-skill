@@ -2,6 +2,7 @@
 
 Captured: 2026-12-01, recorded by an agent
 Best for: a money product with a few ways to move money, where a person starts any of them from each page.
+Platforms: all
 Row opens: no rows.
 Patterns: data/filter-bar; data/filterable-list; data/list-with-pane
 Related: `navigation/action-row` shows the same actions as a row of buttons on an overview page. `navigation/account-menu` is the menu of the person's account in the same top bar. `layouts/app-frame` holds the top bar with this button. `pickers/record-picker` and `data/new-item` are the first screens of two of the actions.

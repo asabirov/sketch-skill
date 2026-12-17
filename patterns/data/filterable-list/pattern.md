@@ -2,6 +2,7 @@
 
 Captured: 2026-12-01, recorded by an agent
 Best for: a list that a person narrows with filters, puts in groups and sorts, such as the page of a business tool with each action that waits for this person: an approval, a missing receipt or a document to sign, each with its due date. The variation fixed-groups is a list of tickets in groups by who must act next. The variation stage-tabs is an inbox with one tab for each stage of a record, such as a bill.
+Platforms: all
 Row opens: on the record's own page. The row opens the list page of the records that the task is about, with a filter for these records.
 Patterns: data/filter-bar; data/list-with-pane; data/table-cell-edit; layouts/app-frame; navigation/action-menu
 Related: `notifications/updates-panel` lists the news of the product, and no item of it asks for an action. Each row of this list is an action with a due date, and it stays until the action is done. `analytics/report-controls` is the bar of filters above a report, with a date range.

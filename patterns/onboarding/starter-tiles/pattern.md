@@ -2,6 +2,7 @@
 
 Captured: 2026-12-01, recorded by an agent
 Best for: a page with helpers that a person can turn on, where the page offers 2 to 4 ready ways to start, each as a tile with a glyph, a name and one line that says what it does.
+Platforms: all
 Row opens: no rows
 Patterns: none
 Related: `pickers/rule-start-dialog` starts an automation from a ready-made rule inside a dialog. `pickers/option-row-cards` has full rows that choose one way to do a task. `onboarding/path-choice-cards` makes a customer choose one of 2 ways before a feature starts, and these tiles are options that each start alone. `onboarding/setup-steps-card` lists steps that a person must do. `settings/rule-list` is a page with this box.

@@ -2,6 +2,7 @@
 
 Captured: 2026-12-04, recorded by an agent
 Best for: a form where a person adds one or more files to a record before saving, such as an application, a claim or a request.
+Platforms: all
 Row opens: no rows. A file row has Retry, Replace and Remove in place, and the list has Remove all.
 Layer: part
 Patterns: none

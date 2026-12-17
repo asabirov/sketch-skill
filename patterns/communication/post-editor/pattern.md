@@ -2,6 +2,7 @@
 
 Captured: 2026-12-04, recorded by an agent
 Best for: a person writes a short post for a team feed, a community or a project page, and attaches files to it.
+Platforms: all
 Row opens: no rows. A file tile has Remove in place. A failed tile has Retry below the tiles.
 Layer: part
 Patterns: communication/message-box

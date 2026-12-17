@@ -2,6 +2,7 @@
 
 Captured: 2026-11-12, read by an agent from the frames of the keynote video
 Best for: an assistant that puts a small working app into a conversation. Use it when a person does a short task in an app without leaving the chat, and a longer task needs the whole screen.
+Platforms: all
 Row opens: no rows.
 Patterns: none
 

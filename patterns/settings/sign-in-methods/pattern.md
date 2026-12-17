@@ -2,6 +2,7 @@
 
 Captured: 2026-12-01, recorded by an agent
 Best for: a product that holds money or private data, where each person manages the ways that prove who they are: passkeys, second steps, recovery codes and the password.
+Platforms: all
 Row opens: no rows. A method has its action at the end of its row, and the row does not open.
 Patterns: notices/inline-notice; settings/recovery-codes
 Related: `settings/settings` is the settings page with the side list that holds this page. `account/oauth-consent` is the page where a person gives an outside app access. This page is about the person's own sign-in.

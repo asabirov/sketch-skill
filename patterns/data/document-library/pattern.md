@@ -2,6 +2,7 @@
 
 Captured: 2026-12-01, recorded by an agent
 Best for: a business product that makes many documents for a customer over the years, such as statements, tax forms, agreements and letters. The customer comes a few times a year to get one file fast.
+Platforms: all
 Row opens: no rows. A row is one file, and the menu at its end downloads it. The agent chose it, because the capture did not press a row.
 Patterns: data/bulk-action-bar
 Related: `data/catalog` is a catalog of records with a side list of kinds. This page holds files that the product made, and each row is a download. `settings/settings` is the settings page that holds this page.

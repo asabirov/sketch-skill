@@ -2,6 +2,7 @@
 
 Captured: 2026-11-25, recorded by an agent
 Best for: a report that shows where the money of a period came from and where it went, in one picture.
+Platforms: all
 Row opens: no rows.
 Patterns: none
 Related: `analytics/time-chart` shows the same money by period. `analytics/breakdown-table` lists the same sources and uses with their shares.

@@ -2,6 +2,7 @@
 
 Captured: 2026-12-01, recorded by an agent
 Best for: a page with one rule or one number that people often do not understand, where a short explanation with the values of this account and a picture helps, and the person stays on the page.
+Platforms: all
 Row opens: no rows
 Patterns: none
 Related: `analytics/usage-overview` is a page that opens this dialog from the words "How limits work". `onboarding/coachmark-tip` explains one part of a screen in a small tip, without a picture. `onboarding/feature-intro-steps` explains a full feature on its own page. `settings/settings` is a large dialog with its own side list, for many settings.

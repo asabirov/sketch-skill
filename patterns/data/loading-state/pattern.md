@@ -2,6 +2,7 @@
 
 Captured: 2026-12-03, recorded by an agent
 Best for: a product that reads each list from a server, where a read is fast most times and slow some times. The place of the content shows quiet rows while the read runs, and it says so when the read is slow or fails. A button that works shows it in the button, and work with a known total shows a bar.
+Platforms: all
 Row opens: no rows
 Layer: part
 Patterns: none

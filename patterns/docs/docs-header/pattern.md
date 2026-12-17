@@ -2,6 +2,7 @@
 
 Captured: 2026-12-01, recorded by an agent
 Best for: a developer reads the docs of an API and moves between the kinds of docs and between the versions of the API.
+Platforms: web
 Row opens: no rows. The header holds links and buttons, and it holds no records.
 Patterns: docs/api-code-examples; docs/api-endpoint-reference; docs/api-navigation
 Related: `navigation/site-mega-menu` is the header of a public site, with panels. `navigation/global-search` is a search that opens from a button in the frame of an app. `settings/theme-switch-preview-cards` is the choice of the theme in the settings of an app. `data/catalog` is a row of tabs that changes records in place.

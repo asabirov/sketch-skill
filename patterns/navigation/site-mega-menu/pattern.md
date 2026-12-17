@@ -2,6 +2,7 @@
 
 Captured: 2026-12-01, recorded by an agent
 Best for: a visitor of a large public site finds a product, a use case, a resource or a company page from the header.
+Platforms: web
 Row opens: no rows. The menu holds links to pages, and it holds no records.
 Patterns: none
 Related: `navigation/site-mega-menu` is the phone form of the same menu. `navigation/site-directory-footer` lists the same pages at the end of the page. `navigation/account-menu` is the menu of a signed-in member.

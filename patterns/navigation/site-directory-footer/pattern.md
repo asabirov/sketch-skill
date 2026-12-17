@@ -2,6 +2,7 @@
 
 Captured: 2026-12-01, recorded by an agent
 Best for: a visitor at the end of a page of a large public site finds each main page of the site in one place.
+Platforms: web
 Row opens: no rows. The footer holds links to pages, and it holds no records.
 Patterns: none
 Related: `navigation/site-mega-menu` holds the same pages in the header. `navigation/account-menu` is the menu at the foot of an app, for a signed-in member.

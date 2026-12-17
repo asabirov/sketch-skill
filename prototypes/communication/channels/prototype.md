@@ -1,6 +1,7 @@
 # Channels
 
 Best for: a team or community chat: the channel list with the threads that you follow and the unread counts, a channel with its messages, thread cards and composer, a thread panel next to the channel whose width a drag sets, a thread full view that opens from the side list or from the panel menu, the New line at the first unread message, an empty channel, a thread page on a phone, and a swipe from the left edge that drags a thread back to its channel. No forum. Each control works in place.
+Platforms: all
 Sides: 1. The chat side has 27 states.
 Patterns: communication/thread-panel; layouts/app-frame; layouts/split-panel; navigation/swipe-back
 

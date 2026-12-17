@@ -181,7 +181,7 @@ class LibraryCheckTests(unittest.TestCase):
             root = pathlib.Path(directory)
             (root / "data" / "sample").mkdir(parents=True)
             (root / "data" / "sample" / "pattern.md").write_text(
-                "Patterns: none\nThe ratio is 44/100 and the date is 2026/11.\n", encoding="utf-8")
+                "Platforms: all\nPatterns: none\nThe ratio is 44/100 and the date is 2026/11.\n", encoding="utf-8")
             result = self.module.main(["--root", str(root)])
         self.assertEqual(0, result)
 
@@ -666,6 +666,50 @@ class PatternsLineTests(unittest.TestCase):
     def test_rejects_an_empty_patterns_line(self):
         findings = self.findings("patterns/data/list/pattern.md", "Patterns:\n")
         self.assertIn("patterns/data/list/pattern.md: the Patterns line names '', which is no pattern or variation", findings)
+
+
+class PlatformsLineTests(unittest.TestCase):
+    def setUp(self):
+        self.module = load_module()
+        self.directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.directory.cleanup)
+        self.repo = pathlib.Path(self.directory.name)
+        self.write("patterns/data/sheet/pattern.md", "Platforms: all\nPatterns: none\n")
+
+    def write(self, name, text):
+        path = self.repo / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+
+    def findings(self, record, text):
+        self.write(record, text)
+        return self.module.check_platforms_lines(self.repo / "patterns")
+
+    def test_accepts_each_platform_value(self):
+        for value in ("mobile app", "desktop app", "web", "all"):
+            with self.subTest(value=value):
+                self.assertEqual(self.findings("patterns/data/list/pattern.md", f"Platforms: {value}\n"), [])
+        self.assertEqual(self.findings("prototypes/data/import/prototype.md", "Platforms: all\n"), [])
+        template = "<!-- Best for: a list. -->\n<!-- Patterns: data/sheet -->\n<!-- Platforms: all -->\n"
+        self.assertEqual(self.findings("templates/data/list/sketch.html", template), [])
+
+    def test_rejects_a_record_with_no_platforms_line(self):
+        findings = self.findings("patterns/data/list/pattern.md", "Patterns: none\n")
+        self.assertIn("patterns/data/list/pattern.md: 0 Platforms lines, not 1", findings)
+        template = "<!-- Best for: a list. -->\n<!-- Patterns: data/sheet -->\n<!doctype html>\n"
+        findings = self.findings("templates/data/list/sketch.html", template)
+        self.assertIn("templates/data/list/sketch.html: 0 Platforms lines, not 1", findings)
+
+    def test_rejects_a_record_with_two_platforms_lines(self):
+        findings = self.findings("patterns/data/list/pattern.md", "Platforms: all\nPlatforms: web\n")
+        self.assertIn("patterns/data/list/pattern.md: 2 Platforms lines, not 1", findings)
+
+    def test_rejects_an_unknown_platform_value(self):
+        findings = self.findings("patterns/data/list/pattern.md", "Platforms: phone\n")
+        self.assertIn("patterns/data/list/pattern.md: unknown platform 'phone'", findings)
+        template = "<!-- Best for: a list. -->\n<!-- Patterns: data/sheet -->\n<!-- Platforms: phone -->\n"
+        findings = self.findings("templates/data/list/sketch.html", template)
+        self.assertIn("templates/data/list/sketch.html: unknown platform 'phone'", findings)
 
 
 class SymlinkScanTests(unittest.TestCase):

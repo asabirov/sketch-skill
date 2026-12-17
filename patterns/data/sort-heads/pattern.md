@@ -2,6 +2,7 @@
 
 Captured: 2026-11-20, recorded by an agent
 Best for: a team product where a member compares 2 or more numbers of many records at the same time, and then opens one record.
+Platforms: all
 Row opens: on the record's own page. A row of the source opens the cards of a category. In the sketch, a row opens the page of a product, which has its own pattern, `data/record-summary`. This is the designer's choice.
 Patterns: data/record-summary
 Related: `data/fact-cards` has the same head above cards. `data/leaderboard` shows one number, and the metric switch chooses it. `data/ranked-groups` ranks groups of records.

@@ -2,6 +2,7 @@
 
 Captured: 2026-12-01, recorded by an agent
 Best for: a business account that needs several steps over days or weeks before a change is complete, where some steps wait for the provider and not for the person. A card on the home page says what is done, what happens now and what comes next.
+Platforms: all
 Row opens: no rows. The card holds steps, and it holds no records.
 Patterns: analytics/dashboard-grid; layouts/app-frame
 

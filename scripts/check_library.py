@@ -54,6 +54,9 @@ INLINE_OPEN = re.compile(
 RATIO = re.compile(r"^\d+/\d+$")
 PATTERNS_LINE = re.compile(r"^Patterns:(.*)$", re.MULTILINE)
 PATTERNS_COMMENT = re.compile(r"<!--\s*Patterns:(.*?)-->", re.DOTALL)
+PLATFORMS = ("mobile app", "desktop app", "web", "all")
+PLATFORMS_LINE = re.compile(r"^Platforms:(.*)$", re.MULTILINE)
+PLATFORMS_COMMENT = re.compile(r"<!--\s*Platforms:(.*?)-->", re.DOTALL)
 USED_PART = re.compile(r"(\S+?)(?:#(\S+))?(?:\s+\([^()]*\))?")
 # A text-only HTML element: an opening tag, text with no angle brackets, then
 # a closing tag. A nested element does not match this rule.
@@ -771,6 +774,49 @@ def check_patterns_lines(root, repository=None):
             repository.close()
 
 
+def platforms_values(record):
+    text = record.read()
+    if record.name != "sketch.html":
+        return PLATFORMS_LINE.findall(text)
+    return PLATFORMS_COMMENT.findall(text)
+
+
+def check_platforms_lines(root, repository=None):
+    own = repository is None
+    if own:
+        repository = Repository(root.parent)
+    try:
+        repo = repository.repo
+        findings = []
+        records = []
+        root_rel = root.relative_to(repo)
+        for folder_rel, name in (
+            (root_rel, "pattern.md"),
+            (pathlib.Path("prototypes"), "prototype.md"),
+            (pathlib.Path("templates"), "sketch.html"),
+        ):
+            walker = Walker(repository, folder_rel)
+            findings.extend(walker.findings)
+            for entry in walker.entries:
+                if entry.is_dir:
+                    continue
+                if entry.name == name and entry.rel.parent.parent.parent == folder_rel:
+                    records.append(entry)
+        for record in sorted(records, key=lambda e: str(e.rel)):
+            rel = str(record.rel)
+            values = platforms_values(record)
+            if len(values) != 1:
+                findings.append(f"{rel}: {len(values)} Platforms lines, not 1")
+                continue
+            value = values[0].strip()
+            if value not in PLATFORMS:
+                findings.append(f"{rel}: unknown platform {value!r}")
+        return findings
+    finally:
+        if own:
+            repository.close()
+
+
 def check_template_folders(templates, repository=None):
     """Fail when a template is not a folder with one sketch.html.
 
@@ -908,6 +954,7 @@ def main(argv=None):
         findings.extend(check_names(root, repository))
         findings.extend(check_variation_files(root, repository))
         findings.extend(check_patterns_lines(root, repository))
+        findings.extend(check_platforms_lines(root, repository))
         findings.extend(check_template_folders(repo / "templates", repository))
         findings.extend(check_prototypes(repo / "prototypes", repository))
     finally:

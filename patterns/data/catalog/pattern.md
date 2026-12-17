@@ -2,6 +2,7 @@
 
 Captured: 2026-11-20, recorded by an agent
 Best for: a product with one set of records that people scan by picture, compare by field and follow by status.
+Platforms: all
 Row opens: in a pane. The source opens the record in a dialog over the list and keeps the address. No allowed value names a dialog, and `in a pane` is the nearest.
 Patterns: none
 Related: `analytics/report-controls` is a bar of filters for a report. `settings/add-ons` is a catalog of add-ons that a person adds to their account. `data/ranked-groups` lists records in ranked groups.
