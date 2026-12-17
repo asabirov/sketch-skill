@@ -411,6 +411,173 @@
     return element.sketchMotion.finished;
   };
 
+  window.sketch.dayStrip = (root, { days, onChange }) => {
+    document.documentElement.classList.add('sketch-day-strip-page');
+    root.classList.add('sketch-day-strip');
+    root.innerHTML = '<div class="sketch-day-strip-controls"><button type="button" class="sketch-chip soft" data-clear><span>All days</span><i data-icon="close"></i></button></div><div class="sketch-day-strip-scroll"><div class="sketch-day-strip-days" role="group" aria-label="Actions on each day"></div><div class="sketch-day-strip-months" aria-hidden="true"></div></div>';
+    const scroll = root.querySelector('.sketch-day-strip-scroll');
+    const strip = root.querySelector('[role="group"]');
+    const months = root.querySelector('.sketch-day-strip-months');
+    const chip = root.querySelector('[data-clear]');
+    drawIcon(chip.querySelector('[data-icon]'));
+    const formatter = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+    const label = at => formatter.format(new Date(days[at].date));
+    const short = at => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(days[at].date));
+    const most = Math.max(1, ...days.map(day => day.count));
+    const buttons = days.map((day, at) => {
+      const button = Object.assign(document.createElement('button'), { type: 'button', className: 'sketch-day-strip-day' });
+      button.dataset.day = day.date;
+      button.setAttribute('aria-label', `${label(at)}, ${day.count ? `${day.count} ${day.count === 1 ? 'action' : 'actions'}` : 'no actions'}`);
+      button.title = button.getAttribute('aria-label');
+      const figure = document.createElement('i');
+      figure.className = day.count ? 'sketch-day-strip-bar' : 'sketch-dot hollow';
+      figure.setAttribute('aria-hidden', 'true');
+      if (day.count) figure.style.height = `${day.count / most * 56}px`;
+      const date = document.createElement('span');
+      date.textContent = Number(day.date.slice(8));
+      button.append(figure, date);
+      strip.append(button);
+      return button;
+    });
+    const groups = [];
+    days.forEach(day => {
+      const month = day.date.slice(0, 7);
+      if (groups.at(-1)?.month === month) groups.at(-1).count++;
+      else groups.push({ month, count: 1 });
+    });
+    groups.forEach(group => {
+      const name = document.createElement('span');
+      name.textContent = new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${group.month}-01`));
+      const month = document.createElement('div');
+      month.style.gridColumn = `span ${group.count}`;
+      name.className = 'sketch-day-strip-month';
+      month.append(name);
+      months.append(month);
+    });
+    months.style.gridTemplateColumns = `repeat(${days.length}, minmax(44px, 1fr))`;
+    let from = null, to = null, anchor = null, focus = days.length - 1, dragging = false;
+    const paint = () => {
+      buttons.forEach((button, at) => {
+        const inside = from !== null && at >= from && at <= to;
+        button.setAttribute('aria-pressed', String(inside));
+        button.toggleAttribute('data-first', inside && at === from);
+        button.toggleAttribute('data-last', inside && at === to);
+        button.tabIndex = at === focus ? 0 : -1;
+      });
+      chip.firstElementChild.textContent = from === null ? 'All days' : from === to ? short(from) : `${short(from)} – ${short(to)}`;
+      chip.querySelector('.sketch-icon').toggleAttribute('hidden', from === null);
+      chip.setAttribute('aria-label', from === null ? 'All days' : `${chip.firstElementChild.textContent}. Show all days.`);
+    };
+    const notify = () => onChange?.({ from: days[from]?.date ?? null, to: days[to]?.date ?? null, focus: days[focus]?.date });
+    const pick = (at, extend) => {
+      if (!extend || anchor === null) anchor = at;
+      focus = at;
+      [from, to] = [Math.min(anchor, at), Math.max(anchor, at)];
+      paint();
+    };
+    const atPoint = event => buttons.indexOf(document.elementFromPoint(event.clientX, event.clientY)?.closest('.sketch-day-strip-day'));
+    let hold = null, touch = null;
+    const cancelHold = () => { clearTimeout(hold); hold = null; touch = null; };
+    const start = (at, extend) => {
+      dragging = true;
+      pick(at, extend);
+      buttons[at].focus({ preventScroll: true });
+    };
+    const move = event => {
+      const box = scroll.getBoundingClientRect();
+      if (event.clientX < box.left + 24) scroll.scrollLeft -= 44;
+      if (event.clientX > box.right - 24) scroll.scrollLeft += 44;
+      const at = atPoint(event);
+      if (at >= 0) pick(at, true);
+    };
+    strip.addEventListener('pointerdown', event => {
+      const at = buttons.indexOf(event.target.closest('.sketch-day-strip-day'));
+      if (at < 0 || event.button) return;
+      if (event.pointerType === 'touch') {
+        touch = { x: event.clientX, y: event.clientY };
+        hold = setTimeout(() => { hold = null; start(at, false); }, 400);
+      } else {
+        event.preventDefault();
+        strip.setPointerCapture(event.pointerId);
+        start(at, event.shiftKey);
+      }
+    });
+    strip.addEventListener('pointermove', event => {
+      if (touch && !dragging && Math.hypot(event.clientX - touch.x, event.clientY - touch.y) > 8) cancelHold();
+      if (dragging && event.pointerType !== 'touch') move(event);
+    });
+    strip.addEventListener('touchmove', event => {
+      if (!dragging) return;
+      event.preventDefault();
+      move(event.touches[0]);
+    }, { passive: false });
+    const release = () => {
+      cancelHold();
+      if (!dragging) return;
+      dragging = false;
+      buttons[focus].focus({ preventScroll: true });
+      notify();
+    };
+    strip.addEventListener('pointerup', event => { if (event.pointerType !== 'touch') release(); });
+    strip.addEventListener('pointercancel', event => { if (event.pointerType !== 'touch') release(); else if (!dragging) cancelHold(); });
+    strip.addEventListener('touchend', event => { if (dragging) event.preventDefault(); release(); });
+    strip.addEventListener('touchcancel', release);
+    strip.addEventListener('contextmenu', event => { if (touch || dragging) event.preventDefault(); });
+    strip.addEventListener('click', event => {
+      const at = buttons.indexOf(event.target.closest('.sketch-day-strip-day'));
+      if (at >= 0 && (event.detail === 0 || event.pointerType === 'touch')) { pick(at, event.shiftKey); notify(); }
+    });
+    strip.addEventListener('keydown', event => {
+      const at = buttons.indexOf(event.target.closest('.sketch-day-strip-day'));
+      const next = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: days.length - 1 }[event.key];
+      if (at < 0 || next === undefined) return;
+      event.preventDefault();
+      focus = Math.max(0, Math.min(days.length - 1, next));
+      if (event.shiftKey) { anchor = from === null ? at : at === to ? from : at === from ? to : at; pick(focus, true); }
+      paint();
+      buttons[focus].focus();
+      if (event.shiftKey) notify();
+    });
+    chip.addEventListener('click', () => { from = to = anchor = null; paint(); buttons[focus]?.focus(); notify(); });
+    paint();
+    const position = () => {
+      if (!scroll.clientWidth || root.dataset.positioned) return;
+      if (from === null) scroll.scrollLeft = scroll.scrollWidth;
+      else {
+        const left = scroll.getBoundingClientRect().left;
+        const start = buttons[from].getBoundingClientRect().left - left + scroll.scrollLeft;
+        const end = buttons[to].getBoundingClientRect().right - left + scroll.scrollLeft;
+        scroll.scrollLeft = end - start > scroll.clientWidth ? start : Math.max(end - scroll.clientWidth, Math.min(scroll.scrollLeft, start));
+      }
+      root.dataset.positioned = 'true';
+    };
+    const resize = new ResizeObserver(position);
+    resize.observe(scroll);
+    return {
+      setRange(first, last) {
+        from = first === null ? null : days.findIndex(day => day.date === first);
+        to = last === null ? null : days.findIndex(day => day.date === last);
+        if (from < 0 || to < 0) from = to = null;
+        anchor = from;
+        if (to !== null) focus = to;
+        paint();
+        position();
+      },
+      focus(date) { buttons.find(button => button.dataset.day === date)?.focus(); },
+      setCounts(counts) {
+        days.forEach((day, at) => { day.count = counts[day.date] || 0; });
+        const peak = Math.max(1, ...days.map(day => day.count));
+        buttons.forEach((button, at) => {
+          const count = days[at].count, figure = button.firstElementChild;
+          figure.className = count ? 'sketch-day-strip-bar' : 'sketch-dot hollow';
+          figure.style.height = count ? `${count / peak * 56}px` : '';
+          button.setAttribute('aria-label', `${label(at)}, ${count ? `${count} ${count === 1 ? 'action' : 'actions'}` : 'no actions'}`);
+          button.title = button.getAttribute('aria-label');
+        });
+      }
+    };
+  };
+
   window.initSketch = () => {
     page.querySelectorAll('i[data-icon]').forEach(drawIcon);
     page.querySelectorAll('i[data-glyph]').forEach(drawGlyph);

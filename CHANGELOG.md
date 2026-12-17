@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.35.0 — 2026-12-17
+
+### Changed
+
+- **Day strip in the audit log and the activity log.** Both patterns now share one day strip that shows every day of the log up to today, each with its label. It opens at the newest day, or at the chosen day. You move it sideways with its scrollbar, a drag scrolls, and a press-and-hold then drag chooses a range. A hollow dot marks a day with no actions. ([issue](https://github.com/asabirov/sketch-skill/issues/121), [PR](https://github.com/asabirov/sketch-skill/pull/132))
+- **Table cells line up.** In kit tables, the first text line of each cell now sits on one baseline, also with two-line names and 44 px controls. Controls keep their label and icon centred, and an empty label no longer makes a row taller. ([issue](https://github.com/asabirov/sketch-skill/issues/121), [PR](https://github.com/asabirov/sketch-skill/pull/133))
+
+### Fixed
+
+- **Empty audit-log day.** An audit-log day with no actions now says why, and gives buttons to the nearest days that have actions. ([issue](https://github.com/asabirov/sketch-skill/issues/121), [PR](https://github.com/asabirov/sketch-skill/pull/132))
+
 ## 0.34.0 — 2026-12-17
 
 ### Added
