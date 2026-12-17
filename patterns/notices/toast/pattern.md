@@ -2,6 +2,7 @@
 
 Captured: 2026-12-03, recorded by an agent
 Best for: a product where an action of the person takes effect at once, and the person can take it back for a short time. One short message at the foot of the screen says what just happened on this page. A failed action gets a message that stays, and an action that takes time gets one message that turns into its result.
+Platforms: all
 Row opens: no rows
 Layer: part
 Patterns: none

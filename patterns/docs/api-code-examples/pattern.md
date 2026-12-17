@@ -2,6 +2,7 @@
 
 Captured: 2026-12-01, recorded by an agent
 Best for: a developer copies a request for one API operation in the language of the developer, and sees an example of the response.
+Platforms: web
 Row opens: no rows
 Patterns: docs/api-endpoint-reference; docs/api-navigation; docs/docs-header
 

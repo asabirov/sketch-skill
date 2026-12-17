@@ -2,6 +2,7 @@
 
 Captured: 2026-12-01, recorded by an agent
 Best for: a visitor of a public site accepts, refuses or chooses the purposes for which the site stores data, without leaving the page.
+Platforms: web
 Row opens: no rows. The bar holds one decision, and it holds no records.
 Patterns: none
 Related: `settings/notification-settings` is a page of choices for a signed-in member. This pattern is one bar over a public page.

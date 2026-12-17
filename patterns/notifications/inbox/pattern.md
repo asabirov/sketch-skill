@@ -2,6 +2,7 @@
 
 Captured: 2026-12-03, recorded by an agent
 Best for: a product that sends a person many notifications each day, where the person works through them in one place: reads one, puts one off to a later time, puts one away, and comes back to the ones that were put off.
+Platforms: all
 Row opens: on the record's own page. The source shows no row that opens, so this value is the choice of the designer.
 Layer: region
 Contains: the group for the hours of `settings/notification-settings`, as a card in the preferences page of the panel. The sketch shows a plain box with its name there.

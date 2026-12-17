@@ -2,6 +2,7 @@
 
 Captured: 2026-12-01, recorded by an agent
 Best for: a reader of the home of a publication sees the newest story first and finds the other stories by section and by topic.
+Platforms: web
 Row opens: a new page. A story opens its article, and a topic opens its list of stories.
 Patterns: marketing/article-card-carousel; navigation/editorial-header; navigation/site-directory-footer; navigation/site-mega-menu
 Related: `marketing/editorial-article` is the page of one story. `communication/discussions` is a feed of cards by topic in an app. `account/waitlist` takes an email address in the same way.

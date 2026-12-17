@@ -2,6 +2,7 @@
 
 Captured: 2026-11-20, recorded by an agent
 Best for: a team product where a signed-in member reaches their own account: who is signed in, their settings and the way out.
+Platforms: all
 Row opens: no rows. The menu holds actions, and it holds no records.
 Patterns: layouts/app-frame; settings/settings
 Related: `navigation/account-menu`, the same menu at the foot of the side list, with the name and the email of the member at its head.

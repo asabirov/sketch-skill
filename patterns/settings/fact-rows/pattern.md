@@ -2,6 +2,7 @@
 
 Captured: 2026-12-01, recorded by an agent
 Best for: a business product where an admin checks the facts of the company or of their own profile, and changes one fact at a time. Some facts are fixed after the sign-up.
+Platforms: all
 Row opens: in a small window over the page. The "Edit" link of a row opens it. The agent chose it, because the capture did not press a link. Each link has a chevron after its word, and that says that the link opens a new view.
 Patterns: none
 Related: `settings/settings` is the settings page with the side list that holds this page. `profile/member-profile` is the page of a member that other people read. This page is for the person who owns the facts.

@@ -2,6 +2,7 @@
 
 Captured: 2026-12-01, recorded by an agent
 Best for: a list, a pane or a group with no record to show says why, and gives the next action.
+Platforms: all
 Row opens: no rows. The list is empty.
 Patterns: onboarding/referral-page; settings/add-ons
 

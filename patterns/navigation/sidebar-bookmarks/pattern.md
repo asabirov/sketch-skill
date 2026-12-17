@@ -2,6 +2,7 @@
 
 Captured: 2026-12-01, recorded by an agent
 Best for: a tool with many pages and records, where each person keeps the few pages of their own day one click away in the side list.
+Platforms: all
 Row opens: on the record's own page. A bookmark is a link to a page or to the page of one record.
 Patterns: layouts/app-frame
 Related: `communication/channels` is a side list of the sections that each member sees. This group is the choice of one person. `data/empty-state` has the forms of an empty list.

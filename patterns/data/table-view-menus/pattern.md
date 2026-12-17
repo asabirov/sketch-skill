@@ -2,6 +2,7 @@
 
 Captured: 2026-12-01, recorded by an agent
 Best for: a table of payments that a person reads in a few fixed ways, such as by month for the books or by recipient for a review.
+Platforms: all
 Row opens: no rows.
 Patterns: data/filter-bar
 Related: `data/table-cell-edit` is the table that these menus change. `data/catalog` has the views with Filter and Sort for a set of records. `data/sort-heads` sorts by a click on a column head. `data/catalog` is a panel for the display of a set of records.

@@ -2,6 +2,7 @@
 
 Captured: 2026-12-01, recorded by an agent
 Best for: a money product where a person brings money in from outside, and must choose between a few ways that differ in speed and effort.
+Platforms: all
 Row opens: no rows. A method row is a link to the screen of that method.
 Patterns: pickers/option-row-cards
 Related: `navigation/action-menu` has the Deposit row that opens this page. `data/record-page` shows the same account numbers on the page of one account. The template `pricing/plans` compares choices in columns.

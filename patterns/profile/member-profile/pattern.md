@@ -2,6 +2,7 @@
 
 Captured: 2026-11-20, recorded by an agent.
 Best for: a product where each member has a public page. A visitor decides who a member is, reads what the member posted and goes to the pages of the member on other sites.
+Platforms: all
 Row opens: no rows. The posts of the member are a part of the pattern `communication/discussions`, and that pattern says how a post opens.
 Patterns: none
 Related: `profile/profile-card` is a small card next to a name in a conversation. `communication/discussions` draws the posts of the member.

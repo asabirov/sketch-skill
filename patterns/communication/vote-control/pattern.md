@@ -2,6 +2,7 @@
 
 Captured: 2026-11-20, from public pictures. An agent split this part from the library record on 2026-12-01. The agent recorded the second public page on 2026-12-01.
 Best for: a product where members sort the comments of a post by their worth, and a reader gives one vote to a comment or a question.
+Platforms: all
 Row opens: no rows. A vote changes the control in place.
 Patterns: communication/reaction-bar; communication/reply-tree
 Related: `data/sort-heads` is the control that sorts the rows of a table by a column.

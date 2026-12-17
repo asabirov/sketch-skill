@@ -43,7 +43,7 @@ class TemplateListTests(unittest.TestCase):
             for category in ("zeta", "alpha"):
                 page = repo / "templates" / category / "page" / "sketch.html"
                 page.parent.mkdir(parents=True)
-                page.write_text("<!-- Best for: a test -->\n<title>Screen: Variant</title>\n", encoding="utf-8")
+                page.write_text("<!-- Best for: a test -->\n<!-- Platforms: all -->\n<title>Screen: Variant</title>\n", encoding="utf-8")
             render.REPO = repo
             render.make_templates_md()
             index = (repo / "docs" / "templates.md").read_text(encoding="utf-8")

@@ -1,6 +1,7 @@
 # CSV import
 
 Best for: a person brings many records into a product from a CSV or spreadsheet file, such as contacts, products or members, and checks them before the import. The prototype shows the whole import, from the choice of the file to the column match, the fix of the rows with errors, and the import.
+Platforms: all
 Sides: 1. The importer side has 11 states.
 Patterns: data/file-field; data/table-cell-edit
 

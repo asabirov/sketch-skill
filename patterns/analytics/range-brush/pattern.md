@@ -2,6 +2,7 @@
 
 Captured: 2026-11-25, recorded by an agent
 Best for: any chart over time where a person sets the shown range by a drag, and needs to see where that range sits in the whole time.
+Platforms: all
 Row opens: no rows.
 Patterns: none
 Related: `analytics/report-controls` holds the range button that names the same range. `analytics/time-chart` is a chart that a brush can sit under.
