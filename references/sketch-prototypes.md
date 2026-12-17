@@ -52,6 +52,7 @@ Use these names:
 - Tabs: `sketch-tabs` holds buttons with `role="tab"` and `aria-controls`. The script shows the selected panel and moves with the arrow keys.
 - Table: `<div class="sketch-table-box"><table class="sketch-table">`. The box scrolls the table sideways on a narrow screen.
   Cells share their first text baseline, including phone rows, so links and buttons align by their text.
+  Table buttons align their icons and text on that baseline.
   See the `.sketch-table td` and phone `.sketch-table tr` rules in [assets/sketch.css](../assets/sketch.css).
   Nested name groups also use baseline alignment, as [members-list](../patterns/settings/members-list/sketch.html) and [record-table](../patterns/data/record-table/sketch.html) show.
 - Facts: `<dl class="sketch-facts">` holds `dt` and `dd` pairs, such as "Total" and "$48.00". The `dt` is muted. A `dt` beside a control, such as a `sketch-switch`, a button, an input or a select, is centred on that control. Wrap several `sketch-facts` groups in a `sketch-facts-share` div, so they share one label column. A heading can sit between the groups.
