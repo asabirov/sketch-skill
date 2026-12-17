@@ -249,6 +249,18 @@ class DayStripTest(unittest.TestCase):
                         if state in ('log', 'personal'):
                             with self.subTest(device=name, state=state, check="recent bars"):
                                 self.assertTrue(scroll.locator('.sketch-day-strip-bar').evaluate_all("es => es.some(e => { const r = e.getBoundingClientRect(), s = e.closest('.sketch-day-strip-scroll').getBoundingClientRect(); return r.left >= s.left && r.right <= s.right; })"))
+                with self.subTest(device=name, record=record, check="month boundary"):
+                    page.clock.set_fixed_time(datetime(2027, 1, 1, 12, tzinfo=timezone.utc))
+                    page.goto(self.address + record + "?boundary=month#" + states[0])
+                    scroll = page.locator('section:not([hidden]) .sketch-day-strip-scroll')
+                    page.wait_for_function("() => document.querySelector('section:not([hidden]) .sketch-day-strip').dataset.positioned")
+                    day = scroll.locator('.sketch-day-strip-day').last.bounding_box()
+                    group = scroll.locator('.sketch-day-strip-months > :last-child').bounding_box()
+                    self.assertAlmostEqual(day['x'], group['x'], delta=1)
+                    label = scroll.locator('.sketch-day-strip-months span').last.bounding_box()
+                    viewport = scroll.bounding_box()
+                    self.assertLessEqual(label['x'] + label['width'], viewport['x'] + viewport['width'] + 1)
+                    self.assertGreaterEqual(label['x'], viewport['x'] - 1)
                 with self.subTest(device=name, record=record, check="touch scroll and hold"):
                     page.goto(self.address + record + "?gesture=scroll#" + states[0])
                     page.wait_for_function("() => document.querySelector('section:not([hidden]) .sketch-day-strip').dataset.positioned")
