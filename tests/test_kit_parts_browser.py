@@ -113,6 +113,7 @@ class DayStripTest(unittest.TestCase):
                       (360, 800), (466, 678), (984, 1016), (1536, 864),
                       (2560, 1440), (1440, 900), (890, 626)]
         contexts = [(str(size), {"viewport": dict(zip(("width", "height"), size))}) for size in sizes]
+        contexts += [(f"touch phone {size}", {"viewport": dict(zip(("width", "height"), size)), "is_mobile": True, "has_touch": True}) for size in sizes[:2]]
         if os.environ.get("UI_FULL") == "1":
             for name in ("Galaxy Z Fold 7", "Galaxy Z Fold 7 Cover", "Galaxy Z Flip 7", "Galaxy Z Flip 7 Cover"):
                 contexts.append((name, {key: value for key, value in self.playwright.devices[name].items() if key != "default_browser_type"}))
