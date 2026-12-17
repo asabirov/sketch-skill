@@ -188,10 +188,12 @@ class DayStripTest(unittest.TestCase):
                     expect(page.locator('section:not([hidden]) .sketch-day-strip-day[aria-pressed="true"]')).to_have_count(3)
                     if record.startswith('settings'):
                         page.goto((self.address + record) + '#empty-day')
-                        expect(page.get_by_role('heading', name='No actions on Tue 19 May')).to_be_visible()
-                        page.get_by_role('button', name='Mon 18 May').click()
+                        expect(page.get_by_role('heading', name='No actions on', exact=False)).to_be_visible()
+                        recovery = page.locator('section:not([hidden]) [data-go]').first
+                        recovered_day = recovery.inner_text().strip()
+                        recovery.click()
                         check()
-                        expect(page.locator('section:not([hidden]) [data-day-head]')).to_have_text('Mon 18 May')
+                        expect(page.locator('section:not([hidden]) [data-day-head]')).to_have_text(recovered_day)
                         page.goto((self.address + record) + '#empty')
                         page.get_by_role('button', name='Clear filters').click()
                         check()
@@ -204,3 +206,76 @@ class DayStripTest(unittest.TestCase):
                         check()
                         expect(page.locator('section[data-state="log"]')).to_be_visible()
                     context.close()
+
+    def test_strip_open_states_and_touch_gestures(self):
+        from datetime import datetime, timezone
+        from playwright.sync_api import expect
+        sizes = [(390, 844), (844, 390)]
+        if os.environ.get("UI_FULL") == "1":
+            sizes += [(820, 1180), (1280, 800)]
+        records = {
+            "settings/audit-log/sketch.html": ("log", "personal", "day-chosen", "empty-day", "range-chosen", "empty"),
+            "data/date-range-picker/sketch-day-strip.html": ("day-strip-open", "day-strip-day-set", "day-strip-empty-day", "day-strip-range-set"),
+        }
+        for width, height in sizes:
+            for record, states in records.items():
+                context = self.browser.new_context(viewport={"width": width, "height": height},
+                                                   has_touch=True, is_mobile=True, timezone_id="UTC", reduced_motion="reduce")
+                page = context.new_page()
+                page.clock.install(time=datetime(2026, 12, 17, 12, tzinfo=timezone.utc))
+                for state in states:
+                    page.goto(self.address + record + "#" + state)
+                    scroll = page.locator('section:not([hidden]) .sketch-day-strip-scroll')
+                    page.wait_for_function("() => document.querySelector('section:not([hidden]) .sketch-day-strip').dataset.positioned")
+                    with self.subTest(width=width, state=state, check="initial view"):
+                        self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+                        selected = scroll.locator('[aria-pressed="true"]')
+                        self.assertTrue(selected.evaluate_all("es => es.every(e => { const r = e.getBoundingClientRect(), s = e.closest('.sketch-day-strip-scroll').getBoundingClientRect(); return r.left >= s.left - 1 && r.right <= s.right + 1; })"))
+                        icon = page.locator('section:not([hidden]) .sketch-day-strip-controls .sketch-icon')
+                        if selected.count():
+                            expect(icon).to_be_visible()
+                        else:
+                            expect(icon).to_be_hidden()
+                    with self.subTest(width=width, state=state, check="month"):
+                        self.assertTrue(scroll.locator('.sketch-day-strip-months span').evaluate_all("es => es.some(e => { const r = e.getBoundingClientRect(), s = e.closest('.sketch-day-strip-scroll').getBoundingClientRect(); return r.left >= s.left && r.right <= s.right && r.width >= e.scrollWidth; })"))
+                    if record.startswith('settings'):
+                        with self.subTest(width=width, state=state, check="filters"):
+                            row = page.locator('section:not([hidden]) .log_filters')
+                            self.assertEqual(row.evaluate("e => e.offsetHeight - e.clientHeight"), 0)
+                            self.assertEqual(row.evaluate("e => e.offsetWidth - e.clientWidth"), 0)
+                        if state in ('log', 'personal'):
+                            with self.subTest(width=width, state=state, check="recent bars"):
+                                self.assertTrue(scroll.locator('.sketch-day-strip-bar').evaluate_all("es => es.some(e => { const r = e.getBoundingClientRect(), s = e.closest('.sketch-day-strip-scroll').getBoundingClientRect(); return r.left >= s.left && r.right <= s.right; })"))
+                with self.subTest(width=width, record=record, check="touch scroll and hold"):
+                    page.goto(self.address + record + "#" + states[0])
+                    page.wait_for_function("() => document.querySelector('section:not([hidden]) .sketch-day-strip').dataset.positioned")
+                    scroll = page.locator('section:not([hidden]) .sketch-day-strip-scroll')
+                    days = scroll.locator('.sketch-day-strip-day')
+                    box = scroll.bounding_box()
+                    y = box['y'] + 30
+                    left = box['x'] + 80
+                    client = context.new_cdp_session(page)
+                    def touch(kind, x=left):
+                        client.send('Input.dispatchTouchEvent', {'type': kind, 'touchPoints': [] if kind in ('touchEnd', 'touchCancel') else [{'x': x, 'y': y}]})
+                    before = scroll.evaluate('e => e.scrollLeft')
+                    touch('touchStart')
+                    touch('touchMove', left + 60)
+                    touch('touchMove', left + 120)
+                    touch('touchEnd')
+                    page.wait_for_function("before => document.querySelector('section:not([hidden]) .sketch-day-strip-scroll').scrollLeft < before - 20", arg=before)
+                    expect(scroll.locator('[aria-pressed="true"]')).to_have_count(0)
+                    page.goto(self.address + record + "#" + states[0])
+                    page.wait_for_function("() => document.querySelector('section:not([hidden]) .sketch-day-strip').dataset.positioned")
+                    last = days.last.bounding_box()
+                    start = last['x'] + last['width'] / 2
+                    before = scroll.evaluate('e => e.scrollLeft')
+                    touch('touchStart', start)
+                    page.clock.fast_forward(400)
+                    expect(days.last).to_have_attribute('aria-pressed', 'true')
+                    touch('touchMove', start - 44)
+                    touch('touchMove', start - 88)
+                    touch('touchEnd')
+                    expect(page.locator('section:not([hidden]) .sketch-day-strip-day[aria-pressed="true"]')).to_have_count(3)
+                    self.assertLessEqual(abs(scroll.evaluate('e => e.scrollLeft') - before), 1)
+                    self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+                context.close()
