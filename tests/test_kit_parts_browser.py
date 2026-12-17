@@ -87,7 +87,7 @@ class DayStripTest(unittest.TestCase):
                 raise RuntimeError("Playwright is required")
             raise unittest.SkipTest("Playwright is not installed")
         cls.playwright = sync_playwright().start()
-        cls.browser = cls.playwright.chromium.launch()
+        cls.browser = cls.playwright.chromium.launch(ignore_default_args=["--hide-scrollbars"])
         import functools
         import http.server
         import threading
@@ -137,6 +137,7 @@ class DayStripTest(unittest.TestCase):
                     self.assertGreater(days.count(), 20)
                     self.assertTrue(days.evaluate_all("es => es.every(e => e.getBoundingClientRect().width >= 44 && e.lastElementChild.textContent && getComputedStyle(e.lastElementChild).visibility === 'visible')"))
                     self.assertEqual(scroll.evaluate("e => getComputedStyle(e).overflowX"), "scroll")
+                    self.assertGreater(scroll.evaluate('e => e.offsetHeight - e.clientHeight'), 0)
                     self.assertEqual(page.locator('select').count(), 0)
                     chip = page.locator('section:not([hidden]) .sketch-day-strip-controls')
                     original = chip.bounding_box()
