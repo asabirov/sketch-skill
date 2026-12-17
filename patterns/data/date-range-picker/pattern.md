@@ -49,7 +49,7 @@ The agent studied 4 common ways to set a range. The picker uses the first way, a
 - `day-strip-open`: every log day appears as a bar or hollow dot, with its date label. The strip starts at today. Opens on: the page loads or the all-days chip.
 - `day-strip-day-set`: a thin frame marks one day. The chip names it, and the result gives its action count. Opens on: a day with actions.
 - `day-strip-empty-day`: a hollow dot sits inside the frame. The result gives a reason and a next step. Opens on: a day without actions.
-- `day-strip-range-set`: one thin frame surrounds the range. The chip names its ends and stays above the strip. Opens on: press and drag, Shift with a click, or Shift with an arrow key.
+- `day-strip-range-set`: one thin frame surrounds the range. The chip names its ends and stays above the strip. Opens on: mouse drag, touch hold and drag, Shift with a click, or Shift with an arrow key.
 
 The source of the strip shows one chosen day. The owner asked for a range in the strip, and for this model there: a click chooses one day at once, and a press and a drag choose a range.
 
@@ -77,10 +77,10 @@ The source of the strip shows one chosen day. The owner asked for a range in the
 - A typed date: a person types "Apr 2026" or "14 Sep 2026" into From or To. A text that names no cell of the data changes nothing, and the field shows its old value again. A typed start after the end clears the end.
 - First block of the data: the arrow for earlier blocks is off and keeps its place.
 - Day target: each day is at least 44 px wide and keeps its date label at every width.
-- A new strip range: a press starts a new range. Shift with a click extends the range from its anchor.
+- A new strip range: a mouse press or a 400 ms touch hold starts a new range. Shift with a click extends the range from its anchor.
 - Keyboard in the popover: one cell takes the Tab key. The arrow keys move between the cells, also into a block that the popover does not show yet. Enter or Space is a click, so the first press sets the start and the second press sets the end.
 - Keyboard in the strip: the left and right arrow keys move one day. Home and End go to the first day and the last day. Enter or Space is a click. Shift with an arrow key on an end of the range moves that end. On another day, it starts a new range at that day.
-- Touch screen: 2 taps set the range. A drag over the cells also sets the range and does not scroll the popover. A drag along the strip sets the range, and a drag up or down scrolls the page.
+- Touch screen: 2 taps set the range. A drag over the cells also sets the range and does not scroll the popover. In the strip, a finger drag scrolls sideways. Hold a day for 400 ms, then drag to select a range. A tap selects one day.
 - Narrow screen: the 2 years stand one above the other, and the popover scrolls inside the window. The days show one month, with the 2 arrows beside its name. The full strip scrolls sideways with a visible scrollbar. The page does not scroll sideways.
 - Reduced motion: the chevron turns at once.
 
@@ -104,10 +104,13 @@ The 4 scenario sentences are for the owner to confirm.
 - The slot contract of this part is the states `open`, `start-set` and `range-set` of a variation. In `day-strip`, the state `day-strip-open` is the strip with no range, because the strip has no popover.
 - Each month is a square block with square corners, as the owner asked, and not a round kit chip. The source of `two-years` draws the range as one band with darker end months, and the sketch now does the same. The year arrows of `one-year` and the arrow for later years are drawn by the agent.
 - The strip uses `sketch.dayStrip`, as does `settings/audit-log`. Each day has an accessible date and count.
-- The sample day is 30 September 2026. The months, the days and the counts are sample content.
+- The popover sample day is 30 September 2026. The strip ends today in UTC. All counts are sample content.
 
 ## Day-strip implementation
 
 `sketch.dayStrip` in `assets/sketch.js` owns selection, date labels, the chip, and scrolling.
 The `.sketch-day-strip` rules in `assets/sketch.css` keep each day at least 44 px wide.
 `sketch-day-strip.html` supplies daily counts and renders the result. Its sample ends today in UTC.
+
+A strip state address brings its selected days into view. Month names stay visible while the days scroll.
+See `show_address` in `sketch-day-strip.html` and the shared component's `position` function in `assets/sketch.js`.

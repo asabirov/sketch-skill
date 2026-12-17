@@ -224,7 +224,7 @@ class DayStripTest(unittest.TestCase):
                 page = context.new_page()
                 page.clock.install(time=datetime(2026, 12, 17, 12, tzinfo=timezone.utc))
                 for state in states:
-                    page.goto(self.address + record + "#" + state)
+                    page.goto(self.address + record + "?state=" + state + "#" + state)
                     scroll = page.locator('section:not([hidden]) .sketch-day-strip-scroll')
                     page.wait_for_function("() => document.querySelector('section:not([hidden]) .sketch-day-strip').dataset.positioned")
                     with self.subTest(width=width, state=state, check="initial view"):
@@ -247,7 +247,7 @@ class DayStripTest(unittest.TestCase):
                             with self.subTest(width=width, state=state, check="recent bars"):
                                 self.assertTrue(scroll.locator('.sketch-day-strip-bar').evaluate_all("es => es.some(e => { const r = e.getBoundingClientRect(), s = e.closest('.sketch-day-strip-scroll').getBoundingClientRect(); return r.left >= s.left && r.right <= s.right; })"))
                 with self.subTest(width=width, record=record, check="touch scroll and hold"):
-                    page.goto(self.address + record + "#" + states[0])
+                    page.goto(self.address + record + "?gesture=scroll#" + states[0])
                     page.wait_for_function("() => document.querySelector('section:not([hidden]) .sketch-day-strip').dataset.positioned")
                     scroll = page.locator('section:not([hidden]) .sketch-day-strip-scroll')
                     days = scroll.locator('.sketch-day-strip-day')
@@ -264,7 +264,7 @@ class DayStripTest(unittest.TestCase):
                     touch('touchEnd')
                     page.wait_for_function("before => document.querySelector('section:not([hidden]) .sketch-day-strip-scroll').scrollLeft < before - 20", arg=before)
                     expect(scroll.locator('[aria-pressed="true"]')).to_have_count(0)
-                    page.goto(self.address + record + "#" + states[0])
+                    page.goto(self.address + record + "?gesture=hold#" + states[0])
                     page.wait_for_function("() => document.querySelector('section:not([hidden]) .sketch-day-strip').dataset.positioned")
                     last = days.last.bounding_box()
                     start = last['x'] + last['width'] / 2

@@ -12,13 +12,15 @@ Related: this log is a permanent record, and no row can be cleared. `settings/se
 - `personal`: the strip and list show your actions. Opens on: "Personal".
 - `day-chosen`: a thin frame marks one day. The chip names it, and the list shows its actions. Opens on: a day with actions.
 - `empty-day`: a centred block names the empty day and explains why it has no actions. Buttons open the nearest days with actions. Opens on: a day without actions.
-- `range-chosen`: one thin frame surrounds the range. The chip names its ends, and the list shows its actions. Opens on: press and drag, Shift with a click, or Shift with an arrow key.
+- `range-chosen`: one thin frame surrounds the range. The chip names its ends, and the list shows its actions. Opens on: mouse drag, touch hold and drag, Shift with a click, or Shift with an arrow key.
 - `empty`: no actions match the filters. The result explains this and offers "Clear filters". Opens on: "All filters".
 
 ## Transitions
 
 Each selection changes at once, with no animation. These values are estimated.
-A press marks a day. Dragging extends the frame. Release updates the list.
+A mouse press marks a day. Dragging extends the frame. Release updates the list.
+On touch screens, a finger drag scrolls the strip sideways. Hold a day for 400 ms, then drag to select a range.
+A tap selects one day.
 Enter or Space chooses the focused day. Shift with an arrow key extends the range.
 The chip returns to all days. Its position stays above the strip in every state.
 An empty-day button opens the nearest earlier or later day with actions.
@@ -29,7 +31,8 @@ The scope switch changes the counts and list. "Clear filters" restores the compa
 - The strip includes every day from the first record to today in UTC, including days without actions.
 - Each day is at least 44 px wide, including on a phone. Every day keeps its date label.
 - A hollow dot marks a day without actions. Bar height shows the action count.
-- The strip scrolls sideways with a visible scrollbar. It starts at the newest end. The page does not scroll sideways.
+- The strip scrolls sideways with a visible scrollbar. With no selection, it starts at the newest end. A state address brings its selected days into view. The page does not scroll sideways.
+- Month names stay at the left edge while their days scroll.
 - Home and End focus the first and last days. Left and Right move one day and bring it into view.
 - A reverse drag orders the range from earlier to later. A drag near an edge scrolls the strip.
 - Releasing outside the strip keeps the last chosen day.
@@ -44,3 +47,6 @@ The `.sketch-day-strip` rules in `assets/sketch.css` own its layout.
 The page's `counts_for_scope` supplies counts from its rows. `show_log` filters the rows and builds the empty result.
 The page keeps the existing scope switch and filter state. Only the strip and empty-day result follow variant A.
 No range menu or earlier/later range buttons remain.
+
+The sample rows use offsets from today in UTC. The page groups them by their computed month.
+See `date_at` and the row-group setup in `sketch.html`.

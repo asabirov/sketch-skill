@@ -164,8 +164,10 @@ Supply every day in ascending order, from the first log day to today.
 The component draws bars, hollow dots, date labels, month labels, and one all-days chip.
 The chip stays above the strip, including when all days are shown.
 The component reserves vertical scrollbar space, so a change of results does not move the page sideways.
-Each day is at least 44 px wide. The strip scrolls sideways and opens at its newest end.
-A click selects one day. Press and drag select a range. Shift with a click extends it.
+Each day is at least 44 px wide. The strip scrolls sideways. With no selection, it opens at its newest end. Otherwise, it shows the selected days.
+A click or tap selects one day. A mouse drag selects a range. Shift with a click extends it.
+A finger drag scrolls sideways. Hold for 400 ms, then drag to select a range.
+Month labels stay at the left edge while their days scroll.
 Left and Right move focus. Home and End reach the first and last days.
 Shift with an arrow key extends the range. Enter or Space selects the focused day.
 `onChange({ from, to, focus })` gives UTC date strings. Both bounds are `null` for all days.
