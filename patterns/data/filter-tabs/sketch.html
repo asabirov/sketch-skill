@@ -5,17 +5,15 @@ No sketch value is a design-system token. -->
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Filter tabs</title>
 <link rel="stylesheet" href="../../../assets/sketch.css">
 <style>
-.stage {padding:32px;max-width:1100px;margin:auto;min-height:700px;grid-template-columns:minmax(0,1fr);align-content:start}
 .line {display:flex;align-items:center;gap:8px;min-width:0}
 .grow {flex:1;min-width:0}
-.stack {display:grid;gap:16px}
-@media (max-width:599px) {.stage {padding:20px}}
 @media (prefers-reduced-motion:no-preference) {.appear {animation:reveal 120ms ease}}
 @keyframes reveal {from {opacity:0}to {opacity:1}}
 
+.tab-box {min-width:0}
 .tab-strip {display:flex;gap:8px;flex:0 1 auto;min-width:0;overflow:clip}
 .tab {flex:none;white-space:nowrap}
-.tab[aria-pressed="true"] {outline:2px solid var(--sketch-ink);outline-offset:-3px}
+.tab[aria-pressed="true"] {box-shadow:inset 0 0 0 1.5px var(--sketch-ink);font-weight:600}
 .result {padding:16px 0}
 [data-sketch] .popup {width:max-content;min-width:0;max-width:calc(100vw - 32px)}
 .menu-empty {display:flex;align-items:center;min-height:44px;padding:8px 12px;color:var(--sketch-muted)}
@@ -36,9 +34,9 @@ let selected = 'All', hidden_tabs = new Set(), menu_open = false, tab_order = [.
 const current = () => document.querySelector(`[data-state="${location.hash.slice(1) || 'selected'}"]`) || document.querySelector('[data-state]');
 function draw() {
  const section=current();
- section.innerHTML=`<main class="stage stack"><h1>Review records</h1><div><div class="line"><div class="tab-strip" aria-label="Status">${tab_order.filter(name=>!hidden_tabs.has(name)).map(name=>`<button class="sketch-button secondary tab" data-select="${name}" aria-pressed="${selected===name}">${name}</button>`).join('')}</div><button class="sketch-button secondary" data-more aria-haspopup="menu" aria-label="More tabs" aria-expanded="${menu_open}">...</button></div>
+ section.innerHTML=`<main class="sketch-main"><h1>Review records</h1><div class="tab-box"><div class="line"><div class="tab-strip" role="group" aria-label="Status">${tab_order.filter(name=>!hidden_tabs.has(name)).map(name=>`<button class="sketch-button secondary tab" data-select="${name}" aria-pressed="${selected===name}">${name}</button>`).join('')}</div><button class="sketch-button secondary" data-more aria-haspopup="menu" aria-label="More tabs" aria-expanded="${menu_open}"><i data-icon="more"></i></button></div>
  ${menu_open?'<div class="popup sketch-menu appear" role="menu" aria-label="Filter tabs"></div>':''}</div>
- <div aria-live="polite"><h2 tabindex="-1">${selected} records</h2><ul class="sketch-list">${records.filter(row=>selected==='All'||row[1]===selected).map(row=>`<li class="line result"><span class="grow">${row[0]}</span><span>${row[1]}</span></li>`).join('')}</ul></div></main>`;
+ <div class="sketch-stack" aria-live="polite"><h2 tabindex="-1">${selected} records</h2><ul class="sketch-list">${records.filter(row=>selected==='All'||row[1]===selected).map(row=>`<li class="line result"><span class="grow">${row[0]}</span><span>${row[1]}</span></li>`).join('')}</ul></div></main>`;
  fit_tabs();
 }
 function fit_tabs() {
@@ -57,7 +55,7 @@ function fit_tabs() {
  const popup=section.querySelector('.popup');
  if(popup){
   const missing=names.filter(name=>!shown.has(name));
-  popup.innerHTML=`${missing.length?missing.map(name=>`<button class="sketch-menu-item add-tab" data-add="${name}" aria-label="Add ${name}"><span>${name}</span><span>Add</span></button>`).join(''):'<div class="menu-empty" role="none">All tabs are shown</div>'}<div class="menu-divider" role="separator"></div><button class="sketch-menu-item" data-hide ${buttons.length===1?'disabled':''}>Hide ${selected}</button>`;
+  popup.innerHTML=`${missing.length?missing.map(name=>`<button class="sketch-menu-item add-tab" data-add="${name}" aria-label="Add ${name}"><span>${name}</span><span>Add</span></button>`).join(''):'<div class="menu-empty" role="none">All tabs are shown</div>'}<div class="menu-divider" role="separator"></div><button class="sketch-menu-item" data-hide ${buttons.length===1?'disabled':''}>Hide the ${selected} tab</button>`;
  }
  initSketch();place_popover();
 }

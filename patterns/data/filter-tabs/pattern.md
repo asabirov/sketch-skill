@@ -2,16 +2,16 @@
 
 Captured: 2026-12-17, owner pictures
 Best for: People narrow a long list to one status with one click.
+Platforms: web
 Row opens: no rows
-Platform: web
 Layer: part
 Patterns: none
 Contains: status buttons: kit buttons; tab actions: kit menu items.
 
 ## States
 
-- `selected`: The row has one selected status. Opens on: load. Based on the picture.
-- `menu-open`: The menu lists tabs absent from the row, each with Add. Hide follows a divider. Opens on: More tabs. Drawn from owner notes.
+- `selected`: The row has one selected status. The selected tab has a thicker line and bold words. Opens on: load. Based on the picture.
+- `menu-open`: The menu lists tabs absent from the row, each with Add. Below a divider, one action hides the current tab and names it, such as "Hide the All tab". Opens on: More tabs. Drawn from owner notes.
 - `hidden-tabs`: Ready is hidden, and the view shows the first remaining tab. Opens on: Hide Ready. Drawn from owner notes.
 - `tab-added`: Paused is first in the row, and the current filter stays selected. Opens on: Add Paused. Drawn from owner notes.
 - `all-shown`: The list shows All tabs are shown when every tab fits. Opens on: More tabs. Drawn from owner notes.
@@ -30,14 +30,15 @@ Contains: status buttons: kit buttons; tab actions: kit menu items.
 - Hide removes the current tab and selects the first remaining tab. The hidden tab gets an Add action in the open menu.
 - The last remaining tab cannot be hidden. Its Hide action is disabled.
 - At narrow widths, the all-shown state lists overflow tabs instead of the quiet line.
-- Keyboard: Tab reaches controls. Escape closes the menu and returns focus to More tabs.
+- Keyboard: Tab reaches controls. Escape closes the menu and returns focus to More tabs. The selected tab keeps the kit focus ring, because its selected mark is not an outline.
 - Reduced motion: the opacity animation is removed.
 - Labels use short status names. No source timing was measured.
 
 ## Notes
 
 - Tabs have no counts. The result list shows sample records. It is not a record editor.
-- Started from `data/filter-bar` and retained its kit controls.
+- Started from `data/filter-bar` and retained its kit controls. The More tabs button holds the kit `more` icon.
+- Left out, because a whole page owns them: the table with its check boxes, and the pager with the count of results.
 - The menu has no row options, sub popover, hidden suffix, or selection check mark.
 - No drag reordering, saved tabs, or rating variation is included.
 - Every duration is an estimate. Values are proposals for design review only.
