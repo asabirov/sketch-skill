@@ -192,6 +192,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`onboarding/resource-links`](../patterns/onboarding/resource-links/) | a guidance rail with a short set of links to learning documents. | web |
 | [`onboarding/setup-steps-card`](../patterns/onboarding/setup-steps-card/) | a business account that needs several steps over days or weeks before a change is complete, where some steps wait for the provider and not for the person. A card on the home page says what is done, what happens now and what comes next. | all |
 | [`onboarding/starter-tiles`](../patterns/onboarding/starter-tiles/) | a page with helpers that a person can turn on, where the page offers 2 to 4 ready ways to start, each as a tile with a glyph, a name and one line that says what it does. | all |
+| [`onboarding/tip-carousel`](../patterns/onboarding/tip-carousel/) | a guidance rail that shows one dismissible learning tip at a time. | web |
 | [`onboarding/team-setup-steps`](../patterns/onboarding/team-setup-steps/) | a product where a business lets its people spend with company cards, and an admin sets up the first people: who spends, what each role can see, how much each card gets, and which rules apply. | all |
 | [`onboarding/workspace-setup-steps`](../patterns/onboarding/workspace-setup-steps/) | the setup steps a new team does before the app, where a person tells who they are, invites the people they work with, connects one or more tools, says what they use the product for, and sees an optional plan offer. | all |
 
