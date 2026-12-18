@@ -3,6 +3,8 @@ import unittest
 
 from test_image_upload_modal_browser import CLS_OBSERVER, screens, skip_or_fail
 
+from browser_fonts import GEIST_FONT_FACE, wait_for_geist
+
 try:
     from playwright.sync_api import Error as PlaywrightError
     from playwright.sync_api import expect, sync_playwright
@@ -35,11 +37,13 @@ class MessageBoxBrowserTest(unittest.TestCase):
         context = self.browser.new_context(**options)
         self.addCleanup(context.close)
         context.add_init_script(CLS_OBSERVER)
+        context.add_init_script(GEIST_FONT_FACE)
         page = context.new_page()
         page.clock.install()
         self.errors = []
         page.on("pageerror", lambda error: self.errors.append(str(error)))
         page.goto(f"{BOX}#{state}")
+        wait_for_geist(page)
         return page
 
     def check(self, page, send_box=None):

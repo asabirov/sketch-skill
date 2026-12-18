@@ -22,6 +22,8 @@ try:
 except ImportError:
     sync_playwright = None
 
+from browser_fonts import GEIST_FONT_FACE, wait_for_geist
+
 ROOT = pathlib.Path(__file__).parents[1]
 FILES = {
     "pattern": (ROOT / "patterns" / "settings" / "per-section-save-settings" / "sketch.html").as_uri(),
@@ -80,10 +82,12 @@ class PerSectionSaveLogoBrowserTest(unittest.TestCase):
         self.addCleanup(context.close)
         page = context.new_page()
         page.add_init_script(SHIFTS)
+        page.add_init_script(GEIST_FONT_FACE)
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
         self.addCleanup(lambda: self.assertEqual(errors, []))
         page.goto(f"{url}#{state}")
+        wait_for_geist(page)
         return page
 
     def row(self, page, state):
