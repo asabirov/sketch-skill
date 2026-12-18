@@ -3,9 +3,9 @@
   Best for: a dashboard where each person adds, removes and reorders cards across screen widths.
   Row opens: no rows. The title of a card is a link that opens the detail page of that card.
   A card has one of four kinds: a line chart with the previous period, a list, a breakdown bar or "No data". The library preview of a card shows the same body.
-  In edit mode, the title line of each card ends with 2 icon buttons: settings and remove. A drag, or Alt and an arrow key on the focused card, changes the order. During a drag, a dashed box marks the place where the card lands. With touch or a pen, the title line is the handle, and the card body scrolls the page. The settings dialog shows each size as a picture, and it holds the filters of a line card. The remove button removes its card at once, with no Undo and no toast. A move, a settings change and a library change show a toast, so no status line takes room above the cards.
+  In edit mode, the title line of each card ends with 2 icon buttons: settings and remove. A drag, or Alt and an arrow key on the focused card, changes the order. During a drag, a dashed box marks the place where the card lands. With touch or a pen, the title line is the handle, and the card body scrolls the page. The settings button opens a popover next to it, with no dimmed page. The popover shows each size as a picture, and it holds the filters of a line card. The remove button removes its card at once, with no Undo and no toast. A move, a settings change and a library change show a toast, so no status line takes room above the cards.
   Add cards shows its first 2 groups at once. Each later group loads when the person scrolls near the end, with kit skeleton bars in the place of its cards.
-  Transition values, from transitions.json: cards move into place with the kit layout motion, 300 ms. The settings dialog opens with the kit dialog motion, 200 ms. The loading pulse takes 1000 ms, ease. The sketch holds each library load for 1000 ms.
+  Transition values, from transitions.json: cards move into place with the kit layout motion, 300 ms. The settings popover opens with the kit open motion, 120 ms. The loading pulse takes 1000 ms, ease. The sketch holds each library load for 1000 ms.
   No value in this file is a design-system token.
 -->
 <html lang="en">
@@ -17,6 +17,7 @@
 [data-sketch] .cg_frame {max-width:var(--cg-w,1120px);margin:0 auto}
 [data-sketch] .cg_page {max-width:none}
 [data-sketch] :is(.cg_page,.preview_dialog) :is(h1,h2,h3,p) {margin:0}
+[data-sketch] .cg_settings {width:min(360px,calc(100vw - 16px))}
 [data-sketch] .cg_head {display:flex;align-items:center;justify-content:space-between;gap:16px}
 [data-sketch] .cg_grid {display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:16px}
 [data-sketch] :is(.cg_card,.preview_card) {position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;min-width:0}
@@ -109,7 +110,7 @@
         <div class="cg_bar" data-bar></div>
       </div>
       <div class="cg_grid" data-grid></div>
-      <dialog class="sketch-dialog" data-settings-dialog></dialog>
+      <div class="sketch-popover cg_settings" role="dialog" data-settings-popover hidden></div>
       <div class="sketch-toast cg_toast" data-toast hidden><span role="status" data-note></span></div>
     </main>
   </div>
@@ -153,9 +154,26 @@
     const $ = sel => section.querySelector(sel);
     const grid = $('[data-grid]'), frame = $('[data-frame]'), note = $('[data-note]'), toast = $('[data-toast]');
     const st = {edit: ds.edit !== undefined, cards: start.map(c => [...c]), cols: 4, filters: {}};
-    const settings_dialog = $('[data-settings-dialog]');
-    settings_dialog.id = `cg_settings_${ds.state}`;
-    settings_dialog.setAttribute('aria-labelledby', `cg_settings_title_${ds.state}`);
+    const settings_popover = $('[data-settings-popover]');
+    settings_popover.id = `cg_settings_${ds.state}`;
+    settings_popover.setAttribute('aria-labelledby', `cg_settings_title_${ds.state}`);
+    // Why: a kit list is a layer of its own and closes the open popover, so a select in the popover opens the list of the browser.
+    settings_popover.addEventListener('mousedown',event=>{if(event.target.closest('select')) event.stopPropagation();});
+    // Why: Escape on an open list closes only that list.
+    const list_open=select=>CSS.supports('selector(:open)')&&select.matches(':open');
+    settings_popover.addEventListener('keydown',event=>{
+      const select=event.target.closest('select');
+      if(select&&(event.key!=='Escape'||list_open(select))) event.stopPropagation();
+    });
+    let settings_key=null, settings_shown=false;
+    new MutationObserver(()=>{
+      const shown=!settings_popover.hidden;
+      if(shown&&!settings_shown) {
+        sketch.motion(settings_popover,'open');
+        settings_popover.querySelector('input:checked').focus();
+      }
+      settings_shown=shown;
+    }).observe(settings_popover,{attributes:true,attributeFilter:['hidden']});
     if (ds.added !== undefined) st.cards.push(['table', 1]);
     if(ds.wide) st.cards.find(([key])=>key===ds.wide)[1]=4;
     if(ds.filtered) st.filters[ds.filtered]={weeks:4, region:'north', compare:true};
@@ -300,7 +318,7 @@
       const title=all_cards[key].title, span=Math.min(size,st.cols);
       const loading=ds.loading!==undefined;
       const body=loading?'<div class="cg_lines cg_pulse"><span style="width:80%;height:22px"></span><span style="width:60%"></span><span style="width:70%"></span></div>':body_html(key, filters_of(key));
-      const tools=st.edit?`<div class="cg_tools"><button type="button" class="sketch-icon-button quiet" aria-label="Settings for ${title}" aria-haspopup="dialog" data-sketch-open="${settings_dialog.id}" data-settings-button><i data-icon="sliders"></i></button><button type="button" class="sketch-icon-button quiet" aria-label="Remove ${title}" data-remove><i data-icon="close"></i></button></div>`:'';
+      const tools=st.edit?`<div class="cg_tools"><button type="button" class="sketch-icon-button quiet" aria-label="Settings for ${title}" data-sketch-popover="${settings_popover.id}" data-settings-button><i data-icon="sliders"></i></button><button type="button" class="sketch-icon-button quiet" aria-label="Remove ${title}" data-remove><i data-icon="close"></i></button></div>`:'';
       const link=!st.edit&&!loading&&all_cards[key].kind!=='none';
       return `<section class="sketch-panel sketch-frame cg_card" data-key="${key}" style="grid-column:span ${span}" ${st.edit?'tabindex="0" role="group" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"':''} aria-label="${title}, place ${i+1} of ${st.cards.length}">${title_html(key,'h2','grid',link,tools)}<div class="cg_body">${body}</div>${loading?'':`<p class="cg_foot">${updated_html(key)}</p>`}</section>`;
     }
@@ -325,13 +343,15 @@
       if (window.initSketch) initSketch();
     }
 
-    // Why: a new column count changes only the span of each card, so the cards and an open dialog stay.
+    // Why: a new column count changes only the span of each card, so the cards, an open dialog and the open popover stay.
     function fit_cols() {
       grid.style.setProperty('--cols', st.cols);
       st.cards.forEach(([key,size])=>{
         const el=grid.querySelector(`[data-key="${key}"]`);
         if(el) el.style.gridColumn=`span ${Math.min(size,st.cols)}`;
       });
+      // Why: the kit places the open popover again on a resize event, and the settings button moved after that event.
+      if(!settings_popover.hidden) dispatchEvent(new Event('resize'));
     }
 
     function draw() { $('[data-page]').classList.toggle('cg_edit', st.edit); draw_bar(); draw_cards(); }
@@ -345,21 +365,23 @@
     function open_settings(key) {
       const card=st.cards.find(([k])=>k===key), title=all_cards[key].title, filters=filters_of(key), line=all_cards[key].kind==='line';
       const name=`cg_size_${ds.state}`;
-      settings_dialog.innerHTML=`<h2 id="cg_settings_title_${ds.state}">${title}<span class="cg_sr"> settings</span></h2>
-        <fieldset><legend class="cg_legend">Size</legend><div class="cg_sizes">${sizes.map(([value,label])=>`<div class="sketch-choice-card cg_size"><label><input class="cg_sr" type="radio" name="${name}" value="${value}" ${card[1]===value?'checked autofocus':''}><span class="cg_span" aria-hidden="true">${[0,1,2,3].map(cell=>`<i${cell<value?' class="cg_on"':''}></i>`).join('')}</span>${label}</label></div>`).join('')}</div></fieldset>
+      // Why: a click on the button of the open popover closes it, so the popover keeps its content for that click.
+      if(!settings_popover.hidden&&settings_key===key) return;
+      settings_key=key;settings_shown=false;
+      settings_popover.innerHTML=`<h2 id="cg_settings_title_${ds.state}">${title}<span class="cg_sr"> settings</span></h2>
+        <fieldset><legend class="cg_legend">Size</legend><div class="cg_sizes">${sizes.map(([value,label])=>`<div class="sketch-choice-card cg_size"><label><input class="cg_sr" type="radio" name="${name}" value="${value}" ${card[1]===value?'checked':''}><span class="cg_span" aria-hidden="true">${[0,1,2,3].map(cell=>`<i${cell<value?' class="cg_on"':''}></i>`).join('')}</span>${label}</label></div>`).join('')}</div></fieldset>
         ${line?`<div class="cg_fields"><label class="sketch-field">Period<select class="sketch-input" data-weeks>${[4,6].map(count=>`<option value="${count}" ${filters.weeks===count?'selected':''}>${count} weeks</option>`).join('')}</select></label><label class="sketch-field">Region<select class="sketch-input" data-region>${Object.entries(regions).map(([value,[label]])=>`<option value="${value}" ${filters.region===value?'selected':''}>${label}</option>`).join('')}</select></label></div>
         <label class="sketch-switch"><input type="checkbox" role="switch" data-compare ${filters.compare?'checked':''}>Previous period</label>`:''}
         <div class="sketch-row"><button class="sketch-button" type="button" data-apply>Apply</button><button class="sketch-button secondary" type="button" data-sketch-close>Cancel</button></div>`;
-      settings_dialog.querySelector('[data-apply]').addEventListener('click',()=>{
-        const pick=sel=>settings_dialog.querySelector(sel);
+      settings_popover.querySelector('[data-apply]').addEventListener('click',()=>{
+        const pick=sel=>settings_popover.querySelector(sel);
         flip(()=>{
           card[1]=Number(pick('input[type="radio"]:checked').value);
           if(line) st.filters[key]={weeks:Number(pick('[data-weeks]').value), region:pick('[data-region]').value, compare:pick('[data-compare]').checked};
           draw_cards();
         });
         say(`${title} updated.`,true);
-        settings_dialog.sketchOpener=grid.querySelector(`[data-key="${key}"] [data-settings-button]`);
-        settings_dialog.close();
+        grid.querySelector(`[data-key="${key}"] [data-settings-button]`).focus();
       });
       if(window.initSketch) initSketch();
     }
@@ -388,6 +410,8 @@
         if(event.target!==el || !event.altKey || !['ArrowUp','ArrowDown'].includes(event.key)) return;
         event.preventDefault();step(event.key==='ArrowUp'?-1:1);
       });
+      // Why: a browser that does not apply touch-action none to this touch must not scroll the page during a drag.
+      el.querySelector('.cg_title').addEventListener('touchmove',event=>{if(event.cancelable) event.preventDefault();},{passive:false});
       el.addEventListener('pointerdown', e => {
         if(e.button || e.target.closest('button,a')) return;
         // Why: the body of a card must scroll the page on a touch screen, so only the title line has touch-action none.

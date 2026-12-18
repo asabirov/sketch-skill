@@ -97,21 +97,82 @@ class DashboardGridBrowserTest(unittest.TestCase):
         page.evaluate(NEXT_FRAMES)
         return page, section, Pointer(page, kind)
 
-    def test_the_settings_dialog_stays_inside_the_window(self):
+    def assert_next_to_its_button(self, page, popover, button, width):
+        box, opener = popover.bounding_box(), button.bounding_box()
+        self.assertGreaterEqual(box["x"], 0)
+        self.assertGreaterEqual(box["y"], 0)
+        self.assertLessEqual(box["x"] + box["width"], width)
+        self.assertLessEqual(box["y"] + box["height"], SIZES[width])
+        self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+        self.assertAlmostEqual(box["y"], opener["y"] + opener["height"] + 8, delta=2)
+        self.assertLess(box["x"], opener["x"] + opener["width"])
+        self.assertGreater(box["x"] + box["width"], opener["x"])
+
+    def test_the_settings_popover_opens_next_to_its_button_and_does_not_block_the_page(self):
         for width in SIZES:
             with self.subTest(width=width):
                 page = self.open("card-settings", width)
-                dialog = page.get_by_role("dialog", name="Key number settings")
-                expect(dialog).to_be_visible()
-                expect(dialog.get_by_role("radio", name="Medium")).to_be_focused()
-                box = dialog.bounding_box()
-                self.assertGreaterEqual(box["x"], 0)
-                self.assertGreaterEqual(box["y"], 0)
-                self.assertLessEqual(box["x"] + box["width"], width)
-                self.assertLessEqual(box["y"] + box["height"], SIZES[width])
-                self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+                popover = page.get_by_role("dialog", name="Key number settings")
+                button = page.get_by_role("button", name="Settings for Key number")
+                expect(popover).to_be_visible()
+                expect(popover.get_by_role("radio", name="Medium")).to_be_focused()
+                expect(button).to_have_attribute("aria-expanded", "true")
+                self.assert_next_to_its_button(page, popover, button, width)
+                self.assertEqual(popover.evaluate("el => el.tagName"), "DIV")
+                expect(page.locator("dialog[open]")).to_have_count(0)
+                expect(page.get_by_role("button", name="Done")).to_be_visible()
 
-    def test_apply_is_the_first_button_at_the_left_of_each_dialog(self):
+    def test_escape_and_a_click_outside_close_the_settings_popover_with_no_change(self):
+        for width in (390, 1280):
+            with self.subTest(width=width):
+                page = self.open("auto-edit", width)
+                section = page.locator('section[data-state="auto-edit"]')
+                button = section.get_by_role("button", name="Settings for Key number")
+                popover = page.get_by_role("dialog", name="Key number settings")
+                card = section.locator('[data-key="number"]')
+                span = card.evaluate("el => el.style.gridColumn")
+                for close in (lambda: page.keyboard.press("Escape"), lambda: section.get_by_role("heading", name="Home").click()):
+                    button.click()
+                    popover.get_by_text("Large", exact=True).click()
+                    popover.get_by_label("Region").select_option("north")
+                    close()
+                    expect(popover).to_be_hidden()
+                    expect(button).to_have_attribute("aria-expanded", "false")
+                    self.assertEqual(card.evaluate("el => el.style.gridColumn"), span)
+                    expect(card.locator(".sketch-badge")).to_have_count(0)
+                    expect(section.locator("[data-toast]")).to_be_hidden()
+                button.click()
+                expect(popover.get_by_role("radio", name="Medium")).to_be_checked()
+                expect(popover.get_by_label("Region")).to_have_value("")
+                button.click()
+                expect(popover).to_be_hidden()
+
+    def test_a_list_in_the_settings_popover_keeps_the_popover_open(self):
+        for base_select in (True, False):
+            with self.subTest(base_select=base_select):
+                context = self.browser.new_context(viewport={"width": 390, "height": SIZES[390]})
+                self.addCleanup(context.close)
+                if not base_select:
+                    context.add_init_script("const supports = CSS.supports.bind(CSS); CSS.supports = (...rule) => !rule.join(' ').includes('base-select') && supports(...rule);")
+                page = context.new_page()
+                page.goto(f"{SKETCH}#auto-edit")
+                section = page.locator('section[data-state="auto-edit"]')
+                section.get_by_role("button", name="Settings for Key number").click()
+                popover = page.get_by_role("dialog", name="Key number settings")
+                period = popover.get_by_role("combobox", name="Period")
+                period.click()
+                expect(popover).to_be_visible()
+                self.assertTrue(period.evaluate("el => el.matches(':open')"))
+                expect(page.locator('.sketch-menu[role="listbox"]')).to_have_count(0)
+                page.keyboard.press("Escape")
+                self.assertFalse(period.evaluate("el => el.matches(':open')"))
+                expect(popover).to_be_visible()
+                period.select_option("4")
+                popover.get_by_role("button", name="Apply").click()
+                expect(popover).to_be_hidden()
+                expect(section.locator('[data-key="number"] .sketch-badge')).to_have_text(["4 weeks"])
+
+    def test_apply_is_the_first_button_at_the_left_of_card_settings_and_of_add_cards(self):
         for state, name in (("card-settings", "Key number settings"), ("add-dialog", "Add cards")):
             for width in SIZES:
                 with self.subTest(state=state, width=width):
@@ -126,10 +187,11 @@ class DashboardGridBrowserTest(unittest.TestCase):
                     self.assertGreater(cancel["x"], apply["x"] + apply["width"])
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
 
-    def test_a_width_change_keeps_the_settings_dialog_and_its_pending_choices(self):
+    def test_a_width_change_keeps_the_settings_popover_and_its_pending_choices(self):
         page = self.open("card-settings", 1280)
         section = page.locator('section[data-state="card-settings"]')
         dialog = page.get_by_role("dialog", name="Key number settings")
+        button = section.get_by_role("button", name="Settings for Key number")
         dialog.get_by_text("Large", exact=True).click()
         dialog.get_by_role("combobox", name="Period").select_option("4")
         dialog.get_by_label("Region").select_option("north")
@@ -138,7 +200,8 @@ class DashboardGridBrowserTest(unittest.TestCase):
                 page.set_viewport_size({"width": width, "height": SIZES[width]})
                 expect(section.locator("[data-grid]")).to_have_css("--cols", {390: "1", 820: "2", 1280: "4"}[width])
                 page.evaluate(NEXT_FRAMES)
-                expect(dialog).to_have_js_property("open", True)
+                expect(dialog).to_be_visible()
+                self.assert_next_to_its_button(page, dialog, button, width)
                 expect(dialog.get_by_role("radio", name="Large")).to_be_checked()
                 expect(dialog.get_by_role("combobox", name="Period")).to_have_value("4")
                 expect(dialog.get_by_label("Region")).to_have_value("north")
@@ -169,7 +232,7 @@ class DashboardGridBrowserTest(unittest.TestCase):
         expect(section.locator('[data-key="table"]')).to_be_visible()
         expect(section.locator('[data-key="count"]')).to_have_count(0)
 
-    def test_the_settings_dialog_changes_the_size_and_the_filters_of_a_card(self):
+    def test_the_settings_popover_changes_the_size_and_the_filters_of_a_card(self):
         page = self.open("auto-edit", 1280)
         section = page.locator('section[data-state="auto-edit"]')
         section.get_by_role("button", name="Settings for Key number").click()
@@ -354,6 +417,20 @@ class DashboardGridBrowserTest(unittest.TestCase):
                 self.assertEqual(section.evaluate(ORDER), before)
                 expect(section.locator("[data-slot]")).to_have_count(0)
                 expect(section.get_by_role("status")).to_have_text("Drag the title line to move a card.")
+
+    def test_a_touch_move_on_the_title_line_is_cancelled_and_one_on_the_body_is_not(self):
+        page, section, pointer = self.open_device("auto-edit", "phone, touch")
+        cancelled = """(card, part) => {
+            const target = card.querySelector(part), box = target.getBoundingClientRect();
+            const touch = new Touch({identifier: 1, target, clientX: box.left + 8, clientY: box.top + 8});
+            const event = new TouchEvent('touchmove', {bubbles: true, cancelable: true, touches: [touch], changedTouches: [touch]});
+            target.dispatchEvent(event);
+            return event.defaultPrevented;
+        }"""
+        card = section.locator('[data-key="chart"]')
+        self.assertTrue(card.evaluate(cancelled, ".cg_title"))
+        self.assertFalse(card.evaluate(cancelled, ".cg_body"))
+        self.assertEqual(card.locator(".cg_title").evaluate("e => getComputedStyle(e).touchAction"), "none")
 
     def test_a_click_does_not_move_a_card_and_escape_puts_a_dragged_card_back(self):
         page, section, pointer = self.open_device("auto-edit", "desktop, mouse")

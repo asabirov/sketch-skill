@@ -22,7 +22,7 @@ Related: the template `data/list-card-grid` shows records that people find by pi
 - `loading`: Each card has its title and pulsing lines. The bar shows Loaded, which ends the load and opens `grid`. Opens on: the first load. Drawn.
 - `error`: One sentence says that Home could not load the cards, and a Try again button follows it. Try again opens `loading`. Opens on: a failed load. Drawn.
 - `auto-edit`: The header shows + Card and Done. Each card has a light lift. Its title line ends with 2 icon buttons: settings and remove. One dashed + Card box follows the last card. Opens on: Customize. Done ends edit mode. Drawn.
-- `card-settings`: A dialog with the card title shows 3 sizes as pictures. For a line card, it also shows Period, Region and a Previous period switch. Apply is the first button, at the left, and Cancel follows it. Opens on: the settings button in edit mode. Drawn.
+- `card-settings`: A popover with the card title opens next to the settings button of its card. The page is not dimmed. The popover shows 3 sizes as pictures. For a line card, it also shows Period, Region and a Previous period switch. Apply is the first button, at the left, and Cancel follows it. Opens on: the settings button in edit mode. Drawn.
 - `card-resized`: The first card spans the full row. Opens on: Large and Apply in card settings. Drawn.
 - `card-filtered`: The first card shows the values of 4 weeks for the North region. A soft badge names each filter that is not the default. Opens on: a filter and Apply in card settings. Drawn.
 - `card-removed`: The Progress card is gone, and the next cards took its place. No toast shows. Opens on: the remove button of a card. Drawn.
@@ -56,17 +56,20 @@ Related: the template `data/list-card-grid` shows records that people find by pi
 - During a drag, the card follows the pointer with a deeper shadow. A dashed box with a wash has the size of the card and marks the place where the card lands. The other cards move away from that place.
 - Release puts the card in the marked place and gives it the focus. Escape during a drag puts the card back.
 - The drag uses pointer events with a pointer capture, not the HTML drag API. One code path serves a mouse, touch and a pen.
+- The title line has `touch-action: none`, and it also cancels each touch move. So a browser that does not apply `touch-action` to this touch does not scroll the page during a drag.
 - Focus a card, then press Alt + Up to move it earlier or Alt + Down to move it later. Focus follows the moved card. The first card cannot move earlier and the last card cannot move later.
 - The first time a card gets keyboard focus in edit mode, a toast shows the 2 key shortcuts. A pointer does not show this hint.
 - One dashed + Card box follows the last card. The whole box opens the library, with one focus ring and a pointer cursor.
 - Each removal, size change and move saves at once in the current view. Done only ends edit mode.
 - The sketch simulates saving. A reload restores the sample layout. A product needs its own persistence.
 - The remove button removes its card at once. It asks no question, and it shows no Undo and no toast. Add cards puts a removed card back. A screen reader announces the removal.
-- The settings button opens a dialog. The dialog title is the card title.
+- The settings button opens a kit popover next to it. The popover is not modal: the page is not dimmed, and the other cards stay in view. The popover title is the card title.
+- The popover is at most 360 px wide and stays inside the window. On a phone, it leaves 8 px at each side.
+- A second click on the settings button closes the popover. The settings button of another card moves the popover to that card.
 - Each size is a picture of 4 columns with 1, 2 or 4 columns filled, above its name. Small spans one column, Medium spans two and Large spans four, limited by available columns.
-- A line card (optional) has 3 filters in the dialog: Period, Region and a Previous period switch. The other card kinds show only the sizes.
-- In each dialog, Apply is the first button of the last row, at the left. Cancel follows it. Card settings and Add cards have the same order.
-- Apply saves the size and the filters at once and closes the dialog. Cancel, Escape and a click outside the dialog discard them.
+- A line card (optional) has 3 filters in the popover: Period, Region and a Previous period switch. The other card kinds show only the sizes.
+- In card settings and in Add cards, Apply is the first button of the last row, at the left. Cancel follows it. Add cards stays a dialog.
+- Apply saves the size and the filters at once and closes the popover. Cancel, Escape and a click outside the popover close it and discard them.
 - A filter that is not the default shows as a soft badge above the card value.
 - The 2 icon buttons appear on every card in edit mode. The original record also limited card settings to edit mode.
 - Card fill and shadow follow the drawn outline. The rectangular card element has no background or shadow.
@@ -99,12 +102,12 @@ Related: the template `data/list-card-grid` shows records that people find by pi
 
 - `auto-edit`: Reorder, resizing, removal and Apply move cards into place with the kit `layout` motion, 300 ms, cubic-bezier(0, 0, 0.2, 1), estimated.
 - `phone`: A change in the column count moves cards into place with the kit `layout` motion, 300 ms, cubic-bezier(0, 0, 0.2, 1), estimated.
-- `card-settings`: The dialog opens with the kit dialog motion: opacity and translate, 200 ms, cubic-bezier(0.23, 1, 0.32, 1), estimated.
+- `card-settings`: The popover opens with the kit `open` motion: opacity, 120 ms, cubic-bezier(0.23, 1, 0.32, 1), estimated. It closes in 0 ms, as each kit popover does.
 - `loading`: Lines pulse with opacity over 1000 ms, ease, estimated.
 - `add-loading`: The skeleton bars and their frames pulse with opacity over 1000 ms, ease, estimated.
 - A toast shows and hides in 0 ms, estimated.
 - During a drag, the card follows the pointer, and each card that gives its place moves with the kit `layout` motion. On release, the card settles with the kit `layout` motion, 300 ms, cubic-bezier(0, 0, 0.2, 1), estimated.
-- With reduced motion, cards move at once, the dialog opens at once, and loading lines and skeleton bars remain still.
+- With reduced motion, cards move at once, the popover opens at once, and loading lines and skeleton bars remain still.
 
 ## Hard cases
 
@@ -113,4 +116,6 @@ Related: the template `data/list-card-grid` shows records that people find by pi
 - When the last card is removed, + Card in the header and the one dashed + Card box remain.
 - On a touch screen, only the title line has no page scroll, so the page scrolls from each card body. Within 48 px of the top or the bottom of the window, the page scrolls during a drag.
 - The layout has no separate order for each screen width.
-- A change of the window width, such as a device rotation, keeps an open dialog and its pending choices.
+- A change of the window width, such as a device rotation, keeps the open popover or the open dialog and its pending choices. The popover moves with its settings button.
+- The Period list and the Region list in the popover are the lists of the browser. A kit list is a layer of its own, and the kit shows one layer at a time, so a kit list closes the popover. Escape on an open list closes only that list.
+- The popover keeps its place in the window when the page scrolls, as each kit popover does.
