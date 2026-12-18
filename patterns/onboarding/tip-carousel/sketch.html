@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tip-carousel</title>
+<style data-sketch-kit="0.33.0">
+[data-sketch] {
+  color-scheme: light;
+  --sketch-page: #fbfbf8; --sketch-ink: #1b1b19;
+  --sketch-muted: color-mix(in srgb, var(--sketch-ink) 68%, transparent);
+  --sketch-wash: color-mix(in srgb, var(--sketch-ink) 10%, transparent);
+  --sketch-stroke: 1.7px; --sketch-space: 8px;
+
+  --sketch-wobble: 18px 5px 14px 7px / 6px 16px 5px 17px;
+  margin: 0; color: var(--sketch-ink); background: var(--sketch-page);
+  font: 14px/1.5 Geist, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
+
+  color-scheme: dark;
+  --sketch-page: #141513; --sketch-ink: #efeee6;
+}
+[data-sketch] *, [data-sketch] *::before, [data-sketch] *::after { box-sizing: border-box; }
+[data-sketch] h1 { font-size: 30px; line-height: 1.2; letter-spacing: -1px; }
+[data-sketch] h2 { font-size: 18px; line-height: 1.35; letter-spacing: -.3px; }
+[data-sketch] h3 { font-size: 14px; line-height: 1.5; }
+[data-sketch] :is(button, input, textarea, select) { font: inherit; color: inherit; }
+
+[data-sketch] :is(a, a:link, a:visited, a:active):not(.sketch-button) { color: inherit; text-decoration-color: var(--sketch-muted); }
+[data-sketch] ::placeholder { color: var(--sketch-muted); }
+[data-sketch] ::selection { background: var(--sketch-wash); }
+
+[data-sketch] .sketch-panel { background: none; padding: 24px; }
+[data-sketch] .sketch-frame { position: relative; isolation: isolate; border: 0; }
+[data-sketch] .sketch-outline { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; overflow: visible; }
+[data-sketch] .sketch-outline path {
+  stroke: var(--sketch-ink); stroke-width: var(--sketch-stroke); fill: none;
+  stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke;
+}
+[data-sketch] :focus-visible { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
+[data-sketch] .sketch-toast {
+  position: fixed; z-index: 40; isolation: isolate; margin: 0; border: 0; background: none; color: inherit; overflow: visible;
+}
+[data-sketch] .sketch-toast > .sketch-outline path { fill: var(--sketch-page); }
+[data-sketch] [hidden] { display: none !important; }
+[data-sketch] .sketch-toast { left: 50%; bottom: 24px; transform: translateX(-50%); max-width: calc(100vw - 32px); padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
+[data-sketch] .sketch-icon-button {
+  display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; flex: none;
+  background: none; border: 0; border-radius: var(--sketch-wobble); cursor: pointer; touch-action: manipulation;
+}
+[data-sketch] .sketch-icon-button:hover:not(:disabled) { background: var(--sketch-wash); }
+[data-sketch] .sketch-badge {
+  display: inline-block; padding: 1px 8px; font-size: 13px; font-weight: 600; white-space: nowrap;
+  border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 4px 9px 5px 8px / 8px 4px 9px 5px;
+}
+</style>
+<style>
+[data-sketch] .rail a {display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+[data-sketch] .rail {min-width:0;display:grid;align-content:start;gap:32px}
+[data-sketch] .rail_head {display:flex;align-items:center;justify-content:space-between;gap:8px}
+[data-sketch] .rail_head h2 {margin:0}
+[data-sketch] .tip_body {display:grid;gap:20px;min-height:290px}
+[data-sketch] .tip_body h3 {font-size:24px;margin:0}
+[data-sketch] .tip_body p {margin:0;line-height:1.55}
+[data-sketch] .tip_foot {display:flex;justify-content:space-between;align-items:center;gap:8px}
+[data-sketch] .rail_group {display:grid;gap:16px}
+[data-sketch] .demo_region {width:min(100%,420px);margin:32px auto;padding:16px}
+</style>
+<body data-sketch><section data-state="first-tip"><main class="demo_region rail"><h1>Guidance rail</h1><section class="rail_group" data-tips="first-tip"></section></main></section><section data-state="narrow"><main class="demo_region rail" style="width:min(100%,390px)"><h1>Guidance rail</h1><section class="rail_group" data-tips="first-tip"></section></main></section><section data-state="next-tip"><main class="demo_region rail"><h1>Guidance rail</h1><section class="rail_group" data-tips="next-tip"></section></main></section><section data-state="tip-closed"><main class="demo_region rail"><h1>Guidance rail</h1><section class="rail_group" data-tips="tip-closed"></section></main></section><section data-state="all-closed"><main class="demo_region rail"><h1>Guidance rail</h1><section class="rail_group" data-tips="all-closed"></section></main></section>
+<script data-sketch-kit="0.33.0">
+
+(() => {
+  const page = document.querySelector('[data-sketch]');
+  if (!page) return;
+
+  const root = document.documentElement;
+  const system = matchMedia('(prefers-color-scheme: dark)');
+
+  const asked = new URLSearchParams(location.search).get('theme');
+  if (!root.hasAttribute('data-theme') && ['light', 'dark'].includes(asked)) root.dataset.theme = asked;
+  let pageTheme = root.hasAttribute('data-theme');
+  const watch = new MutationObserver(() => { pageTheme = true; watch.disconnect(); });
+  if (!pageTheme) watch.observe(root, {attributeFilter: ['data-theme']});
+  function applyTheme() {
+    if (watch.takeRecords().length) { pageTheme = true; watch.disconnect(); }
+    if (pageTheme) return;
+    root.dataset.theme = system.matches ? 'dark' : 'light';
+    watch.takeRecords();
+  }
+  system.addEventListener('change', applyTheme);
+
+  const observer = new ResizeObserver(entries => entries.forEach(({target}) => {
+    const w = target.clientWidth, h = target.clientHeight;
+    const svg = target.querySelector(':scope > .sketch-outline');
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    svg.firstChild.setAttribute('d', `M7 3 Q${w*.18} -.5 ${w*.38} 2.5 T${w*.7} 2 Q${w*.9} .5 ${w-7} 3 Q${w-1} 1 ${w-2} 8 Q${w+1} ${h*.45} ${w-2} ${h-8} Q${w} ${h-2} ${w-8} ${h-2} Q${w*.7} ${h+1} ${w*.5} ${h-2} T7 ${h-2} Q1 ${h-1} 2 ${h-8} Q-1 ${h*.6} 2 9 Q1 2 7 3`);
+  }));
+  const outlined = '.sketch-frame, .sketch-toast';
+  const outline = frame => {
+    if (frame.querySelector(':scope > .sketch-outline')) return;
+    const svg = document.createElementNS('http:\u002f\u002fwww\u002ew3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'sketch-outline');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.append(document.createElementNS(svg.namespaceURI, 'path'));
+    frame.prepend(svg);
+    observer.observe(frame);
+  };
+  let toastTimer, toastOpener;
+  const hideToast = () => {
+    const toast = page.querySelector(':scope > .sketch-toast:not([hidden])');
+    if (!toast) return false;
+    toast.hidden = true;
+    clearTimeout(toastTimer);
+    toastOpener?.focus();
+    return true;
+  };
+  window.sketchToast = (text, opener) => {
+    toastOpener = opener;
+    let toast = page.querySelector(':scope > .sketch-toast');
+    if (!toast) {
+      toast = Object.assign(document.createElement('div'), {className: 'sketch-toast', hidden: true});
+      toast.setAttribute('role', 'status');
+      toast.append(document.createElement('span'));
+      page.append(toast);
+      outline(toast);
+    }
+    toast.lastChild.textContent = text;
+    toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toast.hidden = true; }, 4000);
+  };
+
+  page.addEventListener('click',event=>{const target=event.target.closest('[data-sketch-toast]');if(target)sketchToast(target.dataset.sketchToast,target);});
+  page.addEventListener('keydown',event=>{if(event.key==='Escape'&&hideToast())event.preventDefault();});
+  function showState(){
+    const states=[...page.querySelectorAll('[data-state]')],current=states.find(s=>s.dataset.state===location.hash.slice(1))||states[0];
+    states.forEach(s=>s.hidden=s!==current);
+  }
+  addEventListener('hashchange',showState);
+  window.initSketch=()=>{page.querySelectorAll(outlined).forEach(outline);applyTheme();};
+  window.initSketch();showState();
+})();
+</script>
+<script>
+function show_tip(group, state) {
+ const tips=[['Planning','Choose useful numbers','Keep the numbers you check each week together.','3 min'],['Setup','Compare two periods','Use the same interval to see what changed.','2 min']];
+ const index=state==='tip-closed'||state==='next-tip'?1:0, tip=tips[index];
+ group.dataset.tip_state=state;
+ if(state==='all-closed'){group.replaceChildren();group.hidden=true;return;}
+ group.hidden=false;
+ group.innerHTML='<div class="rail_head"><h2>Opportunities</h2></div>';
+ group.innerHTML+=`<article class="sketch-panel sketch-frame tip_body"><div class="rail_head"><span class="sketch-badge">${tip[0]}</span><button class="sketch-icon-button" aria-label="Close tip" data-dismiss>×</button></div><h3>${tip[1]}</h3><p>${tip[2]}</p><div class="tip_foot"><a href="#documents" data-doc>View documents</a><span>${tip[3]}</span></div></article>`;
+ function change(next){show_tip(group,next); if(!group.hidden)group.querySelector('button')?.focus();else group.parentElement.querySelector('.resource a')?.focus();}
+ group.querySelector('[data-dismiss]')?.addEventListener('click',()=>change(index===tips.length-1?'all-closed':'tip-closed'));
+ group.querySelector('[data-doc]')?.addEventListener('click',event=>{event.preventDefault();sketchToast('Documents opened (sample)');});
+ if(window.initSketch) initSketch();
+}
+document.querySelectorAll('[data-tips]').forEach(group=>show_tip(group,group.dataset.tips));
+</script>
+</body></html>
