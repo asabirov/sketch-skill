@@ -61,3 +61,13 @@ Patterns: none
 - The Adjustments row and its component lines form one group. The rows of the group have no gap, so each row is 44 px from the next. Other rows stay 16 px apart.
 - Each component name starts on the left edge of the word Adjustments.
 - The 20 px ink glyph is a local rule of this record and a candidate for a kit modifier of the info button.
+
+## Owner fix round 2
+
+- The gaps between rows come from one scale: 0 px, 16 px and 32 px. Each row is 44 px high.
+- The rows of the Adjustments group have a gap of 0 px.
+- Rows that are not in one group have a gap of 16 px.
+- The heading is 32 px above the first row.
+- The last row is 32 px above the total row. The separating line is in the middle of this gap, 16 px from each row. The text of the last row ends 30 px above the line, and the text of the total starts 30 px below it. The earlier text of the total started 22 px below the line.
+- The Adjustments control has the same form in each state: a 14 px chevron, a 10 px gap, then the word. The word starts 24 px from the left edge of the block.
+- Each component name starts on this same edge, 24 px from the left edge of the block. In four states, the earlier word started 8 px left of the component names.
