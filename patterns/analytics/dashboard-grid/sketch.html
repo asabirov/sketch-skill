@@ -3,7 +3,8 @@
   Best for: a dashboard where each person adds, removes and reorders cards across screen widths.
   Row opens: no rows. The arrow control of a card opens the detail page of that card.
   A card has one of four kinds: a line chart with the previous period, a list, a breakdown bar or "No data". The library preview of a card shows the same body.
-  Transition values, from transitions.json: cards move into place with the kit layout motion, 300 ms. The loading pulse takes 1000 ms, ease.
+  In edit mode, each card has 4 icon buttons: move earlier, move later, settings and remove. The settings dialog shows each size as a picture, and it holds the filters of a line card.
+  Transition values, from transitions.json: cards move into place with the kit layout motion, 300 ms. The settings dialog opens with the kit dialog motion, 200 ms. The loading pulse takes 1000 ms, ease.
   No value in this file is a design-system token.
 -->
 <html lang="en">
@@ -32,6 +33,22 @@
 [data-sketch] .preview_card .cg_foot {min-height:44px}
 [data-sketch] .cg_nodata {display:grid;place-items:center;min-height:96px;height:100%;border:1px dashed var(--sketch-ink);border-radius:var(--sketch-wobble)}
 [data-sketch] .cg_corner {position:absolute;top:4px;right:4px}
+[data-sketch] .cg_bar {display:flex;gap:8px}
+[data-sketch] .cg_tools {position:absolute;top:4px;left:4px;right:4px;display:flex;align-items:center}
+[data-sketch] .cg_edit .cg_card {padding-top:52px}
+[data-sketch] .cg_edit .cg_title {padding-right:0}
+[data-sketch] .cg_badges {display:flex;flex-wrap:wrap;gap:6px}
+[data-sketch] .cg_legend {margin-bottom:8px;font-weight:600}
+[data-sketch] .cg_sizes {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+[data-sketch] .cg_size.sketch-choice-card {padding:10px 8px}
+[data-sketch] .cg_size > label {flex-direction:column;justify-content:center;gap:6px;width:100%}
+[data-sketch] .cg_size:has(input:focus-visible) {outline:var(--sketch-stroke) solid var(--sketch-ink);outline-offset:3px}
+[data-sketch] .cg_span {display:grid;grid-template-columns:repeat(4,10px);gap:2px}
+[data-sketch] .cg_span i {height:16px;border:1px solid var(--sketch-ink);border-radius:2px}
+[data-sketch] .cg_span .cg_on {background:var(--sketch-ink)}
+[data-sketch] .cg_fields {display:grid;gap:12px}
+[data-sketch] .cg_note button {margin-left:8px;padding:0;border:0;background:none;color:var(--sketch-ink);font:inherit;text-decoration:underline;cursor:pointer}
+@media(min-width:600px){[data-sketch] .cg_fields {grid-template-columns:repeat(2,minmax(0,1fr))}}
 [data-sketch] .cg_edit .cg_card {cursor:grab;touch-action:none;user-select:none}
 [data-sketch] .cg_edit .cg_card > .sketch-outline {filter:drop-shadow(0 2px 3px color-mix(in srgb,var(--sketch-ink) 12%,transparent))}
 [data-sketch] :is(.cg_card,.preview_card) > .sketch-outline path {fill:var(--sketch-page)}
@@ -41,6 +58,7 @@
 @media(prefers-reduced-motion:no-preference){[data-sketch] .cg_pulse {animation:cg_pulse 1000ms ease infinite alternate}}
 @keyframes cg_pulse {to {opacity:.4}}
 [data-sketch] .empty_slot {min-height:180px;background:none;color:inherit;font:inherit;cursor:pointer;padding:16px;border:1px dashed var(--sketch-ink);border-radius:var(--sketch-wobble);display:grid;place-items:center}
+[data-sketch] .empty_slot > span {display:inline-flex;align-items:center;gap:8px}
 [data-sketch] .empty_slot:focus-visible {outline:2px solid var(--sketch-ink);outline-offset:4px}
 [data-sketch] .cg_empty {grid-column:1/-1;text-align:center;padding:32px}
 [data-sketch] :is([data-state="error"],[data-state="detail"]) .cg_empty {display:grid;gap:16px;justify-items:center}
@@ -53,9 +71,6 @@
 [data-sketch] .sketch-icon-button.library_toggle {position:absolute;top:10px;right:10px;border:var(--sketch-stroke) solid var(--sketch-ink);background:none}
 [data-sketch] .sketch-icon-button.library_toggle[aria-pressed="true"] {background:var(--sketch-ink);color:var(--sketch-page)}
 [data-sketch] .sketch-icon-button.library_toggle[aria-pressed="true"]:hover:not(:disabled) {background:color-mix(in srgb,var(--sketch-ink) 84%,transparent)}
-[data-sketch] .settings_label {padding:8px 12px 0;color:var(--sketch-muted)}
-[data-sketch] .size_check {width:16px}
-[data-sketch] .sketch-menu-item[aria-checked="false"] .size_check {visibility:hidden}
 [data-sketch] .library_footer {display:flex;justify-content:flex-end;gap:12px}
 [data-sketch] .cg_sr {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:700px){[data-sketch] .preview_grid {grid-template-columns:minmax(0,1fr)}[data-sketch] .preview_dialog {padding:16px}}
@@ -69,6 +84,8 @@
 <section data-state="auto-edit" data-edit></section>
 <section data-state="card-settings" data-edit data-settings="number"></section>
 <section data-state="card-resized" data-edit data-wide="number"></section>
+<section data-state="card-filtered" data-edit data-filtered="number"></section>
+<section data-state="card-removed" data-edit data-removed="progress"></section>
 <section data-state="add-dialog" data-edit data-dialog></section>
 <section data-state="add-search" data-edit data-dialog data-search="Table"></section>
 <section data-state="add-empty" data-edit data-dialog data-search="Missing"></section>
@@ -81,10 +98,11 @@
     <main class="sketch-main cg_page" data-page>
       <div class="cg_head">
         <h1>Home</h1>
-        <div data-bar></div>
+        <div class="cg_bar" data-bar></div>
       </div>
       <p class="cg_note" data-note aria-live="polite"></p>
       <div class="cg_grid" data-grid></div>
+      <dialog class="sketch-dialog" data-settings-dialog></dialog>
     </main>
   </div>
 </template>
@@ -100,10 +118,13 @@
     table:{title:'Table', kind:'list', about:'The 3 latest records.', rows:[['Record 104','16 Dec'],['Record 103','14 Dec'],['Record 102','11 Dec']], updated:'17 Dec, 05:00'},
     note:{title:'Note', kind:'none', about:'The latest note of the team.', updated:'14 Dec, 01:00'},
   };
-  const weeks = ['2 Nov 2026','9 Nov','16 Nov','23 Nov','30 Nov','7 Dec 2026'];
+  const weeks = ['2 Nov','9 Nov','16 Nov','23 Nov','30 Nov','7 Dec'];
   const sum = values => values.reduce((a,b)=>a+b,0);
   const signed = value => (value>0?'+':value<0?'\u2212':'')+Math.abs(value)+'%';
   const start = [['number', 2], ['actions', 1], ['progress', 1], ['chart', 4], ['list', 2], ['count', 2]];
+  const regions = {'':['All regions',1], north:['North',.5], west:['West',.3], south:['South',.2]};
+  const sizes = [[1,'Small'],[2,'Medium'],[4,'Large']];
+  const plain = {weeks:6, region:'', compare:true};
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function fill(section) {
@@ -115,16 +136,22 @@
     section.innerHTML = document.getElementById('page').innerHTML;
     const $ = sel => section.querySelector(sel);
     const grid = $('[data-grid]'), frame = $('[data-frame]'), note = $('[data-note]');
-    const st = {edit: ds.edit !== undefined, cards: start.map(c => [...c]), cols: 4};
+    const st = {edit: ds.edit !== undefined, cards: start.map(c => [...c]), cols: 4, filters: {}};
+    const settings_dialog = $('[data-settings-dialog]');
+    settings_dialog.id = `cg_settings_${ds.state}`;
+    settings_dialog.setAttribute('aria-labelledby', `cg_settings_title_${ds.state}`);
     if (ds.added !== undefined) st.cards.push(['table', 1]);
     if(ds.wide) st.cards.find(([key])=>key===ds.wide)[1]=4;
+    if(ds.filtered) st.filters[ds.filtered]={weeks:4, region:'north', compare:true};
+    const filters_of = key => st.filters[key] || plain;
 
     const cols_for = w => w >= 960 ? 4 : w >= 560 ? 2 : 1;
 
+    let ready = false;
     function flip(change) {
       const before = new Map([...grid.children].map(el => [el.dataset.key, el.getBoundingClientRect()]));
       change();
-      if (reduce) return;
+      if (reduce || !ready) return;
       grid.querySelectorAll('[data-key]').forEach(el => {
         const a = before.get(el.dataset.key);
         if (!a || el.classList.contains('cg_drag')) return;
@@ -134,8 +161,14 @@
       });
     }
 
-    function say(text, saved=false) {
+    const add_html = '<i data-icon="plus"></i><span class="cg_sr">Add</span>Card';
+    function say(text, saved=false, undo=null) {
       note.textContent=text+(saved?' Saved (sample).':'');
+      if(!undo) return;
+      const button=document.createElement('button');
+      button.type='button';button.textContent='Undo';
+      button.addEventListener('click',undo);
+      note.append(button);
     }
 
     function draw_bar() {
@@ -146,10 +179,11 @@
         return;
       }
       if (ds.error !== undefined) { bar.innerHTML=''; return; }
-      bar.innerHTML=st.edit?'<button class="sketch-button" type="button" data-done>Done</button>':'<button class="sketch-button secondary" type="button" data-customize>Customize</button>';
+      bar.innerHTML=st.edit?`<button class="sketch-button secondary" type="button" data-add>${add_html}</button><button class="sketch-button" type="button" data-done>Done</button>`:'<button class="sketch-button secondary" type="button" data-customize>Customize</button>';
       bar.querySelector('[data-customize]')?.addEventListener('click',()=>{
-        st.edit=true;draw();say('Drag a card, or focus it and press Alt + Up or Down.');bar.querySelector('button').focus();
+        st.edit=true;draw();say('');bar.querySelector('[data-done]').focus();
       });
+      bar.querySelector('[data-add]')?.addEventListener('click',event=>open_catalog(event.currentTarget));
       bar.querySelector('[data-done]')?.addEventListener('click',()=>{
         st.edit=false;draw();say('Edit mode ended.');bar.querySelector('button').focus();
       });
@@ -162,42 +196,46 @@
     function rows_html(rows) {
       return `<dl class="sketch-facts">${rows.map(([name,value])=>`<dt>${name}</dt><dd>${value}</dd>`).join('')}</dl>`;
     }
-    function line_html({title,now,before}) {
+    function line_html(card, {weeks:count, region, compare}) {
+      const [region_name, share]=regions[region], part=values=>values.slice(-count).map(v=>Math.round(v*share));
+      const title=card.title, now=part(card.now), before=part(card.before), dates=weeks.slice(-count).map((week,i)=>i===0||i===count-1?`${week} 2026`:week);
       const top=Math.max(...now,...before), at=v=>Math.round(v/top*90);
       const points=values=>values.map((v,i)=>`${i*10+5},${100-at(v)}`).join(' ');
       const total=sum(now), earlier=sum(before), change=signed(Math.round((total-earlier)/earlier*100));
-      return `<p class="cg_value"><strong class="cg_big">${total}</strong><span>${change}</span></p><p class="cg_small sketch-muted">${earlier} previous period</p>
-        <div class="sketch-chart" style="--n:${now.length}" role="img" aria-label="${title} for ${now.length} weeks. Current: ${now.join(', ')}. Previous period: ${before.join(', ')}.">
-          <div class="sketch-plot line" style="--h:64px"><svg class="sketch-line" viewBox="0 0 ${now.length*10} 100" preserveAspectRatio="none" aria-hidden="true"><polyline class="compare" points="${points(before)}"></polyline><polyline points="${points(now)}"></polyline></svg>${now.map(v=>`<div><i style="--v:${at(v)}%"></i></div>`).join('')}</div>
-          <ul class="sketch-periods ends" style="--n:${now.length}">${weeks.map((week,i)=>`<li>${i===0||i===weeks.length-1?week:''}</li>`).join('')}</ul>
+      const badges=[region&&region_name, count!==plain.weeks&&`${count} weeks`].filter(Boolean);
+      return `${badges.length?`<p class="cg_badges">${badges.map(badge=>`<span class="sketch-badge soft">${badge}</span>`).join('')}</p>`:''}
+        <p class="cg_value"><strong class="cg_big">${total}</strong>${compare?`<span>${change}</span>`:''}</p>${compare?`<p class="cg_small sketch-muted">${earlier} previous period</p>`:''}
+        <div class="sketch-chart" style="--n:${count}" role="img" aria-label="${title} for ${count} weeks. Current: ${now.join(', ')}.${compare?` Previous period: ${before.join(', ')}.`:''}">
+          <div class="sketch-plot line" style="--h:64px"><svg class="sketch-line" viewBox="0 0 ${count*10} 100" preserveAspectRatio="none" aria-hidden="true">${compare?`<polyline class="compare" points="${points(before)}"></polyline>`:''}<polyline points="${points(now)}"></polyline></svg>${now.map(v=>`<div><i style="--v:${at(v)}%"></i></div>`).join('')}</div>
+          <ul class="sketch-periods ends" style="--n:${count}">${dates.map((week,i)=>`<li>${i===0||i===count-1?week:''}</li>`).join('')}</ul>
         </div>
-        <ul class="sketch-key"><li><i class="line"></i>Current</li><li><i class="line compare"></i>Previous period</li></ul>
-        <table class="sketch-chart-data"><caption>${title} by week</caption><thead><tr><th scope="col">Week</th><th scope="col">Current</th><th scope="col">Previous period</th></tr></thead><tbody>${weeks.map((week,i)=>`<tr><th scope="row">${week}</th><td>${now[i]}</td><td>${before[i]}</td></tr>`).join('')}</tbody></table>`;
+        ${compare?'<ul class="sketch-key"><li><i class="line"></i>Current</li><li><i class="line compare"></i>Previous period</li></ul>':''}
+        <table class="sketch-chart-data"><caption>${title} by week</caption><thead><tr><th scope="col">Week</th><th scope="col">Current</th>${compare?'<th scope="col">Previous period</th>':''}</tr></thead><tbody>${dates.map((week,i)=>`<tr><th scope="row">${week}</th><td>${now[i]}</td>${compare?`<td>${before[i]}</td>`:''}</tr>`).join('')}</tbody></table>`;
     }
-    function body_html(key) {
+    function body_html(key, filters=plain) {
       const card=all_cards[key];
-      if(card.kind==='line') return line_html(card);
+      if(card.kind==='line') return line_html(card, filters);
       if(card.kind==='list') return rows_html(card.rows);
       if(card.kind==='breakdown') return `<div class="sketch-meter" role="img" aria-label="${card.rows[0][0]}: ${card.rows[0][1]} of 100"><i style="width:${card.rows[0][1]}%"></i></div>${rows_html(card.rows)}`;
       return '<p class="cg_nodata">No data</p>';
     }
     const updated_html = key => `<span class="sketch-muted">Updated ${all_cards[key].updated}</span>`;
     function open_catalog(opener) {
-      let dialog=section.querySelector('dialog');
+      let dialog=section.querySelector('.preview_dialog');
       if(dialog) dialog.remove();
       let pending=st.cards.map(c=>[...c]);
       dialog=document.createElement('dialog');
       dialog.className='sketch-dialog preview_dialog';
 
-      dialog.setAttribute('aria-label','Add charts');
-      dialog.innerHTML=`<div class="cg_head"><h2>Add charts</h2><button class="sketch-icon-button" data-close aria-label="Close library"><i data-icon="close"></i></button></div><label class="preview_search">Search charts<input class="sketch-input" type="search" value="${ds.search||''}" placeholder="Chart name"></label><div class="library_results" data-results></div><footer class="library_footer"><span class="cg_sr" data-selection role="status"></span><button class="sketch-button secondary" data-close>Cancel</button><button class="sketch-button" data-apply>Apply</button></footer>`;
+      dialog.setAttribute('aria-label','Add cards');
+      dialog.innerHTML=`<div class="cg_head"><h2>Add cards</h2><button class="sketch-icon-button" data-close aria-label="Close library"><i data-icon="close"></i></button></div><label class="preview_search">Search cards<input class="sketch-input" type="search" value="${ds.search||''}" placeholder="Card name"></label><div class="library_results" data-results></div><footer class="library_footer"><span class="cg_sr" data-selection role="status"></span><button class="sketch-button secondary" data-close>Cancel</button><button class="sketch-button" data-apply>Apply</button></footer>`;
       section.append(dialog);
       const groups=[['Numbers',['number','count','progress','chart']],['Details',['list','table','note','actions']]];
       const results=dialog.querySelector('[data-results]');
       results.innerHTML=groups.map(([name,keys])=>`<section class="sketch-stack" data-library-group><h3>${name}</h3><div class="preview_grid">${keys.map(k=>{
         const added=pending.some(([key])=>key===k);
         return `<article class="sketch-panel sketch-frame preview_card" data-title="${all_cards[k].title.toLowerCase()}">${title_html(k,'h3','library')}<button type="button" class="sketch-icon-button soft library_toggle" data-pick="${k}" aria-label="${added?'Remove':'Add'} ${all_cards[k].title}" aria-pressed="${added}"><i data-icon="${added?'check':'plus'}"></i></button><div class="cg_body">${body_html(k)}</div><div class="cg_foot">${updated_html(k)}${all_cards[k].kind==='none'?'':`<a class="sketch-link" href="#detail" aria-label="More details of ${all_cards[k].title}">More details</a>`}</div></article>`;
-      }).join('')}</div></section>`).join('')+'<p data-empty hidden>No matching charts.</p>';
+      }).join('')}</div></section>`).join('')+'<p data-empty hidden>No matching cards.</p>';
       const search=dialog.querySelector('input');
       function filter_catalog(){
         const term=search.value.trim().toLowerCase();
@@ -215,14 +253,14 @@
         button.innerHTML=`<i data-icon="${added?'check':'plus'}"></i>`;initSketch();
         button.setAttribute('aria-pressed',String(added));
         button.setAttribute('aria-label',`${added?'Remove':'Add'} ${all_cards[key].title}`);
-        dialog.querySelector('[data-selection]').textContent=`${pending.length} charts selected`;
+        dialog.querySelector('[data-selection]').textContent=`${pending.length} cards selected`;
       }));
       dialog.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>dialog.close()));
       dialog.querySelector('[data-apply]').addEventListener('click',()=>{
         dialog.close();
-        flip(()=>{st.cards=pending;draw_cards();});say('Chart selection applied.',true);
+        flip(()=>{st.cards=pending;draw_cards();});say('Card selection applied.',true);
       });
-      dialog.addEventListener('close',()=>{ if(!dialog.open) {  (opener?.isConnected?opener:grid.querySelector('[data-library]')||$('[data-bar] button'))?.focus(); } });
+      dialog.addEventListener('close',()=>{ if(!dialog.open) {  (opener?.isConnected?opener:$('[data-add]'))?.focus(); } });
       if(window.initSketch) initSketch();
       filter_catalog();dialog.showModal();search.focus();
     }
@@ -231,10 +269,11 @@
     function card_html([key,size],i) {
       const title=all_cards[key].title, span=Math.min(size,st.cols);
       const loading=ds.loading!==undefined;
-      const body=loading?'<div class="cg_lines cg_pulse"><span style="width:80%;height:22px"></span><span style="width:60%"></span><span style="width:70%"></span></div>':body_html(key);
-      const corner=st.edit?`<button type="button" class="sketch-icon-button cg_corner" aria-label="Settings for ${title}" aria-haspopup="menu" aria-expanded="false" data-settings-button><i data-icon="more"></i></button>`
+      const body=loading?'<div class="cg_lines cg_pulse"><span style="width:80%;height:22px"></span><span style="width:60%"></span><span style="width:70%"></span></div>':body_html(key, filters_of(key));
+      const earlier=st.cols===1?'chevron-up':'chevron-left', later=st.cols===1?'chevron-down':'chevron-right';
+      const corner=st.edit?`<div class="cg_tools"><button type="button" class="sketch-icon-button quiet" aria-label="Move ${title} earlier" data-order="-1" ${i===0?'disabled':''}><i data-icon="${earlier}"></i></button><button type="button" class="sketch-icon-button quiet" aria-label="Move ${title} later" data-order="1" ${i===st.cards.length-1?'disabled':''}><i data-icon="${later}"></i></button><span class="sketch-spacer"></span><button type="button" class="sketch-icon-button quiet" aria-label="Settings for ${title}" aria-haspopup="dialog" data-sketch-open="${settings_dialog.id}" data-settings-button><i data-icon="sliders"></i></button><button type="button" class="sketch-icon-button quiet" aria-label="Remove ${title}" data-remove><i data-icon="close"></i></button></div>`
         :loading||all_cards[key].kind==='none'?'':`<a class="sketch-icon-button quiet cg_corner" href="#detail" aria-label="Open ${title}"><i data-icon="arrow-right"></i></a>`;
-      return `<section class="sketch-panel sketch-frame cg_card" data-key="${key}" style="grid-column:span ${span}" ${st.edit?'tabindex="0" role="group" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"':''} aria-label="${title}, place ${i+1} of ${st.cards.length}">${title_html(key,'h2','grid')}${corner}<div class="cg_body">${body}</div>${loading?'':`<p class="cg_foot">${updated_html(key)}</p>`}</section>`;
+      return `<section class="sketch-panel sketch-frame cg_card" data-key="${key}" style="grid-column:span ${span}" ${st.edit?'tabindex="0" role="group" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"':''} aria-label="${title}, place ${i+1} of ${st.cards.length}">${st.edit?corner:''}${title_html(key,'h2','grid')}${st.edit?'':corner}<div class="cg_body">${body}</div>${loading?'':`<p class="cg_foot">${updated_html(key)}</p>`}</section>`;
     }
 
     function draw_cards() {
@@ -245,11 +284,11 @@
         return;
       }
       grid.innerHTML = st.cards.length ? st.cards.map(card_html).join('')
-        : `<div class="cg_empty"><p>No cards on Home.</p><p>Customize to add charts.</p></div>`;
+        : `<div class="cg_empty"><p>No cards on Home.</p><p>Customize to add cards.</p></div>`;
       if(st.edit) {
         if(!st.cards.length) grid.innerHTML='';
         const add=document.createElement('button');
-        add.type='button';add.className='empty_slot';add.dataset.library='';add.textContent='+ Add';
+        add.type='button';add.className='empty_slot';add.dataset.library='';add.innerHTML=`<span>${add_html}</span>`;
         add.addEventListener('click',()=>open_catalog(add));
         grid.append(add);
       }
@@ -265,61 +304,53 @@
       st.cards.splice(to, 0, card);
     }
 
-    let openSettings=null;
-    function close_settings(returnFocus=true){
-      if(!openSettings)return;
-      const {menu,button}=openSettings;openSettings=null;menu.remove();button.setAttribute('aria-expanded','false');
-      if(returnFocus&&button.isConnected)button.focus();
-    }
-    function place_settings(){
-      if(!openSettings)return;
-      const {menu,button}=openSettings,r=button.getBoundingClientRect();menu.style.left=Math.max(8,Math.min(r.right-menu.offsetWidth,innerWidth-menu.offsetWidth-8))+'px';menu.style.top=Math.max(8,Math.min(r.bottom+8,innerHeight-menu.offsetHeight-8))+'px';
-    }
-    function settings(el){
-      const button=el.querySelector('[data-settings-button]'),key=el.dataset.key;
-      if(openSettings?.button===button){close_settings();return;}
-      close_settings(false);
-      const index=st.cards.findIndex(([k])=>k===key),size=st.cards[index][1],title=all_cards[key].title;
-      const menu=document.createElement('div');menu.className='sketch-menu sketch-frame';menu.setAttribute('role','menu');menu.setAttribute('aria-label',`${title} settings`);menu.dataset.settingsLayer='';
-      menu.innerHTML=`<button class="sketch-menu-item" role="menuitem" data-order="-1" ${index===0?'disabled':''}>Move earlier</button><button class="sketch-menu-item" role="menuitem" data-order="1" ${index===st.cards.length-1?'disabled':''}>Move later</button><span class="settings_label" role="presentation">Size</span>${[[1,'Small'],[2,'Medium'],[4,'Large']].map(([value,label])=>`<button class="sketch-menu-item" role="menuitemradio" aria-checked="${size===value}" data-span="${value}"><span class="size_check" aria-hidden="true">✓</span>${label}</button>`).join('')}<button class="sketch-menu-item" role="menuitem" data-remove>Remove</button>`;
-      $('[data-page]').append(menu);
-      if(window.initSketch)initSketch();
-      menu.querySelectorAll('[data-span]').forEach(item=>item.setAttribute('role','menuitemradio'));
-      menu.hidden=false;button.setAttribute('aria-expanded','true');openSettings={menu,button};
-      place_settings();
-      menu.querySelectorAll('button').forEach(item=>item.addEventListener('click',()=>{
-        close_settings(false);
+    function open_settings(key) {
+      const card=st.cards.find(([k])=>k===key), title=all_cards[key].title, filters=filters_of(key), line=all_cards[key].kind==='line';
+      const name=`cg_size_${ds.state}`;
+      settings_dialog.innerHTML=`<h2 id="cg_settings_title_${ds.state}">${title}<span class="cg_sr"> settings</span></h2>
+        <fieldset><legend class="cg_legend">Size</legend><div class="cg_sizes">${sizes.map(([value,label])=>`<div class="sketch-choice-card cg_size"><label><input class="cg_sr" type="radio" name="${name}" value="${value}" ${card[1]===value?'checked autofocus':''}><span class="cg_span" aria-hidden="true">${[0,1,2,3].map(cell=>`<i${cell<value?' class="cg_on"':''}></i>`).join('')}</span>${label}</label></div>`).join('')}</div></fieldset>
+        ${line?`<div class="cg_fields"><label class="sketch-field">Period<select class="sketch-input" data-weeks>${[4,6].map(count=>`<option value="${count}" ${filters.weeks===count?'selected':''}>${count} weeks</option>`).join('')}</select></label><label class="sketch-field">Region<select class="sketch-input" data-region>${Object.entries(regions).map(([value,[label]])=>`<option value="${value}" ${filters.region===value?'selected':''}>${label}</option>`).join('')}</select></label></div>
+        <label class="sketch-switch"><input type="checkbox" role="switch" data-compare ${filters.compare?'checked':''}>Previous period</label>`:''}
+        <div class="sketch-row"><span class="sketch-spacer"></span><button class="sketch-button secondary" type="button" data-sketch-close>Cancel</button><button class="sketch-button" type="button" data-apply>Apply</button></div>`;
+      settings_dialog.querySelector('[data-apply]').addEventListener('click',()=>{
+        const pick=sel=>settings_dialog.querySelector(sel);
         flip(()=>{
-          if(item.hasAttribute('data-span'))st.cards.find(([k])=>k===key)[1]=Number(item.dataset.span);
-          else if(item.hasAttribute('data-order'))move(index,index+Number(item.dataset.order));
-          else st.cards=st.cards.filter(([k])=>k!==key);
+          card[1]=Number(pick('input[type="radio"]:checked').value);
+          if(line) st.filters[key]={weeks:Number(pick('[data-weeks]').value), region:pick('[data-region]').value, compare:pick('[data-compare]').checked};
           draw_cards();
         });
-        say(item.hasAttribute('data-remove')?`${title} removed.`:`${title} updated.`,true);
-        (grid.querySelector(`[data-key="${key}"] [data-settings-button]`)||grid.querySelector('[data-library]'))?.focus();
-      }));
-      menu.addEventListener('keydown',event=>{
-        if(event.key==='Escape'){event.preventDefault();event.stopPropagation();close_settings();return;}
-        if(event.key==='Tab'){close_settings(false);return;}
-        if(!['ArrowDown','ArrowUp','Home','End'].includes(event.key))return;
-        event.preventDefault();event.stopPropagation();const items=[...menu.querySelectorAll('button:not(:disabled)')],at=items.indexOf(document.activeElement);
-        const next={ArrowDown:(at+1)%items.length,ArrowUp:(at-1+items.length)%items.length,Home:0,End:items.length-1}[event.key];items[next].focus();
+        say(`${title} updated.`,true);
+        settings_dialog.sketchOpener=grid.querySelector(`[data-key="${key}"] [data-settings-button]`);
+        settings_dialog.close();
       });
-      menu.querySelector('button:not(:disabled)').focus();
+      if(window.initSketch) initSketch();
     }
-    document.addEventListener('pointerdown',event=>{if(openSettings&&!openSettings.menu.contains(event.target)&&!openSettings.button.contains(event.target))close_settings(false);});
-    addEventListener('resize',place_settings);
-    addEventListener('hashchange',()=>close_settings(false));
-    section.openSettings=()=>settings(grid.querySelector(`[data-key="${ds.settings}"]`));
+    function remove_card(key, focus=true) {
+      const before=st.cards.map(c=>[...c]), index=before.findIndex(([k])=>k===key), title=all_cards[key].title;
+      const focus_card=k=>{if(focus)(grid.querySelector(`[data-key="${k}"] [data-remove]`)||$('[data-add]')).focus();};
+      flip(()=>{st.cards=st.cards.filter(([k])=>k!==key);draw_cards();});
+      say(`${title} removed.`,true,()=>{
+        flip(()=>{st.cards=before;draw_cards();});say(`${title} is back.`,true);focus_card(key);
+      });
+      focus_card(st.cards[Math.min(index,st.cards.length-1)]?.[0]);
+    }
+    section.openSettings=()=>grid.querySelector(`[data-key="${ds.settings}"] [data-settings-button]`).click();
     function wire(el) {
       const key=el.dataset.key,title=all_cards[key].title;
-      el.querySelector('[data-settings-button]').addEventListener('click',()=>settings(el));
-        el.addEventListener('keydown',event=>{
-          if(event.target!==el || !event.altKey || !['ArrowUp','ArrowDown'].includes(event.key)) return;
-          event.preventDefault();const from=st.cards.findIndex(([k])=>k===key), to=from+(event.key==='ArrowUp'?-1:1);
-          if(to<0 || to>=st.cards.length){say('This card is already at the edge.');return;}
-          flip(()=>{move(from,to);draw_cards();});say(`${title} moved.`,true);grid.querySelector(`[data-key="${key}"]`).focus();
-        });
+      const step=(by,focus)=>{
+        const from=st.cards.findIndex(([k])=>k===key), to=from+by;
+        if(to<0 || to>=st.cards.length){say('This card is already at the edge.');return;}
+        flip(()=>{move(from,to);draw_cards();});say(`${title} is now in place ${to+1} of ${st.cards.length}.`,true);
+        const card=grid.querySelector(`[data-key="${key}"]`);
+        (focus&&card.querySelector(`[data-order="${by}"]:not(:disabled)`)||focus&&card.querySelector('[data-order]:not(:disabled)')||card).focus();
+      };
+      el.querySelector('[data-settings-button]').addEventListener('click',()=>open_settings(key));
+      el.querySelector('[data-remove]').addEventListener('click',()=>remove_card(key));
+      el.querySelectorAll('[data-order]').forEach(button=>button.addEventListener('click',()=>step(Number(button.dataset.order),true)));
+      el.addEventListener('keydown',event=>{
+        if(event.target!==el || !event.altKey || !['ArrowUp','ArrowDown'].includes(event.key)) return;
+        event.preventDefault();step(event.key==='ArrowUp'?-1:1,false);
+      });
       el.addEventListener('pointerdown', e => {
         if(e.button || e.target.closest('button')) return;
         e.preventDefault();
@@ -372,7 +403,6 @@
           const n = st.cards.findIndex(([k]) => k === key);
           draw_cards();
           if (JSON.stringify(before) !== JSON.stringify(st.cards)) say(`${title} is now in place ${n + 1} of ${st.cards.length}.`, true);
-          else say(`Drag ${title}, or focus it and press Alt + Up or Down.`);
         };
         document.addEventListener('pointermove', on_move);
         document.addEventListener('pointerup', on_up);
@@ -393,14 +423,11 @@
       if (!w) return;
       const cols = cols_for(w);
       if (cols === st.cols) return;
-      const settings_key = openSettings?.button.closest('[data-key]').dataset.key;
-      close_settings(false);
-      if (slide && !settings_key) flip(() => { st.cols = cols; draw_cards(); });
+      if (slide) flip(() => { st.cols = cols; draw_cards(); });
       else {st.cols=cols;draw_cards();}
-      if (settings_key) settings(grid.querySelector(`[data-key="${settings_key}"]`));
     }).observe(grid);
-
-    if(st.edit) say('Drag a card, or focus it and press Alt + Up or Down.');
+    if(ds.removed) remove_card(ds.removed, false);
+    ready = true;
   }
 
   document.querySelectorAll('[data-state]').forEach(fill);

@@ -21,12 +21,14 @@ Related: the template `data/list-card-grid` shows records that people find by pi
 - `phone`: The page narrows to 390 pixels and shows one column. Cards keep their order. Drawn.
 - `loading`: Each card has its title and pulsing lines. The bar shows Loaded, which ends the load and opens `grid`. Opens on: the first load. Drawn.
 - `error`: One sentence says that Home could not load the cards, and a Try again button follows it. Try again opens `loading`. Opens on: a failed load. Drawn.
-- `auto-edit`: Cards have a light lift and settings controls. One dashed + Add button follows the last card. Opens on: Customize. Done ends edit mode. Drawn.
-- `card-settings`: A card menu offers movement, Small, Medium, Large and Remove. Opens on: the settings button in edit mode. Drawn.
-- `card-resized`: The first card spans the full row after Large is selected. Opens on: Large in card settings. Drawn.
-- `add-dialog`: Add charts shows grouped previews, round selection buttons, search, Cancel and Apply. Each preview shows the body of its card kind, the updated time and a More details link. Opens on: + Add. Drawn.
+- `auto-edit`: The header shows + Card and Done. Each card has a light lift and 4 icon buttons: move earlier, move later, settings and remove. One dashed + Card box follows the last card. Opens on: Customize. Done ends edit mode. Drawn.
+- `card-settings`: A dialog with the card title shows 3 sizes as pictures. For a line card, it also shows Period, Region and a Previous period switch. Cancel and Apply are at the right. Opens on: the settings button in edit mode. Drawn.
+- `card-resized`: The first card spans the full row. Opens on: Large and Apply in card settings. Drawn.
+- `card-filtered`: The first card shows the values of 4 weeks for the North region. A soft badge names each filter that is not the default. Opens on: a filter and Apply in card settings. Drawn.
+- `card-removed`: The Progress card is gone. The status line says that it was removed and shows Undo. Opens on: the remove button of a card. Drawn.
+- `add-dialog`: Add cards shows grouped previews, round selection buttons, search, Cancel and Apply. Each preview shows the body of its card kind, the updated time and a More details link. Opens on: + Card. Drawn.
 - `add-search`: Search filters the preview cards by title. Opens on: search input. Drawn.
-- `add-empty`: No charts match the search. Search remains available. Drawn.
+- `add-empty`: No cards match the search. Search remains available. Drawn.
 - `card-added`: The added card has a filled circle with a check in the library. Further selection changes wait for Apply. Drawn.
 - `auto-done`: Done ends edit mode and keeps the added card. No question appears on leave. Drawn.
 - `detail`: A sample detail page has a Home button, which opens `grid`. Opens on: the arrow control of a card, or More details in the library. Drawn.
@@ -40,26 +42,32 @@ Related: the template `data/list-card-grid` shows records that people find by pi
 - A card with no data shows a dashed box with "No data". It has no arrow control and no More details link.
 - An info button follows each card title. It shows one line about the card on hover and on focus.
 - The updated time is the last line of each card.
-- On the dashboard, the arrow control is at the top right of the card. In edit mode, the settings button takes its place.
+- On the dashboard, the arrow control is at the top right of the card. In edit mode, a row of 4 icon buttons above the title takes its place.
 
 ## Edit mode
 
 - Customize opens the same edit mode from every dashboard state.
-- Each card has a light shadow and a settings button at its top right while editing.
-- Drag any part of a card except its settings button.
+- The header shows + Card next to Done. + Card opens the library.
+- Each card has a light shadow and a row of 4 icon buttons while editing. The 2 move buttons are at the left. The settings button and the remove button are at the right.
+- The move buttons show left and right arrows. With one column, they show up and down arrows. The first card cannot move earlier and the last card cannot move later.
+- Drag any part of a card except its buttons.
 - Focus a card, then press Alt + Up or Alt + Down to move it. Focus follows the moved card.
-- One dashed + Add button follows the last card. The whole box opens the library, with one focus ring and a pointer cursor.
+- One dashed + Card box follows the last card. The whole box opens the library, with one focus ring and a pointer cursor.
 - Each removal, size change and move saves at once in the current view. Done only ends edit mode.
 - The sketch simulates saving. A reload restores the sample layout. A product needs its own persistence.
-- Settings contain Move earlier, Move later, Small, Medium, Large and Remove. Remove stays in this menu, with no separate close control.
-- The settings button appears on every card in edit mode. The original record also limited card settings to edit mode.
-- Small spans one column, Medium spans two and Large spans four, limited by available columns. Each size choice applies at once.
+- The remove button removes its card at once. The status line then shows Undo, which puts the card back in its place.
+- The settings button opens a dialog. The dialog title is the card title.
+- Each size is a picture of 4 columns with 1, 2 or 4 columns filled, above its name. Small spans one column, Medium spans two and Large spans four, limited by available columns.
+- A line card (optional) has 3 filters in the dialog: Period, Region and a Previous period switch. The other card kinds show only the sizes.
+- Apply saves the size and the filters at once and closes the dialog. Cancel, Escape and a click outside the dialog discard them.
+- A filter that is not the default shows as a soft badge above the card value.
+- The 4 icon buttons appear on every card in edit mode. The original record also limited card settings to edit mode.
 - Card fill and shadow follow the drawn outline. The rectangular card element has no background or shadow.
 - The status line announces each change to a screen reader.
 
 ## Card library
 
-- + Add opens Add charts. The library uses three preview columns on wide screens and one column on a phone.
+- + Card opens Add cards. The library uses three preview columns on wide screens and one column on a phone.
 - Each preview has the same title, info button and body as its dashboard card.
 - A round button shows an outlined circle with a plus for an unselected card. It shows a filled circle with a check for a selected card.
 - The last line of a preview shows the updated time and a More details link.
@@ -68,20 +76,21 @@ Related: the template `data/list-card-grid` shows records that people find by pi
 - The preview area fills the available modal body and scrolls inside it. The heading, search and footer remain visible.
 - Selection changes wait for Apply. Apply saves the selected cards at once and closes the library.
 - Cancel, the close control and Escape discard pending library selections. They do not cancel dashboard changes.
-- Library open, close, search and settings-menu changes take 0 ms, estimated.
+- Library open, close and search changes take 0 ms, estimated.
 
 ## Transitions
 
 - `auto-edit`: Reorder, resizing, removal and Apply move cards into place with the kit `layout` motion, 300 ms, cubic-bezier(0, 0, 0.2, 1), estimated.
 - `phone`: A change in the column count moves cards into place with the kit `layout` motion, 300 ms, cubic-bezier(0, 0, 0.2, 1), estimated.
+- `card-settings`: The dialog opens with the kit dialog motion: opacity and translate, 200 ms, cubic-bezier(0.23, 1, 0.32, 1), estimated.
 - `loading`: Lines pulse with opacity over 1000 ms, ease, estimated.
 - During a drag, the card follows the pointer. On release, it settles with the kit `layout` motion, 300 ms, cubic-bezier(0, 0, 0.2, 1), estimated.
-- With reduced motion, cards move at once and loading lines remain still.
+- With reduced motion, cards move at once, the dialog opens at once and loading lines remain still.
 
 ## Hard cases
 
 - A card keeps its configured span, limited to the available columns. Its position in the order stays the same.
 - The grid leaves gaps before wide cards. It does not move later cards into those gaps.
-- When the last card is removed, the one + Add button remains.
+- When the last card is removed, + Card in the header and the one dashed + Card box remain.
 - On touch screens, scroll from the gaps between cards. Near a screen edge, the page scrolls during a drag.
 - The layout has no separate order for each screen width.

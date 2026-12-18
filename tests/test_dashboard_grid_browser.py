@@ -47,34 +47,56 @@ class DashboardGridBrowserTest(unittest.TestCase):
         page.evaluate(NEXT_FRAMES)
         return page
 
-    def assert_menu_beside_button(self, page):
-        section = page.locator('section[data-state="card-settings"]')
-        button = section.get_by_role("button", name="Settings for Key number")
-        menu = page.get_by_role("menu", name="Key number settings")
-        expect(menu).to_have_count(1)
-        expect(menu).to_be_visible()
-        expect(button).to_have_attribute("aria-expanded", "true")
-        menu_box, button_box = menu.bounding_box(), button.bounding_box()
-        self.assertAlmostEqual(menu_box["y"], button_box["y"] + button_box["height"] + 8, delta=1)
-        self.assertAlmostEqual(menu_box["x"] + menu_box["width"], button_box["x"] + button_box["width"], delta=1)
-
-    def test_the_settings_menu_stays_beside_its_button_while_the_window_resizes(self):
-        page = self.open("card-settings", 1280)
-        for width in (820, 390, 1280):
+    def test_the_settings_dialog_stays_inside_the_window(self):
+        for width in SIZES:
             with self.subTest(width=width):
-                page.set_viewport_size({"width": width, "height": SIZES[width]})
-                page.evaluate(NEXT_FRAMES)
-                self.assert_menu_beside_button(page)
+                page = self.open("card-settings", width)
+                dialog = page.get_by_role("dialog", name="Key number settings")
+                expect(dialog).to_be_visible()
+                expect(dialog.get_by_role("radio", name="Medium")).to_be_focused()
+                box = dialog.bounding_box()
+                self.assertGreaterEqual(box["x"], 0)
+                self.assertGreaterEqual(box["y"], 0)
+                self.assertLessEqual(box["x"] + box["width"], width)
+                self.assertLessEqual(box["y"] + box["height"], SIZES[width])
+                self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
 
-    def test_the_settings_menu_opens_again_after_a_resize(self):
-        page = self.open("card-settings", 820)
-        page.evaluate("location.hash = 'grid'")
-        expect(page.locator('section[data-state="grid"]')).to_be_visible()
-        page.set_viewport_size({"width": 1280, "height": 800})
-        page.evaluate(NEXT_FRAMES)
-        page.evaluate("location.hash = 'card-settings'")
-        page.evaluate(NEXT_FRAMES)
-        self.assert_menu_beside_button(page)
+    def test_the_settings_dialog_changes_the_size_and_the_filters_of_a_card(self):
+        page = self.open("auto-edit", 1280)
+        section = page.locator('section[data-state="auto-edit"]')
+        section.get_by_role("button", name="Settings for Key number").click()
+        dialog = page.get_by_role("dialog", name="Key number settings")
+        dialog.get_by_text("Large").click()
+        dialog.get_by_label("Region").select_option("North")
+        dialog.get_by_role("button", name="Apply").click()
+        expect(dialog).to_be_hidden()
+        expect(section.get_by_role("button", name="Settings for Key number")).to_be_focused()
+        card = section.get_by_role("group", name="Key number", exact=False)
+        expect(card.get_by_text("North", exact=True)).to_be_visible()
+        grid = section.locator("[data-grid]").bounding_box()
+        self.assertAlmostEqual(card.bounding_box()["width"], grid["width"], delta=1)
+
+    def test_the_remove_button_removes_a_card_and_undo_puts_it_back(self):
+        page = self.open("auto-edit", 820)
+        section = page.locator('section[data-state="auto-edit"]')
+        section.get_by_role("button", name="Remove Progress").click()
+        expect(section.get_by_role("group", name="Progress", exact=False)).to_have_count(0)
+        expect(section.get_by_role("group", name="Chart, place 3 of 5")).to_be_visible()
+        section.get_by_role("button", name="Undo").click()
+        expect(section.get_by_role("group", name="Progress, place 3 of 6")).to_be_visible()
+        expect(section.get_by_role("button", name="Remove Progress")).to_be_focused()
+
+    def test_a_move_button_moves_the_card_and_keeps_the_focus(self):
+        page = self.open("auto-edit", 390)
+        section = page.locator('section[data-state="auto-edit"]')
+        section.get_by_role("button", name="Move Progress earlier").click()
+        expect(section.get_by_role("group", name="Progress, place 2 of 6")).to_be_visible()
+        expect(section.get_by_role("button", name="Move Progress earlier")).to_be_focused()
+
+    def test_the_add_button_of_the_header_opens_the_library(self):
+        page = self.open("auto-edit", 1280)
+        page.locator('section[data-state="auto-edit"]').get_by_role("button", name="Add Card").first.click()
+        expect(page.get_by_role("dialog", name="Add cards")).to_be_visible()
 
     def test_a_drag_moves_the_card_after_a_layout_motion(self):
         for width in SIZES:
@@ -87,9 +109,10 @@ class DashboardGridBrowserTest(unittest.TestCase):
                 expect(section.get_by_role("group", name="Progress, place 2 of 6")).to_be_focused()
                 page.evaluate("Promise.all(document.getAnimations().map(animation => animation.finished))")
                 box = card.bounding_box()
-                page.mouse.move(box["x"] + 24, box["y"] + 12)
+                grab = box["x"] + box["width"] / 2
+                page.mouse.move(grab, box["y"] + 12)
                 page.mouse.down()
-                page.mouse.move(box["x"] + 40, box["y"] + 42)
+                page.mouse.move(grab + 16, box["y"] + 42)
                 moved = card.evaluate("el => { const m = new DOMMatrix(getComputedStyle(el).transform); return {e: m.e, f: m.f}; }")
                 page.mouse.up()
                 self.assertAlmostEqual(moved["e"], 16, delta=1)
