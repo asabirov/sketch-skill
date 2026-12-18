@@ -21,14 +21,12 @@ Related: the template `data/list-card-grid` shows records that people find by pi
 - `phone`: The page narrows to 390 pixels and shows one column. Cards keep their order. Drawn.
 - `loading`: Each card has its title and pulsing lines. The bar shows Loaded, which ends the load and opens `grid`. Opens on: the first load. Drawn.
 - `error`: One sentence says that Home could not load the cards, and a Try again button follows it. Try again opens `loading`. Opens on: a failed load. Drawn.
-- `auto-edit`: The header shows + Card and Done. Each card has a light lift and 4 icon buttons: move earlier, move later, settings and remove. One dashed + Card box follows the last card. Opens on: Customize. Done ends edit mode. Drawn.
+- `auto-edit`: The header shows + Card and Done. Each card has a light lift. Its title line ends with 2 icon buttons: settings and remove. One dashed + Card box follows the last card. Opens on: Customize. Done ends edit mode. Drawn.
 - `card-settings`: A dialog with the card title shows 3 sizes as pictures. For a line card, it also shows Period, Region and a Previous period switch. Cancel and Apply are at the right. Opens on: the settings button in edit mode. Drawn.
 - `card-resized`: The first card spans the full row. Opens on: Large and Apply in card settings. Drawn.
 - `card-filtered`: The first card shows the values of 4 weeks for the North region. A soft badge names each filter that is not the default. Opens on: a filter and Apply in card settings. Drawn.
 - `card-removed`: The Progress card is gone. The status line says that it was removed and shows Undo. Opens on: the remove button of a card. Drawn.
-- `add-dialog`: Add cards shows grouped previews, round selection buttons, search, Cancel and Apply. Each preview shows the body of its card kind, the updated time and a More details link. Opens on: + Card. Drawn.
-- `add-search`: Search filters the preview cards by title. Opens on: search input. Drawn.
-- `add-empty`: No cards match the search. Search remains available. Drawn.
+- `add-dialog`: Add cards shows grouped previews, round selection buttons, Cancel and Apply. Each preview shows the body of its card kind, the updated time and a More details link. Opens on: + Card. Drawn.
 - `card-added`: The added card has a filled circle with a check in the library. Further selection changes wait for Apply. Drawn.
 - `auto-done`: Done ends edit mode and keeps the added card. No question appears on leave. Drawn.
 - `detail`: A sample detail page has a Home button, which opens `grid`. Opens on: the title of a card, or More details in the library. Drawn.
@@ -42,16 +40,17 @@ Related: the template `data/list-card-grid` shows records that people find by pi
 - A card with no data shows a dashed box with "No data". Its title is not a link, and it has no More details link.
 - An info button follows each card title. It shows one line about the card on hover and on focus.
 - The updated time is the last line of each card.
-- On the dashboard, the title of a card is a link to its detail page. In edit mode, the title is plain text, and a row of 4 icon buttons is above it.
+- On the dashboard, the title of a card is a link to its detail page. In edit mode, the title is plain text, and the settings button and the remove button are at the right end of the title line.
 
 ## Edit mode
 
 - Customize opens the same edit mode from every dashboard state.
 - The header shows + Card next to Done. + Card opens the library.
-- Each card has a light shadow and a row of 4 icon buttons while editing. The 2 move buttons are at the left. The settings button and the remove button are at the right.
-- The move buttons show left and right arrows. With one column, they show up and down arrows. The first card cannot move earlier and the last card cannot move later.
+- Each card has a light shadow while editing. The settings button and the remove button are at the right end of its title line. The title line keeps its height, so a card has the same size in each mode.
+- A card has no move buttons. A drag or the keyboard changes the order.
 - Drag any part of a card except its buttons.
-- Focus a card, then press Alt + Up or Alt + Down to move it. Focus follows the moved card.
+- Focus a card, then press Alt + Up to move it earlier or Alt + Down to move it later. Focus follows the moved card. The first card cannot move earlier and the last card cannot move later.
+- When a card gets keyboard focus, the status line shows the 2 key shortcuts. A pointer does not show this hint.
 - One dashed + Card box follows the last card. The whole box opens the library, with one focus ring and a pointer cursor.
 - Each removal, size change and move saves at once in the current view. Done only ends edit mode.
 - The sketch simulates saving. A reload restores the sample layout. A product needs its own persistence.
@@ -61,7 +60,7 @@ Related: the template `data/list-card-grid` shows records that people find by pi
 - A line card (optional) has 3 filters in the dialog: Period, Region and a Previous period switch. The other card kinds show only the sizes.
 - Apply saves the size and the filters at once and closes the dialog. Cancel, Escape and a click outside the dialog discard them.
 - A filter that is not the default shows as a soft badge above the card value.
-- The 4 icon buttons appear on every card in edit mode. The original record also limited card settings to edit mode.
+- The 2 icon buttons appear on every card in edit mode. The original record also limited card settings to edit mode.
 - Card fill and shadow follow the drawn outline. The rectangular card element has no background or shadow.
 - The status line announces each change to a screen reader.
 
@@ -72,11 +71,13 @@ Related: the template `data/list-card-grid` shows records that people find by pi
 - A round button shows an outlined circle with a plus for an unselected card. It shows a filled circle with a check for a selected card.
 - The last line of a preview shows the updated time and a More details link.
 - More details opens `detail` and closes the library. It discards pending selections, as Cancel does.
-- Search (optional) stays above the groups. It filters titles on each input event without clearing pending selections or moving focus.
-- The preview area fills the available modal body and scrolls inside it. The heading, search and footer remain visible.
+- The library has no search box.
+- The preview area fills the available modal body and scrolls inside it. The heading and the footer remain visible.
+- A click on a round button selects or clears its card and keeps the library open. Only Apply, Cancel, the close control and Escape close the library.
+- When the library opens, focus goes to the first round button.
 - Selection changes wait for Apply. Apply saves the selected cards at once and closes the library.
 - Cancel, the close control and Escape discard pending library selections. They do not cancel dashboard changes.
-- Library open, close and search changes take 0 ms, estimated.
+- Library open and close take 0 ms, estimated.
 
 ## Transitions
 

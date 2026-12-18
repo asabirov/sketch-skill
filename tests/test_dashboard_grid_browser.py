@@ -1,5 +1,6 @@
 import os
 import pathlib
+import re
 import unittest
 
 try:
@@ -86,12 +87,64 @@ class DashboardGridBrowserTest(unittest.TestCase):
         expect(section.get_by_role("group", name="Progress, place 3 of 6")).to_be_visible()
         expect(section.get_by_role("button", name="Remove Progress")).to_be_focused()
 
-    def test_a_move_button_moves_the_card_and_keeps_the_focus(self):
+    def test_the_title_line_of_a_card_ends_with_settings_and_remove(self):
+        for width in SIZES:
+            with self.subTest(width=width):
+                page = self.open("auto-edit", width)
+                section = page.locator('section[data-state="auto-edit"]')
+                expect(section.get_by_role("button", name=re.compile("^Move "))).to_have_count(0)
+                card = section.get_by_role("group", name="Progress", exact=False)
+                title = card.get_by_role("heading", name="Progress").bounding_box()
+                settings = card.get_by_role("button", name="Settings for Progress").bounding_box()
+                remove = card.get_by_role("button", name="Remove Progress").bounding_box()
+                middle = title["y"] + title["height"] / 2
+                for button in (settings, remove):
+                    self.assertAlmostEqual(button["y"] + button["height"] / 2, middle, delta=1)
+                    self.assertGreaterEqual(button["width"], 44)
+                    self.assertGreaterEqual(button["height"], 44)
+                self.assertGreater(settings["x"], title["x"] + title["width"])
+                self.assertAlmostEqual(remove["x"], settings["x"] + settings["width"], delta=1)
+                edge = card.bounding_box()
+                self.assertLessEqual(remove["x"] + remove["width"], edge["x"] + edge["width"])
+
+    def test_a_card_has_the_same_height_in_each_mode(self):
+        page = self.open("grid", 1280)
+        section = page.locator('section[data-state="grid"]')
+        card = section.locator('[data-key="progress"]')
+        height = card.bounding_box()["height"]
+        section.get_by_role("button", name="Customize").click()
+        expect(section.get_by_role("button", name="Remove Progress")).to_be_visible()
+        self.assertAlmostEqual(card.bounding_box()["height"], height, delta=1)
+
+    def test_the_keyboard_moves_a_card_and_shows_its_shortcuts(self):
         page = self.open("auto-edit", 390)
         section = page.locator('section[data-state="auto-edit"]')
-        section.get_by_role("button", name="Move Progress earlier").click()
-        expect(section.get_by_role("group", name="Progress, place 2 of 6")).to_be_visible()
-        expect(section.get_by_role("button", name="Move Progress earlier")).to_be_focused()
+        section.get_by_role("button", name="Remove Actions").focus()
+        page.keyboard.press("Tab")
+        expect(section.get_by_role("group", name="Progress, place 3 of 6")).to_be_focused()
+        expect(section.locator("[data-note]")).to_have_text("Alt + ↑ or Alt + ↓ moves this card.")
+        page.keyboard.press("Alt+ArrowUp")
+        expect(section.get_by_role("group", name="Progress, place 2 of 6")).to_be_focused()
+        expect(section.locator("[data-note]")).to_have_text("Progress is now in place 2 of 6. Saved (sample).")
+
+    def test_a_check_keeps_the_library_open(self):
+        page = self.open("auto-edit", 1280)
+        section = page.locator('section[data-state="auto-edit"]')
+        section.get_by_role("button", name="Add Card").first.click()
+        dialog = page.get_by_role("dialog", name="Add cards")
+        expect(dialog.get_by_role("searchbox")).to_have_count(0)
+        expect(dialog.get_by_role("button", name="Remove Key number")).to_be_focused()
+        dialog.get_by_role("button", name="Remove Count").click()
+        expect(dialog.get_by_role("button", name="Add Count")).to_have_attribute("aria-pressed", "false")
+        expect(dialog).to_be_visible()
+        dialog.get_by_role("button", name="Add Table").click()
+        expect(dialog.get_by_role("button", name="Remove Table")).to_have_attribute("aria-pressed", "true")
+        expect(dialog).to_be_visible()
+        expect(section.get_by_role("group", name="Count", exact=False)).to_be_visible()
+        dialog.get_by_role("button", name="Apply").click()
+        expect(dialog).to_be_hidden()
+        expect(section.get_by_role("group", name="Count", exact=False)).to_have_count(0)
+        expect(section.get_by_role("group", name="Table, place 6 of 6")).to_be_visible()
 
     def test_the_card_title_is_a_link_to_the_detail_page_only_outside_edit_mode(self):
         page = self.open("auto-edit", 1280)
