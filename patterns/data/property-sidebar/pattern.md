@@ -9,8 +9,7 @@ Patterns: none
 
 ## States
 
-- `properties`: A property column beside a plain main-content box. Based on the picture. Opens on: the `properties` hash.
-- `calm`: The same properties with fewer marks, quieter labels and more space between the groups. Drawn. The source shows no such state. Opens on: the `calm` hash.
+- `properties`: A property column beside a plain main-content box, in the calm look. Based on the picture. Opens on: the `properties` hash.
 - `narrow`: The property column follows the main-content box. Drawn. The source shows no such state. Opens on: the `narrow` hash or its control.
 - `copied`: The selected copy glyph changes to a check glyph without visible text. Drawn. The source shows no such state. Opens on: the `copied` hash or its control.
 - `full-time`: The Due date shows its full time in a kit tooltip. Drawn from the dotted underline in the picture. Opens on: the `full-time` hash. The pointer or the focus on the date opens the same tooltip in each state.
@@ -41,10 +40,10 @@ Patterns: none
 
 ## Owner layout revision
 
-- Each heading and its facts form one group. The heading gap is 12 px, and the group gap is 32 px.
+- Each heading and its facts form one group. The heading gap is 16 px, and the group gap is 48 px.
 - Labels and values use matching 24 px lines. Links and copy controls keep 44 px targets without adding text space.
 
-- Link and plain-value text share one alignment. Fact pairs remain 20 px apart, and property groups remain 32 px apart.
+- Link and plain-value text share one alignment. Fact pairs are 20 px apart.
 - Duration, delay and easing remain estimated.
 
 ## Copy interaction
@@ -65,11 +64,10 @@ Patterns: none
 ## Restored details
 
 - Delivery has a mark before its value: the kit box glyph before Parcel 5810.
-- Status and Due each have an action link below the value: About statuses and View schedule.
 - Description has an inline Edit control next to its value. It is a kit link button with the edit glyph.
 - Phone number has no value and shows "-". Screen readers get the words No value.
 - The Due date is a kit link button with a dotted underline. The pointer or the focus opens a kit tooltip with the full time: the year, the seconds and the time zone.
-- The Group heading has its own action button. It is an icon-only kit secondary button with the accessible name Edit group.
+- The Group heading has its own action: an inline Edit control with the accessible name Edit group.
 - Email address has a long value with a copy button. The value wraps in a narrow column, and the copy button stays on its line.
 - Edit, Edit group and each link show a sample message. They open no editor and no page.
 - Each link keeps the person in the current state.
@@ -80,12 +78,16 @@ Patterns: none
 
 ## Owner fix round 2
 
-- The state `calm` is a variant of `properties`. The state `properties` did not change.
-- Each label is 13 px in the muted ink, with a regular weight. The label in `properties` is 14 px and bold.
-- The groups are 48 px apart, and each heading is 16 px above its facts. The gaps in `properties` are 32 px and 12 px.
+- A state `calm` showed a calmer variant next to `properties`.
+
+## Owner fix round 3
+
+- The owner chose the calm look. It is now the look of each state. The separate state `calm` is removed.
+- Each label is 13 px in the muted ink, with a regular weight. The earlier label was 14 px and bold.
+- The groups are 48 px apart, and each heading is 16 px above its facts. The earlier gaps were 32 px and 12 px.
 - Status has no About statuses link, and Due has no View schedule link. Each fact is a label and one line.
-- The Group heading has the same inline Edit control as Description. The boxed button is gone.
+- The Group heading has the same inline Edit control as Description. The boxed button is removed.
 - On a device with a pointer, a copy button shows only while the pointer is on its fact or the keyboard focus is on the button. On a touch device, each copy button shows always.
 - The check glyph of the copy feedback shows always.
-- When the copy feedback ends, the keyboard focus returns to the copy button. This applies to each state.
+- When the copy feedback ends, the keyboard focus returns to the copy button.
 - Description keeps its inline Edit control, and Delivery keeps its glyph.
