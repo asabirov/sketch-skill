@@ -12,15 +12,17 @@ Patterns: none
 - `properties`: A property column beside a plain main-content box, in the calm look. Based on the picture. Opens on: the `properties` hash.
 - `narrow`: The property column follows the main-content box. Drawn. The source shows no such state. Opens on: the `narrow` hash or its control.
 - `copied`: The selected copy glyph changes to a check glyph without visible text. Drawn. The source shows no such state. Opens on: the `copied` hash or its control.
+- `copy-failed`: The selected fact shows the words Copy failed and a Try again control under its value. Drawn. The source shows no such state. Opens on: the `copy-failed` hash.
 - `full-time`: The Due date shows its full time in a kit tooltip. Drawn from the dotted underline in the picture. Opens on: the `full-time` hash. The pointer or the focus on the date opens the same tooltip in each state.
 
 ## Transitions
 
 - State changes fade the destination in with the kit motion `open`. Duration: 120 ms. Delay: 0 ms. Easing: cubic-bezier(0.23, 1, 0.32, 1). All values are estimated.
 - The tooltip of the date shows at once. Duration: 0 ms, estimated.
-- Copy and check glyphs fade and scale into place. Duration: 120 ms. Delay: 0 ms. Easing: cubic-bezier(0.23, 1, 0.32, 1). Estimated.
+- Copy and check glyphs fade in with the kit motion `open`. Duration: 120 ms. Delay: 0 ms. Easing: cubic-bezier(0.23, 1, 0.32, 1). Estimated.
+- The Copy failed line fades in with the kit motion `open`, with the same estimated values.
 - The check glyph remains for 1500 ms before the copy glyph returns. Estimated.
-- Reduced motion ends the state fade at once and removes both glyph motions. The glyphs still change, and the 1500 ms hold remains.
+- Reduced motion ends each fade at once. The glyphs still change, and the 1500 ms hold remains.
 
 ## Hard cases
 
@@ -54,9 +56,11 @@ Patterns: none
 - On success, the copy glyph changes to a check glyph for 1.5 seconds, then returns. No visible word appears.
 - The copy button pauses during its success feedback, then becomes available again.
 - One polite live region announces Copied to screen readers. Its text is visually hidden.
-- If both methods fail, the copy glyph remains and the live region announces Copy failed. Try again.
-- Feedback stays at the selected button. It does not add a line below the properties.
-- The copied state is Drawn. Its sample feedback and the 1500 ms hold are estimated.
+- If both methods fail, the selected fact shows a line under its value: the words Copy failed and a Try again control. The live region announces Copy failed. Try again.
+- The copy glyph remains and shows while the line shows. The copy button also tries again.
+- Try again moves the keyboard focus to the copy button and copies again. The line stays until the next copy or a state change.
+- Feedback stays at the selected fact. Success adds no line. Only a failure adds a line, under the value of its fact.
+- The copied state and the copy-failed state are Drawn. The sample feedback and the 1500 ms hold are estimated.
 - This record defines the full copy interaction because the library has no separate copy pattern.
 
 - This icon feedback is the copy feedback of this record and a candidate for a kit part.
