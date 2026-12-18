@@ -16,15 +16,15 @@ Contains: chart: analytics/time-chart (needs current and previous lines); groupi
 - `chart-hover`: The sixth period has a wash on its chart period and on its table column. Drawn. The picture shows no hover state. Opens on: the address hash.
 - `narrow`: The first column stays fixed while the values scroll sideways. Drawn. The picture shows no narrow state. Opens on: the address hash.
 - `long-range`: A quarter to date has 78 days. The chart draws each day, and its labels name the first day of each month. The table keeps one column for each day and scrolls sideways. Shown in the picture. Opens on: the address hash.
-- `loading`: The chips stay. In the frame, one block has the place of the chart and 3 bars have the place of the table rows. They pulse. Drawn. Opens on: the first load, a new range or Retry.
+- `loading`: The chips stay. In the frame, one block has the place of the chart and 3 bars have the place of the table rows. They stay still. Drawn. Opens on: the first load, a new range or Retry.
 - `empty`: The frame has one line, "No plan value in this range", and one button that opens a range with values. Drawn. Opens on: a range with no value.
 - `failed`: The frame has one line, "The plan value did not load", and a Retry button. No old value shows. Drawn. Opens on: a load that fails.
 
 ## Transitions
 
-- `loading`. Moves: the block and the bars pulse (opacity), 1000 ms, ease. estimated.
-- Each other state change replaces the content at once. Duration: 0 ms, estimated. Easing: none, estimated.
-- With reduced motion, the block and the bars stay still.
+- All changes are immediate. Duration: 0 ms, estimated. Easing: none, estimated.
+- `transitions.json` is empty because no transition animates.
+- In `loading`, the block and the bars stay still.
 - Retry shows `loading` for 1000 ms in the sketch, then `table`. A product shows it for the time of the load.
 
 ## Chart and table link
