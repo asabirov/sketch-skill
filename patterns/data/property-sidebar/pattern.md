@@ -72,3 +72,7 @@ Patterns: none
 - Email address has a long value with a copy button. The value wraps in a narrow column, and the copy button stays on its line.
 - Edit, Edit group and each link show a sample message. They open no editor and no page.
 - Each link keeps the person in the current state.
+
+## Owner fix round
+
+- No part changed. The owner keeps the inline Edit control of Description and the glyph before the Delivery value.
