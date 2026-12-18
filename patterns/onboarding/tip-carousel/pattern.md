@@ -19,7 +19,7 @@ Contains: heading; previous and next controls; position count; tip card; tag (op
 - `last-tip`: The last tip shows. The count is `3 / 3`. Next is disabled. Opens on: Next on the middle tip. Drawn.
 - `tip-closed`: The closed tip is removed. The next tip shows, and the count is `1 / 2`. Opens on: Close tip. Drawn.
 - `one-tip`: One tip remains. The heading row shows no arrows and no count. Opens on: Close tip when 2 tips remain. Drawn.
-- `all-closed`: The whole tip group disappears, including its heading. Resource links elsewhere in the rail remain. Opens on: Close the one tip that remains. Drawn.
+- `all-closed`: The whole tip group disappears, including its heading. Other parts of the rail remain. Opens on: Close the one tip that remains. Drawn.
 
 - `narrow`: The guidance group uses one column within 390 pixels. The heading, the arrows and the count stay in one row. Opens on: the narrow state link. Drawn.
 
