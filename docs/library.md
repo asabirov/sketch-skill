@@ -1,6 +1,6 @@
 # Pattern library
 
-The library has 157 patterns in 15 categories. A pattern is a part of a page. A whole page is a template, in [templates.md](templates.md). A whole recorded prototype is in [prototypes.md](prototypes.md). A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation. The `Patterns:` line of `pattern.md` names the patterns that the sketch uses, or says `none`. The `Platforms:` line of `pattern.md` names the platforms that the pattern fits: `mobile app`, `desktop app`, `web` or `all`.
+The library has 158 patterns in 15 categories. A pattern is a part of a page. A whole page is a template, in [templates.md](templates.md). A whole recorded prototype is in [prototypes.md](prototypes.md). A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation. The `Patterns:` line of `pattern.md` names the patterns that the sketch uses, or says `none`. The `Platforms:` line of `pattern.md` names the platforms that the pattern fits: `mobile app`, `desktop app`, `web` or `all`.
 
 Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits the screen. A pattern value is a proposal to the designer, not a design-system token.
 
@@ -90,6 +90,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`data/sort-heads`](../patterns/data/sort-heads/) | a team product where a member compares 2 or more numbers of many records at the same time, and then opens one record. | all |
 | [`data/table-cell-edit`](../patterns/data/table-cell-edit/) | a money product where a person reads each payment in and out, and sorts each payment into a category without leaving the list. | all |
 | [`data/table-pager`](../patterns/data/table-pager/) | a money product where a person reads a long list of records, such as transactions or an audit log, pages forward and back, and must know how many records the list has and where it ends. | all |
+| [`data/table-settings`](../patterns/data/table-settings/) | a table reader changes visible columns and text wrapping without leaving the table. | all |
 | [`data/table-view-menus`](../patterns/data/table-view-menus/) | a table of payments that a person reads in a few fixed ways, such as by month for the books or by recipient for a review. | all |
 | [`data/wide-grid`](../patterns/data/wide-grid/) | a team product where a member chooses one group of records, and then scans all records of that group. | all |
 

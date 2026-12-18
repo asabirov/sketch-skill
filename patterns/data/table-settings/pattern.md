@@ -2,9 +2,10 @@
 
 Captured: 2026-12-17, drawn from owner feedback.
 Best for: a table reader changes visible columns and text wrapping without leaving the table.
+Platforms: all
 Row opens: no rows.
 Layer: part
-Patterns: analytics/add-filter-chips
+Patterns: none
 
 ## States
 
@@ -32,9 +33,11 @@ All changes are immediate. Duration: 0 ms, estimated. Easing: none, estimated.
 ## Notes
 
 The settings button uses the kit sliders glyph. This record does not reuse the saved-view bar.
-Each switch or checkbox change applies to the table at once. Checked columns appear first in the list.
+Each switch or checkbox change applies to the table at once. Checked columns appear first in the list, in the order of the table columns.
 The column list uses the available height and shows a scroll hint when it cannot fit.
 Reset restores the default columns and wrapping.
-At narrow widths, the table scrolls horizontally inside its frame and shows a scroll hint.
-The adjacent filter is optional and uses analytics/add-filter-chips. Its field list has an accessible name without a visible heading.
+Below 848 px, the table scrolls horizontally inside its frame and shows a scroll hint.
+The adjacent filter is optional. Its field list has an accessible name without a visible heading.
+Each filter step moves focus into the new popover. Apply returns focus to the filter button.
+An applied filter shows only the rows that match. If no row matches, one line below the table says so.
 The settings popover opens 4 px below its button. Reset to default uses the kit link button.
