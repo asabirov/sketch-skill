@@ -113,3 +113,4 @@ Related: the template `data/list-card-grid` shows records that people find by pi
 - When the last card is removed, + Card in the header and the one dashed + Card box remain.
 - On a touch screen, only the title line has no page scroll, so the page scrolls from each card body. Within 48 px of the top or the bottom of the window, the page scrolls during a drag.
 - The layout has no separate order for each screen width.
+- A change of the window width, such as a device rotation, keeps an open dialog and its pending choices.

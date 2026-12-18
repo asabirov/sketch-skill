@@ -325,6 +325,15 @@
       if (window.initSketch) initSketch();
     }
 
+    // Why: a new column count changes only the span of each card, so the cards and an open dialog stay.
+    function fit_cols() {
+      grid.style.setProperty('--cols', st.cols);
+      st.cards.forEach(([key,size])=>{
+        const el=grid.querySelector(`[data-key="${key}"]`);
+        if(el) el.style.gridColumn=`span ${Math.min(size,st.cols)}`;
+      });
+    }
+
     function draw() { $('[data-page]').classList.toggle('cg_edit', st.edit); draw_bar(); draw_cards(); }
 
     function move(from, to) {
@@ -471,8 +480,8 @@
       if (!w) return;
       const cols = cols_for(w);
       if (cols === st.cols) return;
-      if (slide) flip(() => { st.cols = cols; draw_cards(); });
-      else {st.cols=cols;draw_cards();}
+      if (slide) flip(() => { st.cols = cols; fit_cols(); });
+      else {st.cols=cols;fit_cols();}
     }).observe(grid);
     if(ds.removed) remove_card(ds.removed, false);
     ready = true;

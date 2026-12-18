@@ -126,6 +126,49 @@ class DashboardGridBrowserTest(unittest.TestCase):
                     self.assertGreater(cancel["x"], apply["x"] + apply["width"])
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
 
+    def test_a_width_change_keeps_the_settings_dialog_and_its_pending_choices(self):
+        page = self.open("card-settings", 1280)
+        section = page.locator('section[data-state="card-settings"]')
+        dialog = page.get_by_role("dialog", name="Key number settings")
+        dialog.get_by_text("Large", exact=True).click()
+        dialog.get_by_role("combobox", name="Period").select_option("4")
+        dialog.get_by_label("Region").select_option("north")
+        for width in (390, 820, 1280):
+            with self.subTest(width=width):
+                page.set_viewport_size({"width": width, "height": SIZES[width]})
+                expect(section.locator("[data-grid]")).to_have_css("--cols", {390: "1", 820: "2", 1280: "4"}[width])
+                page.evaluate(NEXT_FRAMES)
+                expect(dialog).to_have_js_property("open", True)
+                expect(dialog.get_by_role("radio", name="Large")).to_be_checked()
+                expect(dialog.get_by_role("combobox", name="Period")).to_have_value("4")
+                expect(dialog.get_by_label("Region")).to_have_value("north")
+                self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+        dialog.get_by_role("button", name="Apply").click()
+        expect(dialog).to_be_hidden()
+        card = section.locator('[data-key="number"]')
+        self.assertEqual(card.evaluate("el => el.style.gridColumn"), "span 4")
+        expect(card.locator(".sketch-badge")).to_have_text(["North", "4 weeks"])
+
+    def test_a_width_change_keeps_the_library_and_its_pending_choices(self):
+        page = self.open("add-dialog", 390)
+        section = page.locator('section[data-state="add-dialog"]')
+        dialog = page.get_by_role("dialog", name="Add cards")
+        dialog.get_by_role("button", name="Add Table").click()
+        dialog.get_by_role("button", name="Remove Count").click()
+        for width in (820, 1280, 390):
+            with self.subTest(width=width):
+                page.set_viewport_size({"width": width, "height": SIZES[width]})
+                expect(section.locator("[data-grid]")).to_have_css("--cols", {390: "1", 820: "2", 1280: "4"}[width])
+                page.evaluate(NEXT_FRAMES)
+                expect(dialog).to_have_js_property("open", True)
+                expect(dialog.get_by_role("button", name="Remove Table")).to_have_attribute("aria-pressed", "true")
+                expect(dialog.get_by_role("button", name="Add Count")).to_have_attribute("aria-pressed", "false")
+                self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+        dialog.get_by_role("button", name="Apply").click()
+        expect(dialog).to_be_hidden()
+        expect(section.locator('[data-key="table"]')).to_be_visible()
+        expect(section.locator('[data-key="count"]')).to_have_count(0)
+
     def test_the_settings_dialog_changes_the_size_and_the_filters_of_a_card(self):
         page = self.open("auto-edit", 1280)
         section = page.locator('section[data-state="auto-edit"]')
