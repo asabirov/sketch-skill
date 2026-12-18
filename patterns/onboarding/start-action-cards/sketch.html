@@ -259,10 +259,19 @@ document.querySelectorAll('[data-state]').forEach(section => {
   });
   [task_dialog, video_dialog].forEach(dialog => dialog.addEventListener('close', () => opener.focus()));
   const play_button = section.querySelector('[data-play]');
+  const play_status = section.querySelector('[data-play-status]');
   play_button.addEventListener('click', () => {
     const playing = play_button.textContent === 'Play';
     play_button.textContent = playing ? 'Pause' : 'Play';
-    section.querySelector('[data-play-status]').textContent = playing ? 'Playing (sample)' : 'Paused (sample)';
+    play_status.textContent = playing ? 'Playing (sample)' : 'Paused (sample)';
+  });
+  const stop_video = () => { play_button.textContent = 'Play'; play_status.textContent = 'Video preview'; };
+  video_dialog.addEventListener('close', stop_video);
+  const drawn_parts = [...card_buttons, ...section.querySelectorAll('[data-done]')];
+  const drawn_text = drawn_parts.map(part => part.textContent);
+  addEventListener('hashchange', () => {
+    drawn_parts.forEach((part, index) => { part.textContent = drawn_text[index]; });
+    stop_video();
   });
 });
 </script>

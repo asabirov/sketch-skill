@@ -2,6 +2,7 @@
 
 Captured: 2026-12-17, from owner pictures
 Best for: a person starts independent tasks or learns about one product area before using it.
+Platforms: all
 Row opens: no rows
 Layer: region
 Patterns: none
@@ -23,6 +24,7 @@ Related: `onboarding/starter-tiles` enables helpers; `onboarding/path-choice-car
 - `cards` to `video-open`: click Watch video. The dialog fades in. 120 ms, cubic-bezier(0.23, 1, 0.32, 1), estimated.
 - Cancel, Close and Escape close the dialog immediately. 0 ms, no easing, estimated. Focus returns to the action.
 - Play and Pause change the sample playback state immediately. 0 ms, no easing, estimated.
+- Close and Escape stop the sample video. The next opening starts at the video preview. 0 ms, no easing, estimated.
 - The grid changes to one column below 600 px. 0 ms, no easing, estimated.
 - With reduced motion, every change is immediate. 0 ms, no easing, estimated.
 
