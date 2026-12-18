@@ -1,6 +1,6 @@
 # Pattern library
 
-The library has 162 patterns in 15 categories. A pattern is a part of a page. A whole page is a template, in [templates.md](templates.md). A whole recorded prototype is in [prototypes.md](prototypes.md). A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation. The `Patterns:` line of `pattern.md` names the patterns that the sketch uses, or says `none`. The `Platforms:` line of `pattern.md` names the platforms that the pattern fits: `mobile app`, `desktop app`, `web` or `all`.
+The library has 163 patterns in 15 categories. A pattern is a part of a page. A whole page is a template, in [templates.md](templates.md). A whole recorded prototype is in [prototypes.md](prototypes.md). A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation. The `Patterns:` line of `pattern.md` names the patterns that the sketch uses, or says `none`. The `Platforms:` line of `pattern.md` names the platforms that the pattern fits: `mobile app`, `desktop app`, `web` or `all`.
 
 Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits the screen. A pattern value is a proposal to the designer, not a design-system token.
 
@@ -67,6 +67,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 
 | Pattern | Best for | Platforms |
 | --- | --- | --- |
+| [`data/activity-timeline`](../patterns/data/activity-timeline/) | an operator checks the order of changes to one record and adds context. | web |
 | [`data/bulk-action-bar`](../patterns/data/bulk-action-bar/) | a work tool where a person gives many records of a list the same change, such as a status, an owner or a date, in one step, and then goes on with the same records. | all |
 | [`data/card-strips`](../patterns/data/card-strips/) | a team product where a member wants a look at each group of records before a choice. | all |
 | [`data/catalog`](../patterns/data/catalog/) | a product with one set of records that people scan by picture, compare by field and follow by status. | all |
@@ -83,11 +84,14 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`data/form-add-rows`](../patterns/data/form-add-rows/) | rows that a person adds and removes in a form, with a total below them. | all |
 | [`data/image-upload-modal`](../patterns/data/image-upload-modal/) | a person adds or replaces one image of a record or a setting, such as a logo or a cover, and each step from the choice of the file to the end of the upload stays in one window over the page. | all |
 | [`data/kanban`](../patterns/data/kanban/) | a team product where a member compares the groups of its records, such as the stages, and then opens one record. | all |
+| [`data/key-value-editor`](../patterns/data/key-value-editor/) | an operator maintains free key and value pairs on one record. | web |
 | [`data/leaderboard`](../patterns/data/leaderboard/) | a team product where a member compares many records by their rank in one number, and then opens one record. | all |
+| [`data/line-item-breakdown`](../patterns/data/line-item-breakdown/) | an operator checks how adjustments change the net amount of one record. | web |
 | [`data/list-with-pane`](../patterns/data/list-with-pane/) | a list of records where a person checks one record after the other in a pane, and keeps the place in the list. | all |
 | [`data/loading-state`](../patterns/data/loading-state/) | a product that reads each list from a server, where a read is fast most times and slow some times. The place of the content shows quiet rows while the read runs, and it says so when the read is slow or fails. A button that works shows it in the button, and work with a known total shows a bar. | all |
 | [`data/new-item`](../patterns/data/new-item/) | a product where a person makes a new record, such as a ticket, a recipient, a payment or an invoice. The variation form asks on one page. The variation steps asks in steps. The variation live-preview shows the result beside the form. | all |
 | [`data/page-drop`](../patterns/data/page-drop/) | a page of files, such as a project folder or a document store, where a person drops files anywhere on the page to upload them to the open folder. | all |
+| [`data/property-sidebar`](../patterns/data/property-sidebar/) | an operator reads and copies the properties of one record beside its main content. | web |
 | [`data/ranked-groups`](../patterns/data/ranked-groups/) | a team product where a member compares groups of records by one number first, and then wants the best records of each group. | all |
 | [`data/record-page`](../patterns/data/record-page/) | a money product where a person opens one account to see what it holds, to get the numbers that a sender needs, and to check the last payments. | all |
 | [`data/record-summary`](../patterns/data/record-summary/) | a team product where a member reads the main numbers of one record, then the course of one number, and then the facts. | all |
