@@ -10,7 +10,7 @@ Patterns: none
 ## States
 
 - `expanded`: Amount, open adjustments with one zero line, and the estimated net total with its info button. Based on the picture. Opens on: the `expanded` hash.
-- `total-info`: The info button of the estimated net total shows its kit tooltip. Drawn from the info button in the picture. Opens on: the `total-info` hash. The pointer or the focus on an info button opens its tooltip in each state.
+- `total-info`: The info button of the estimated net total shows its kit tooltip. Drawn from the info button in the picture. Opens on: the `total-info` hash. A click on this info button, Escape or a click outside the tooltip closes it. The pointer or the focus on an info button opens its tooltip in each state.
 - `collapsed`: The adjustment group hides its component lines. Drawn. The source shows no such state. Opens on: the `collapsed` hash or its control.
 - `negative-line`: A negative adjustment reduces the net total to 87.00 EUR. Drawn. The source shows no such state. Opens on: the `negative-line` hash or its control.
 - `refund-line`: A refund reduces the net total to 77.00 EUR. Drawn. The source shows no such state. Opens on: the `refund-line` hash or its control.
@@ -19,7 +19,7 @@ Patterns: none
 ## Transitions
 
 - State changes fade the destination in with the kit motion `open`. Duration: 120 ms. Delay: 0 ms. Easing: cubic-bezier(0.23, 1, 0.32, 1). All values are estimated.
-- The tooltip of an info button shows at once. Duration: 0 ms, estimated.
+- The tooltip of an info button shows at once and closes at once. Duration: 0 ms, estimated.
 - Folding component lines updates in place. Duration: 0 ms, estimated.
 - Reduced motion ends the fade at once.
 
