@@ -3,8 +3,9 @@
   Best for: a dashboard where each person adds, removes and reorders cards across screen widths.
   Row opens: no rows. The title of a card is a link that opens the detail page of that card.
   A card has one of four kinds: a line chart with the previous period, a list, a breakdown bar or "No data". The library preview of a card shows the same body.
-  In edit mode, the title line of each card ends with 2 icon buttons: settings and remove. A drag, or Alt and an arrow key on the focused card, changes the order. The settings dialog shows each size as a picture, and it holds the filters of a line card.
-  Transition values, from transitions.json: cards move into place with the kit layout motion, 300 ms. The settings dialog opens with the kit dialog motion, 200 ms. The loading pulse takes 1000 ms, ease.
+  In edit mode, the title line of each card ends with 2 icon buttons: settings and remove. A drag, or Alt and an arrow key on the focused card, changes the order. The settings dialog shows each size as a picture, and it holds the filters of a line card. Each change shows a toast, so no status line takes room above the cards.
+  Add cards shows its first 2 groups at once. Each later group loads when the person scrolls near the end, with kit skeleton bars in the place of its cards.
+  Transition values, from transitions.json: cards move into place with the kit layout motion, 300 ms. The settings dialog opens with the kit dialog motion, 200 ms. The loading pulse takes 1000 ms, ease. The sketch holds each library load for 1000 ms.
   No value in this file is a design-system token.
 -->
 <html lang="en">
@@ -17,7 +18,6 @@
 [data-sketch] .cg_page {max-width:none}
 [data-sketch] :is(.cg_page,.preview_dialog) :is(h1,h2,h3,p) {margin:0}
 [data-sketch] .cg_head {display:flex;align-items:center;justify-content:space-between;gap:16px}
-[data-sketch] .cg_note {min-height:28px;color:var(--sketch-muted);font-size:14px}
 [data-sketch] .cg_grid {display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:16px}
 [data-sketch] :is(.cg_card,.preview_card) {position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;min-width:0}
 [data-sketch] .cg_card {min-height:180px}
@@ -48,7 +48,7 @@
 [data-sketch] .cg_span i {height:16px;border:1px solid var(--sketch-ink);border-radius:2px}
 [data-sketch] .cg_span .cg_on {background:var(--sketch-ink)}
 [data-sketch] .cg_fields {display:grid;gap:12px}
-[data-sketch] .cg_note button {margin-left:8px;padding:0;border:0;background:none;color:var(--sketch-ink);font:inherit;text-decoration:underline;cursor:pointer}
+[data-sketch] .cg_toast {width:max-content}
 @media(min-width:600px){[data-sketch] .cg_fields {grid-template-columns:repeat(2,minmax(0,1fr))}}
 [data-sketch] .cg_edit .cg_card {cursor:grab;touch-action:none;user-select:none}
 [data-sketch] .cg_edit .cg_card > .sketch-outline {filter:drop-shadow(0 2px 3px color-mix(in srgb,var(--sketch-ink) 12%,transparent))}
@@ -74,6 +74,7 @@
 [data-sketch] :is(.library_toggle[aria-pressed="true"] [data-off],.library_toggle[aria-pressed="false"] [data-on]) {display:none}
 [data-sketch] .sketch-icon-button.library_toggle[aria-pressed="true"]:hover:not(:disabled) {background:color-mix(in srgb,var(--sketch-ink) 84%,transparent)}
 [data-sketch] .library_footer {display:flex;justify-content:flex-end;gap:12px}
+[data-sketch] .preview_wait {grid-template-rows:none;align-content:start;gap:16px;min-height:200px}
 [data-sketch] .cg_sr {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:700px){[data-sketch] .preview_grid {grid-template-columns:minmax(0,1fr)}[data-sketch] .preview_dialog {padding:16px}}
 </style>
@@ -89,6 +90,7 @@
 <section data-state="card-filtered" data-edit data-filtered="number"></section>
 <section data-state="card-removed" data-edit data-removed="progress"></section>
 <section data-state="add-dialog" data-edit data-dialog></section>
+<section data-state="add-loading" data-edit data-dialog data-hold></section>
 <section data-state="card-added" data-edit data-dialog data-added></section>
 <section data-state="auto-done" data-added></section>
 <section data-state="detail" data-detail></section>
@@ -100,9 +102,9 @@
         <h1>Home</h1>
         <div class="cg_bar" data-bar></div>
       </div>
-      <p class="cg_note" data-note aria-live="polite"></p>
       <div class="cg_grid" data-grid></div>
       <dialog class="sketch-dialog" data-settings-dialog></dialog>
+      <div class="sketch-toast cg_toast" data-toast hidden><span role="status" data-note></span></div>
     </main>
   </div>
 </template>
@@ -117,6 +119,12 @@
     count:{title:'Count', kind:'none', about:'The records with an error.', updated:'15 Dec, 01:00'},
     table:{title:'Table', kind:'list', about:'The 3 latest records.', rows:[['Record 104','16 Dec'],['Record 103','14 Dec'],['Record 102','11 Dec']], updated:'17 Dec, 05:00'},
     note:{title:'Note', kind:'none', about:'The latest note of the team.', updated:'14 Dec, 01:00'},
+    trend:{title:'Trend', kind:'line', about:'The closed records of each week.', now:[4,4,5,3,6,6], before:[3,4,4,4,5,5], updated:'17 Dec, 05:00'},
+    stages:{title:'Stages', kind:'breakdown', about:'The share of each step.', rows:[['Checked','48'],['Waiting','37'],['Blocked','15']], updated:'17 Dec, 04:00'},
+    queue:{title:'Queue', kind:'list', about:'The 3 oldest records.', rows:[['Record 87','21 days'],['Record 91','18 days'],['Record 95','12 days']], updated:'17 Dec, 05:00'},
+    alerts:{title:'Alerts', kind:'list', about:'The 3 latest alerts.', rows:[['Late report','16 Dec'],['Missing owner','15 Dec'],['Old record','12 Dec']], updated:'17 Dec, 05:00'},
+    owners:{title:'Owners', kind:'list', about:'The open records of each owner.', rows:[['Team A','11'],['Team B','8'],['Team C','5']], updated:'16 Dec, 23:00'},
+    errors:{title:'Errors', kind:'line', about:'The failed records of each week.', now:[3,2,2,1,2,1], before:[2,3,2,2,2,2], updated:'17 Dec, 05:00'},
   };
   const weeks = ['2 Nov','9 Nov','16 Nov','23 Nov','30 Nov','7 Dec'];
   const sum = values => values.reduce((a,b)=>a+b,0);
@@ -125,6 +133,8 @@
   const regions = {'':['All regions',1], north:['North',.5], west:['West',.3], south:['South',.2]};
   const sizes = [[1,'Small'],[2,'Medium'],[4,'Large']];
   const plain = {weeks:6, region:'', compare:true};
+  const library = [['Numbers',['number','count','progress','chart']],['Details',['list','table','note','actions']],['Work',['trend','stages','queue']],['Checks',['alerts','owners','errors']]];
+  const first_groups = 2, load_ms = 1000;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function fill(section) {
@@ -135,7 +145,7 @@
     }
     section.innerHTML = document.getElementById('page').innerHTML;
     const $ = sel => section.querySelector(sel);
-    const grid = $('[data-grid]'), frame = $('[data-frame]'), note = $('[data-note]');
+    const grid = $('[data-grid]'), frame = $('[data-frame]'), note = $('[data-note]'), toast = $('[data-toast]');
     const st = {edit: ds.edit !== undefined, cards: start.map(c => [...c]), cols: 4, filters: {}};
     const settings_dialog = $('[data-settings-dialog]');
     settings_dialog.id = `cg_settings_${ds.state}`;
@@ -162,13 +172,24 @@
     }
 
     const add_html = '<i data-icon="plus"></i><span class="cg_sr">Add</span>Card';
-    function say(text, saved=false, undo=null) {
+    let toast_timer;
+    function say(text, saved=false, undo=null, stay=false) {
+      clearTimeout(toast_timer);
+      toast.querySelector('button')?.remove();
       note.textContent=text+(saved?' Saved (sample).':'');
-      if(!undo) return;
-      const button=document.createElement('button');
-      button.type='button';button.textContent='Undo';
-      button.addEventListener('click',undo);
-      note.append(button);
+      toast.hidden=!text;
+      if(undo) {
+        const button=document.createElement('button');
+        button.type='button';button.className='sketch-button secondary';button.textContent='Undo';
+        button.addEventListener('click',undo);
+        toast.append(button);
+      }
+      if(!text || stay) return;
+      const end=()=>{
+        if(toast.matches(':hover,:focus-within')) toast_timer=setTimeout(end,1000);
+        else toast.hidden=true;
+      };
+      toast_timer=setTimeout(end,undo?10000:4000);
     }
 
     function draw_bar() {
@@ -181,11 +202,11 @@
       if (ds.error !== undefined) { bar.innerHTML=''; return; }
       bar.innerHTML=st.edit?`<button class="sketch-button secondary" type="button" data-add>${add_html}</button><button class="sketch-button" type="button" data-done>Done</button>`:'<button class="sketch-button secondary" type="button" data-customize>Customize</button>';
       bar.querySelector('[data-customize]')?.addEventListener('click',()=>{
-        st.edit=true;draw();say('');bar.querySelector('[data-done]').focus();
+        st.edit=true;hinted=false;draw();say('');bar.querySelector('[data-done]').focus();
       });
       bar.querySelector('[data-add]')?.addEventListener('click',event=>open_catalog(event.currentTarget));
       bar.querySelector('[data-done]')?.addEventListener('click',()=>{
-        st.edit=false;draw();say('Edit mode ended.');bar.querySelector('button').focus();
+        st.edit=false;draw();say('');bar.querySelector('button').focus();
       });
     }
 
@@ -230,28 +251,47 @@
       dialog.setAttribute('aria-label','Add cards');
       dialog.innerHTML=`<div class="cg_head"><h2>Add cards</h2><button class="sketch-icon-button" data-close aria-label="Close library"><i data-icon="close"></i></button></div><div class="library_results" data-results></div><footer class="library_footer"><span class="cg_sr" data-selection role="status"></span><button class="sketch-button secondary" data-close>Cancel</button><button class="sketch-button" data-apply>Apply</button></footer>`;
       section.append(dialog);
-      const groups=[['Numbers',['number','count','progress','chart']],['Details',['list','table','note','actions']]];
-      const results=dialog.querySelector('[data-results]');
-      results.innerHTML=groups.map(([name,keys])=>`<section class="sketch-stack"><h3>${name}</h3><div class="preview_grid">${keys.map(k=>{
+      const results=dialog.querySelector('[data-results]'), status=dialog.querySelector('[data-selection]');
+      const wait_html=(keys,at)=>`<section class="sketch-stack cg_pulse" data-wait="${at}" aria-hidden="true" hidden><h3><span class="sketch-skeleton"></span></h3><div class="preview_grid">${keys.map(()=>'<div class="sketch-panel sketch-frame preview_card preview_wait"><span class="sketch-skeleton"></span><span class="sketch-skeleton wide"></span><span class="sketch-skeleton wide"></span><span class="sketch-skeleton"></span></div>').join('')}</div></section>`;
+      results.innerHTML=library.map(([name,keys],at)=>`${at<first_groups?'':wait_html(keys,at)}<section class="sketch-stack" data-group="${at}" ${at<first_groups?'':'hidden'}><h3>${name}</h3><div class="preview_grid">${keys.map(k=>{
         const added=pending.some(([key])=>key===k);
         return `<article class="sketch-panel sketch-frame preview_card">${title_html(k,'h3','library')}<button type="button" class="sketch-icon-button soft library_toggle" data-pick="${k}" aria-label="${added?'Remove':'Add'} ${all_cards[k].title}" aria-pressed="${added}"><span data-on><i data-icon="check"></i></span><span data-off><i data-icon="plus"></i></span></button><div class="cg_body">${body_html(k)}</div><div class="cg_foot">${updated_html(k)}${all_cards[k].kind==='none'?'':`<a class="sketch-link" href="#detail" aria-label="More details of ${all_cards[k].title}">More details</a>`}</div></article>`;
-      }).join('')}</div></section>`).join('');
+      }).join('')}</div></section>`).join('')+'<div data-end></div>';
+      let loaded=first_groups, busy=false;
+      const end=results.querySelector('[data-end]');
+      const watcher=new IntersectionObserver(([entry])=>{if(entry.isIntersecting) load();},{root:results,rootMargin:'0px 0px 160px 0px'});
+      function load() {
+        if(busy || loaded>=library.length) return;
+        busy=true;
+        const wait=results.querySelector(`[data-wait="${loaded}"]`);
+        wait.hidden=false;results.setAttribute('aria-busy','true');status.textContent='More cards load.';
+        if(ds.hold!==undefined) return;
+        setTimeout(()=>{
+          wait.hidden=true;results.querySelector(`[data-group="${loaded}"]`).hidden=false;
+          status.textContent=`${library[loaded][1].length} more cards loaded.`;
+          loaded++;busy=false;results.removeAttribute('aria-busy');
+          watcher.unobserve(end);
+          if(loaded<library.length) watcher.observe(end);
+        },load_ms);
+      }
       dialog.querySelectorAll('[data-pick]').forEach(button=>button.addEventListener('click',()=>{
         const key=button.dataset.pick,index=pending.findIndex(([k])=>k===key);
         if(index<0) pending.push([key,1]);else pending.splice(index,1);
         const added=index<0;
         button.setAttribute('aria-pressed',String(added));
         button.setAttribute('aria-label',`${added?'Remove':'Add'} ${all_cards[key].title}`);
-        dialog.querySelector('[data-selection]').textContent=`${pending.length} cards selected`;
+        status.textContent=`${pending.length} cards selected`;
       }));
       dialog.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>dialog.close()));
       dialog.querySelector('[data-apply]').addEventListener('click',()=>{
         dialog.close();
         flip(()=>{st.cards=pending;draw_cards();});say('Card selection applied.',true);
       });
-      dialog.addEventListener('close',()=>{ if(!dialog.open) {  (opener?.isConnected?opener:$('[data-add]'))?.focus(); } });
+      dialog.addEventListener('close',()=>{ watcher.disconnect(); if(!dialog.open) {  (opener?.isConnected?opener:$('[data-add]'))?.focus(); } });
       if(window.initSketch) initSketch();
       dialog.showModal();dialog.querySelector('[data-pick]').focus();
+      if(ds.hold!==undefined) {load();const wait=results.querySelector('[data-wait]:not([hidden])');results.scrollTop+=wait.getBoundingClientRect().top-results.getBoundingClientRect().top-results.clientHeight/3;}
+      else watcher.observe(end);
     }
     section.openLibrary=()=>open_catalog();
 
@@ -319,11 +359,11 @@
       flip(()=>{st.cards=st.cards.filter(([k])=>k!==key);draw_cards();});
       say(`${title} removed.`,true,()=>{
         flip(()=>{st.cards=before;draw_cards();});say(`${title} is back.`,true);focus_card(key);
-      });
+      },!focus);
       focus_card(st.cards[Math.min(index,st.cards.length-1)]?.[0]);
     }
     const move_hint='Alt + \u2191 or Alt + \u2193 moves this card.';
-    let moved=false;
+    let moved=false, hinted=false;
     section.openSettings=()=>grid.querySelector(`[data-key="${ds.settings}"] [data-settings-button]`).click();
     function wire(el) {
       const key=el.dataset.key,title=all_cards[key].title;
@@ -335,8 +375,7 @@
       };
       el.querySelector('[data-settings-button]').addEventListener('click',()=>open_settings(key));
       el.querySelector('[data-remove]').addEventListener('click',()=>remove_card(key));
-      el.addEventListener('focus',()=>{if(!moved&&el.matches(':focus-visible')) say(move_hint);});
-      el.addEventListener('blur',()=>{if(note.textContent===move_hint) say('');});
+      el.addEventListener('focus',()=>{if(!moved&&!hinted&&el.matches(':focus-visible')) {hinted=true;say(move_hint);}});
       el.addEventListener('keydown',event=>{
         if(event.target!==el || !event.altKey || !['ArrowUp','ArrowDown'].includes(event.key)) return;
         event.preventDefault();step(event.key==='ArrowUp'?-1:1);

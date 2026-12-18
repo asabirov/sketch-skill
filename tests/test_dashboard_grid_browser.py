@@ -122,10 +122,50 @@ class DashboardGridBrowserTest(unittest.TestCase):
         section.get_by_role("button", name="Remove Actions").focus()
         page.keyboard.press("Tab")
         expect(section.get_by_role("group", name="Progress, place 3 of 6")).to_be_focused()
-        expect(section.locator("[data-note]")).to_have_text("Alt + ↑ or Alt + ↓ moves this card.")
+        expect(section.get_by_role("status")).to_have_text("Alt + ↑ or Alt + ↓ moves this card.")
+        expect(section.get_by_role("status")).to_be_visible()
         page.keyboard.press("Alt+ArrowUp")
         expect(section.get_by_role("group", name="Progress, place 2 of 6")).to_be_focused()
-        expect(section.locator("[data-note]")).to_have_text("Progress is now in place 2 of 6. Saved (sample).")
+        expect(section.get_by_role("status")).to_have_text("Progress is now in place 2 of 6. Saved (sample).")
+
+    def test_a_message_is_a_toast_and_no_band_lies_above_the_cards(self):
+        for width in SIZES:
+            with self.subTest(width=width):
+                page = self.open("auto-edit", width)
+                section = page.locator('section[data-state="auto-edit"]')
+                head = section.get_by_role("heading", name="Home").locator("..").bounding_box()
+                grid = section.locator("[data-grid]")
+                top = grid.bounding_box()["y"]
+                self.assertAlmostEqual(top - head["y"] - head["height"], 24, delta=1)
+                section.get_by_role("button", name="Remove Progress").click()
+                expect(section.get_by_role("status")).to_have_text("Progress removed. Saved (sample).")
+                self.assertAlmostEqual(grid.bounding_box()["y"], top, delta=1)
+                toast = section.locator("[data-toast]").bounding_box()
+                self.assertGreaterEqual(toast["x"], 0)
+                self.assertLessEqual(toast["x"] + toast["width"], width)
+
+    def test_the_library_loads_its_later_groups_near_the_end(self):
+        to_the_end = "el => { el.scrollTop = el.scrollHeight; }"
+        for width in (390, 1280):
+            with self.subTest(width=width):
+                page = self.open("auto-edit", width)
+                section = page.locator('section[data-state="auto-edit"]')
+                section.get_by_role("button", name="Add Card").first.click()
+                dialog = page.get_by_role("dialog", name="Add cards")
+                results = dialog.locator("[data-results]")
+                expect(dialog.get_by_role("button", name="Add Table")).to_be_visible()
+                expect(dialog.get_by_role("button", name="Add Trend")).to_be_hidden()
+                expect(dialog.locator("[data-wait]:visible")).to_have_count(0)
+                results.evaluate(to_the_end)
+                expect(dialog.locator('[data-wait="2"] .sketch-skeleton').first).to_be_visible()
+                expect(dialog.get_by_role("button", name="Add Trend")).to_be_visible()
+                expect(dialog.locator('[data-wait="2"]')).to_be_hidden()
+                results.evaluate(to_the_end)
+                expect(dialog.get_by_role("button", name="Add Errors")).to_be_visible()
+                expect(dialog).to_be_visible()
+                dialog.get_by_role("button", name="Add Trend").click()
+                dialog.get_by_role("button", name="Apply").click()
+                expect(section.get_by_role("group", name="Trend, place 7 of 7")).to_be_visible()
 
     def test_a_check_keeps_the_library_open(self):
         page = self.open("auto-edit", 1280)

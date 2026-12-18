@@ -5,7 +5,7 @@ Best for: a dashboard where each person adds, removes and reorders cards across 
 Platforms: all
 Row opens: no rows. Each card shows a title and the body of its kind. The title of a card is a link that opens the detail page of that card.
 Patterns: analytics/summary-card; analytics/time-chart
-Related: the template `data/list-card-grid` shows records that people find by picture.
+Related: the template `data/list-card-grid` shows records that people find by picture. `notices/toast` shows the toast with Undo, with a ring for the time that is left.
 
 ## Scenarios
 
@@ -25,8 +25,9 @@ Related: the template `data/list-card-grid` shows records that people find by pi
 - `card-settings`: A dialog with the card title shows 3 sizes as pictures. For a line card, it also shows Period, Region and a Previous period switch. Cancel and Apply are at the right. Opens on: the settings button in edit mode. Drawn.
 - `card-resized`: The first card spans the full row. Opens on: Large and Apply in card settings. Drawn.
 - `card-filtered`: The first card shows the values of 4 weeks for the North region. A soft badge names each filter that is not the default. Opens on: a filter and Apply in card settings. Drawn.
-- `card-removed`: The Progress card is gone. The status line says that it was removed and shows Undo. Opens on: the remove button of a card. Drawn.
-- `add-dialog`: Add cards shows grouped previews, round selection buttons, Cancel and Apply. Each preview shows the body of its card kind, the updated time and a More details link. Opens on: + Card. Drawn.
+- `card-removed`: The Progress card is gone. A toast at the bottom of the window says that it was removed and shows Undo. Opens on: the remove button of a card. Drawn.
+- `add-dialog`: Add cards shows grouped previews, round selection buttons, Cancel and Apply. Each preview shows the body of its card kind, the updated time and a More details link. The first 2 groups show at once. Opens on: + Card. Drawn.
+- `add-loading`: The library is near the end of its loaded cards. Skeleton bars in 3 card frames hold the place of the next group. This state holds the load. Opens on: a scroll near the end of the library. Drawn.
 - `card-added`: The added card has a filled circle with a check in the library. Further selection changes wait for Apply. Drawn.
 - `auto-done`: Done ends edit mode and keeps the added card. No question appears on leave. Drawn.
 - `detail`: A sample detail page has a Home button, which opens `grid`. Opens on: the title of a card, or More details in the library. Drawn.
@@ -50,11 +51,11 @@ Related: the template `data/list-card-grid` shows records that people find by pi
 - A card has no move buttons. A drag or the keyboard changes the order.
 - Drag any part of a card except its buttons.
 - Focus a card, then press Alt + Up to move it earlier or Alt + Down to move it later. Focus follows the moved card. The first card cannot move earlier and the last card cannot move later.
-- When a card gets keyboard focus, the status line shows the 2 key shortcuts. A pointer does not show this hint.
+- The first time a card gets keyboard focus in edit mode, a toast shows the 2 key shortcuts. A pointer does not show this hint.
 - One dashed + Card box follows the last card. The whole box opens the library, with one focus ring and a pointer cursor.
 - Each removal, size change and move saves at once in the current view. Done only ends edit mode.
 - The sketch simulates saving. A reload restores the sample layout. A product needs its own persistence.
-- The remove button removes its card at once. The status line then shows Undo, which puts the card back in its place.
+- The remove button removes its card at once. A toast then shows Undo, which puts the card back in its place. This toast stays 10 s, estimated.
 - The settings button opens a dialog. The dialog title is the card title.
 - Each size is a picture of 4 columns with 1, 2 or 4 columns filled, above its name. Small spans one column, Medium spans two and Large spans four, limited by available columns.
 - A line card (optional) has 3 filters in the dialog: Period, Region and a Previous period switch. The other card kinds show only the sizes.
@@ -62,7 +63,9 @@ Related: the template `data/list-card-grid` shows records that people find by pi
 - A filter that is not the default shows as a soft badge above the card value.
 - The 2 icon buttons appear on every card in edit mode. The original record also limited card settings to edit mode.
 - Card fill and shadow follow the drawn outline. The rectangular card element has no background or shadow.
-- The status line announces each change to a screen reader.
+- No status line lies between the heading and the cards. The first row of cards starts one gap below the heading, in each mode.
+- Each change shows a toast at the bottom of the window for 4 s. The toast takes no room in the page, so no message moves the cards. A screen reader announces it.
+- A toast stays while the pointer or the focus is in it.
 
 ## Card library
 
@@ -72,6 +75,12 @@ Related: the template `data/list-card-grid` shows records that people find by pi
 - The last line of a preview shows the updated time and a More details link.
 - More details opens `detail` and closes the library. It discards pending selections, as Cancel does.
 - The library has no search box.
+- The library loads its cards in groups. The first 2 groups show at once.
+- When the person scrolls to 160 px or less before the end, the next group loads. The same occurs when the keyboard focus moves there.
+- During a load, skeleton bars in one frame for each card hold the place of the group. The loaded cards replace them. The cards above do not move.
+- When the end is still near after a load, the next group loads at once.
+- A selection stays through each load. A card of a group that is not loaded can be on the dashboard, and it shows as selected after its load.
+- The sketch holds each load for 1000 ms. A product shows the cards when its data arrives.
 - The preview area fills the available modal body and scrolls inside it. The heading and the footer remain visible.
 - A click on a round button selects or clears its card and keeps the library open. Only Apply, Cancel, the close control and Escape close the library.
 - When the library opens, focus goes to the first round button.
@@ -85,8 +94,10 @@ Related: the template `data/list-card-grid` shows records that people find by pi
 - `phone`: A change in the column count moves cards into place with the kit `layout` motion, 300 ms, cubic-bezier(0, 0, 0.2, 1), estimated.
 - `card-settings`: The dialog opens with the kit dialog motion: opacity and translate, 200 ms, cubic-bezier(0.23, 1, 0.32, 1), estimated.
 - `loading`: Lines pulse with opacity over 1000 ms, ease, estimated.
+- `add-loading`: The skeleton bars and their frames pulse with opacity over 1000 ms, ease, estimated.
+- A toast shows and hides in 0 ms, estimated.
 - During a drag, the card follows the pointer. On release, it settles with the kit `layout` motion, 300 ms, cubic-bezier(0, 0, 0.2, 1), estimated.
-- With reduced motion, cards move at once, the dialog opens at once and loading lines remain still.
+- With reduced motion, cards move at once, the dialog opens at once, and loading lines and skeleton bars remain still.
 
 ## Hard cases
 
