@@ -19,7 +19,7 @@ Contains: status buttons: kit buttons; tab actions: kit menu items.
 
 ## Transitions
 
-- Opening the menu fades its opacity over 120 ms, ease, with 0 ms delay. All values are estimated.
+- Opening the menu runs the kit `open` motion (`sketch-motion-open`): opacity over 120 ms, `cubic-bezier(0.23, 1, 0.32, 1)`, 0 ms delay. All values are estimated.
 - Selection, adding, hiding, and closing change at once. Duration 0 ms and delay 0 ms are estimated.
 
 ## Hard cases
