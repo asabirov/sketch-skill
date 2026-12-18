@@ -56,6 +56,7 @@ The chart and table share one set of sample values. The groups are in the order 
 The remove button of the Compare chip removes each Previous line and its row. The Compare add chip puts them back. The choice of the earlier period is in analytics/compare-period.
 The row names of the table are the key of the chart, so the frame has no second key. With a grouping, the first column has the name of the grouping.
 With a grouping and a comparison, the row of a group and its Previous row have no line between them. The Previous row has a regular weight.
+For a screen reader, the name of a Previous row has its group, such as "North: Previous".
 With no grouping, the thin line for the earlier period is the kit `compare` line. With a grouping, that line is also dashed and has empty points, because 4 to 6 lines run close together.
 A dashed line means a projected value in the kit. This record has no projected value. analytics/time-chart also draws a second series as a dashed line with square points.
 The point shapes are circle, square, triangle and diamond. They are local rules, because the kit draws only round points.
