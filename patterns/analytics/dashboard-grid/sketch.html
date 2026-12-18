@@ -3,9 +3,9 @@
   Best for: a dashboard where each person adds, removes and reorders cards across screen widths.
   Row opens: no rows. The title of a card is a link that opens the detail page of that card.
   A card has one of four kinds: a line chart with the previous period, a list, a breakdown bar or "No data". The library preview of a card shows the same body.
-  In edit mode, the title line of each card ends with 2 icon buttons: settings and remove. A drag, or Alt and an arrow key on the focused card, changes the order. During a drag, a dashed box marks the place where the card lands. With touch or a pen, the title line is the handle, and the card body scrolls the page. The settings button opens a popover next to it, with no dimmed page. The popover shows each size as a picture, and it holds the filters of a line card. The remove button removes its card at once, with no Undo and no toast. A move, a settings change and a library change show a toast, so no status line takes room above the cards.
+  In edit mode, the title line of each card ends with 2 icon buttons: settings and remove. A drag, or Alt and an arrow key on the focused card, changes the order. During a drag, the card lifts with a deeper shadow and a scale of 1.02, and a dashed box marks the place where the card lands. With touch or a pen, the title line is the handle, and the card body scrolls the page. The settings button opens a popover next to it, with no dimmed page. The popover shows each size as a picture, and it holds the filters of a line card. The remove button removes its card at once, with no Undo and no toast. A move, a settings change and a library change show a toast, so no status line takes room above the cards.
   Add cards shows its first 2 groups at once. Each later group loads when the person scrolls near the end, with kit skeleton bars in the place of its cards.
-  Transition values, from transitions.json: cards move into place with the kit layout motion, 300 ms. The settings popover opens with the kit open motion, 120 ms. The loading pulse takes 1000 ms, ease. The sketch holds each library load for 1000 ms.
+  Transition values, from transitions.json: cards move into place with the kit layout motion, 300 ms. The settings popover opens with the kit open motion, 120 ms. A dragged card lifts and drops with the time and the curve of the kit push motion, 120 ms. The loading pulse takes 1000 ms, ease. The sketch holds each library load for 1000 ms.
   No value in this file is a design-system token.
 -->
 <html lang="en">
@@ -57,8 +57,18 @@
 [data-sketch] .cg_edit .cg_title::before {content:"";position:absolute;z-index:-1;inset:-24px -24px -8px}
 [data-sketch] .cg_edit .cg_card > .sketch-outline {filter:drop-shadow(0 2px 3px color-mix(in srgb,var(--sketch-ink) 12%,transparent))}
 [data-sketch] :is(.cg_card,.preview_card) > .sketch-outline path {fill:var(--sketch-page)}
+[data-sketch] .cg_card {--cg-lift:var(--sketch-motion-push-duration) var(--sketch-motion-push-easing);--cg-lift-shadow:drop-shadow(0 8px 12px color-mix(in srgb,var(--sketch-ink) 24%,transparent))}
 [data-sketch] .cg_card.cg_drag {position:fixed;z-index:5;pointer-events:none}
-[data-sketch] .cg_card.cg_drag > .sketch-outline {filter:drop-shadow(0 8px 12px color-mix(in srgb,var(--sketch-ink) 24%,transparent))}
+[data-sketch] .cg_card.cg_drag > .sketch-outline {filter:var(--cg-lift-shadow)}
+@media(prefers-reduced-motion:no-preference){
+[data-sketch] .cg_edit .cg_card {transition:scale var(--cg-lift)}
+[data-sketch] .cg_edit .cg_card > .sketch-outline {transition:filter var(--cg-lift)}
+[data-sketch] .cg_card.cg_drag {scale:1.02}
+[data-sketch] .cg_card.cg_drop {animation:cg_drop var(--cg-lift)}
+[data-sketch] .cg_card.cg_drop > .sketch-outline {animation:cg_drop_shadow var(--cg-lift)}
+}
+@keyframes cg_drop {from {scale:1.02}}
+@keyframes cg_drop_shadow {from {filter:var(--cg-lift-shadow)}}
 [data-sketch] .cg_dragging :is(.cg_card,.empty_slot) {cursor:grabbing}
 [data-sketch] .cg_slot {border:1px dashed var(--sketch-ink);border-radius:var(--sketch-wobble);background:var(--sketch-wash)}
 [data-sketch] .cg_lines {display:grid;gap:6px}
@@ -76,6 +86,7 @@
 [data-sketch] .library_results > section ~ section {margin-top:24px}
 [data-sketch] .preview_grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 [data-sketch] .sketch-icon-button.library_toggle {position:absolute;top:10px;right:10px;border:var(--sketch-stroke) solid var(--sketch-ink);background:none}
+[data-sketch] .sketch-icon-button.library_toggle::after {inset:-7px}
 [data-sketch] .sketch-icon-button.library_toggle[aria-pressed="true"] {background:var(--sketch-ink);color:var(--sketch-page)}
 [data-sketch] .library_toggle span {display:grid}
 [data-sketch] :is(.library_toggle[aria-pressed="true"] [data-off],.library_toggle[aria-pressed="false"] [data-on]) {display:none}
@@ -479,6 +490,7 @@
           const n=st.cards.findIndex(([k])=>k===key), changed=JSON.stringify(before)!==JSON.stringify(st.cards);
           draw_cards();
           const placed=grid.querySelector(`[data-key="${key}"]`);
+          placed.classList.add('cg_drop');
           if(!reduce) sketch.motion(placed,'layout');
           moved=true;placed.focus({preventScroll:true});moved=false;
           if(changed) say(`${title} is now in place ${n+1} of ${st.cards.length}.`,true);

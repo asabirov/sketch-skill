@@ -21,7 +21,7 @@ Related: the template `data/list-card-grid` shows records that people find by pi
 - `phone`: The page narrows to 390 pixels and shows one column. Cards keep their order. Drawn.
 - `loading`: Each card has its title and pulsing lines. The bar shows Loaded, which ends the load and opens `grid`. Opens on: the first load. Drawn.
 - `error`: One sentence says that Home could not load the cards, and a Try again button follows it. Try again opens `loading`. Opens on: a failed load. Drawn.
-- `auto-edit`: The header shows + Card and Done. Each card has a light lift. Its title line ends with 2 icon buttons: settings and remove. One dashed + Card box follows the last card. Opens on: Customize. Done ends edit mode. Drawn.
+- `auto-edit`: The header shows + Card and Done. Each card has a light shadow. Its title line ends with 2 icon buttons: settings and remove. One dashed + Card box follows the last card. Opens on: Customize. Done ends edit mode. Drawn.
 - `card-settings`: A popover with the card title opens next to the settings button of its card. The page is not dimmed. The popover shows 3 sizes as pictures. For a line card, it also shows Period, Region and a Previous period switch. Apply is the first button, at the left, and Cancel follows it. Opens on: the settings button in edit mode. Drawn.
 - `card-resized`: The first card spans the full row. Opens on: Large and Apply in card settings. Drawn.
 - `card-filtered`: The first card shows the values of 4 weeks for the North region. A soft badge names each filter that is not the default. Opens on: a filter and Apply in card settings. Drawn.
@@ -53,8 +53,8 @@ Related: the template `data/list-card-grid` shows records that people find by pi
 - With touch or a pen, drag the title line of a card. The handle is the top of the card, down to 8 px below the title line. A swipe on the rest of the card scrolls the page.
 - The first touch on the body of a card shows a toast: "Drag the title line to move a card."
 - A drag starts after the pointer moves 6 px. A click or a tap does not move a card.
-- During a drag, the card follows the pointer with a deeper shadow. A dashed box with a wash has the size of the card and marks the place where the card lands. The other cards move away from that place.
-- Release puts the card in the marked place and gives it the focus. Escape during a drag puts the card back.
+- When a drag starts, the card lifts: it gets a deeper shadow and grows to a scale of 1.02. The lift is the same for a mouse, touch and a pen. The lifted card follows the pointer. A dashed box with a wash has the size of the card and marks the place where the card lands. The other cards move away from that place.
+- Release puts the card in the marked place and gives it the focus. Escape during a drag puts the card back. In each case, the card drops back to a scale of 1 and to its light shadow.
 - The drag uses pointer events with a pointer capture, not the HTML drag API. One code path serves a mouse, touch and a pen.
 - The title line has `touch-action: none`, and it also cancels each touch move. So a browser that does not apply `touch-action` to this touch does not scroll the page during a drag.
 - Focus a card, then press Alt + Up to move it earlier or Alt + Down to move it later. Focus follows the moved card. The first card cannot move earlier and the last card cannot move later.
@@ -82,6 +82,7 @@ Related: the template `data/list-card-grid` shows records that people find by pi
 - + Card opens Add cards. The library uses three preview columns on wide screens and one column on a phone.
 - Each preview has the same title, info button and body as its dashboard card.
 - A round button shows an outlined circle with a plus for an unselected card. It shows a filled circle with a check for a selected card.
+- The round button is the kit `soft` icon button. Its circle is 32 px wide, and its target is 44 by 44 px. The part of the target outside the circle is invisible.
 - The last line of a preview shows the updated time and a More details link.
 - More details opens `detail` and closes the library. It discards pending selections, as Cancel does.
 - The library has no search box.
@@ -107,7 +108,8 @@ Related: the template `data/list-card-grid` shows records that people find by pi
 - `add-loading`: The skeleton bars and their frames pulse with opacity over 1000 ms, ease, estimated.
 - A toast shows and hides in 0 ms, estimated.
 - During a drag, the card follows the pointer, and each card that gives its place moves with the kit `layout` motion. On release, the card settles with the kit `layout` motion, 300 ms, cubic-bezier(0, 0, 0.2, 1), estimated.
-- With reduced motion, cards move at once, the popover opens at once, and loading lines and skeleton bars remain still.
+- The lift of a dragged card takes the time and the curve of the kit `push` motion: scale and shadow, 120 ms, cubic-bezier(0.23, 1, 0.32, 1), estimated. The drop after a release or Escape takes the same time and curve.
+- With reduced motion, cards move at once, the popover opens at once, and loading lines and skeleton bars remain still. A dragged card gets its deeper shadow at once and keeps its size.
 
 ## Hard cases
 
