@@ -5,7 +5,7 @@ Best for: a product with a feature that has several sub pages, where a new custo
 Platforms: all
 Row opens: no rows
 Patterns: none
-Related: `data/empty-state` has the forms of one empty list page, and this pattern joins the empty sub pages of one feature with a list of topics. `onboarding/feature-intro-steps` and `onboarding/feature-intro-benefits` are one intro for one feature. `navigation/sidebar-bookmarks` is the list that the bookmark button beside a title fills. The template `data/empty-with-suggestions` is an empty list with suggested first records. `data/new-item` is the flow that the first topic starts, in its variation live-preview.
+Related: `data/empty-state` has the forms of one empty list page, and this pattern joins the empty sub pages of one feature with a list of topics. `onboarding/feature-intro-steps` and `onboarding/feature-intro-benefits` are one intro for one feature. `navigation/sidebar-shortcuts` is the list that the bookmark button beside a title fills. The template `data/empty-with-suggestions` is an empty list with suggested first records. `data/new-item` is the flow that the first topic starts, in its variation live-preview.
 
 ## States
 
@@ -33,6 +33,6 @@ Related: `data/empty-state` has the forms of one empty list page, and this patte
 - The first topic has one filled button. The other ways to start are light buttons under a line.
 - A locked sub page is honest: it shows what the feature does and says that it needs a subscription, in words.
 - An earlier sketch of this pattern listed 4 topics with a filled mark, had filled add buttons and outlined buttons where the source has light ones, drew the other ways as 2 rows without their glyphs and sentences, and used a button where the source has a link. Its name field used the submit event of a form. The frame that shows a sketch blocks that event, so the button did nothing. This sketch follows the source in each of these points.
-- The owner asked if the patterns are used with care. The earlier record did not name `data/empty-state`, `onboarding/feature-intro-benefits` or `navigation/sidebar-bookmarks`. The "Related" line names them now, and it says what this pattern adds: the list of topics that joins the empty sub pages of one feature.
+- The owner asked if the patterns are used with care. The earlier record did not name `data/empty-state`, `onboarding/feature-intro-benefits` or `navigation/sidebar-shortcuts`. The "Related" line names them now, and it says what this pattern adds: the list of topics that joins the empty sub pages of one feature.
 - Drawn by the agent, with the reason: the 2 topics "Get paid easily" and "Customize invoices" open a dashed box, because the capture did not open them. The picture of the recurring feature is drawn from kit parts and does not react, because it is a picture in the source. The sentences, the names and the points are samples.
 - Left out, because only the source has them: the drawings of sample customers and items, and the name of the paid plan.
