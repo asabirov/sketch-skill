@@ -4,7 +4,7 @@ Captured: 2026-12-01, recorded by an agent.
 Best for: a signed-in product with sections, where a person moves between the sections all day and each page keeps the same frame.
 Platforms: all
 Row opens: no rows. The frame holds links to pages, and it holds no records.
-Patterns: communication/assistant; navigation/account-menu; navigation/product-switcher; navigation/side-list; navigation/sidebar-bookmarks; navigation/top-bar
+Patterns: communication/assistant; navigation/account-menu; navigation/product-switcher; navigation/side-list; navigation/sidebar-shortcuts; navigation/top-bar
 Related: `layouts/focus-page` is the page of one task, which leaves this frame. `settings/settings` is the page that the frame opens for the settings.
 
 ## Slots

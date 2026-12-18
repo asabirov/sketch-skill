@@ -151,7 +151,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`navigation/global-search`](../patterns/navigation/global-search/) | a business tool with many kinds of record, where a person goes from any screen to a page or a record by its name, without the menus. | all |
 | [`navigation/product-switcher`](../patterns/navigation/product-switcher/) | a suite of 2 to 4 products under one sign-in, where a person changes the product many times a day and the frame stays the same. | all |
 | [`navigation/side-list`](../patterns/navigation/side-list/) | a signed-in product where a person moves between sections, child pages and groups from a list at the side of the frame. | all |
-| [`navigation/sidebar-bookmarks`](../patterns/navigation/sidebar-bookmarks/) | a tool with many pages and records, where each person keeps the few pages of their own day one click away in the side list. | all |
+| [`navigation/sidebar-shortcuts`](../patterns/navigation/sidebar-shortcuts/) | a tool with many pages, where each person keeps frequently used pages one click away. | all |
 | [`navigation/site-directory-footer`](../patterns/navigation/site-directory-footer/) | a visitor at the end of a page of a large public site finds each main page of the site in one place. | web |
 | [`navigation/site-mega-menu`](../patterns/navigation/site-mega-menu/) | a visitor of a large public site finds a product, a use case, a resource or a company page from the header. | web |
 | [`navigation/swipe-back`](../patterns/navigation/swipe-back/) | a phone app where a person goes into a record and comes back with one thumb, without a reach to the top of the screen. | mobile app |

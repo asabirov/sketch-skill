@@ -9,9 +9,10 @@
   .shortcut_heading h2, .shortcut_group p { margin:0; }
   .shortcut_group { display:grid; gap:8px; }
   .shortcut_row { display:flex; align-items:center; gap:12px; min-height:44px; }
-  .shortcut_row > .sketch-icon { flex:none; width:20px; height:20px; }
-  .shortcut_link { display:flex; align-items:center; min-height:44px; flex:1; min-width:0; overflow-wrap:anywhere; text-decoration:none; }
+  .shortcut_link > .sketch-icon { flex:none; width:20px; height:20px; }
+  .shortcut_link { display:flex; align-items:center; gap:12px; min-height:44px; flex:1; min-width:0; overflow-wrap:anywhere; text-decoration:none; }
   .shortcut_link:hover { text-decoration:underline; }
+  .shortcut_status { min-height:1.5em; }
   @media (min-width:1000px) {
     .shortcut_shell { grid-template-columns:minmax(0,1fr) minmax(0,3fr); align-content:stretch; }
     .shortcut_side { order:0; border-top:0; border-right:1px solid var(--sketch-wash); }
@@ -64,17 +65,18 @@ function finish_render(section) {
  if(focus_request){section.querySelector(focus_request)?.focus();focus_request='';}
 }
 function page_content(extra='') {
- return '<main class="sketch-main"><div class="shortcut_page_title"><h1>'+escaped(active_page)+'</h1>'+extra+'</div><div class="sketch-placeholder" style="min-height:240px">Page content</div><p role="status">'+escaped(status_message)+'</p></main>';
+ return '<main class="sketch-main"><div class="shortcut_page_title"><h1>'+escaped(active_page)+'</h1>'+extra+'</div><div class="sketch-placeholder" style="min-height:240px">Page content</div><p class="shortcut_status" role="status">'+escaped(status_message)+'</p></main>';
 }
 function open_page(link) {
- active_page=link.dataset.page;status_message='Page opened (sample)';render();
+ active_page=link.dataset.page;status_message='Page opened (sample)';focus_request='[data-page="'+link.dataset.page+'"]';render();
 }
 addEventListener('hashchange',()=>{if(!internal_change)seed();internal_change=false;render();});
 
-let saved=initial_items(), draft=copy(saved);
+let saved=initial_items(), draft=copy(saved), added_count=0, editor_top=null;
+const page_saved = () => saved.some(item=>item.title===active_page);
 const editing = () => current_id().startsWith('editor');
 function seed() {
- saved=initial_items();draft=copy(saved);
+ saved=initial_items();draft=copy(saved);active_page='Workspace summary';status_message='';editor_top=null;
  if(current_id()==='added')saved.push({id:'current',title:'Workspace summary'});
  if(current_id()==='empty')saved=[];
  if(current_id()==='editor-reordered'){draft.reverse();}
@@ -85,35 +87,42 @@ function editor_rows() {
 }
 function render() {
  const section=start_render();
- const rows=saved.map(item=>'<div class="shortcut_row">'+icon('pin')+'<a class="shortcut_link" data-page="'+escaped(item.title)+'" href="#'+current_id()+'">'+escaped(item.title)+'</a></div>').join('');
- const added=saved.some(item=>item.id==='current');
+ const rows=saved.map(item=>'<div class="shortcut_row"><a class="shortcut_link" data-page="'+escaped(item.title)+'" href="#'+current_id()+'">'+icon('pin')+escaped(item.title)+'</a></div>').join('');
+ const added=page_saved();
  section.innerHTML='<aside class="shortcut_side" aria-label="Side list"><div class="shortcut_heading"><h2>Shortcuts</h2><button class="sketch-icon-button" data-editor aria-label="Edit shortcuts" title="Edit shortcuts">'+kit_icon('more')+'</button></div><nav class="shortcut_group" aria-label="Shortcuts">'+(rows||'<p>No shortcuts. Add a page from its title.</p>')+'</nav></aside>'+page_content('<button class="sketch-icon-button" data-add aria-label="'+(added?'Remove shortcut':'Add shortcut')+'" aria-pressed="'+added+'">'+icon('pin')+'</button>');
  if(editing()) {
   section.insertAdjacentHTML('beforeend','<dialog data-open class="sketch-dialog shortcut_editor" aria-labelledby="editor-title"><h2 id="editor-title">Edit shortcuts</h2><div class="editor_rows">'+editor_rows()+'</div><div class="editor_footer"><button class="sketch-button" data-done>Done</button></div></dialog>');
-  section.querySelector('dialog').addEventListener('cancel',event=>{event.preventDefault();draft=copy(saved);go(saved.length?'list':'empty','[data-editor]');});
+  const editor=section.querySelector('dialog'), discard=()=>{draft=copy(saved);go(saved.length?'list':'empty','[data-editor]');};
+  if(editor_top!==null)editor.style.marginTop=editor_top+'px';
+  editor.addEventListener('cancel',event=>{event.preventDefault();discard();});
+  editor.addEventListener('close',()=>{if(editor.isConnected)discard();});
  }
  finish_render(section);
 }
 document.addEventListener('click',event=>{
  const control=event.target.closest('button,a');if(!control)return;
+ editor_top=control.closest('dialog')?.getBoundingClientRect().top??null;
  if(control.hasAttribute('data-editor')){draft=copy(saved);go(draft.length?'editor':'editor-empty');}
  if(control.hasAttribute('data-done')){
   saved=copy(draft);
   status_message='Shortcuts updated (sample)';go(saved.length?'list':'empty','[data-editor]');
  }
  if(control.hasAttribute('data-move')){
-  const index=draft.findIndex(item=>item.id===control.dataset.move), target=index+Number(control.dataset.direction);
+  const direction=Number(control.dataset.direction), index=draft.findIndex(item=>item.id===control.dataset.move), target=index+direction;
   if(target<0||target>=draft.length)return;
   [draft[index],draft[target]]=[draft[target],draft[index]];
-  go('editor-reordered','[data-row="'+control.dataset.move+'"] button:not([disabled])');
+  const at_end=target+direction<0||target+direction>=draft.length;
+  go('editor-reordered','[data-row="'+control.dataset.move+'"] [data-direction="'+(at_end?-direction:direction)+'"]');
  }
  if(control.hasAttribute('data-remove')){
+  const index=draft.findIndex(item=>item.id===control.dataset.remove);
   draft=draft.filter(item=>item.id!==control.dataset.remove);
-  go(draft.length?'editor':'editor-empty',draft.length?'dialog button:not([disabled])':'[data-done]');
+  const next=draft[Math.min(index,draft.length-1)];
+  go(draft.length?'editor':'editor-empty',next?'[data-remove="'+next.id+'"]':'[data-done]');
  }
  if(control.hasAttribute('data-add')){
-  const added=saved.some(item=>item.id==='current');
-  saved=added?saved.filter(item=>item.id!=='current'):[...saved,{id:'current',title:active_page}];
+  const added=page_saved();
+  saved=added?saved.filter(item=>item.title!==active_page):[...saved,{id:'added-'+(added_count++),title:active_page}];
   go(added?(saved.length?'list':'empty'):'added','[data-add]');
  }
  if(control.hasAttribute('data-page')){event.preventDefault();open_page(control);}

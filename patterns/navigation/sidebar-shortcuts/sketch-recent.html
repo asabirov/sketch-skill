@@ -10,9 +10,10 @@
   .shortcut_groups { display:grid; gap:24px; }
   .shortcut_group { display:grid; gap:8px; }
   .shortcut_row { display:flex; align-items:center; gap:12px; min-height:44px; }
-  .shortcut_row > .sketch-icon { flex:none; width:20px; height:20px; }
-  .shortcut_link { display:flex; align-items:center; min-height:44px; flex:1; min-width:0; overflow-wrap:anywhere; text-decoration:none; }
+  .shortcut_link > .sketch-icon { flex:none; width:20px; height:20px; }
+  .shortcut_link { display:flex; align-items:center; gap:12px; min-height:44px; flex:1; min-width:0; overflow-wrap:anywhere; text-decoration:none; }
   .shortcut_link:hover { text-decoration:underline; }
+  .shortcut_status { min-height:1.5em; }
   @media (min-width:1000px) {
     .shortcut_shell { grid-template-columns:minmax(0,1fr) minmax(0,3fr); align-content:stretch; }
     .shortcut_side { order:0; border-top:0; border-right:1px solid var(--sketch-wash); }
@@ -52,26 +53,26 @@ function finish_render(section) {
  if(focus_request){section.querySelector(focus_request)?.focus();focus_request='';}
 }
 function page_content() {
- return '<main class="sketch-main"><div class="shortcut_heading"><h1>'+escaped(active_page)+'</h1></div><div class="sketch-placeholder" style="min-height:240px">Page content</div><p role="status">'+escaped(status_message)+'</p></main>';
+ return '<main class="sketch-main"><div class="shortcut_heading"><h1>'+escaped(active_page)+'</h1></div><div class="sketch-placeholder" style="min-height:240px">Page content</div><p class="shortcut_status" role="status">'+escaped(status_message)+'</p></main>';
 }
 function open_page(link) {
- active_page=link.dataset.page;status_message='Page opened (sample)';render();
+ active_page=link.dataset.page;status_message='Page opened (sample)';focus_request='[data-page="'+link.dataset.page+'"]';render();
 }
 addEventListener('hashchange',()=>{if(!internal_change)seed();internal_change=false;render();});
 
 let recent=initial_items(), pinned=[];
 function seed() {
- recent=initial_items();pinned=[];
+ recent=initial_items();pinned=[];active_page='Workspace summary';status_message='';
  if(current_id()==='recent-pinned-list')pinned=recent.splice(0,1);
  if(current_id()==='recent-removed')recent.shift();
  if(current_id()==='recent-empty')recent=[];
 }
 function row(item,is_pinned) {
- return '<div class="shortcut_row" data-row="'+item.id+'">'+icon(is_pinned?'pin':'clock')+'<a class="shortcut_link" data-page="'+escaped(item.title)+'" href="#'+current_id()+'">'+escaped(item.title)+'</a><div class="shortcut_actions"><button class="sketch-icon-button" data-pin="'+item.id+'" aria-label="'+(is_pinned?'Unpin ':'Pin ')+escaped(item.title)+'" title="'+(is_pinned?'Unpin':'Pin')+'">'+icon('pin')+'</button>'+(!is_pinned?'<button class="sketch-icon-button" data-remove="'+item.id+'" aria-label="Remove '+escaped(item.title)+'" title="Remove">'+kit_icon('close')+'</button>':'')+'</div></div>';
+ return '<div class="shortcut_row" data-row="'+item.id+'"><a class="shortcut_link" data-page="'+escaped(item.title)+'" href="#'+current_id()+'">'+icon(is_pinned?'pin':'clock')+escaped(item.title)+'</a><div class="shortcut_actions"><button class="sketch-icon-button" data-pin="'+item.id+'" aria-label="'+(is_pinned?'Unpin ':'Pin ')+escaped(item.title)+'" title="'+(is_pinned?'Unpin':'Pin')+'">'+icon('pin')+'</button>'+(!is_pinned?'<button class="sketch-icon-button" data-remove="'+item.id+'" aria-label="Remove '+escaped(item.title)+'" title="Remove">'+kit_icon('close')+'</button>':'')+'</div></div>';
 }
 function render() {
  const section=start_render();
- section.innerHTML='<aside class="shortcut_side" aria-label="Side list"><div class="shortcut_heading"><h2>Shortcuts</h2></div><nav class="shortcut_groups" aria-label="Shortcuts">'+(pinned.length?'<div class="shortcut_group"><h3>Pinned</h3>'+pinned.map(item=>row(item,true)).join('')+'</div>':'')+'<div class="shortcut_group"><h3>Recent</h3>'+(recent.length?recent.map(item=>row(item,false)).join(''):'<p>No recent pages. Pages you visit will appear here.</p>')+'</div></nav></aside>'+page_content();
+ section.innerHTML='<aside class="shortcut_side" aria-label="Side list"><div class="shortcut_heading"><h2>Shortcuts</h2></div><nav class="shortcut_groups" aria-label="Shortcuts">'+(pinned.length?'<div class="shortcut_group"><h3>Pinned</h3>'+pinned.map(item=>row(item,true)).join('')+'</div>':'')+'<div class="shortcut_group"><h3 tabindex="-1">Recent</h3>'+(recent.length?recent.map(item=>row(item,false)).join(''):'<p>No recent pages. Pages you visit will appear here.</p>')+'</div></nav></aside>'+page_content();
  finish_render(section);
 }
 document.addEventListener('click',event=>{
@@ -84,9 +85,11 @@ document.addEventListener('click',event=>{
   go(pinned.length?'recent-pinned-list':'recent-list','[data-pin="'+id+'"]');
  }
  if(control.hasAttribute('data-remove')){
+  const index=recent.findIndex(item=>item.id===control.dataset.remove);
   recent=recent.filter(item=>item.id!==control.dataset.remove);
+  const next=recent[Math.min(index,recent.length-1)];
   status_message='Recent page removed (sample)';
-  go(recent.length?'recent-removed':pinned.length?'recent-pinned-list':'recent-empty','[data-page]');
+  go(recent.length?'recent-removed':pinned.length?'recent-pinned-list':'recent-empty',next?'[data-row="'+next.id+'"] [data-page]':'h3[tabindex]');
  }
  if(control.hasAttribute('data-page')){event.preventDefault();open_page(control);}
 });
