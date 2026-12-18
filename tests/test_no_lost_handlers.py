@@ -76,6 +76,8 @@ INTENTIONAL_LOSSES = {
     ("library/data/catalog", "input"): "the owner removed the variation with-sets of data/catalog in round rev_3147baa5b5ae",
     ("library/data/catalog", "keydown"): "the owner removed the variation with-sets of data/catalog in round rev_3147baa5b5ae",
     ("library/communication/voice-message", "[data-rewind]"): "the owner removed the rewind button in rev_8b8c32be5ec2",
+    ("library/navigation/sidebar-shortcuts", "[data-go]"): "sidebar-bookmarks became sidebar-shortcuts in issue #149",
+    ("library/navigation/sidebar-shortcuts", "keydown"): "sidebar-bookmarks became sidebar-shortcuts in issue #149",
     ("library/settings/notification-settings", ".settings_list [aria-current]"): "the round r10 redraw replaced settings_list with settings_nav",
 }
 

@@ -4,7 +4,7 @@ Captured: 2026-12-02, recorded by an agent from the record of `layouts/app-frame
 Best for: a signed-in product where a person moves between sections, child pages and groups from a list at the side of the frame.
 Platforms: all
 Row opens: on the record's own page. A link of the list opens its page in the main slot of the frame.
-Patterns: navigation/account-menu; navigation/product-switcher; navigation/sidebar-bookmarks
+Patterns: navigation/account-menu; navigation/product-switcher; navigation/sidebar-shortcuts
 Related: `layouts/app-frame` holds this list in its side slot. `navigation/top-bar` is the bar above the page.
 
 ## States
