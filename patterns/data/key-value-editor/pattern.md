@@ -38,7 +38,8 @@ Patterns: none
 - Free pairs are not priced line items. The editor permits zero rows.
 - Save commits the draft locally. Cancel discards it.
 - Empty or duplicate keys show an error. Empty values show an error.
-- In the error state, Save stays off until a field changes. The error message gives the reason.
+- In the error state, Save stays off until a field changes or a removal leaves only valid rows. The error message gives the reason.
+- After a removal, the rows are checked again. If each row that remains is valid, or no row remains, the error message goes and Save is on.
 
 ## Owner layout revision
 
