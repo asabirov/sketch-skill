@@ -48,8 +48,10 @@ Contains: chart: analytics/time-chart (needs current and previous lines); groupi
 - At 390 px, controls wrap and the chart fits the page.
 - The table scrolls inside its own region. Its first column stays fixed.
 - Keyboard focus shows the tooltip as the pointer does. A range of more than 31 periods takes its chart periods out of the tab order, and the keyboard reads the same values in the table.
-- The tooltip stays inside the plot. Near the right edge it goes to the left of the line, and near the lower edge it goes above the pointer.
-- At 390 px, a tooltip of 6 rows is as wide as the plot and covers most of the lines. The line and the dots of the period stay in view.
+- The tooltip never covers the vertical line or a dot of its period.
+- A tooltip that fits beside the line stays inside the plot. Near the right edge it goes to the left of the line, and near the lower edge it goes above the pointer.
+- A tooltip wider than half of the plot has no room beside the line, as at 390 px. It then goes above the plot, at the line, and covers the note and the controls there.
+- If the page has no room above the plot, that tooltip goes below the plot and covers the date labels and the top of the table.
 - The name of a chart period gives a screen reader the same values, so the tooltip is hidden from it. A marked period is a pressed button.
 - A chart period is narrower than 44 px. The table gives the same value, so the period is not the only way to it.
 - A grouping and a comparison together: the point shape names the group, and the line names the period. A group keeps its shape in the chart and in the 2 row names.

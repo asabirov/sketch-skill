@@ -60,6 +60,18 @@ class ChartDataTableBrowserTest(unittest.TestCase):
         self.assertGreaterEqual(tip["y"], plot["y"] - 1)
         self.assertLessEqual(tip["y"] + tip["height"], plot["y"] + plot["height"] + 1)
 
+    def assert_tip_clear_of_the_period(self, section):
+        expect(section.locator(".cdt_tip")).to_be_visible()
+        covered = section.evaluate(
+            """section => {
+                const tip = section.querySelector('.cdt_tip').getBoundingClientRect();
+                const parts = [...section.querySelectorAll('.cdt_over .cdt_point, .cdt_over .cdt_guide')];
+                const covers = box => box.left < tip.right && box.right > tip.left && box.top < tip.bottom && box.bottom > tip.top;
+                return parts.filter(part => covers(part.getBoundingClientRect())).map(part => part.className);
+            }"""
+        )
+        self.assertEqual(covered, [])
+
     def test_a_grouping_and_a_comparison_work_together(self):
         for width in SIZES:
             with self.subTest(width=width):
@@ -113,10 +125,8 @@ class ChartDataTableBrowserTest(unittest.TestCase):
                 expect(section.locator(".cdt_over .cdt_point")).to_have_count(2)
                 expect(section.locator(".cdt_marked")).to_have_count(0)
                 self.assertEqual(self.scroll_left(section), 0)
-                self.assert_tip_in_plot(section)
                 section.locator('[data-period="0"]').hover()
                 expect(tip_rows.nth(0)).to_contain_text("1 Dec 2026")
-                self.assert_tip_in_plot(section)
                 section.locator('thead [data-column="0"]').hover()
                 expect(tip).to_be_hidden()
                 expect(section.locator(".cdt_marked")).to_have_count(0)
@@ -135,11 +145,46 @@ class ChartDataTableBrowserTest(unittest.TestCase):
                 expect(tip_rows.nth(1)).to_contain_text("25 Nov 2026")
                 expect(tip).not_to_contain_text("Birch")
                 expect(section.locator(".cdt_over .cdt_point")).to_have_count(6)
-                self.assert_tip_in_plot(section)
                 section.get_by_role("button", name="Remove the comparison").click()
                 section.locator('[data-period="6"]').hover()
                 expect(tip_rows).to_have_count(4)
                 expect(tip_rows.nth(3)).to_contain_text("Birch")
+
+    def test_the_tooltip_never_covers_a_dot_of_its_period(self):
+        for width in SIZES:
+            for state, dots in (("table", 2), ("grouped", 4), ("group-limit", 6)):
+                with self.subTest(width=width, state=state):
+                    section = self.open(state, width)
+                    page = section.page
+                    plot = section.locator(".sketch-plot")
+                    tip = section.locator(".cdt_tip")
+                    section.locator("[data-row] button").last.focus()
+                    for day in range(12):
+                        page.keyboard.press("Tab")
+                        expect(section.locator(f'[data-period="{day}"]')).to_be_focused()
+                        self.assert_tip_clear_of_the_period(section)
+                    for day in range(12):
+                        section.locator(f'[data-period="{day}"]').hover()
+                        expect(section.locator(".cdt_over .cdt_point")).to_have_count(dots)
+                        for dot in section.locator(".cdt_over .cdt_point").all():
+                            expect(dot).to_be_in_viewport(ratio=1)
+                        self.assert_tip_clear_of_the_period(section)
+                        expect(tip).to_be_in_viewport(ratio=1)
+                        if width == 390:
+                            self.assertLessEqual(tip.bounding_box()["y"] + tip.bounding_box()["height"], plot.bounding_box()["y"])
+                        else:
+                            self.assert_tip_in_plot(section)
+
+    def test_the_tooltip_goes_below_the_plot_when_the_page_has_no_room_above(self):
+        section = self.open("group-limit", 390)
+        page = section.page
+        plot = section.locator(".sketch-plot")
+        tip = section.locator(".cdt_tip")
+        page.set_viewport_size({"width": 390, "height": 420})
+        plot.evaluate("plot => plot.scrollIntoView({block: 'start'})")
+        section.locator('[data-period="6"]').hover()
+        self.assert_tip_clear_of_the_period(section)
+        self.assertGreaterEqual(tip.bounding_box()["y"], plot.bounding_box()["y"] + plot.bounding_box()["height"])
 
     def test_a_click_marks_the_column_and_a_second_click_or_escape_removes_the_mark(self):
         section = self.open("narrow", 390)

@@ -183,12 +183,15 @@
       else if (right > box.scrollLeft + room) box.scrollLeft = right - room;
     }
 
+    // Why: a tooltip wider than half of the plot has no room beside the line at each period. It then goes above the plot, or below it when the page has no room above, so it never covers a dot of the period.
     function place_tip() {
       const tip = $('[data-tip]'), plot = tip.parentElement, gap = 12, x = (st.tip + 0.5) / range.days * plot.clientWidth, y = st.tip_y;
-      const left = x + gap + tip.offsetWidth <= plot.clientWidth ? x + gap : x - gap - tip.offsetWidth;
-      const top = y === null ? 8 : y + gap + tip.offsetHeight <= plot.clientHeight ? y + gap : y - gap - tip.offsetHeight;
-      tip.style.left = `${Math.max(0, Math.min(plot.clientWidth - tip.offsetWidth, left))}px`;
-      tip.style.top = `${Math.max(0, Math.min(plot.clientHeight - tip.offsetHeight, top))}px`;
+      const room = plot.clientWidth, height = plot.clientHeight, wide = tip.offsetWidth, high = tip.offsetHeight, beside = wide + gap <= room / 2;
+      const left = !beside ? x - wide / 2 : x + gap + wide <= room ? x + gap : x - gap - wide;
+      const inside = y === null ? 8 : y + gap + high <= height ? y + gap : y - gap - high;
+      const outside = plot.getBoundingClientRect().top >= high + gap ? -gap - high : height + gap;
+      tip.style.left = `${Math.max(0, Math.min(room - wide, left))}px`;
+      tip.style.top = `${beside ? Math.max(0, Math.min(height - high, inside)) : outside}px`;
     }
 
     // Why: with no y, the tooltip keeps its height on the same period. A null y puts it at the top of the plot.
