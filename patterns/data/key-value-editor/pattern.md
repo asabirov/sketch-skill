@@ -10,8 +10,8 @@ Patterns: none
 ## States
 
 - `empty`: An empty property box at the width of a side column, with an icon-only edit button at the heading. Based on the picture. Opens on: the `empty` hash.
-- `filled`: The saved key and value pairs show with the edit button. Drawn. The source shows no such state. Opens on: the `filled` hash or its control.
-- `editor-open`: A modal has Key inputs, Value text areas, trash buttons, Add another item, Cancel and Save. Drawn. The source shows no such state. Opens on: the `editor-open` hash or its control.
+- `filled`: The saved pairs show with the edit button, each key above its value. Drawn. The source shows no such state. Opens on: the `filled` hash or its control.
+- `editor-open`: A modal has Key inputs, Value inputs, trash buttons, Add another item, Cancel and Save. Drawn. The source shows no such state. Opens on: the `editor-open` hash or its control.
 - `row-added`: An empty third item follows two filled items inside the modal. Drawn. The source shows no such state. Opens on: the `row-added` hash or its control.
 - `row-removed`: One item remains inside the modal after a removal. Drawn. The source shows no such state. Opens on: the `row-removed` hash or its control.
 - `error`: An empty key has a validation error inside the modal. Drawn. The source shows no such state. Opens on: the `error` hash or its control.
@@ -43,7 +43,7 @@ Patterns: none
 ## Owner layout revision
 
 - Edit opens a native modal titled Edit metadata. The closed record remains behind it.
-- Each item has a Key input, a Value text area and a trash button.
+- Each item has a Key input, a Value input and a trash button.
 - Add another item sits at the left. Cancel and Save sit at the right.
 - Escape, Cancel and the close button discard the draft and return focus to Edit.
 - The state formerly called edit is now editor-open.
@@ -51,8 +51,7 @@ Patterns: none
 
 ## Empty editor revision
 
-- Key and Value start at the same 44 px height, with one line of text.
-- Value grows as text wraps and also permits vertical resizing.
+- Key and Value have the same 44 px height, with one line of text.
 - The person can remove every row and save an empty record.
 - Save uses a direct click action, so it also works inside a frame without native form submission.
 - The existing editor states remain Drawn. The new state uses the same estimated entry fade.
@@ -61,5 +60,10 @@ Patterns: none
 
 - The closed block is 320 px wide in each state, as in a side column. The modal keeps its own width.
 - The edit control is an icon-only button at the heading. It is a kit secondary button with the edit glyph and the accessible name Edit metadata. Its outline ends on the right edge of the block.
-- In the narrow block, a key takes 40% of the width at most. A long key and a long value wrap, each in its own column.
 - Not drawn: the side column and the content next to it. They belong to the whole page.
+
+## Owner fix round
+
+- Value is a one-line input, the same as Key. It has no scroll bar and no resize handle. A long value scrolls inside its field.
+- In the closed block, each key is a bold line above its value. The earlier rows had a muted key and its value on one line.
+- Pairs are 20 px apart. A long key and a long value wrap over the full width of the block.
