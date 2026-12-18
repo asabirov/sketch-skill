@@ -52,7 +52,7 @@ Patterns: none
 
 ## Frame interaction revision
 
-- Add note, Cmd+Enter and Ctrl+Enter call the same save action without native form submission.
+- Add note, Command and Enter, and Ctrl and Enter call the same save action without native form submission.
 - A saved note becomes the newest entry. The field empties and closes. Earlier entries remain.
 - Each note has the title Note. The author line (optional) appears as quiet text below it.
 - Edit changes the selected note. Delete removes only the selected note.
@@ -70,3 +70,9 @@ Patterns: none
 - A hotkey in a button is small monospace text after the words of the button. It is 12 px, in the monospace font of the browser.
 - The hotkey of Add note reads ⌘ Enter. The hotkey of Cancel reads Esc. The earlier text had the font of the button, at 11 px, and read Cmd+Enter.
 - The hotkey style is a local rule of this record and a candidate for a kit part.
+
+## Owner fix round 2
+
+- Each hotkey follows the rule of the page feedback record: a `kbd` element with 12 px monospace text, 8 px after the words of its button.
+- On an Apple device, the hotkey of Add note reads ⌘ Enter. On each other device, it reads Ctrl Enter.
+- Each button names its hotkey for assistive technology with `aria-keyshortcuts`. The `kbd` text is hidden from assistive technology.
