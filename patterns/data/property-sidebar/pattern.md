@@ -10,6 +10,7 @@ Patterns: none
 ## States
 
 - `properties`: A property column beside a plain main-content box. Based on the picture. Opens on: the `properties` hash.
+- `calm`: The same properties with fewer marks, quieter labels and more space between the groups. Drawn. The source shows no such state. Opens on: the `calm` hash.
 - `narrow`: The property column follows the main-content box. Drawn. The source shows no such state. Opens on: the `narrow` hash or its control.
 - `copied`: The selected copy glyph changes to a check glyph without visible text. Drawn. The source shows no such state. Opens on: the `copied` hash or its control.
 - `full-time`: The Due date shows its full time in a kit tooltip. Drawn from the dotted underline in the picture. Opens on: the `full-time` hash. The pointer or the focus on the date opens the same tooltip in each state.
@@ -76,3 +77,15 @@ Patterns: none
 ## Owner fix round
 
 - No part changed. The owner keeps the inline Edit control of Description and the glyph before the Delivery value.
+
+## Owner fix round 2
+
+- The state `calm` is a variant of `properties`. The state `properties` did not change.
+- Each label is 13 px in the muted ink, with a regular weight. The label in `properties` is 14 px and bold.
+- The groups are 48 px apart, and each heading is 16 px above its facts. The gaps in `properties` are 32 px and 12 px.
+- Status has no About statuses link, and Due has no View schedule link. Each fact is a label and one line.
+- The Group heading has the same inline Edit control as Description. The boxed button is gone.
+- On a device with a pointer, a copy button shows only while the pointer is on its fact or the keyboard focus is on the button. On a touch device, each copy button shows always.
+- The check glyph of the copy feedback shows always.
+- When the copy feedback ends, the keyboard focus returns to the copy button. This applies to each state.
+- Description keeps its inline Edit control, and Delivery keeps its glyph.
