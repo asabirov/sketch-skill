@@ -1,0 +1,89 @@
+<!doctype html>
+<!-- Best for: People narrow a long list to one status with one click.
+Row opens: no rows. Transitions: sketch-motion-open 120 ms, cubic-bezier(0.23, 1, 0.32, 1), delay 0 ms, estimated.
+No sketch value is a design-system token. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Filter tabs</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+.line {display:flex;align-items:center;gap:8px;min-width:0}
+.grow {flex:1;min-width:0}
+
+.tab-box {min-width:0}
+.tab-strip {display:flex;gap:8px;flex:0 1 auto;min-width:0;overflow:clip}
+[data-more] {flex:none}
+.tab {flex:none;white-space:nowrap}
+.tab[aria-pressed="true"] {box-shadow:inset 0 0 0 1.5px var(--sketch-ink);font-weight:600}
+.result {padding:16px 0}
+[data-sketch] .popup {width:max-content;min-width:0;max-width:calc(100vw - 32px)}
+.menu-empty {display:flex;align-items:center;min-height:44px;padding:8px 12px;color:var(--sketch-muted)}
+.menu-divider {border-top:1px solid var(--sketch-ink);margin:8px 0}
+[data-sketch] .add-tab {justify-content:space-between;gap:24px}
+</style></head><body data-sketch>
+<section data-state="selected" hidden></section>
+<section data-state="menu-open" hidden></section>
+<section data-state="hidden-tabs" hidden></section>
+<section data-state="tab-added" hidden></section>
+<section data-state="all-shown" hidden></section>
+<section data-state="narrow" hidden></section>
+<script src="../../../assets/sketch.js"></script>
+<script>
+const names = ['All','Ready','In review','Paused','Archived','Draft'];
+const records = [['Outline','Ready'],['Schedule','In review'],['Checklist','Ready'],['Draft notes','Draft'],['Guide','Paused'],['Archive notes','Archived']];
+let selected = 'All', hidden_tabs = new Set(), menu_open = false, tab_order = [...names];
+const current = () => document.querySelector(`[data-state="${location.hash.slice(1) || 'selected'}"]`) || document.querySelector('[data-state]');
+function draw() {
+ const section=current();
+ section.innerHTML=`<main class="sketch-main"><h1>Review records</h1><div class="tab-box"><div class="line"><div class="tab-strip" role="group" aria-label="Status">${tab_order.filter(name=>!hidden_tabs.has(name)).map(name=>`<button class="sketch-button secondary tab" data-select="${name}" aria-pressed="${selected===name}">${name}</button>`).join('')}</div><button class="sketch-button secondary" data-more aria-haspopup="menu" aria-label="More tabs" aria-expanded="${menu_open}"><i data-icon="more"></i></button></div>
+ ${menu_open?'<div class="popup sketch-menu sketch-motion-open" role="menu" aria-label="Filter tabs"></div>':''}</div>
+ <div class="sketch-stack" aria-live="polite"><h2 tabindex="-1">${selected} records</h2><ul class="sketch-list">${records.filter(row=>selected==='All'||row[1]===selected).map(row=>`<li class="line result"><span class="grow">${row[0]}</span><span>${row[1]}</span></li>`).join('')}</ul></div></main>`;
+ initSketch();fit_tabs();
+}
+function fit_tabs() {
+ const section=current(), strip=section.querySelector('.tab-strip'); if(!strip)return;
+ const available=strip.parentElement.clientWidth-strip.nextElementSibling.getBoundingClientRect().width-8;
+ const buttons=[...strip.querySelectorAll('button')];
+ buttons.forEach(button=>button.hidden=false);
+ const active=buttons.find(button=>button.dataset.select===selected);
+ let used=active.getBoundingClientRect().width;
+ buttons.filter(button=>button!==active).forEach(button=>{
+  const width=button.getBoundingClientRect().width;
+  button.hidden=used+8+width>available;
+  if(!button.hidden)used+=width+8;
+ });
+ const shown=new Set(buttons.filter(button=>!button.hidden).map(button=>button.dataset.select));
+ const popup=section.querySelector('.popup');
+ if(popup){
+  const missing=names.filter(name=>!shown.has(name));
+  popup.innerHTML=`${missing.length?missing.map(name=>`<button class="sketch-menu-item add-tab" data-add="${name}" aria-label="Add ${name}"><span>${name}</span><span>Add</span></button>`).join(''):'<div class="menu-empty" role="none">All tabs are shown</div>'}<div class="menu-divider" role="separator"></div><button class="sketch-menu-item" data-hide ${buttons.length===1?'disabled':''}>Hide the ${selected} tab</button>`;
+ }
+ initSketch();place_popover();
+}
+function start() {
+ const id=location.hash.slice(1);
+ selected='All';hidden_tabs=new Set(id==='menu-open'?['Paused']:id==='hidden-tabs'?['Ready']:[]);
+ tab_order=id==='tab-added'?['Paused',...names.filter(name=>name!=='Paused')]:[...names];
+ menu_open=['menu-open','hidden-tabs','all-shown','narrow'].includes(id);draw();
+}
+function place_popover() {
+ const popup=current().querySelector('.popup');if(!popup)return;popup.hidden=false;
+ const trigger=current().querySelector('[data-more]').getBoundingClientRect();
+ popup.style.left=Math.max(16,Math.min(trigger.right-popup.offsetWidth,innerWidth-popup.offsetWidth-16))+'px';
+ popup.style.top=(trigger.bottom+8)+'px';
+}
+document.addEventListener('click',event=>{
+ const button=event.target.closest('button');
+ if(button?.hasAttribute('data-select')){selected=button.dataset.select;menu_open=false;draw();current().querySelector('h2').focus();}
+ else if(button?.hasAttribute('data-more')){menu_open=!menu_open;draw();if(menu_open)current().querySelector('.popup button:not(:disabled)')?.focus();}
+ else if(button?.hasAttribute('data-add')){
+  const name=button.dataset.add;hidden_tabs.delete(name);tab_order=[name,...tab_order.filter(tab=>tab!==name)];
+  menu_open=false;draw();current().querySelector('.tab').focus();
+ }
+ else if(button?.hasAttribute('data-hide')&&!button.disabled){
+  hidden_tabs.add(selected);selected=tab_order.find(name=>!hidden_tabs.has(name));
+  draw();current().querySelector('.popup button:not(:disabled)').focus();
+ }
+ else if(menu_open&&!event.target.closest('.popup')){menu_open=false;draw();}
+});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&menu_open){menu_open=false;draw();current().querySelector('[data-more]').focus();}});
+addEventListener('resize',fit_tabs);addEventListener('scroll',place_popover,true);addEventListener('hashchange',start);start();
+</script></body></html>
