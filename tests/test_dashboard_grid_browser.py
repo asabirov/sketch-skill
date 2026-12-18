@@ -111,6 +111,21 @@ class DashboardGridBrowserTest(unittest.TestCase):
                 self.assertLessEqual(box["y"] + box["height"], SIZES[width])
                 self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
 
+    def test_apply_is_the_first_button_at_the_left_of_each_dialog(self):
+        for state, name in (("card-settings", "Key number settings"), ("add-dialog", "Add cards")):
+            for width in SIZES:
+                with self.subTest(state=state, width=width):
+                    page = self.open(state, width)
+                    dialog = page.get_by_role("dialog", name=name)
+                    expect(dialog).to_be_visible()
+                    apply = dialog.get_by_role("button", name="Apply").bounding_box()
+                    cancel = dialog.get_by_role("button", name="Cancel").bounding_box()
+                    title = dialog.get_by_role("heading", level=2).bounding_box()
+                    self.assertAlmostEqual(apply["x"], title["x"], delta=4)
+                    self.assertAlmostEqual(apply["y"], cancel["y"], delta=4)
+                    self.assertGreater(cancel["x"], apply["x"] + apply["width"])
+                    self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+
     def test_the_settings_dialog_changes_the_size_and_the_filters_of_a_card(self):
         page = self.open("auto-edit", 1280)
         section = page.locator('section[data-state="auto-edit"]')

@@ -22,11 +22,11 @@ Related: the template `data/list-card-grid` shows records that people find by pi
 - `loading`: Each card has its title and pulsing lines. The bar shows Loaded, which ends the load and opens `grid`. Opens on: the first load. Drawn.
 - `error`: One sentence says that Home could not load the cards, and a Try again button follows it. Try again opens `loading`. Opens on: a failed load. Drawn.
 - `auto-edit`: The header shows + Card and Done. Each card has a light lift. Its title line ends with 2 icon buttons: settings and remove. One dashed + Card box follows the last card. Opens on: Customize. Done ends edit mode. Drawn.
-- `card-settings`: A dialog with the card title shows 3 sizes as pictures. For a line card, it also shows Period, Region and a Previous period switch. Cancel and Apply are at the right. Opens on: the settings button in edit mode. Drawn.
+- `card-settings`: A dialog with the card title shows 3 sizes as pictures. For a line card, it also shows Period, Region and a Previous period switch. Apply is the first button, at the left, and Cancel follows it. Opens on: the settings button in edit mode. Drawn.
 - `card-resized`: The first card spans the full row. Opens on: Large and Apply in card settings. Drawn.
 - `card-filtered`: The first card shows the values of 4 weeks for the North region. A soft badge names each filter that is not the default. Opens on: a filter and Apply in card settings. Drawn.
 - `card-removed`: The Progress card is gone, and the next cards took its place. No toast shows. Opens on: the remove button of a card. Drawn.
-- `add-dialog`: Add cards shows grouped previews, round selection buttons, Cancel and Apply. Each preview shows the body of its card kind, the updated time and a More details link. The first 2 groups show at once. Opens on: + Card. Drawn.
+- `add-dialog`: Add cards shows grouped previews and round selection buttons. Apply is the first button, at the left, and Cancel follows it. Each preview shows the body of its card kind, the updated time and a More details link. The first 2 groups show at once. Opens on: + Card. Drawn.
 - `add-loading`: The library is near the end of its loaded cards. Skeleton bars in 3 card frames hold the place of the next group. This state holds the load. Opens on: a scroll near the end of the library. Drawn.
 - `card-added`: The added card has a filled circle with a check in the library. Further selection changes wait for Apply. Drawn.
 - `auto-done`: Done ends edit mode and keeps the added card. No question appears on leave. Drawn.
@@ -65,6 +65,7 @@ Related: the template `data/list-card-grid` shows records that people find by pi
 - The settings button opens a dialog. The dialog title is the card title.
 - Each size is a picture of 4 columns with 1, 2 or 4 columns filled, above its name. Small spans one column, Medium spans two and Large spans four, limited by available columns.
 - A line card (optional) has 3 filters in the dialog: Period, Region and a Previous period switch. The other card kinds show only the sizes.
+- In each dialog, Apply is the first button of the last row, at the left. Cancel follows it. Card settings and Add cards have the same order.
 - Apply saves the size and the filters at once and closes the dialog. Cancel, Escape and a click outside the dialog discard them.
 - A filter that is not the default shows as a soft badge above the card value.
 - The 2 icon buttons appear on every card in edit mode. The original record also limited card settings to edit mode.
