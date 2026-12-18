@@ -6,6 +6,7 @@ Platforms: all
 Row opens: no rows.
 Layer: part
 Patterns: none
+Related: `data/table-view-menus` has a Display settings button that can open this panel. `data/sort-heads` sorts by a click on a column head.
 
 ## States
 
