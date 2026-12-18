@@ -77,15 +77,18 @@ class DashboardGridBrowserTest(unittest.TestCase):
         grid = section.locator("[data-grid]").bounding_box()
         self.assertAlmostEqual(card.bounding_box()["width"], grid["width"], delta=1)
 
-    def test_the_remove_button_removes_a_card_and_undo_puts_it_back(self):
+    def test_the_remove_button_removes_a_card_at_once_with_no_undo_and_no_toast(self):
         page = self.open("auto-edit", 820)
         section = page.locator('section[data-state="auto-edit"]')
         section.get_by_role("button", name="Remove Progress").click()
         expect(section.get_by_role("group", name="Progress", exact=False)).to_have_count(0)
         expect(section.get_by_role("group", name="Chart, place 3 of 5")).to_be_visible()
-        section.get_by_role("button", name="Undo").click()
-        expect(section.get_by_role("group", name="Progress, place 3 of 6")).to_be_visible()
-        expect(section.get_by_role("button", name="Remove Progress")).to_be_focused()
+        expect(section.get_by_role("button", name="Remove Chart")).to_be_focused()
+        expect(section.get_by_role("button", name="Undo")).to_have_count(0)
+        expect(section.get_by_role("status")).to_have_text("Progress removed. Saved (sample).")
+        toast = section.locator("[data-toast]").bounding_box()
+        self.assertLessEqual(toast["width"], 1)
+        self.assertLessEqual(toast["height"], 1)
 
     def test_the_title_line_of_a_card_ends_with_settings_and_remove(self):
         for width in SIZES:
@@ -137,8 +140,9 @@ class DashboardGridBrowserTest(unittest.TestCase):
                 grid = section.locator("[data-grid]")
                 top = grid.bounding_box()["y"]
                 self.assertAlmostEqual(top - head["y"] - head["height"], 24, delta=1)
-                section.get_by_role("button", name="Remove Progress").click()
-                expect(section.get_by_role("status")).to_have_text("Progress removed. Saved (sample).")
+                section.get_by_role("button", name="Settings for Progress").click()
+                page.get_by_role("dialog", name="Progress settings").get_by_role("button", name="Apply").click()
+                expect(section.get_by_role("status")).to_have_text("Progress updated. Saved (sample).")
                 self.assertAlmostEqual(grid.bounding_box()["y"], top, delta=1)
                 toast = section.locator("[data-toast]").bounding_box()
                 self.assertGreaterEqual(toast["x"], 0)

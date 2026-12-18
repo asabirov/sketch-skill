@@ -3,7 +3,7 @@
   Best for: a dashboard where each person adds, removes and reorders cards across screen widths.
   Row opens: no rows. The title of a card is a link that opens the detail page of that card.
   A card has one of four kinds: a line chart with the previous period, a list, a breakdown bar or "No data". The library preview of a card shows the same body.
-  In edit mode, the title line of each card ends with 2 icon buttons: settings and remove. A drag, or Alt and an arrow key on the focused card, changes the order. The settings dialog shows each size as a picture, and it holds the filters of a line card. Each change shows a toast, so no status line takes room above the cards.
+  In edit mode, the title line of each card ends with 2 icon buttons: settings and remove. A drag, or Alt and an arrow key on the focused card, changes the order. The settings dialog shows each size as a picture, and it holds the filters of a line card. The remove button removes its card at once, with no Undo and no toast. A move, a settings change and a library change show a toast, so no status line takes room above the cards.
   Add cards shows its first 2 groups at once. Each later group loads when the person scrolls near the end, with kit skeleton bars in the place of its cards.
   Transition values, from transitions.json: cards move into place with the kit layout motion, 300 ms. The settings dialog opens with the kit dialog motion, 200 ms. The loading pulse takes 1000 ms, ease. The sketch holds each library load for 1000 ms.
   No value in this file is a design-system token.
@@ -49,6 +49,7 @@
 [data-sketch] .cg_span .cg_on {background:var(--sketch-ink)}
 [data-sketch] .cg_fields {display:grid;gap:12px}
 [data-sketch] .cg_toast {width:max-content}
+[data-sketch] .cg_toast.cg_sr {width:1px;min-width:0;padding:0}
 @media(min-width:600px){[data-sketch] .cg_fields {grid-template-columns:repeat(2,minmax(0,1fr))}}
 [data-sketch] .cg_edit .cg_card {cursor:grab;touch-action:none;user-select:none}
 [data-sketch] .cg_edit .cg_card > .sketch-outline {filter:drop-shadow(0 2px 3px color-mix(in srgb,var(--sketch-ink) 12%,transparent))}
@@ -173,23 +174,18 @@
 
     const add_html = '<i data-icon="plus"></i><span class="cg_sr">Add</span>Card';
     let toast_timer;
-    function say(text, saved=false, undo=null, stay=false) {
+    function say(text, saved=false, quiet=false) {
       clearTimeout(toast_timer);
-      toast.querySelector('button')?.remove();
       note.textContent=text+(saved?' Saved (sample).':'');
       toast.hidden=!text;
-      if(undo) {
-        const button=document.createElement('button');
-        button.type='button';button.className='sketch-button secondary';button.textContent='Undo';
-        button.addEventListener('click',undo);
-        toast.append(button);
-      }
-      if(!text || stay) return;
+      // Why: a quiet message has no toast, but a screen reader still announces it.
+      toast.classList.toggle('cg_sr',quiet);
+      if(!text) return;
       const end=()=>{
         if(toast.matches(':hover,:focus-within')) toast_timer=setTimeout(end,1000);
         else toast.hidden=true;
       };
-      toast_timer=setTimeout(end,undo?10000:4000);
+      toast_timer=setTimeout(end,4000);
     }
 
     function draw_bar() {
@@ -354,13 +350,11 @@
       if(window.initSketch) initSketch();
     }
     function remove_card(key, focus=true) {
-      const before=st.cards.map(c=>[...c]), index=before.findIndex(([k])=>k===key), title=all_cards[key].title;
-      const focus_card=k=>{if(focus)(grid.querySelector(`[data-key="${k}"] [data-remove]`)||$('[data-add]')).focus();};
+      const index=st.cards.findIndex(([k])=>k===key), title=all_cards[key].title;
       flip(()=>{st.cards=st.cards.filter(([k])=>k!==key);draw_cards();});
-      say(`${title} removed.`,true,()=>{
-        flip(()=>{st.cards=before;draw_cards();});say(`${title} is back.`,true);focus_card(key);
-      },!focus);
-      focus_card(st.cards[Math.min(index,st.cards.length-1)]?.[0]);
+      if(!focus) return;
+      say(`${title} removed.`,true,true);
+      (grid.querySelector(`[data-key="${st.cards[Math.min(index,st.cards.length-1)]?.[0]}"] [data-remove]`)||$('[data-add]')).focus();
     }
     const move_hint='Alt + \u2191 or Alt + \u2193 moves this card.';
     let moved=false, hinted=false;
