@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.36.0 — 2026-12-18
+
+### Added
+
+- **Table settings.** A table reader shows or hides columns and turns text wrapping on or off from one settings button, without leaving the table. The record links to table view menus, whose Display settings button can open this panel. ([issue](https://github.com/asabirov/sketch-skill/issues/148), [PR](https://github.com/asabirov/sketch-skill/pull/165), [PR](https://github.com/asabirov/sketch-skill/pull/174))
+- **Tip carousel.** A guidance rail shows one learning tip at a time. Previous and next arrows with a position count move between the tips, and each tip can be closed. ([issue](https://github.com/asabirov/sketch-skill/issues/152), [PR](https://github.com/asabirov/sketch-skill/pull/166), [PR](https://github.com/asabirov/sketch-skill/pull/172))
+- **Start action cards.** Cards let a person start independent tasks or learn about one product area. Each card has a picture, a title, a description and an action. ([issue](https://github.com/asabirov/sketch-skill/issues/151), [PR](https://github.com/asabirov/sketch-skill/pull/167))
+
+### Changed
+
+- **Sidebar shortcuts replaces sidebar bookmarks.** The pattern keeps the pages that each person uses often one click away. A second sketch adds a list of recent pages that a person can pin. The old name points to the new record. ([issue](https://github.com/asabirov/sketch-skill/issues/149), [PR](https://github.com/asabirov/sketch-skill/pull/168), [PR](https://github.com/asabirov/sketch-skill/pull/171))
+
 ## 0.35.0 — 2026-12-17
 
 ### Changed

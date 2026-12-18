@@ -1,6 +1,6 @@
 # Pattern library
 
-The library has 157 patterns in 15 categories. A pattern is a part of a page. A whole page is a template, in [templates.md](templates.md). A whole recorded prototype is in [prototypes.md](prototypes.md). A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation. The `Patterns:` line of `pattern.md` names the patterns that the sketch uses, or says `none`. The `Platforms:` line of `pattern.md` names the platforms that the pattern fits: `mobile app`, `desktop app`, `web` or `all`.
+The library has 160 patterns in 15 categories. A pattern is a part of a page. A whole page is a template, in [templates.md](templates.md). A whole recorded prototype is in [prototypes.md](prototypes.md). A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation. The `Patterns:` line of `pattern.md` names the patterns that the sketch uses, or says `none`. The `Platforms:` line of `pattern.md` names the platforms that the pattern fits: `mobile app`, `desktop app`, `web` or `all`.
 
 Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits the screen. A pattern value is a proposal to the designer, not a design-system token.
 
@@ -90,6 +90,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`data/sort-heads`](../patterns/data/sort-heads/) | a team product where a member compares 2 or more numbers of many records at the same time, and then opens one record. | all |
 | [`data/table-cell-edit`](../patterns/data/table-cell-edit/) | a money product where a person reads each payment in and out, and sorts each payment into a category without leaving the list. | all |
 | [`data/table-pager`](../patterns/data/table-pager/) | a money product where a person reads a long list of records, such as transactions or an audit log, pages forward and back, and must know how many records the list has and where it ends. | all |
+| [`data/table-settings`](../patterns/data/table-settings/) | a table reader changes visible columns and text wrapping without leaving the table. | all |
 | [`data/table-view-menus`](../patterns/data/table-view-menus/) | a table of payments that a person reads in a few fixed ways, such as by month for the books or by recipient for a review. | all |
 | [`data/wide-grid`](../patterns/data/wide-grid/) | a team product where a member chooses one group of records, and then scans all records of that group. | all |
 
@@ -151,7 +152,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`navigation/global-search`](../patterns/navigation/global-search/) | a business tool with many kinds of record, where a person goes from any screen to a page or a record by its name, without the menus. | all |
 | [`navigation/product-switcher`](../patterns/navigation/product-switcher/) | a suite of 2 to 4 products under one sign-in, where a person changes the product many times a day and the frame stays the same. | all |
 | [`navigation/side-list`](../patterns/navigation/side-list/) | a signed-in product where a person moves between sections, child pages and groups from a list at the side of the frame. | all |
-| [`navigation/sidebar-bookmarks`](../patterns/navigation/sidebar-bookmarks/) | a tool with many pages and records, where each person keeps the few pages of their own day one click away in the side list. | all |
+| [`navigation/sidebar-shortcuts`](../patterns/navigation/sidebar-shortcuts/) | a tool with many pages, where each person keeps frequently used pages one click away. | all |
 | [`navigation/site-directory-footer`](../patterns/navigation/site-directory-footer/) | a visitor at the end of a page of a large public site finds each main page of the site in one place. | web |
 | [`navigation/site-mega-menu`](../patterns/navigation/site-mega-menu/) | a visitor of a large public site finds a product, a use case, a resource or a company page from the header. | web |
 | [`navigation/swipe-back`](../patterns/navigation/swipe-back/) | a phone app where a person goes into a record and comes back with one thumb, without a reach to the top of the screen. | mobile app |
@@ -190,7 +191,9 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`onboarding/path-choice-cards`](../patterns/onboarding/path-choice-cards/) | a product that can do one job in 2 different ways, where a customer must choose one way before the feature starts, such as a built-in tool or a connection to a tool that they already use. | all |
 | [`onboarding/referral-page`](../patterns/onboarding/referral-page/) | a product that grows through its customers, where a customer shares one link, sees the reward for each side, and follows each invited company until the reward is paid. | all |
 | [`onboarding/setup-steps-card`](../patterns/onboarding/setup-steps-card/) | a business account that needs several steps over days or weeks before a change is complete, where some steps wait for the provider and not for the person. A card on the home page says what is done, what happens now and what comes next. | all |
+| [`onboarding/start-action-cards`](../patterns/onboarding/start-action-cards/) | a person starts independent tasks or learns about one product area before using it. | all |
 | [`onboarding/starter-tiles`](../patterns/onboarding/starter-tiles/) | a page with helpers that a person can turn on, where the page offers 2 to 4 ready ways to start, each as a tile with a glyph, a name and one line that says what it does. | all |
+| [`onboarding/tip-carousel`](../patterns/onboarding/tip-carousel/) | a guidance rail that shows one dismissible learning tip at a time. | web |
 | [`onboarding/team-setup-steps`](../patterns/onboarding/team-setup-steps/) | a product where a business lets its people spend with company cards, and an admin sets up the first people: who spends, what each role can see, how much each card gets, and which rules apply. | all |
 | [`onboarding/workspace-setup-steps`](../patterns/onboarding/workspace-setup-steps/) | the setup steps a new team does before the app, where a person tells who they are, invites the people they work with, connects one or more tools, says what they use the product for, and sees an optional plan offer. | all |
 
