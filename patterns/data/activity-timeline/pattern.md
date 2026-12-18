@@ -64,3 +64,9 @@ Patterns: none
 - Each time is a kit link button with a dotted underline. The pointer or the focus opens a kit tooltip with the full time: the year, the seconds and the time zone. The tooltip opens below the time, so it does not cover Add note.
 - A thin line separates each event from the next event. The line starts at the text column and does not cross the marks.
 - The 24 px between events did not change. The line is in the middle of this space.
+
+## Owner fix round
+
+- A hotkey in a button is small monospace text after the words of the button. It is 12 px, in the monospace font of the browser.
+- The hotkey of Add note reads ⌘ Enter. The hotkey of Cancel reads Esc. The earlier text had the font of the button, at 11 px, and read Cmd+Enter.
+- The hotkey style is a local rule of this record and a candidate for a kit part.
