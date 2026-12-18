@@ -83,6 +83,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`data/form-add-rows`](../patterns/data/form-add-rows/) | rows that a person adds and removes in a form, with a total below them. | all |
 | [`data/image-upload-modal`](../patterns/data/image-upload-modal/) | a person adds or replaces one image of a record or a setting, such as a logo or a cover, and each step from the choice of the file to the end of the upload stays in one window over the page. | all |
 | [`data/kanban`](../patterns/data/kanban/) | a team product where a member compares the groups of its records, such as the stages, and then opens one record. | all |
+| [`data/key-value-editor`](../patterns/data/key-value-editor/) | an operator maintains free key and value pairs on one record. | web |
 | [`data/leaderboard`](../patterns/data/leaderboard/) | a team product where a member compares many records by their rank in one number, and then opens one record. | all |
 | [`data/line-item-breakdown`](../patterns/data/line-item-breakdown/) | an operator checks how adjustments change the net amount of one record. | web |
 | [`data/list-with-pane`](../patterns/data/list-with-pane/) | a list of records where a person checks one record after the other in a pane, and keeps the place in the list. | all |
