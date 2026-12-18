@@ -1,0 +1,371 @@
+<!doctype html>
+<!--
+Best for: a phone app with a list of records, where each record has many actions, and a person
+does one of them from the list and keeps the place in the list.
+Row opens: on the record's own page. The sketch opens nothing.
+Related: navigation/bottom-sheet is the sheet from the bottom edge, such as the question before
+a delete. navigation/action-menu is a menu of ways to start a task, on each page.
+A long press on a row opens its menu. The page behind gets dim and soft. The row stays sharp, as
+a card above the page: it is the preview that shows which record the menu is for. The menu opens
+next to the card. An item with an arrow changes the menu to a second list. A long menu scrolls
+in its own box. Delete asks one question in a sheet. A More button in each row, and a click with
+the second button of a mouse, open the same menu.
+Transitions, with the values of transitions.json. Each value is estimated.
+- The press: background-color 230ms ease-out. The menu opens 500ms after the finger goes down.
+- The menu opens: scrim-in 200ms ease-out, menu-open 270ms cubic-bezier(0.2, 0.8, 0.2, 1).
+- The second list and the way back: menu-swap 200ms ease-out.
+- The menu closes: menu-close 130ms ease-in, scrim-out 230ms ease-in.
+- The sheet: sheet-up 300ms ease-out, sheet-down 230ms ease-in.
+Reduced motion: each layer shows and goes at once.
+No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Context menu with a preview</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  [data-sketch] h1 { margin: 0; font-size: 20px; line-height: 1.2; }
+  [data-sketch] p { margin: 0; }
+  [data-sketch] [tabindex="-1"]:focus { outline: 0; }
+  [data-sketch] .hidden-words { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* One phone column: a bar that stays, and a list of rows that take a long press. */
+  [data-sketch] .phone { width: min(440px, 100%); min-height: 100vh; min-height: 100dvh; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; overflow: clip; }
+  [data-sketch] .phone-bar { min-height: 56px; }
+  [data-sketch] .press { padding: 8px 8px 24px; }
+  [data-sketch] .press-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; margin: 0; padding: 0; list-style: none; }
+  [data-sketch] .press-row { display: flex; align-items: center; gap: 4px; border: var(--sketch-stroke) solid transparent; border-radius: var(--sketch-wobble); }
+  [data-sketch] .press-row.gone { display: none; }
+  [data-sketch] .row-face { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px; border: 0; border-radius: var(--sketch-wobble); background: transparent; text-align: left; cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: background-color 230ms ease-out; }
+  [data-sketch] .row-face:is(:active, .pressing) { background: var(--sketch-wash); }
+  [data-sketch] .row-words { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  [data-sketch] .row-words b { font-weight: 500; overflow-wrap: anywhere; }
+  [data-sketch] .row-words small { color: var(--sketch-muted); font-size: 13px; }
+  [data-sketch] .press-row:not(.pinned) .pin-mark { display: none; }
+
+  /* The open menu: a soft layer over the page, the pressed row as a card above it, and the menu next to the card. */
+  [data-sketch] .press-scrim { position: fixed; inset: 0; z-index: 41; }
+  [data-sketch] .press-row.lifted { position: relative; z-index: 42; border-color: var(--sketch-ink); background: var(--sketch-page); pointer-events: none; }
+  [data-sketch] .ctx-menu { position: fixed; z-index: 43; display: grid; align-content: start; width: min(264px, calc(100vw - 32px)); padding: 8px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); background: var(--sketch-page); overflow-y: auto; overscroll-behavior: contain; transform-origin: var(--origin, 0 0); }
+  [data-sketch] .ctx-menu .sketch-menu-item { min-height: 44px; justify-content: space-between; }
+  [data-sketch] .ctx-group + .ctx-group { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--sketch-wash); }
+  [data-sketch] .ctx-group { display: grid; }
+  [data-sketch] .ctx-menu .tick { display: flex; }
+  [data-sketch] .ctx-menu [aria-checked="false"] .tick { visibility: hidden; }
+  /* A long menu: a soft edge at the foot says that more items follow. */
+  [data-sketch] .ctx-menu.scrolls::after { content: ""; position: sticky; bottom: -8px; height: 32px; margin-top: -32px; background: linear-gradient(transparent, var(--sketch-page)); pointer-events: none; }
+  [data-sketch] .ctx-sheet { position: fixed; left: 50%; bottom: 0; z-index: 43; transform: translateX(-50%); display: grid; gap: 8px; width: min(440px, 100%); padding: 20px 16px 24px; border: var(--sketch-stroke) solid var(--sketch-ink); border-bottom: 0; border-radius: 20px 20px 0 0; background: var(--sketch-page); }
+  [data-sketch] .ctx-sheet .sketch-button { width: 100%; min-height: 48px; }
+  [data-sketch] .ctx-sheet p { padding-bottom: 8px; }
+
+  @keyframes scrim-in { from { opacity: 0; } }
+  @keyframes scrim-out { to { opacity: 0; } }
+  @keyframes menu-open { from { opacity: 0; transform: scale(.3); } }
+  @keyframes menu-close { to { opacity: 0; transform: scale(.3); } }
+  @keyframes menu-swap { from { opacity: 0; transform: translateX(var(--dx, 16px)); } }
+  @keyframes sheet-up { from { transform: translate(-50%, 100%); } }
+  @keyframes sheet-down { to { transform: translate(-50%, 100%); } }
+  [data-sketch] .press-scrim.coming { animation: scrim-in 200ms ease-out both; }
+  [data-sketch] .press-scrim.going { animation: scrim-out 230ms ease-in both; }
+  [data-sketch] .ctx-menu.opening { animation: menu-open 270ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  [data-sketch] .ctx-menu.closing { animation: menu-close 130ms ease-in both; }
+  [data-sketch] .ctx-menu.swapping { animation: menu-swap 200ms ease-out both; }
+  [data-sketch] .ctx-sheet.rising { animation: sheet-up 300ms ease-out both; }
+  [data-sketch] .ctx-sheet.going { animation: sheet-down 230ms ease-in both; }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-sketch] :is(.press-scrim, .ctx-menu, .ctx-sheet) { animation: none !important; }
+    [data-sketch] .row-face { transition: none; }
+  }
+</style>
+<body data-sketch>
+
+<main class="phone">
+  <header class="sketch-bar phone-bar">
+    <h1 id="title" tabindex="-1">Notes</h1>
+    <p class="hidden-words" role="status" id="live"></p>
+  </header>
+
+  <section data-state="rest" class="press" aria-label="Notes, rest">
+    <ul class="press-list" data-rows></ul>
+  </section>
+
+  <section data-state="pressed" class="press" aria-label="Notes, a row under the finger">
+    <ul class="press-list" data-rows></ul>
+  </section>
+
+  <section data-state="menu" class="press" aria-label="Notes, the menu of a note">
+    <ul class="press-list" data-rows></ul>
+    <div class="sketch-scrim press-scrim" data-close></div>
+    <div class="ctx-menu" role="menu" aria-label="Actions for the note">
+      <div class="ctx-group">
+        <button class="sketch-menu-item" type="button" role="menuitem" data-pin>Pin</button>
+        <button class="sketch-menu-item" type="button" role="menuitem" data-sub aria-haspopup="menu"><span>Move to</span><i data-icon="chevron-right"></i></button>
+        <button class="sketch-menu-item" type="button" role="menuitem" data-close data-sketch-toast="The label list opens in the built app (sample)">Add a label</button>
+      </div>
+      <div class="ctx-group">
+        <button class="sketch-menu-item" type="button" role="menuitem" data-close data-sketch-toast="The app makes a copy of the note (sample)">Duplicate</button>
+        <button class="sketch-menu-item" type="button" role="menuitem" data-close data-sketch-toast="The app copies the link (sample)">Copy link</button>
+      </div>
+      <div class="ctx-group">
+        <button class="sketch-menu-item sketch-error" type="button" role="menuitem" data-delete>Delete</button>
+      </div>
+    </div>
+  </section>
+
+  <section data-state="submenu" class="press" aria-label="Notes, the second list of the menu">
+    <ul class="press-list" data-rows></ul>
+    <div class="sketch-scrim press-scrim" data-close></div>
+    <div class="ctx-menu" role="menu" aria-label="Move the note to a folder">
+      <div class="ctx-group">
+        <button class="sketch-menu-item" type="button" role="menuitem" data-back><i data-icon="chevron-left"></i><b>Move to</b><span></span></button>
+      </div>
+      <div class="ctx-group">
+        <button class="sketch-menu-item" type="button" role="menuitemradio" aria-checked="false" data-folder="Inbox"><span>Inbox</span><span class="tick"><i data-icon="check"></i></span></button>
+        <button class="sketch-menu-item" type="button" role="menuitemradio" aria-checked="false" data-folder="Work"><span>Work</span><span class="tick"><i data-icon="check"></i></span></button>
+        <button class="sketch-menu-item" type="button" role="menuitemradio" aria-checked="false" data-folder="Home"><span>Home</span><span class="tick"><i data-icon="check"></i></span></button>
+        <button class="sketch-menu-item" type="button" role="menuitemradio" aria-checked="false" data-folder="Archive"><span>Archive</span><span class="tick"><i data-icon="check"></i></span></button>
+      </div>
+    </div>
+  </section>
+
+  <section data-state="long-menu" class="press" aria-label="Notes, a long menu">
+    <ul class="press-list" data-rows></ul>
+    <div class="sketch-scrim press-scrim" data-close></div>
+    <div class="ctx-menu" role="menu" aria-label="Actions for the shared note">
+      <div class="ctx-group">
+        <button class="sketch-menu-item" type="button" role="menuitem" data-pin>Pin</button>
+        <button class="sketch-menu-item" type="button" role="menuitem" data-sub aria-haspopup="menu"><span>Move to</span><i data-icon="chevron-right"></i></button>
+        <button class="sketch-menu-item" type="button" role="menuitem" data-close data-sketch-toast="The label list opens in the built app (sample)">Add a label</button>
+        <button class="sketch-menu-item" type="button" role="menuitem" data-close data-sketch-toast="The time picker opens in the built app (sample)">Set a reminder</button>
+      </div>
+      <div class="ctx-group">
+        <button class="sketch-menu-item" type="button" role="menuitem" data-close data-sketch-toast="The list of people opens in the built app (sample)">Share with a person</button>
+        <button class="sketch-menu-item" type="button" role="menuitem" data-close data-sketch-toast="The list of people opens in the built app (sample)">See who can read</button>
+        <button class="sketch-menu-item" type="button" role="menuitem" data-close data-sketch-toast="The app stops the sharing (sample)">Stop sharing</button>
+        <button class="sketch-menu-item" type="button" role="menuitem" data-close data-sketch-toast="The app copies the link (sample)">Copy link</button>
+      </div>
+      <div class="ctx-group">
+        <button class="sketch-menu-item" type="button" role="menuitem" data-close data-sketch-toast="The app makes a copy of the note (sample)">Duplicate</button>
+        <button class="sketch-menu-item" type="button" role="menuitem" data-close data-sketch-toast="The name gets a text field in the built app (sample)">Rename</button>
+        <button class="sketch-menu-item" type="button" role="menuitem" data-close data-sketch-toast="The app copies the text (sample)">Copy the text</button>
+        <button class="sketch-menu-item" type="button" role="menuitem" data-close data-sketch-toast="The app makes a PDF file (sample)">Export as PDF</button>
+        <button class="sketch-menu-item" type="button" role="menuitem" data-close data-sketch-toast="The print window opens in the built app (sample)">Print</button>
+        <button class="sketch-menu-item" type="button" role="menuitem" data-close data-sketch-toast="The app locks the note (sample)">Lock</button>
+        <button class="sketch-menu-item" type="button" role="menuitem" data-close data-sketch-toast="The app moves the note to the archive (sample)">Archive</button>
+      </div>
+      <div class="ctx-group">
+        <button class="sketch-menu-item sketch-error" type="button" role="menuitem" data-delete>Delete</button>
+      </div>
+    </div>
+  </section>
+
+  <section data-state="confirm" class="press" aria-label="Notes, the question before a delete">
+    <ul class="press-list" data-rows></ul>
+    <div class="sketch-scrim press-scrim" data-close></div>
+    <div class="ctx-sheet" role="alertdialog" aria-labelledby="ask" aria-describedby="ask-more">
+      <h1 id="ask" tabindex="-1">Delete this note?</h1>
+      <p id="ask-more">You cannot get the note <b data-name></b> back.</p>
+      <button class="sketch-button" type="button" data-confirm>Delete note</button>
+      <button class="sketch-button secondary" type="button" data-close>Cancel</button>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  // Each state shows the same 7 sample rows. The fifth note is shared, so it has more actions.
+  const notes = [
+    ['Ideas for the garden', 'Home'],
+    ['Call notes, Tuesday', 'Work'],
+    ['Books to read this winter, with the names of the people who told me about them', 'Inbox'],
+    ['Packing list', 'Home'],
+    ['Trip plan (shared)', 'Inbox'],
+    ['Recipe: lemon cake', 'Home'],
+    ['Questions for the landlord', 'Inbox'],
+  ];
+  const row = ([name, folder]) => `<li class="press-row">
+    <button class="row-face" type="button"><span class="row-words"><b>${name}</b><small data-folder-of="${folder}">${folder}</small></span><span class="sketch-badge pin-mark">Pinned</span></button>
+    <button class="sketch-icon-button quiet" type="button" data-more aria-label="More actions for ${name}"><i data-icon="more"></i></button>
+  </li>`;
+  document.querySelectorAll('[data-rows]').forEach(list => { list.innerHTML = notes.map(row).join(''); });
+})();
+</script>
+<script src="../../../assets/sketch.js"></script>
+<script>
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const state_of = id => document.querySelector(`[data-state="${id}"]`);
+  const live = document.getElementById('live');
+  const moves = ['coming', 'going', 'opening', 'closing', 'swapping', 'rising'];
+  const layered = ['menu', 'submenu', 'long-menu'];
+  const long_row = 4;
+  const hold = 500;
+  // The model of the sample: the row that the states show, and what the person did.
+  let target = 1;
+  let pinned = new Set();
+  let removed = new Set();
+  let folder = {};
+  let from_long = false;
+  let enter = null;
+  let press = null;
+  let no_click = false;
+
+  const current = () => state_of(location.hash.slice(1)) || document.querySelector('[data-state]');
+  const rows_of = state => [...state.querySelectorAll('.press-row')];
+  const index_of = el => rows_of(current()).indexOf(el.closest('.press-row'));
+  const go = (id, kind) => {
+    enter = { kind };
+    if (current().dataset.state === id) sync(true);
+    else location.hash = id;
+  };
+  const open_menu = index => { target = index; from_long = index === long_row; go(from_long ? 'long-menu' : 'menu', 'open'); };
+  // A layer leaves before the state changes: the menu in 130 ms, and the soft layer or the sheet in 230 ms.
+  const leave = (then, keep_scrim) => {
+    const state = current();
+    if (reduced.matches) { then(); return; }
+    state.querySelectorAll('.ctx-menu').forEach(menu => menu.classList.add('closing'));
+    state.querySelectorAll('.ctx-sheet').forEach(sheet => sheet.classList.add('going'));
+    if (!keep_scrim) state.querySelector('.press-scrim').classList.add('going');
+    setTimeout(then, keep_scrim ? 130 : 230);
+  };
+  const close = words => { if (words) live.textContent = words; leave(() => go('rest', 'closed')); };
+
+  const cancel_press = () => {
+    if (!press) return;
+    clearTimeout(press.timer);
+    press.face.classList.remove('pressing');
+    press = null;
+  };
+  document.addEventListener('pointerdown', event => {
+    const face = event.target.closest('.row-face');
+    if (!face || current().dataset.state !== 'rest' || event.button) return;
+    no_click = false;
+    face.classList.add('pressing');
+    press = { face, x: event.clientX, y: event.clientY, timer: setTimeout(() => {
+      const index = index_of(face);
+      cancel_press();
+      no_click = true;
+      open_menu(index);
+    }, hold) };
+  });
+  document.addEventListener('pointermove', event => {
+    if (press && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 10) cancel_press();
+  });
+  document.addEventListener('pointerup', cancel_press);
+  document.addEventListener('pointercancel', cancel_press);
+  document.addEventListener('contextmenu', event => {
+    const face = event.target.closest('.row-face');
+    if (!face) return;
+    event.preventDefault();
+    if (current().dataset.state !== 'rest') return;
+    const index = index_of(face);
+    cancel_press();
+    open_menu(index);
+  });
+
+  // The click that ends a long press does not open the row.
+  document.addEventListener('click', event => {
+    if (!no_click) return;
+    no_click = false;
+    event.preventDefault();
+    event.stopPropagation();
+  }, true);
+  document.addEventListener('click', event => {
+    const hit = name => event.target.closest(`[data-${name}]`);
+    if (event.target.closest('.row-face')) live.textContent = 'The note opens on its own page in the built app';
+    else if (hit('more')) open_menu(index_of(event.target));
+    else if (hit('sub')) go('submenu', 'swap');
+    else if (hit('back')) go(from_long ? 'long-menu' : 'menu', 'swap-back');
+    else if (hit('pin')) { if (pinned.has(target)) pinned.delete(target); else pinned.add(target); close(pinned.has(target) ? 'Pinned' : 'Not pinned'); }
+    else if (hit('folder')) { folder[target] = hit('folder').dataset.folder; close(`Moved to ${folder[target]}`); }
+    else if (hit('delete')) leave(() => go('confirm', 'sheet'), true);
+    else if (hit('confirm')) { removed.add(target); close('The note is deleted'); }
+    else if (hit('close')) close();
+  });
+  document.addEventListener('keydown', event => {
+    const id = current().dataset.state;
+    const menu = event.target.closest('.ctx-menu');
+    if (event.key === 'Escape' && id === 'submenu') go(from_long ? 'long-menu' : 'menu', 'swap-back');
+    else if (event.key === 'Escape' && id !== 'rest' && id !== 'pressed') close();
+    else if (menu && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+      const items = [...menu.querySelectorAll('.sketch-menu-item')];
+      const next = items[(items.indexOf(event.target) + (event.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length];
+      event.preventDefault();
+      next.focus();
+    }
+  });
+  document.addEventListener('animationend', event => {
+    if (['scrim-in', 'menu-open', 'menu-swap', 'sheet-up'].includes(event.animationName)) event.target.classList.remove(...moves);
+  });
+
+  // The menu opens under the card. It opens above the card when it has more room there. A menu that is too long scrolls.
+  const place_menu = (menu, li) => {
+    const box = li.getBoundingClientRect();
+    const below = innerHeight - box.bottom - 16;
+    const above = box.top - 16;
+    const up = menu.scrollHeight > below && above > below;
+    menu.style.maxHeight = `${Math.max(120, up ? above : below)}px`;
+    menu.style.left = `${Math.max(8, Math.min(box.left + 8, innerWidth - menu.offsetWidth - 8))}px`;
+    menu.style.top = up ? '' : `${box.bottom + 8}px`;
+    menu.style.bottom = up ? `${innerHeight - box.top + 8}px` : '';
+    menu.style.setProperty('--origin', up ? '0 100%' : '0 0');
+    menu.classList.toggle('scrolls', menu.scrollHeight > menu.clientHeight + 1);
+  };
+  const place_layers = () => {
+    const state = current();
+    const menu = state.querySelector('.ctx-menu');
+    if (menu) place_menu(menu, rows_of(state)[target]);
+  };
+
+  const sync = moved => {
+    const state = current();
+    const id = state.dataset.state;
+    if (!moved || !enter) {
+      pinned = new Set(); removed = new Set(); folder = {};
+      target = id === 'long-menu' ? long_row : 1;
+      from_long = id === 'long-menu';
+    }
+    cancel_press();
+    document.querySelectorAll('.press').forEach(section => {
+      section.querySelectorAll('.press-scrim, .ctx-menu, .ctx-sheet').forEach(el => el.classList.remove(...moves));
+      // The page behind an open layer takes no touch, no focus and no screen reader.
+      section.querySelector('.press-list').inert = section === state && id !== 'rest' && id !== 'pressed';
+      rows_of(section).forEach((li, index) => {
+        li.classList.remove('lifted');
+        li.querySelector('.row-face').classList.remove('pressing');
+        li.classList.toggle('pinned', pinned.has(index));
+        li.classList.toggle('gone', removed.has(index));
+        const small = li.querySelector('[data-folder-of]');
+        small.textContent = folder[index] || small.dataset.folderOf;
+      });
+    });
+    const li = rows_of(state)[target];
+    const name = li.querySelector('b').textContent;
+    const now = li.querySelector('[data-folder-of]').textContent;
+    if (id === 'pressed') li.querySelector('.row-face').classList.add('pressing');
+    if (layered.includes(id)) li.classList.add('lifted');
+    state.querySelectorAll('[data-pin]').forEach(item => { item.textContent = pinned.has(target) ? 'Remove the pin' : 'Pin'; });
+    state.querySelectorAll('[data-folder]').forEach(item => item.setAttribute('aria-checked', String(item.dataset.folder === now)));
+    state.querySelectorAll('[data-name]').forEach(el => { el.textContent = `"${name}"`; });
+    state.querySelectorAll('.ctx-menu').forEach(menu => menu.setAttribute('aria-label', id === 'submenu' ? `Move ${name} to a folder` : `Actions for ${name}`));
+    place_layers();
+    const move = moved && enter && !reduced.matches ? enter.kind : '';
+    const kind = enter && enter.kind;
+    enter = null;
+    const menu = state.querySelector('.ctx-menu');
+    if (move === 'open') { state.querySelector('.press-scrim').classList.add('coming'); menu.classList.add('opening'); }
+    if (move === 'swap' || move === 'swap-back') { menu.style.setProperty('--dx', move === 'swap' ? '16px' : '-16px'); menu.classList.add('swapping'); }
+    if (move === 'sheet') state.querySelector('.ctx-sheet').classList.add('rising');
+    if (!moved) return;
+    const next = id === 'confirm' ? state.querySelector('.ctx-sheet [data-close]') : menu ? menu.querySelector('.sketch-menu-item') : kind === 'closed' && !li.classList.contains('gone') ? li.querySelector('[data-more]') : null;
+    if (next) next.focus({ preventScroll: true });
+  };
+  addEventListener('hashchange', () => sync(true));
+  addEventListener('resize', place_layers);
+  sync(false);
+})();
+</script>
+</body>
+</html>
