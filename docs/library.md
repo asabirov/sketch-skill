@@ -66,6 +66,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 
 | Pattern | Best for | Platforms |
 | --- | --- | --- |
+| [`data/activity-timeline`](../patterns/data/activity-timeline/) | an operator checks the order of changes to one record and adds context. | web |
 | [`data/bulk-action-bar`](../patterns/data/bulk-action-bar/) | a work tool where a person gives many records of a list the same change, such as a status, an owner or a date, in one step, and then goes on with the same records. | all |
 | [`data/card-strips`](../patterns/data/card-strips/) | a team product where a member wants a look at each group of records before a choice. | all |
 | [`data/catalog`](../patterns/data/catalog/) | a product with one set of records that people scan by picture, compare by field and follow by status. | all |
