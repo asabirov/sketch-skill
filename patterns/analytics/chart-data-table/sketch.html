@@ -4,6 +4,7 @@
   Row opens: no rows. The table rows do not open.
   One frame holds the chart and its table, so they read as one unit. The table has one column for each chart period and one row for each line. Each column date has its year.
   The value axis is at the right of the chart, next to the last period. A long range keeps one column for each day, and the table scrolls sideways in its box.
+  A grouping turns the comparison off, because the chart would need 4 lines. The Compare chip stays in its place. It is disabled, and one line next to it gives the reason.
   Transition values, from transitions.json: none. All changes are immediate, 0 ms, estimated.
   No value in this file is a design-system token.
 -->
@@ -20,6 +21,9 @@
   [data-sketch] .cdt_chip > button::after { content: ""; position: absolute; inset: -2px 0; }
   [data-sketch] .cdt_name { padding: 0 10px 0 4px; border-right: 1px solid var(--sketch-muted); }
   [data-sketch] .cdt_value { padding: 0 16px 0 8px; }
+  [data-sketch] .cdt_off { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+  [data-sketch] .cdt_chip.cdt_dim { opacity: .4; cursor: not-allowed; }
+  [data-sketch] .cdt_dim :disabled { opacity: 1; cursor: not-allowed; }
   [data-sketch] .cdt_unit { display: grid; gap: 16px; min-width: 0; padding: 16px; }
   [data-sketch] .cdt_chart.sketch-chart { padding-left: 0; padding-right: 44px; }
   [data-sketch] .cdt_chart .sketch-tick > span { right: auto; left: calc(100% + 8px); }
@@ -84,12 +88,12 @@
     const range = ranges[ds.long !== undefined ? 'long' : 'short'];
     const dates = Array.from({length: range.days}, (_, day) => date_name(range.start + day * day_ms));
     const current = steps(range.days, range.current), earlier = steps(range.days, range.earlier);
-    const st = {group: ds.group !== undefined, marked: ds.marked === undefined ? null : Number(ds.marked)};
+    const st = {group: ds.group !== undefined, compare: true, marked: ds.marked === undefined ? null : Number(ds.marked)};
     if (ds.narrow !== undefined) $('[data-main]').classList.add('cdt_narrow');
 
     function series() {
       if (st.group) return [['North', '', current.map(value => value * 0.6)], ['South', 'cdt_group', current.map(value => value * 0.4)]];
-      return [['Current', '', current], ['Previous', 'compare', earlier]];
+      return [['Current', '', current], ...(st.compare ? [['Previous', 'compare', earlier]] : [])];
     }
 
     const values_at = day => series().map(([name, , values]) => `${name} ${euro(values[day])}`).join(', ');
@@ -97,9 +101,11 @@
     function draw() {
       const lines = series(), at = value => 100 - value / axis_top * 100;
       const points = values => values.map((value, day) => `${day ? `${day * 10 + 5},${at(values[day - 1])} ` : ''}${day * 10 + 5},${at(value)}`).join(' ');
-      $('[data-row]').innerHTML = st.group
-        ? `<span class="sketch-input-group rounded cdt_chip"><button class="sketch-addon action" type="button" aria-label="Remove the grouping" data-group="off"><i data-glyph="close-circle"></i></button><span class="sketch-addon cdt_name">Group by</span><strong class="cdt_value">Region</strong></span>`
-        : `<button class="sketch-button secondary pill cdt_add" type="button" data-group="on"><i data-glyph="plus-circle"></i>Group by</button>`;
+      const chip = (key, name, value, thing, off) => `<span class="sketch-input-group rounded cdt_chip${off ? ' cdt_dim' : ''}"><button class="sketch-addon action" type="button" aria-label="Remove ${thing}" data-${key}="off"${off ? ' disabled' : ''}><i data-glyph="close-circle"></i></button><span class="sketch-addon cdt_name">${name}</span><strong class="cdt_value">${value}</strong></span>`;
+      const add = (key, name, off) => `<button class="sketch-button secondary pill cdt_add" type="button" data-${key}="on"${off ? ' disabled' : ''}><i data-glyph="plus-circle"></i>${name}</button>`;
+      const compare = st.compare ? chip('compare', 'Compare', 'Previous period', 'the comparison', st.group) : add('compare', 'Compare', st.group);
+      $('[data-row]').innerHTML = `${st.group ? `<span class="cdt_off">${compare}<span class="sketch-muted">Remove the grouping to compare.</span></span>` : compare}
+        ${st.group ? chip('group', 'Group by', 'Region', 'the grouping', false) : add('group', 'Group by', false)}`;
       $('[data-unit]').innerHTML = `<div class="sketch-chart cdt_chart" style="--n:${range.days}" role="group" aria-label="Plan value in euro for each day, from ${dates[0]} to ${dates.at(-1)}. The table below gives each value.">
           <div class="sketch-plot line" style="--h:240px"><span class="sketch-tick" style="--v:0%"><span>€0</span></span><span class="sketch-tick" style="--v:50%"><span>€20</span></span><span class="sketch-tick" style="--v:100%"><span>€40</span></span>
             <svg class="sketch-line" viewBox="0 0 ${range.days * 10} 100" preserveAspectRatio="none" aria-hidden="true">${lines.slice().reverse().map(([, mark, values]) => `<polyline class="${mark}" points="${points(values)}"></polyline>`).join('')}</svg>
@@ -128,11 +134,12 @@
     }
 
     section.addEventListener('click', event => {
-      const group = event.target.closest('button[data-group]');
-      if (!group) return;
-      st.group = group.dataset.group === 'on';
+      const button = event.target.closest('button[data-group], button[data-compare]');
+      if (!button) return;
+      const key = 'group' in button.dataset ? 'group' : 'compare';
+      st[key] = button.dataset[key] === 'on';
       draw();
-      $('[data-row] button').focus();
+      $(`[data-row] button[data-${key}]`).focus();
     });
     ['pointerover', 'focusin', 'click'].forEach(type => section.addEventListener(type, event => {
       const period = event.target.closest('[data-period]');
