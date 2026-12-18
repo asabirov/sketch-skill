@@ -7,6 +7,8 @@ try:
 except ImportError:
     sync_playwright = None
 
+from browser_fonts import GEIST_FONT_FACE, wait_for_geist
+
 ROOT = pathlib.Path(__file__).parents[1]
 TABLE_VIEWPORTS = ((390, 844), (844, 390))
 
@@ -30,6 +32,7 @@ class KitMotionTest(unittest.TestCase):
                         viewport={"width": width, "height": height},
                         reduced_motion="reduce", timezone_id="UTC",
                     )
+                    page.add_init_script(GEIST_FONT_FACE)
                     for path, link, second_line in pages:
                         with self.subTest(width=width, page=path):
                             page.goto((ROOT / path).as_uri())
@@ -149,7 +152,9 @@ class KitMotionTest(unittest.TestCase):
                                 viewport={"width": width, "height": height},
                                 reduced_motion=motion, timezone_id="UTC",
                             )
+                            page.add_init_script(GEIST_FONT_FACE)
                             page.goto((ROOT / "patterns/data/new-item/sketch.html").as_uri())
+                            wait_for_geist(page)
                             state = page.evaluate('''() => {
                                 const media = document.createElement('div');
                                 media.className = 'sketch-media';
@@ -193,8 +198,10 @@ class KitMotionTest(unittest.TestCase):
                                 viewport={"width": width, "height": height},
                                 reduced_motion="reduce", timezone_id="UTC",
                             )
+                            page.add_init_script(GEIST_FONT_FACE)
                             filename = "sketch-in-pane.html" if record == "navigation/action-menu" else "sketch.html"
                             page.goto((ROOT / "patterns" / record / filename).as_uri())
+                            wait_for_geist(page)
                             value = page.locator(selector).first.evaluate("(e, property) => getComputedStyle(e)[property]", property_)
                             self.assertEqual(value, expected)
                             page.close()
@@ -254,8 +261,10 @@ class DayStripTest(unittest.TestCase):
                         context.add_init_script(path=os.environ["WEB_VITALS_SCRIPT"])
                         context.add_init_script("window.strip_vitals_cls = 0; addEventListener('DOMContentLoaded', () => webVitals.onCLS(metric => { window.strip_vitals_cls = metric.value; }, { reportAllChanges: true }));")
                     context.add_init_script("window.strip_cls = 0; new PerformanceObserver(list => list.getEntries().forEach(e => { if (!e.hadRecentInput) window.strip_cls += e.value; })).observe({ type: 'layout-shift', buffered: true });")
+                    context.add_init_script(GEIST_FONT_FACE)
                     page = context.new_page()
                     page.goto((self.address + record) + "#" + initial)
+                    wait_for_geist(page)
                     scroll = page.locator('section:not([hidden]) .sketch-day-strip-scroll')
                     expect(scroll).to_be_visible()
                     page.wait_for_function("() => document.querySelector('section:not([hidden]) .sketch-day-strip').dataset.positioned")
@@ -314,6 +323,7 @@ class DayStripTest(unittest.TestCase):
                     expect(page.locator('section:not([hidden]) .sketch-day-strip-day[aria-pressed="true"]')).to_have_count(3)
                     if record.startswith('settings'):
                         page.goto((self.address + record) + '#empty-day')
+                        wait_for_geist(page)
                         expect(page.get_by_role('heading', name='No actions on', exact=False)).to_be_visible()
                         recovery = page.locator('section:not([hidden]) [data-go]').first
                         recovered_day = recovery.inner_text().strip()
@@ -321,6 +331,7 @@ class DayStripTest(unittest.TestCase):
                         check()
                         expect(page.locator('section:not([hidden]) [data-day-head]')).to_have_text(recovered_day)
                         page.goto((self.address + record) + '#empty')
+                        wait_for_geist(page)
                         page.get_by_role('button', name='Clear filters').click()
                         check()
                         expect(page.locator('section[data-state="log"]')).to_be_visible()
@@ -347,10 +358,12 @@ class DayStripTest(unittest.TestCase):
                     context.add_init_script(path=os.environ["WEB_VITALS_SCRIPT"])
                     context.add_init_script("window.strip_vitals_cls = 0; addEventListener('DOMContentLoaded', () => webVitals.onCLS(metric => { window.strip_vitals_cls = metric.value; }, { reportAllChanges: true }));")
                 context.add_init_script("window.strip_cls = 0; new PerformanceObserver(list => list.getEntries().forEach(e => { if (!e.hadRecentInput) window.strip_cls += e.value; })).observe({ type: 'layout-shift', buffered: true });")
+                context.add_init_script(GEIST_FONT_FACE)
                 page = context.new_page()
                 page.clock.install(time=datetime(2026, 12, 17, 12, tzinfo=timezone.utc))
                 for state in states:
                     page.goto(self.address + record + "?state=" + state + "#" + state)
+                    wait_for_geist(page)
                     scroll = page.locator('section:not([hidden]) .sketch-day-strip-scroll')
                     page.wait_for_function("() => document.querySelector('section:not([hidden]) .sketch-day-strip').dataset.positioned")
                     with self.subTest(device=name, state=state, check="initial view"):
@@ -375,6 +388,7 @@ class DayStripTest(unittest.TestCase):
                 with self.subTest(device=name, record=record, check="month boundary"):
                     page.clock.set_fixed_time(datetime(2027, 1, 1, 12, tzinfo=timezone.utc))
                     page.goto(self.address + record + "?boundary=month#" + states[0])
+                    wait_for_geist(page)
                     scroll = page.locator('section:not([hidden]) .sketch-day-strip-scroll')
                     page.wait_for_function("() => document.querySelector('section:not([hidden]) .sketch-day-strip').dataset.positioned")
                     day = scroll.locator('.sketch-day-strip-day').last.bounding_box()
@@ -386,6 +400,7 @@ class DayStripTest(unittest.TestCase):
                     self.assertGreaterEqual(label['x'], viewport['x'] - 1)
                 with self.subTest(device=name, record=record, check="touch scroll and hold"):
                     page.goto(self.address + record + "?gesture=scroll#" + states[0])
+                    wait_for_geist(page)
                     page.wait_for_function("() => document.querySelector('section:not([hidden]) .sketch-day-strip').dataset.positioned")
                     scroll = page.locator('section:not([hidden]) .sketch-day-strip-scroll')
                     days = scroll.locator('.sketch-day-strip-day')
@@ -414,6 +429,7 @@ class DayStripTest(unittest.TestCase):
                     page.wait_for_function("before => document.querySelector('section:not([hidden]) .sketch-day-strip-scroll').scrollLeft < before - 20", arg=before)
                     expect(scroll.locator('[aria-pressed="true"]')).to_have_count(0)
                     page.goto(self.address + record + "?gesture=hold#" + states[0])
+                    wait_for_geist(page)
                     page.wait_for_function("() => document.querySelector('section:not([hidden]) .sketch-day-strip').dataset.positioned")
                     last = days.last.bounding_box()
                     start = last['x'] + last['width'] / 2
