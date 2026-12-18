@@ -93,6 +93,19 @@ class DashboardGridBrowserTest(unittest.TestCase):
         expect(section.get_by_role("group", name="Progress, place 2 of 6")).to_be_visible()
         expect(section.get_by_role("button", name="Move Progress earlier")).to_be_focused()
 
+    def test_the_card_title_is_a_link_to_the_detail_page_only_outside_edit_mode(self):
+        page = self.open("auto-edit", 1280)
+        expect(page.locator('section[data-state="auto-edit"]').get_by_role("link", name="Key number")).to_have_count(0)
+        page = self.open("grid", 1280)
+        section = page.locator('section[data-state="grid"]')
+        expect(section.get_by_role("link", name="Count")).to_have_count(0)
+        for side in ("width", "height"):
+            target = section.get_by_role("link", name="List").evaluate(f"el => parseFloat(getComputedStyle(el, '::after').{side})")
+            self.assertGreaterEqual(target, 44)
+        link = section.get_by_role("link", name="Key number")
+        link.click()
+        expect(page.locator('section[data-state="detail"]')).to_be_visible()
+
     def test_the_add_button_of_the_header_opens_the_library(self):
         page = self.open("auto-edit", 1280)
         page.locator('section[data-state="auto-edit"]').get_by_role("button", name="Add Card").first.click()

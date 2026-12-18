@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   Best for: a dashboard where each person adds, removes and reorders cards across screen widths.
-  Row opens: no rows. The arrow control of a card opens the detail page of that card.
+  Row opens: no rows. The title of a card is a link that opens the detail page of that card.
   A card has one of four kinds: a line chart with the previous period, a list, a breakdown bar or "No data". The library preview of a card shows the same body.
   In edit mode, each card has 4 icon buttons: move earlier, move later, settings and remove. The settings dialog shows each size as a picture, and it holds the filters of a line card.
   Transition values, from transitions.json: cards move into place with the kit layout motion, 300 ms. The settings dialog opens with the kit dialog motion, 200 ms. The loading pulse takes 1000 ms, ease.
@@ -22,7 +22,10 @@
 [data-sketch] :is(.cg_card,.preview_card) {position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;min-width:0}
 [data-sketch] .cg_card {min-height:180px}
 [data-sketch] .preview_card {padding:16px}
-[data-sketch] .cg_title {display:flex;align-items:center;gap:6px;min-height:28px;padding-right:36px}
+[data-sketch] .cg_title {display:flex;align-items:center;gap:6px;min-height:28px}
+[data-sketch] .preview_card .cg_title {padding-right:36px}
+[data-sketch] .cg_title a.sketch-link {position:relative;min-width:0;min-height:28px}
+[data-sketch] .cg_title a.sketch-link::after {content:"";position:absolute;inset:-8px;min-width:44px}
 [data-sketch] .cg_title :is(h2,h3) {font-size:16px;line-height:1.35}
 [data-sketch] .cg_body {display:grid;gap:8px;align-content:start;min-width:0}
 [data-sketch] .cg_value {display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}
@@ -32,11 +35,9 @@
 [data-sketch] .cg_foot .sketch-link {font-size:12px}
 [data-sketch] .preview_card .cg_foot {min-height:44px}
 [data-sketch] .cg_nodata {display:grid;place-items:center;min-height:96px;height:100%;border:1px dashed var(--sketch-ink);border-radius:var(--sketch-wobble)}
-[data-sketch] .cg_corner {position:absolute;top:4px;right:4px}
 [data-sketch] .cg_bar {display:flex;gap:8px}
 [data-sketch] .cg_tools {position:absolute;top:4px;left:4px;right:4px;display:flex;align-items:center}
 [data-sketch] .cg_edit .cg_card {padding-top:52px}
-[data-sketch] .cg_edit .cg_title {padding-right:0}
 [data-sketch] .cg_badges {display:flex;flex-wrap:wrap;gap:6px}
 [data-sketch] .cg_legend {margin-bottom:8px;font-weight:600}
 [data-sketch] .cg_sizes {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -189,9 +190,9 @@
       });
     }
 
-    function title_html(key, tag, place) {
+    function title_html(key, tag, place, link=false) {
       const {title,about}=all_cards[key], id=`about_${ds.state}_${place}_${key}`;
-      return `<div class="cg_title"><${tag}>${title}</${tag}><span class="sketch-tooltip-anchor"><button type="button" class="sketch-info-button" aria-label="About ${title}" aria-describedby="${id}"><i data-icon="info"></i></button><span class="sketch-tooltip below" id="${id}" role="tooltip">${about}</span></span></div>`;
+      return `<div class="cg_title"><${tag}>${link?`<a class="sketch-link inherit" href="#detail">${title}</a>`:title}</${tag}><span class="sketch-tooltip-anchor"><button type="button" class="sketch-info-button" aria-label="About ${title}" aria-describedby="${id}"><i data-icon="info"></i></button><span class="sketch-tooltip below" id="${id}" role="tooltip">${about}</span></span></div>`;
     }
     function rows_html(rows) {
       return `<dl class="sketch-facts">${rows.map(([name,value])=>`<dt>${name}</dt><dd>${value}</dd>`).join('')}</dl>`;
@@ -271,9 +272,9 @@
       const loading=ds.loading!==undefined;
       const body=loading?'<div class="cg_lines cg_pulse"><span style="width:80%;height:22px"></span><span style="width:60%"></span><span style="width:70%"></span></div>':body_html(key, filters_of(key));
       const earlier=st.cols===1?'chevron-up':'chevron-left', later=st.cols===1?'chevron-down':'chevron-right';
-      const corner=st.edit?`<div class="cg_tools"><button type="button" class="sketch-icon-button quiet" aria-label="Move ${title} earlier" data-order="-1" ${i===0?'disabled':''}><i data-icon="${earlier}"></i></button><button type="button" class="sketch-icon-button quiet" aria-label="Move ${title} later" data-order="1" ${i===st.cards.length-1?'disabled':''}><i data-icon="${later}"></i></button><span class="sketch-spacer"></span><button type="button" class="sketch-icon-button quiet" aria-label="Settings for ${title}" aria-haspopup="dialog" data-sketch-open="${settings_dialog.id}" data-settings-button><i data-icon="sliders"></i></button><button type="button" class="sketch-icon-button quiet" aria-label="Remove ${title}" data-remove><i data-icon="close"></i></button></div>`
-        :loading||all_cards[key].kind==='none'?'':`<a class="sketch-icon-button quiet cg_corner" href="#detail" aria-label="Open ${title}"><i data-icon="arrow-right"></i></a>`;
-      return `<section class="sketch-panel sketch-frame cg_card" data-key="${key}" style="grid-column:span ${span}" ${st.edit?'tabindex="0" role="group" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"':''} aria-label="${title}, place ${i+1} of ${st.cards.length}">${st.edit?corner:''}${title_html(key,'h2','grid')}${st.edit?'':corner}<div class="cg_body">${body}</div>${loading?'':`<p class="cg_foot">${updated_html(key)}</p>`}</section>`;
+      const tools=st.edit?`<div class="cg_tools"><button type="button" class="sketch-icon-button quiet" aria-label="Move ${title} earlier" data-order="-1" ${i===0?'disabled':''}><i data-icon="${earlier}"></i></button><button type="button" class="sketch-icon-button quiet" aria-label="Move ${title} later" data-order="1" ${i===st.cards.length-1?'disabled':''}><i data-icon="${later}"></i></button><span class="sketch-spacer"></span><button type="button" class="sketch-icon-button quiet" aria-label="Settings for ${title}" aria-haspopup="dialog" data-sketch-open="${settings_dialog.id}" data-settings-button><i data-icon="sliders"></i></button><button type="button" class="sketch-icon-button quiet" aria-label="Remove ${title}" data-remove><i data-icon="close"></i></button></div>`:'';
+      const link=!st.edit&&!loading&&all_cards[key].kind!=='none';
+      return `<section class="sketch-panel sketch-frame cg_card" data-key="${key}" style="grid-column:span ${span}" ${st.edit?'tabindex="0" role="group" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"':''} aria-label="${title}, place ${i+1} of ${st.cards.length}">${tools}${title_html(key,'h2','grid',link)}<div class="cg_body">${body}</div>${loading?'':`<p class="cg_foot">${updated_html(key)}</p>`}</section>`;
     }
 
     function draw_cards() {

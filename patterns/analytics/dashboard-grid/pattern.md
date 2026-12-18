@@ -3,7 +3,7 @@
 Captured: 2026-11-25, recorded by an agent
 Best for: a dashboard where each person adds, removes and reorders cards across screen widths.
 Platforms: all
-Row opens: no rows. Each card shows a title and the body of its kind. The arrow control of a card opens the detail page of that card.
+Row opens: no rows. Each card shows a title and the body of its kind. The title of a card is a link that opens the detail page of that card.
 Patterns: analytics/summary-card; analytics/time-chart
 Related: the template `data/list-card-grid` shows records that people find by picture.
 
@@ -16,7 +16,7 @@ Related: the template `data/list-card-grid` shows records that people find by pi
 
 ## States
 
-- `grid`: Home shows cards and Customize. Each card has a title with an info button, the body of its kind, an arrow control and the updated time. Customize opens the single edit mode. The grid has four columns from 960 pixels. Drawn.
+- `grid`: Home shows cards and Customize. Each card has a title with an info button, the body of its kind and the updated time. The title is a link. Customize opens the single edit mode. The grid has four columns from 960 pixels. Drawn.
 - `tablet`: The page narrows to 820 pixels and shows two columns. Cards keep their order. Drawn.
 - `phone`: The page narrows to 390 pixels and shows one column. Cards keep their order. Drawn.
 - `loading`: Each card has its title and pulsing lines. The bar shows Loaded, which ends the load and opens `grid`. Opens on: the first load. Drawn.
@@ -31,7 +31,7 @@ Related: the template `data/list-card-grid` shows records that people find by pi
 - `add-empty`: No cards match the search. Search remains available. Drawn.
 - `card-added`: The added card has a filled circle with a check in the library. Further selection changes wait for Apply. Drawn.
 - `auto-done`: Done ends edit mode and keeps the added card. No question appears on leave. Drawn.
-- `detail`: A sample detail page has a Home button, which opens `grid`. Opens on: the arrow control of a card, or More details in the library. Drawn.
+- `detail`: A sample detail page has a Home button, which opens `grid`. Opens on: the title of a card, or More details in the library. Drawn.
 
 ## Cards
 
@@ -39,10 +39,10 @@ Related: the template `data/list-card-grid` shows records that people find by pi
 - A line card shows the total, the change in percent and the total of the previous period. Its chart has a line for the current period and a thin line for the previous period. A key names the two lines.
 - A list card shows three rows, each with a name and a value.
 - A breakdown card shows a bar for the share of the first part, and one row for each part.
-- A card with no data shows a dashed box with "No data". It has no arrow control and no More details link.
+- A card with no data shows a dashed box with "No data". Its title is not a link, and it has no More details link.
 - An info button follows each card title. It shows one line about the card on hover and on focus.
 - The updated time is the last line of each card.
-- On the dashboard, the arrow control is at the top right of the card. In edit mode, a row of 4 icon buttons above the title takes its place.
+- On the dashboard, the title of a card is a link to its detail page. In edit mode, the title is plain text, and a row of 4 icon buttons is above it.
 
 ## Edit mode
 
