@@ -1,6 +1,7 @@
 # Tip carousel
 
 Best for: a guidance rail that shows one dismissible learning tip at a time.
+Platforms: web
 Row opens: no rows. The document link opens the tip document.
 Patterns: none
 Layer: region
@@ -28,7 +29,7 @@ Contains: heading; tip card; tag (optional); reading time (optional); document l
 
 - Long titles wrap within the card.
 - At narrow width, the cards keep one column.
-- Keyboard focus stays on a control while tips remain. After the last tip closes, focus moves to a resource link when present.
+- Keyboard focus stays on a control while tips remain. After the last tip closes, focus moves to a resource link when present. If the rail has no resource link, focus moves to the rail heading.
 
 ## Notes
 
