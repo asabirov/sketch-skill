@@ -28,6 +28,7 @@ All changes are immediate. Duration: 0 ms, estimated. Easing: none, estimated.
 - No earlier data: the thin line and the second number go. The earlier period never becomes a line at zero.
 - A custom range that is shorter than the current period: the thin line stops after the last day of the range.
 - A To date before the From date: the To field shows an error, and the range does not change.
+- A custom range longer than the current period: the To field shows an error, and the range does not change.
 - A removal: the clear button in the circle removes the comparison. The add chip comes back in the same place and gets the focus.
 - At 390 px, the popover stays inside the viewport, and the chart keeps 3 date labels.
 - Escape and a click outside close the popover. Escape returns focus to its chip.
