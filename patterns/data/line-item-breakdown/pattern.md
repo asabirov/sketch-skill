@@ -42,12 +42,22 @@ Patterns: none
 ## Owner layout revision
 
 - The adjustment control is a kit link button with a kit chevron before its text.
-- Rows are 16 px apart. Component lines are 8 px apart. The total keeps its separating line.
+- Rows are 16 px apart. The total keeps its separating line.
 
 ## Restored details
 
 - A component line with a zero amount stays in the group. Screening shows 0.00 EUR with no sign. The amount of the group stays −3.00 EUR.
 - The total has the name Estimated net total and an info button. Its tooltip gives the reason: the total can change until the record closes. The tooltip opens below the total, so it covers no line.
 - The name and the amount of the Amount row have the same weight.
-- Each info button is the kit info button with a kit tooltip. The earlier button was 44 px high in the line, so its name sat about 5 px below its amount. The name and the amount are now on one line.
+- Each info button is the kit info button with a kit tooltip. The earlier button was 44 px high in the line, so its name sat about 5 px below its amount. The name and the amount are now on one line. The owner fix round gives the glyph.
 - The tooltip of a component line gives a fact about the line. The earlier button showed only a sample message.
+
+## Owner fix round
+
+- Each info button shows the earlier glyph: the kit info glyph at 20 px in the ink. The restored glyph was 16 px and muted.
+- The button stays the kit info button, so the name and the amount stay on one line. Its target is 44 px.
+- The pointer or the focus puts a wash behind the glyph.
+- The glyph follows its name after 6 px, on the centre line of the name.
+- The Adjustments row and its component lines form one group. The rows of the group have no gap, so each row is 44 px from the next. Other rows stay 16 px apart.
+- Each component name starts on the left edge of the word Adjustments.
+- The 20 px ink glyph is a local rule of this record and a candidate for a kit modifier of the info button.
