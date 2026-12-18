@@ -1,0 +1,166 @@
+<!doctype html>
+<!--
+  Best for: a report reader chooses an earlier period and checks its line against the current period.
+  Row opens: no rows.
+  Related: analytics/report-controls has a Compare to button with no choice of period. analytics/time-chart draws a chart over time. data/date-range-picker picks a range on a calendar.
+  An add chip opens a list of earlier periods. The set chip has a clear button in a circle, a name, a line and a value. The chart gets a thin line for the earlier period, and the numbers above the chart name the 2 periods.
+  Transition values, from transitions.json: none. All changes are immediate, 0 ms, estimated.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compare period</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  [data-sketch] .cp_row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  [data-sketch] .cp_add { padding-left: 12px; border-style: dashed; }
+  [data-sketch] .cp_chip { width: max-content; max-width: 100%; }
+  [data-sketch] .cp_chip:focus-within { outline: 0; }
+  [data-sketch] .cp_chip > button { position: relative; }
+  [data-sketch] .cp_chip > button::after { content: ""; position: absolute; inset: -2px 0; }
+  [data-sketch] .cp_chip > button:focus-visible { outline-offset: -4px; }
+  [data-sketch] .cp_chip > button.sketch-addon { color: var(--sketch-ink); }
+  [data-sketch] .cp_name { padding: 0 10px 0 4px; border-right: 1px solid var(--sketch-muted); }
+  [data-sketch] .cp_edit { align-self: stretch; gap: 8px; min-height: 40px; padding: 0 14px 0 0; border: 0; border-radius: 0 22px 22px 0; }
+  [data-sketch] .cp_edit .sketch-icon { width: 16px; height: 16px; }
+  [data-sketch] .cp_pop { width: min(320px, calc(100vw - 32px)); }
+  [data-sketch] .cp_options { display: grid; }
+  [data-sketch] .cp_option { justify-content: space-between; }
+  [data-sketch] .cp_option[aria-pressed="false"] .sketch-icon { visibility: hidden; }
+  [data-sketch] .cp_head { display: flex; align-items: center; gap: 8px; }
+  [data-sketch] .cp_head h2 { margin: 0; }
+  [data-sketch] .cp_note { margin: 0; }
+</style>
+<body data-sketch>
+<section data-state="compare-off"></section>
+<section data-state="period-menu" data-compare="period" data-open></section>
+<section data-state="compare-on" data-compare="period"></section>
+<section data-state="previous-year" data-compare="year"></section>
+<section data-state="custom-range" data-compare="period" data-open data-step="custom"></section>
+<section data-state="custom-on" data-compare="custom"></section>
+<section data-state="no-earlier-data" data-compare="custom" data-from="2025-06-01" data-to="2025-06-12"></section>
+
+<template id="page">
+  <main class="sketch-main">
+    <h1>Plan value</h1>
+    <div class="cp_row" data-row></div>
+    <div class="sketch-popover cp_pop" id="compare___s__" role="dialog" aria-label="Comparison period">
+      <div class="cp_options" data-step="periods">
+        <button class="sketch-button quiet cp_option" type="button" data-period="period">Previous period<i data-icon="check"></i></button>
+        <button class="sketch-button quiet cp_option" type="button" data-period="year">Previous year<i data-icon="check"></i></button>
+        <button class="sketch-button quiet cp_option" type="button" data-period="custom">Custom range<i data-icon="check"></i></button>
+      </div>
+      <form class="sketch-stack" data-step="custom" hidden>
+        <div class="cp_head"><button class="sketch-icon-button quiet" type="button" aria-label="Back to the periods" data-back><i data-icon="chevron-left"></i></button><h2>Custom range</h2></div>
+        <label class="sketch-field">From <input class="sketch-input" type="date" required data-from></label>
+        <label class="sketch-field">To <input class="sketch-input" type="date" required data-to></label>
+        <button class="sketch-button" type="submit">Apply</button>
+      </form>
+    </div>
+    <div class="sketch-stack" data-result></div>
+  </main>
+</template>
+
+<script>
+  window.sketchGlyphs = {
+    'plus-circle': 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8v8M8 12h8',
+    'close-circle': 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9 9l6 6M15 9l-6 6',
+  };
+  const day_ms = 86400000, day_of = text => Date.parse(text) / day_ms;
+  const start = day_of('2026-12-01'), first_day = day_of('2025-07-01');
+  const current = [8, 8, 12, 12, 12, 18, 18, 24, 24, 24, 32, 32];
+  const period_names = {period: 'Previous period', year: 'Previous year'};
+  const month_names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const euro = value => `€${value.toFixed(2)}`;
+  const earlier_value = day => day < first_day ? null : 4 * Math.floor((day - first_day + 6) % 30 / 3);
+  function range_name(from, to) {
+    const [a, b] = [from, to].map(day => new Date(day * day_ms));
+    const month = date => `${month_names[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
+    return month(a) === month(b) ? `${a.getUTCDate()}–${b.getUTCDate()} ${month(b)}` : `${a.getUTCDate()} ${month(a)} – ${b.getUTCDate()} ${month(b)}`;
+  }
+  function step_points(values) {
+    return values.flatMap((value, at) => value === null ? [] : [`${at * 10 + (at ? 0 : 5)},${100 - value * 2.5}`, `${at * 10 + (at < values.length - 1 ? 10 : 5)},${100 - value * 2.5}`]).join(' ');
+  }
+
+  function fill(section) {
+    const id = section.dataset.state, ds = section.dataset;
+    section.innerHTML = document.getElementById('page').innerHTML.replaceAll('__s__', id);
+    const $ = sel => section.querySelector(sel);
+    const st = {compare: ds.compare || '', from: day_of(ds.from || '2026-11-01'), to: day_of(ds.to || '2026-11-12')};
+    const later = sel => setTimeout(() => $(sel)?.focus());
+    const earlier_range = () => st.compare === 'period' ? [start - current.length, start - 1] : st.compare === 'year' ? [start - 365, start - 366 + current.length] : [st.from, st.to];
+    const value_name = () => period_names[st.compare] || range_name(st.from, st.to);
+
+    function draw_row() {
+      $('[data-row]').innerHTML = st.compare
+        ? `<span class="sketch-input-group rounded cp_chip"><button class="sketch-addon action" type="button" aria-label="Remove the comparison" data-remove><i data-glyph="close-circle"></i></button><button class="sketch-button quiet cp_edit" type="button" data-sketch-popover="compare_${id}" data-edit><span class="sketch-addon cp_name">Compare</span><strong>${value_name()}</strong><i data-icon="chevron-down"></i></button></span>`
+        : `<button class="sketch-button secondary pill cp_add" type="button" data-sketch-popover="compare_${id}" data-edit><i data-glyph="plus-circle"></i>Compare</button>`;
+      if (!window.initSketch) return;
+      section.querySelectorAll('[data-open]').forEach(layer => layer.removeAttribute('data-open'));
+      window.initSketch();
+    }
+
+    function draw_result() {
+      const [from, to] = earlier_range();
+      const earlier = st.compare ? current.map((value, at) => from + at > to ? null : earlier_value(from + at)) : [];
+      const known = earlier.filter(value => value !== null);
+      const ticks = [0, 20, 40].map(value => `<span class="sketch-tick" style="--v:${value * 2.5}%"><span>€${value}</span></span>`).join('');
+      const periods = current.map((value, at) => `<li>${at === 0 ? '1 Dec 2026' : at === 5 ? '6 Dec' : at === current.length - 1 ? '12 Dec 2026' : ''}</li>`).join('');
+      const cells = values => values.map(value => `<td>${value === null ? 'No data' : euro(value)}</td>`).join('');
+      $('[data-result]').innerHTML = `<dl class="sketch-summary">
+          <div><dt>${range_name(start, start + current.length - 1)}</dt><dd><b>${euro(current.at(-1))}</b></dd></div>
+          ${known.length ? `<div><dt>${range_name(from, to)}</dt><dd><b>${euro(known.at(-1))}</b></dd></div>` : ''}
+        </dl>
+        <div class="sketch-chart" role="img" aria-label="Plan value in euro for each day. The current period rises from ${euro(current[0])} to ${euro(current.at(-1))}.${known.length ? ` The earlier period goes from ${euro(known[0])} to ${euro(known.at(-1))}.` : ''} Exact values follow." style="--n:${current.length}">
+          <div class="sketch-plot line" style="--h:240px">${ticks}<svg class="sketch-line" viewBox="0 0 ${current.length * 10} 100" preserveAspectRatio="none" aria-hidden="true">${known.length ? `<polyline class="compare" points="${step_points(earlier)}"></polyline>` : ''}<polyline points="${step_points(current)}"></polyline></svg></div>
+          <ul class="sketch-periods ends" style="--n:${current.length}">${periods}</ul>
+        </div>
+        <ul class="sketch-key"><li><i class="line"></i>Current</li>${known.length ? `<li><i class="line compare"></i>${period_names[st.compare] || 'Custom range'}</li>` : ''}</ul>
+        ${st.compare && !known.length ? '<p class="cp_note" role="status">No data for the earlier period. Choose another period.</p>' : ''}
+        <table class="sketch-chart-data"><caption>Plan value in euro by day</caption>
+          <thead><tr><th scope="col">Period</th>${current.map((value, at) => `<th scope="col">${at + 1} Dec</th>`).join('')}</tr></thead>
+          <tbody><tr><th scope="row">Current</th>${cells(current)}</tr>${st.compare ? `<tr><th scope="row">${value_name()}</th>${cells(earlier)}</tr>` : ''}</tbody>
+        </table>`;
+    }
+
+    function show_step(step) {
+      section.querySelectorAll('[data-step]').forEach(part => { part.hidden = part.dataset.step !== step; });
+      section.querySelectorAll('[data-period]').forEach(option => option.setAttribute('aria-pressed', String(option.dataset.period === st.compare)));
+      $('[data-from]').value = new Date(st.from * day_ms).toISOString().slice(0, 10);
+      $('[data-to]').value = new Date(st.to * day_ms).toISOString().slice(0, 10);
+    }
+    function change(values, focus) {
+      Object.assign(st, values);
+      draw_row();
+      draw_result();
+      later(focus);
+    }
+
+    section.addEventListener('click', event => {
+      const hit = name => event.target.closest(`[${name}]`);
+      if (hit('data-edit')) { show_step('periods'); later(`[data-period="${st.compare || 'period'}"]`); }
+      if (hit('data-back')) { show_step('periods'); later('[data-period="custom"]'); }
+      if (hit('data-remove')) change({compare: ''}, '[data-edit]');
+      const period = hit('data-period')?.dataset.period;
+      if (period === 'custom') { show_step('custom'); later('[data-from]'); }
+      else if (period) change({compare: period}, '[data-edit]');
+    });
+    section.addEventListener('input', () => $('[data-to]').setCustomValidity(''));
+    section.addEventListener('submit', event => {
+      event.preventDefault();
+      const from = day_of($('[data-from]').value), to = day_of($('[data-to]').value);
+      if (to < from) { $('[data-to]').setCustomValidity('The To date must be on or after the From date.'); $('[data-to]').reportValidity(); return; }
+      if (to - from + 1 > current.length) { $('[data-to]').setCustomValidity(`The comparison period can show at most ${current.length} days. Choose a range of ${current.length} days or fewer.`); $('[data-to]').reportValidity(); return; }
+      change({compare: 'custom', from, to}, '[data-edit]');
+    });
+
+    draw_row();
+    draw_result();
+    show_step(ds.step || 'periods');
+    if ('open' in ds) $(`#compare_${id}`).setAttribute('data-open', '');
+  }
+
+  document.querySelectorAll('[data-state]').forEach(fill);
+</script>
+<script src="../../../assets/sketch.js"></script>
