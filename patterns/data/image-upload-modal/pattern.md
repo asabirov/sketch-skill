@@ -2,6 +2,7 @@
 
 Captured: 2026-12-11, recorded by an agent from the record of `profile/avatar-upload`. The agent read no new page.
 Best for: a person adds or replaces one image of a record or a setting, such as a logo or a cover, and each step from the choice of the file to the end of the upload stays in one window over the page.
+Platforms: all
 Row opens: no rows.
 Layer: part
 Contains: window: kit dialog (needs state ids `pick` to `upload-failed`, `current` and `remove-pending`); toast: kit toast (needs state ids `done` and `removed`); drop-zone: the drop zone of `data/file-field`, with its `ff-` classes (needs state ids `pick`, `drag-over`, `wrong-type`, `too-large`, `current`); crop-stage: the crop area and the crop rules of `profile/avatar-upload`, with its `av-` classes, and a grid of thirds (needs state ids `edit`, `edit-zoomed`, `uploading`, `upload-failed`); progress-ring: the progress ring of `profile/avatar-upload`, with the percent in its middle (needs state id `uploading`).

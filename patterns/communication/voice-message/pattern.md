@@ -2,6 +2,7 @@
 
 Captured: 2026-11-20, recorded by an agent
 Best for: a chat where a person listens to a spoken message, and records one in place of text.
+Platforms: mobile app
 Row opens: no rows. The pattern is a part of a chat page.
 Patterns: none
 Related: `communication/voice-message` records while the finger is down on the button. `communication/voice-message` shows the text of the message in the player.

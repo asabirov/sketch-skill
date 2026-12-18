@@ -1,5 +1,39 @@
 # Changelog
 
+## 0.36.0 — 2026-12-18
+
+### Added
+
+- **Table settings.** A table reader shows or hides columns and turns text wrapping on or off from one settings button, without leaving the table. The record links to table view menus, whose Display settings button can open this panel. ([issue](https://github.com/asabirov/sketch-skill/issues/148), [PR](https://github.com/asabirov/sketch-skill/pull/165), [PR](https://github.com/asabirov/sketch-skill/pull/174))
+- **Tip carousel.** A guidance rail shows one learning tip at a time. Previous and next arrows with a position count move between the tips, and each tip can be closed. ([issue](https://github.com/asabirov/sketch-skill/issues/152), [PR](https://github.com/asabirov/sketch-skill/pull/166), [PR](https://github.com/asabirov/sketch-skill/pull/172))
+- **Start action cards.** Cards let a person start independent tasks or learn about one product area. Each card has a picture, a title, a description and an action. ([issue](https://github.com/asabirov/sketch-skill/issues/151), [PR](https://github.com/asabirov/sketch-skill/pull/167))
+
+### Changed
+
+- **Sidebar shortcuts replaces sidebar bookmarks.** The pattern keeps the pages that each person uses often one click away. A second sketch adds a list of recent pages that a person can pin. The old name points to the new record. ([issue](https://github.com/asabirov/sketch-skill/issues/149), [PR](https://github.com/asabirov/sketch-skill/pull/168), [PR](https://github.com/asabirov/sketch-skill/pull/171))
+
+## 0.35.0 — 2026-12-17
+
+### Changed
+
+- **Day strip in the audit log and the activity log.** Both patterns now share one day strip that shows every day of the log up to today, each with its label. It opens at the newest day, or at the chosen day. You move it sideways with its scrollbar, a drag scrolls, and a press-and-hold then drag chooses a range. A hollow dot marks a day with no actions. ([issue](https://github.com/asabirov/sketch-skill/issues/121), [PR](https://github.com/asabirov/sketch-skill/pull/132))
+- **Table cells line up.** In kit tables, the first text line of each cell now sits on one baseline, also with two-line names and 44 px controls. Controls keep their label and icon centred, and an empty label no longer makes a row taller. ([issue](https://github.com/asabirov/sketch-skill/issues/121), [PR](https://github.com/asabirov/sketch-skill/pull/133))
+
+### Fixed
+
+- **Empty audit-log day.** An audit-log day with no actions now says why, and gives buttons to the nearest days that have actions. ([issue](https://github.com/asabirov/sketch-skill/issues/121), [PR](https://github.com/asabirov/sketch-skill/pull/132))
+
+## 0.34.0 — 2026-12-17
+
+### Added
+
+- **Platforms of each record.** Each pattern, template and prototype now says which platforms it fits: a mobile app, a desktop app, the web or all of them. The library lists show the platforms next to each record, and the library check refuses a record with no platforms or an unknown value. ([issue](https://github.com/asabirov/sketch-skill/issues/136), [PR](https://github.com/asabirov/sketch-skill/pull/137))
+- **Template proposals.** You can now propose a whole template from your capture repository, the same way as a pattern or a prototype. A template proposal waits until each pattern proposal that it lists is shipped or closed. ([issue](https://github.com/asabirov/sketch-skill/issues/134), [PR](https://github.com/asabirov/sketch-skill/pull/135))
+
+### Fixed
+
+- **Kit part comments and safe library scans.** Each shared part of the sketch kit has its short comment again, and the library check never reads a file outside the repository through a link. ([issue](https://github.com/asabirov/sketch-skill/issues/121), [PR](https://github.com/asabirov/sketch-skill/pull/130))
+
 ## 0.33.0 — 2026-12-16
 
 ### Migration

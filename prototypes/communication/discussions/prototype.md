@@ -1,6 +1,7 @@
 # Discussions
 
 Best for: a community forum where members ask questions and share ideas: one column with the categories as a tab row, search, a new discussion, and a discussion with comments and replies. No side list and no channels. Each control works in place.
+Platforms: all
 Sides: 1. The forum side has 19 states.
 Patterns: communication/message-box; communication/reply-tree; layouts/app-frame
 

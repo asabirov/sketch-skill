@@ -2,6 +2,7 @@
 
 Captured: 2026-12-01, recorded by an agent
 Best for: a reader of a publication reads one long story, sees who wrote it, shares it and goes on to a related story.
+Platforms: web
 Row opens: a new page. A related story opens its article.
 Patterns: navigation/editorial-header; navigation/site-directory-footer; navigation/site-mega-menu
 Related: `marketing/editorial-index` is the home of the publication. `marketing/article-card-carousel` is a row of stories. `data/record-summary` is a page of one item in an app. `communication/reply-tree` is the place for replies below a text.

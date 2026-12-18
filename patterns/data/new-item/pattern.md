@@ -2,6 +2,7 @@
 
 Captured: 2026-12-01, recorded by an agent. The 3 variations come from 3 earlier records of this library: a form, a set of steps and a form with a live preview.
 Best for: a product where a person makes a new record, such as a ticket, a recipient, a payment or an invoice. The variation form asks on one page. The variation steps asks in steps. The variation live-preview shows the result beside the form.
+Platforms: all
 Row opens: no rows.
 Patterns: data/form-add-rows; pickers/option-row-cards
 Related: `data/edit-dialog` changes one value of a record that exists. `layouts/focus-page` is the page that holds each variation. `pickers/record-picker` is the screen before the steps. `navigation/action-menu` opens the form. `communication/support-widget` shows the form in one narrow column. The template `data/form-single-column` is a general form, and the template `onboarding/steps` is a general setup in steps.

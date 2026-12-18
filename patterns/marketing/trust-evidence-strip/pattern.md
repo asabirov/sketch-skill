@@ -2,6 +2,7 @@
 
 Captured: 2026-12-01, recorded by an agent
 Best for: a visitor of a public page reads 3 or 4 numbers that show how many people trust the product.
+Platforms: web
 Row opens: no rows. The strip holds numbers, and it holds no records and no links.
 Patterns: none
 Related: `data/fact-cards` shows facts of a record in an app. `marketing/customer-logo-strip` gives the same proof with logos. `analytics/summary-card` is a number with a trend in an app.

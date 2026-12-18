@@ -2,6 +2,7 @@
 
 Captured: 2026-12-01, recorded by an agent
 Best for: a product that holds money or private data, where a signed-in person proves again who they are before a risky change, such as a new sign-in method.
+Platforms: all
 Row opens: no rows.
 Patterns: account/passkey-sign-in; settings/recovery-codes; settings/sign-in-methods; settings/two-step-setup
 Related: `account/two-step-sign-in` asks for the same code at the sign-in.

@@ -6,6 +6,8 @@ import unittest
 
 ROOT = pathlib.Path(__file__).parents[1]
 BEFORE_CATEGORY_MOVES = "408e608"
+PLATFORMS = ("mobile app", "desktop app", "web", "all")
+PLATFORM_VALUE = "|".join(PLATFORMS)
 
 
 def read(path):
@@ -23,6 +25,14 @@ def names(root, marker):
 
 def categories(listed):
     return sorted({name.split("/")[0] for name in listed})
+
+
+def record_platform(root, marker, name):
+    """Return the Platforms value of one record folder."""
+    text = (ROOT / root / name / marker).read_text(encoding="utf-8")
+    if marker == "sketch.html":
+        return re.search(r"<!--\s*Platforms:\s*(.+?)-->", text).group(1).strip()
+    return re.search(r"(?m)^Platforms:\s*(.+)$", text).group(1).strip()
 
 
 class PatternIndexTest(unittest.TestCase):
@@ -92,6 +102,53 @@ class PrototypeIndexTest(unittest.TestCase):
             for page in sorted((ROOT / "prototypes" / prototype).glob("*.html")):
                 with self.subTest(prototype=prototype, side=page.name):
                     self.assertIn(f"`prototypes/{prototype}/{page.name}`", index)
+
+
+class PlatformIndexTest(unittest.TestCase):
+    """A record whose index shows no platform, or a different one, fails here.
+
+    Each library row in docs/library.md holds a Platforms cell. Each entry in
+    docs/templates.md and each row in docs/prototypes.md shows the platform of
+    its record, which must match the record's Platforms line.
+    """
+
+    def setUp(self):
+        self.patterns = names("patterns", "pattern.md")
+        self.templates = names("templates", "sketch.html")
+        self.prototypes = names("prototypes", "prototype.md")
+
+    def test_library_rows_show_each_pattern_platform(self):
+        index = read("docs/library.md")
+        for pattern in self.patterns:
+            match = re.search(
+                rf"^\| \[`{re.escape(pattern)}`\]\(\.\./patterns/{re.escape(pattern)}/\) \| .* \| ({PLATFORM_VALUE}) \|$",
+                index, re.M,
+            )
+            with self.subTest(pattern=pattern):
+                self.assertIsNotNone(match, "no Platforms cell in the library row")
+                self.assertEqual(match.group(1), record_platform("patterns", "pattern.md", pattern))
+
+    def test_template_index_shows_each_template_platform(self):
+        index = read("docs/templates.md")
+        for template in self.templates:
+            match = re.search(
+                rf"Platforms: ({PLATFORM_VALUE})<br><a href=\"\.\./templates/{re.escape(template)}/sketch\.html\"",
+                index,
+            )
+            with self.subTest(template=template):
+                self.assertIsNotNone(match, "no platform shown for the template")
+                self.assertEqual(match.group(1), record_platform("templates", "sketch.html", template))
+
+    def test_prototype_rows_show_each_prototype_platform(self):
+        index = read("docs/prototypes.md")
+        for prototype in self.prototypes:
+            match = re.search(
+                rf"^\| \[`{re.escape(prototype)}`\]\(\.\./prototypes/{re.escape(prototype)}/\) \| .* \| ({PLATFORM_VALUE}) \|$",
+                index, re.M,
+            )
+            with self.subTest(prototype=prototype):
+                self.assertIsNotNone(match, "no Platforms cell in the prototype row")
+                self.assertEqual(match.group(1), record_platform("prototypes", "prototype.md", prototype))
 
 
 class EveryRecordIsIndexedTest(unittest.TestCase):

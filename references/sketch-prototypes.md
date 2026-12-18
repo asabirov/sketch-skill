@@ -51,6 +51,16 @@ Use these names:
 - Status: `sketch-badge` is an outlined word, and `sketch-badge strong` is a filled word. Add `soft` for a badge in a wash, and `method` for the short method word of an API reference.
 - Tabs: `sketch-tabs` holds buttons with `role="tab"` and `aria-controls`. The script shows the selected panel and moves with the arrow keys.
 - Table: `<div class="sketch-table-box"><table class="sketch-table">`. The box scrolls the table sideways on a narrow screen.
+  Cells share their first text baseline, including phone rows, so links and buttons align by their text.
+  Name groups with a direct avatar or icon share that baseline. Controls keep their contents centred.
+  See the `.sketch-table td` and phone `.sketch-table tr` rules in [assets/sketch.css](../assets/sketch.css).
+  The `.sketch-table td > :not(...)` rules align name groups in [assets/sketch.css](../assets/sketch.css).
+  The `.sketch-icon-button::before` rule in that file gives icon-only buttons a text baseline without moving the icon.
+  A text button with a leading icon uses `sketch-table-action`, with a `sketch-action-icon` span and a `sketch-action-label` span.
+  The label supplies the first baseline, including wrapped labels. The icon slot has no track height, so a tall icon cannot displace the label.
+  The `.sketch-table-action` rules in [assets/sketch.css](../assets/sketch.css) centre both slots inside the control.
+  An empty `sketch-action-label` keeps a text baseline through its `:empty::before` rule in [assets/sketch.css](../assets/sketch.css).
+  For example: `<button class="sketch-button sketch-table-action"><span class="sketch-action-icon"><i data-icon="plus"></i></span><span class="sketch-action-label">Create</span></button>`.
 - Facts: `<dl class="sketch-facts">` holds `dt` and `dd` pairs, such as "Total" and "$48.00". The `dt` is muted. A `dt` beside a control, such as a `sketch-switch`, a button, an input or a select, is centred on that control. Wrap several `sketch-facts` groups in a `sketch-facts-share` div, so they share one label column. A heading can sit between the groups.
 - Thread: `sketch-thread` holds the messages as `p` elements. Add `own` to a message of the person who uses the screen.
 - Avatar: `<span class="sketch-avatar" aria-hidden="true">TP</span>` shows initials in a circle for a person. Add `square` for a group. It can stand next to a message in an open conversation.
@@ -155,6 +165,31 @@ Put a `sketch-split-handle` between 2 columns of a `sketch-split`. Use one handl
 - The browser keeps the width for the next visit. When the window gets narrow, the column gets narrow down to its smallest width.
 - The handle shows from 600 px. It does not show while a column next to it is hidden. The change of the width has no motion.
 - On a touch screen, the handle is 44 px wide, so that a finger can drag it.
+
+### A strip of log days
+
+Use `sketch.dayStrip(root, { days, onChange })` for the shared `sketch-day-strip` component.
+Each `days` entry has a UTC `date` in `YYYY-MM-DD` form and a nonnegative `count`.
+Supply every day in ascending order, from the first log day to today.
+The component draws bars, hollow dots, date labels, month labels, and one all-days chip.
+The chip stays above the strip, including when all days are shown.
+The component reserves vertical scrollbar space, so a change of results does not move the page sideways.
+Each day is at least 44 px wide. The strip scrolls sideways. With no selection, it opens at its newest end. Otherwise, it shows the selected days.
+A click or tap selects one day. A mouse drag selects a range. Shift with a click extends it.
+A finger drag scrolls sideways. Hold for 400 ms, then drag to select a range.
+Month labels stay at the left edge while their days scroll.
+Left and Right move focus. Home and End reach the first and last days.
+Shift with an arrow key extends the range. Enter or Space selects the focused day.
+`onChange({ from, to, focus })` gives UTC date strings. Both bounds are `null` for all days.
+The caller renders its own result. Pointer selection calls `onChange` on release.
+The returned object has these methods:
+
+- `setRange(from, to)` sets the ordered bounds without a callback. Pass two `null` values for all days.
+- `setCounts(counts)` changes counts from an object keyed by date. Missing dates have zero actions.
+- `focus(date)` focuses a day and scrolls it into view.
+
+The implementation is in `assets/sketch.js`. Its layout is in `assets/sketch.css`.
+Both `settings/audit-log` and `data/date-range-picker#day-strip` use it.
 
 ### A panel that slides in
 

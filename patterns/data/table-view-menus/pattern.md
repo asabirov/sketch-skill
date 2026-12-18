@@ -2,6 +2,7 @@
 
 Captured: 2026-12-01, recorded by an agent
 Best for: a table of payments that a person reads in a few fixed ways, such as by month for the books or by recipient for a review.
+Platforms: all
 Row opens: no rows.
 Patterns: data/filter-bar
 Related: `data/table-cell-edit` is the table that these menus change. `data/catalog` has the views with Filter and Sort for a set of records. `data/sort-heads` sorts by a click on a column head. `data/catalog` is a panel for the display of a set of records.
@@ -34,7 +35,7 @@ Related: `data/table-cell-edit` is the table that these menus change. `data/cata
 - Group, Sort and Display settings are icon buttons with a name for screen readers, because a person uses them less often than the filters. Each has its own glyph: a table with a head for Group, 2 arrows for Sort, and sliders for Display settings.
 - The sort direction is a word and not an arrow. A word needs no legend.
 - Export all exports the rows that the filters and the view show. Its place is next to the controls that change those rows. It is a quiet button, so it has less weight than Saved views.
-- The capture did not open Display settings. The button shows only a message in the sketch.
+- The capture did not open Display settings. The button shows only a message in the sketch. `data/table-settings` draws such a panel.
 - The table in the sketch is a short stand-in for `data/table-cell-edit`, so that Sort and Group show a result.
 - The selects are the select of the sketch kit. The kit draws the list of a select.
 - New component in this sketch: `sketch-button quiet`. New glyphs: `bookmark`, `group` and `sort`.

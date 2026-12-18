@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tip carousel</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+[data-sketch] .rail a {display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+[data-sketch] .rail {min-width:0;display:grid;align-content:start;gap:32px}
+[data-sketch] .rail_head {display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
+[data-sketch] .rail_head h2 {margin:0}
+[data-sketch] .tip_steps {display:flex;align-items:center;gap:8px}
+[data-sketch] .tip_count {min-width:32px;text-align:center;white-space:nowrap}
+[data-sketch] .tip_body {display:grid;grid-template-rows:auto auto 1fr auto;gap:20px;min-height:290px}
+[data-sketch] .tip_body h3 {font-size:24px;margin:0}
+[data-sketch] .tip_body p {margin:0;line-height:1.55}
+[data-sketch] .tip_foot {display:flex;justify-content:space-between;align-items:center;gap:8px}
+[data-sketch] .rail_group {display:grid;gap:16px}
+[data-sketch] .demo_region {width:min(100%,420px);margin:32px auto;padding:16px}
+</style>
+<body data-sketch><section data-state="first-tip"><main class="demo_region rail"><h1 tabindex="-1">Guidance rail</h1><section class="rail_group" data-tips="first-tip"></section></main></section><section data-state="narrow"><main class="demo_region rail" style="width:min(100%,390px)"><h1 tabindex="-1">Guidance rail</h1><section class="rail_group" data-tips="first-tip"></section></main></section><section data-state="next-tip"><main class="demo_region rail"><h1 tabindex="-1">Guidance rail</h1><section class="rail_group" data-tips="next-tip"></section></main></section><section data-state="last-tip"><main class="demo_region rail"><h1 tabindex="-1">Guidance rail</h1><section class="rail_group" data-tips="last-tip"></section></main></section><section data-state="tip-closed"><main class="demo_region rail"><h1 tabindex="-1">Guidance rail</h1><section class="rail_group" data-tips="tip-closed"></section></main></section><section data-state="one-tip"><main class="demo_region rail"><h1 tabindex="-1">Guidance rail</h1><section class="rail_group" data-tips="one-tip"></section></main></section><section data-state="all-closed"><main class="demo_region rail"><h1 tabindex="-1">Guidance rail</h1><section class="rail_group" data-tips="all-closed"></section></main></section>
+<script>
+const tips=[['Planning','Choose useful numbers','Keep the numbers you check each week together.','3 min'],['Setup','Compare two periods','Use the same interval to see what changed.','2 min'],['Sharing','Share a weekly report','Send the same numbers to your team each Monday.','4 min']];
+const starts={'first-tip':[[0,1,2],0],'next-tip':[[0,1,2],1],'last-tip':[[0,1,2],2],'tip-closed':[[1,2],0],'one-tip':[[2],0],'all-closed':[[],0]};
+function show_tips(group) {
+ const left=[...starts[group.dataset.tips][0]];
+ let at=starts[group.dataset.tips][1];
+ group.innerHTML='<div class="rail_head"><h2>Opportunities</h2><div class="tip_steps" role="group" aria-label="Tips"><button class="sketch-icon-button" type="button" aria-label="Previous tip" data-step="-1"><i data-icon="chevron-left"></i></button><span class="sketch-counter tip_count" aria-live="polite"></span><button class="sketch-icon-button" type="button" aria-label="Next tip" data-step="1"><i data-icon="chevron-right"></i></button></div></div>';
+ const steps=group.querySelector('.tip_steps'), [previous,next]=steps.querySelectorAll('button');
+ function draw() {
+  group.querySelector('article')?.remove();
+  group.hidden=!left.length;
+  if(group.hidden) return;
+  const tip=tips[left[at]];
+  steps.hidden=left.length<2;
+  previous.disabled=at===0;
+  next.disabled=at===left.length-1;
+  steps.querySelector('.tip_count').textContent=`${at+1} / ${left.length}`;
+  group.insertAdjacentHTML('beforeend',`<article class="sketch-panel sketch-frame tip_body"><div class="rail_head"><span class="sketch-badge">${tip[0]}</span><button class="sketch-icon-button" type="button" aria-label="Close tip" data-dismiss><i data-icon="close"></i></button></div><h3>${tip[1]}</h3><p>${tip[2]}</p><div class="tip_foot"><a href="#documents" data-doc>View documents</a><span>${tip[3]}</span></div></article>`);
+  group.querySelector('[data-dismiss]').addEventListener('click',()=>{
+   left.splice(at,1);
+   at=Math.min(at,left.length-1);
+   draw();
+   const rail=group.parentElement;
+   (group.hidden?rail.querySelector('.resource a')||rail.querySelector('h1'):group.querySelector('[data-dismiss]')).focus();
+  });
+  group.querySelector('[data-doc]').addEventListener('click',event=>{event.preventDefault();sketchToast('Documents opened (sample)',event.currentTarget);});
+  if(window.initSketch) initSketch();
+ }
+ [previous,next].forEach(button=>button.addEventListener('click',()=>{
+  at+=Number(button.dataset.step);
+  draw();
+  (button.disabled?(button===next?previous:next):button).focus();
+ }));
+ draw();
+}
+function draw_states(){document.querySelectorAll('[data-tips]').forEach(show_tips);}
+window.addEventListener('hashchange',draw_states);
+draw_states();
+</script>
+<script src="../../../assets/sketch.js"></script>
+</body></html>

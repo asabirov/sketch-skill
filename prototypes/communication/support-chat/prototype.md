@@ -1,6 +1,7 @@
 # Support chat
 
 Best for: a support chat inside a product, where a customer asks a question in a chat window and a support agent answers from an inbox. The prototype shows both sides of the same conversation, from the first question to a rating, an answer by email and a second conversation.
+Platforms: all
 Sides: 2. The agent side has 24 states and the customer side has 44 states.
 Patterns: communication/conversation-pane; communication/message-box; communication/support-widget; data/empty-state; data/filterable-list; data/list-with-pane; layouts/app-frame
 

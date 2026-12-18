@@ -2,9 +2,9 @@
 
 Captured: 2026-12-01, recorded by an agent
 Best for: a product that adds a new part to a screen that people already know. One tip points at the new part until the person closes it.
+Platforms: all
 Row opens: no rows.
 Patterns: layouts/app-frame; navigation/product-switcher
-Related: `navigation/sidebar-bookmarks` teaches with a help window that the person opens. This tip shows without a request.
 
 ## States
 

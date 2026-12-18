@@ -2,6 +2,7 @@
 
 Captured: 2026-12-02, recorded by an agent from the records of `analytics/usage-overview` and `data/list-with-pane`. The agent read no new page.
 Best for: a meter of a used amount against a limit, with a box of details that opens.
+Platforms: all
 Row opens: no rows.
 Patterns: none
 Related: `analytics/usage-overview` holds this meter.

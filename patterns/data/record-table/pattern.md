@@ -2,6 +2,7 @@
 
 Captured: 2026-12-01, recorded by an agent
 Best for: a money product where a business has a few accounts, and a person checks the balance of each, moves money between them, and sets rules that move money on a schedule.
+Platforms: all
 Row opens: on the record's own page, as `data/record-page` shows.
 Patterns: none
 Related: `analytics/account-list` is the short list of accounts on an overview page. `data/new-item` is the form behind Transfer funds, in its variation form. `pickers/rule-start-dialog` is the dialog behind Create rule. `analytics/usage-overview` is the page of a credit line. `pickers/option-row-cards` has the same icon in a round wash.
@@ -35,7 +36,7 @@ Related: `analytics/account-list` is the short list of accounts on an overview p
 - The page has 3 weights of button. The one filled button is in the banner. Add account and No thanks have an outline. Transfer funds, Create rule and each rule are quiet buttons with no outline.
 - Drawn by the agent: the text behind the information mark. The source shows the mark, but the capture did not open it. A mark with no answer is a broken control.
 - New components in this sketch: `sketch-button quiet` and `sketch-disc`. New glyphs: `transfer`, `repeat` and `bank`.
-- Left out, because only the source has it: the bookmark button beside the title. `navigation/sidebar-bookmarks` holds that part. The picture of the banner is a plain box.
+- Left out, because only the source has it: the bookmark button beside the title. `navigation/sidebar-shortcuts` holds that part. The picture of the banner is a plain box.
 
 ## Variations
 

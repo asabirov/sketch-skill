@@ -2,6 +2,7 @@
 
 Captured: 2026-12-01, recorded by an agent
 Best for: a visitor of a public product page follows a short story of 3 or 4 product scenes while the visitor scrolls.
+Platforms: web
 Row opens: no rows. A scene holds one preview and one sentence, and it holds no records.
 Patterns: none
 Related: `marketing/alternating-feature-bands` puts the text beside each picture. `marketing/feature-preview` shows the steps of one task in one place.

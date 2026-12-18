@@ -8,9 +8,132 @@ except ImportError:
     sync_playwright = None
 
 ROOT = pathlib.Path(__file__).parents[1]
+TABLE_VIEWPORTS = ((390, 844), (844, 390))
 
 
 class KitMotionTest(unittest.TestCase):
+    def test_table_cells_share_the_first_text_baseline(self):
+        if sync_playwright is None:
+            if os.environ.get("REQUIRE_BROWSER_TESTS") == "1":
+                self.fail("Playwright is required")
+            self.skipTest("Playwright is not installed")
+        pages = (
+            ("templates/data/list-table/sketch.html", "Sales database", None),
+            ("patterns/settings/members-list/sketch.html", "Open Sam Reyes", "sam@example.com"),
+            ("patterns/data/record-table/sketch.html", "Main account", "Checking ••4821"),
+        )
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch()
+            try:
+                for width, height in TABLE_VIEWPORTS:
+                    page = browser.new_page(
+                        viewport={"width": width, "height": height},
+                        reduced_motion="reduce", timezone_id="UTC",
+                    )
+                    for path, link, second_line in pages:
+                        with self.subTest(width=width, page=path):
+                            page.goto((ROOT / path).as_uri())
+                            page.evaluate("document.fonts.ready")
+                            self.assertGreaterEqual(page.get_by_role("link", name=link, exact=True).bounding_box()["height"], 44)
+                            if second_line:
+                                self.assertTrue(page.get_by_role("table").get_by_text(second_line, exact=True).is_visible())
+                            rows = page.get_by_role("table").get_by_role("row").filter(
+                                has=page.locator("td")
+                            ).evaluate_all('''rows => rows.map(row => [...row.cells].map(cell => {
+                                const box = cell.getBoundingClientRect();
+                                const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+                                let node;
+                                while ((node = walker.nextNode())) {
+                                    if (!node.textContent.trim() || node.parentElement.closest(
+                                        '[aria-hidden="true"], .sketch-avatar, .sketch-placeholder'
+                                    )) continue;
+                                    const range = document.createRange();
+                                    range.selectNodeContents(node);
+                                    const text = range.getClientRects()[0];
+                                    if (text?.width && text.height) return {
+                                        top: box.top, bottom: box.bottom, line: text.top,
+                                        text: node.textContent.trim(),
+                                    };
+                                }
+                            }).filter(Boolean))''')
+                            self.assertTrue(rows)
+                            for row in rows:
+                                for index, cell in enumerate(row):
+                                    for other in row[index + 1:]:
+                                        if min(cell["bottom"], other["bottom"]) > max(cell["top"], other["top"]):
+                                            self.assertLessEqual(abs(cell["line"] - other["line"]), 2, row)
+                            self.assertFalse(page.evaluate("document.documentElement.scrollWidth > innerWidth"))
+                    for path in (
+                        "patterns/analytics/usage-overview/sketch.html",
+                        "patterns/data/document-library/sketch.html",
+                        "patterns/data/record-table/sketch-recipients.html",
+                        "patterns/data/record-table/sketch.html",
+                        "patterns/data/table-cell-edit/sketch.html",
+                        "patterns/settings/sign-in-methods/sketch.html",
+                    ):
+                        with self.subTest(width=width, controls=path):
+                            page.goto((ROOT / path).as_uri())
+                            page.evaluate("document.fonts.ready")
+                            offsets = page.get_by_role("table").locator("td").locator("button, a").evaluate_all('''controls => controls.flatMap(control => {
+                                const box = control.getBoundingClientRect();
+                                if (!box.width || !box.height) return [];
+                                const measurements = [];
+                                if (Math.abs(box.height - 44) < 0.1) {
+                                    const walker = document.createTreeWalker(control, NodeFilter.SHOW_TEXT);
+                                    const rects = [];
+                                    let node;
+                                    while ((node = walker.nextNode())) {
+                                        if (!node.textContent.trim() || node.parentElement.closest(
+                                            'svg, [aria-hidden="true"], .sketch-tooltip, .sketch-disc'
+                                        )) continue;
+                                        const range = document.createRange();
+                                        range.selectNodeContents(node);
+                                        rects.push(...[...range.getClientRects()].filter(r => r.width && r.height));
+                                    }
+                                    if (rects.length) measurements.push({
+                                        name: control.textContent.trim(), kind: 'label',
+                                        offset: (Math.min(...rects.map(r => r.top)) + Math.max(...rects.map(r => r.bottom)) - box.top - box.bottom) / 2,
+                                    });
+                                }
+                                return measurements.concat([...control.querySelectorAll('svg, img')].flatMap(icon => {
+                                    const rect = icon.getBoundingClientRect();
+                                    return rect.width && rect.height ? [{
+                                        name: control.getAttribute('aria-label') || control.textContent.trim(),
+                                        offset: (rect.top + rect.bottom - box.top - box.bottom) / 2,
+                                    }] : [];
+                                }));
+                            })''')
+                            self.assertTrue(offsets)
+                            for icon in offsets:
+                                self.assertLessEqual(abs(icon["offset"]), 1, icon)
+                            if path.endswith("usage-overview/sketch.html") and width == 390:
+                                row = page.get_by_role("row").filter(has=page.get_by_role(
+                                    "button", name="Cash back deposited", exact=True,
+                                )).first
+                                self.assertLessEqual(row.bounding_box()["height"], 108)
+                            if path.endswith("sign-in-methods/sketch.html") and width == 390:
+                                row = page.get_by_role("row").filter(has=page.get_by_role(
+                                    "button", name="About the code app", exact=True,
+                                ))
+                                self.assertLessEqual(row.bounding_box()["height"], 135)
+                            if path.endswith("document-library/sketch.html") and width == 390:
+                                row = page.get_by_role("row").filter(has=page.get_by_role(
+                                    "button", name="Actions for May 2026, Main account ··42", exact=True,
+                                ))
+                                self.assertLessEqual(row.bounding_box()["height"], 80)
+                            if path.endswith("sketch-recipients.html") and width >= 720:
+                                row = page.get_by_role("row").filter(has=page.get_by_role(
+                                    "link", name="Lena Ortiz", exact=True,
+                                ))
+                                self.assertLessEqual(row.bounding_box()["height"], 69)
+                            if path.endswith("table-cell-edit/sketch.html") and width >= 720:
+                                rows = page.get_by_role("table").get_by_role("row").filter(has=page.locator("td"))
+                                for row_height in rows.evaluate_all("rows => rows.map(row => row.getBoundingClientRect().height)"):
+                                    self.assertLessEqual(row_height, 65.25)
+                    page.close()
+            finally:
+                browser.close()
+
     def test_media_and_choice_motion_obey_preference(self):
         if sync_playwright is None:
             if os.environ.get("REQUIRE_BROWSER_TESTS") == "1":
@@ -77,3 +200,234 @@ class KitMotionTest(unittest.TestCase):
                             page.close()
             finally:
                 browser.close()
+
+
+class DayStripTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        if sync_playwright is None:
+            if os.environ.get("REQUIRE_BROWSER_TESTS") == "1":
+                raise RuntimeError("Playwright is required")
+            raise unittest.SkipTest("Playwright is not installed")
+        cls.playwright = sync_playwright().start()
+        cls.browser = cls.playwright.chromium.launch(ignore_default_args=["--hide-scrollbars"])
+        import functools
+        import http.server
+        import threading
+        handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(ROOT))
+        cls.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
+        cls.thread.start()
+        cls.address = f"http://127.0.0.1:{cls.server.server_port}/patterns/"
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+        cls.playwright.stop()
+        cls.server.shutdown()
+        cls.server.server_close()
+        cls.thread.join()
+
+    def configurations(self):
+        sizes = [(390, 844), (844, 390)]
+        if os.environ.get("UI_FULL") == "1":
+            sizes += [(820, 1180), (1180, 820), (1280, 800), (1920, 1080),
+                      (360, 800), (466, 678), (984, 1016), (1536, 864),
+                      (2560, 1440), (1440, 900), (890, 626)]
+        contexts = [(str(size), {"viewport": dict(zip(("width", "height"), size))}) for size in sizes]
+        contexts += [(f"touch phone {size}", {"viewport": dict(zip(("width", "height"), size)), "is_mobile": True, "has_touch": True}) for size in sizes[:2]]
+        if os.environ.get("UI_FULL") == "1":
+            for name in ("Galaxy Z Fold 7", "Galaxy Z Fold 7 Cover", "Galaxy Z Flip 7", "Galaxy Z Flip 7 Cover"):
+                contexts.append((name, {key: value for key, value in self.playwright.devices[name].items() if key != "default_browser_type"}))
+            for width, height in ((466, 678), (890, 626)):
+                contexts.append((f"iPhone Duo {width}", {"viewport": {"width": width, "height": height}, "device_scale_factor": 3, "is_mobile": True, "has_touch": True}))
+        return contexts
+
+    def test_strip_selection_and_recovery(self):
+        from playwright.sync_api import expect
+        records = (("settings/audit-log/sketch.html", "log"), ("data/date-range-picker/sketch-day-strip.html", "day-strip-open"))
+        for name, options in self.configurations():
+            for record, initial in records:
+                with self.subTest(device=name, record=record):
+                    context = self.browser.new_context(**options, timezone_id="UTC", reduced_motion="reduce")
+                    if os.environ.get("WEB_VITALS_SCRIPT"):
+                        context.add_init_script(path=os.environ["WEB_VITALS_SCRIPT"])
+                        context.add_init_script("window.strip_vitals_cls = 0; addEventListener('DOMContentLoaded', () => webVitals.onCLS(metric => { window.strip_vitals_cls = metric.value; }, { reportAllChanges: true }));")
+                    context.add_init_script("window.strip_cls = 0; new PerformanceObserver(list => list.getEntries().forEach(e => { if (!e.hadRecentInput) window.strip_cls += e.value; })).observe({ type: 'layout-shift', buffered: true });")
+                    page = context.new_page()
+                    page.goto((self.address + record) + "#" + initial)
+                    scroll = page.locator('section:not([hidden]) .sketch-day-strip-scroll')
+                    expect(scroll).to_be_visible()
+                    page.wait_for_function("() => document.querySelector('section:not([hidden]) .sketch-day-strip').dataset.positioned")
+                    self.assertLessEqual(scroll.evaluate("e => e.scrollWidth - e.clientWidth - e.scrollLeft"), 1)
+                    days = page.locator('section:not([hidden]) .sketch-day-strip-day')
+                    self.assertGreater(days.count(), 20)
+                    self.assertTrue(days.evaluate_all("es => es.every(e => e.getBoundingClientRect().width >= 44 && e.lastElementChild.textContent && getComputedStyle(e.lastElementChild).visibility === 'visible')"))
+                    self.assertEqual(scroll.evaluate("e => getComputedStyle(e).overflowX"), "scroll")
+                    self.assertGreater(scroll.evaluate('e => e.offsetHeight - e.clientHeight'), 0)
+                    self.assertEqual(page.locator('select').count(), 0)
+                    chip = page.locator('section:not([hidden]) .sketch-day-strip-controls')
+                    original = chip.bounding_box()
+                    original['y'] += page.evaluate('scrollY')
+                    self.assertTrue(chip.locator('button').evaluate("e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e, '::after'); return r.height - parseFloat(s.top) - parseFloat(s.bottom) >= 44; }"))
+                    def check():
+                        self.assertTrue(page.evaluate("() => document.documentElement.scrollWidth <= innerWidth"))
+                        self.assertTrue(page.evaluate("() => !document.activeElement.closest('section[hidden]')"))
+                        self.assertLess(page.evaluate('Math.max(window.strip_cls, window.strip_vitals_cls || 0)'), 0.1)
+                        box = chip.bounding_box()
+                        self.assertLessEqual(abs(box['x'] - original['x']), 1)
+                        self.assertLessEqual(abs(box['y'] + page.evaluate('scrollY') - original['y']), 1)
+                    if options.get('has_touch'):
+                        days.last.tap()
+                    else:
+                        days.last.click()
+                    check()
+                    expect(page.get_by_role('heading', name='No actions', exact=False)).to_be_visible() if record.startswith('settings') else expect(page.locator('section:not([hidden]) [data-result]')).to_contain_text('No actions')
+                    expect(page.locator('section:not([hidden]) .sketch-day-strip-day[aria-pressed="true"]')).to_have_count(1)
+                    expect(days.last.locator('.sketch-dot.hollow')).to_be_visible()
+                    page.keyboard.press('Home')
+                    check()
+                    page.keyboard.press('Enter')
+                    check()
+                    page.keyboard.press('Shift+ArrowRight')
+                    check()
+                    page.keyboard.press('Escape')
+                    check()
+                    expect(chip).to_contain_text(days.first.get_attribute('data-day')[:4])
+                    expect(page.locator('section:not([hidden]) .sketch-day-strip-day[aria-pressed="true"]')).to_have_count(2)
+                    page.get_by_role('button', name='Show all days.', exact=False).click()
+                    check()
+                    expect(page.locator('section:not([hidden]) .sketch-day-strip-day[aria-pressed="true"]')).to_have_count(0)
+                    days.first.focus()
+                    page.keyboard.press('End')
+                    check()
+                    last = days.last.bounding_box()
+                    earlier = days.nth(days.count() - 3).bounding_box()
+                    page.mouse.move(last['x'] + last['width'] / 2, last['y'] + 30)
+                    check()
+                    page.mouse.down()
+                    check()
+                    page.mouse.move(earlier['x'] + earlier['width'] / 2, earlier['y'] + 30, steps=3)
+                    check()
+                    page.mouse.up()
+                    check()
+                    expect(page.locator('section:not([hidden]) .sketch-day-strip-day[aria-pressed="true"]')).to_have_count(3)
+                    if record.startswith('settings'):
+                        page.goto((self.address + record) + '#empty-day')
+                        expect(page.get_by_role('heading', name='No actions on', exact=False)).to_be_visible()
+                        recovery = page.locator('section:not([hidden]) [data-go]').first
+                        recovered_day = recovery.inner_text().strip()
+                        recovery.click()
+                        check()
+                        expect(page.locator('section:not([hidden]) [data-day-head]')).to_have_text(recovered_day)
+                        page.goto((self.address + record) + '#empty')
+                        page.get_by_role('button', name='Clear filters').click()
+                        check()
+                        expect(page.locator('section[data-state="log"]')).to_be_visible()
+                        page.get_by_role('radio', name='Personal', exact=True).locator('..').click()
+                        check()
+                        expect(page.locator('section[data-state="personal"]')).to_be_visible()
+                        expect(page.locator('section:not([hidden]) .log_rows li:not([hidden])').first).to_contain_text('You')
+                        page.get_by_role('radio', name='Whole company', exact=True).locator('..').click()
+                        check()
+                        expect(page.locator('section[data-state="log"]')).to_be_visible()
+                    context.close()
+
+    def test_strip_open_states_and_touch_gestures(self):
+        from datetime import datetime, timezone
+        from playwright.sync_api import expect
+        records = {
+            "settings/audit-log/sketch.html": ("log", "personal", "day-chosen", "empty-day", "range-chosen", "empty"),
+            "data/date-range-picker/sketch-day-strip.html": ("day-strip-open", "day-strip-day-set", "day-strip-empty-day", "day-strip-range-set"),
+        }
+        for name, options in self.configurations():
+            for record, states in records.items():
+                context = self.browser.new_context(**(options | {"has_touch": True}), timezone_id="UTC", reduced_motion="reduce")
+                if os.environ.get("WEB_VITALS_SCRIPT"):
+                    context.add_init_script(path=os.environ["WEB_VITALS_SCRIPT"])
+                    context.add_init_script("window.strip_vitals_cls = 0; addEventListener('DOMContentLoaded', () => webVitals.onCLS(metric => { window.strip_vitals_cls = metric.value; }, { reportAllChanges: true }));")
+                context.add_init_script("window.strip_cls = 0; new PerformanceObserver(list => list.getEntries().forEach(e => { if (!e.hadRecentInput) window.strip_cls += e.value; })).observe({ type: 'layout-shift', buffered: true });")
+                page = context.new_page()
+                page.clock.install(time=datetime(2026, 12, 17, 12, tzinfo=timezone.utc))
+                for state in states:
+                    page.goto(self.address + record + "?state=" + state + "#" + state)
+                    scroll = page.locator('section:not([hidden]) .sketch-day-strip-scroll')
+                    page.wait_for_function("() => document.querySelector('section:not([hidden]) .sketch-day-strip').dataset.positioned")
+                    with self.subTest(device=name, state=state, check="initial view"):
+                        self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+                        selected = scroll.locator('[aria-pressed="true"]')
+                        self.assertTrue(selected.evaluate_all("es => es.every(e => { const r = e.getBoundingClientRect(), s = e.closest('.sketch-day-strip-scroll').getBoundingClientRect(); return r.left >= s.left - 1 && r.right <= s.right + 1; })"))
+                        icon = page.locator('section:not([hidden]) .sketch-day-strip-controls .sketch-icon')
+                        if selected.count():
+                            expect(icon).to_be_visible()
+                        else:
+                            expect(icon).to_be_hidden()
+                    with self.subTest(device=name, state=state, check="month"):
+                        self.assertTrue(scroll.locator('.sketch-day-strip-months span').evaluate_all("es => es.some(e => { const r = e.getBoundingClientRect(), s = e.closest('.sketch-day-strip-scroll').getBoundingClientRect(); return r.left >= s.left && r.right <= s.right && r.width + 1 >= e.scrollWidth; })"))
+                    if record.startswith('settings'):
+                        with self.subTest(device=name, state=state, check="filters"):
+                            row = page.locator('section:not([hidden]) .log_filters')
+                            self.assertEqual(row.evaluate("e => e.offsetHeight - e.clientHeight"), 0)
+                            self.assertEqual(row.evaluate("e => e.offsetWidth - e.clientWidth"), 0)
+                        if state in ('log', 'personal'):
+                            with self.subTest(device=name, state=state, check="recent bars"):
+                                self.assertTrue(scroll.locator('.sketch-day-strip-bar').evaluate_all("es => es.some(e => { const r = e.getBoundingClientRect(), s = e.closest('.sketch-day-strip-scroll').getBoundingClientRect(); return r.left >= s.left && r.right <= s.right; })"))
+                with self.subTest(device=name, record=record, check="month boundary"):
+                    page.clock.set_fixed_time(datetime(2027, 1, 1, 12, tzinfo=timezone.utc))
+                    page.goto(self.address + record + "?boundary=month#" + states[0])
+                    scroll = page.locator('section:not([hidden]) .sketch-day-strip-scroll')
+                    page.wait_for_function("() => document.querySelector('section:not([hidden]) .sketch-day-strip').dataset.positioned")
+                    day = scroll.locator('.sketch-day-strip-day').last.bounding_box()
+                    group = scroll.locator('.sketch-day-strip-months > :last-child').bounding_box()
+                    self.assertAlmostEqual(day['x'], group['x'], delta=1)
+                    label = scroll.locator('.sketch-day-strip-months span').last.bounding_box()
+                    viewport = scroll.bounding_box()
+                    self.assertLessEqual(label['x'] + label['width'], viewport['x'] + viewport['width'] + 1)
+                    self.assertGreaterEqual(label['x'], viewport['x'] - 1)
+                with self.subTest(device=name, record=record, check="touch scroll and hold"):
+                    page.goto(self.address + record + "?gesture=scroll#" + states[0])
+                    page.wait_for_function("() => document.querySelector('section:not([hidden]) .sketch-day-strip').dataset.positioned")
+                    scroll = page.locator('section:not([hidden]) .sketch-day-strip-scroll')
+                    days = scroll.locator('.sketch-day-strip-day')
+                    box = scroll.bounding_box()
+                    y = box['y'] + 30
+                    left = box['x'] + 80
+                    client = context.new_cdp_session(page)
+                    chip = page.locator('section:not([hidden]) .sketch-day-strip-controls')
+                    original = chip.bounding_box()
+                    original['y'] += page.evaluate('scrollY')
+                    def check():
+                        self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+                        self.assertTrue(page.evaluate("!document.activeElement.closest('section[hidden]')"))
+                        self.assertLess(page.evaluate('Math.max(window.strip_cls, window.strip_vitals_cls || 0)'), 0.1)
+                        current = chip.bounding_box()
+                        self.assertLessEqual(abs(current['x'] - original['x']), 1)
+                        self.assertLessEqual(abs(current['y'] + page.evaluate('scrollY') - original['y']), 1)
+                    def touch(kind, x=left):
+                        client.send('Input.dispatchTouchEvent', {'type': kind, 'touchPoints': [] if kind in ('touchEnd', 'touchCancel') else [{'x': x, 'y': y}]})
+                        check()
+                    before = scroll.evaluate('e => e.scrollLeft')
+                    touch('touchStart')
+                    touch('touchMove', left + 60)
+                    touch('touchMove', left + 120)
+                    touch('touchEnd')
+                    page.wait_for_function("before => document.querySelector('section:not([hidden]) .sketch-day-strip-scroll').scrollLeft < before - 20", arg=before)
+                    expect(scroll.locator('[aria-pressed="true"]')).to_have_count(0)
+                    page.goto(self.address + record + "?gesture=hold#" + states[0])
+                    page.wait_for_function("() => document.querySelector('section:not([hidden]) .sketch-day-strip').dataset.positioned")
+                    last = days.last.bounding_box()
+                    start = last['x'] + last['width'] / 2
+                    before = scroll.evaluate('e => e.scrollLeft')
+                    touch('touchStart', start)
+                    page.clock.fast_forward(400)
+                    check()
+                    expect(days.last).to_have_attribute('aria-pressed', 'true')
+                    touch('touchMove', start - 44)
+                    touch('touchMove', start - 88)
+                    touch('touchEnd')
+                    expect(page.locator('section:not([hidden]) .sketch-day-strip-day[aria-pressed="true"]')).to_have_count(3)
+                    self.assertLessEqual(abs(scroll.evaluate('e => e.scrollLeft') - before), 1)
+                    page.keyboard.press('Escape')
+                    check()
+                    self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+                context.close()

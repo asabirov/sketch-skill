@@ -2,6 +2,7 @@
 
 Captured: 2026-12-01, recorded by an agent
 Best for: a reader of a publication with 10 to 15 topics goes to one topic from each page.
+Platforms: web
 Row opens: a new page. A topic link opens the page of that topic.
 Patterns: marketing/editorial-index; navigation/site-mega-menu
 Related: `communication/channels` is a tree of topics at the side of an app.

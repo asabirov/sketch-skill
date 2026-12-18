@@ -2,6 +2,7 @@
 
 Captured: 2026-11-20, recorded by an agent
 Best for: a phone app where a person goes into a record and comes back with one thumb, without a reach to the top of the screen.
+Platforms: mobile app
 Row opens: on the record's own page
 Patterns: communication/messenger
 Related: `navigation/swipe-back` starts the drag at each point of the page. `navigation/swipe-back` shows the name of the list on the Back button.

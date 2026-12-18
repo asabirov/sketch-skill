@@ -2,6 +2,7 @@
 
 Captured: 2026-11-20, recorded by an agent
 Best for: an app where a person makes a new agent and gives it an avatar that tells it apart from the other agents.
+Platforms: all
 Row opens: no rows. Create opens the page of the new agent. The sketch shows the new agent above the list in place of the page.
 Patterns: communication/messenger
 Related: the variation with initials draws the avatar from the initials of the name. The variation with a picture uses a picture as the avatar.

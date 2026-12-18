@@ -2,6 +2,7 @@
 
 Captured: 2026-11-20, recorded by an agent
 Best for: a team product where a member compares many records by their rank in one number, and then opens one record.
+Platforms: all
 Row opens: on the record's own page. Each row of the source is a link to the page of its record. That page has its own pattern, `data/record-summary`.
 Patterns: data/record-summary
 Related: `data/fact-cards` has the same head above cards. `data/sort-heads` has one column for each number, and the head of a column sorts. `data/ranked-groups` ranks groups of records.
