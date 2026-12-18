@@ -49,7 +49,13 @@ Related: the template `data/list-card-grid` shows records that people find by pi
 - The header shows + Card next to Done. + Card opens the library.
 - Each card has a light shadow while editing. The settings button and the remove button are at the right end of its title line. The title line keeps its height, so a card has the same size in each mode.
 - A card has no move buttons. A drag or the keyboard changes the order.
-- Drag any part of a card except its buttons.
+- With a mouse, drag any part of a card except its buttons.
+- With touch or a pen, drag the title line of a card. The handle is the top of the card, down to 8 px below the title line. A swipe on the rest of the card scrolls the page.
+- The first touch on the body of a card shows a toast: "Drag the title line to move a card."
+- A drag starts after the pointer moves 6 px. A click or a tap does not move a card.
+- During a drag, the card follows the pointer with a deeper shadow. A dashed box with a wash has the size of the card and marks the place where the card lands. The other cards move away from that place.
+- Release puts the card in the marked place and gives it the focus. Escape during a drag puts the card back.
+- The drag uses pointer events with a pointer capture, not the HTML drag API. One code path serves a mouse, touch and a pen.
 - Focus a card, then press Alt + Up to move it earlier or Alt + Down to move it later. Focus follows the moved card. The first card cannot move earlier and the last card cannot move later.
 - The first time a card gets keyboard focus in edit mode, a toast shows the 2 key shortcuts. A pointer does not show this hint.
 - One dashed + Card box follows the last card. The whole box opens the library, with one focus ring and a pointer cursor.
@@ -64,7 +70,7 @@ Related: the template `data/list-card-grid` shows records that people find by pi
 - The 2 icon buttons appear on every card in edit mode. The original record also limited card settings to edit mode.
 - Card fill and shadow follow the drawn outline. The rectangular card element has no background or shadow.
 - No status line lies between the heading and the cards. The first row of cards starts one gap below the heading, in each mode.
-- A move, a settings change, a library change and the shortcut hint show a toast at the bottom of the window for 4 s. The toast takes no room in the page, so no message moves the cards. A screen reader announces it.
+- A move, a settings change, a library change, the shortcut hint and the touch hint show a toast at the bottom of the window for 4 s. The toast takes no room in the page, so no message moves the cards. A screen reader announces it.
 - A toast stays while the pointer or the focus is in it.
 
 ## Card library
@@ -96,7 +102,7 @@ Related: the template `data/list-card-grid` shows records that people find by pi
 - `loading`: Lines pulse with opacity over 1000 ms, ease, estimated.
 - `add-loading`: The skeleton bars and their frames pulse with opacity over 1000 ms, ease, estimated.
 - A toast shows and hides in 0 ms, estimated.
-- During a drag, the card follows the pointer. On release, it settles with the kit `layout` motion, 300 ms, cubic-bezier(0, 0, 0.2, 1), estimated.
+- During a drag, the card follows the pointer, and each card that gives its place moves with the kit `layout` motion. On release, the card settles with the kit `layout` motion, 300 ms, cubic-bezier(0, 0, 0.2, 1), estimated.
 - With reduced motion, cards move at once, the dialog opens at once, and loading lines and skeleton bars remain still.
 
 ## Hard cases
@@ -104,5 +110,5 @@ Related: the template `data/list-card-grid` shows records that people find by pi
 - A card keeps its configured span, limited to the available columns. Its position in the order stays the same.
 - The grid leaves gaps before wide cards. It does not move later cards into those gaps.
 - When the last card is removed, + Card in the header and the one dashed + Card box remain.
-- On touch screens, scroll from the gaps between cards. Near a screen edge, the page scrolls during a drag.
+- On a touch screen, only the title line has no page scroll, so the page scrolls from each card body. Within 48 px of the top or the bottom of the window, the page scrolls during a drag.
 - The layout has no separate order for each screen width.

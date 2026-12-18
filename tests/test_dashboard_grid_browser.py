@@ -14,6 +14,43 @@ SKETCH = (ROOT / "patterns" / "analytics" / "dashboard-grid" / "sketch.html").as
 REQUIRED = os.environ.get("REQUIRE_BROWSER_TESTS") == "1"
 SIZES = {390: 844, 820: 1180, 1280: 800}
 NEXT_FRAMES = "new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))"
+DEVICES = {"phone, touch": (390, "touch"), "tablet, touch": (820, "touch"), "tablet, pen": (820, "pen"), "desktop, mouse": (1280, "mouse")}
+ORDER = "section => [...section.querySelectorAll('[data-grid] [data-key]')].map(card => card.dataset.key)"
+BEFORE_SLOT = "section => section.querySelector('[data-slot]').previousElementSibling.dataset.key"
+
+
+class Pointer:
+    """One pointer of a real input pipeline: a finger, a pen or a mouse."""
+
+    def __init__(self, page, kind):
+        self.page, self.kind, self.at = page, kind, (0, 0)
+        self.cdp = page.context.new_cdp_session(page)
+
+    def send(self, event, x, y, buttons=0):
+        if self.kind == "touch":
+            points = [] if event == "touchEnd" else [{"x": x, "y": y}]
+            self.cdp.send("Input.dispatchTouchEvent", {"type": event, "touchPoints": points})
+        else:
+            self.cdp.send("Input.dispatchMouseEvent", {"type": event, "x": x, "y": y, "button": "left", "buttons": buttons, "clickCount": 1, "pointerType": self.kind})
+
+    def down(self, x, y):
+        self.at = (x, y)
+        if self.kind == "touch":
+            self.send("touchStart", x, y)
+        else:
+            self.send("mouseMoved", x, y)
+            self.send("mousePressed", x, y, 1)
+
+    def move(self, x, y, steps=10):
+        from_x, from_y = self.at
+        for step in range(1, steps + 1):
+            at = (from_x + (x - from_x) * step / steps, from_y + (y - from_y) * step / steps)
+            self.send("touchMove" if self.kind == "touch" else "mouseMoved", *at, 1)
+            self.page.evaluate(NEXT_FRAMES)
+        self.at = (x, y)
+
+    def up(self):
+        self.send("touchEnd" if self.kind == "touch" else "mouseReleased", *self.at)
 
 
 def skip_or_fail(reason):
@@ -47,6 +84,18 @@ class DashboardGridBrowserTest(unittest.TestCase):
         expect(page.locator(f'section[data-state="{state}"]')).to_be_visible()
         page.evaluate(NEXT_FRAMES)
         return page
+
+    def open_device(self, state, device):
+        width, kind = DEVICES[device]
+        touch = kind != "mouse"
+        context = self.browser.new_context(viewport={"width": width, "height": SIZES[width]}, has_touch=touch, is_mobile=touch)
+        self.addCleanup(context.close)
+        page = context.new_page()
+        page.goto(f"{SKETCH}#{state}")
+        section = page.locator(f'section[data-state="{state}"]')
+        expect(section).to_be_visible()
+        page.evaluate(NEXT_FRAMES)
+        return page, section, Pointer(page, kind)
 
     def test_the_settings_dialog_stays_inside_the_window(self):
         for width in SIZES:
@@ -208,22 +257,60 @@ class DashboardGridBrowserTest(unittest.TestCase):
         page.locator('section[data-state="auto-edit"]').get_by_role("button", name="Add Card").first.click()
         expect(page.get_by_role("dialog", name="Add cards")).to_be_visible()
 
-    def test_a_drag_moves_the_card_after_a_layout_motion(self):
-        for width in SIZES:
-            with self.subTest(width=width):
-                page = self.open("auto-edit", width)
-                section = page.locator('section[data-state="auto-edit"]')
-                card = section.get_by_role("group", name="Progress", exact=False)
-                card.focus()
-                page.keyboard.press("Alt+ArrowUp")
-                expect(section.get_by_role("group", name="Progress, place 2 of 6")).to_be_focused()
-                page.evaluate("Promise.all(document.getAnimations().map(animation => animation.finished))")
-                box = card.bounding_box()
-                grab = box["x"] + box["width"] / 2
-                page.mouse.move(grab, box["y"] + 12)
-                page.mouse.down()
-                page.mouse.move(grab + 16, box["y"] + 42)
-                moved = card.evaluate("el => { const m = new DOMMatrix(getComputedStyle(el).transform); return {e: m.e, f: m.f}; }")
-                page.mouse.up()
-                self.assertAlmostEqual(moved["e"], 16, delta=1)
-                self.assertAlmostEqual(moved["f"], 30, delta=1)
+    def test_a_drag_moves_a_card_on_each_device(self):
+        for device, (width, kind) in DEVICES.items():
+            with self.subTest(device=device):
+                page, section, pointer = self.open_device("auto-edit", device)
+                card = section.locator('[data-key="number"]')
+                start, target = card.bounding_box(), section.locator('[data-key="progress"]').bounding_box()
+                pointer.down(start["x"] + 60, start["y"] + 30)
+                pointer.move(start["x"] + 76, start["y"] + 60, steps=3)
+                expect(section.locator("[data-slot]")).to_have_count(1)
+                lifted = card.bounding_box()
+                self.assertAlmostEqual(lifted["x"] - start["x"], 16, delta=1)
+                self.assertAlmostEqual(lifted["y"] - start["y"], 30, delta=1)
+                slot = section.locator("[data-slot]").bounding_box()
+                self.assertAlmostEqual(slot["x"], start["x"], delta=1)
+                self.assertAlmostEqual(slot["height"], start["height"], delta=1)
+                pointer.move(target["x"] + target["width"] / 2, target["y"] + target["height"] / 2)
+                self.assertEqual(section.evaluate(BEFORE_SLOT), "progress")
+                pointer.up()
+                expect(section.locator("[data-slot]")).to_have_count(0)
+                self.assertEqual(section.evaluate(ORDER)[:3], ["actions", "progress", "number"])
+                expect(section.get_by_role("status")).to_have_text("Key number is now in place 3 of 6. Saved (sample).")
+                expect(section.get_by_role("group", name="Key number, place 3 of 6")).to_be_focused()
+                self.assertEqual(page.evaluate("scrollY"), 0)
+                self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+
+    def test_a_swipe_on_the_body_of_a_card_scrolls_the_page_on_a_touch_screen(self):
+        for device in ("phone, touch", "tablet, touch"):
+            with self.subTest(device=device):
+                page, section, pointer = self.open_device("auto-edit", device)
+                before = section.evaluate(ORDER)
+                body = section.locator('[data-key="chart"] .cg_body').bounding_box()
+                x, y = body["x"] + body["width"] / 2, min(body["y"] + body["height"] / 2, SIZES[DEVICES[device][0]] - 40)
+                pointer.down(x, y)
+                pointer.move(x, y - 300)
+                pointer.up()
+                self.assertGreater(page.evaluate("scrollY"), 100)
+                self.assertEqual(section.evaluate(ORDER), before)
+                expect(section.locator("[data-slot]")).to_have_count(0)
+                expect(section.get_by_role("status")).to_have_text("Drag the title line to move a card.")
+
+    def test_a_click_does_not_move_a_card_and_escape_puts_a_dragged_card_back(self):
+        page, section, pointer = self.open_device("auto-edit", "desktop, mouse")
+        before = section.evaluate(ORDER)
+        start, target = section.locator('[data-key="number"]').bounding_box(), section.locator('[data-key="progress"]').bounding_box()
+        pointer.down(start["x"] + 60, start["y"] + 100)
+        pointer.move(start["x"] + 63, start["y"] + 102, steps=1)
+        expect(section.locator("[data-slot]")).to_have_count(0)
+        pointer.up()
+        self.assertEqual(section.evaluate(ORDER), before)
+        pointer.down(start["x"] + 60, start["y"] + 100)
+        pointer.move(target["x"] + target["width"] / 2, target["y"] + target["height"] / 2)
+        self.assertEqual(section.evaluate(BEFORE_SLOT), "progress")
+        page.keyboard.press("Escape")
+        expect(section.locator("[data-slot]")).to_have_count(0)
+        self.assertEqual(section.evaluate(ORDER), before)
+        pointer.up()
+        self.assertEqual(section.evaluate(ORDER), before)
