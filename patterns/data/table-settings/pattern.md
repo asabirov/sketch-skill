@@ -40,4 +40,5 @@ Below 848 px, the table scrolls horizontally inside its frame and shows a scroll
 The adjacent filter is optional. Its field list has an accessible name without a visible heading.
 Each filter step moves focus into the new popover. Apply returns focus to the filter button.
 An applied filter shows only the rows that match. If no row matches, one line below the table says so.
+The column and wrap choices stay through each filter step and after Apply.
 The settings popover opens 4 px below its button. Reset to default uses the kit link button.
