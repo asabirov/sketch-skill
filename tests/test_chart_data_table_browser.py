@@ -106,6 +106,70 @@ class ChartDataTableBrowserTest(unittest.TestCase):
                 expect(section.locator("polyline")).to_have_count(4)
                 expect(self.rows(section)).to_have_text(["Cedar", "Willow", "Maple", "Birch"])
 
+    def test_each_date_label_and_its_tick_are_below_the_point_of_the_period(self):
+        for state, labels in {"table": ["1 Dec 2026", "6 Dec 2026", "12 Dec 2026"], "long-range": ["1 Oct 2026", "1 Nov 2026", "1 Dec 2026"]}.items():
+            for width in SIZES:
+                with self.subTest(state=state, width=width):
+                    section = self.open(state, width)
+                    marks = section.locator(".sketch-chart").evaluate(
+                        """chart => [...chart.querySelectorAll('.sketch-periods > li')].flatMap((label, day) => {
+                            if (!label.textContent) return [];
+                            const text = document.createRange();
+                            text.selectNodeContents(label);
+                            const middle = box => (box.left + box.right) / 2;
+                            const period = chart.querySelector(`[data-period="${day}"]`);
+                            const tick = parseFloat(getComputedStyle(label, '::before').borderLeftWidth);
+                            return [{name: label.textContent, period: period.getAttribute('aria-label'), point: middle(period.getBoundingClientRect()),
+                                label: middle(text.getBoundingClientRect()), slot: middle(label.getBoundingClientRect()), tick,
+                                left: text.getBoundingClientRect().left, right: text.getBoundingClientRect().right, page: document.documentElement.clientWidth}];
+                        })"""
+                    )
+                    self.assertEqual([mark["name"] for mark in marks], labels)
+                    for mark in marks:
+                        self.assertTrue(mark["period"].startswith(f'{mark["name"]}: '))
+                        self.assertAlmostEqual(mark["label"], mark["point"], delta=1)
+                        self.assertAlmostEqual(mark["slot"], mark["point"], delta=1)
+                        self.assertEqual(mark["tick"], 1)
+                        self.assertGreaterEqual(mark["left"], 0)
+                        self.assertLessEqual(mark["right"], mark["page"])
+                    section.locator('[data-period="0"]').hover()
+                    dot = section.locator(".cdt_over .cdt_point").first.bounding_box()
+                    self.assertAlmostEqual(dot["x"] + dot["width"] / 2, marks[0]["point"], delta=1)
+
+    def test_each_line_is_a_level_in_each_period_and_never_ends_with_a_rise(self):
+        for state, days in {"table": 12, "grouped": 12, "group-limit": 12, "long-range": 73}.items():
+            with self.subTest(state=state):
+                section = self.open(state, 1280)
+                lines = section.locator("polyline").evaluate_all("lines => lines.map(line => line.getAttribute('points').split(' ').map(point => point.split(',').map(Number)))")
+                self.assertGreater(len(lines), 1)
+                for points in lines:
+                    self.assertEqual(len(points), days * 2)
+                    self.assertEqual([points[0][0], points[-1][0]], [0, days * 10])
+                    for day in range(days):
+                        start, end = points[day * 2], points[day * 2 + 1]
+                        self.assertEqual([start[0], end[0]], [day * 10, day * 10 + 10])
+                        self.assertEqual(start[1], end[1])
+                    self.assertEqual(points[-1][1], points[-2][1])
+        section = self.open("table", 1280)
+        plot = section.locator(".sketch-plot").bounding_box()
+        current = section.locator("polyline").last.evaluate("line => line.getAttribute('points').split(' ').map(point => Number(point.split(',')[1]))")
+        cells = section.locator("tbody tr").first.locator("td").all_text_contents()
+        self.assertEqual([round((100 - level) * 0.4, 2) for level in current[::2]], [float(cell.removeprefix("€")) for cell in cells])
+        section.locator('[data-period="11"]').hover()
+        dot = section.locator(".cdt_over .cdt_point").last.bounding_box()
+        self.assertAlmostEqual(dot["y"] + dot["height"] / 2, plot["y"] + plot["height"] * current[-1] / 100, delta=1.5)
+
+    def test_the_first_column_has_a_name_for_what_it_holds(self):
+        section = self.open("table", 1280)
+        head = section.locator("thead th").first
+        expect(head).to_have_text("Line")
+        expect(section.get_by_role("columnheader", name="Period")).to_have_count(0)
+        section.get_by_role("button", name="Group by").click()
+        expect(head).to_have_text("Region")
+        expect(self.open("group-limit", 1280).locator("thead th").first).to_have_text("Team")
+        last = self.open("long-range", 1280).locator("thead th").last
+        expect(last).to_have_text(self.open("table", 1280).locator("thead th").last.text_content())
+
     def test_the_pointer_shows_a_tooltip_and_never_marks_the_table(self):
         for width in SIZES:
             with self.subTest(width=width):
@@ -242,6 +306,23 @@ class ChartDataTableBrowserTest(unittest.TestCase):
         page.keyboard.press("Escape")
         page.keyboard.press("Escape")
         expect(page.locator('section[data-state="table"]')).to_be_visible()
+
+    def test_the_tooltip_of_keyboard_focus_never_covers_the_focus_ring(self):
+        for width in SIZES:
+            for day in (0, 6, 11):
+                with self.subTest(width=width, day=day):
+                    section = self.open("grouped", width)
+                    section.get_by_role("button", name="Remove the grouping").focus()
+                    for _ in range(day + 1):
+                        section.page.keyboard.press("Tab")
+                    period = section.locator(f'[data-period="{day}"]')
+                    expect(period).to_be_focused()
+                    expect(section.locator(".cdt_tip")).to_be_visible()
+                    tip, ring = section.locator(".cdt_tip").bounding_box(), period.bounding_box()
+                    apart = tip["x"] >= ring["x"] + ring["width"] or tip["x"] + tip["width"] <= ring["x"]
+                    above = tip["y"] + tip["height"] <= ring["y"] or tip["y"] >= ring["y"] + ring["height"]
+                    self.assertTrue(apart or above, (tip, ring))
+                    self.assert_tip_clear_of_the_period(section)
 
     def test_a_tap_shows_the_tooltip_and_marks_the_column(self):
         section = self.open("narrow", 390, has_touch=True)
