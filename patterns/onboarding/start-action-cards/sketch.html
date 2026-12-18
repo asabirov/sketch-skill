@@ -237,8 +237,9 @@ window.sketchGlyphs = {clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 2'};
 document.querySelectorAll('[data-state]').forEach(section => {
   const task_dialog = section.querySelector('[data-task]');
   const video_dialog = section.querySelector('[data-video]');
+  const first_opener = section.querySelector(section.dataset.state === 'video-open' ? '[data-card="1"]' : '[data-card="0"]');
   let selected_card = 0;
-  let opener = section.querySelector(section.dataset.state === 'video-open' ? '[data-card="1"]' : '[data-card="0"]');
+  let opener = first_opener;
   const card_buttons = [...section.querySelectorAll('[data-card]')];
   card_buttons.forEach(button => button.addEventListener('click', () => {
     selected_card = Number(button.dataset.card);
@@ -267,10 +268,12 @@ document.querySelectorAll('[data-state]').forEach(section => {
   });
   const stop_video = () => { play_button.textContent = 'Play'; play_status.textContent = 'Video preview'; };
   video_dialog.addEventListener('close', stop_video);
-  const drawn_parts = [...card_buttons, ...section.querySelectorAll('[data-done]')];
+  const drawn_parts = [...card_buttons, ...section.querySelectorAll('[data-done]'), section.querySelector('[data-task-title]')];
   const drawn_text = drawn_parts.map(part => part.textContent);
   addEventListener('hashchange', () => {
     drawn_parts.forEach((part, index) => { part.textContent = drawn_text[index]; });
+    selected_card = 0;
+    opener = first_opener;
     stop_video();
   });
 });
