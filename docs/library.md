@@ -27,6 +27,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | Pattern | Best for | Platforms |
 | --- | --- | --- |
 | [`analytics/account-list`](../patterns/analytics/account-list/) | a card on an overview page that compares the money in a few accounts, pots or wallets, and opens one of them. | all |
+| [`analytics/add-filter-chips`](../patterns/analytics/add-filter-chips/) | a report reader adds a grouping, a comparison or a filter in two steps, then edits or removes its chip. | web |
 | [`analytics/balance-card`](../patterns/analytics/balance-card/) | a person opens a money product to see how much money the business has now, and how the total moved over a period that they choose. | all |
 | [`analytics/breakdown-table`](../patterns/analytics/breakdown-table/) | a report that splits the money in and the money out of a range into their largest parts, with each part's share of the total. | all |
 | [`analytics/dashboard-grid`](../patterns/analytics/dashboard-grid/) | a dashboard home where each person chooses which cards to see, their order and their size, and the same layout must hold from a phone to a wide screen. | all |

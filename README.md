@@ -77,7 +77,7 @@ The library has 158 patterns in 15 categories. Each pattern holds a record, its 
 | --- | ---: | --- |
 | Account | 7 | Sign-up, waitlist, OAuth consent |
 | Agents | 1 | A form that makes a new agent with an avatar |
-| Analytics | 15 | Reports, dashboards, totals and charts |
+| Analytics | 16 | Reports, dashboards, totals and charts |
 | Communication | 12 | Chats, an assistant, a thread panel, replies, reactions and a post editor |
 | Data | 30 | Lists, catalogs, tables, panes, forms, file uploads, an image upload modal, loading states and their parts |
 | Docs | 5 | Help centre and API references |
