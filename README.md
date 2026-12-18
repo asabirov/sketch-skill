@@ -71,13 +71,13 @@ Each root holds `{category}/` folders, and each category holds one folder for ea
 
 ## Pattern library
 
-The library has 158 patterns in 15 categories. Each pattern holds a record, its transitions and a sketch. See each pattern and its "Best for" line in [`docs/library.md`](docs/library.md).
+The library has 159 patterns in 15 categories. Each pattern holds a record, its transitions and a sketch. See each pattern and its "Best for" line in [`docs/library.md`](docs/library.md).
 
 | Category | Patterns | Holds |
 | --- | ---: | --- |
 | Account | 7 | Sign-up, waitlist, OAuth consent |
 | Agents | 1 | A form that makes a new agent with an avatar |
-| Analytics | 16 | Reports, dashboards, totals and charts |
+| Analytics | 17 | Reports, dashboards, totals and charts |
 | Communication | 12 | Chats, an assistant, a thread panel, replies, reactions and a post editor |
 | Data | 29 | Lists, catalogs, tables, panes, forms, file uploads, an image upload modal, loading states and their parts |
 | Docs | 5 | Help centre and API references |
