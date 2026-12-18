@@ -37,8 +37,8 @@ class ChartDataTableBrowserTest(unittest.TestCase):
         cls.browser.close()
         cls.playwright.stop()
 
-    def open(self, state, width):
-        context = self.browser.new_context(viewport={"width": width, "height": SIZES[width]})
+    def open(self, state, width, has_touch=False):
+        context = self.browser.new_context(viewport={"width": width, "height": SIZES[width]}, has_touch=has_touch)
         self.addCleanup(context.close)
         page = context.new_page()
         page.goto(f"{SKETCH}#{state}")
@@ -48,6 +48,17 @@ class ChartDataTableBrowserTest(unittest.TestCase):
 
     def rows(self, section):
         return section.locator("tbody tr th")
+
+    def scroll_left(self, section):
+        return section.get_by_role("region", name="Plan value by day").evaluate("box => box.scrollLeft")
+
+    def assert_tip_in_plot(self, section):
+        tip = section.locator(".cdt_tip").bounding_box()
+        plot = section.locator(".sketch-plot").bounding_box()
+        self.assertGreaterEqual(tip["x"], plot["x"] - 1)
+        self.assertLessEqual(tip["x"] + tip["width"], plot["x"] + plot["width"] + 1)
+        self.assertGreaterEqual(tip["y"], plot["y"] - 1)
+        self.assertLessEqual(tip["y"] + tip["height"], plot["y"] + plot["height"] + 1)
 
     def test_a_grouping_and_a_comparison_work_together(self):
         for width in SIZES:
@@ -83,21 +94,121 @@ class ChartDataTableBrowserTest(unittest.TestCase):
                 expect(section.locator("polyline")).to_have_count(4)
                 expect(self.rows(section)).to_have_text(["Cedar", "Willow", "Maple", "Birch"])
 
-    def test_the_pointer_never_scrolls_the_table_and_a_click_does(self):
+    def test_the_pointer_shows_a_tooltip_and_never_marks_the_table(self):
+        for width in SIZES:
+            with self.subTest(width=width):
+                section = self.open("table", width)
+                tip = section.locator(".cdt_tip")
+                tip_rows = tip.locator(".cdt_rows > span")
+                expect(tip).to_be_hidden()
+                section.locator('[data-period="11"]').hover()
+                expect(tip).to_be_visible()
+                expect(tip.locator("strong")).to_have_text("Plan value")
+                expect(tip_rows).to_have_count(2)
+                expect(tip_rows.nth(0)).to_contain_text("12 Dec 2026")
+                expect(tip_rows.nth(0)).to_contain_text("€32.00")
+                expect(tip_rows.nth(1)).to_contain_text("30 Nov 2026")
+                expect(tip_rows.nth(1)).to_contain_text("€20.00")
+                expect(section.locator(".cdt_guide")).to_be_visible()
+                expect(section.locator(".cdt_over .cdt_point")).to_have_count(2)
+                expect(section.locator(".cdt_marked")).to_have_count(0)
+                self.assertEqual(self.scroll_left(section), 0)
+                self.assert_tip_in_plot(section)
+                section.locator('[data-period="0"]').hover()
+                expect(tip_rows.nth(0)).to_contain_text("1 Dec 2026")
+                self.assert_tip_in_plot(section)
+                section.locator('thead [data-column="0"]').hover()
+                expect(tip).to_be_hidden()
+                expect(section.locator(".cdt_marked")).to_have_count(0)
+
+    def test_the_tooltip_has_a_row_for_each_line_that_the_chart_draws(self):
+        for width in SIZES:
+            with self.subTest(width=width):
+                section = self.open("group-limit", width)
+                tip = section.locator(".cdt_tip")
+                tip_rows = tip.locator(".cdt_rows > span")
+                section.locator('[data-period="6"]').hover()
+                expect(tip_rows).to_have_count(6)
+                expect(tip_rows.nth(0)).to_contain_text("Cedar")
+                expect(tip_rows.nth(0)).to_contain_text("7 Dec 2026")
+                expect(tip_rows.nth(1)).to_contain_text("Cedar")
+                expect(tip_rows.nth(1)).to_contain_text("25 Nov 2026")
+                expect(tip).not_to_contain_text("Birch")
+                expect(section.locator(".cdt_over .cdt_point")).to_have_count(6)
+                self.assert_tip_in_plot(section)
+                section.get_by_role("button", name="Remove the comparison").click()
+                section.locator('[data-period="6"]').hover()
+                expect(tip_rows).to_have_count(4)
+                expect(tip_rows.nth(3)).to_contain_text("Birch")
+
+    def test_a_click_marks_the_column_and_a_second_click_or_escape_removes_the_mark(self):
         section = self.open("narrow", 390)
-        box = section.get_by_role("region", name="Plan value by day")
-        last = section.get_by_role("button", name="12 Dec 2026", exact=False)
+        tip = section.locator(".cdt_tip")
+        last = section.locator('[data-period="11"]')
+        column = section.locator('thead [data-column="11"]')
         last.hover()
-        expect(last).to_contain_class("cdt_marked")
-        expect(section.locator('thead [data-column="11"]')).to_contain_class("cdt_marked")
-        self.assertEqual(box.evaluate("box => box.scrollLeft"), 0)
+        expect(tip).to_be_visible()
+        expect(section.locator(".cdt_marked")).to_have_count(0)
+        self.assertEqual(self.scroll_left(section), 0)
         last.click()
-        expect(section.locator('thead [data-column="11"]')).to_be_in_viewport(ratio=0.99)
-        moved = box.evaluate("box => box.scrollLeft")
+        expect(last).to_contain_class("cdt_marked")
+        expect(last).to_have_attribute("aria-pressed", "true")
+        expect(column).to_contain_class("cdt_marked")
+        expect(column).to_be_in_viewport(ratio=0.99)
+        expect(tip).to_be_visible()
+        moved = self.scroll_left(section)
         self.assertGreater(moved, 0)
-        section.locator('thead [data-column="10"]').hover()
-        expect(section.locator('[data-period="10"]')).to_contain_class("cdt_marked")
-        self.assertEqual(box.evaluate("box => box.scrollLeft"), moved)
+        last.click()
+        expect(section.locator(".cdt_marked")).to_have_count(0)
+        expect(last).to_have_attribute("aria-pressed", "false")
+        self.assertEqual(self.scroll_left(section), moved)
+        last.click()
+        expect(column).to_contain_class("cdt_marked")
+        section.page.keyboard.press("Escape")
+        expect(section.locator(".cdt_marked")).to_have_count(0)
+        expect(tip).to_be_hidden()
+        expect(section).to_be_visible()
+
+    def test_keyboard_focus_shows_the_tooltip_and_enter_marks_the_column(self):
+        section = self.open("grouped", 1280)
+        page = section.page
+        tip = section.locator(".cdt_tip")
+        tip_rows = tip.locator(".cdt_rows > span")
+        first = section.locator('[data-period="0"]')
+        section.get_by_role("button", name="Remove the grouping").focus()
+        page.keyboard.press("Tab")
+        expect(first).to_be_focused()
+        expect(tip).to_be_visible()
+        expect(tip_rows).to_have_count(4)
+        expect(tip_rows.nth(0)).to_contain_text("North")
+        expect(tip_rows.nth(0)).to_contain_text("€4.80")
+        expect(tip_rows.nth(1)).to_contain_text("19 Nov 2026")
+        expect(tip_rows.nth(1)).to_contain_text("€2.20")
+        expect(section.locator(".cdt_marked")).to_have_count(0)
+        page.keyboard.press("Enter")
+        expect(first).to_contain_class("cdt_marked")
+        expect(section.locator('thead [data-column="0"]')).to_contain_class("cdt_marked")
+        page.keyboard.press("Escape")
+        expect(tip).to_be_hidden()
+        expect(section.locator(".cdt_marked")).to_have_count(0)
+        expect(section).to_be_visible()
+        page.keyboard.press("Tab")
+        expect(tip_rows.nth(0)).to_contain_text("2 Dec 2026")
+        page.keyboard.press("Escape")
+        page.keyboard.press("Escape")
+        expect(page.locator('section[data-state="table"]')).to_be_visible()
+
+    def test_a_tap_shows_the_tooltip_and_marks_the_column(self):
+        section = self.open("narrow", 390, has_touch=True)
+        tip = section.locator(".cdt_tip")
+        period = section.locator('[data-period="11"]')
+        period.tap()
+        expect(tip).to_be_visible()
+        expect(period).to_contain_class("cdt_marked")
+        expect(section.locator('thead [data-column="11"]')).to_be_in_viewport(ratio=0.99)
+        section.get_by_role("heading", name="Plan value").tap()
+        expect(tip).to_be_hidden()
+        expect(period).to_contain_class("cdt_marked")
 
     def test_the_wait_states_have_one_message_and_one_way_out(self):
         section = self.open("loading", 1280)
