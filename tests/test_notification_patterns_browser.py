@@ -18,6 +18,8 @@ try:
 except ImportError:
     sync_playwright = None
 
+from browser_fonts import GEIST_FONT_FACE, wait_for_geist
+
 ROOT = pathlib.Path(__file__).parents[1]
 TOAST = (ROOT / "patterns" / "notices" / "toast" / "sketch.html").as_uri()
 INBOX = (ROOT / "patterns" / "notifications" / "inbox" / "sketch.html").as_uri()
@@ -54,12 +56,14 @@ class NotificationPatternsBrowserTest(unittest.TestCase):
     def open(self, url, state, clock=False):
         context = self.browser.new_context(viewport={"width": 390, "height": 844})
         self.addCleanup(context.close)
+        context.add_init_script(GEIST_FONT_FACE)
         page = context.new_page()
         if clock:
             page.clock.install()
         self.errors = []
         page.on("pageerror", lambda error: self.errors.append(str(error)))
         page.goto(url if state is None else f"{url}#{state}")
+        wait_for_geist(page)
         return page
 
     def test_copy_link_replays_the_confirmation(self):

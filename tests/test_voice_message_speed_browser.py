@@ -17,6 +17,8 @@ try:
 except ImportError:
     sync_playwright = None
 
+from browser_fonts import GEIST_FONT_FACE, wait_for_geist
+
 ROOT = pathlib.Path(__file__).parents[1]
 # Each variation file and the state where its player is playing.
 PLAYING = (
@@ -55,11 +57,13 @@ class VoiceMessageSpeedBrowserTest(unittest.TestCase):
             with self.subTest(file=file):
                 context = self.browser.new_context(viewport={"width": 390, "height": 844})
                 self.addCleanup(context.close)
+                context.add_init_script(GEIST_FONT_FACE)
                 page = context.new_page()
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
                 path = (ROOT / "patterns" / "communication" / "voice-message" / file).as_uri()
                 page.goto(f"{path}#{state}")
+                wait_for_geist(page)
                 section = page.locator(f'section[data-state="{state}"]')
                 expect(section).to_be_visible()
                 self.assertEqual(section.locator("[data-rewind]").count(), 0, f"{file} has a rewind button")

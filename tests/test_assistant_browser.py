@@ -17,6 +17,8 @@ try:
 except ImportError:
     sync_playwright = None
 
+from browser_fonts import GEIST_FONT_FACE, wait_for_geist
+
 ROOT = pathlib.Path(__file__).parents[1]
 SKETCH = (ROOT / "patterns" / "communication" / "assistant" / "sketch.html").as_uri()
 ANSWER = "41 orders came in this week. 3 orders wait for a payment."
@@ -49,10 +51,12 @@ class AssistantBrowserTest(unittest.TestCase):
     def open_past_conversation(self, width):
         context = self.browser.new_context(viewport={"width": width, "height": 844})
         self.addCleanup(context.close)
+        context.add_init_script(GEIST_FONT_FACE)
         page = context.new_page()
         self.errors = []
         page.on("pageerror", lambda error: self.errors.append(str(error)))
         page.goto(f"{SKETCH}#history")
+        wait_for_geist(page)
         page.get_by_role("button", name="Orders that came in this week").click()
         expect(page.locator("#assistant .assistant_thread")).to_be_visible()
         return page
@@ -67,10 +71,12 @@ class AssistantBrowserTest(unittest.TestCase):
     def open_state(self, state, width):
         context = self.browser.new_context(viewport={"width": width, "height": 844})
         self.addCleanup(context.close)
+        context.add_init_script(GEIST_FONT_FACE)
         page = context.new_page()
         self.errors = []
         page.on("pageerror", lambda error: self.errors.append(str(error)))
         page.goto(f"{SKETCH}#{state}")
+        wait_for_geist(page)
         return page
 
     def test_a_wide_page_keeps_the_past_conversations_in_a_popover(self):
