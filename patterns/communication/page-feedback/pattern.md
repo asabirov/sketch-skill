@@ -11,7 +11,7 @@ Contains: message: kit textarea; actions: kit buttons; support and documents: ki
 ## States
 
 - `closed`: The Feedback button opens the popover. Opens on: load or close. Drawn. The picture does not show this state.
-- `empty`: The popover opens below the Feedback button and covers the page content. It has no heading. The empty text box keeps Send disabled. Cancel and Send sit together at the right. Send shows its key shortcut as 2 key caps. A footer band with its own fill holds the help links. Opens on: Feedback. Based on the picture.
+- `empty`: The popover opens below the Feedback button and covers the page content. It has no heading. The empty text box keeps Send disabled. Cancel is at the left and Send is at the right. Send shows its key shortcut as small monospace text. A footer band with a drawn fill holds the help links. Opens on: Feedback. Based on the picture.
 - `writing`: The text box holds a draft and Send is enabled. Opens on: its hash or typing. Drawn. The picture does not show this state.
 - `sent`: A check glyph, thanks line, next step, and Done button confirm the send. It stays open above the page content until closed. Opens on: Send or the key shortcut. Drawn. The picture does not show this state.
 - `send-error`: The error keeps the draft for another send attempt. Opens on: its hash. Drawn. The picture does not show this state.
@@ -26,7 +26,7 @@ Contains: message: kit textarea; actions: kit buttons; support and documents: ki
 ## Hard cases
 
 - Narrow width: the content stays within the viewport.
-- Keyboard: Tab reaches controls. Escape closes at once and returns focus to Feedback. Command and Enter send on an Apple device. Ctrl and Enter send on each other device, and the first key cap then shows Ctrl.
+- Keyboard: Tab reaches controls. Escape closes at once and returns focus to Feedback. Command and Enter send on an Apple device. Ctrl and Enter send on each other device, and the shortcut text then starts with Ctrl.
 - Reduced motion: the opacity animation is removed.
 - Long text: content wraps. No source timing was measured.
 - Unsent text: Cancel, Escape, an outside click, or the opener closes without a question. Reopening restores the text.
@@ -38,7 +38,9 @@ Contains: message: kit textarea; actions: kit buttons; support and documents: ki
 
 - Support and document links are optional. Their destinations are sample placeholders. No message leaves this sketch.
 - The popover has no visible heading, as in the picture. The Feedback button names it, and the text box keeps the accessible name Feedback.
-- The footer band stops 4 px inside the drawn outline, because a rectangular fill shows its corners outside a drawn line.
+- The footer band is a kit frame with a fill and no line, so its edge has the drawn wobble. It stops 6 px inside the outline of the popover.
+- The Feedback button has a local glyph, a speech bubble with round corners. The kit `comment` icon has square corners.
+- The key shortcut is a `kbd` element with 12 px monospace text. The kit has no rule for a key shortcut in a button.
 - The sample page has 3 cards, so the sketch shows that the popover covers page content. The cards are not part of the pattern.
 - Started from `communication/message-box` and retained its kit controls.
 - No drag reordering, saved tabs, or rating variation is included.
