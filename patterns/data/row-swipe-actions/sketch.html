@@ -1,0 +1,359 @@
+<!doctype html>
+<!--
+Best for: a phone app with a list of records, where a person does the most frequent action on one
+record with one move of the thumb, and does not open the record.
+Row opens: on the record's own page. This is the designer's choice. The sketch opens nothing.
+Related: data/bulk-action-bar gives many records the same change in one step. This pattern
+changes one record.
+A drag to the right on a row shows 2 actions at the left: Done and Later. A drag to the left shows
+Delete at the right. The row follows the finger. A release after 40 px keeps the actions open. A
+release after 60% of the row width does the action that is nearest to the edge. Later opens a menu
+of times next to the row. Delete removes the row, and a message at the foot gives Undo.
+The arrow keys open the actions of a row that has the focus, and Escape closes them. A mouse drags
+a row the same as a finger, on the primary button. The words of a row are not selectable.
+Transitions, with the values of transitions.json. Each value is estimated.
+- The drag: the row follows the finger. This move has no duration.
+- A release that keeps the actions open: row-settle 470ms cubic-bezier(0.2, 0.8, 0.2, 1).
+- The menu of Later: menu-open 180ms ease-out, menu-close 130ms ease-in.
+- The row closes: row-return 800ms cubic-bezier(0.215, 0.61, 0.355, 1).
+- Delete: row-out 200ms ease-in, then row-collapse 200ms ease-out and toast-in 200ms ease-out,
+  200ms after the action. Undo: row-expand 200ms ease-out.
+Reduced motion: the row still follows the finger. After a release, the end position shows at once.
+No value in this file is a design-system value.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Row swipe actions</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  [data-sketch] h1 { margin: 0; font-size: 20px; line-height: 1.2; }
+  [data-sketch] p { margin: 0; }
+  [data-sketch] [tabindex="-1"]:focus { outline: 0; }
+  [data-sketch] .hidden-words { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* One phone frame: the column keeps the width of a phone at every window width, and a border
+     draws its sides from 600 px, as in the voice-message sketch. The frame fills the window
+     height, and the list scrolls inside it. */
+  html { height: 100%; }
+  body[data-sketch] { height: 100%; overflow: hidden; }
+  [data-sketch] .phone { width: min(100%, 430px); height: 100%; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); overflow: hidden; }
+  @media (min-width: 600px) { [data-sketch] .phone { border-inline: var(--sketch-stroke) solid var(--sketch-muted); } }
+  [data-sketch] .phone-bar { min-height: 56px; }
+  [data-sketch] .swipe { padding-bottom: 96px; overflow-y: auto; }
+  [data-sketch] .swipe-list { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
+
+  /* A row: the face moves by --x, and the actions wait under it at each side. */
+  [data-sketch] .swipe-row { --x: 0px; position: relative; display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; border-bottom: 1px solid var(--sketch-wash); touch-action: pan-y; }
+  [data-sketch] .row-face { position: relative; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 16px; background: var(--sketch-page); transform: translateX(var(--x)); user-select: none; }
+  [data-sketch] .row-face:focus-visible { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: -4px; }
+  [data-sketch] .row-words { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  [data-sketch] .row-words b { font-weight: 500; overflow-wrap: anywhere; }
+  [data-sketch] .row-words small { color: var(--sketch-muted); font-size: 13px; }
+  [data-sketch] .swipe-row.done .row-words b { text-decoration: line-through; color: var(--sketch-muted); }
+  [data-sketch] .swipe-row:not(.done) .done-mark { display: none; }
+  [data-sketch] .swipe-row.gone { display: none; }
+
+  /* The actions. The action nearest to the edge is the one that a full swipe does. */
+  [data-sketch] .acts { position: absolute; top: 0; bottom: 0; display: flex; visibility: hidden; }
+  [data-sketch] .acts-start { left: 0; }
+  [data-sketch] .acts-end { right: 0; }
+  [data-sketch] .swipe-row[data-side="start"] .acts-start, [data-sketch] .swipe-row[data-side="end"] .acts-end { visibility: visible; }
+  [data-sketch] .act { display: grid; place-content: center; justify-items: center; gap: 2px; width: 76px; min-height: 0; padding: 0 4px; border: 0; border-radius: 0; background: var(--sketch-wash); color: var(--sketch-ink); font-size: 13px; cursor: pointer; }
+  [data-sketch] .acts-end .act { width: 88px; }
+  [data-sketch] .act.first { background: var(--sketch-ink); color: var(--sketch-page); }
+  [data-sketch] .act:focus-visible { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: -5px; box-shadow: inset 0 0 0 3px var(--sketch-page); }
+  [data-sketch] .swipe-row.full .acts { left: 0; right: 0; }
+  [data-sketch] .swipe-row.full .act:not(.first) { display: none; }
+  [data-sketch] .swipe-row.full .act.first { flex: 1; width: auto; padding: 0 24px; }
+  [data-sketch] .swipe-row.full .acts-start .act.first { justify-content: start; }
+  [data-sketch] .swipe-row.full .acts-end .act.first { justify-content: end; }
+
+  /* The menu of Later opens next to its action, and the message of Delete sits at the foot. */
+  [data-sketch] .later-menu { position: fixed; z-index: 40; display: grid; width: min(240px, calc(100vw - 32px)); padding: 8px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); background: var(--sketch-page); transform-origin: var(--origin, 0 0); }
+  [data-sketch] .later-menu .sketch-menu-item { min-height: 44px; }
+  [data-sketch] .undo-toast .sketch-button { min-height: 44px; }
+
+  /* These motions are custom because none of the seven kit motions fits. row-settle and row-return
+     slide the face to a set place and back, but move-in and move-out both cross the right edge.
+     menu-open and menu-close grow the menu from its anchor, but open and close only fade. row-out
+     goes out to the left, but move-out goes out to the right. row-collapse and row-expand change the
+     height of the row, but no kit motion changes height. toast-in rises 16 px from its own centre
+     and keeps the centred translate(-50%), but layout rises 8 px and loses it. */
+  @keyframes row-settle { from { transform: translateX(var(--from)); } }
+  @keyframes row-return { from { transform: translateX(var(--from)); } }
+  @keyframes menu-open { from { opacity: 0; transform: scale(.3); } }
+  @keyframes menu-close { to { opacity: 0; transform: scale(.3); } }
+  @keyframes row-out { to { transform: translateX(var(--to)); } }
+  @keyframes row-collapse { from { height: var(--h); } to { height: 0; } }
+  @keyframes row-expand { from { height: 0; } to { height: var(--h); } }
+  @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 16px); } }
+  [data-sketch] .swipe-row.settling .row-face { animation: row-settle 470ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  [data-sketch] .swipe-row.returning .row-face { animation: row-return 800ms cubic-bezier(0.215, 0.61, 0.355, 1) both; }
+  [data-sketch] .later-menu.opening { animation: menu-open 180ms ease-out both; }
+  [data-sketch] .later-menu.closing { animation: menu-close 130ms ease-in both; }
+  [data-sketch] .swipe-row.leaving .row-face { animation: row-out 200ms ease-in both; }
+  [data-sketch] .swipe-row.leaving { animation: row-collapse 200ms ease-out 200ms both; }
+  [data-sketch] .swipe-row.back { animation: row-expand 200ms ease-out both; }
+  [data-sketch] .undo-toast.coming { animation: toast-in 200ms ease-out 200ms both; }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-sketch] :is(.swipe-row, .row-face, .later-menu, .undo-toast) { animation: none !important; }
+  }
+</style>
+<body data-sketch>
+
+<main class="phone">
+  <header class="sketch-bar phone-bar">
+    <h1 id="title" tabindex="-1">Today</h1>
+    <p class="hidden-words" role="status" id="live"></p>
+  </header>
+
+  <section data-state="rest" class="swipe" aria-label="Today, rest">
+    <ul class="swipe-list" data-rows></ul>
+  </section>
+
+  <section data-state="revealed" class="swipe" aria-label="Today, the actions at the left">
+    <ul class="swipe-list" data-rows></ul>
+  </section>
+
+  <section data-state="action-menu" class="swipe" aria-label="Today, the menu of Later">
+    <ul class="swipe-list" data-rows></ul>
+    <div class="later-menu" role="menu" aria-label="Later">
+      <div class="sketch-menu-group-label">Later</div>
+      <button class="sketch-menu-item" type="button" role="menuitem" data-later="In 1 hour">In 1 hour</button>
+      <button class="sketch-menu-item" type="button" role="menuitem" data-later="Tonight">Tonight</button>
+      <button class="sketch-menu-item" type="button" role="menuitem" data-later="Tomorrow">Tomorrow</button>
+      <button class="sketch-menu-item" type="button" role="menuitem" data-sketch-toast="The time picker opens in the built app (sample)">Choose a time</button>
+    </div>
+  </section>
+
+  <section data-state="revealed-end" class="swipe" aria-label="Today, the action at the right">
+    <ul class="swipe-list" data-rows></ul>
+  </section>
+
+  <section data-state="full-swipe" class="swipe" aria-label="Today, a full swipe">
+    <ul class="swipe-list" data-rows></ul>
+  </section>
+
+  <section data-state="deleted" class="swipe" aria-label="Today, a task is deleted">
+    <ul class="swipe-list" data-rows></ul>
+    <div class="sketch-toast undo-toast" role="status">
+      <span>Task deleted</span>
+      <button class="sketch-button secondary" type="button" data-undo>Undo</button>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  // Each state shows the same 6 sample rows.
+  const tasks = [
+    ['Water the plants', 'Today, 09:00'],
+    ['Call the dentist', 'Today, 11:30'],
+    ['Send the signed papers for the new flat to the agency before the office closes', 'Today, 16:00'],
+    ['Buy bread and milk', 'Today'],
+    ['Book the train to the coast', 'Today'],
+    ['Read chapter 4', 'Tonight'],
+  ];
+  const row = ([name, when]) => `<li class="swipe-row">
+    <div class="acts acts-start"><button class="act first" type="button" data-act="done"><i data-icon="check"></i><span>Done</span></button><button class="act" type="button" data-act="later"><i data-icon="calendar"></i><span>Later</span></button></div>
+    <div class="acts acts-end"><button class="act first" type="button" data-act="delete"><i data-icon="trash"></i><span>Delete</span></button></div>
+    <div class="row-face" tabindex="0" role="group" aria-label="${name}"><span class="row-words"><b>${name}</b><small data-when="${when}">${when}</small></span><span class="sketch-badge done-mark">Done</span></div>
+  </li>`;
+  document.querySelectorAll('[data-rows]').forEach(list => { list.innerHTML = tasks.map(row).join(''); });
+})();
+</script>
+<script src="../../../assets/sketch.js"></script>
+<script>
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const state_of = id => document.querySelector(`[data-state="${id}"]`);
+  const live = document.getElementById('live');
+  const moves = ['settling', 'returning', 'leaving', 'back', 'full', 'dragging'];
+  const open_at = { start: 152, end: -88 };
+  const keep = 40;
+  const full_part = 0.6;
+  // The model of the sample: the row that the states show, and what the person did.
+  let target = 1;
+  let done = new Set();
+  let removed = new Set();
+  let later = {};
+  let enter = null;
+  let drag = null;
+
+  const current = () => state_of(location.hash.slice(1)) || document.querySelector('[data-state]');
+  const rows_of = state => [...state.querySelectorAll('.swipe-row')];
+  const place = (li, x) => {
+    li.style.setProperty('--x', `${x}px`);
+    if (x) li.dataset.side = x > 0 ? 'start' : 'end'; else delete li.dataset.side;
+  };
+  const go = (id, kind, from) => {
+    enter = { kind, from };
+    if (current().dataset.state === id) sync(true);
+    else location.hash = id;
+  };
+  const close_row = from => go('rest', 'returning', from);
+  const open_x = () => ({ revealed: open_at.start, 'action-menu': open_at.start, 'revealed-end': open_at.end })[current().dataset.state] || 0;
+  const remove_row = from => { removed.add(target); go('deleted', 'leaving', from); };
+  const toggle_done = from => {
+    if (done.has(target)) done.delete(target); else done.add(target);
+    live.textContent = done.has(target) ? 'Marked as done' : 'Marked as not done';
+    close_row(from);
+  };
+  const close_menu = then => {
+    const menu = document.querySelector('.later-menu');
+    if (reduced.matches) { then(); return; }
+    menu.classList.add('closing');
+    setTimeout(then, 130);
+  };
+
+  document.addEventListener('pointerdown', event => {
+    const id = current().dataset.state;
+    if (event.target.closest('button, .later-menu')) return;
+    const face = event.target.closest('.row-face');
+    const li = face && face.closest('.swipe-row');
+    const index = li ? rows_of(current()).indexOf(li) : -1;
+    if (id === 'action-menu') { close_menu(() => go('revealed')); return; }
+    if (open_x() && index !== target) { close_row(open_x()); return; }
+    if (!li || event.button !== 0) return;
+    drag = { li, face, index, from_x: event.clientX, from_y: event.clientY, base: parseFloat(li.style.getPropertyValue('--x')) || 0, moved: false, id: event.pointerId };
+  });
+  document.addEventListener('pointermove', event => {
+    if (!drag) return;
+    const dx = event.clientX - drag.from_x;
+    if (!drag.moved) {
+      if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(event.clientY - drag.from_y)) return;
+      drag.moved = true;
+      drag.face.setPointerCapture(drag.id);
+      drag.li.classList.remove(...moves);
+      drag.li.classList.add('dragging');
+    }
+    const width = drag.li.clientWidth;
+    const x = Math.max(-width, Math.min(width, drag.base + dx));
+    place(drag.li, x);
+    drag.li.classList.toggle('full', Math.abs(x) >= width * full_part);
+  });
+  const release = () => {
+    if (!drag) return;
+    const { li, index, moved, base } = drag;
+    drag = null;
+    if (!moved) { if (base) close_row(base); return; }
+    const x = parseFloat(li.style.getPropertyValue('--x')) || 0;
+    target = index;
+    if (Math.abs(x) >= li.clientWidth * full_part) { if (x > 0) toggle_done(x); else remove_row(x); }
+    else if (Math.abs(x) >= keep) go(x > 0 ? 'revealed' : 'revealed-end', 'settling', x);
+    else close_row(x);
+  };
+  document.addEventListener('pointerup', release);
+  document.addEventListener('pointercancel', release);
+
+  document.addEventListener('click', event => {
+    const act = event.target.closest('[data-act]');
+    const item = event.target.closest('[data-later]');
+    if (act) {
+      const li = act.closest('.swipe-row');
+      const from = parseFloat(li.style.getPropertyValue('--x')) || 0;
+      target = rows_of(current()).indexOf(li);
+      if (act.dataset.act === 'done') toggle_done(from);
+      if (act.dataset.act === 'later') go('action-menu', 'menu');
+      if (act.dataset.act === 'delete') remove_row(from);
+    } else if (item) {
+      later[target] = item.dataset.later;
+      live.textContent = `Moved to: ${item.dataset.later}`;
+      close_menu(() => close_row(open_at.start));
+    } else if (event.target.closest('[data-undo]')) {
+      removed.delete(target);
+      live.textContent = 'The task is back in the list';
+      go('rest', 'back');
+    }
+  });
+  document.addEventListener('keydown', event => {
+    const id = current().dataset.state;
+    const face = event.target.closest('.row-face');
+    if (event.key === 'Escape') {
+      if (id === 'action-menu') close_menu(() => go('revealed'));
+      else if (open_x()) close_row(open_x());
+      return;
+    }
+    if (!face || (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft')) return;
+    event.preventDefault();
+    const index = rows_of(current()).indexOf(face.closest('.swipe-row'));
+    if (open_x() && index === target) { close_row(open_x()); return; }
+    target = index;
+    go(event.key === 'ArrowRight' ? 'revealed' : 'revealed-end', 'settling', 0);
+  });
+  document.addEventListener('animationend', event => {
+    const li = event.target.closest('.swipe-row');
+    if (event.animationName === 'row-collapse') li.classList.add('gone');
+    if (li && ['row-return', 'row-collapse', 'row-expand', 'row-settle'].includes(event.animationName)) {
+      li.classList.remove(...moves);
+      if (event.animationName === 'row-return') place(li, 0);
+    }
+    if (event.target.matches('.later-menu, .undo-toast')) event.target.classList.remove('opening', 'coming');
+  });
+
+  // The menu opens under the row, next to the action. It opens above the row when it has no room below.
+  const place_menu = (menu, li) => {
+    const box = li.getBoundingClientRect();
+    const left = Math.max(8, Math.min(box.left + 76, innerWidth - menu.offsetWidth - 8));
+    const below = box.bottom + 4 + menu.offsetHeight <= innerHeight - 8;
+    menu.style.left = `${left}px`;
+    menu.style.top = `${below ? box.bottom + 4 : Math.max(8, box.top - 4 - menu.offsetHeight)}px`;
+    menu.style.setProperty('--origin', below ? '0 0' : '0 100%');
+  };
+
+  const sync = moved => {
+    const state = current();
+    const id = state.dataset.state;
+    if (!moved || !enter) { done = new Set(); later = {}; removed = new Set(id === 'deleted' ? [1] : []); target = 1; }
+    document.querySelectorAll('.swipe').forEach(section => rows_of(section).forEach((li, index) => {
+      li.classList.remove(...moves);
+      ['--x', '--from', '--to', '--h'].forEach(name => li.style.removeProperty(name));
+      delete li.dataset.side;
+      li.classList.toggle('done', done.has(index));
+      li.classList.toggle('gone', removed.has(index));
+      li.querySelector('[data-act="done"] span').textContent = done.has(index) ? 'To do' : 'Done';
+      const when = li.querySelector('[data-when]');
+      when.textContent = later[index] ? `Later: ${later[index].toLowerCase()}` : when.dataset.when;
+    }));
+    document.querySelectorAll('.later-menu, .undo-toast').forEach(el => el.classList.remove('opening', 'closing', 'coming'));
+    // The list behind the open menu takes no focus. A touch on it closes the menu.
+    document.querySelectorAll('.swipe-list').forEach(list => { list.inert = id === 'action-menu'; });
+    const li = rows_of(state)[target];
+    if (open_x()) place(li, open_x());
+    if (id === 'full-swipe') { place(li, -Math.round(li.clientWidth * 0.75)); li.classList.add('full'); }
+    if (id === 'action-menu') place_menu(state.querySelector('.later-menu'), li);
+    const move = moved && enter && !reduced.matches ? enter : {};
+    enter = null;
+    if (move.kind === 'settling' || move.kind === 'returning') {
+      if (move.kind === 'returning') place(li, move.from);
+      li.style.setProperty('--from', `${move.from}px`);
+      if (move.kind === 'returning') li.style.setProperty('--x', '0px');
+      li.classList.add(move.kind);
+    }
+    if (move.kind === 'menu') state.querySelector('.later-menu').classList.add('opening');
+    if (move.kind === 'leaving') {
+      li.classList.remove('gone');
+      li.style.setProperty('--h', `${li.offsetHeight}px`);
+      place(li, move.from);
+      li.style.setProperty('--to', `${-li.clientWidth}px`);
+      li.classList.add('full', 'leaving');
+      state.querySelector('.undo-toast').classList.add('coming');
+    }
+    if (move.kind === 'back') {
+      li.style.setProperty('--h', `${li.offsetHeight}px`);
+      li.classList.add('back');
+    }
+    if (!moved) return;
+    const focus = { revealed: '.acts-start .act', 'revealed-end': '.acts-end .act', rest: '.row-face' }[id];
+    const next = id === 'action-menu' ? state.querySelector('.sketch-menu-item') : id === 'deleted' ? state.querySelector('[data-undo]') : focus && li.querySelector(focus);
+    if (next) next.focus({ preventScroll: true });
+  };
+  addEventListener('hashchange', () => sync(true));
+  addEventListener('resize', () => { if (current().dataset.state === 'action-menu') place_menu(current().querySelector('.later-menu'), rows_of(current())[target]); });
+  sync(false);
+})();
+</script>
+</body>
+</html>

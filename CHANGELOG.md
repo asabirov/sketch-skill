@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.38.0 — 2026-12-19
+
+### Added
+
+- **Area start page.** A page template for the first visit to one product area. It shows independent tasks as start action cards, with a guide. ([issue](https://github.com/asabirov/sketch-skill/issues/155), [PR](https://github.com/asabirov/sketch-skill/pull/184))
+- **Context menu with a preview.** A pattern for a phone list. A person keeps a finger on a row. The row lifts as a card over a dim page. A menu of the record's actions opens under the card. ([issue](https://github.com/asabirov/sketch-skill/issues/192), [PR](https://github.com/asabirov/sketch-skill/pull/205))
+- **First-run questions.** Before the first screen of a reading app, a few questions ask a new person for their time and topics. A reminder card and one practice task follow. On a tablet and a wide screen, a preview of the first screen fills in beside the questions. ([issue](https://github.com/asabirov/sketch-skill/issues/188), [PR](https://github.com/asabirov/sketch-skill/pull/204))
+- **Large title bar.** Each main page of a phone app shows its name in large letters at the top. The name stays in view while the person scrolls. The search is one pull away. ([issue](https://github.com/asabirov/sketch-skill/issues/193), [PR](https://github.com/asabirov/sketch-skill/pull/209))
+- **Metric detail.** A page template for studying one metric over time. It has a chart, a data table, a comparison and a grouping into several lines. ([issue](https://github.com/asabirov/sketch-skill/issues/153), [PR](https://github.com/asabirov/sketch-skill/pull/210))
+- **Pull to refresh.** In a phone app, the server changes a list. The person pulls the list down at its top to get the newest content. The old rows stay on the screen during the refresh. A failed refresh says so. ([issue](https://github.com/asabirov/sketch-skill/issues/190), [PR](https://github.com/asabirov/sketch-skill/pull/203))
+- **Row swipe actions.** A pattern for a phone list. A person drags one row to the side and does the most frequent action on that record, without opening it. A long drag does the action in one move. A delete has an Undo. ([issue](https://github.com/asabirov/sketch-skill/issues/191), [PR](https://github.com/asabirov/sketch-skill/pull/202))
+- **Streak counter.** A person starts a daily streak with a slide. The person sees the 7 days of the week and the next goal. Later the person sees if the streak is safe, at risk or lost. ([issue](https://github.com/asabirov/sketch-skill/issues/189), [PR](https://github.com/asabirov/sketch-skill/pull/204))
+- **What's new card.** One time, a card over a corner of the app tells a person about a new feature, with a moving preview. The person tries the feature or puts the news off. ([issue](https://github.com/asabirov/sketch-skill/issues/186), [PR](https://github.com/asabirov/sketch-skill/pull/201))
+
 ## 0.37.0 — 2026-12-19
 
 ### Added

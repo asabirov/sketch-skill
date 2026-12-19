@@ -37,7 +37,7 @@ An early mockup that looks finished gets feedback about colours and fonts. A ske
 
 ## How it works
 
-1. The agent chooses a category and starts from one of its 37 templates, or from a pattern or a prototype of the library.
+1. The agent chooses a category and starts from one of its 39 templates, or from a pattern or a prototype of the library.
 2. The kit in `assets/` gives the marks, controls, themes and focus states.
 3. The agent changes the template words and rows for the screen.
 
@@ -60,33 +60,33 @@ Each root holds `{category}/` folders, and each category holds one folder for ea
 | Category | Templates | Best for |
 | --- | ---: | --- |
 | Account | 1 | Signing in |
-| Analytics | 5 | Values over time and key metrics |
+| Analytics | 6 | Values over time and key metrics |
 | Communication | 3 | Chat screens |
 | Data | 10 | Lists, tables, forms, boards and workspaces |
 | Layouts | 4 | Starting a task and writing items |
 | Marketing | 1 | A public product page |
 | Navigation | 2 | Search, menus and phone navigation |
-| Onboarding | 3 | Setting up a product |
+| Onboarding | 4 | Setting up a product |
 | Settings | 8 | Product preferences |
 
 ## Pattern library
 
-The library has 169 patterns in 15 categories. Each pattern holds a record, its transitions and a sketch. See each pattern and its "Best for" line in [`docs/library.md`](docs/library.md).
+The library has 176 patterns in 15 categories. Each pattern holds a record, its transitions and a sketch. See each pattern and its "Best for" line in [`docs/library.md`](docs/library.md).
 
 | Category | Patterns | Holds |
 | --- | ---: | --- |
 | Account | 7 | Sign-up, waitlist, OAuth consent |
 | Agents | 1 | A form that makes a new agent with an avatar |
-| Analytics | 18 | Reports, dashboards, totals and charts |
+| Analytics | 19 | Reports, dashboards, totals, charts and a streak counter |
 | Communication | 13 | Chats, an assistant, a thread panel, replies, reactions and a post editor |
-| Data | 35 | Lists, catalogs, tables, panes, forms, file uploads, an image upload modal, loading states and their parts |
+| Data | 37 | Lists, catalogs, tables, panes, forms, file uploads, an image upload modal, loading states, a pull-to-refresh, row swipe actions and their parts |
 | Docs | 5 | Help centre and API references |
 | Layouts | 3 | App frame, focus page and split panel |
 | Marketing | 23 | Public pages, previews and price tables |
-| Navigation | 13 | Menus, search, the side list and the top bar |
+| Navigation | 15 | Menus, search, the side list, the large title bar and the top bar |
 | Notices | 4 | Full-page notice, inline notice, toast and cookie bar |
-| Notifications | 5 | Follow menu, subscribe popover, updates panel, inbox and notification panel |
-| Onboarding | 15 | Feature intro, tours, referrals and setup |
+| Notifications | 6 | Follow menu, subscribe popover, updates panel, inbox, notification panel and a what's new card |
+| Onboarding | 16 | Feature intro, tours, referrals, setup and first-run questions |
 | Pickers | 4 | Method choice and record picker |
 | Profile | 4 | Member page, profile card, avatar upload and character builder |
 | Settings | 19 | Settings page and its sections |

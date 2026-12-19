@@ -1,6 +1,6 @@
 # Templates
 
-The skill has 37 page templates in 9 categories. Copy the file at the path of an entry to start a sketch. A click on a picture opens it at its full size. The patterns are in [library.md](library.md) and the prototypes are in [prototypes.md](prototypes.md).
+The skill has 39 page templates in 9 categories. Copy the file at the path of an entry to start a sketch. A click on a picture opens it at its full size. The patterns are in [library.md](library.md) and the prototypes are in [prototypes.md](prototypes.md).
 
 Run `python3 docs/render.py` from the repository root to refresh these pictures after a template changes. It needs Python 3 with Pillow and the `agent-browser` CLI.
 
@@ -37,6 +37,10 @@ Run `python3 docs/render.py` from the repository root to refresh these pictures 
 <tr>
 <td width="460"><a href="templates/analytics/dashboard-metrics.png"><img src="templates/analytics/dashboard-metrics.png" width="440" alt="Dashboard: Metrics"></a></td>
 <td><b>Metrics</b><br>A first page that shows a small number of key numbers and one chart, such as sales or sign-ups.<br>Platforms: all<br><a href="../templates/analytics/dashboard-metrics/sketch.html"><code>templates/analytics/dashboard-metrics/sketch.html</code></a></td>
+</tr>
+<tr>
+<td width="460"><a href="templates/analytics/metric-detail.png"><img src="templates/analytics/metric-detail.png" width="440" alt="Metric: Detail"></a></td>
+<td><b>Detail</b><br>Studying one metric over time, grouped by a dimension such as region or plan.<br>Platforms: all<br><a href="../templates/analytics/metric-detail/sketch.html"><code>templates/analytics/metric-detail/sketch.html</code></a></td>
 </tr>
 </table>
 
@@ -148,6 +152,10 @@ Run `python3 docs/render.py` from the repository root to refresh these pictures 
 ## Onboarding
 
 <table>
+<tr>
+<td width="460"><a href="templates/onboarding/area-start-page.png"><img src="templates/onboarding/area-start-page.png" width="440" alt="Onboarding: Area start page"></a></td>
+<td><b>Area start page</b><br>The first visit to one product area, with independent tasks and a guide.<br>Platforms: all<br><a href="../templates/onboarding/area-start-page/sketch.html"><code>templates/onboarding/area-start-page/sketch.html</code></a></td>
+</tr>
 <tr>
 <td width="460"><a href="templates/onboarding/checklist.png"><img src="templates/onboarding/checklist.png" width="440" alt="Onboarding: Checklist"></a></td>
 <td><b>Checklist</b><br>A product that people set up over time, with a list of tasks and the tasks that are done.<br>Platforms: all<br><a href="../templates/onboarding/checklist/sketch.html"><code>templates/onboarding/checklist/sketch.html</code></a></td>

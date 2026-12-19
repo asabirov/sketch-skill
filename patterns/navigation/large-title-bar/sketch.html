@@ -1,0 +1,362 @@
+<!doctype html>
+<!--
+Best for: a phone app where each main page shows its name in large letters at the top, the name
+stays in view while the person scrolls, and the search is one pull away.
+Row opens: on the record's own page. A result of the search closes the search and opens its
+page. The rows of the page are sample content, and the sketch opens nothing.
+Related: navigation/top-bar is the bar of a signed-in product on each platform, with a search
+field that always shows. navigation/global-search is the search window itself.
+The page starts with a large title in its content. The bar above holds Back and a More button.
+When the title goes under the bar, a small title fades in at the centre of the bar. The bar has
+no line, and the content fades under it. A pull down at the top of the page shows a circle that
+fills with the pull. After 100 px the circle is dark and shows the search icon, and a release
+opens the search card.
+Transitions, with the values of transitions.json. Each value is estimated.
+- The scroll and the pull: the content follows the finger. These moves have no duration.
+- The small title fades with the kit motion `open` or `close`.
+- The search opens: the card and the dim layer fade in with `open`, and the content settles back
+  with `layout` after a pull.
+- The search closes: the card and the dim layer fade out with `close`.
+Reduced motion: the content still follows the finger. Each layer shows and goes at once.
+No value in this file belongs to a design system.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Large title bar</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  [data-sketch] h1 { margin: 0; }
+  [data-sketch] p { margin: 0; }
+  [data-sketch] [tabindex="-1"]:focus { outline: 0; }
+  [data-sketch] .hidden-words { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* One phone frame: a bar with no line, and a page that scrolls under it. The frame keeps the
+     width of a phone at every window width, and a border draws its sides from 600 px, as in the
+     voice-message sketch. The frame fills the window height, and the page scrolls inside it. */
+  html { height: 100%; }
+  body[data-sketch] { height: 100%; overflow: hidden; }
+  [data-sketch] .phone { position: relative; isolation: isolate; width: min(100%, 430px); height: 100%; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 56px minmax(0, 1fr); overflow: hidden; }
+  @media (min-width: 600px) { [data-sketch] .phone { border-inline: var(--sketch-stroke) solid var(--sketch-muted); } }
+  [data-sketch] .title-bar { position: relative; z-index: 2; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 4px; padding: 0 8px; background: var(--sketch-page); }
+  [data-sketch] .title-bar::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 16px; background: linear-gradient(var(--sketch-page), transparent); pointer-events: none; }
+  [data-sketch] .small-title { overflow: hidden; font-weight: 600; text-align: center; text-overflow: ellipsis; white-space: nowrap; opacity: 0; }
+  [data-sketch] .phone.under .small-title { opacity: 1; }
+  [data-sketch] .page { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  [data-sketch] .page-scroll { position: relative; overflow-x: clip; overflow-y: auto; overscroll-behavior: contain; }
+  [data-sketch] .page-scroll:focus-visible { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: -4px; }
+  [data-sketch] .page-body { padding: 8px 16px 32px; transform: translateY(var(--y, 0px)); }
+  [data-sketch] .page.dragging { user-select: none; cursor: grabbing; }
+  [data-sketch] .large-title { display: flex; align-items: center; gap: 10px; margin: 8px 0 16px; font-size: 30px; line-height: 1.15; overflow-wrap: anywhere; }
+  [data-sketch] .row-words { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  [data-sketch] .row-words b { font-weight: 500; overflow-wrap: anywhere; }
+  [data-sketch] .row-words small { color: var(--sketch-muted); font-size: 13px; }
+
+  /* The mark of the pull: a circle with a ring that grows. At the point it is dark and shows the search icon. */
+  [data-sketch] .pull-find { position: absolute; top: calc(var(--y, 0px) / 2 - 18px); left: calc(50% - 22px); display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--sketch-muted); opacity: var(--shown, 0); }
+  [data-sketch] .pull-find svg.ring { position: absolute; inset: 0; width: 44px; height: 44px; transform: rotate(-90deg); fill: none; stroke-width: 2; }
+  [data-sketch] .pull-find .ring-back { stroke: var(--sketch-wash); }
+  [data-sketch] .pull-find .ring-part { stroke: var(--sketch-ink); stroke-dasharray: calc(var(--p, 0) * 100) 100; }
+  [data-sketch] .page.ready .pull-find { background: var(--sketch-ink); color: var(--sketch-page); }
+  [data-sketch] .page.ready .pull-find .before, [data-sketch] .page:not(.ready) .pull-find .at-point { display: none; }
+  [data-sketch] .pull-find span { display: flex; }
+
+  /* The search card: the field stays in one place, and each search state gives the list under it. */
+  [data-sketch] .find-scrim { position: absolute; inset: 0; z-index: 42; }
+  [data-sketch] .finder-head { position: absolute; top: 8px; left: 8px; right: 8px; z-index: 44; display: grid; grid-template-columns: 24px minmax(0, 1fr) 44px; align-items: center; gap: 4px; height: 56px; padding: 0 4px 0 14px; border: var(--sketch-stroke) solid var(--sketch-ink); border-bottom: 0; border-radius: 18px 18px 0 0; background: var(--sketch-page); }
+  [data-sketch] .finder-head .sketch-input { width: 100%; min-width: 0; }
+  [data-sketch] .finder-head .field-box { position: relative; min-width: 0; display: flex; align-items: center; }
+  [data-sketch] .finder-head .field-box .sketch-input { padding-right: 32px; }
+  /* The clear mark: a cross in a filled circle, inside the field at the right. It shows only when
+     the field holds text, and its hit area is bigger than the circle. */
+  [data-sketch] .finder-head .clear-button { position: absolute; right: 4px; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: var(--sketch-muted); color: var(--sketch-page); cursor: pointer; }
+  [data-sketch] .finder-head .clear-button::after { content: ""; position: absolute; inset: -5px; }
+  [data-sketch] .finder-head .clear-button .sketch-icon { width: 12px; height: 12px; }
+  /* The focused field shows only the text cursor, as the source does. The ring appears only when
+     the keyboard moves the focus (Tab), and it is the kit focus style. */
+  [data-sketch] .finder-head .sketch-input.quiet:focus-visible { outline: 0; }
+  [data-sketch].keyboard .finder-head .sketch-input.quiet:focus-visible { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
+  [data-sketch] .finder-body { position: absolute; top: 8px; left: 8px; right: 8px; z-index: 44; display: grid; align-content: start; max-height: calc(100% - 24px); padding: 8px; border: var(--sketch-stroke) solid var(--sketch-ink); border-top: 1px solid var(--sketch-wash); border-radius: 0 0 18px 18px; background: var(--sketch-page); overflow-y: auto; }
+  [data-sketch] .finder-body .sketch-menu-item { min-height: 44px; justify-content: space-between; gap: 12px; text-align: left; }
+  [data-sketch] .finder-body .sketch-menu-item small { flex: none; color: var(--sketch-muted); font-size: 13px; font-weight: 400; }
+  [data-sketch] .finder-body .sketch-menu-item span { min-width: 0; overflow-wrap: anywhere; }
+  [data-sketch] .finder-body .first-result { background: var(--sketch-wash); font-weight: 600; }
+  [data-sketch] .finder-label { padding: 8px 12px 4px; color: var(--sketch-muted); font-size: 13px; }
+  [data-sketch] .finder-list { display: grid; margin: 0; padding: 0; list-style: none; }
+  [data-sketch] .finder-body .row-end { flex: none; display: inline-flex; align-items: center; gap: 8px; }
+  [data-sketch] .finder-hint { margin: 0; padding: 10px 12px 12px; color: var(--sketch-muted); font-size: 13px; }
+  [data-sketch] .finder-empty { display: grid; gap: 8px; justify-items: start; padding: 12px; }
+  [data-sketch] .finder-empty b { overflow-wrap: anywhere; }
+  [data-sketch] .finder-empty .sketch-button { min-height: 44px; }
+
+</style>
+<body data-sketch>
+
+<main class="phone">
+  <header class="title-bar">
+    <button class="sketch-icon-button quiet" type="button" aria-label="Back" data-sketch-toast="The page before this one opens in the built app (sample)"><i data-icon="chevron-left"></i></button>
+    <p class="small-title" aria-hidden="true"><i data-icon="box"></i>Recipes<i data-icon="chevron-down"></i></p>
+    <button class="sketch-icon-button quiet" type="button" aria-label="More" data-sketch-toast="More opens a menu in the built app (sample)"><i data-icon="more"></i></button>
+  </header>
+  <p class="hidden-words" role="status" id="live"></p>
+
+  <div class="finder-head" role="search" hidden>
+    <i data-icon="search"></i>
+    <span class="field-box">
+      <input class="sketch-input quiet" id="find" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Search" aria-label="Search for a recipe or a page">
+      <button class="clear-button" type="button" aria-label="Clear the search" data-clear hidden><i data-icon="close"></i></button>
+    </span>
+    <button class="sketch-icon-button quiet" type="button" aria-label="Close the search" data-close><i data-icon="close"></i></button>
+  </div>
+
+  <section data-state="large" class="page" data-page aria-label="Recipes, at the top"></section>
+
+  <section data-state="collapsed" class="page" data-page aria-label="Recipes, the title is in the bar"></section>
+
+  <section data-state="pull-short" class="page" data-page aria-label="Recipes, a short pull"></section>
+
+  <section data-state="pull-ready" class="page" data-page aria-label="Recipes, a pull that opens the search"></section>
+
+  <section data-state="search" class="page" data-page aria-label="Recipes, the search is open">
+    <div class="sketch-scrim find-scrim" data-close></div>
+    <div class="finder-body">
+      <p class="finder-label">Recent</p>
+      <ul class="finder-list">
+        <li><button class="sketch-menu-item" type="button" data-close aria-current="page"><span>Recipes</span><span class="row-end"><small>Page</small><i data-icon="check"></i></span></button></li>
+        <li><button class="sketch-menu-item" type="button" data-result><span>Tomato soup</span><small>Recipe</small></button></li>
+        <li><button class="sketch-menu-item" type="button" data-result><span>Pancakes</span><small>Recipe</small></button></li>
+        <li><button class="sketch-menu-item" type="button" data-result><span>Shopping list</span><small>Page</small></button></li>
+      </ul>
+      <p class="finder-hint">Switch pages, find recipes, search the text.</p>
+    </div>
+  </section>
+
+  <section data-state="results" class="page" data-page aria-label="Recipes, the results of the search">
+    <div class="sketch-scrim find-scrim" data-close></div>
+    <div class="finder-body">
+      <ul class="finder-list" data-results aria-label="Results"></ul>
+    </div>
+  </section>
+
+  <section data-state="no-result" class="page" data-page aria-label="Recipes, a search with no result">
+    <div class="sketch-scrim find-scrim" data-close></div>
+    <div class="finder-body">
+      <div class="finder-empty">
+        <p>No recipe and no page has <b data-query></b> in its name.</p>
+        <p class="sketch-muted">Check the spelling, or search in the text of each recipe.</p>
+        <button class="sketch-button secondary" type="button" data-sketch-toast="The full search opens in the built app (sample)">Search in the text</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  // Each state shows the same page: a large title and 24 sample rows. The page scrolls at each screen height.
+  // So the large title can go under the bar.
+  const recipes = [
+    ['Almond cake', '50 minutes'], ['Baked beans on toast', '15 minutes'], ['Bean chili', '45 minutes'],
+    ['Beetroot salad', '20 minutes'], ['Carrot and ginger soup', '35 minutes'], ['Cheese omelette', '10 minutes'],
+    ['Chicken with lemon', '45 minutes'], ['Fish pie', '60 minutes'], ['Fried rice', '20 minutes'],
+    ['Green salad with nuts', '10 minutes'], ['Leek tart', '55 minutes'], ['Lentil stew', '40 minutes'],
+    ['Mushroom risotto', '35 minutes'], ['Noodles with greens', '15 minutes'], ['Onion soup', '50 minutes'],
+    ['Pancakes', '20 minutes'], ['Pea soup', '30 minutes'], ['Potato gratin', '70 minutes'],
+    ['Rice with vegetables', '25 minutes'], ['Roast pumpkin', '45 minutes'], ['Spinach pasta', '25 minutes'],
+    ['Stuffed peppers', '50 minutes'], ['Tomato soup', '30 minutes'], ['Yoghurt with honey', '5 minutes'],
+  ];
+  const page = `<div class="page-scroll" tabindex="0" role="region" aria-label="Recipes">
+    <div class="pull-find" aria-hidden="true"><svg class="ring" viewBox="0 0 44 44"><circle class="ring-back" cx="22" cy="22" r="20"/><circle class="ring-part" cx="22" cy="22" r="20" pathLength="100"/></svg><span class="before"><i data-icon="chevron-down"></i></span><span class="at-point"><i data-icon="search"></i></span></div>
+    <div class="page-body">
+      <h1 class="large-title"><i data-icon="box"></i><span>Recipes</span></h1>
+      <ul class="sketch-list">${recipes.map(([name, time]) => `<li><span class="row-words"><b>${name}</b><small>${time}</small></span></li>`).join('')}</ul>
+    </div>
+  </div>`;
+  document.querySelectorAll('[data-page]').forEach(section => section.insertAdjacentHTML('afterbegin', page));
+  window.sample_recipes = recipes.map(([name]) => name);
+})();
+</script>
+<script src="../../../assets/sketch.js"></script>
+<script>
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const state_of = id => document.querySelector(`[data-state="${id}"]`);
+  const phone = document.querySelector('.phone');
+  const head = document.querySelector('.finder-head');
+  const title = document.querySelector('.small-title');
+  const input = document.getElementById('find');
+  const clear = document.querySelector('[data-clear]');
+  const live = document.getElementById('live');
+  const finding = ['search', 'results', 'no-result'];
+  const moves = ['dragging', 'ready'];
+  const places = [['Shopping list', 'Page'], ['Meal plan', 'Page'], ['Soups', 'Page'], ...window.sample_recipes.map(name => [name, 'Recipe'])];
+  const point = 100;
+  const limit = 140;
+  let enter = null;
+  let pull = null;
+  let was_finding = false;
+
+  const current = () => state_of(location.hash.slice(1)) || document.querySelector('[data-state]');
+  const id_now = () => current().dataset.state;
+  const go = (id, kind) => {
+    enter = { kind };
+    if (id_now() === id) sync(true);
+    else location.hash = id;
+  };
+  const place = (page, y) => {
+    page.style.setProperty('--y', `${y}px`);
+    page.style.setProperty('--p', Math.min(1, y / point));
+    page.style.setProperty('--shown', y >= 20 ? 1 : 0);
+    page.classList.toggle('ready', y >= point);
+  };
+  // The small title shows when the large title is under the bar. Its fade is the kit motion.
+  const set_under = (animate = false) => {
+    const box = current().querySelector('.large-title').getBoundingClientRect();
+    if (!box.height) return;
+    const under = box.bottom <= phone.getBoundingClientRect().top + 56;
+    const was = phone.classList.contains('under');
+    phone.classList.toggle('under', under);
+    if (under === was) return;
+    if (!animate || reduced.matches) { title.sketchMotion?.cancel(); return; }
+    sketch.motion(title, under ? 'open' : 'close');
+  };
+  const matches = query => places.filter(([name]) => name.toLowerCase().includes(query.toLowerCase()));
+  const search = () => {
+    const query = input.value.trim();
+    go(!query ? 'search' : matches(query).length ? 'results' : 'no-result', 'typed');
+  };
+  const open_find = () => { input.value = ''; go('search', 'open'); };
+  const close_find = words => {
+    const done = () => { input.value = ''; if (words) live.textContent = words; go('large', 'closed'); };
+    if (reduced.matches) { done(); return; }
+    const state = current();
+    Promise.all([
+      sketch.motion(head, 'close'),
+      sketch.motion(state.querySelector('.finder-body'), 'close'),
+      sketch.motion(state.querySelector('.find-scrim'), 'close'),
+    ]).then(done);
+  };
+
+  // The pull: a finger on a touch screen only. It starts at the top of the page, after 12 px down.
+  const pull_start = (y, target) => {
+    const scroller = target.closest && target.closest('.page-scroll');
+    if (!scroller || finding.includes(id_now()) || scroller.scrollTop > 0) return;
+    pull = { page: scroller.closest('.page'), scroller, y0: y, base: parseFloat(scroller.closest('.page').style.getPropertyValue('--y')) || 0, y: 0, on: false };
+  };
+  const pull_move = (y, event) => {
+    if (!pull) return;
+    const dy = y - pull.y0;
+    if (!pull.on) {
+      if (pull.scroller.scrollTop > 0) { pull = null; return; }
+      if (dy < 12 && !pull.base) return;
+      pull.on = true;
+      pull.page.classList.add('dragging');
+      pull.page.querySelector('.page-body').sketchMotion?.cancel();
+    }
+    if (event.cancelable) event.preventDefault();
+    pull.y = Math.max(0, Math.min(limit, pull.base + dy));
+    place(pull.page, pull.y);
+  };
+  const pull_end = () => {
+    if (!pull) return;
+    // A tap on a page that a state holds down is a release at that place.
+    const y = pull.on ? pull.y : pull.base;
+    const held = pull.on || pull.base;
+    pull = null;
+    if (!held) return;
+    if (y >= point) open_find();
+    else go('large', 'return');
+  };
+  // A finger starts the pull with its first move down, before the browser starts a scroll of its own.
+  document.addEventListener('touchstart', event => pull_start(event.touches[0].clientY, event.target), { passive: true });
+  document.addEventListener('touchmove', event => pull_move(event.touches[0].clientY, event), { passive: false });
+  document.addEventListener('touchend', pull_end);
+  document.addEventListener('touchcancel', pull_end);
+  document.addEventListener('scroll', event => { if (event.target.matches && event.target.matches('.page-scroll')) set_under(true); }, true);
+  // A focus ring shows only when the keyboard moves the focus, not for a touch, a mouse or a script focus.
+  document.addEventListener('keydown', event => { if (event.key === 'Tab') document.body.classList.add('keyboard'); });
+  document.addEventListener('pointerdown', () => document.body.classList.remove('keyboard'));
+
+  input.addEventListener('input', search);
+  clear.addEventListener('click', () => {
+    input.value = '';
+    go('search', 'typed');
+    input.focus({ preventScroll: true });
+  });
+  document.addEventListener('click', event => {
+    if (event.target.closest('[data-result]')) close_find(`${event.target.closest('[data-result]').querySelector('span').textContent} opens on its own page in the built app`);
+    else if (event.target.closest('[data-close]')) close_find();
+  });
+  document.addEventListener('keydown', event => {
+    if (!finding.includes(id_now())) return;
+    if (event.key === 'Escape') close_find();
+    if (event.key === 'Enter' && event.target === input) { const first = current().querySelector('[data-result]'); if (first) first.click(); }
+  });
+  const sync = moved => {
+    const state = current();
+    const id = state.dataset.state;
+    const scroller = state.querySelector('.page-scroll');
+    const typed = moved && enter && enter.kind === 'typed';
+    if (!moved || !enter) input.value = { results: 'soup', 'no-result': 'pizza' }[id] || '';
+    head.hidden = !finding.includes(id);
+    // The page behind the open search takes no touch, no focus and no screen reader.
+    document.querySelector('.title-bar').inert = finding.includes(id);
+    document.querySelectorAll('.page-scroll').forEach(el => { el.inert = finding.includes(id); });
+    head.classList.remove(...moves);
+    document.querySelectorAll('.page').forEach(page => {
+      page.classList.remove(...moves);
+      page.querySelectorAll('.finder-body, .find-scrim').forEach(el => el.classList.remove(...moves));
+      ['--y', '--p', '--shown'].forEach(name => page.style.removeProperty(name));
+    });
+    const still = { 'pull-short': 50, 'pull-ready': 110 }[id];
+    if (still) place(state, still);
+    if (!moved || !enter || finding.includes(id) || still) scroller.scrollTop = id === 'collapsed' ? 160 : 0;
+    const query = input.value.trim();
+    clear.hidden = !query;
+    const list = state.querySelector('[data-results]');
+    if (list) {
+      const found = matches(query);
+      list.innerHTML = found.map(([name, kind], index) => `<li><button class="sketch-menu-item${index ? '' : ' first-result'}" type="button" data-result><span>${name}</span><small>${kind}</small></button></li>`).join('')
+        + '<li><button class="sketch-menu-item" type="button" data-sketch-toast="The full search opens in the built app (sample)"><span>Search in the text of each recipe</span></button></li>';
+      live.textContent = `${found.length} ${found.length === 1 ? 'result' : 'results'}`;
+    }
+    state.querySelectorAll('[data-query]').forEach(el => { el.textContent = `"${query}"`; });
+    if (id === 'no-result') live.textContent = 'No result';
+    set_under();
+    const move = moved && enter && !reduced.matches ? enter : {};
+    const kind = enter && enter.kind;
+    enter = null;
+    const opening = finding.includes(id) && !was_finding;
+    let opened = null;
+    if (opening && !reduced.matches) {
+      opened = Promise.all([
+        sketch.motion(head, 'open'),
+        sketch.motion(state.querySelector('.finder-body'), 'open'),
+        sketch.motion(state.querySelector('.find-scrim'), 'open'),
+      ]);
+    } else if (finding.includes(id) && !opening) {
+      // The card that typed text changes shows at once: end any lingering motion.
+      state.querySelectorAll('.finder-body, .find-scrim').forEach(el => el.sketchMotion?.cancel());
+    }
+    if (head.hidden) head.sketchMotion?.cancel();
+    if (move.kind === 'open' || move.kind === 'return') {
+      sketch.motion(state.querySelector('.page-body'), 'layout');
+    }
+    // The field takes the focus after the card's open motion ends, when the field is fully visible.
+    // If the motion is cut, the field takes no focus.
+    if (finding.includes(id)) {
+      if (!typed) {
+        if (opened) opened.then(() => { if (!head.hidden) input.focus({ preventScroll: true }); }).catch(() => {});
+        else input.focus({ preventScroll: true });
+      }
+    } else if (moved && kind === 'closed') {
+      state.querySelector('.page-scroll').focus({ preventScroll: true });
+    }
+    was_finding = finding.includes(id);
+  };
+  addEventListener('hashchange', () => sync(true));
+  addEventListener('resize', () => set_under(false));
+  sync(false);
+})();
+</script>
+</body>
+</html>

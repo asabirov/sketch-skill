@@ -18,6 +18,8 @@ try:
 except ImportError:
     sync_playwright = None
 
+from browser_fonts import GEIST_FONT_FACE, wait_for_geist
+
 ROOT = pathlib.Path(__file__).parents[1]
 SKETCH = (ROOT / "patterns" / "data" / "filterable-list" / "sketch-grouped.html").as_uri()
 REQUIRED = os.environ.get("REQUIRE_BROWSER_TESTS") == "1"
@@ -49,8 +51,10 @@ class FilterableListGroupedBrowserTest(unittest.TestCase):
     def open(self, state=None):
         context = self.browser.new_context(viewport={"width": 390, "height": 844})
         self.addCleanup(context.close)
+        context.add_init_script(GEIST_FONT_FACE)
         page = context.new_page()
         page.goto(SKETCH + (f"#{state}" if state else ""))
+        wait_for_geist(page)
         return page
 
     def test_the_default_state_is_grouped_with_kind_headings(self):

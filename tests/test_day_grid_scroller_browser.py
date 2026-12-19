@@ -15,6 +15,8 @@ try:
 except ImportError:
     sync_playwright = None
 
+from browser_fonts import GEIST_FONT_FACE, wait_for_geist
+
 ROOT = pathlib.Path(__file__).parents[1]
 SKETCH = (ROOT / "patterns" / "analytics" / "day-grid-scroller" / "sketch.html").as_uri()
 REQUIRED = os.environ.get("REQUIRE_BROWSER_TESTS") == "1"
@@ -55,8 +57,10 @@ class DayGridScrollerBrowserTest(unittest.TestCase):
         options.setdefault("viewport", {"width": width, "height": height})
         context = self.browser.new_context(**options, timezone_id="UTC")
         self.addCleanup(context.close)
+        context.add_init_script(GEIST_FONT_FACE)
         page = context.new_page()
         page.goto(f"{SKETCH}#{state}")
+        wait_for_geist(page)
         section = page.locator(f'section[data-state="{state}"]')
         expect(section).to_be_visible()
         return page, section

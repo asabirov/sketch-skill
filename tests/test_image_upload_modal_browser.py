@@ -8,6 +8,8 @@ try:
 except ImportError:
     sync_playwright = None
 
+from browser_fonts import GEIST_FONT_FACE, wait_for_geist
+
 ROOT = pathlib.Path(__file__).parents[1]
 MODAL = (ROOT / "patterns" / "data" / "image-upload-modal" / "sketch.html").as_uri()
 REQUIRED = os.environ.get("REQUIRE_BROWSER_TESTS") == "1"
@@ -64,10 +66,12 @@ class ImageUploadModalBrowserTest(unittest.TestCase):
         context = self.browser.new_context(**options)
         self.addCleanup(context.close)
         context.add_init_script(CLS_OBSERVER)
+        context.add_init_script(GEIST_FONT_FACE)
         page = context.new_page()
         self.errors = []
         page.on("pageerror", lambda error: self.errors.append(str(error)))
         page.goto(f"{MODAL}#{state}")
+        wait_for_geist(page)
         return page
 
     def settle(self, page):
@@ -219,8 +223,10 @@ class ImageUploadModalBrowserTest(unittest.TestCase):
     def test_two_fingers_zoom_the_image_on_a_phone(self):
         context = self.browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=3, is_mobile=True, has_touch=True)
         self.addCleanup(context.close)
+        context.add_init_script(GEIST_FONT_FACE)
         page = context.new_page()
         page.goto(f"{MODAL}#edit")
+        wait_for_geist(page)
         stage = page.get_by_role("application").bounding_box()
         x, y = stage["x"] + stage["width"] / 2, stage["y"] + stage["height"] / 2
         touch = context.new_cdp_session(page)

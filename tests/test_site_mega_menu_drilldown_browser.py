@@ -17,6 +17,8 @@ try:
 except ImportError:
     sync_playwright = None
 
+from browser_fonts import GEIST_FONT_FACE, wait_for_geist
+
 ROOT = pathlib.Path(__file__).parents[1]
 SKETCH = (ROOT / "patterns" / "navigation" / "site-mega-menu" / "sketch-drilldown.html").as_uri()
 REQUIRED = os.environ.get("REQUIRE_BROWSER_TESTS") == "1"
@@ -48,8 +50,10 @@ class SiteMegaMenuDrilldownBrowserTest(unittest.TestCase):
     def open(self, state):
         context = self.browser.new_context(viewport={"width": 390, "height": 844})
         self.addCleanup(context.close)
+        context.add_init_script(GEIST_FONT_FACE)
         page = context.new_page()
         page.goto(f"{SKETCH}#{state}")
+        wait_for_geist(page)
         section = page.locator(f'section[data-state="{state}"]')
         expect(section).to_be_visible()
         return page

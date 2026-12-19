@@ -8,6 +8,8 @@ try:
 except ImportError:
     sync_playwright = None
 
+from browser_fonts import GEIST_FONT_FACE, wait_for_geist
+
 ROOT = pathlib.Path(__file__).parents[1]
 EDIT = (ROOT / "patterns" / "data" / "edit-dialog" / "sketch.html").as_uri()
 WINDOWS = (
@@ -160,8 +162,10 @@ class KitDialogBrowserTest(unittest.TestCase):
     def open(self, state, width=390, height=844, motion="no-preference", theme="light", url=EDIT):
         context = self.browser.new_context(viewport={"width": width, "height": height}, reduced_motion=motion)
         self.addCleanup(context.close)
+        context.add_init_script(GEIST_FONT_FACE)
         page = context.new_page()
         page.goto(f"{url}?theme={theme}#{state}")
+        wait_for_geist(page)
         page.wait_for_function("() => window.initSketch")
         return page
 
@@ -191,8 +195,10 @@ class KitDialogBrowserTest(unittest.TestCase):
                 with self.subTest(url=url.rsplit("/", 2)[-2:], width=width):
                     context = self.browser.new_context(viewport={"width": width, "height": height}, reduced_motion="reduce")
                     self.addCleanup(context.close)
+                    context.add_init_script(GEIST_FONT_FACE)
                     page = context.new_page()
                     page.goto(url)
+                    wait_for_geist(page)
                     page.wait_for_function("() => document.querySelector('dialog.sketch-dialog[open]')")
                     dialog = page.evaluate(OPEN_DIALOG)
                     self.assertEqual(dialog["padding"], [24, 24, 24])
@@ -339,8 +345,10 @@ class KitDialogBrowserTest(unittest.TestCase):
                 context = self.browser.new_context(**options, reduced_motion="reduce")
                 self.addCleanup(context.close)
                 context.add_init_script(CLS_OBSERVER)
+                context.add_init_script(GEIST_FONT_FACE)
                 page = context.new_page()
                 page.goto(f"{EDIT}#saved")
+                wait_for_geist(page)
                 page.evaluate("() => document.fonts.ready.then(() => new Promise(requestAnimationFrame)).then(() => new Promise(requestAnimationFrame)).then(() => { window.kit_cls = 0; })")
                 trigger = page.get_by_role("button", name="Edit the display name")
                 trigger.click()
@@ -389,10 +397,12 @@ class KitDialogHeightBrowserTest(unittest.TestCase):
     def open(self, browser, url, engine, width=390, height=844):
         context = browser.new_context(viewport={"width": width, "height": height}, reduced_motion="reduce")
         self.addCleanup(context.close)
+        context.add_init_script(GEIST_FONT_FACE)
         if engine == "older WebKit":
             context.add_init_script(OLDER_WEBKIT)
         page = context.new_page()
         page.goto(url)
+        wait_for_geist(page)
         page.wait_for_function("() => document.querySelector('dialog.sketch-dialog[open]')")
         # Why: the kit places an older WebKit window in a ResizeObserver callback, and that callback runs when the browser draws the first frame.
         page.evaluate(FRAME_DRAWN)
@@ -419,9 +429,11 @@ class KitDialogHeightBrowserTest(unittest.TestCase):
             with self.subTest(browser=name):
                 context = self.launched(name).new_context(viewport={"width": 390, "height": 844}, reduced_motion="no-preference")
                 self.addCleanup(context.close)
+                context.add_init_script(GEIST_FONT_FACE)
                 context.add_init_script(OLDER_WEBKIT)
                 page = context.new_page()
                 page.goto(EDIT + "#saved")
+                wait_for_geist(page)
                 page.get_by_role("button", name="Edit the display name").click()
                 page.wait_for_function("() => document.getElementById('edit_saved').open && !document.getAnimations().length")
                 opened = page.evaluate(HEIGHT)
