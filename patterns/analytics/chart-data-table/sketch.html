@@ -1,0 +1,348 @@
+<!doctype html>
+<!--
+  Best for: a report reader checks the exact value of each chart period without leaving the chart.
+  Row opens: no rows. The table rows do not open.
+  The chart is one block with its own date axis. The table is a second block below it, with its own header. The table has one column for each chart period and one row for each line. Each column date has its year.
+  The chart and the table have the same column width. Each period of the plot is exactly above its table column.
+  The value of a period is a level across its column, and its point is at the centre of the column. The date axis of the chart has a tick and the date of each period at that centre.
+  When the columns do not fit, each block scrolls sideways on its own. A scroll in one block moves the other block to the same periods. The first column and the value axis stay in place.
+  The value axis is at the right of the chart, next to the last period. A long range keeps one column for each day.
+  A grouping and a comparison work together. Each group has its own point shape. Its current line is solid with filled points, and its previous line is thin and dashed with empty points. The table has a row for each group and period.
+  With a comparison, the chart draws at most 3 groups, and one line above the chart says so. The table keeps each group.
+  The pointer or keyboard focus on a chart period shows a tooltip, a thin vertical line and a dot on each line. It never marks the table. The pointer never scrolls a block.
+  A click or Enter on a chart period marks the period and its table column, and scrolls the 2 blocks by the least distance. A second click or Escape removes the mark.
+  The record also has a loading state, an empty state and a failed state.
+  Transition values, from transitions.json: the tooltip, the mark and the scroll position change at once, 0 ms, estimated.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chart data table</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  [data-sketch] .cdt_narrow { max-width: 390px; }
+  [data-sketch] .cdt_add { padding-left: 12px; border-style: dashed; }
+  [data-sketch] .cdt_chip { width: max-content; max-width: 100%; }
+  [data-sketch] .cdt_chip > button { position: relative; }
+  [data-sketch] .cdt_chip > button::after { content: ""; position: absolute; inset: -2px 0; }
+  [data-sketch] .cdt_name { padding: 0 10px 0 4px; border-right: 1px solid var(--sketch-muted); }
+  [data-sketch] .cdt_value { padding: 0 16px 0 8px; }
+  [data-sketch] :is(.cdt_unit, .cdt_wait) { display: grid; gap: 24px; min-width: 0; }
+  [data-sketch] .cdt_unit { --name: 120px; --axis: 36px; }
+  [data-sketch] .cdt_frame { display: grid; gap: 16px; min-width: 0; padding: 16px; }
+  [data-sketch] .cdt_area { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--axis); min-width: 0; }
+  /* Why: the 2 blocks take each width from --name, --col and --axis, so a period and its column have one x. A whole number of px keeps them equal in each browser. */
+  [data-sketch] .cdt_box { --col: round(down, max(var(--min), (100cqi - var(--name) - var(--rest, 0px)) / var(--n)), 1px); container-type: inline-size; overflow-x: auto; scroll-padding-left: var(--name); padding-bottom: 4px; }
+  /* Why: the table is as wide as its block, and the plot ends at the value axis. The room after the last column is as wide as the value axis, so the 2 blocks scroll the same distance. */
+  [data-sketch] .cdt_box:has(> .cdt_table) { --rest: var(--axis); }
+  [data-sketch] .cdt_chart.sketch-chart { grid-template-columns: var(--name) calc(var(--n) * var(--col)); gap: 6px 0; width: max-content; padding: 0; }
+  [data-sketch] .cdt_corner { position: sticky; left: 0; z-index: 3; grid-row: 1 / span 2; background: var(--sketch-page) linear-gradient(var(--sketch-ink), var(--sketch-ink)) right top / 1px 240px no-repeat; }
+  /* Why: the scroll box cuts a line above the plot, so each grid line is 1 px lower. The line of the plot is the grid line of the lowest value. */
+  [data-sketch] .cdt_chart .sketch-tick { translate: 0 1px; }
+  [data-sketch] .cdt_chart .sketch-periods > li { display: flex; flex-direction: column; align-items: center; }
+  [data-sketch] .cdt_chart .sketch-periods > li::before { content: ""; height: 5px; margin: -6px 0 3px; border-left: 1px solid var(--sketch-ink); }
+  [data-sketch] .cdt_axis { position: relative; height: 240px; font-size: 12px; line-height: 1.2; color: var(--sketch-muted); white-space: nowrap; }
+  [data-sketch] .cdt_axis > span { position: absolute; left: 8px; bottom: var(--v); translate: 0 50%; }
+  [data-sketch] .cdt_period { position: relative; z-index: 2; min-width: 0; padding: 0; border: 0; background: none; cursor: crosshair; }
+  [data-sketch] .cdt_period.cdt_marked { background: var(--sketch-wash); }
+  [data-sketch] .cdt_period:focus-visible { outline-offset: -3px; }
+  [data-sketch] .cdt_previous { stroke-dasharray: 5 4; }
+  [data-sketch] .sketch-key i.line.cdt_previous { border-top-style: dashed; }
+  [data-sketch] .cdt_mark { width: 12px; height: 12px; overflow: visible; fill: var(--sketch-ink); stroke: var(--sketch-ink); stroke-width: 1.5px; stroke-linejoin: round; }
+  [data-sketch] .cdt_mark.cdt_hollow { fill: var(--sketch-page); }
+  [data-sketch] .cdt_point { position: absolute; z-index: 1; display: grid; translate: -50% 50%; pointer-events: none; }
+  [data-sketch] .cdt_over { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+  [data-sketch] .cdt_guide { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--sketch-muted); translate: -50% 0; }
+  [data-sketch] .cdt_tip { position: absolute; z-index: 4; display: grid; gap: 6px; width: max-content; max-width: 100%; padding: 8px 12px; border-radius: 6px; background: var(--sketch-ink); color: var(--sketch-page); font-size: 13px; line-height: 1.3; pointer-events: none; }
+  [data-sketch] .cdt_tip > strong { padding-bottom: 4px; border-bottom: 1px solid var(--sketch-page); }
+  [data-sketch] .cdt_rows { display: grid; grid-template-columns: repeat(var(--cols), auto); gap: 4px 10px; }
+  [data-sketch] .cdt_rows > span { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; white-space: nowrap; }
+  [data-sketch] .cdt_rows b { text-align: right; font-variant-numeric: tabular-nums; }
+  [data-sketch] .cdt_tip .cdt_mark { fill: var(--sketch-page); stroke: var(--sketch-page); }
+  [data-sketch] .cdt_tip .cdt_mark.cdt_hollow { fill: var(--sketch-ink); }
+  [data-sketch] .cdt_tip .sketch-key i.line { border-top-color: var(--sketch-page); }
+  [data-sketch] .cdt_key { display: inline-flex; flex-wrap: nowrap; align-items: center; gap: 8px; font-size: inherit; color: inherit; }
+  [data-sketch] .cdt_sample { display: inline-grid; place-items: center; flex: none; width: 28px; }
+  [data-sketch] .cdt_sample > * { grid-area: 1 / 1; }
+  [data-sketch] .cdt_sample > i.line { width: 100%; margin: 0; }
+  [data-sketch] .cdt_note { margin: 0; font-size: 12px; }
+  [data-sketch] .cdt_block { height: 240px; border-radius: var(--sketch-wobble); background: var(--sketch-wash); }
+  [data-sketch] .cdt_lines { display: grid; gap: 16px; }
+  [data-sketch] .cdt_empty { display: grid; place-items: center; align-content: center; gap: 12px; min-height: 240px; text-align: center; }
+  [data-sketch] .cdt_empty p { margin: 0; }
+  [data-sketch] .cdt_table { table-layout: fixed; width: max(100%, calc(var(--name) + var(--n) * var(--col) + var(--axis))); }
+  [data-sketch] .cdt_table :is(th, td) { white-space: nowrap; }
+  [data-sketch] .cdt_table .cdt_col_name { width: var(--name); }
+  [data-sketch] .cdt_table .cdt_col { width: var(--col); }
+  [data-sketch] .cdt_table .cdt_cell { padding-left: 2px; padding-right: 2px; text-align: center; font-variant-numeric: tabular-nums; }
+  [data-sketch] .cdt_table th.cdt_cell { font-size: 12px; line-height: 1.3; }
+  [data-sketch] .cdt_table .cdt_rest { padding: 0; }
+  [data-sketch] .cdt_table thead .cdt_rest { border-bottom: var(--sketch-stroke) solid var(--sketch-ink); }
+  [data-sketch] .cdt_table th.cdt_cell > span { display: block; }
+  [data-sketch] .cdt_table th.cdt_cell > span + span { font-weight: 400; }
+  /* Why: each value is as wide as the longest value, so the decimal points are in one line and the value is below the point of its period. */
+  [data-sketch] .cdt_num { display: inline-grid; justify-items: end; }
+  [data-sketch] .cdt_num::before { content: var(--long); height: 0; visibility: hidden; }
+  [data-sketch] .cdt_table .cdt_row_name { position: sticky; left: 0; z-index: 1; background: var(--sketch-page); box-shadow: inset -1px 0 var(--sketch-ink); }
+  [data-sketch] .cdt_table [scope="row"] { border-bottom: 1px solid var(--sketch-wash); color: var(--sketch-ink); }
+  [data-sketch] .cdt_table tbody tr:is(:last-child, .cdt_pair) > * { border-bottom: 0; }
+  [data-sketch] .cdt_table .cdt_earlier { font-weight: 400; }
+  [data-sketch] .cdt_table .cdt_marked { background: var(--sketch-wash); }
+  [data-sketch] .cdt_table th.cdt_marked { color: var(--sketch-ink); }
+  [data-sketch] .cdt_table tbody tr:last-child > .cdt_marked { border-radius: 0 0 6px 4px / 0 0 4px 7px; }
+  [data-sketch] .cdt_box::-webkit-scrollbar { height: 14px; }
+  [data-sketch] .cdt_box::-webkit-scrollbar-track { background: linear-gradient(var(--sketch-muted), var(--sketch-muted)) center / 100% 1px no-repeat; }
+  [data-sketch] .cdt_box::-webkit-scrollbar-thumb { background: var(--sketch-page); border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 8px 6px 7px 5px / 6px 7px 5px 8px; }
+  [data-sketch] .cdt_box::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--sketch-ink) 18%, var(--sketch-page)); }
+  @supports not selector(::-webkit-scrollbar) {
+    [data-sketch] .cdt_box { scrollbar-color: var(--sketch-ink) transparent; scrollbar-width: thin; }
+  }
+</style>
+<body data-sketch>
+<section data-state="table"></section>
+<section data-state="grouped" data-group="region"></section>
+<section data-state="group-limit" data-group="team"></section>
+<section data-state="chart-hover" data-tip="5"></section>
+<section data-state="column-marked" data-marked="5"></section>
+<section data-state="narrow" data-narrow></section>
+<section data-state="long-range" data-long></section>
+<section data-state="loading" data-view="loading"></section>
+<section data-state="empty" data-view="empty"></section>
+<section data-state="failed" data-view="failed"></section>
+
+<template id="page">
+  <main class="sketch-main" data-main>
+    <h1>Plan value</h1>
+    <div class="sketch-row" data-row></div>
+    <div class="cdt_unit" data-unit></div>
+  </main>
+</template>
+
+<script>
+  window.sketchGlyphs = {
+    'plus-circle': 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8v8M8 12h8',
+    'close-circle': 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9 9l6 6M15 9l-6 6',
+  };
+  const day_ms = 86400000, months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const euro = value => `€${value.toFixed(2)}`, chart_groups = 3, every = 2;
+  const shapes = {circle: '<circle cx="6" cy="6" r="4"/>', square: '<rect x="2.5" y="2.5" width="7" height="7"/>', triangle: '<path d="M6 1.5 10.5 9.5h-9z"/>', diamond: '<path d="M6 1 11 6 6 11 1 6z"/>'};
+  const mark_of = (shape, hollow) => shape ? `<svg class="cdt_mark${hollow ? ' cdt_hollow' : ''}" viewBox="0 0 12 12" aria-hidden="true">${shapes[shape]}</svg>` : '';
+  const groupings = {
+    region: {name: 'Region', one: 'region', many: 'regions', parts: [['North', 0.6, 0.55], ['South', 0.4, 0.45]]},
+    team: {name: 'Team', one: 'team', many: 'teams', parts: [['Cedar', 0.4, 0.35], ['Willow', 0.3, 0.3], ['Maple', 0.2, 0.2], ['Birch', 0.1, 0.15]]},
+  };
+  const date_name = time => { const date = new Date(time); return `${date.getUTCDate()} ${months[date.getUTCMonth()]} ${date.getUTCFullYear()}`; };
+  const steps = (days, levels) => Array.from({length: days}, (_, day) => levels.findLast(([from]) => day >= from)[1]);
+  const ranges = {
+    short: {start: Date.UTC(2026, 11, 1), days: 12, current: [[0, 8], [2, 12], [5, 18], [7, 24], [10, 32]], earlier: [[0, 4], [3, 8], [6, 12], [8, 16], [11, 20]]},
+    long: {start: Date.UTC(2026, 9, 1), days: 73, current: [[0, 8], [20, 12], [41, 18], [55, 24], [66, 32]], earlier: [[0, 4], [25, 8], [47, 12], [60, 16], [70, 20]]},
+  };
+
+  function fill(section) {
+    const ds = section.dataset;
+    section.innerHTML = document.getElementById('page').innerHTML;
+    const $ = selector => section.querySelector(selector);
+    const range = ranges[ds.long !== undefined ? 'long' : 'short'];
+    const dates = Array.from({length: range.days}, (_, day) => date_name(range.start + day * day_ms));
+    const current = steps(range.days, range.current), earlier = steps(range.days, range.earlier);
+    const at_start = key => ds[key] === undefined ? null : Number(ds[key]);
+    const st = {group: ds.group || '', compare: true, marked: at_start('marked'), tip: at_start('tip'), tip_y: null};
+    let axis_top = 0;
+    if (ds.narrow !== undefined) $('[data-main]').classList.add('cdt_narrow');
+
+    function series() {
+      const pair = (name, shape, now, before, drawn = true) => [{name, row: name, shape, drawn, values: now},
+        ...(st.compare ? [{name: shape ? `${name}, previous` : 'Previous', row: 'Previous', of: shape ? name : '', shape, drawn, earlier: true, values: before}] : [])];
+      if (!st.group) return pair('Current', '', current, earlier);
+      return groupings[st.group].parts.flatMap(([name, share, share_before], at) => pair(name, Object.keys(shapes)[at],
+        current.map(value => value * share), earlier.map(value => value * share_before), !st.compare || at < chart_groups));
+    }
+
+    const line_class = line => line.earlier ? `compare${line.shape ? ' cdt_previous' : ''}` : '';
+    const dot_of = line => mark_of(line.shape || 'circle', line.earlier);
+    const frame = parts => `<div class="sketch-panel sketch-frame cdt_frame">${parts}</div>`;
+    const values_at = day => series().map(({name, values}) => `${name} ${euro(values[day])}`).join(', ');
+    const waits = {
+      loading: `<div class="cdt_wait" role="status" aria-label="The plan value loads">${frame('<div class="cdt_block"></div>')}${frame('<div class="cdt_lines"><span class="sketch-skeleton wide"></span><span class="sketch-skeleton wide"></span><span class="sketch-skeleton wide"></span></div>')}</div>`,
+      empty: frame('<div class="cdt_empty"><p><strong>No plan value in this range</strong></p><button class="sketch-button secondary" type="button" data-go="table">Show 1 to 12 Dec 2026</button></div>'),
+      failed: frame('<div class="cdt_empty" role="alert"><p><strong>The plan value did not load</strong></p><button class="sketch-button secondary" type="button" data-retry>Retry</button></div>'),
+    };
+
+    function draw() {
+      const lines = series(), drawn = lines.filter(line => line.drawn), at = value => 100 - value / axis_top * 100;
+      axis_top = [10, 16, 20, 40].find(top => top >= Math.max(...drawn.flatMap(line => line.values)));
+      const grouping = groupings[st.group], longest = lines.flatMap(line => line.values.map(euro)).reduce((long, value) => value.length > long.length ? value : long);
+      const head = date => { const cut = date.lastIndexOf(' '); return `<span>${date.slice(0, cut)}</span> <span>${date.slice(cut + 1)}</span>`; };
+      const sizes = `--n:${range.days};--long:'${longest}';--min:${longest.length * 9 + 12}px`;
+      // Why: the level of a period goes across its column, so the line rises only between 2 periods and the last value has its own level.
+      const points = values => values.map((value, day) => `${day * 10},${at(value)} ${day * 10 + 10},${at(value)}`).join(' ');
+      const chip = (key, name, value, thing) => `<span class="sketch-input-group rounded cdt_chip"><button class="sketch-addon action" type="button" aria-label="Remove ${thing}" data-${key}="off"><i data-glyph="close-circle"></i></button><span class="sketch-addon cdt_name">${name}</span><strong class="cdt_value">${value}</strong></span>`;
+      const add = (key, name) => `<button class="sketch-button secondary pill cdt_add" type="button" data-${key}="on"><i data-glyph="plus-circle"></i>${name}</button>`;
+      $('[data-row]').innerHTML = `${st.compare ? chip('compare', 'Compare', 'Previous period', 'the comparison') : add('compare', 'Compare')}
+        ${st.group ? chip('group', 'Group by', grouping.name, 'the grouping') : add('group', 'Group by')}`;
+      if (ds.view) {
+        $('[data-unit]').innerHTML = waits[ds.view];
+        if (window.initSketch) initSketch();
+        return;
+      }
+      $('[data-unit]').innerHTML = `${frame(`${drawn.length < lines.length ? `<p class="sketch-muted cdt_note">The chart compares the ${chart_groups} largest ${grouping.many}. The table has each ${grouping.one}.</p>` : ''}<div class="cdt_area">
+        <div class="cdt_box" ${range.days > 31 ? 'tabindex="0"' : ''} role="group" aria-label="Plan value in euro for each day, from ${dates[0]} to ${dates.at(-1)}. The table below gives each value." data-box="chart" style="${sizes}">
+          <div class="sketch-chart cdt_chart"><span class="cdt_corner"></span>
+            <div class="sketch-plot line" style="--h:240px"><span class="sketch-tick" style="--v:50%"></span><span class="sketch-tick" style="--v:100%"></span>
+              <svg class="sketch-line" viewBox="0 0 ${range.days * 10} 100" preserveAspectRatio="none" aria-hidden="true">${drawn.slice().reverse().map(line => `<polyline class="${line_class(line)}" points="${points(line.values)}"></polyline>`).join('')}</svg>
+              ${drawn.filter(line => line.shape).reverse().map(line => line.values.map((value, day) => (range.days - 1 - day) % every ? '' : `<span class="cdt_point" style="left:${(day + 0.5) / range.days * 100}%;bottom:${value / axis_top * 100}%">${mark_of(line.shape, line.earlier)}</span>`).join('')).join('')}
+              <span class="cdt_over" hidden data-over></span>
+              ${dates.map((date, day) => `<button class="cdt_period${st.marked === day ? ' cdt_marked' : ''}" type="button" ${range.days > 31 ? 'tabindex="-1"' : ''} data-period="${day}" aria-pressed="${st.marked === day}" aria-label="${date}: ${values_at(day)}"></button>`).join('')}</div>
+            <ul class="sketch-periods" style="--n:${range.days}" aria-hidden="true">${dates.map((date, day) => `<li data-date="${day}">${head(date)}</li>`).join('')}</ul>
+          </div>
+        </div>
+        <div class="cdt_axis" aria-hidden="true"><span style="--v:0%">€0</span><span style="--v:50%">€${axis_top / 2}</span><span style="--v:100%">€${axis_top}</span></div>
+        <span class="cdt_tip" hidden aria-hidden="true" data-tip></span>
+      </div>`)}${frame(`<div class="sketch-table-box cdt_box" tabindex="0" role="region" aria-label="Plan value by day" data-box="table" style="${sizes}">
+        <table class="sketch-table sketch-data cdt_table"><colgroup><col class="cdt_col_name"><col class="cdt_col" span="${range.days}"><col></colgroup>
+          <thead><tr><th class="cdt_row_name" scope="col">${grouping ? grouping.name : 'Line'}</th>${dates.map((date, day) => `<th class="cdt_cell${st.marked === day ? ' cdt_marked' : ''}" scope="col" data-column="${day}">${head(date)}</th>`).join('')}<td class="cdt_rest"></td></tr></thead>
+          <tbody>${lines.map(line => `<tr${line.shape && st.compare && !line.earlier ? ' class="cdt_pair"' : ''}><th class="cdt_row_name${line.earlier ? ' cdt_earlier' : ''}" scope="row"${line.of ? ` aria-label="${line.of}: ${line.row}"` : ''}><span class="sketch-key cdt_key"><span class="cdt_sample">${line.drawn ? `<i class="line ${line_class(line)}"></i>${mark_of(line.shape, line.earlier)}` : ''}</span>${line.row}</span></th>${line.values.map((value, day) => `<td class="cdt_cell${st.marked === day ? ' cdt_marked' : ''}" data-column="${day}"><span class="cdt_num">${euro(value)}</span></td>`).join('')}<td class="cdt_rest"></td></tr>`).join('')}</tbody>
+        </table>
+      </div>`)}`;
+      if (window.initSketch) initSketch();
+      if (st.marked !== null) show_column(st.marked);
+      // Why: a state that starts with a tooltip brings its period into view. The pointer never scrolls a block.
+      if (st.tip !== null) { show_column(st.tip); show_tip(st.tip); }
+    }
+
+    // Why: the plot has less room than the table, so a period that is whole in the chart block has its whole column in the table block.
+    function show_column(day) {
+      const box = $('[data-box="chart"]'), period = box.querySelector(`[data-period="${day}"]`);
+      const left = period.offsetLeft, right = left + period.offsetWidth, room = box.clientWidth - box.querySelector('.cdt_corner').offsetWidth;
+      if (left < box.scrollLeft) box.scrollLeft = left;
+      else if (right > box.scrollLeft + room) box.scrollLeft = right - room;
+      follow(box);
+    }
+
+    function follow(box) {
+      section.querySelectorAll('[data-box]').forEach(other => { if (other.scrollLeft !== box.scrollLeft) other.scrollLeft = box.scrollLeft; });
+    }
+
+    // Why: the room of the tooltip is the part of the plot that is in view. A tooltip wider than half of that room has no room beside the line at each period. It then goes above the plot, or below it when the page has no room above, so it never covers a dot of the period.
+    function place_tip() {
+      const tip = $('[data-tip]'), area = tip.parentElement.getBoundingClientRect(), box = $('[data-box="chart"]'), view = box.getBoundingClientRect(), plot = box.querySelector('.sketch-plot').getBoundingClientRect();
+      const gap = 12, y = st.tip_y, wide = tip.offsetWidth, high = tip.offsetHeight, column = plot.width / range.days, x = plot.left + (st.tip + 0.5) * column - area.left;
+      const start = Math.max(plot.left, view.left + box.querySelector('.cdt_corner').offsetWidth) - area.left, end = Math.min(plot.right, view.right) - area.left;
+      // Why: keyboard focus draws a ring on the whole period, so the tooltip starts outside the period and the ring stays whole.
+      const aside = gap + (y === null ? column / 2 : 0), beside = wide + aside <= (end - start) / 2;
+      const left = !beside ? x - wide / 2 : x + aside + wide <= end ? x + aside : x - aside - wide;
+      const inside = y === null ? 8 : y + gap + high <= plot.height ? y + gap : y - gap - high;
+      const outside = plot.top >= high + gap ? -gap - high : plot.height + gap;
+      tip.style.left = `${Math.max(beside ? start : 0, Math.min((beside ? end : area.width) - wide, left))}px`;
+      tip.style.top = `${plot.top - area.top + (beside ? Math.max(0, Math.min(plot.height - high, inside)) : outside)}px`;
+      // Why: after a scroll, the period of the tooltip can be out of view. The tooltip then has no period to point at.
+      tip.style.visibility = x < start || x > end ? 'hidden' : '';
+    }
+
+    // Why: with no y, the tooltip keeps its height on the same period. A null y puts it at the top of the plot.
+    function show_tip(day, y) {
+      const tip = $('[data-tip]'), over = $('[data-over]');
+      if (!tip) return;
+      const same = st.tip === day && !tip.hidden, drawn = series().filter(line => line.drawn), x = (day + 0.5) / range.days * 100;
+      if (!same) {
+        over.innerHTML = `<span class="cdt_guide" style="left:${x}%"></span>${drawn.slice().reverse().map(line => `<span class="cdt_point" style="left:${x}%;bottom:${line.values[day] / axis_top * 100}%">${dot_of(line)}</span>`).join('')}`;
+        tip.innerHTML = `<strong>Plan value</strong><span class="cdt_rows" style="--cols:${st.group ? 4 : 3}">${drawn.map(line => `<span><span class="sketch-key cdt_key"><span class="cdt_sample"><i class="line ${line_class(line)}"></i>${dot_of(line)}</span></span>${line.shape ? `<span>${line.of || line.row}</span>` : ''}<span>${date_name(range.start + (day - (line.earlier ? range.days : 0)) * day_ms)}</span><b>${euro(line.values[day])}</b></span>`).join('')}</span>`;
+      }
+      st.tip_y = y === undefined ? (same ? st.tip_y : null) : y;
+      st.tip = day;
+      tip.hidden = over.hidden = false;
+      place_tip();
+    }
+
+    function hide_tip() {
+      st.tip = null;
+      if ($('[data-tip]')) $('[data-tip]').hidden = $('[data-over]').hidden = true;
+    }
+
+    function mark(day) {
+      st.marked = st.marked === day ? null : day;
+      section.querySelectorAll('[data-column], [data-period]').forEach(part => {
+        const on = Number(part.dataset.column ?? part.dataset.period) === st.marked;
+        part.classList.toggle('cdt_marked', on);
+        if (part.dataset.period) part.setAttribute('aria-pressed', on);
+      });
+      if (st.marked !== null) show_column(day);
+    }
+
+    section.addEventListener('click', event => {
+      const go = event.target.closest('[data-go], [data-retry]');
+      if (go) {
+        location.hash = go.dataset.go || 'loading';
+        // Why: Retry shows the loading state for the sample time of 1000 ms, then the values.
+        if (!go.dataset.go) setTimeout(() => { if (location.hash === '#loading') location.hash = 'table'; }, 1000);
+        return;
+      }
+      const button = event.target.closest('button[data-group], button[data-compare]');
+      if (!button) return;
+      const key = 'group' in button.dataset ? 'group' : 'compare';
+      st[key] = button.dataset[key] === 'on' ? (key === 'group' ? ds.group || 'region' : true) : (key === 'group' ? '' : false);
+      draw();
+      $(`[data-row] button[data-${key}]`).focus();
+    });
+    const period_of = event => { const period = event.target.closest?.('[data-period]'); return period ? Number(period.dataset.period) : null; };
+    const height_of = event => event.clientY - event.target.closest('[data-period]').getBoundingClientRect().top;
+    section.addEventListener('pointermove', event => {
+      if (event.pointerType !== 'touch' && period_of(event) !== null) show_tip(period_of(event), height_of(event));
+    });
+    section.addEventListener('pointerout', event => {
+      // Why: a touch ends with a pointerout, so after a tap the tooltip stays until a tap outside the chart.
+      if (event.pointerType === 'touch' || period_of(event) === null || event.relatedTarget?.closest?.('[data-period]')) return;
+      const focused = section.querySelector('[data-period]:focus-visible');
+      if (focused) show_tip(Number(focused.dataset.period), null);
+      else hide_tip();
+    });
+    section.addEventListener('focusin', event => {
+      if (period_of(event) === null || !event.target.matches(':focus-visible')) return;
+      // Why: the browser leaves a period with focus partly below the fixed corner or the edge of the block. The whole focus ring must be in view.
+      show_column(period_of(event));
+      show_tip(period_of(event), null);
+    });
+    section.addEventListener('focusout', event => { if (period_of(event) !== null && !section.querySelector('[data-period]:hover')) hide_tip(); });
+    section.addEventListener('click', event => {
+      if (period_of(event) === null) return;
+      show_tip(period_of(event), event.detail ? height_of(event) : undefined);
+      mark(period_of(event));
+    });
+    document.addEventListener('pointerdown', event => { if (event.pointerType === 'touch' && period_of(event) === null) hide_tip(); });
+    addEventListener('resize', () => { if (st.tip !== null && !section.hidden) place_tip(); });
+    section.addEventListener('scroll', event => {
+      if (!event.target.matches?.('[data-box]')) return;
+      follow(event.target);
+      if (st.tip !== null) place_tip();
+    }, true);
+    draw();
+    section.sketchDraw = () => { st.marked = at_start('marked'); st.tip = at_start('tip'); st.tip_y = null; draw(); };
+    section.sketchClear = () => {
+      const had = st.tip !== null || st.marked !== null;
+      hide_tip();
+      if (st.marked !== null) mark(st.marked);
+      return had;
+    };
+  }
+
+  document.querySelectorAll('[data-state]').forEach(fill);
+</script>
+<script src="../../../assets/sketch.js"></script>
+<script>
+(() => {
+  const states = [...document.querySelectorAll('[data-state]')];
+  function show_state() {
+    const current = states.find(state => state.dataset.state === location.hash.slice(1)) || states[0];
+    states.forEach(state => { state.hidden = state !== current; });
+    current.sketchDraw();
+  }
+  addEventListener('hashchange', show_state);
+  addEventListener('keydown', event => {
+    // Why: Escape first hides the tooltip and removes the mark. With neither, it returns to the first state.
+    if (event.key === 'Escape' && !states.find(state => !state.hidden).sketchClear()) location.hash = states[0].dataset.state;
+  });
+  show_state();
+})();
+</script>
+</body></html>
