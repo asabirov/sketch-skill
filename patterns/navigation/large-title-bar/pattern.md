@@ -36,7 +36,7 @@ Related: `navigation/top-bar` is the bar of a signed-in product on each platform
 - Short page: when the content is shorter than the screen, the page does not scroll, and the large title stays. The sketch has 24 rows, so its page scrolls at each screen height.
 - Search from a scrolled page: in a product, the page keeps its place behind the card. The sketch goes back to the top.
 - Phone keyboard: the card is at the top of the screen, so the keyboard does not cover the results. The sketch draws no keyboard.
-- Keyboard: a pull has no keyboard form. The search opens by its address. The field takes the focus. Enter opens the first result. Escape closes the card, and the page takes the focus.
+- Keyboard: a pull has no keyboard form. The search opens by its address. The field takes the focus, and the keyboard opens at once. Enter opens the first result. Escape closes the card, and the page takes the focus.
 - Mouse: a mouse does not pull and selects text, and each state opens by its address.
 - Screen reader: the large title is the heading of the page. The small title is a copy for the eye, and a screen reader does not read it. A status line says the number of results, or "No result". The page behind the open card is inert.
 - Long title: the large title wraps to more lines. The small title stays on one line and ends with 3 dots.

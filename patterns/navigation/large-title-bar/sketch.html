@@ -65,6 +65,7 @@ No value in this file belongs to a design system.
   [data-sketch] .find-scrim { position: absolute; inset: 0; z-index: 42; }
   [data-sketch] .finder-head { position: absolute; top: 8px; left: 8px; right: 8px; z-index: 44; display: grid; grid-template-columns: 24px minmax(0, 1fr) 44px; align-items: center; gap: 4px; height: 56px; padding: 0 4px 0 14px; border: var(--sketch-stroke) solid var(--sketch-ink); border-bottom: 0; border-radius: 18px 18px 0 0; background: var(--sketch-page); }
   [data-sketch] .finder-head .sketch-input { width: 100%; min-width: 0; }
+  [data-sketch] .finder-head .sketch-input.quiet:focus { background-color: var(--sketch-wash); }
   [data-sketch] .finder-body { position: absolute; top: 8px; left: 8px; right: 8px; z-index: 44; display: grid; align-content: start; max-height: calc(100% - 24px); padding: 8px; border: var(--sketch-stroke) solid var(--sketch-ink); border-top: 1px solid var(--sketch-wash); border-radius: 0 0 18px 18px; background: var(--sketch-page); overflow-y: auto; }
   [data-sketch] .finder-body .sketch-menu-item { min-height: 44px; justify-content: space-between; gap: 12px; text-align: left; }
   [data-sketch] .finder-body .sketch-menu-item small { flex: none; color: var(--sketch-muted); font-size: 13px; font-weight: 400; }
@@ -296,10 +297,13 @@ No value in this file belongs to a design system.
     const move = moved && enter && !reduced.matches ? enter : {};
     const kind = enter && enter.kind;
     enter = null;
+    let opened = null;
     if (move.kind === 'open') {
-      sketch.motion(head, 'open');
-      sketch.motion(state.querySelector('.finder-body'), 'open');
-      sketch.motion(state.querySelector('.find-scrim'), 'open');
+      opened = Promise.all([
+        sketch.motion(head, 'open'),
+        sketch.motion(state.querySelector('.finder-body'), 'open'),
+        sketch.motion(state.querySelector('.find-scrim'), 'open'),
+      ]);
     } else if (finding.includes(id)) {
       // The card that an address or typed text opens shows at once: end any lingering motion.
       state.querySelectorAll('.finder-body, .find-scrim').forEach(el => el.sketchMotion?.cancel());
@@ -308,9 +312,16 @@ No value in this file belongs to a design system.
     if (move.kind === 'open' || move.kind === 'return') {
       sketch.motion(state.querySelector('.page-body'), 'layout');
     }
-    if (!moved) return;
-    if (finding.includes(id)) { if (!typed) input.focus({ preventScroll: true }); }
-    else if (kind === 'closed') state.querySelector('.page-scroll').focus({ preventScroll: true });
+    // The search field takes the focus each time the card opens, so the keyboard is ready at once.
+    // After a pull the focus waits for the open motion; an address opens the card at once.
+    if (finding.includes(id)) {
+      if (!typed) {
+        if (opened) opened.then(() => { if (!head.hidden) input.focus({ preventScroll: true }); }).catch(() => {});
+        else input.focus({ preventScroll: true });
+      }
+    } else if (moved && kind === 'closed') {
+      state.querySelector('.page-scroll').focus({ preventScroll: true });
+    }
   };
   addEventListener('hashchange', () => sync(true));
   addEventListener('resize', () => set_under(false));
