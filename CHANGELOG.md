@@ -5,6 +5,9 @@
 ### Added
 
 - **Area start page.** A page template for the first visit to one product area. It shows independent tasks as start action cards, with a guide. ([issue](https://github.com/asabirov/sketch-skill/issues/155))
+- **First-run questions.** A few questions ask a new person for their time and their topics before the first screen of a reading app, with a reminder card and one practice task. On a tablet and a wide screen, a preview of the first screen fills in beside the questions. ([issue](https://github.com/asabirov/sketch-skill/issues/188))
+- **Streak counter.** A person starts a daily streak with a slide, sees the 7 days of the week and the next goal, and later sees whether the streak is safe, at risk or lost. ([issue](https://github.com/asabirov/sketch-skill/issues/189))
+- **What's new card.** A card over a corner of the app tells a person one time about a new feature, with a moving preview, and the person tries the feature or puts the news off. ([issue](https://github.com/asabirov/sketch-skill/issues/186))
 - **Pull to refresh.** A phone app with a list that the server changes, where the person pulls the list down at its top to ask for the newest content. The old rows stay on the screen while the refresh runs, and a failed refresh says so. ([issue](https://github.com/asabirov/sketch-skill/issues/190))
 
 ## 0.36.0 — 2026-12-18
