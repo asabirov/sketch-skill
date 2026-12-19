@@ -33,7 +33,7 @@ Related: `onboarding/first-run-questions` is the flow that can end with this scr
 - Lost streak: `lost`. The screen keeps the longest streak, so the person does not start from nothing.
 - Short drag: the thumb goes back to the start, and no streak starts.
 - Tap with no drag: the thumb moves a little and comes back. This shows that the control slides.
-- Mouse: the drag starts only from a touch pointer. A mouse selects text, and a click on the thumb starts the streak.
+- Mouse: a mouse drags the thumb the same as a finger, a click on the thumb starts the streak, and a drag outside the thumb selects text.
 - Keyboard and screen reader: the thumb is a button with the name "Start the streak". Enter or Space starts the streak.
 - Reduced motion: the thumb still follows the finger. After the release, the end position shows at once. No other part moves.
 - Long text: the title and the line wrap in the centre. The words in the slider stay on one line, so keep them short.

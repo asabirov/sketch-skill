@@ -176,13 +176,14 @@ No value in this file is a design-system token.
   };
 
   document.addEventListener('pointerdown', event => {
-    // The drag starts only from a touch pointer. A mouse selects text and uses the click path.
-    if (event.pointerType !== 'touch') return;
+    // The drag starts on the thumb for any pointer. A mouse drags with the primary button only.
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
     const thumb = event.target.closest('.slide-thumb');
     if (!thumb) return;
+    event.preventDefault();
     const slide = thumb.closest('.slide');
     const track = slide.querySelector('.slide-track');
-    drag = { slide, from: event.clientX, base: parseFloat(getComputedStyle(track).marginLeft) || 0, moved: false };
+    drag = { slide, from: event.clientX, base: parseFloat(getComputedStyle(track).marginLeft) || 0, moved: false, pointerType: event.pointerType };
     slide.classList.add('dragging');
     thumb.setPointerCapture(event.pointerId);
   });
@@ -194,12 +195,16 @@ No value in this file is a design-system token.
   });
   const release = () => {
     if (!drag) return;
-    const { slide, moved } = drag;
+    const { slide, moved, pointerType } = drag;
     drag = null;
     after_pointer = true;
     setTimeout(() => { after_pointer = false; }, 50);
     slide.classList.remove('dragging');
-    if (!moved) { nudge(slide); return; }
+    if (!moved) {
+      if (pointerType === 'touch') nudge(slide);
+      else start_from_key(slide);
+      return;
+    }
     const x = parseFloat(slide.style.getPropertyValue('--x')) || 0;
     if (x >= reach(slide) * 0.85) start();
     else place(slide, 0, true);

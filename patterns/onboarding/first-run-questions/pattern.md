@@ -43,7 +43,7 @@ Related: `onboarding/workspace-setup-steps` is the setup of a team on each platf
 - Loading and slow network: `saving` shows from the tap until the save ends. The source shows no such state.
 - Long text: a long answer wraps in its card. The chips wrap to more lines.
 - Narrow screen: one column. The main button is at the bottom of the screen, in reach of the thumb.
-- Wide screen: from the tablet width, the question and a list of the steps sit on the left, and a preview of the first screen sits on the right. The preview fills in with each answer. The main button stays under the content, not pinned.
+- Wide screen: from the tablet width, the question sits on the left, and a preview of the first screen sits on the right. The preview fills in with each answer. The main button stays under the content, not pinned.
 - Back: each answer stays when the person goes back and comes again.
 - Keyboard and screen reader: the progress has the name "Step N of 4". The heading takes the focus when a step changes.
 - Hover and focus: each control has the hover and the focus ring of the kit.
