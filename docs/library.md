@@ -32,7 +32,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`analytics/breakdown-table`](../patterns/analytics/breakdown-table/) | a report that splits the money in and the money out of a range into their largest parts, with each part's share of the total. | all |
 | [`analytics/chart-data-table`](../patterns/analytics/chart-data-table/) | a report reader checks the exact value of each chart period without leaving the chart. | web |
 | [`analytics/compare-period`](../patterns/analytics/compare-period/) | a report reader chooses an earlier period and checks its line against the current period. | web |
-| [`analytics/dashboard-grid`](../patterns/analytics/dashboard-grid/) | a dashboard home where each person chooses which cards to see, their order and their size, and the same layout must hold from a phone to a wide screen. | all |
+| [`analytics/dashboard-grid`](../patterns/analytics/dashboard-grid/) | a dashboard where each person adds, removes and reorders cards across screen widths. | all |
 | [`analytics/day-grid-scroller`](../patterns/analytics/day-grid-scroller/) | a daily count over many weeks, such as activity, contributions or sales, in a grid that is wider than the screen. The reader cares most about the newest days, and goes back in time by scrolling sideways. | all |
 | [`analytics/earnings-estimate-slider`](../patterns/analytics/earnings-estimate-slider/) | a page that offers a savings or an investment product, where a person wants to see what their own balance earns, and what a higher balance earns. | all |
 | [`analytics/flow-chart`](../patterns/analytics/flow-chart/) | a report that shows where the money of a period came from and where it went, in one picture. | all |

@@ -1,57 +1,123 @@
 # Dashboard grid
 
 Captured: 2026-11-25, recorded by an agent
-Best for: a dashboard home where each person chooses which cards to see, their order and their size, and the same layout must hold from a phone to a wide screen.
+Best for: a dashboard where each person adds, removes and reorders cards across screen widths.
 Platforms: all
-Row opens: no rows. Each card opens its own page.
-Patterns: analytics/account-list; analytics/balance-card; analytics/summary-card; analytics/time-chart; navigation/action-row
-Related: the sketch template `data/list-card-grid` is a grid of records that people find by picture, not a dashboard.
+Row opens: no rows. Each card shows a title and the body of its kind. The title of a card is a link that opens the detail page of that card.
+Patterns: analytics/summary-card; analytics/time-chart
+Related: the template `data/list-card-grid` shows records that people find by picture. `notices/toast` shows the toast of a message.
 
 ## Scenarios
 
-- Put the cards that a person uses most at the top.
-- Make an important card larger, or a less important card smaller.
-- Hide a card that a person never uses, and add it again later.
-- Add a new card from a catalog.
-- Undo a change, cancel all the changes, or go back to the first layout.
-- Use the same layout on a phone, a tablet and a wide screen without arranging it again.
-- Arrange the cards without a pointer, with the keyboard or a screen reader.
+- Put frequently used cards first.
+- Remove a card and add it again from the library.
+- Keep one card order across screen widths.
+- Arrange cards with a pointer or keyboard.
 
 ## States
 
-- `grid`: the heading Home and Customize. The cards in one order. A card is Small (1 column), Medium (2 columns) or Large (the full row). The grid has 4 columns from 960 px. Opens on: the address of the page.
-- `edit`: the bar has Add a card, Reset, Cancel and Done. A line says how to move a card. Each card has a dashed outline and a head on one line: a handle to drag and the title. A card with room shows Move earlier, Move later, a size button and Hide as buttons. A card with less than 340 px of room inside its padding shows one card menu button in their place. Opens on: Customize.
-- `size-menu`: a menu below the size button of a wide card, with Small, Medium and Large. The current size has a check mark. Opens on: the size button.
-- `card-menu`: the card menu of a narrow card, with Move earlier, Move later, then Small, Medium and Large, then Hide. The first card has Move earlier off, and the last card has Move later off. Opens on: the menu button of a narrow card.
-- `catalog`: a popover with each hidden card and its Add button. Opens on: Add a card. An added card goes to the end, Small.
-- `dragging`: the card under the pointer is lifted, with a shadow, and follows the pointer. When it enters another card, the 2 cards change places and the others slide. On release it slides into its place. Opens on: a drag of a handle.
-- `card-hidden`: the card is gone, the others close the gap, and the line says how to add it again, with Undo. Opens on: Hide.
-- `tablet`: 2 columns. A Large card and a Medium card take the full row. The order is the same. Opens on: a grid from 560 to 959 px wide. The sketch state narrows the page to 820 px.
-- `phone`: 1 column, every card takes the full row, in the same order. Opens on: a grid less than 560 px wide. The sketch state narrows the page to 390 px.
-- `loading`: each card has its title and pulsing lines. Opens on: the first load.
-- `no-cards`: in the edit mode, a frame says that Home has no cards and that Add a card adds one. Opens on: Hide on the last card.
+- `grid`: Home shows cards and Customize. Each card has a title with an info button, the body of its kind and the updated time. The title is a link. Customize opens the single edit mode. The grid has four columns from 960 pixels. Drawn.
+- `tablet`: The page narrows to 820 pixels and shows two columns. Cards keep their order. Drawn.
+- `phone`: The page narrows to 390 pixels and shows one column. Cards keep their order. Drawn.
+- `loading`: Each card has its title and pulsing lines. The bar shows Loaded, which ends the load and opens `grid`. Opens on: the first load. Drawn.
+- `error`: One sentence says that Home could not load the cards, and a Try again button follows it. Try again opens `loading`. Opens on: a failed load. Drawn.
+- `auto-edit`: The header shows + Card and Done. Each card has a light shadow. Its title line ends with 2 icon buttons: settings and remove. One dashed + Card box follows the last card. Opens on: Customize. Done ends edit mode. Drawn.
+- `card-settings`: A popover with the card title opens next to the settings button of its card. The page is not dimmed. The popover shows 3 sizes as pictures. For a line card, it also shows Period, Region and a Previous period switch. Apply is the first button, at the left, and Cancel follows it. Opens on: the settings button in edit mode. Drawn.
+- `card-resized`: The first card spans the full row. Opens on: Large and Apply in card settings. Drawn.
+- `card-filtered`: The first card shows the values of 4 weeks for the North region. A soft badge names each filter that is not the default. Opens on: a filter and Apply in card settings. Drawn.
+- `card-removed`: The Progress card is gone, and the next cards took its place. No toast shows. Opens on: the remove button of a card. Drawn.
+- `add-dialog`: Add cards shows grouped previews and round selection buttons. Apply is the first button, at the left, and Cancel follows it. Each preview shows the body of its card kind, the updated time and a More details link. The first 2 groups show at once. Opens on: + Card. Drawn.
+- `add-loading`: The library is near the end of its loaded cards. Skeleton bars in 3 card frames hold the place of the next group. This state holds the load. Opens on: a scroll near the end of the library. Drawn.
+- `card-added`: The added card has a filled circle with a check in the library. Further selection changes wait for Apply. Drawn.
+- `auto-done`: Done ends edit mode and keeps the added card. No question appears on leave. Drawn.
+- `detail`: A sample detail page has a Home button, which opens `grid`. Opens on: the title of a card, or More details in the library. Drawn.
+
+## Cards
+
+- A card has one of four kinds. Its body shows that kind on the dashboard and in the library.
+- A line card shows the total, the change in percent and the total of the previous period. Its chart has a line for the current period and a thin line for the previous period. A key names the two lines.
+- A list card shows three rows, each with a name and a value.
+- A breakdown card shows a bar for the share of the first part, and one row for each part.
+- A card with no data shows a dashed box with "No data". Its title is not a link, and it has no More details link.
+- An info button follows each card title. It shows one line about the card on hover and on focus.
+- The updated time is the last line of each card.
+- On the dashboard, the title of a card is a link to its detail page. In edit mode, the title is plain text, and the settings button and the remove button are at the right end of the title line.
+
+## Edit mode
+
+- Customize opens the same edit mode from every dashboard state.
+- The header shows + Card next to Done. + Card opens the library.
+- Each card has a light shadow while editing. The settings button and the remove button are at the right end of its title line. The title line keeps its height, so a card has the same size in each mode.
+- A card has no move buttons. A drag or the keyboard changes the order.
+- With a mouse, drag any part of a card except its buttons.
+- With touch or a pen, drag the title line of a card. The handle is the top of the card, down to 8 px below the title line. A swipe on the rest of the card scrolls the page.
+- The first touch on the body of a card shows a toast: "Drag the title line to move a card."
+- A drag starts after the pointer moves 6 px. A click or a tap does not move a card.
+- When a drag starts, the card lifts: it gets a deeper shadow and grows to a scale of 1.02. The lift is the same for a mouse, touch and a pen. The lifted card follows the pointer. A dashed box with a wash has the size of the card and marks the place where the card lands. The other cards move away from that place.
+- Release puts the card in the marked place and gives it the focus. Escape during a drag puts the card back. In each case, the card drops back to a scale of 1 and to its light shadow.
+- The drag uses pointer events with a pointer capture, not the HTML drag API. One code path serves a mouse, touch and a pen.
+- The title line has `touch-action: none`, and it also cancels each touch move. So a browser that does not apply `touch-action` to this touch does not scroll the page during a drag.
+- Focus a card, then press Alt + Up to move it earlier or Alt + Down to move it later. Focus follows the moved card. The first card cannot move earlier and the last card cannot move later.
+- The first time a card gets keyboard focus in edit mode, a toast shows the 2 key shortcuts. A pointer does not show this hint.
+- One dashed + Card box follows the last card. The whole box opens the library, with one focus ring and a pointer cursor.
+- Each removal, size change and move saves at once in the current view. Done only ends edit mode.
+- The sketch simulates saving. A reload restores the sample layout. A product needs its own persistence.
+- The remove button removes its card at once. It asks no question, and it shows no Undo and no toast. Add cards puts a removed card back. A screen reader announces the removal.
+- The settings button opens a kit popover next to it. The popover is not modal: the page is not dimmed, and the other cards stay in view. The popover title is the card title.
+- The popover is at most 360 px wide and stays inside the window. On a phone, it leaves 8 px at each side.
+- A second click on the settings button closes the popover. The settings button of another card moves the popover to that card.
+- Each size is a picture of 4 columns with 1, 2 or 4 columns filled, above its name. Small spans one column, Medium spans two and Large spans four, limited by available columns.
+- A line card (optional) has 3 filters in the popover: Period, Region and a Previous period switch. The other card kinds show only the sizes.
+- In card settings and in Add cards, Apply is the first button of the last row, at the left. Cancel follows it. Add cards stays a dialog.
+- Apply saves the size and the filters at once and closes the popover. Cancel, Escape and a click outside the popover close it and discard them.
+- A filter that is not the default shows as a soft badge above the card value.
+- The 2 icon buttons appear on every card in edit mode. The original record also limited card settings to edit mode.
+- Card fill and shadow follow the drawn outline. The rectangular card element has no background or shadow.
+- No status line lies between the heading and the cards. The first row of cards starts one gap below the heading, in each mode.
+- A move, a settings change, a library change, the shortcut hint and the touch hint show a toast at the bottom of the window for 4 s. The toast takes no room in the page, so no message moves the cards. A screen reader announces it.
+- A toast stays while the pointer or the focus is in it.
+
+## Card library
+
+- + Card opens Add cards. The library uses three preview columns on wide screens and one column on a phone.
+- Each preview has the same title, info button and body as its dashboard card.
+- A round button shows an outlined circle with a plus for an unselected card. It shows a filled circle with a check for a selected card.
+- The round button is the kit `soft` icon button. Its circle is 32 px wide, and its target is 44 by 44 px. The part of the target outside the circle is invisible.
+- The last line of a preview shows the updated time and a More details link.
+- More details opens `detail` and closes the library. It discards pending selections, as Cancel does.
+- The library has no search box.
+- The library loads its cards in groups. The first 2 groups show at once.
+- When the person scrolls to 160 px or less before the end, the next group loads. The same occurs when the keyboard focus moves there.
+- During a load, skeleton bars in one frame for each card hold the place of the group. The loaded cards replace them. The cards above do not move.
+- When the end is still near after a load, the next group loads at once.
+- A selection stays through each load. A card of a group that is not loaded can be on the dashboard, and it shows as selected after its load.
+- The sketch holds each load for 1000 ms. A product shows the cards when its data arrives.
+- The preview area fills the available modal body and scrolls inside it. The heading and the footer remain visible.
+- A click on a round button selects or clears its card and keeps the library open. Only Apply, Cancel, the close control and Escape close the library.
+- When the library opens, focus goes to the first round button.
+- Selection changes wait for Apply. Apply saves the selected cards at once and closes the library.
+- Cancel, the close control and Escape discard pending library selections. They do not cancel dashboard changes.
+- Library open and close take 0 ms, estimated.
 
 ## Transitions
 
-- `edit` to a new order or size. Trigger: Move earlier, Move later, a size, Hide, Add, Reset, Undo or Cancel. Moves: each card that changes place slides from its old place to its new place (transform). 250 ms, cubic-bezier(0.2, 0, 0, 1). estimated.
-- `grid` to `tablet` or `phone`. Trigger: the grid gets narrower or wider, and the column count changes. Moves: each card slides to its new place (transform). 250 ms, cubic-bezier(0.2, 0, 0, 1). The cards do not move while the column count stays the same. estimated.
-- `dragging`. Moves: the lifted card follows the pointer with no motion of its own. The other cards slide as above. On release, the card slides into its place, 250 ms. estimated.
-- `loading`. Moves: the lines pulse (opacity), 1000 ms, ease. estimated.
-- With reduced motion, every card jumps to its new place.
+- `auto-edit`: Reorder, resizing, removal and Apply move cards into place with the kit `layout` motion, 300 ms, cubic-bezier(0, 0, 0.2, 1), estimated.
+- `phone`: A change in the column count moves cards into place with the kit `layout` motion, 300 ms, cubic-bezier(0, 0, 0.2, 1), estimated.
+- `card-settings`: The popover opens with the kit `open` motion: opacity, 120 ms, cubic-bezier(0.23, 1, 0.32, 1), estimated. It closes in 0 ms, as each kit popover does.
+- `loading`: Lines pulse with opacity over 1000 ms, ease, estimated.
+- `add-loading`: The skeleton bars and their frames pulse with opacity over 1000 ms, ease, estimated.
+- A toast shows and hides in 0 ms, estimated.
+- During a drag, the card follows the pointer, and each card that gives its place moves with the kit `layout` motion. On release, the card settles with the kit `layout` motion, 300 ms, cubic-bezier(0, 0, 0.2, 1), estimated.
+- The lift of a dragged card takes the time and the curve of the kit `push` motion: scale and shadow, 120 ms, cubic-bezier(0.23, 1, 0.32, 1), estimated. The drop after a release or Escape takes the same time and curve.
+- With reduced motion, cards move at once, the popover opens at once, and loading lines and skeleton bars remain still. A dragged card gets its deeper shadow at once and keeps its size.
 
 ## Hard cases
 
-- A size that leaves a gap: a Small card next to a Large card leaves the rest of its row empty. The grid does not fill the gap with a later card, because the order on the screen must match the order for the keyboard.
-- One layout for all widths: the grid keeps one order and one size for each card. A Medium card on a 1-column phone takes the full row. A separate layout for each width is left out, because a person must then arrange the cards again for each width.
-- A free resize to any number of columns is left out. 3 sizes keep the layout clean at each width.
-- Keyboard: the buttons, or the card menu, do everything that a drag does. After a move, the focus returns to the same control of the moved card. Each change is said in the line below the bar, which a screen reader hears.
-- Touch: a drag starts only from the handle, so a scroll on a card does not move it. Near the top or the bottom edge of the screen, the page scrolls during a drag, so a card reaches a place that is off screen.
-- The card width, not the screen width, chooses the buttons or the card menu. On one screen, a Small card can show the menu while a Large card shows the buttons. The head stays on one line, and a long title ends with an ellipsis.
-- Cancel after many changes returns the layout that Customize found. Undo returns only the last change.
-- The edit mode outside a dashboard home, such as a report page with a fixed layout, is not this pattern.
-
-## Notes
-
-- Every product in the study has an edit mode, so a card does not move by accident.
-- The cards have general names and placeholder bodies, because the grid is the pattern. A product puts its own cards in the grid.
-- Left out, because only the source has them: the cards of the source's own product and their data.
+- A card keeps its configured span, limited to the available columns. Its position in the order stays the same.
+- The grid leaves gaps before wide cards. It does not move later cards into those gaps.
+- When the last card is removed, + Card in the header and the one dashed + Card box remain.
+- On a touch screen, only the title line has no page scroll, so the page scrolls from each card body. Within 48 px of the top or the bottom of the window, the page scrolls during a drag.
+- The layout has no separate order for each screen width.
+- A change of the window width, such as a device rotation, keeps the open popover or the open dialog and its pending choices. The popover moves with its settings button.
+- The Period list and the Region list in the popover are the lists of the browser. A kit list is a layer of its own, and the kit shows one layer at a time, so a kit list closes the popover. Escape on an open list closes only that list.
+- The popover keeps its place in the window when the page scrolls, as each kit popover does.
