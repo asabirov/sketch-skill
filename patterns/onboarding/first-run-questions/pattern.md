@@ -1,12 +1,12 @@
 # First-run questions
 
 Captured: 2026-12-18, recorded by an agent
-Best for: a phone app that needs a few answers from a new person before its first screen can show that person's own content.
-Platforms: mobile app
+Best for: an app on a phone, a tablet or a wide screen that needs a few answers from a new person before its first screen can show that person's own content.
+Platforms: all
 Row opens: no rows. The practice step holds one sample task, and it opens nothing.
 Layer: page
 Patterns: none
-Related: `onboarding/workspace-setup-steps` is the setup of a team on each platform, with forms and a plan offer. `analytics/streak-counter` is the screen that can follow the last step.
+Related: `onboarding/workspace-setup-steps` is the setup of a team on each platform, with forms and a plan offer. `analytics/streak-counter` is the screen that can follow the last step. The template `onboarding/steps` is the same wizard for a general setup.
 
 ## States
 
@@ -23,18 +23,18 @@ Related: `onboarding/workspace-setup-steps` is the setup of a team on each platf
 
 ## Transitions
 
-- `welcome` to `one-choice`. Trigger: tap on the button. Moves: the question comes in from the right with `screen-push`. 470 ms, cubic-bezier(0.2, 0.8, 0.2, 1). estimated.
-- `one-choice` to `one-choice-picked`. Trigger: tap on an answer. Moves: the fill of the answer and the Continue button. They show together, about 100 ms after the tap. This change has no duration. estimated.
-- `one-choice-picked` to `many-choices`. Trigger: tap on Continue. Moves: the old step goes to the left and fades with `step-exit`. 400 ms, cubic-bezier(0.4, 0, 1, 1). Then the new step comes in from the right and settles with `step-enter`. 880 ms, cubic-bezier(0.05, 0.7, 0.1, 1), 440 ms after the tap. The change ends 1,320 ms after the tap. estimated.
+- `welcome` to `one-choice`. Trigger: tap on the button. Moves: the step enters with the kit motion `move-in`. 520 ms, the kit easing. estimated.
+- `one-choice` to `one-choice-picked`. Trigger: tap on an answer. Moves: the step settles with the kit motion `layout`. The fill of the answer and the Continue button show together in that one motion. 300 ms, cubic-bezier(0, 0, 0.2, 1). estimated.
+- `one-choice-picked` to `many-choices`. Trigger: tap on Continue. Moves: the step enters with `move-in`. 520 ms, the kit easing. estimated.
 - `many-choices` to `many-choices`. Trigger: tap on a chip. Moves: the `background-color` and the `color` of the chip. 300 ms, ease. estimated.
-- `many-choices` to `permission`. Trigger: tap on Continue or Skip. Moves: the old step leaves with `step-exit`. 400 ms, cubic-bezier(0.4, 0, 1, 1). Then the card rises and fades in with `card-enter`. 130 ms, ease-out, 500 ms after the tap. estimated.
-- `permission` to `practice`. Trigger: tap on "Allow notifications" or "Not now". Moves: `step-exit`, then `step-enter`, with the values of the step change. estimated.
-- `practice` to `practice-done`. Trigger: tap on the box of the task. Moves: the box changes in less than 50 ms, with no duration. The old hint line fades out with `hint-out`. 200 ms, ease-in. Then the new line fades in with `hint-in`. 350 ms, ease-out, 200 ms after the tap. estimated.
-- `practice-done` to `saving`. Trigger: tap on Continue. Moves: the label of the button. This change has no duration. estimated, the designer's choice.
-- `saving` to `ready`. Trigger: the end of the save. Moves: `step-exit`, then `step-enter`, with the values of the step change. estimated.
-- `saving` to `error`. Trigger: a save that fails. Moves: the hint line and the label of the button. This change has no duration. estimated, the designer's choice.
-- Each step to the step before it. Trigger: tap on Back. Moves: the old step goes to the right and fades with `back-exit`. 400 ms, cubic-bezier(0.4, 0, 1, 1). Then the earlier step comes in from the left with `back-enter`. 880 ms, cubic-bezier(0.05, 0.7, 0.1, 1), 440 ms after the tap. estimated, the designer's choice: the values of the step change in the other direction.
-- Each step change. Moves: the `width` of the fill of the progress. 300 ms, cubic-bezier(0, 0, 0.2, 1), 400 ms after the tap. estimated, the designer's choice.
+- `many-choices` to `permission`. Trigger: tap on Continue or Skip. Moves: the step enters with `move-in`. 520 ms, the kit easing. estimated.
+- `permission` to `practice`. Trigger: tap on "Allow notifications" or "Not now". Moves: the step enters with `move-in`. 520 ms, the kit easing. estimated.
+- `practice` to `practice-done`. Trigger: tap on the box of the task. Moves: the step settles with `layout`. The box changes in less than 50 ms, and the hint line changes in that one motion. 300 ms, cubic-bezier(0, 0, 0.2, 1). estimated.
+- `practice-done` to `saving`. Trigger: tap on Continue. Moves: the step enters with `move-in`. The label of the button changes at once. estimated, the designer's choice.
+- `saving` to `ready`. Trigger: the end of the save. Moves: the step enters with `move-in`. 520 ms, the kit easing. estimated.
+- `saving` to `error`. Trigger: a save that fails. Moves: the step enters with `move-in`. The hint line and the label of the button change at once. estimated, the designer's choice.
+- Each step to the step before it. Trigger: tap on Back. Moves: the earlier step enters with `move-in`, the same as a step forward. 520 ms, the kit easing. estimated, the designer's choice: one motion for both directions.
+- Each step change. Moves: the `width` of the fill of the progress. 300 ms, cubic-bezier(0, 0, 0.2, 1). estimated, the designer's choice.
 
 ## Hard cases
 
@@ -43,7 +43,7 @@ Related: `onboarding/workspace-setup-steps` is the setup of a team on each platf
 - Loading and slow network: `saving` shows from the tap until the save ends. The source shows no such state.
 - Long text: a long answer wraps in its card. The chips wrap to more lines.
 - Narrow screen: one column. The main button is at the bottom of the screen, in reach of the thumb.
-- Wide screen: the column stays at most 440 px wide, in the centre.
+- Wide screen: from the tablet width, the question and a list of the steps sit on the left, and a preview of the first screen sits on the right. The preview fills in with each answer. The main button stays under the content, not pinned.
 - Back: each answer stays when the person goes back and comes again.
 - Keyboard and screen reader: the progress has the name "Step N of 4". The heading takes the focus when a step changes.
 - Hover and focus: each control has the hover and the focus ring of the kit.
@@ -53,6 +53,7 @@ Related: `onboarding/workspace-setup-steps` is the setup of a team on each platf
 
 - One question on each screen keeps each choice small. The person always sees where they are and can go back.
 - `ready` shows the answers. So the person sees what the questions were for.
+- From the tablet width, a preview of the first screen fills in on the right with each answer. The person sees what the answers make.
 - The practice uses a real task of the product. The person does the main action one time before the first screen.
 - The card asks before the system dialog, because the system dialog shows only one time. After "Not now", the app can ask again later.
 - The source has 19 steps before its first screen, with no progress and no Back control. The designer drew 4 steps, and added Back, the progress and Skip.

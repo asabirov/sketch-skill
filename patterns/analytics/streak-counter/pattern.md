@@ -20,12 +20,12 @@ Related: `onboarding/first-run-questions` is the flow that can end with this scr
 ## Transitions
 
 - `invite` to `sliding`. Trigger: a drag to the right on the thumb. Moves: the thumb and the left end of the track, by the distance of the finger. This move has no duration.
-- `sliding` to `started`. Trigger: a release after 85% of the track. Moves: the Continue button fades in with `button-in`. 150 ms, ease-out. The title fades in with `title-in`. 200 ms, ease-out. The mark gets solid with `mark-solid`. 200 ms, ease-out. estimated duration. The 85% is the designer's choice.
+- `sliding` to `started`. Trigger: a release after 85% of the track. Moves: the new screen settles with the kit motion `layout`. The Continue button, the title and the mark change together in that one motion. 300 ms, cubic-bezier(0, 0, 0.2, 1). estimated duration. The 85% is the designer's choice.
 - `sliding` to `invite`. Trigger: a release before 85% of the track. Moves: the `margin-left` of the track, back to the start. 200 ms, cubic-bezier(0, 0, 0.2, 1). estimated, the designer's choice. The source shows no such release.
 - `invite` to `invite`. Trigger: a tap on the thumb with no drag. Moves: the `margin-left` of the track goes 24 px to the right and comes back. 200 ms for each direction, cubic-bezier(0, 0, 0.2, 1). estimated, the designer's choice.
 - `invite` to `started`. Trigger: Enter or Space on the thumb. Moves: the `margin-left` of the track, to the end. 200 ms, cubic-bezier(0, 0, 0.2, 1). Then the 3 changes of a release at the end. estimated, the designer's choice.
-- `started` to `milestone`. Trigger: tap on Continue. Moves: the old screen goes to the left and fades with `step-exit`. 400 ms, cubic-bezier(0.4, 0, 1, 1). Then the new screen comes in from the right and settles with `step-enter`. 880 ms, cubic-bezier(0.05, 0.7, 0.1, 1), 440 ms after the tap. estimated.
-- `lost` to `started`. Trigger: a release at the end of the track. Moves: the same 3 changes as `sliding` to `started`. estimated.
+- `started` to `milestone`. Trigger: tap on Continue. Moves: the new screen enters with the kit motion `move-in`. 520 ms, linear. estimated.
+- `lost` to `started`. Trigger: a release at the end of the track. Moves: the new screen settles with `layout`, the same as `sliding` to `started`. estimated.
 
 ## Hard cases
 

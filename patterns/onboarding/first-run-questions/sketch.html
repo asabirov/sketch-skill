@@ -1,24 +1,20 @@
 <!doctype html>
 <!--
-Best for: a phone app that needs a few answers from a new person before its first screen can show
-that person's own content.
+Best for: an app on a phone, a tablet or a wide screen that needs a few answers from a new person
+before its first screen can show that person's own content.
 Row opens: no rows. The practice step holds one sample task, and it opens nothing.
 Related: onboarding/workspace-setup-steps is the setup of a team on each platform, with forms and a
-plan offer. analytics/streak-counter is the screen that can follow the last step.
+plan offer. analytics/streak-counter is the screen that can follow the last step. The template
+onboarding/steps is the same wizard for a general setup.
 The flow is one question on each screen: one answer of a few, many answers of a set, a card that
 asks for notifications before the system dialog, and one practice on a real task. A bar at the top
-holds Back, the progress and Skip. The answers save at the end. The saving state and the error
-state keep the answers.
-Transitions, with the values of transitions.json. Each value is estimated.
-- First screen to the first question: screen-push 470ms cubic-bezier(0.2, 0.8, 0.2, 1).
-- Step to step: step-exit 400ms cubic-bezier(0.4, 0, 1, 1), then step-enter 880ms
-  cubic-bezier(0.05, 0.7, 0.1, 1), 440ms after the tap.
-- Back: back-exit 400ms and back-enter 880ms, the same values in the other direction.
-- One answer and its Continue button: at once.
-- A chip: background-color and color 300ms ease.
-- The notification card: card-enter 130ms ease-out, 500ms after the tap.
-- The practice hint: hint-out 200ms ease-in, then hint-in 350ms ease-out.
-- The progress: width 300ms cubic-bezier(0, 0, 0.2, 1).
+holds Back, the progress and Skip. On a phone the flow is one column. From the tablet width, the
+question and a list of the steps sit on the left, and a preview of the first screen sits on the
+right. The preview fills in with each answer.
+Transitions, with the values of transitions.json. Each motion is a named kit motion.
+- Each step enters with move-in. Back enters with move-in too.
+- A picked answer of one, and the checked task, settle with layout.
+- A chip and the progress fill change with a 300ms ease.
 Reduced motion: the movement stops. The state changes stay.
 No value in this file is a design-system token.
 -->
@@ -32,14 +28,14 @@ No value in this file is a design-system token.
   [data-sketch] p { margin: 0; }
   [data-sketch] [tabindex="-1"]:focus { outline: 0; }
 
-  /* The flow: one phone column. The bar stays, and the step under it changes. */
-  [data-sketch] .flow { display: grid; grid-template-rows: auto 1fr; width: min(440px, 100%); min-height: 100vh; min-height: 100dvh; margin: 0 auto; overflow: clip; }
+  /* One phone column. The bar stays, and the step under it changes. */
+  [data-sketch] .flow { display: grid; grid-template-rows: auto minmax(0, 1fr); width: min(440px, 100%); min-height: 100vh; min-height: 100dvh; margin: 0 auto; overflow: clip; }
   [data-sketch] .flow-bar { display: grid; grid-template-columns: 44px minmax(0, 1fr) 64px; align-items: center; gap: 12px; min-height: 60px; padding: 8px 16px 0; }
   [data-sketch] .flow[data-bar="off"] .flow-bar { visibility: hidden; }
   [data-sketch] .flow-bar [data-off] { visibility: hidden; }
   [data-sketch] .flow-bar .sketch-meter { height: 8px; }
   [data-sketch] .flow-bar .sketch-meter i { transition: width 300ms cubic-bezier(0, 0, 0.2, 1); }
-  [data-sketch] .step { display: grid; grid-template-rows: 1fr auto; gap: 24px; padding: 24px 16px 32px; }
+  [data-sketch] .step { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 24px; padding: 24px 16px 32px; min-width: 0; }
   [data-sketch] .step-body { display: grid; gap: 16px; align-content: start; }
   [data-sketch] .step-foot { display: grid; gap: 8px; min-height: 44px; }
   [data-sketch] .step-foot .sketch-button { width: 100%; }
@@ -49,41 +45,29 @@ No value in this file is a design-system token.
   [data-sketch] .step.first .step-body { align-content: center; }
   [data-sketch] .step.first .sketch-placeholder { min-height: 180px; }
 
-  /* One step leaves, then the next step enters and settles. Back plays the same in the other direction. */
-  @keyframes screen-push { from { transform: translateX(100%); } }
-  @keyframes step-exit { to { opacity: 0; transform: translateX(-40%); } }
-  @keyframes step-enter { from { opacity: 0; transform: translateX(60%); } }
-  @keyframes back-exit { to { opacity: 0; transform: translateX(40%); } }
-  @keyframes back-enter { from { opacity: 0; transform: translateX(-60%); } }
-  [data-sketch] .step.entering-push { animation: screen-push 470ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-  [data-sketch] .step.leaving { animation: step-exit 400ms cubic-bezier(0.4, 0, 1, 1) both; }
-  [data-sketch] .step.entering { animation: step-enter 880ms cubic-bezier(0.05, 0.7, 0.1, 1) 40ms both; }
-  [data-sketch] .step.leaving-back { animation: back-exit 400ms cubic-bezier(0.4, 0, 1, 1) both; }
-  [data-sketch] .step.entering-back { animation: back-enter 880ms cubic-bezier(0.05, 0.7, 0.1, 1) 40ms both; }
-
   /* A chip fills slowly. One answer of a few fills at once. */
   [data-sketch] .chips .sketch-chip { min-height: 44px; padding-inline: 16px; transition: background-color 300ms ease, color 300ms ease; }
-  [data-sketch] .answers .sketch-choice-card { transition: none; }
 
-  /* The card that asks before the system dialog. */
-  @keyframes card-enter { from { opacity: 0; transform: translateY(16px); } }
   [data-sketch] .ask-card { display: grid; gap: 16px; padding: 20px 16px; }
   [data-sketch] .ask-card .sketch-button { width: 100%; }
-  [data-sketch] .step.entering-card { animation: none; }
-  [data-sketch] .step.entering-card .ask-card { animation: card-enter 130ms ease-out 100ms both; }
 
-  /* The practice task and its hint line. */
-  @keyframes hint-out { to { opacity: 0; } }
-  @keyframes hint-in { from { opacity: 0; } }
   [data-sketch] .task { display: flex; align-items: center; gap: 4px; padding: 4px 12px 4px 4px; }
   [data-sketch] .task .sketch-choice { flex: 1; align-items: center; }
   [data-sketch] .hint { min-height: 44px; }
-  [data-sketch] .hint.hint-leaving { animation: hint-out 200ms ease-in both; }
-  [data-sketch] .hint.hint-entering { animation: hint-in 350ms ease-out both; }
 
-  @media (prefers-reduced-motion: reduce) {
-    [data-sketch] :is(.step, .ask-card, .hint) { animation: none !important; }
-    [data-sketch] :is(.chips .sketch-chip, .flow-bar .sketch-meter i) { transition: none; }
+  /* The steps list and the preview show from the tablet width. */
+  [data-sketch] .flow-steps { padding: 0 16px 32px; }
+  [data-sketch] .flow-preview { display: grid; align-content: start; gap: 16px; padding: 24px 16px 32px; }
+  [data-sketch] .preview-screen { display: grid; gap: 16px; padding: 20px 16px; }
+
+  @media (min-width: 600px) {
+    [data-sketch] .flow { width: min(1080px, 100%); grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); grid-template-rows: auto minmax(0, 1fr) auto; }
+    [data-sketch] .flow-bar { grid-column: 1 / -1; }
+    [data-sketch] .step { grid-column: 1; grid-row: 2; grid-template-rows: auto auto; align-content: start; padding: 32px 32px 24px; }
+    [data-sketch] .step.first .step-body { align-content: start; }
+    [data-sketch] .step-body { max-width: 560px; }
+    [data-sketch] .flow-steps { grid-column: 1; grid-row: 3; padding: 0 32px 32px; }
+    [data-sketch] .flow-preview { grid-column: 2; grid-row: 2 / 4; padding: 32px 32px 32px 16px; }
   }
 </style>
 <body data-sketch>
@@ -101,7 +85,7 @@ No value in this file is a design-system token.
       <h1 id="h-welcome" tabindex="-1">Read a little each day</h1>
       <p>Answer 4 short questions. Your first reading list is ready in a minute.</p>
     </div>
-    <div class="step-foot"><button class="sketch-button" type="button" data-go="one-choice" data-kind="push">Get started</button></div>
+    <div class="step-foot"><button class="sketch-button" type="button" data-go="one-choice">Get started</button></div>
   </section>
 
   <section data-state="one-choice" class="step" aria-labelledby="h-one">
@@ -150,7 +134,7 @@ No value in this file is a design-system token.
     </div>
     <div class="step-foot">
       <p class="reason sketch-muted" id="topics-reason">Choose a topic, or skip this step.</p>
-      <button class="sketch-button" type="button" id="topics-continue" data-go="permission" data-kind="card" aria-describedby="topics-reason" disabled>Continue</button>
+      <button class="sketch-button" type="button" id="topics-continue" data-go="permission" aria-describedby="topics-reason" disabled>Continue</button>
     </div>
   </section>
 
@@ -182,7 +166,7 @@ No value in this file is a design-system token.
       <div class="task sketch-frame"><label class="sketch-choice"><input type="checkbox" id="task-done" checked><span><strong>The octopus has three hearts</strong><br><span class="sketch-muted">4 minutes</span></span></label></div>
       <p class="hint" id="hint-done" role="status">Read. That is all it takes. Tap the box again to undo.</p>
     </div>
-    <div class="step-foot"><button class="sketch-button" type="button" data-go="saving" data-kind="none">Continue</button></div>
+    <div class="step-foot"><button class="sketch-button" type="button" data-go="saving">Continue</button></div>
   </section>
 
   <section data-state="saving" class="step" aria-labelledby="h-saving">
@@ -200,7 +184,7 @@ No value in this file is a design-system token.
       <div class="task sketch-frame"><label class="sketch-choice"><input type="checkbox" checked disabled><span><strong>The octopus has three hearts</strong><br><span class="sketch-muted">4 minutes</span></span></label></div>
       <p class="hint sketch-error" role="alert">Error: your answers are not saved yet. They are still on this phone.</p>
     </div>
-    <div class="step-foot"><button class="sketch-button" type="button" data-go="saving" data-kind="none">Try again</button></div>
+    <div class="step-foot"><button class="sketch-button" type="button" data-go="saving">Try again</button></div>
   </section>
 
   <section data-state="ready" class="step first" aria-labelledby="h-ready">
@@ -213,6 +197,26 @@ No value in this file is a design-system token.
     </div>
     <div class="step-foot"><button class="sketch-button" type="button" data-sketch-toast="The reading list opens in the built app (sample)">Open my list</button></div>
   </section>
+
+  <nav class="flow-steps sketch-from-tablet" aria-label="Steps">
+    <ol class="sketch-steps">
+      <li data-step="1">Time each day</li>
+      <li data-step="2">Topics</li>
+      <li data-step="3">Reminders</li>
+      <li data-step="4">Try it</li>
+    </ol>
+  </nav>
+
+  <aside class="flow-preview sketch-from-tablet" aria-label="Preview of your first screen">
+    <p class="sketch-muted">Your first screen</p>
+    <div class="preview-screen sketch-frame">
+      <strong>Your reading list</strong>
+      <dl class="sketch-facts">
+        <dt>Time each day</dt><dd id="preview-time">Not set yet</dd>
+        <dt>Topics</dt><dd id="preview-topics">Not set yet</dd>
+      </dl>
+    </div>
+  </aside>
 </main>
 
 <script src="../../../assets/sketch.js"></script>
@@ -236,11 +240,10 @@ No value in this file is a design-system token.
     'saving': { n: 4 },
     'error': { n: 4, back: 'practice-done' },
   };
-  const moves = ['entering', 'entering-back', 'entering-push', 'entering-card', 'leaving', 'leaving-back'];
-  let busy = false;
   let enter = '';
   let save_timer = 0;
   let answered = false;
+  let time_answered = false;
 
   const chips = () => [...document.querySelectorAll('.chips .sketch-chip')];
   const picked_topics = () => chips().filter(chip => chip.getAttribute('aria-pressed') === 'true').map(chip => chip.textContent);
@@ -248,32 +251,28 @@ No value in this file is a design-system token.
     const topics = picked_topics();
     document.getElementById('topics-continue').disabled = !topics.length;
     document.getElementById('topics-reason').style.visibility = topics.length ? 'hidden' : '';
-    const time = document.querySelector('[name="time-picked"]:checked');
+    const time = time_answered ? document.querySelector('[name="time-picked"]:checked') : null;
     document.getElementById('sum-time').textContent = time ? time.value : 'Not chosen';
+    document.getElementById('preview-time').textContent = time ? time.value : 'Not set yet';
+    document.getElementById('preview-topics').textContent = topics.length ? topics.join(', ') : 'Not set yet';
     if (answered) document.getElementById('sum-topics').textContent = topics.length ? topics.join(', ') : 'Not chosen';
   };
 
-  // A step change: the old step leaves in 400 ms, then the address changes and the new step enters.
-  const go = (to, kind = 'step') => {
+  const play = (element, name) => { if (!reduced.matches) window.sketch.motion(element, name); };
+
+  // A step change shows the next state at once, and the new step enters with a kit motion.
+  const go = (to, motion = 'move-in') => {
     const current = shown();
-    if (busy || !current || current.dataset.state === to) return;
+    if (!current || current.dataset.state === to) return;
     if (to === 'saving') save_timer = setTimeout(() => go('ready'), 1500);
-    if (reduced.matches || kind === 'none') { location.hash = to; return; }
-    if (kind === 'push') { enter = 'entering-push'; location.hash = to; return; }
-    busy = true;
-    current.classList.add(kind === 'back' ? 'leaving-back' : 'leaving');
-    setTimeout(() => {
-      busy = false;
-      enter = kind === 'back' ? 'entering-back' : kind === 'card' ? 'entering-card' : 'entering';
-      location.hash = to;
-    }, 400);
+    enter = motion;
+    location.hash = to;
   };
 
   const sync = moved => {
     const state = state_of(location.hash.slice(1)) || document.querySelector('[data-state]');
     const id = state.dataset.state;
     const step = steps[id];
-    document.querySelectorAll('[data-state]').forEach(el => el.classList.remove(...moves));
     if (id !== 'saving') clearTimeout(save_timer);
     flow.dataset.bar = step ? 'on' : 'off';
     if (step) {
@@ -283,23 +282,20 @@ No value in this file is a design-system token.
       back.toggleAttribute('data-off', !step.back);
       skip.toggleAttribute('data-off', !step.skip);
     }
+    document.querySelectorAll('.flow-steps li').forEach(li => {
+      if (step && String(step.n) === li.dataset.step) li.setAttribute('aria-current', 'step');
+      else li.removeAttribute('aria-current');
+    });
     if (id === 'one-choice') document.querySelectorAll('[name="time-open"]').forEach(input => { input.checked = false; });
     document.getElementById('task-open').checked = false;
     document.getElementById('task-done').checked = true;
-    document.getElementById('hint-open').classList.remove('hint-leaving');
     update();
     if (!moved) return;
-    if (enter === 'hint') document.getElementById('hint-done').classList.add('hint-entering');
-    else if (enter) state.classList.add(enter);
-    enter = '';
+    if (enter) { play(state, enter); enter = ''; }
     const target = state.querySelector('h1');
     if (target) requestAnimationFrame(() => target.focus({ preventScroll: true }));
   };
 
-  document.addEventListener('animationend', event => {
-    if (event.target.matches('[data-state], .ask-card')) event.target.closest('[data-state]').classList.remove(...moves);
-    if (event.target.id === 'hint-done') event.target.classList.remove('hint-entering');
-  });
   document.addEventListener('click', event => {
     const chip = event.target.closest('.chips .sketch-chip');
     // The kit script changes the pressed state of a chip. This script reads the result.
@@ -307,31 +303,27 @@ No value in this file is a design-system token.
     if (event.target.closest('#suggest')) { answered = true; chips().forEach((el, i) => el.setAttribute('aria-pressed', String([0, 1, 4].includes(i)))); update(); return; }
     if (event.target.closest('#back')) {
       const step = steps[shown().dataset.state];
-      if (step && step.back) go(step.back, 'back');
+      if (step && step.back) go(step.back, 'move-in');
       return;
     }
     if (event.target.closest('#skip')) {
       const step = steps[shown().dataset.state];
-      if (step && step.skip) { answered = true; go(step.skip, step.skip === 'permission' ? 'card' : 'none'); }
+      if (step && step.skip) { answered = true; go(step.skip, 'move-in'); }
       return;
     }
     const button = event.target.closest('[data-go]');
-    if (button) go(button.dataset.go, button.dataset.kind);
+    if (button) go(button.dataset.go, 'move-in');
   });
   document.addEventListener('change', event => {
     if (event.target.matches('[name="time-open"], [name="time-picked"]')) {
-      // One answer: both copies of the question take it, and the Continue button shows at once.
-      document.querySelectorAll(`[name="time-open"], [name="time-picked"]`).forEach(input => { input.checked = input.value === event.target.value; });
-      go('one-choice-picked', 'none');
+      // One answer: both copies of the question take it, and the step settles with Continue.
+      time_answered = true;
+      document.querySelectorAll('[name="time-open"], [name="time-picked"]').forEach(input => { input.checked = input.value === event.target.value; });
+      go('one-choice-picked', 'layout');
       update();
     }
-    if (event.target.id === 'task-open') {
-      // The task changes at once. The hint line leaves in 200 ms, then the new line enters.
-      if (reduced.matches) { location.hash = 'practice-done'; return; }
-      document.getElementById('hint-open').classList.add('hint-leaving');
-      setTimeout(() => { enter = 'hint'; location.hash = 'practice-done'; }, 200);
-    }
-    if (event.target.id === 'task-done') go('practice', 'none');
+    if (event.target.id === 'task-open') go('practice-done', 'layout');
+    if (event.target.id === 'task-done') go('practice', 'layout');
   });
   addEventListener('hashchange', () => sync(true));
   sync(false);

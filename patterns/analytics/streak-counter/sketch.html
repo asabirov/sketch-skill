@@ -9,13 +9,12 @@ The person starts the streak with a slide, not with a tap. The thumb follows the
 track gets shorter. After a release at the end, the slider changes to a button, the title changes
 and the mark of the streak gets solid. The first milestone shows the 7 days of the week and the
 next goal. Two later screens show a missed day that the person can still repair, and a lost streak.
-Transitions, with the values of transitions.json. Each value is estimated.
+Transitions, with the values of transitions.json. Each motion is a named kit motion.
 - The drag: the thumb and the track follow the finger. This move has no duration.
-- A release at the end: button-in 150ms ease-out, title-in 200ms ease-out, mark-solid 200ms ease-out.
+- A start: the new screen settles with layout. 300ms.
 - A release before the end, a tap, and a start from the keyboard: margin-left 200ms
   cubic-bezier(0, 0, 0.2, 1).
-- To the milestone: step-exit 400ms cubic-bezier(0.4, 0, 1, 1), then step-enter 880ms
-  cubic-bezier(0.05, 0.7, 0.1, 1), 440ms after the tap.
+- To the milestone: the new screen enters with move-in. 520ms.
 Reduced motion: the thumb still follows the finger. After the release, the end position shows at
 once. No other part moves.
 No value in this file is a design-system token.
@@ -53,20 +52,6 @@ No value in this file is a design-system token.
   [data-sketch] .slide-thumb:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 84%, transparent); color: var(--sketch-page); }
   [data-sketch] .slide.dragging .slide-thumb { cursor: grabbing; }
 
-  /* After the release: the button, the title and the mark change together. */
-  @keyframes button-in { from { opacity: 0; } }
-  @keyframes title-in { from { opacity: 0; } }
-  @keyframes mark-solid { from { border-color: var(--sketch-muted); background: transparent; color: var(--sketch-muted); } }
-  [data-sketch] .screen.starting .screen-foot .sketch-button { animation: button-in 150ms ease-out both; }
-  [data-sketch] .screen.starting h1 { animation: title-in 200ms ease-out both; }
-  [data-sketch] .screen.starting .mark { animation: mark-solid 200ms ease-out both; }
-
-  /* To the milestone: the old screen leaves, then the new screen enters and settles. */
-  @keyframes step-exit { to { opacity: 0; transform: translateX(-40%); } }
-  @keyframes step-enter { from { opacity: 0; transform: translateX(60%); } }
-  [data-sketch] .screen.leaving { animation: step-exit 400ms cubic-bezier(0.4, 0, 1, 1) both; }
-  [data-sketch] .screen.entering { animation: step-enter 880ms cubic-bezier(0.05, 0.7, 0.1, 1) 40ms both; }
-
   /* The 7 days of the week. A word under each mark names its state. */
   [data-sketch] .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; width: 100%; margin: 0; padding: 0; list-style: none; font-size: 13px; }
   [data-sketch] .days li { display: grid; gap: 4px; justify-items: center; }
@@ -77,11 +62,6 @@ No value in this file is a design-system token.
   [data-sketch] .days :is(.today, .missed) small { color: var(--sketch-ink); font-weight: 600; }
   [data-sketch] .goal { display: grid; gap: 8px; width: 100%; text-align: left; }
   @media (max-width: 359px) { [data-sketch] .days small { font-size: 11px; } [data-sketch] .days :is(.today, .missed) small { font-weight: 500; } }
-
-  @media (prefers-reduced-motion: reduce) {
-    [data-sketch] :is(.screen, .screen h1, .screen .mark, .screen-foot .sketch-button) { animation: none !important; }
-    [data-sketch] .slide.settling .slide-track { transition: none; }
-  }
 </style>
 <body data-sketch>
 
@@ -173,7 +153,6 @@ No value in this file is a design-system token.
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const state_of = id => document.querySelector(`[data-state="${id}"]`);
-  const moves = ['starting', 'leaving', 'entering'];
   let enter = '';
   let drag = null;
   let after_pointer = false;
@@ -183,7 +162,7 @@ No value in this file is a design-system token.
     slide.classList.toggle('settling', settle && !reduced.matches);
     slide.style.setProperty('--x', `${Math.max(0, Math.min(x, reach(slide)))}px`);
   };
-  const start = () => { enter = 'starting'; location.hash = 'started'; };
+  const start = () => { enter = 'layout'; location.hash = 'started'; };
   // A start with no drag: the thumb goes to the end in 200 ms, then the streak starts.
   const start_from_key = slide => {
     if (reduced.matches) { start(); return; }
@@ -230,25 +209,15 @@ No value in this file is a design-system token.
     const thumb = event.target.closest('.slide-thumb');
     if (thumb) { if (!after_pointer) start_from_key(thumb.closest('.slide')); return; }
     const button = event.target.closest('[data-go]');
-    if (!button) return;
-    const current = button.closest('[data-state]');
-    if (reduced.matches) { location.hash = button.dataset.go; return; }
-    current.classList.add('leaving');
-    setTimeout(() => { enter = 'entering'; location.hash = button.dataset.go; }, 400);
-  });
-  document.addEventListener('animationend', event => {
-    const screen = event.target.closest('[data-state]');
-    if (screen && event.target.matches('[data-state], .mark')) screen.classList.remove(...moves);
+    if (button) { enter = 'move-in'; location.hash = button.dataset.go; }
   });
 
   const sync = moved => {
     const state = state_of(location.hash.slice(1)) || document.querySelector('[data-state]');
-    document.querySelectorAll('[data-state]').forEach(el => el.classList.remove(...moves));
     document.querySelectorAll('.slide').forEach(slide => { slide.classList.remove('settling'); slide.style.removeProperty('--x'); });
     state_of('sliding').querySelector('.slide').style.setProperty('--x', '45%');
     if (!moved) return;
-    if (enter && !reduced.matches) state.classList.add(enter);
-    enter = '';
+    if (enter) { window.sketch.motion(state, enter); enter = ''; }
     const target = state.querySelector('h1');
     if (target) requestAnimationFrame(() => target.focus({ preventScroll: true }));
   };
