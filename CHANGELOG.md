@@ -11,6 +11,7 @@
 - **Pull to refresh.** A phone app with a list that the server changes, where the person pulls the list down at its top to ask for the newest content. The old rows stay on the screen while the refresh runs, and a failed refresh says so. ([issue](https://github.com/asabirov/sketch-skill/issues/190))
 - **Row swipe actions.** A pattern for a phone list where a person drags one row to the side and does the most frequent action on that record, without opening it. A long drag does the action in one move, and a delete has an Undo. ([issue](https://github.com/asabirov/sketch-skill/issues/191))
 - **Context menu with a preview.** A pattern for a phone list where a person keeps a finger on a row, the row lifts as a card over a dim page, and a menu of the record's actions opens under the card. ([issue](https://github.com/asabirov/sketch-skill/issues/192))
+- **Large title bar.** A phone app where each main page shows its name in large letters at the top, the name stays in view while the person scrolls, and the search is one pull away. ([issue](https://github.com/asabirov/sketch-skill/issues/193))
 
 ## 0.36.0 — 2026-12-18
 
