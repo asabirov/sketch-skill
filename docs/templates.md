@@ -40,7 +40,7 @@ Run `python3 docs/render.py` from the repository root to refresh these pictures 
 </tr>
 <tr>
 <td width="460"><a href="templates/analytics/metric-detail.png"><img src="templates/analytics/metric-detail.png" width="440" alt="Metric: Detail"></a></td>
-<td><b>Detail</b><br>Studying one metric over time.<br>Platforms: all<br><a href="../templates/analytics/metric-detail/sketch.html"><code>templates/analytics/metric-detail/sketch.html</code></a></td>
+<td><b>Detail</b><br>Studying one metric over time, grouped by a dimension such as region or plan.<br>Platforms: all<br><a href="../templates/analytics/metric-detail/sketch.html"><code>templates/analytics/metric-detail/sketch.html</code></a></td>
 </tr>
 </table>
 
