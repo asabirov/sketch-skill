@@ -5,6 +5,7 @@
 ### Added
 
 - **Area start page.** A page template for the first visit to one product area. It shows independent tasks as start action cards, with a guide. ([issue](https://github.com/asabirov/sketch-skill/issues/155))
+- **Row swipe actions.** A pattern for a phone list where a person drags one row to the side and does the most frequent action on that record, without opening it. A long drag does the action in one move, and a delete has an Undo. ([issue](https://github.com/asabirov/sketch-skill/issues/191))
 
 ## 0.36.0 — 2026-12-18
 
