@@ -1,6 +1,6 @@
 # Pattern library
 
-The library has 160 patterns in 15 categories. A pattern is a part of a page. A whole page is a template, in [templates.md](templates.md). A whole recorded prototype is in [prototypes.md](prototypes.md). A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation. The `Patterns:` line of `pattern.md` names the patterns that the sketch uses, or says `none`. The `Platforms:` line of `pattern.md` names the platforms that the pattern fits: `mobile app`, `desktop app`, `web` or `all`.
+The library has 161 patterns in 15 categories. A pattern is a part of a page. A whole page is a template, in [templates.md](templates.md). A whole recorded prototype is in [prototypes.md](prototypes.md). A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation. The `Patterns:` line of `pattern.md` names the patterns that the sketch uses, or says `none`. The `Platforms:` line of `pattern.md` names the platforms that the pattern fits: `mobile app`, `desktop app`, `web` or `all`.
 
 Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits the screen. A pattern value is a proposal to the designer, not a design-system token.
 
@@ -176,6 +176,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`notifications/notification-panel`](../patterns/notifications/notification-panel/) | a product where events of a person's own work arrive while the person does a different job: a mention, a request, an approval or a finished job. The person sees at once that an event came, reads the newest events without a change of page, and goes to the record of one event. | all |
 | [`notifications/subscribe-popover`](../patterns/notifications/subscribe-popover/) | a product that a person follows with no account. The person chooses where the alerts go: an email address, a phone number or a feed reader. | all |
 | [`notifications/updates-panel`](../patterns/notifications/updates-panel/) | a product that changes often, where the people who use it each day learn what is new without a visit to a different site. A panel below its own button in the top bar lists the news of the product, the newest first. Use it for news that the maker of the product sends to each person. Do not use it for notifications, which are the events of a person's own work. | all |
+| [`notifications/whats-new-card`](../patterns/notifications/whats-new-card/) | a product that people open each day, where the product tells them one time about one new feature with a moving preview, and they try the feature or put the news off. | all |
 
 ## onboarding
 

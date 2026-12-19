@@ -5,6 +5,7 @@
 ### Added
 
 - **Area start page.** A page template for the first visit to one product area. It shows independent tasks as start action cards, with a guide. ([issue](https://github.com/asabirov/sketch-skill/issues/155))
+- **What's new card.** A card over a corner of the app tells a person one time about a new feature, with a moving preview, and the person tries the feature or puts the news off. ([issue](https://github.com/asabirov/sketch-skill/issues/186))
 
 ## 0.36.0 — 2026-12-18
 
