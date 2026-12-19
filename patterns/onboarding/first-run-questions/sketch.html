@@ -1,0 +1,318 @@
+<!doctype html>
+<!--
+Best for: an app on a phone, a tablet or a wide screen that needs a few answers from a new person
+before its first screen can show that person's own content.
+Row opens: no rows. The practice step holds one sample task, and it opens nothing.
+Related: onboarding/workspace-setup-steps is the setup of a team on each platform, with forms and a
+plan offer. analytics/streak-counter is the screen that can follow the last step. The template
+onboarding/steps is the same wizard for a general setup.
+The flow is one question on each screen: one answer of a few, many answers of a set, a card that
+asks for notifications before the system dialog, and one practice on a real task. A bar at the top
+holds Back, the progress and Skip. On a phone the flow is one column. From the tablet width, the
+question sits on the left, and a preview of the first screen sits on the right. The preview fills
+in with each answer.
+Transitions, with the values of transitions.json. Each motion is a named kit motion.
+- Each step enters with move-in. Back enters with move-in too.
+- A picked answer of one, and the checked task, settle with layout.
+- A chip and the progress fill change with a 300ms ease.
+Reduced motion: the movement stops. The state changes stay.
+No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First-run questions</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  [data-sketch] h1 { margin: 0; font-size: 24px; line-height: 1.2; }
+  [data-sketch] p { margin: 0; }
+  [data-sketch] [tabindex="-1"]:focus { outline: 0; }
+
+  /* One phone column. The bar stays, and the step under it changes. */
+  [data-sketch] .flow { display: grid; grid-template-rows: auto minmax(0, 1fr); width: min(440px, 100%); min-height: 100vh; min-height: 100dvh; margin: 0 auto; overflow: clip; }
+  [data-sketch] .flow-bar { display: grid; grid-template-columns: 44px minmax(0, 1fr) 64px; align-items: center; gap: 12px; min-height: 60px; padding: 8px 16px 0; }
+  [data-sketch] .flow[data-bar="off"] .flow-bar { visibility: hidden; }
+  [data-sketch] .flow-bar [data-off] { visibility: hidden; }
+  [data-sketch] .flow-bar .sketch-meter { height: 8px; }
+  [data-sketch] .flow-bar .sketch-meter i { transition: width 300ms cubic-bezier(0, 0, 0.2, 1); }
+  [data-sketch] .step { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 24px; padding: 24px 16px 32px; min-width: 0; }
+  [data-sketch] .step-body { display: grid; gap: 16px; align-content: start; }
+  [data-sketch] .step-foot { display: grid; gap: 8px; min-height: 44px; }
+  [data-sketch] .step-foot .sketch-button { width: 100%; }
+  [data-sketch] .step-foot .reason { min-height: 22px; text-align: center; }
+  [data-sketch] .answers { display: grid; gap: 8px; }
+  [data-sketch] .chips { display: flex; flex-wrap: wrap; gap: 10px 8px; }
+  [data-sketch] .step.first .step-body { align-content: center; }
+  [data-sketch] .step.first .sketch-placeholder { min-height: 180px; }
+
+  /* A chip fills slowly. One answer of a few fills at once. */
+  [data-sketch] .chips .sketch-chip { min-height: 44px; padding-inline: 16px; transition: background-color 300ms ease, color 300ms ease; }
+
+  [data-sketch] .ask-card { display: grid; gap: 16px; padding: 20px 16px; }
+  [data-sketch] .ask-card .sketch-button { width: 100%; }
+
+  [data-sketch] .task { display: flex; align-items: center; gap: 4px; padding: 4px 12px 4px 4px; }
+  [data-sketch] .task .sketch-choice { flex: 1; align-items: center; }
+  [data-sketch] .hint { min-height: 44px; }
+
+  /* The preview shows from the tablet width. */
+  [data-sketch] .flow-preview { display: grid; align-content: start; gap: 16px; padding: 24px 16px 32px; }
+  [data-sketch] .preview-screen { display: grid; gap: 16px; padding: 20px 16px; }
+
+  @media (min-width: 600px) {
+    [data-sketch] .flow { width: min(1080px, 100%); grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); }
+    [data-sketch] .flow-bar { grid-column: 1 / -1; }
+    [data-sketch] .step { grid-column: 1; grid-row: 2; grid-template-rows: auto auto; align-content: start; padding: 32px 32px 24px; }
+    [data-sketch] .step.first .step-body { align-content: start; }
+    [data-sketch] .step-body { max-width: 560px; }
+    [data-sketch] .flow-preview { grid-column: 2; grid-row: 2; padding: 32px 32px 32px 16px; }
+  }
+</style>
+<body data-sketch>
+
+<main class="flow" data-bar="off">
+  <header class="flow-bar">
+    <button class="sketch-icon-button quiet" type="button" id="back" aria-label="Back"><i data-icon="arrow-left"></i></button>
+    <span class="sketch-meter" id="progress" role="progressbar" aria-label="Step 1 of 4" aria-valuemin="0" aria-valuemax="4" aria-valuenow="1"><i style="width:25%"></i></span>
+    <button class="sketch-button quiet small" type="button" id="skip">Skip</button>
+  </header>
+
+  <section data-state="welcome" class="step first" aria-labelledby="h-welcome">
+    <div class="step-body">
+      <div class="sketch-placeholder" role="img" aria-label="Picture: a person reads on a bench"></div>
+      <h1 id="h-welcome" tabindex="-1">Read a little each day</h1>
+      <p>Answer 4 short questions. Your first reading list is ready in a minute.</p>
+    </div>
+    <div class="step-foot"><button class="sketch-button" type="button" data-go="one-choice">Get started</button></div>
+  </section>
+
+  <section data-state="one-choice" class="step" aria-labelledby="h-one">
+    <div class="step-body">
+      <h1 id="h-one" tabindex="-1">How much time do you have each day?</h1>
+      <p class="sketch-muted">Choose one. You can change it later.</p>
+      <fieldset class="answers" aria-label="Time each day">
+        <div class="sketch-choice-card"><label><input type="radio" name="time-open" value="5 minutes"><strong>5 minutes</strong></label></div>
+        <div class="sketch-choice-card"><label><input type="radio" name="time-open" value="15 minutes"><strong>15 minutes</strong></label></div>
+        <div class="sketch-choice-card"><label><input type="radio" name="time-open" value="30 minutes"><strong>30 minutes</strong></label></div>
+        <div class="sketch-choice-card"><label><input type="radio" name="time-open" value="An hour or more"><strong>An hour or more</strong></label></div>
+      </fieldset>
+    </div>
+    <div class="step-foot"></div>
+  </section>
+
+  <section data-state="one-choice-picked" class="step" aria-labelledby="h-one-picked">
+    <div class="step-body">
+      <h1 id="h-one-picked" tabindex="-1">How much time do you have each day?</h1>
+      <p class="sketch-muted">Choose one. You can change it later.</p>
+      <fieldset class="answers" aria-label="Time each day">
+        <div class="sketch-choice-card"><label><input type="radio" name="time-picked" value="5 minutes"><strong>5 minutes</strong></label></div>
+        <div class="sketch-choice-card"><label><input type="radio" name="time-picked" value="15 minutes" checked><strong>15 minutes</strong></label></div>
+        <div class="sketch-choice-card"><label><input type="radio" name="time-picked" value="30 minutes"><strong>30 minutes</strong></label></div>
+        <div class="sketch-choice-card"><label><input type="radio" name="time-picked" value="An hour or more"><strong>An hour or more</strong></label></div>
+      </fieldset>
+    </div>
+    <div class="step-foot"><button class="sketch-button" type="button" data-go="many-choices">Continue</button></div>
+  </section>
+
+  <section data-state="many-choices" class="step" aria-labelledby="h-many">
+    <div class="step-body">
+      <h1 id="h-many" tabindex="-1">What do you like to read?</h1>
+      <p class="sketch-muted">Choose one or more.</p>
+      <div class="chips" role="group" aria-label="Topics">
+        <button class="sketch-chip" type="button" aria-pressed="false">Science</button>
+        <button class="sketch-chip" type="button" aria-pressed="false">History</button>
+        <button class="sketch-chip" type="button" aria-pressed="false">Short stories</button>
+        <button class="sketch-chip" type="button" aria-pressed="false">Poetry</button>
+        <button class="sketch-chip" type="button" aria-pressed="false">Travel</button>
+        <button class="sketch-chip" type="button" aria-pressed="false">Biography</button>
+        <button class="sketch-chip" type="button" aria-pressed="false">Cooking</button>
+        <button class="sketch-chip" type="button" aria-pressed="false">Nature</button>
+      </div>
+      <div><button class="sketch-button secondary" type="button" id="suggest">Suggest for me</button></div>
+    </div>
+    <div class="step-foot">
+      <p class="reason sketch-muted" id="topics-reason">Choose a topic, or skip this step.</p>
+      <button class="sketch-button" type="button" id="topics-continue" data-go="permission" aria-describedby="topics-reason" disabled>Continue</button>
+    </div>
+  </section>
+
+  <section data-state="permission" class="step" aria-labelledby="h-permission">
+    <div class="step-body">
+      <div class="ask-card sketch-frame">
+        <i data-icon="bell"></i>
+        <h1 id="h-permission" tabindex="-1">Get one reminder each day</h1>
+        <p>The reminder comes at the time that you choose. You can turn it off in the settings.</p>
+        <button class="sketch-button" type="button" data-go="practice" data-sketch-toast="The system dialog opens in the built app (sample)">Allow notifications</button>
+        <button class="sketch-button secondary" type="button" data-go="practice">Not now</button>
+      </div>
+    </div>
+    <div class="step-foot"></div>
+  </section>
+
+  <section data-state="practice" class="step" aria-labelledby="h-practice">
+    <div class="step-body">
+      <h1 id="h-practice" tabindex="-1">Try it: mark a piece as read</h1>
+      <div class="task sketch-frame"><label class="sketch-choice"><input type="checkbox" id="task-open"><span><strong>The octopus has three hearts</strong><br><span class="sketch-muted">4 minutes</span></span></label></div>
+      <p class="hint sketch-muted" id="hint-open">Tap the box when you finish a piece.</p>
+    </div>
+    <div class="step-foot"></div>
+  </section>
+
+  <section data-state="practice-done" class="step" aria-labelledby="h-practice-done">
+    <div class="step-body">
+      <h1 id="h-practice-done" tabindex="-1">Try it: mark a piece as read</h1>
+      <div class="task sketch-frame"><label class="sketch-choice"><input type="checkbox" id="task-done" checked><span><strong>The octopus has three hearts</strong><br><span class="sketch-muted">4 minutes</span></span></label></div>
+      <p class="hint" id="hint-done" role="status">Read. That is all it takes. Tap the box again to undo.</p>
+    </div>
+    <div class="step-foot"><button class="sketch-button" type="button" data-go="saving">Continue</button></div>
+  </section>
+
+  <section data-state="saving" class="step" aria-labelledby="h-saving">
+    <div class="step-body">
+      <h1 id="h-saving" tabindex="-1">Try it: mark a piece as read</h1>
+      <div class="task sketch-frame"><label class="sketch-choice"><input type="checkbox" checked disabled><span><strong>The octopus has three hearts</strong><br><span class="sketch-muted">4 minutes</span></span></label></div>
+      <p class="hint" role="status">Saving your answers. This can take a moment on a slow network.</p>
+    </div>
+    <div class="step-foot"><button class="sketch-button" type="button" aria-busy="true" disabled>Saving</button></div>
+  </section>
+
+  <section data-state="error" class="step" aria-labelledby="h-error">
+    <div class="step-body">
+      <h1 id="h-error" tabindex="-1">Try it: mark a piece as read</h1>
+      <div class="task sketch-frame"><label class="sketch-choice"><input type="checkbox" checked disabled><span><strong>The octopus has three hearts</strong><br><span class="sketch-muted">4 minutes</span></span></label></div>
+      <p class="hint sketch-error" role="alert">Error: your answers are not saved yet. They are still on this phone.</p>
+    </div>
+    <div class="step-foot"><button class="sketch-button" type="button" data-go="saving">Try again</button></div>
+  </section>
+
+  <section data-state="ready" class="step first" aria-labelledby="h-ready">
+    <div class="step-body">
+      <h1 id="h-ready" tabindex="-1">Your list is ready</h1>
+      <dl class="sketch-facts">
+        <dt>Time each day</dt><dd id="sum-time">15 minutes</dd>
+        <dt>Topics</dt><dd id="sum-topics">Science, History, Travel</dd>
+      </dl>
+    </div>
+    <div class="step-foot"><button class="sketch-button" type="button" data-sketch-toast="The reading list opens in the built app (sample)">Open my list</button></div>
+  </section>
+
+  <aside class="flow-preview sketch-from-tablet" aria-label="Preview of your first screen">
+    <p class="sketch-muted">Your first screen</p>
+    <div class="preview-screen sketch-frame">
+      <strong>Your reading list</strong>
+      <dl class="sketch-facts">
+        <dt>Time each day</dt><dd id="preview-time">Not set yet</dd>
+        <dt>Topics</dt><dd id="preview-topics">Not set yet</dd>
+      </dl>
+    </div>
+  </aside>
+</main>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+(() => {
+  const flow = document.querySelector('.flow');
+  const back = document.getElementById('back');
+  const skip = document.getElementById('skip');
+  const progress = document.getElementById('progress');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const state_of = id => document.querySelector(`[data-state="${id}"]`);
+  const shown = () => document.querySelector('[data-state]:not([hidden])');
+  // Each step: its number of 4, where Back goes and where Skip goes.
+  const steps = {
+    'one-choice': { n: 1, back: 'welcome' },
+    'one-choice-picked': { n: 1, back: 'welcome' },
+    'many-choices': { n: 2, back: 'one-choice-picked', skip: 'permission' },
+    'permission': { n: 3, back: 'many-choices' },
+    'practice': { n: 4, back: 'permission', skip: 'saving' },
+    'practice-done': { n: 4, back: 'permission' },
+    'saving': { n: 4 },
+    'error': { n: 4, back: 'practice-done' },
+  };
+  let enter = '';
+  let save_timer = 0;
+  let answered = false;
+  let time_answered = false;
+
+  const chips = () => [...document.querySelectorAll('.chips .sketch-chip')];
+  const picked_topics = () => chips().filter(chip => chip.getAttribute('aria-pressed') === 'true').map(chip => chip.textContent);
+  const update = () => {
+    const topics = picked_topics();
+    document.getElementById('topics-continue').disabled = !topics.length;
+    document.getElementById('topics-reason').style.visibility = topics.length ? 'hidden' : '';
+    const time = time_answered ? document.querySelector('[name="time-picked"]:checked') : null;
+    document.getElementById('sum-time').textContent = time ? time.value : 'Not chosen';
+    document.getElementById('preview-time').textContent = time ? time.value : 'Not set yet';
+    document.getElementById('preview-topics').textContent = topics.length ? topics.join(', ') : 'Not set yet';
+    if (answered) document.getElementById('sum-topics').textContent = topics.length ? topics.join(', ') : 'Not chosen';
+  };
+
+  const play = (element, name) => { if (!reduced.matches) window.sketch.motion(element, name); };
+
+  // A step change shows the next state at once, and the new step enters with a kit motion.
+  const go = (to, motion = 'move-in') => {
+    const current = shown();
+    if (!current || current.dataset.state === to) return;
+    if (to === 'saving') save_timer = setTimeout(() => go('ready'), 1500);
+    enter = motion;
+    location.hash = to;
+  };
+
+  const sync = moved => {
+    const state = state_of(location.hash.slice(1)) || document.querySelector('[data-state]');
+    const id = state.dataset.state;
+    const step = steps[id];
+    if (id !== 'saving') clearTimeout(save_timer);
+    flow.dataset.bar = step ? 'on' : 'off';
+    if (step) {
+      progress.setAttribute('aria-label', `Step ${step.n} of 4`);
+      progress.setAttribute('aria-valuenow', step.n);
+      progress.firstElementChild.style.width = `${step.n * 25}%`;
+      back.toggleAttribute('data-off', !step.back);
+      skip.toggleAttribute('data-off', !step.skip);
+    }
+    if (id === 'one-choice') document.querySelectorAll('[name="time-open"]').forEach(input => { input.checked = false; });
+    document.getElementById('task-open').checked = false;
+    document.getElementById('task-done').checked = true;
+    update();
+    if (!moved) return;
+    if (enter) { play(state, enter); enter = ''; }
+    const target = state.querySelector('h1');
+    if (target) requestAnimationFrame(() => target.focus({ preventScroll: true }));
+  };
+
+  document.addEventListener('click', event => {
+    const chip = event.target.closest('.chips .sketch-chip');
+    // The kit script changes the pressed state of a chip. This script reads the result.
+    if (chip) { answered = true; update(); return; }
+    if (event.target.closest('#suggest')) { answered = true; chips().forEach((el, i) => el.setAttribute('aria-pressed', String([0, 1, 4].includes(i)))); update(); return; }
+    if (event.target.closest('#back')) {
+      const step = steps[shown().dataset.state];
+      if (step && step.back) go(step.back, 'move-in');
+      return;
+    }
+    if (event.target.closest('#skip')) {
+      const step = steps[shown().dataset.state];
+      if (step && step.skip) { answered = true; go(step.skip, 'move-in'); }
+      return;
+    }
+    const button = event.target.closest('[data-go]');
+    if (button) go(button.dataset.go, 'move-in');
+  });
+  document.addEventListener('change', event => {
+    if (event.target.matches('[name="time-open"], [name="time-picked"]')) {
+      // One answer: both copies of the question take it, and the step settles with Continue.
+      time_answered = true;
+      document.querySelectorAll('[name="time-open"], [name="time-picked"]').forEach(input => { input.checked = input.value === event.target.value; });
+      go('one-choice-picked', 'layout');
+      update();
+    }
+    if (event.target.id === 'task-open') go('practice-done', 'layout');
+    if (event.target.id === 'task-done') go('practice', 'layout');
+  });
+  addEventListener('hashchange', () => sync(true));
+  sync(false);
+})();
+</script>
+</body>
+</html>
