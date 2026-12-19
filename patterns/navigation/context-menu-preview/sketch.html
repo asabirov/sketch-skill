@@ -2,15 +2,15 @@
 <!--
 Best for: a phone app with a list of records, where each record has many actions, and a person
 does one of them from the list and keeps the place in the list.
-Row opens: on the record's own page. The sketch opens nothing.
+Row opens: on the record's own page. The sketch shows a toast that the record opens.
 Related: navigation/bottom-sheet is the sheet from the bottom edge, such as the question before
 a delete. navigation/action-menu is a menu of ways to start a task, on each page.
 A long press on a row opens its menu. The page behind gets dim and soft. The row stays sharp, as
 a card above the page: it is the preview that shows which record the menu is for. The menu opens
 next to the card. An item with an arrow changes the menu to a second list. A long menu scrolls
-in its own box. Delete asks one question in a sheet. A long press opens the menu from a finger
-only. A click with the second button of a mouse opens the same menu, so the sketch works on a
-laptop.
+in its own box. Delete asks one question in a sheet. A long press opens the menu from a finger.
+A tap on the More button of the row, or a click with the second button of a mouse, opens the
+same menu, so the sketch works on a laptop.
 Transitions, with the values of transitions.json. Each value is estimated.
 - The press: background-color 230ms ease-out. The menu opens 500ms after the finger goes down.
 - The menu opens: scrim-in 200ms ease-out, menu-open 270ms cubic-bezier(0.2, 0.8, 0.2, 1).
@@ -195,6 +195,7 @@ No value in this file is a design-system value.
   ];
   const row = ([name, folder]) => `<li class="press-row">
     <div class="row-face" role="button" tabindex="0"><span class="row-words"><b>${name}</b><small data-folder-of="${folder}">${folder}</small></span><span class="sketch-badge pin-mark">Pinned</span></div>
+    <button class="sketch-icon-button" type="button" data-more aria-label="Actions for ${name}"><i data-icon="more"></i></button>
   </li>`;
   document.querySelectorAll('[data-rows]').forEach(list => { list.innerHTML = notes.map(row).join(''); });
 })();
@@ -264,7 +265,12 @@ No value in this file is a design-system value.
     if (press && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 10) cancel_press();
     if (mouse_drag && Math.hypot(event.clientX - mouse_drag.x, event.clientY - mouse_drag.y) > 4) mouse_drag.moved = true;
   });
-  document.addEventListener('pointerup', cancel_press);
+  document.addEventListener('pointerup', () => {
+    cancel_press();
+    // The release of a long press can fire one click that would close the open menu. Keep the
+    // flag set long enough to swallow that click, then reset it so the next tap works.
+    setTimeout(() => { no_click = false; }, 100);
+  });
   document.addEventListener('pointercancel', () => { cancel_press(); mouse_drag = null; });
   document.addEventListener('contextmenu', event => {
     const face = event.target.closest('.row-face');
@@ -286,10 +292,12 @@ No value in this file is a design-system value.
   document.addEventListener('click', event => {
     const hit = name => event.target.closest(`[data-${name}]`);
     if (event.target.closest('.row-face')) {
+      const face = event.target.closest('.row-face');
       const dragged = mouse_drag && mouse_drag.moved;
       mouse_drag = null;
-      if (!dragged) live.textContent = 'The note opens on its own page in the built app';
+      if (!dragged) sketchToast('The record opens in the built app (sample)', face);
     }
+    else if (hit('more')) open_menu(index_of(hit('more')));
     else if (hit('sub')) go('submenu', 'swap');
     else if (hit('back')) go(from_long ? 'long-menu' : 'menu', 'swap-back');
     else if (hit('pin')) { if (pinned.has(target)) pinned.delete(target); else pinned.add(target); close(pinned.has(target) ? 'Pinned' : 'Not pinned'); }
@@ -301,11 +309,11 @@ No value in this file is a design-system value.
   document.addEventListener('keydown', event => {
     const id = current().dataset.state;
     const menu = event.target.closest('.ctx-menu');
-    // The keyboard form of a long press: Enter or Space on a row opens its menu.
+    // Enter or Space on a row opens the record, as a tap. The More button opens the menu.
     const face = event.target.closest('.row-face');
     if ((event.key === 'Enter' || event.key === ' ') && face && id === 'rest') {
       event.preventDefault();
-      open_menu(index_of(face));
+      sketchToast('The record opens in the built app (sample)', face);
     }
     else if (event.key === 'Escape' && id === 'submenu') go(from_long ? 'long-menu' : 'menu', 'swap-back');
     else if (event.key === 'Escape' && id !== 'rest' && id !== 'pressed') close();
