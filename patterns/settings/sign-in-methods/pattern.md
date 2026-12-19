@@ -23,7 +23,7 @@ Related: `settings/settings` is the settings page with the side list that holds 
 - The last method: the row of the only second step has no "Remove". The person adds a second method first.
 - A method that the person did not use for a long time: the last use shows the date, so the person can remove an old device.
 - A required method: the row has the word "Required" and no "Remove".
-- Narrow screen: each row is a block. The name comes first, then each date with its label, then the action.
+- Narrow screen: each row is a block. The name comes first, then each date with its label on its own line, then the action.
 - Two devices with the same name: the day added tells them apart.
 
 ## Notes
