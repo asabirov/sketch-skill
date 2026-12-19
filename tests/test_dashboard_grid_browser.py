@@ -86,8 +86,8 @@ class DashboardGridBrowserTest(unittest.TestCase):
         cls.browser.close()
         cls.playwright.stop()
 
-    def open(self, state, width):
-        context = self.browser.new_context(viewport={"width": width, "height": SIZES[width]})
+    def open(self, state, width, browser=None):
+        context = (browser or self.browser).new_context(viewport={"width": width, "height": SIZES[width]})
         self.addCleanup(context.close)
         page = context.new_page()
         page.goto(f"{SKETCH}#{state}")
@@ -352,26 +352,31 @@ class DashboardGridBrowserTest(unittest.TestCase):
                 expect(section.get_by_role("group", name="Trend, place 7 of 7")).to_be_visible()
 
     def test_the_round_button_of_the_library_is_a_32_px_circle_in_a_44_px_target(self):
-        outside = """(button, [x, y]) => {
+        reaches = """(button, [x, y]) => {
             const box = button.getBoundingClientRect();
             return document.elementFromPoint(box.left + box.width / 2 + x, box.top + box.height / 2 + y) === button;
         }"""
-        for width in SIZES:
-            with self.subTest(width=width):
-                page = self.open("add-dialog", width)
-                dialog = page.get_by_role("dialog", name="Add cards")
-                for name in ("Remove Key number", "Add Table"):
-                    button = dialog.get_by_role("button", name=name)
-                    button.scroll_into_view_if_needed()
-                    box = button.bounding_box()
-                    self.assertEqual((box["width"], box["height"]), (32, 32))
-                    self.assertEqual(button.evaluate("button => getComputedStyle(button).borderRadius"), "50%")
-                    for side in ("width", "height"):
-                        self.assertEqual(button.evaluate(f"button => parseFloat(getComputedStyle(button, '::after').{side})"), 44)
-                    self.assertEqual(button.evaluate("button => getComputedStyle(button, '::after').backgroundColor"), "rgba(0, 0, 0, 0)")
-                    self.assertTrue(button.evaluate(outside, [-21, 0]))
-                    self.assertTrue(button.evaluate(outside, [0, 21]))
-                    self.assertFalse(button.evaluate(outside, [-23, 0]))
+        # Why: at a device scale of 2, the edge of the button is 1.5 px wide, not 1 px. The device_scale_factor of a context does not change the edge.
+        sharp = self.playwright.chromium.launch(args=["--force-device-scale-factor=2"])
+        self.addCleanup(sharp.close)
+        for edge, browser in (("1px", self.browser), ("1.5px", sharp)):
+            for width in SIZES:
+                with self.subTest(edge=edge, width=width):
+                    page = self.open("add-dialog", width, browser)
+                    dialog = page.get_by_role("dialog", name="Add cards")
+                    for name in ("Remove Key number", "Add Table"):
+                        button = dialog.get_by_role("button", name=name)
+                        button.scroll_into_view_if_needed()
+                        box = button.bounding_box()
+                        self.assertEqual((box["width"], box["height"]), (32, 32))
+                        self.assertEqual(button.evaluate("button => getComputedStyle(button).borderRadius"), "50%")
+                        self.assertEqual(button.evaluate("button => getComputedStyle(button).borderTopWidth"), edge)
+                        for side in ("width", "height"):
+                            self.assertEqual(button.evaluate(f"button => parseFloat(getComputedStyle(button, '::after').{side})"), 44)
+                        self.assertEqual(button.evaluate("button => getComputedStyle(button, '::after').backgroundColor"), "rgba(0, 0, 0, 0)")
+                        for x, y in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                            self.assertTrue(button.evaluate(reaches, [x * 21.6, y * 21.6]))
+                            self.assertFalse(button.evaluate(reaches, [x * 23.5, y * 23.5]))
 
     def test_a_check_keeps_the_library_open(self):
         page = self.open("auto-edit", 1280)
