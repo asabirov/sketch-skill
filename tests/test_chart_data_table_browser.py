@@ -1,5 +1,6 @@
 import os
 import pathlib
+import re
 import unittest
 
 try:
@@ -49,8 +50,21 @@ class ChartDataTableBrowserTest(unittest.TestCase):
     def rows(self, section):
         return section.locator("tbody tr th")
 
+    def chart(self, section):
+        return section.get_by_role("group", name=re.compile("^Plan value in euro for each day"))
+
+    def table(self, section):
+        return section.get_by_role("region", name="Plan value by day")
+
     def scroll_left(self, section):
-        return section.get_by_role("region", name="Plan value by day").evaluate("box => box.scrollLeft")
+        left = self.chart(section).evaluate("box => box.scrollLeft")
+        expect(self.table(section)).to_have_js_property("scrollLeft", left)
+        return left
+
+    def scroll(self, box, other, left):
+        at = box.evaluate("(box, left) => { box.scrollLeft = left; return box.scrollLeft; }", left)
+        expect(other).to_have_js_property("scrollLeft", at)
+        return at
 
     def assert_tip_in_plot(self, section):
         tip = section.locator(".cdt_tip").bounding_box()
@@ -114,8 +128,9 @@ class ChartDataTableBrowserTest(unittest.TestCase):
                 const plot = box(section.querySelector('.sketch-plot')), name = box(section.querySelector('thead th')), lines = box(section.querySelector('.sketch-line'));
                 return {plot, name, lines, periods: [...section.querySelectorAll('[data-period]')].map(period => {
                     const day = period.dataset.period, head = section.querySelector(`thead [data-column="${day}"]`);
-                    return {day: Number(day), name: period.getAttribute('aria-label'), period: box(period), head: box(head), date: head.textContent.replace(/\\s+/g, ' ').trim(),
-                        label: text(head.firstElementChild), tick: parseFloat(getComputedStyle(head, '::before').borderLeftWidth), tick_at: getComputedStyle(head, '::before').left,
+                    const date = section.querySelector(`.sketch-periods [data-date="${day}"]`), words = part => part.textContent.replace(/\\s+/g, ' ').trim();
+                    return {day: Number(day), name: period.getAttribute('aria-label'), period: box(period), head: box(head), date: words(head), axis_date: words(date), at: box(date), label: text(date),
+                        tick: parseFloat(getComputedStyle(date, '::before').borderLeftWidth), head_tick: getComputedStyle(head, '::before').content,
                         cells: [...section.querySelectorAll(`tbody [data-column="${day}"]`)].map(cell => ({cell: box(cell), value: box(cell.firstElementChild), text: text(cell.firstElementChild), euro: cell.textContent}))};
                 })};
             }"""
@@ -149,14 +164,32 @@ class ChartDataTableBrowserTest(unittest.TestCase):
                     section = self.open(state, width)
                     found = self.assert_each_period_is_above_its_column(section, days)
                     self.assertAlmostEqual(found["plot"]["left"], found["name"]["right"], delta=1)
-                    section.get_by_role("region", name="Plan value by day").evaluate("box => { box.scrollLeft = box.scrollWidth; }")
+                    self.scroll(self.table(section), self.chart(section), 100000)
                     self.assert_each_period_is_above_its_column(section, days)
                     if state == "table":
                         section.get_by_role("button", name="Remove the comparison").click()
                         section.get_by_role("button", name="Group by").click()
                         self.assertGreater(len(self.assert_each_period_is_above_its_column(section, days)["periods"][0]["cells"]), 1)
 
-    def test_each_column_has_its_date_and_a_tick_below_the_point_of_the_period(self):
+    def test_the_chart_is_one_block_with_its_date_axis_and_the_table_is_a_second_block_with_its_header(self):
+        for width in SIZES:
+            with self.subTest(width=width):
+                section = self.open("table", width)
+                blocks = section.locator(".cdt_frame")
+                expect(blocks).to_have_count(2)
+                expect(blocks.nth(0).locator(".sketch-plot, .sketch-periods")).to_have_count(2)
+                expect(blocks.nth(0).locator("table")).to_have_count(0)
+                expect(blocks.nth(1).locator("table thead")).to_have_count(1)
+                expect(blocks.nth(1).locator(".sketch-plot, .sketch-periods")).to_have_count(0)
+                chart, table = blocks.nth(0).bounding_box(), blocks.nth(1).bounding_box()
+                self.assertAlmostEqual(table["y"], chart["y"] + chart["height"] + 24, delta=1)
+                self.assertEqual([chart["x"], chart["width"]], [table["x"], table["width"]])
+                inside = self.table(section).bounding_box()
+                self.assertAlmostEqual(inside["x"], table["x"] + 16, delta=1)
+                self.assertAlmostEqual(inside["x"] + inside["width"], table["x"] + table["width"] - 16, delta=1)
+                self.assertGreaterEqual(section.locator("table").bounding_box()["width"], inside["width"])
+
+    def test_each_period_has_its_date_and_a_tick_below_its_point_and_the_table_header_has_no_tick(self):
         for state, days in {"table": 12, "long-range": 73}.items():
             for width in SIZES:
                 with self.subTest(state=state, width=width):
@@ -166,36 +199,42 @@ class ChartDataTableBrowserTest(unittest.TestCase):
                     for at in found["periods"]:
                         self.assertTrue(at["name"].startswith(f'{at["date"]}: '))
                         self.assertRegex(at["date"], r"^\d{1,2} [A-Z][a-z]{2} 2026$")
+                        self.assertEqual(at["axis_date"], at["date"])
                         self.assertAlmostEqual(at["label"]["middle"], at["period"]["middle"], delta=1)
-                        self.assertGreaterEqual(at["label"]["left"], at["head"]["left"])
-                        self.assertLessEqual(at["label"]["right"], at["head"]["right"])
-                        self.assertEqual([at["tick"], at["tick_at"]], [1, f'{(at["head"]["right"] - at["head"]["left"]) / 2:g}px'])
+                        self.assertGreaterEqual(at["label"]["left"], at["at"]["left"])
+                        self.assertLessEqual(at["label"]["right"], at["at"]["right"])
+                        self.assertEqual([at["tick"], at["head_tick"]], [1, "none"])
                     section.locator('[data-period="0"]').hover()
                     dot = section.locator(".cdt_over .cdt_point").first.bounding_box()
                     self.assertAlmostEqual(dot["x"] + dot["width"] / 2, found["periods"][0]["period"]["middle"], delta=1)
 
-    def test_the_plot_and_the_table_scroll_as_one_area_and_the_first_column_and_the_axis_stay(self):
-        places = """section => Object.fromEntries(['.sketch-plot', 'table', 'thead th', '.cdt_corner', '.cdt_axis'].map(part => [part, section.querySelector(part).getBoundingClientRect().left]))"""
+    def test_each_block_scrolls_on_its_own_and_moves_the_other_block_to_the_same_periods(self):
+        places = """section => Object.fromEntries(['.sketch-plot', '.sketch-periods', 'table', 'thead th', '.cdt_corner', '.cdt_axis'].map(part => [part, section.querySelector(part).getBoundingClientRect().left]))"""
         for width, scrolls in {390: True, 820: True, 1280: False}.items():
             with self.subTest(width=width):
                 section = self.open("table", width)
-                area = section.get_by_role("region", name="Plan value by day")
-                expect(area.locator(".sketch-plot")).to_be_visible()
-                expect(area.locator("table")).to_be_visible()
-                self.assertEqual(area.evaluate("box => box.scrollWidth > box.clientWidth"), scrolls)
+                chart, table = self.chart(section), self.table(section)
+                expect(chart.locator(".sketch-plot")).to_be_visible()
+                expect(table.locator("table")).to_be_visible()
+                for box in (chart, table):
+                    self.assertEqual(box.evaluate("box => box.scrollWidth > box.clientWidth"), scrolls)
                 self.assertFalse(section.page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"))
                 if not scrolls:
                     continue
+                self.assertEqual(chart.evaluate("box => box.scrollWidth - box.clientWidth"), table.evaluate("box => box.scrollWidth - box.clientWidth"))
                 before = section.evaluate(places)
-                area.evaluate("box => { box.scrollLeft = 100; }")
+                for box, other, left in ((chart, table, 100), (table, chart, 40), (chart, table, 100000), (table, chart, 0), (chart, table, 100)):
+                    self.assertEqual(self.scroll(box, other, left), min(left, chart.evaluate("box => box.scrollWidth - box.clientWidth")))
+                    self.assert_each_period_is_above_its_column(section, 12)
                 after = section.evaluate(places)
-                self.assertEqual(self.scroll_left(section), 100)
-                for part in (".sketch-plot", "table"):
+                for part in (".sketch-plot", ".sketch-periods", "table"):
                     self.assertAlmostEqual(after[part], before[part] - 100, delta=1, msg=part)
                 for part in ("thead th", ".cdt_corner", ".cdt_axis"):
                     self.assertAlmostEqual(after[part], before[part], delta=1, msg=part)
         section = self.open("long-range", 1280)
-        self.assertTrue(section.get_by_role("region", name="Plan value by day").evaluate("box => box.scrollWidth > box.clientWidth"))
+        for box in (self.chart(section), self.table(section)):
+            self.assertTrue(box.evaluate("box => box.scrollWidth > box.clientWidth"))
+            expect(box).to_have_attribute("tabindex", "0")
 
     def test_each_value_of_the_axis_is_at_the_height_of_its_tick(self):
         for width in SIZES:
@@ -209,8 +248,8 @@ class ChartDataTableBrowserTest(unittest.TestCase):
                     self.assertEqual([len(ticks), len(values)], [2, 3])
                     for line, value in zip([plot["y"] + plot["height"], *ticks], values):
                         self.assertAlmostEqual(value, line, delta=1.5)
-                    self.assertGreaterEqual(ticks[-1] - 1, section.get_by_role("region", name="Plan value by day").bounding_box()["y"])
-                    axis, area = section.locator(".cdt_axis").bounding_box(), section.get_by_role("region", name="Plan value by day").bounding_box()
+                    self.assertGreaterEqual(ticks[-1] - 1, self.chart(section).bounding_box()["y"])
+                    axis, area = section.locator(".cdt_axis").bounding_box(), self.chart(section).bounding_box()
                     self.assertAlmostEqual(axis["x"], area["x"] + area["width"], delta=1)
 
     def test_each_line_is_a_level_in_each_period_and_never_ends_with_a_rise(self):
@@ -230,7 +269,7 @@ class ChartDataTableBrowserTest(unittest.TestCase):
         section = self.open("table", 1280)
         plot = section.locator(".sketch-plot").bounding_box()
         current = section.locator("polyline").last.evaluate("line => line.getAttribute('points').split(' ').map(point => Number(point.split(',')[1]))")
-        cells = section.locator("tbody tr").first.locator("td").all_text_contents()
+        cells = section.locator("tbody tr").first.locator("td[data-column]").all_text_contents()
         self.assertEqual([round((100 - level) * 0.4, 2) for level in current[::2]], [float(cell.removeprefix("€")) for cell in cells])
         section.locator('[data-period="11"]').hover()
         dot = section.locator(".cdt_over .cdt_point").last.bounding_box()
@@ -331,14 +370,14 @@ class ChartDataTableBrowserTest(unittest.TestCase):
 
     def point_on_the_period_that_the_edge_cuts(self, section, day):
         period = section.locator(f'[data-period="{day}"]').bounding_box()
-        area = section.get_by_role("region", name="Plan value by day").bounding_box()
+        area = self.chart(section).bounding_box()
         self.assertLess(period["x"], area["x"] + area["width"] - 8)
         self.assertGreater(period["x"] + period["width"], area["x"] + area["width"] + 8)
         return period["x"] + 6, period["y"] + period["height"] / 2
 
     def assert_column_in_view(self, section, day):
         column = section.locator(f'thead [data-column="{day}"]').bounding_box()
-        area = section.get_by_role("region", name="Plan value by day").bounding_box()
+        area = self.chart(section).bounding_box()
         self.assertGreaterEqual(column["x"], section.locator("thead th").first.bounding_box()["x"] + section.locator("thead th").first.bounding_box()["width"] - 1)
         self.assertAlmostEqual(column["x"] + column["width"], area["x"] + area["width"], delta=1)
 
@@ -415,7 +454,7 @@ class ChartDataTableBrowserTest(unittest.TestCase):
                     expect(period).to_be_focused()
                     expect(section.locator(".cdt_tip")).to_be_visible()
                     tip, ring = section.locator(".cdt_tip").bounding_box(), period.bounding_box()
-                    area, name = section.get_by_role("region", name="Plan value by day").bounding_box(), section.locator("thead th").first.bounding_box()
+                    area, name = self.chart(section).bounding_box(), section.locator("thead th").first.bounding_box()
                     self.assertGreaterEqual(ring["x"], name["x"] + name["width"] - 1)
                     self.assertLessEqual(ring["x"] + ring["width"], area["x"] + area["width"] + 1)
                     apart = tip["x"] >= ring["x"] + ring["width"] or tip["x"] + tip["width"] <= ring["x"]
@@ -440,7 +479,9 @@ class ChartDataTableBrowserTest(unittest.TestCase):
         section = self.open("loading", 1280)
         expect(section.get_by_role("status", name="The plan value loads")).to_be_visible()
         expect(section.locator("table")).to_have_count(0)
+        expect(section.locator(".cdt_frame")).to_have_count(2)
         section = self.open("empty", 1280)
+        expect(section.locator(".cdt_frame")).to_have_count(1)
         expect(section.get_by_text("No plan value in this range")).to_be_visible()
         expect(section.get_by_role("button", name="Show 1 to 12 Dec 2026")).to_be_visible()
         section = self.open("failed", 1280)
