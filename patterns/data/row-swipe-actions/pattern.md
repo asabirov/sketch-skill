@@ -39,14 +39,13 @@ Related: `data/bulk-action-bar` gives many records the same change in one step, 
 - Scroll: a drag that goes more up or down than sideways scrolls the list and moves no row.
 - Tap on an open row: the row closes, and the record does not open.
 - Keyboard: a swipe has no keyboard form. On a row with the focus, the Right key and the Left key open the actions of each side, and the first action takes the focus. Escape closes the row.
-- Mouse: a mouse drags the row the same as a finger, on the primary button only. The words of a row are not selectable, so a drag does not select the text.
+- Mouse: in the sketch, a mouse drags a row the same as a finger, so the prototype works on a laptop. The pattern itself is for touch.
 - Screen reader: each action is a button with its word as the name. A status line says the result, such as "Moved to: Tomorrow".
 - Menu near the foot of the screen: the menu opens above the row when it has no room below.
 - Long text: the name of a row wraps in its row, and the actions get the height of the row.
 - Narrow screen: one column. The open actions leave at least half of the row on the screen.
-- Wide screen: the column stays at most 440 px wide, in the centre.
 - Empty, error, loading and slow network: the source shows no such state. An action changes the row at once, and the app saves it later. The sketch shows no empty list after the last delete: the source shows no such state, and the designer drew none.
-- Hover and focus: each action and each row has a focus ring. A row has no hover look.
+- Focus: each action and each row has a focus ring.
 - Reduced motion: the row still follows the finger. After a release, the end position shows at once.
 
 ## Notes
