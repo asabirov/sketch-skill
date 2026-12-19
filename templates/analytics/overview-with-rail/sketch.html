@@ -43,14 +43,10 @@
 [data-sketch] .card_pop h2 { margin: 0; }
 [data-sketch] .card_picks { display: grid; gap: 8px; }
 
-/* Loading and error states, as analytics/time-chart shows them. */
-[data-sketch] .cc_pulse { height: 220px; border-radius: var(--sketch-wobble); background: var(--sketch-wash); animation: cc_pulse 1000ms ease infinite alternate; }
-[data-sketch] .cc_pulse.cc_line { height: 18px; width: 160px; }
-@keyframes cc_pulse { to { opacity: .4; } }
+/* Loading and error states: the loading state uses the static skeleton bars of the kit. */
 [data-sketch] .cc_empty { display: grid; place-items: center; align-content: center; gap: 12px; min-height: 220px; border: 1px dashed var(--sketch-muted); border-radius: var(--sketch-wobble); text-align: center; }
 [data-sketch] .cc_empty p { margin: 0; }
 @media (max-width: 999px) { [data-sketch] .overview { grid-template-columns: minmax(0, 1fr); } }
-@media (prefers-reduced-motion: reduce) { [data-sketch] .cc_pulse { animation: none; } }
 </style>
 </head>
 <body data-sketch>
@@ -85,12 +81,12 @@
 <header class="rail_head overview_header"><h1 tabindex="-1">Overview</h1>
   <div class="sketch-row overview_actions"><button class="sketch-button secondary" type="button" data-loaded>Loaded</button></div>
 </header>
-<div class="charts">
+<div class="charts" role="status" aria-label="Loading">
   <section class="chart_group"><h2>Volume</h2>
-    <div class="sketch-panel sketch-frame sketch-stack"><span class="cc_pulse cc_line"></span><div class="cc_pulse" role="status" aria-label="Loading"></div></div>
+    <div class="sketch-panel sketch-frame sketch-stack"><span class="sketch-skeleton" style="width:120px;height:22px"></span><span class="sketch-skeleton wide" style="height:160px"></span></div>
   </section>
   <section class="chart_group"><h2>New accounts</h2>
-    <div class="sketch-panel sketch-frame sketch-stack"><span class="cc_pulse cc_line"></span><div class="cc_pulse" role="status" aria-label="Loading"></div></div>
+    <div class="sketch-panel sketch-frame sketch-stack"><span class="sketch-skeleton" style="width:120px;height:22px"></span><span class="sketch-skeleton wide" style="height:160px"></span></div>
   </section>
 </div>
 </main>
@@ -126,13 +122,37 @@ const tips = [
   ['Setup', 'Compare two periods', 'Use the same interval to see what changed.', '2 min'],
   ['Sharing', 'Share a weekly report', 'Send the same numbers to your team each Monday.', '4 min'],
 ];
+/* A kit motion that ends leaves no style on its element, and is safe before the kit loads. */
+const motion = (element, name) => {
+  if (!element || !window.sketch?.motion) return Promise.resolve();
+  return window.sketch.motion(element, name).then(() => {
+    element.sketchMotion?.cancel();
+    ['opacity', 'transform', 'translate'].forEach(property => element.style.removeProperty(property));
+  }).catch(() => {});
+};
+let rail_closed = false;
 function sync_rail() {
   const rail = document.querySelector('[data-rail]');
   const group = document.querySelector('[data-tips]');
+  const overview = document.querySelector('[data-overview]');
+  const charts = overview.querySelector('[data-charts]');
   const closed = group.hidden;
-  rail.hidden = closed;
-  document.querySelector('[data-overview]').classList.toggle('rail-closed', closed);
+  if (closed === rail_closed) return;
+  rail_closed = closed;
   document.querySelector('[data-show-tips]').hidden = !closed;
+  if (closed) {
+    motion(rail, 'close').then(() => {
+      if (!rail_closed) return;
+      rail.hidden = true;
+      overview.classList.add('rail-closed');
+      motion(charts, 'layout');
+    });
+  } else {
+    overview.classList.remove('rail-closed');
+    rail.hidden = false;
+    motion(rail, 'open');
+    motion(charts, 'layout');
+  }
 }
 function show_tips(group) {
   const left = [0, 1, 2];
@@ -143,34 +163,45 @@ function show_tips(group) {
     + '<button class="sketch-icon-button" type="button" aria-label="Next tip" data-step="1"><i data-icon="chevron-right"></i></button>'
     + '</div></div>';
   const steps = group.querySelector('.tip_steps'), [previous, next] = steps.querySelectorAll('button');
-  function draw() {
-    group.querySelector('article')?.remove();
-    group.hidden = !left.length;
-    sync_rail();
-    if (group.hidden) return;
-    const tip = tips[left[at]];
-    steps.hidden = left.length < 2;
-    previous.disabled = at === 0;
-    next.disabled = at === left.length - 1;
-    steps.querySelector('.tip_count').textContent = `${at + 1} / ${left.length}`;
-    group.insertAdjacentHTML('beforeend', `<article class="sketch-panel sketch-frame tip_body">
-      <div class="rail_head"><span class="sketch-badge">${tip[0]}</span><button class="sketch-icon-button" type="button" aria-label="Close tip" data-dismiss><i data-icon="close"></i></button></div>
-      <h3>${tip[1]}</h3><p>${tip[2]}</p>
-      <div class="tip_foot"><a href="#documents" data-doc>View documents</a><span>${tip[3]}</span></div>
-    </article>`);
-    group.querySelector('[data-dismiss]').addEventListener('click', () => {
-      left.splice(at, 1);
-      at = Math.min(at, left.length - 1);
-      draw();
-      (group.hidden ? document.querySelector('[data-show-tips]') : group.querySelector('[data-dismiss]')).focus();
-    });
-    group.querySelector('[data-doc]').addEventListener('click', event => { event.preventDefault(); sketchToast('Documents opened (sample)', event.currentTarget); });
-    if (window.initSketch) initSketch();
+  function draw(after) {
+    const old = group.querySelector('article');
+    const render = () => {
+      group.hidden = !left.length;
+      sync_rail();
+      if (group.hidden) { after?.(); return; }
+      const tip = tips[left[at]];
+      steps.hidden = left.length < 2;
+      previous.disabled = at === 0;
+      next.disabled = at === left.length - 1;
+      steps.querySelector('.tip_count').textContent = `${at + 1} / ${left.length}`;
+      group.insertAdjacentHTML('beforeend', `<article class="sketch-panel sketch-frame tip_body">
+        <div class="rail_head"><span class="sketch-badge">${tip[0]}</span><button class="sketch-icon-button" type="button" aria-label="Close tip" data-dismiss><i data-icon="close"></i></button></div>
+        <h3>${tip[1]}</h3><p>${tip[2]}</p>
+        <div class="tip_foot"><a href="#documents" data-doc>View documents</a><span>${tip[3]}</span></div>
+      </article>`);
+      group.querySelector('[data-dismiss]').addEventListener('click', () => {
+        left.splice(at, 1);
+        at = Math.min(at, left.length - 1);
+        draw(() => {
+          (group.hidden ? document.querySelector('[data-show-tips]') : group.querySelector('[data-dismiss]')).focus();
+        });
+      });
+      group.querySelector('[data-doc]').addEventListener('click', event => { event.preventDefault(); sketchToast('Documents opened (sample)', event.currentTarget); });
+      motion(group.querySelector('article'), 'move-in');
+      if (window.initSketch) initSketch();
+      after?.();
+    };
+    if (old) {
+      motion(old, 'move-out').then(() => { old.remove(); render(); });
+    } else {
+      render();
+    }
   }
   [previous, next].forEach(button => button.addEventListener('click', () => {
     at += Number(button.dataset.step);
-    draw();
-    (button.disabled ? (button === next ? previous : next) : button).focus();
+    draw(() => {
+      (button.disabled ? (button === next ? previous : next) : button).focus();
+    });
   }));
   draw();
 }
@@ -260,10 +291,12 @@ function wire_card(el, def) {
   });
   el.querySelector('[data-remove]').addEventListener('click', () => {
     visible = visible.filter(k => k !== def.key);
-    el.remove();
-    sync_empty_grid();
-    sketchToast(`${def.title} removed. Saved (sample).`);
-    (charts.querySelector('[data-remove]') || document.querySelector('[data-add]')).focus();
+    motion(el, 'dismiss').then(() => {
+      el.remove();
+      sync_empty_grid();
+      sketchToast(`${def.title} removed. Saved (sample).`);
+      (charts.querySelector('[data-remove]') || document.querySelector('[data-add]')).focus();
+    });
   });
   el.querySelectorAll('select').forEach(field => field.addEventListener('change', () => {
     el.querySelector('.filter_status').textContent = 'Showing ' + [...el.querySelectorAll('.controls select')].map(e => e.value).join(', ') + ' (sample)';
