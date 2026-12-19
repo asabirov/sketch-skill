@@ -10,13 +10,13 @@ Related: `navigation/top-bar` is the bar of a signed-in product on each platform
 
 ## States
 
-- `large`: the top of the page. A large title with an icon starts the content, at the left. The bar above holds only Back and More. The bar has no line. Opens on: the page.
+- `large`: the top of the page. A large title with an icon starts the content, at the left, and a More mark ends the row. The bar above holds only Back and More. The bar has no line. Opens on: the page.
 - `collapsed`: the page is scrolled, and the large title is under the bar. A small title shows at the centre of the bar. The content fades at the lower edge of the bar. Opens on: a scroll past the large title.
 - `pull-short`: the content is 50 px down. A circle with a small arrow shows at the top centre. A ring around the circle is half full. Opens on: a pull down of 20 px or more at the top of the page.
 - `pull-ready`: the content is 110 px down. The circle is dark and shows the search icon. A release here opens the search. Opens on: a pull down of 100 px or more.
-- `search`: a card at the top of the screen, over a dim page. The card holds the search field, a Close button and a "Recent" list of 3 places. The field takes the focus after the card opens. Opens on: the release of a pull of 100 px or more.
-- `results`: the card shows each place that has the typed text in its name. Each result names its kind. The first result has a fill. The last row searches in the text of each record. Opens on: text in the search field.
-- `no-result`: the card says that no place has the typed text in its name. It says what to do, and it has a button that searches in the text. Opens on: text with no match. The source shows no such state. The designer drew it.
+- `search`: a card at the top of the screen, over a dim page. The card holds the search field, a Close button and a "Recent" list of 4 places. The current page has a check at the right. A quiet hint line closes the card under the list. The field takes the focus after the card opens. Opens on: the release of a pull of 100 px or more.
+- `results`: the card shows each place that has the typed text in its name. Each result names its kind. The first result has a fill. The last row searches in the text of each record. A clear mark (a cross in a filled circle) sits inside the field at the right. Opens on: text in the search field.
+- `no-result`: the card says that no place has the typed text in its name. It says what to do, and it has a button that searches in the text. A clear mark (a cross in a filled circle) sits inside the field at the right. Opens on: text with no match. The source shows no such state. The designer drew it.
 
 ## Transitions
 
@@ -25,6 +25,7 @@ Related: `navigation/top-bar` is the bar of a signed-in product on each platform
 - `pull-ready` to `search`. Trigger: the release. Moves: the card fades in with the kit motion `open`. 120 ms. The dim layer comes with `open`. 120 ms. The content settles back with `layout`. 300 ms. estimated: the source shows 130 to 170 ms for the card. The 300 ms is the designer's choice.
 - `pull-short` to `large`. Trigger: a release before 100 px. Moves: the content settles back with the kit motion `layout`. estimated, the designer's choice. The source shows no such release.
 - `search` to `results` and to `no-result`, and back. Trigger: each change of the text. Moves: none. The list changes at once.
+- `results` and `no-result` to `search`. Trigger: a tap on the clear mark. Moves: none. The field empties and the Recent list shows at once. The focus stays on the field.
 - `search`, `results` and `no-result` to `large`. Trigger: tap on Close, a tap outside the card, Escape, or tap on a result. Moves: the card fades out with the kit motion `close`. 100 ms. The dim layer fades with `close`. 100 ms. estimated, the designer's choice. The source shows no close.
 
 ## Hard cases
@@ -36,8 +37,8 @@ Related: `navigation/top-bar` is the bar of a signed-in product on each platform
 - Short page: when the content is shorter than the screen, the page does not scroll, and the large title stays. The sketch has 24 rows, so its page scrolls at each screen height.
 - Search from a scrolled page: in a product, the page keeps its place behind the card. The sketch goes back to the top.
 - Phone keyboard: the card is at the top of the screen, so the keyboard does not cover the results. The sketch draws no keyboard.
-- Keyboard: a pull has no keyboard form. The search opens by its address. The field takes the focus after the card opens, and the keyboard opens. Enter opens the first result. Escape closes the card, and the page takes the focus.
-- Mouse: a mouse does not pull and selects text, and each state opens by its address.
+- Keyboard: a pull has no keyboard form. The search opens by its address. The field takes the focus after the card opens, and the keyboard opens. Enter opens the first result. Escape closes the card, and the page takes the focus. The clear mark is in the tab order, and it empties the field and keeps the focus.
+- Mouse: a mouse does not pull and selects text, and each state opens by its address. A mouse tap on the clear mark empties the field and keeps the focus.
 - Screen reader: the large title is the heading of the page. The small title is a copy for the eye, and a screen reader does not read it. A status line says the number of results, or "No result". The page behind the open card is inert.
 - Long title: the large title wraps to more lines. The small title stays on one line and ends with 3 dots.
 - Many results: the card is at most as high as the page, and it scrolls in its own box.
@@ -57,5 +58,5 @@ Related: `navigation/top-bar` is the bar of a signed-in product on each platform
 - The first result has a fill, because Enter opens it.
 - In the source, the bar holds Back and More, and the small title has an icon and a small arrow. The sketch keeps these.
 - In the source, the small arrow is under the circle, and the circle and the arrow get the accent colour at the point. The sketch draws the arrow in the circle and gives the circle a dark fill.
-- The source shows the large title, the scroll up, the pull, the release after the point and the typed text. The designer drew the return of the large title, `pull-short` as a state with a release, `no-result` and the close of the card. The owner chose the pull-down search and `no-result`.
+- The source shows the large title and its More mark, the check on the current page, the hint line, the clear mark, the scroll up, the pull, the release after the point and the typed text. The designer drew the return of the large title, `pull-short` as a state with a release, `no-result` and the close of the card. The owner chose the pull-down search and `no-result`.
 - Local components: the bar with its 2 titles, the mark of the pull, and the search card.

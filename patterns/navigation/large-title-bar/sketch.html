@@ -48,6 +48,8 @@ No value in this file belongs to a design system.
   [data-sketch] .page-body { padding: 8px 16px 32px; transform: translateY(var(--y, 0px)); }
   [data-sketch] .page.dragging { user-select: none; cursor: grabbing; }
   [data-sketch] .large-title { display: flex; align-items: center; gap: 10px; margin: 8px 0 16px; font-size: 30px; line-height: 1.15; overflow-wrap: anywhere; }
+  [data-sketch] .large-title .title-words { flex: 1; min-width: 0; }
+  [data-sketch] .large-title .sketch-icon-button { width: 36px; height: 36px; }
   [data-sketch] .row-words { flex: 1; min-width: 0; display: grid; gap: 2px; }
   [data-sketch] .row-words b { font-weight: 500; overflow-wrap: anywhere; }
   [data-sketch] .row-words small { color: var(--sketch-muted); font-size: 13px; }
@@ -65,6 +67,13 @@ No value in this file belongs to a design system.
   [data-sketch] .find-scrim { position: absolute; inset: 0; z-index: 42; }
   [data-sketch] .finder-head { position: absolute; top: 8px; left: 8px; right: 8px; z-index: 44; display: grid; grid-template-columns: 24px minmax(0, 1fr) 44px; align-items: center; gap: 4px; height: 56px; padding: 0 4px 0 14px; border: var(--sketch-stroke) solid var(--sketch-ink); border-bottom: 0; border-radius: 18px 18px 0 0; background: var(--sketch-page); }
   [data-sketch] .finder-head .sketch-input { width: 100%; min-width: 0; }
+  [data-sketch] .finder-head .field-box { position: relative; min-width: 0; display: flex; align-items: center; }
+  [data-sketch] .finder-head .field-box .sketch-input { padding-right: 32px; }
+  /* The clear mark: a cross in a filled circle, inside the field at the right. It shows only when
+     the field holds text, and its hit area is bigger than the circle. */
+  [data-sketch] .finder-head .clear-button { position: absolute; right: 4px; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: var(--sketch-muted); color: var(--sketch-page); cursor: pointer; }
+  [data-sketch] .finder-head .clear-button::after { content: ""; position: absolute; inset: -5px; }
+  [data-sketch] .finder-head .clear-button .sketch-icon { width: 12px; height: 12px; }
   /* The focused field shows only the text cursor, as the source does. The ring appears only when
      the keyboard moves the focus (Tab), and it is the kit focus style. */
   [data-sketch] .finder-head .sketch-input.quiet:focus-visible { outline: 0; }
@@ -76,6 +85,8 @@ No value in this file belongs to a design system.
   [data-sketch] .finder-body .first-result { background: var(--sketch-wash); font-weight: 600; }
   [data-sketch] .finder-label { padding: 8px 12px 4px; color: var(--sketch-muted); font-size: 13px; }
   [data-sketch] .finder-list { display: grid; margin: 0; padding: 0; list-style: none; }
+  [data-sketch] .finder-body .row-end { flex: none; display: inline-flex; align-items: center; gap: 8px; }
+  [data-sketch] .finder-hint { margin: 0; padding: 10px 12px 12px; color: var(--sketch-muted); font-size: 13px; }
   [data-sketch] .finder-empty { display: grid; gap: 8px; justify-items: start; padding: 12px; }
   [data-sketch] .finder-empty b { overflow-wrap: anywhere; }
   [data-sketch] .finder-empty .sketch-button { min-height: 44px; }
@@ -93,7 +104,10 @@ No value in this file belongs to a design system.
 
   <div class="finder-head" role="search" hidden>
     <i data-icon="search"></i>
-    <input class="sketch-input quiet" id="find" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Search" aria-label="Search for a recipe or a page">
+    <span class="field-box">
+      <input class="sketch-input quiet" id="find" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Search" aria-label="Search for a recipe or a page">
+      <button class="clear-button" type="button" aria-label="Clear the search" data-clear hidden><i data-icon="close"></i></button>
+    </span>
     <button class="sketch-icon-button quiet" type="button" aria-label="Close the search" data-close><i data-icon="close"></i></button>
   </div>
 
@@ -110,10 +124,12 @@ No value in this file belongs to a design system.
     <div class="finder-body">
       <p class="finder-label">Recent</p>
       <ul class="finder-list">
+        <li><button class="sketch-menu-item" type="button" data-close aria-current="page"><span>Recipes</span><span class="row-end"><small>Page</small><i data-icon="check"></i></span></button></li>
         <li><button class="sketch-menu-item" type="button" data-result><span>Tomato soup</span><small>Recipe</small></button></li>
         <li><button class="sketch-menu-item" type="button" data-result><span>Pancakes</span><small>Recipe</small></button></li>
         <li><button class="sketch-menu-item" type="button" data-result><span>Shopping list</span><small>Page</small></button></li>
       </ul>
+      <p class="finder-hint">Switch pages, find recipes, search the text.</p>
     </div>
   </section>
 
@@ -153,7 +169,7 @@ No value in this file belongs to a design system.
   const page = `<div class="page-scroll" tabindex="0" role="region" aria-label="Recipes">
     <div class="pull-find" aria-hidden="true"><svg class="ring" viewBox="0 0 44 44"><circle class="ring-back" cx="22" cy="22" r="20"/><circle class="ring-part" cx="22" cy="22" r="20" pathLength="100"/></svg><span class="before"><i data-icon="chevron-down"></i></span><span class="at-point"><i data-icon="search"></i></span></div>
     <div class="page-body">
-      <h1 class="large-title"><i data-icon="box"></i><span>Recipes</span></h1>
+      <h1 class="large-title"><i data-icon="box"></i><span class="title-words">Recipes</span><button class="sketch-icon-button quiet" type="button" aria-label="More" data-sketch-toast="More opens a menu in the built app (sample)"><i data-icon="more"></i></button></h1>
       <ul class="sketch-list">${recipes.map(([name, time]) => `<li><span class="row-words"><b>${name}</b><small>${time}</small></span></li>`).join('')}</ul>
     </div>
   </div>`;
@@ -170,6 +186,7 @@ No value in this file belongs to a design system.
   const head = document.querySelector('.finder-head');
   const title = document.querySelector('.small-title');
   const input = document.getElementById('find');
+  const clear = document.querySelector('[data-clear]');
   const live = document.getElementById('live');
   const finding = ['search', 'results', 'no-result'];
   const moves = ['dragging', 'ready'];
@@ -262,6 +279,11 @@ No value in this file belongs to a design system.
   document.addEventListener('pointerdown', () => document.body.classList.remove('keyboard'));
 
   input.addEventListener('input', search);
+  clear.addEventListener('click', () => {
+    input.value = '';
+    go('search', 'typed');
+    input.focus({ preventScroll: true });
+  });
   document.addEventListener('click', event => {
     if (event.target.closest('[data-result]')) close_find(`${event.target.closest('[data-result]').querySelector('span').textContent} opens on its own page in the built app`);
     else if (event.target.closest('[data-close]')) close_find();
@@ -291,6 +313,7 @@ No value in this file belongs to a design system.
     if (still) place(state, still);
     if (!moved || !enter || finding.includes(id) || still) scroller.scrollTop = id === 'collapsed' ? 160 : 0;
     const query = input.value.trim();
+    clear.hidden = !query;
     const list = state.querySelector('[data-results]');
     if (list) {
       const found = matches(query);
