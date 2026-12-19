@@ -44,7 +44,7 @@ Related: `data/bulk-action-bar` gives many records the same change in one step, 
 - Long text: the name of a row wraps in its row, and the actions get the height of the row.
 - Narrow screen: one column. The open actions leave at least half of the row on the screen.
 - Wide screen: the column stays at most 440 px wide, in the centre.
-- Empty, error, loading and slow network: the source shows no such state. An action changes the row at once, and the app saves it later.
+- Empty, error, loading and slow network: the source shows no such state. An action changes the row at once, and the app saves it later. The sketch shows no empty list after the last delete: the source shows no such state, and the designer drew none.
 - Hover and focus: each action and each row has a focus ring. A row has no hover look.
 - Reduced motion: the row still follows the finger. After a release, the end position shows at once.
 

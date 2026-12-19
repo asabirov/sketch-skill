@@ -10,6 +10,8 @@ Delete at the right. The row follows the finger. A release after 40 px keeps the
 release after 60% of the row width does the action that is nearest to the edge. Later opens a menu
 of times next to the row. Delete removes the row, and a message at the foot gives Undo.
 The arrow keys open the actions of a row that has the focus, and Escape closes them.
+A More button on each row opens the actions of the left, so a mouse can reach them. A swipe starts
+only from a touch pointer; a mouse drag on a row selects the text of the row.
 Transitions, with the values of transitions.json. Each value is estimated.
 - The drag: the row follows the finger. This move has no duration.
 - A release that keeps the actions open: row-settle 470ms cubic-bezier(0.2, 0.8, 0.2, 1).
@@ -39,7 +41,8 @@ No value in this file is a design-system value.
 
   /* A row: the face moves by --x, and the actions wait under it at each side. */
   [data-sketch] .swipe-row { --x: 0px; position: relative; display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; border-bottom: 1px solid var(--sketch-wash); touch-action: pan-y; }
-  [data-sketch] .row-face { position: relative; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 16px; background: var(--sketch-page); transform: translateX(var(--x)); cursor: grab; user-select: none; }
+  [data-sketch] .row-face { position: relative; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 16px; background: var(--sketch-page); transform: translateX(var(--x)); }
+  [data-sketch] .swipe-row.dragging .row-face { user-select: none; }
   [data-sketch] .row-face:focus-visible { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: -4px; }
   [data-sketch] .row-words { flex: 1; min-width: 0; display: grid; gap: 2px; }
   [data-sketch] .row-words b { font-weight: 500; overflow-wrap: anywhere; }
@@ -68,6 +71,12 @@ No value in this file is a design-system value.
   [data-sketch] .later-menu .sketch-menu-item { min-height: 44px; }
   [data-sketch] .undo-toast .sketch-button { min-height: 44px; }
 
+  /* These motions are custom because none of the seven kit motions fits. row-settle and row-return
+     slide the face to a set place and back, but move-in and move-out both cross the right edge.
+     menu-open and menu-close grow the menu from its anchor, but open and close only fade. row-out
+     goes out to the left, but move-out goes out to the right. row-collapse and row-expand change the
+     height of the row, but no kit motion changes height. toast-in rises 16 px from its own centre
+     and keeps the centred translate(-50%), but layout rises 8 px and loses it. */
   @keyframes row-settle { from { transform: translateX(var(--from)); } }
   @keyframes row-return { from { transform: translateX(var(--from)); } }
   @keyframes menu-open { from { opacity: 0; transform: scale(.3); } }
@@ -147,7 +156,7 @@ No value in this file is a design-system value.
   const row = ([name, when]) => `<li class="swipe-row">
     <div class="acts acts-start"><button class="act first" type="button" data-act="done"><i data-icon="check"></i><span>Done</span></button><button class="act" type="button" data-act="later"><i data-icon="calendar"></i><span>Later</span></button></div>
     <div class="acts acts-end"><button class="act first" type="button" data-act="delete"><i data-icon="trash"></i><span>Delete</span></button></div>
-    <div class="row-face" tabindex="0" role="group" aria-label="${name}"><span class="row-words"><b>${name}</b><small data-when="${when}">${when}</small></span><span class="sketch-badge done-mark">Done</span></div>
+    <div class="row-face" tabindex="0" role="group" aria-label="${name}"><span class="row-words"><b>${name}</b><small data-when="${when}">${when}</small></span><span class="sketch-badge done-mark">Done</span><button class="sketch-icon-button more" type="button" data-more aria-label="Actions for ${name}" aria-expanded="false"><i data-icon="more"></i></button></div>
   </li>`;
   document.querySelectorAll('[data-rows]').forEach(list => { list.innerHTML = tasks.map(row).join(''); });
 })();
@@ -204,7 +213,7 @@ No value in this file is a design-system value.
     const index = li ? rows_of(current()).indexOf(li) : -1;
     if (id === 'action-menu') { close_menu(() => go('revealed')); return; }
     if (open_x() && index !== target) { close_row(open_x()); return; }
-    if (!li) return;
+    if (!li || event.pointerType !== 'touch') return;
     drag = { li, face, index, from_x: event.clientX, from_y: event.clientY, base: parseFloat(li.style.getPropertyValue('--x')) || 0, moved: false, id: event.pointerId };
   });
   document.addEventListener('pointermove', event => {
@@ -239,6 +248,7 @@ No value in this file is a design-system value.
   document.addEventListener('click', event => {
     const act = event.target.closest('[data-act]');
     const item = event.target.closest('[data-later]');
+    const more = event.target.closest('[data-more]');
     if (act) {
       const li = act.closest('.swipe-row');
       const from = parseFloat(li.style.getPropertyValue('--x')) || 0;
@@ -250,6 +260,12 @@ No value in this file is a design-system value.
       later[target] = item.dataset.later;
       live.textContent = `Moved to: ${item.dataset.later}`;
       close_menu(() => close_row(open_at.start));
+    } else if (more) {
+      const li = more.closest('.swipe-row');
+      const index = rows_of(current()).indexOf(li);
+      if (open_x() && index === target) { close_row(open_x()); return; }
+      target = index;
+      go('revealed', 'settling', 0);
     } else if (event.target.closest('[data-undo]')) {
       removed.delete(target);
       live.textContent = 'The task is back in the list';
@@ -304,6 +320,7 @@ No value in this file is a design-system value.
       li.querySelector('[data-act="done"] span').textContent = done.has(index) ? 'To do' : 'Done';
       const when = li.querySelector('[data-when]');
       when.textContent = later[index] ? `Later: ${later[index].toLowerCase()}` : when.dataset.when;
+      li.querySelector('[data-more]').setAttribute('aria-expanded', String(Boolean(open_x()) && index === target));
     }));
     document.querySelectorAll('.later-menu, .undo-toast').forEach(el => el.classList.remove('opening', 'closing', 'coming'));
     // The list behind the open menu takes no focus. A touch on it closes the menu.
