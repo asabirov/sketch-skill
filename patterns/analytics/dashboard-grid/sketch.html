@@ -1,13 +1,11 @@
 <!doctype html>
 <!--
-  Best for: a dashboard home where each person chooses which cards to see, their order and their size, and the same layout must hold from a phone to a wide screen.
-  Row opens: no rows. Each card opens its own page.
-  Related: the sketch template list/card-grid is a grid of records that people find by picture, not a dashboard. analytics/balance-card, navigation/action-row, analytics/account-list, analytics/summary-card and analytics/time-chart are cards that this grid holds.
-  The grid keeps one order of cards for all widths. Each card has a size: Small (1 column), Medium (2 columns) or Large (the full row). The grid has 4 columns from 960 px, 2 from 560 px and 1 below it. A size never takes more than the full row.
-  Customize opens the edit mode. In it, each card head keeps one line: a handle to drag and the title. A card with room shows Move earlier, Move later, a size menu and Hide as buttons. A narrow card puts them into one card menu. Add a card opens a catalog of the hidden cards. Reset restores the default. Cancel undoes every change, and Done keeps them.
-  A line below the bar says what the last change did, with Undo. A screen reader hears the same line.
-  The states tablet and phone narrow the page, so the reflow shows at any window width.
-  Transition values, from transitions.json: when the order, a size or the column count changes, each card slides from its old place to its new place in 250 ms, cubic-bezier(0.2, 0, 0, 1). With reduced motion the cards jump.
+  Best for: a dashboard where each person adds, removes and reorders cards across screen widths.
+  Row opens: no rows. The title of a card is a link that opens the detail page of that card.
+  A card has one of four kinds: a line chart with the previous period, a list, a breakdown bar or "No data". The library preview of a card shows the same body.
+  In edit mode, the title line of each card ends with 2 icon buttons: settings and remove. A drag, or Alt and an arrow key on the focused card, changes the order. During a drag, the card lifts with a deeper shadow and a scale of 1.02, and a dashed box marks the place where the card lands. With touch or a pen, the title line is the handle, and the card body scrolls the page. The settings button opens a popover next to it, with no dimmed page. The popover shows each size as a picture, and it holds the filters of a line card. The remove button removes its card at once, with no Undo and no toast. A move, a settings change and a library change show a toast, so no status line takes room above the cards.
+  Add cards shows its first 2 groups at once. Each later group loads when the person scrolls near the end, with kit skeleton bars in the place of its cards.
+  Transition values, from transitions.json: cards move into place with the kit layout motion, 300 ms. The settings popover opens with the kit open motion, 120 ms. A dragged card lifts and drops with the time and the curve of the kit push motion, 120 ms. The loading pulse takes 1000 ms, ease. The sketch holds each library load for 1000 ms.
   No value in this file is a design-system token.
 -->
 <html lang="en">
@@ -16,314 +14,500 @@
 <title>Dashboard grid</title>
 <link rel="stylesheet" href="../../../assets/sketch.css">
 <style>
-  [data-sketch] .cg_frame { max-width: var(--cg-w, 1120px); margin: 0 auto; }
-  [data-sketch] .cg_page { max-width: none; }
-  [data-sketch] .cg_page :is(h1, h2, p) { margin: 0; }
-  [data-sketch] .cg_head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-  [data-sketch] .cg_head > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  [data-sketch] .cg_head > div > span { position: relative; }
-  [data-sketch] .cg_note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 28px; color: var(--sketch-muted); font-size: 14px; }
-  [data-sketch] .cg_note .sketch-button { min-height: 28px; padding: 0 10px; }
-  [data-sketch] .cg_grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 16px; }
-  [data-sketch] .cg_card { position: relative; display: grid; gap: 10px; align-content: start; min-height: 150px; }
-  [data-sketch] .cg_card:has([data-open]), [data-sketch] .cg_card:focus-within { z-index: 2; }
-  [data-sketch] .cg_card { min-width: 0; }
-  /* The head stays on one line. A card with room shows each edit action as a button. A narrow card puts them into one card menu.
-     The card width decides, not the screen width, so a Small card and a Large card on the same screen can differ. */
-  [data-sketch] .cg_card { container-type: inline-size; }
-  [data-sketch] .cg_wide { display: flex; align-items: center; gap: 2px; }
-  [data-sketch] .cg_narrow { display: none; }
-  @container (max-width: 339px) {
-    [data-sketch] .cg_wide { display: none; }
-    [data-sketch] .cg_narrow { display: block; }
-  }
-  [data-sketch] .cg_card_head { display: flex; align-items: center; gap: 6px; }
-  [data-sketch] .cg_card_head h2 { flex: 1; min-width: 0; overflow: hidden; font-size: 15px; text-overflow: ellipsis; white-space: nowrap; }
-  [data-sketch] .cg_card_head > .cg_tools:last-child { margin-left: auto; }
-  [data-sketch] .cg_card_menu hr { margin: 4px 0; border: 0; border-top: 1px solid var(--sketch-muted); opacity: .4; }
-  [data-sketch] .cg_card .sketch-meter { width: 100%; }
-  [data-sketch] .cg_card_head > span { position: relative; }
-  [data-sketch] .cg_tools { display: none; align-items: center; gap: 2px; }
-  [data-sketch] .cg_edit .cg_tools { display: flex; }
-  [data-sketch] .cg_edit .cg_card { border-style: dashed; }
-  [data-sketch] .cg_handle { cursor: grab; touch-action: none; }
-  [data-sketch] .cg_card.cg_drag { z-index: 5; cursor: grabbing; box-shadow: 0 12px 28px color-mix(in srgb, var(--sketch-ink) 22%, transparent); background: var(--sketch-page); }
-  [data-sketch] .cg_card.cg_drag .cg_handle { cursor: grabbing; }
-  /* The dragging state shows a card lifted up and to the left. Up to 1135 px the grid has a small edge, so the card lifts only up and stays in the window. */
-  [data-sketch] .cg_card.cg_lifted { transform: translate(-40px, -96px); }
-  @media (max-width: 1135px) { [data-sketch] .cg_card.cg_lifted { transform: translate(0, -48px); } }
-  [data-sketch] .cg_big { font-size: 26px; font-weight: 600; }
-  [data-sketch] .cg_lines { display: grid; gap: 6px; }
-  [data-sketch] .cg_lines span { display: block; height: 10px; border-radius: 4px; background: var(--sketch-wash); }
-  [data-sketch] .cg_bars { display: flex; align-items: end; gap: 6px; height: 70px; }
-  [data-sketch] .cg_bars i { flex: 1; border: 1px solid var(--sketch-ink); border-radius: 3px 3px 0 0; background: var(--sketch-wash); }
-  [data-sketch] .cg_pulse { animation: cg_pulse 1000ms ease infinite alternate; }
-  @keyframes cg_pulse { to { opacity: .4; } }
-  [data-sketch] .cg_empty { grid-column: 1 / -1; display: grid; justify-items: center; gap: 8px; padding: 32px; border: 1px dashed var(--sketch-muted); border-radius: var(--sketch-wobble); text-align: center; }
-  [data-sketch] .cg_catalog { width: min(320px, 86vw); }
-  [data-sketch] .cg_catalog li { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  [data-sketch] .cg_catalog ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-  [data-sketch] .sketch-menu-item[aria-checked="false"] > :first-child { visibility: hidden; }
-  [data-sketch] .cg_sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  @media (prefers-reduced-motion: reduce) { [data-sketch] .cg_pulse { animation: none; } }
+[data-sketch] .cg_frame {max-width:var(--cg-w,1120px);margin:0 auto}
+[data-sketch] .cg_page {max-width:none}
+[data-sketch] :is(.cg_page,.preview_dialog) :is(h1,h2,h3,p) {margin:0}
+[data-sketch] .cg_settings {width:min(360px,calc(100vw - 16px))}
+[data-sketch] .cg_head {display:flex;align-items:center;justify-content:space-between;gap:16px}
+[data-sketch] .cg_grid {display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:16px}
+[data-sketch] :is(.cg_card,.preview_card) {position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;min-width:0}
+[data-sketch] .cg_card {min-height:180px}
+[data-sketch] .preview_card {padding:16px}
+[data-sketch] .cg_title {display:flex;align-items:center;gap:6px;min-height:28px}
+[data-sketch] .preview_card .cg_title {padding-right:36px}
+[data-sketch] .cg_title a.sketch-link {position:relative;min-width:0;min-height:28px}
+[data-sketch] .cg_title a.sketch-link::after {content:"";position:absolute;inset:-8px;min-width:44px}
+[data-sketch] .cg_title :is(h2,h3) {font-size:16px;line-height:1.35}
+[data-sketch] .cg_body {display:grid;gap:8px;align-content:start;min-width:0}
+[data-sketch] .cg_value {display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}
+[data-sketch] .cg_big {font-size:26px;line-height:1.2;font-weight:600;font-variant-numeric:tabular-nums}
+[data-sketch] :is(.cg_small,.cg_foot) {font-size:12px}
+[data-sketch] .cg_foot {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;min-height:20px}
+[data-sketch] .cg_foot .sketch-link {font-size:12px}
+[data-sketch] .preview_card .cg_foot {min-height:44px}
+[data-sketch] .cg_nodata {display:grid;place-items:center;min-height:96px;height:100%;border:1px dashed var(--sketch-ink);border-radius:var(--sketch-wobble)}
+[data-sketch] .cg_bar {display:flex;gap:8px}
+[data-sketch] .cg_title :is(h2,h3) {min-width:0}
+[data-sketch] .cg_tools {display:flex;margin:-8px -12px -8px auto}
+[data-sketch] .cg_badges {display:flex;flex-wrap:wrap;gap:6px}
+[data-sketch] .cg_legend {margin-bottom:8px;font-weight:600}
+[data-sketch] .cg_sizes {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+[data-sketch] .cg_size.sketch-choice-card {padding:10px 8px}
+[data-sketch] .cg_size > label {flex-direction:column;justify-content:center;gap:6px;width:100%}
+[data-sketch] .cg_size:has(input:focus-visible) {outline:var(--sketch-stroke) solid var(--sketch-ink);outline-offset:3px}
+[data-sketch] .cg_span {display:grid;grid-template-columns:repeat(4,10px);gap:2px}
+[data-sketch] .cg_span i {height:16px;border:1px solid var(--sketch-ink);border-radius:2px}
+[data-sketch] .cg_span .cg_on {background:var(--sketch-ink)}
+[data-sketch] .cg_fields {display:grid;gap:12px}
+[data-sketch] .cg_toast {width:max-content}
+[data-sketch] .cg_toast.cg_sr {width:1px;min-width:0;padding:0}
+@media(min-width:600px){[data-sketch] .cg_fields {grid-template-columns:repeat(2,minmax(0,1fr))}}
+[data-sketch] .cg_edit .cg_card {cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+[data-sketch] .cg_edit .cg_title {position:relative;z-index:0;touch-action:none}
+[data-sketch] .cg_edit .cg_title::before {content:"";position:absolute;z-index:-1;inset:-24px -24px -8px}
+[data-sketch] .cg_edit .cg_card > .sketch-outline {filter:drop-shadow(0 2px 3px color-mix(in srgb,var(--sketch-ink) 12%,transparent))}
+[data-sketch] :is(.cg_card,.preview_card) > .sketch-outline path {fill:var(--sketch-page)}
+[data-sketch] .cg_card {--cg-lift:var(--sketch-motion-push-duration) var(--sketch-motion-push-easing);--cg-lift-shadow:drop-shadow(0 8px 12px color-mix(in srgb,var(--sketch-ink) 24%,transparent))}
+[data-sketch] .cg_card.cg_drag {position:fixed;z-index:5;pointer-events:none}
+[data-sketch] .cg_card.cg_drag > .sketch-outline {filter:var(--cg-lift-shadow)}
+@media(prefers-reduced-motion:no-preference){
+[data-sketch] .cg_edit .cg_card {transition:scale var(--cg-lift)}
+[data-sketch] .cg_edit .cg_card > .sketch-outline {transition:filter var(--cg-lift)}
+[data-sketch] .cg_card.cg_drag {scale:1.02}
+[data-sketch] .cg_card.cg_drop {animation:cg_drop var(--cg-lift)}
+[data-sketch] .cg_card.cg_drop > .sketch-outline {animation:cg_drop_shadow var(--cg-lift)}
+}
+@keyframes cg_drop {from {scale:1.02}}
+@keyframes cg_drop_shadow {from {filter:var(--cg-lift-shadow)}}
+[data-sketch] .cg_dragging :is(.cg_card,.empty_slot) {cursor:grabbing}
+[data-sketch] .cg_slot {border:1px dashed var(--sketch-ink);border-radius:var(--sketch-wobble);background:var(--sketch-wash)}
+[data-sketch] .cg_lines {display:grid;gap:6px}
+[data-sketch] .cg_lines span {display:block;height:10px;border-radius:4px;background:var(--sketch-wash)}
+@media(prefers-reduced-motion:no-preference){[data-sketch] .cg_pulse {animation:cg_pulse 1000ms ease infinite alternate}}
+@keyframes cg_pulse {to {opacity:.4}}
+[data-sketch] .empty_slot {min-height:180px;background:none;color:inherit;font:inherit;cursor:pointer;padding:16px;border:1px dashed var(--sketch-ink);border-radius:var(--sketch-wobble);display:grid;place-items:center}
+[data-sketch] .empty_slot > span {display:inline-flex;align-items:center;gap:8px}
+[data-sketch] .empty_slot:focus-visible {outline:2px solid var(--sketch-ink);outline-offset:4px}
+[data-sketch] .cg_empty {grid-column:1/-1;text-align:center;padding:32px}
+[data-sketch] :is([data-state="error"],[data-state="detail"]) .cg_empty {display:grid;gap:16px;justify-items:center}
+[data-sketch] .preview_dialog {width:min(1120px,94vw);max-width:94vw;height:88dvh;max-height:calc(100dvh - 32px);overflow:hidden}
+[data-sketch] .preview_dialog[open] {display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:16px;align-content:stretch}
+[data-sketch] .library_results {overflow-y:auto;min-height:0;padding:2px;scrollbar-gutter:stable;overscroll-behavior:contain}
+[data-sketch] .library_results > section ~ section {margin-top:24px}
+[data-sketch] .preview_grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+[data-sketch] .sketch-icon-button.library_toggle {position:absolute;top:10px;right:10px;border:var(--sketch-stroke) solid var(--sketch-ink);background:none}
+[data-sketch] .sketch-icon-button.library_toggle::after {inset:calc(50% - 22px)}
+[data-sketch] .sketch-icon-button.library_toggle[aria-pressed="true"] {background:var(--sketch-ink);color:var(--sketch-page)}
+[data-sketch] .library_toggle span {display:grid}
+[data-sketch] :is(.library_toggle[aria-pressed="true"] [data-off],.library_toggle[aria-pressed="false"] [data-on]) {display:none}
+[data-sketch] .sketch-icon-button.library_toggle[aria-pressed="true"]:hover:not(:disabled) {background:color-mix(in srgb,var(--sketch-ink) 84%,transparent)}
+[data-sketch] .library_footer {display:flex;gap:12px}
+[data-sketch] .preview_wait {grid-template-rows:none;align-content:start;gap:16px;min-height:200px}
+[data-sketch] .cg_sr {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:700px){[data-sketch] .preview_grid {grid-template-columns:minmax(0,1fr)}[data-sketch] .preview_dialog {padding:16px}}
 </style>
 <body data-sketch>
 <section data-state="grid"></section>
-<section data-state="edit" data-edit></section>
-<section data-state="size-menu" data-edit data-open-size="chart"></section>
-<section data-state="card-menu" data-edit data-open-card="actions"></section>
-<section data-state="catalog" data-edit data-open-catalog></section>
-<section data-state="dragging" data-edit data-drag="list"></section>
-<section data-state="card-hidden" data-edit data-hide="count"></section>
 <section data-state="tablet" data-width="820"></section>
 <section data-state="phone" data-width="390"></section>
 <section data-state="loading" data-loading></section>
-<section data-state="no-cards" data-edit data-none></section>
+<section data-state="error" data-error></section>
+<section data-state="auto-edit" data-edit></section>
+<section data-state="card-settings" data-edit data-settings="number"></section>
+<section data-state="card-resized" data-edit data-wide="number"></section>
+<section data-state="card-filtered" data-edit data-filtered="number"></section>
+<section data-state="card-removed" data-edit data-removed="progress"></section>
+<section data-state="add-dialog" data-edit data-dialog></section>
+<section data-state="add-loading" data-edit data-dialog data-hold></section>
+<section data-state="card-added" data-edit data-dialog data-added></section>
+<section data-state="auto-done" data-added></section>
+<section data-state="detail" data-detail></section>
 
 <template id="page">
   <div class="cg_frame" data-frame>
     <main class="sketch-main cg_page" data-page>
       <div class="cg_head">
         <h1>Home</h1>
-        <div data-bar></div>
+        <div class="cg_bar" data-bar></div>
       </div>
-      <p class="cg_note" data-note aria-live="polite"></p>
       <div class="cg_grid" data-grid></div>
+      <div class="sketch-popover cg_settings" role="dialog" data-settings-popover hidden></div>
+      <div class="sketch-toast cg_toast" data-toast hidden><span role="status" data-note></span></div>
     </main>
   </div>
 </template>
 
 <script>
-  // General card bodies: the grid is the pattern, not the content of each card.
   const all_cards = {
-    number: {title: 'Key number', body: '<span class="cg_big">12,400</span><span class="sketch-muted">A short note</span>'},
-    actions: {title: 'Actions', body: '<div class="sketch-row"><button class="sketch-button" type="button" data-sketch-toast="Main action (sample)">Main</button><button class="sketch-button secondary" type="button" data-sketch-toast="Second action (sample)">Second</button></div>'},
-    progress: {title: 'Progress', body: '<span class="sketch-meter" role="img" aria-label="60%"><i style="width:60%"></i></span><span class="sketch-muted">60% of the goal</span>'},
-    chart: {title: 'Chart', body: '<div class="cg_bars" aria-hidden="true"><i style="height:40%"></i><i style="height:55%"></i><i style="height:35%"></i><i style="height:80%"></i><i style="height:60%"></i><i style="height:90%"></i></div>'},
-    list: {title: 'List', body: '<div class="cg_lines"><span style="width:90%"></span><span style="width:75%"></span><span style="width:82%"></span></div>'},
-    count: {title: 'Count', body: '<span class="cg_big">3</span><span class="sketch-muted">A short note</span>'},
-    table: {title: 'Table', body: '<div class="cg_lines"><span style="width:100%"></span><span style="width:100%"></span></div>'},
-    note: {title: 'Note', body: '<div class="cg_lines"><span style="width:70%"></span></div>'}
+    number:{title:'Key number', kind:'line', about:'The total of each week.', now:[2,3,3,5,4,7], before:[3,2,4,3,4,4], updated:'17 Dec, 05:00'},
+    actions:{title:'Actions', kind:'list', about:'The open actions by age.', rows:[['Review the plan','2 days'],['Send the report','4 days'],['Close the month','6 days']], updated:'17 Dec, 05:00'},
+    progress:{title:'Progress', kind:'breakdown', about:'The share of each stage.', rows:[['Done','62'],['In progress','24'],['Not started','14']], updated:'17 Dec, 04:00'},
+    chart:{title:'Chart', kind:'line', about:'The new records of each week.', now:[1,2,4,3,3,5], before:[3,3,4,2,4,4], updated:'17 Dec, 05:00'},
+    list:{title:'List', kind:'list', about:'The 3 largest records.', rows:[['North','14'],['West','9'],['South','6']], updated:'16 Dec, 23:00'},
+    count:{title:'Count', kind:'none', about:'The records with an error.', updated:'15 Dec, 01:00'},
+    table:{title:'Table', kind:'list', about:'The 3 latest records.', rows:[['Record 104','16 Dec'],['Record 103','14 Dec'],['Record 102','11 Dec']], updated:'17 Dec, 05:00'},
+    note:{title:'Note', kind:'none', about:'The latest note of the team.', updated:'14 Dec, 01:00'},
+    trend:{title:'Trend', kind:'line', about:'The closed records of each week.', now:[4,4,5,3,6,6], before:[3,4,4,4,5,5], updated:'17 Dec, 05:00'},
+    stages:{title:'Stages', kind:'breakdown', about:'The share of each step.', rows:[['Checked','48'],['Waiting','37'],['Blocked','15']], updated:'17 Dec, 04:00'},
+    queue:{title:'Queue', kind:'list', about:'The 3 oldest records.', rows:[['Record 87','21 days'],['Record 91','18 days'],['Record 95','12 days']], updated:'17 Dec, 05:00'},
+    alerts:{title:'Alerts', kind:'list', about:'The 3 latest alerts.', rows:[['Late report','16 Dec'],['Missing owner','15 Dec'],['Old record','12 Dec']], updated:'17 Dec, 05:00'},
+    owners:{title:'Owners', kind:'list', about:'The open records of each owner.', rows:[['Team A','11'],['Team B','8'],['Team C','5']], updated:'16 Dec, 23:00'},
+    errors:{title:'Errors', kind:'line', about:'The failed records of each week.', now:[3,2,2,1,2,1], before:[2,3,2,2,2,2], updated:'17 Dec, 05:00'},
   };
+  const weeks = ['2 Nov','9 Nov','16 Nov','23 Nov','30 Nov','7 Dec'];
+  const sum = values => values.reduce((a,b)=>a+b,0);
+  const signed = value => (value>0?'+':value<0?'\u2212':'')+Math.abs(value)+'%';
   const start = [['number', 2], ['actions', 1], ['progress', 1], ['chart', 4], ['list', 2], ['count', 2]];
-  const size_name = {1: 'Small', 2: 'Medium', 4: 'Large'};
+  const regions = {'':['All regions',1], north:['North',.5], west:['West',.3], south:['South',.2]};
+  const sizes = [[1,'Small'],[2,'Medium'],[4,'Large']];
+  const plain = {weeks:6, region:'', compare:true};
+  const library = [['Numbers',['number','count','progress','chart']],['Details',['list','table','note','actions']],['Work',['trend','stages','queue']],['Checks',['alerts','owners','errors']]];
+  const first_groups = 2, load_ms = 1000;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function fill(section) {
-    const id = section.dataset.state, ds = section.dataset;
-    section.innerHTML = document.getElementById('page').innerHTML.replaceAll('__s__', id);
+    const ds = section.dataset;
+    if (ds.detail !== undefined) {
+      section.innerHTML='<main class="sketch-main cg_page"><h1>Card details</h1><div class="cg_empty"><p>The detail page of the card opens here.</p><a class="sketch-button secondary" href="#grid">Home</a></div></main>';
+      return;
+    }
+    section.innerHTML = document.getElementById('page').innerHTML;
     const $ = sel => section.querySelector(sel);
-    const grid = $('[data-grid]'), frame = $('[data-frame]'), note = $('[data-note]');
-    const st = {edit: ds.edit !== undefined, cards: start.map(c => [...c]), saved: null, cols: 4, last: null};
-    if (ds.hide) st.cards = st.cards.filter(([k]) => k !== ds.hide);
-    if (ds.none !== undefined) st.cards = [];
-    if (st.edit) st.saved = start.map(c => [...c]);
+    const grid = $('[data-grid]'), frame = $('[data-frame]'), note = $('[data-note]'), toast = $('[data-toast]');
+    const st = {edit: ds.edit !== undefined, cards: start.map(c => [...c]), cols: 4, filters: {}};
+    const settings_popover = $('[data-settings-popover]');
+    settings_popover.id = `cg_settings_${ds.state}`;
+    settings_popover.setAttribute('aria-labelledby', `cg_settings_title_${ds.state}`);
+    // Why: a kit list is a layer of its own and closes the open popover, so a select in the popover opens the list of the browser.
+    settings_popover.addEventListener('mousedown',event=>{if(event.target.closest('select')) event.stopPropagation();});
+    // Why: Escape on an open list closes only that list.
+    const list_open=select=>CSS.supports('selector(:open)')&&select.matches(':open');
+    settings_popover.addEventListener('keydown',event=>{
+      const select=event.target.closest('select');
+      if(select&&(event.key!=='Escape'||list_open(select))) event.stopPropagation();
+    });
+    let settings_key=null, settings_shown=false;
+    new MutationObserver(()=>{
+      const shown=!settings_popover.hidden;
+      if(shown&&!settings_shown) {
+        sketch.motion(settings_popover,'open');
+        settings_popover.querySelector('input:checked').focus();
+      }
+      settings_shown=shown;
+    }).observe(settings_popover,{attributes:true,attributeFilter:['hidden']});
+    if (ds.added !== undefined) st.cards.push(['table', 1]);
+    if(ds.wide) st.cards.find(([key])=>key===ds.wide)[1]=4;
+    if(ds.filtered) st.filters[ds.filtered]={weeks:4, region:'north', compare:true};
+    const filters_of = key => st.filters[key] || plain;
 
-    // The column count comes from the width of the grid, not of the window, so the grid also fits a narrow column.
     const cols_for = w => w >= 960 ? 4 : w >= 560 ? 2 : 1;
 
-    // Slide each card from its old place to its new place (first, last, invert, play).
+    let ready = false;
     function flip(change) {
       const before = new Map([...grid.children].map(el => [el.dataset.key, el.getBoundingClientRect()]));
       change();
-      if (reduce) return;
+      if (reduce || !ready) return;
       grid.querySelectorAll('[data-key]').forEach(el => {
         const a = before.get(el.dataset.key);
         if (!a || el.classList.contains('cg_drag')) return;
         const b = el.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top;
         if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
-        el.animate([{transform: `translate(${dx}px, ${dy}px)`}, {transform: 'none'}], {duration: 250, easing: 'cubic-bezier(0.2, 0, 0, 1)'});
+        sketch.motion(el, 'layout');
       });
     }
 
-    function say(text, undo) {
-      note.innerHTML = text ? `<span>${text}</span>` : '';
-      if (undo) {
-        note.insertAdjacentHTML('beforeend', '<button class="sketch-button secondary" type="button" data-undo>Undo</button>');
-        note.querySelector('[data-undo]').addEventListener('click', () => {
-          const before = new Set(st.cards.map(([k]) => k));
-          flip(() => { st.cards = undo; draw(); });
-          say('The change is undone.');
-          // Undo removes its own button, so the focus goes to the card that comes back, or else to Add a card.
-          const back = st.cards.find(([k]) => !before.has(k));
-          focus_card(back && back[0]);
-        });
-      }
+    const add_html = '<i data-icon="plus"></i><span class="cg_sr">Add</span>Card';
+    let toast_timer;
+    function say(text, saved=false, quiet=false) {
+      clearTimeout(toast_timer);
+      note.textContent=text+(saved?' Saved (sample).':'');
+      toast.hidden=!text;
+      // Why: a quiet message has no toast, but a screen reader still announces it.
+      toast.classList.toggle('cg_sr',quiet);
+      if(!text) return;
+      const end=()=>{
+        if(toast.matches(':hover,:focus-within')) toast_timer=setTimeout(end,1000);
+        else toast.hidden=true;
+      };
+      toast_timer=setTimeout(end,4000);
     }
 
     function draw_bar() {
-      const bar = $('[data-bar]');
-      const hidden = Object.keys(all_cards).filter(k => !st.cards.some(([c]) => c === k));
-      bar.innerHTML = st.edit ? `
-        <span><button class="sketch-button secondary" type="button" data-sketch-popover="catalog_${id}"><i data-icon="plus"></i>Add a card</button>
-          <div class="sketch-popover cg_catalog sketch-stack" id="catalog_${id}" role="dialog" aria-label="Add a card">
-            <b>Cards you can add</b>
-            ${hidden.length ? `<ul>${hidden.map(k => `<li><span>${all_cards[k].title}</span><button class="sketch-button secondary" type="button" data-add="${k}">Add</button></li>`).join('')}</ul>` : '<p class="sketch-muted">Every card is on Home.</p>'}
-          </div></span>
-        <button class="sketch-button secondary" type="button" data-reset>Reset</button>
-        <button class="sketch-button secondary" type="button" data-cancel>Cancel</button>
-        <button class="sketch-button" type="button" data-done>Done</button>`
-        : '<button class="sketch-button secondary" type="button" data-customize><i data-icon="edit"></i>Customize</button>';
-      // The bar is written again, so each bar button gives the focus to the same button, or else to the first button of the new bar.
-      const focus_bar = sel => ($(`[data-bar] ${sel}`) || $('[data-bar] button'))?.focus();
-      bar.querySelector('[data-customize]')?.addEventListener('click', () => { st.edit = true; st.saved = st.cards.map(c => [...c]); draw(); say('Drag a card by its handle, or use the arrows or the card menu. One layout serves every width.'); focus_bar('[data-customize]'); });
-      bar.querySelector('[data-done]')?.addEventListener('click', () => { st.edit = false; draw(); say('Home is saved.'); focus_bar('[data-done]'); });
-      bar.querySelector('[data-cancel]')?.addEventListener('click', () => { st.edit = false; flip(() => { st.cards = st.saved; draw(); }); say('No change was saved.'); focus_bar('[data-cancel]'); });
-      bar.querySelector('[data-reset]')?.addEventListener('click', () => { const undo = st.cards.map(c => [...c]); flip(() => { st.cards = start.map(c => [...c]); draw(); }); say('Home has the first layout again.', undo); focus_bar('[data-reset]'); });
-      bar.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => {
-        const undo = st.cards.map(c => [...c]);
-        flip(() => { st.cards.push([b.dataset.add, 1]); draw(); });
-        say(`${all_cards[b.dataset.add].title} is added at the end, Small.`, undo);
-        focus_card(b.dataset.add);
-      }));
+      const bar=$('[data-bar]');
+      if (ds.loading !== undefined) {
+        bar.innerHTML='<button class="sketch-button secondary" type="button" data-loaded>Loaded</button>';
+        bar.querySelector('[data-loaded]').addEventListener('click',()=>{location.hash='grid';});
+        return;
+      }
+      if (ds.error !== undefined) { bar.innerHTML=''; return; }
+      bar.innerHTML=st.edit?`<button class="sketch-button secondary" type="button" data-add>${add_html}</button><button class="sketch-button" type="button" data-done>Done</button>`:'<button class="sketch-button secondary" type="button" data-customize>Customize</button>';
+      bar.querySelector('[data-customize]')?.addEventListener('click',()=>{
+        st.edit=true;hinted=false;touch_hinted=false;draw();say('');bar.querySelector('[data-done]').focus();
+      });
+      bar.querySelector('[data-add]')?.addEventListener('click',event=>open_catalog(event.currentTarget));
+      bar.querySelector('[data-done]')?.addEventListener('click',()=>{
+        st.edit=false;draw();say('');bar.querySelector('button').focus();
+      });
     }
 
-    function card_html([key, size], i) {
-      const c = all_cards[key], n = st.cards.length, span = Math.min(size, st.cols);
-      return `<section class="sketch-panel sketch-frame cg_card" data-key="${key}" style="grid-column: span ${span}" aria-label="${c.title}, ${size_name[size]}, place ${i + 1} of ${n}">
-        <div class="cg_card_head">
-          <span class="cg_tools"><button class="sketch-icon-button cg_handle" type="button" aria-label="Drag ${c.title}" data-handle><i data-icon="menu"></i></button></span>
-          <h2>${c.title}</h2>
-          <span class="cg_tools"><span class="cg_wide">
-            <button class="sketch-icon-button" type="button" aria-label="Move ${c.title} earlier" data-move="-1" ${i === 0 ? 'disabled' : ''}><i data-icon="chevron-left"></i></button>
-            <button class="sketch-icon-button" type="button" aria-label="Move ${c.title} later" data-move="1" ${i === n - 1 ? 'disabled' : ''}><i data-icon="chevron-right"></i></button>
-            <span style="position: relative"><button class="sketch-icon-button" type="button" aria-label="Size of ${c.title}" data-sketch-popover="size_${key}_${id}"><i data-icon="sliders"></i></button>
-              <div class="sketch-menu" id="size_${key}_${id}" role="menu" aria-label="Size of ${c.title}">
-                ${[1, 2, 4].map(s => `<button class="sketch-menu-item" type="button" role="menuitemradio" aria-checked="${s === size}" data-size="${s}"><i data-icon="check"></i>${size_name[s]}</button>`).join('')}
-              </div></span>
-            <button class="sketch-icon-button" type="button" aria-label="Hide ${c.title}" data-hide><i data-icon="eye"></i></button>
-          </span><span class="cg_narrow"><button class="sketch-icon-button" type="button" aria-label="Edit ${c.title}" data-sketch-popover="card_${key}_${id}"><i data-icon="more"></i></button>
-            <div class="sketch-menu cg_card_menu" id="card_${key}_${id}" role="menu" aria-label="Edit ${c.title}">
-              <button class="sketch-menu-item" type="button" role="menuitem" data-move="-1" ${i === 0 ? 'disabled' : ''}><i data-icon="chevron-left"></i>Move earlier</button>
-              <button class="sketch-menu-item" type="button" role="menuitem" data-move="1" ${i === n - 1 ? 'disabled' : ''}><i data-icon="chevron-right"></i>Move later</button>
-              <hr>
-              ${[1, 2, 4].map(s => `<button class="sketch-menu-item" type="button" role="menuitemradio" aria-checked="${s === size}" data-size="${s}"><i data-icon="check"></i>${size_name[s]}</button>`).join('')}
-              <hr>
-              <button class="sketch-menu-item" type="button" role="menuitem" data-hide><i data-icon="eye"></i>Hide</button>
-            </div></span></span>
+    function title_html(key, tag, place, link=false, tools='') {
+      const {title,about}=all_cards[key], id=`about_${ds.state}_${place}_${key}`;
+      return `<div class="cg_title"><${tag}>${link?`<a class="sketch-link inherit" href="#detail">${title}</a>`:title}</${tag}><span class="sketch-tooltip-anchor"><button type="button" class="sketch-info-button" aria-label="About ${title}" aria-describedby="${id}"><i data-icon="info"></i></button><span class="sketch-tooltip below" id="${id}" role="tooltip">${about}</span></span>${tools}</div>`;
+    }
+    function rows_html(rows) {
+      return `<dl class="sketch-facts">${rows.map(([name,value])=>`<dt>${name}</dt><dd>${value}</dd>`).join('')}</dl>`;
+    }
+    function line_html(card, {weeks:count, region, compare}) {
+      const [region_name, share]=regions[region], part=values=>values.slice(-count).map(v=>Math.round(v*share));
+      const title=card.title, now=part(card.now), before=part(card.before), dates=weeks.slice(-count).map((week,i)=>i===0||i===count-1?`${week} 2026`:week);
+      const top=Math.max(...now,...before), at=v=>Math.round(v/top*90);
+      const points=values=>values.map((v,i)=>`${i*10+5},${100-at(v)}`).join(' ');
+      const total=sum(now), earlier=sum(before), change=signed(Math.round((total-earlier)/earlier*100));
+      const badges=[region&&region_name, count!==plain.weeks&&`${count} weeks`].filter(Boolean);
+      return `${badges.length?`<p class="cg_badges">${badges.map(badge=>`<span class="sketch-badge soft">${badge}</span>`).join('')}</p>`:''}
+        <p class="cg_value"><strong class="cg_big">${total}</strong>${compare?`<span>${change}</span>`:''}</p>${compare?`<p class="cg_small sketch-muted">${earlier} previous period</p>`:''}
+        <div class="sketch-chart" style="--n:${count}" role="img" aria-label="${title} for ${count} weeks. Current: ${now.join(', ')}.${compare?` Previous period: ${before.join(', ')}.`:''}">
+          <div class="sketch-plot line" style="--h:64px"><svg class="sketch-line" viewBox="0 0 ${count*10} 100" preserveAspectRatio="none" aria-hidden="true">${compare?`<polyline class="compare" points="${points(before)}"></polyline>`:''}<polyline points="${points(now)}"></polyline></svg>${now.map(v=>`<div><i style="--v:${at(v)}%"></i></div>`).join('')}</div>
+          <ul class="sketch-periods ends" style="--n:${count}">${dates.map((week,i)=>`<li>${i===0||i===count-1?week:''}</li>`).join('')}</ul>
         </div>
-        ${ds.loading !== undefined ? '<div class="cg_lines cg_pulse"><span style="width:80%;height:22px"></span><span style="width:60%"></span><span style="width:70%"></span></div>' : c.body}
-      </section>`;
+        ${compare?'<ul class="sketch-key"><li><i class="line"></i>Current</li><li><i class="line compare"></i>Previous period</li></ul>':''}
+        <table class="sketch-chart-data"><caption>${title} by week</caption><thead><tr><th scope="col">Week</th><th scope="col">Current</th>${compare?'<th scope="col">Previous period</th>':''}</tr></thead><tbody>${dates.map((week,i)=>`<tr><th scope="row">${week}</th><td>${now[i]}</td>${compare?`<td>${before[i]}</td>`:''}</tr>`).join('')}</tbody></table>`;
+    }
+    function body_html(key, filters=plain) {
+      const card=all_cards[key];
+      if(card.kind==='line') return line_html(card, filters);
+      if(card.kind==='list') return rows_html(card.rows);
+      if(card.kind==='breakdown') return `<div class="sketch-meter" role="img" aria-label="${card.rows[0][0]}: ${card.rows[0][1]} of 100"><i style="width:${card.rows[0][1]}%"></i></div>${rows_html(card.rows)}`;
+      return '<p class="cg_nodata">No data</p>';
+    }
+    const updated_html = key => `<span class="sketch-muted">Updated ${all_cards[key].updated}</span>`;
+    function open_catalog(opener) {
+      let dialog=section.querySelector('.preview_dialog');
+      if(dialog) dialog.remove();
+      let pending=st.cards.map(c=>[...c]);
+      dialog=document.createElement('dialog');
+      dialog.className='sketch-dialog preview_dialog';
+
+      dialog.setAttribute('aria-label','Add cards');
+      dialog.innerHTML=`<div class="cg_head"><h2>Add cards</h2><button class="sketch-icon-button" data-close aria-label="Close library"><i data-icon="close"></i></button></div><div class="library_results" data-results></div><footer class="library_footer"><span class="cg_sr" data-selection role="status"></span><button class="sketch-button" data-apply>Apply</button><button class="sketch-button secondary" data-close>Cancel</button></footer>`;
+      section.append(dialog);
+      const results=dialog.querySelector('[data-results]'), status=dialog.querySelector('[data-selection]');
+      const wait_html=(keys,at)=>`<section class="sketch-stack cg_pulse" data-wait="${at}" aria-hidden="true" hidden><h3><span class="sketch-skeleton"></span></h3><div class="preview_grid">${keys.map(()=>'<div class="sketch-panel sketch-frame preview_card preview_wait"><span class="sketch-skeleton"></span><span class="sketch-skeleton wide"></span><span class="sketch-skeleton wide"></span><span class="sketch-skeleton"></span></div>').join('')}</div></section>`;
+      results.innerHTML=library.map(([name,keys],at)=>`${at<first_groups?'':wait_html(keys,at)}<section class="sketch-stack" data-group="${at}" ${at<first_groups?'':'hidden'}><h3>${name}</h3><div class="preview_grid">${keys.map(k=>{
+        const added=pending.some(([key])=>key===k);
+        return `<article class="sketch-panel sketch-frame preview_card">${title_html(k,'h3','library')}<button type="button" class="sketch-icon-button soft library_toggle" data-pick="${k}" aria-label="${added?'Remove':'Add'} ${all_cards[k].title}" aria-pressed="${added}"><span data-on><i data-icon="check"></i></span><span data-off><i data-icon="plus"></i></span></button><div class="cg_body">${body_html(k)}</div><div class="cg_foot">${updated_html(k)}${all_cards[k].kind==='none'?'':`<a class="sketch-link" href="#detail" aria-label="More details of ${all_cards[k].title}">More details</a>`}</div></article>`;
+      }).join('')}</div></section>`).join('')+'<div data-end></div>';
+      let loaded=first_groups, busy=false;
+      const end=results.querySelector('[data-end]');
+      const watcher=new IntersectionObserver(([entry])=>{if(entry.isIntersecting) load();},{root:results,rootMargin:'0px 0px 160px 0px'});
+      function load() {
+        if(busy || loaded>=library.length) return;
+        busy=true;
+        const wait=results.querySelector(`[data-wait="${loaded}"]`);
+        wait.hidden=false;results.setAttribute('aria-busy','true');status.textContent='More cards load.';
+        if(ds.hold!==undefined) return;
+        setTimeout(()=>{
+          wait.hidden=true;results.querySelector(`[data-group="${loaded}"]`).hidden=false;
+          status.textContent=`${library[loaded][1].length} more cards loaded.`;
+          loaded++;busy=false;results.removeAttribute('aria-busy');
+          watcher.unobserve(end);
+          if(loaded<library.length) watcher.observe(end);
+        },load_ms);
+      }
+      dialog.querySelectorAll('[data-pick]').forEach(button=>button.addEventListener('click',()=>{
+        const key=button.dataset.pick,index=pending.findIndex(([k])=>k===key);
+        if(index<0) pending.push([key,1]);else pending.splice(index,1);
+        const added=index<0;
+        button.setAttribute('aria-pressed',String(added));
+        button.setAttribute('aria-label',`${added?'Remove':'Add'} ${all_cards[key].title}`);
+        status.textContent=`${pending.length} cards selected`;
+      }));
+      dialog.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>dialog.close()));
+      dialog.querySelector('[data-apply]').addEventListener('click',()=>{
+        dialog.close();
+        flip(()=>{st.cards=pending;draw_cards();});say('Card selection applied.',true);
+      });
+      dialog.addEventListener('close',()=>{ watcher.disconnect(); if(!dialog.open) {  (opener?.isConnected?opener:$('[data-add]'))?.focus(); } });
+      if(window.initSketch) initSketch();
+      dialog.showModal();dialog.querySelector('[data-pick]').focus();
+      if(ds.hold!==undefined) {load();const wait=results.querySelector('[data-wait]:not([hidden])');results.scrollTop+=wait.getBoundingClientRect().top-results.getBoundingClientRect().top-results.clientHeight/3;}
+      else watcher.observe(end);
+    }
+    section.openLibrary=()=>open_catalog();
+
+    function card_html([key,size],i) {
+      const title=all_cards[key].title, span=Math.min(size,st.cols);
+      const loading=ds.loading!==undefined;
+      const body=loading?'<div class="cg_lines cg_pulse"><span style="width:80%;height:22px"></span><span style="width:60%"></span><span style="width:70%"></span></div>':body_html(key, filters_of(key));
+      const tools=st.edit?`<div class="cg_tools"><button type="button" class="sketch-icon-button quiet" aria-label="Settings for ${title}" data-sketch-popover="${settings_popover.id}" data-settings-button><i data-icon="sliders"></i></button><button type="button" class="sketch-icon-button quiet" aria-label="Remove ${title}" data-remove><i data-icon="close"></i></button></div>`:'';
+      const link=!st.edit&&!loading&&all_cards[key].kind!=='none';
+      return `<section class="sketch-panel sketch-frame cg_card" data-key="${key}" style="grid-column:span ${span}" ${st.edit?'tabindex="0" role="group" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"':''} aria-label="${title}, place ${i+1} of ${st.cards.length}">${title_html(key,'h2','grid',link,tools)}<div class="cg_body">${body}</div>${loading?'':`<p class="cg_foot">${updated_html(key)}</p>`}</section>`;
     }
 
     function draw_cards() {
       grid.style.setProperty('--cols', st.cols);
+      if (ds.error !== undefined) {
+        grid.innerHTML='<div class="cg_empty"><p role="alert">Home could not load the cards.</p><button class="sketch-button secondary" type="button" data-retry>Try again</button></div>';
+        grid.querySelector('[data-retry]').addEventListener('click',()=>{location.hash='loading';});
+        return;
+      }
       grid.innerHTML = st.cards.length ? st.cards.map(card_html).join('')
-        : `<div class="cg_empty"><p>No cards on Home.</p><p class="sketch-muted">Add a card to see it here.</p></div>`;
-      grid.querySelectorAll('[data-key]').forEach((el, i) => wire(el, i));
+        : `<div class="cg_empty"><p>No cards on Home.</p><p>Customize to add cards.</p></div>`;
+      if(st.edit) {
+        if(!st.cards.length) grid.innerHTML='';
+        const add=document.createElement('button');
+        add.type='button';add.className='empty_slot';add.dataset.library='';add.innerHTML=`<span>${add_html}</span>`;
+        add.addEventListener('click',()=>open_catalog(add));
+        grid.append(add);
+      }
+      grid.querySelectorAll('[data-key]').forEach(el => {if(st.edit) wire(el);});
       if (window.initSketch) initSketch();
     }
 
-    // The focus goes to the Hide control of a card that stays: its button, or its card menu button in a narrow card. Without a card, it goes to Add a card.
-    function focus_card(key) {
-      const card = key && grid.querySelector(`[data-key="${key}"]`);
-      const wide = card && card.querySelector('.cg_wide [data-hide]');
-      const target = wide && wide.offsetParent ? wide : card ? card.querySelector('.cg_narrow [data-sketch-popover]') : $('[data-bar] [data-sketch-popover^="catalog_"]');
-      target?.focus();
+    // Why: a new column count changes only the span of each card, so the cards, an open dialog and the open popover stay.
+    function fit_cols() {
+      grid.style.setProperty('--cols', st.cols);
+      st.cards.forEach(([key,size])=>{
+        const el=grid.querySelector(`[data-key="${key}"]`);
+        if(el) el.style.gridColumn=`span ${Math.min(size,st.cols)}`;
+      });
+      // Why: the kit places the open popover again on a resize event, and the settings button moved after that event.
+      if(!settings_popover.hidden) dispatchEvent(new Event('resize'));
     }
 
     function draw() { $('[data-page]').classList.toggle('cg_edit', st.edit); draw_bar(); draw_cards(); }
 
     function move(from, to) {
       if (to < 0 || to >= st.cards.length || to === from) return;
-      const undo = st.cards.map(c => [...c]), [card] = st.cards.splice(from, 1);
+      const [card] = st.cards.splice(from, 1);
       st.cards.splice(to, 0, card);
-      return undo;
     }
 
-    function wire(el, i) {
-      const key = el.dataset.key, title = all_cards[key].title;
-      el.querySelectorAll('[data-move]').forEach(b => b.addEventListener('click', () => {
-        let undo;
-        flip(() => { undo = move(i, i + Number(b.dataset.move)); draw_cards(); });
-        say(`${title} is now in place ${i + Number(b.dataset.move) + 1} of ${st.cards.length}.`, undo);
-        // The focus returns to the same control of the moved card: its arrow button, or its card menu button in a narrow card.
-        // At the first or last place that arrow is disabled, so the focus goes to the other arrow.
-        const card = grid.querySelector(`[data-key="${key}"]`);
-        const arrow = card.querySelector(`.cg_wide [data-move="${b.dataset.move}"]:not(:disabled)`) || card.querySelector('.cg_wide [data-move]:not(:disabled)');
-        if (arrow && arrow.offsetParent) arrow.focus(); else card.querySelector('.cg_narrow [data-sketch-popover]')?.focus();
-      }));
-      el.querySelectorAll('[data-size]').forEach(b => b.addEventListener('click', () => {
-        const undo = st.cards.map(c => [...c]);
-        flip(() => { st.cards[i][1] = Number(b.dataset.size); draw_cards(); });
-        say(`${title} is now ${size_name[b.dataset.size]}.`, undo);
-        // The focus returns to the button that opened the size choice: the size button, or the card menu button in a narrow card.
-        const size_button = grid.querySelector(`[data-key="${key}"] .cg_wide [data-sketch-popover^="size_"]`);
-        if (size_button && size_button.offsetParent) size_button.focus(); else grid.querySelector(`[data-key="${key}"] .cg_narrow [data-sketch-popover]`)?.focus();
-      }));
-      el.querySelectorAll('[data-hide]').forEach(b => b.addEventListener('click', () => {
-        const undo = st.cards.map(c => [...c]);
-        flip(() => { st.cards.splice(i, 1); draw(); });
-        say(`${title} is hidden. Add it again from Add a card.`, undo);
-        // The card is gone, so the focus goes to Undo.
-        note.querySelector('[data-undo]').focus();
-      }));
-      // A drag lifts the card under the pointer. The other cards slide out of its way. On release it slides into its new place.
-      el.querySelector('[data-handle]').addEventListener('pointerdown', e => {
-        e.preventDefault();
-        // The card moves in the page during the drag, which ends a pointer capture, so the document follows the pointer.
-        const undo = st.cards.map(c => [...c]);
-        const card = el;
-        card.classList.add('cg_drag');
-        const x0 = e.clientX, y0 = e.clientY, home = card.getBoundingClientRect();
-        let last_over = null;
-        const place = (ev) => {
-          card.style.transform = 'none';
-          const now = card.getBoundingClientRect();
-          // The card stays inside the window across, so the page does not scroll sideways.
-          const left = Math.min(Math.max(home.left + ev.clientX - x0, 0), Math.max(0, document.documentElement.clientWidth - home.width));
-          card.style.transform = `translate(${left - now.left}px, ${ev.clientY - y0 + home.top - now.top}px)`;
-        };
-        // Near the top or the bottom edge, the page scrolls, so a card can reach a place that is off screen.
-        let last_ev = e, edge_frame = 0;
-        const edge = () => {
-          const y = last_ev.clientY, step = y < 48 ? -12 : y > innerHeight - 48 ? 12 : 0;
-          if (step) { scrollBy(0, step); on_move(last_ev); }
-          edge_frame = requestAnimationFrame(edge);
-        };
-        edge_frame = requestAnimationFrame(edge);
-        const on_move = ev => {
-          last_ev = ev;
-          place(ev);
-          const over = [...grid.querySelectorAll('[data-key]')].find(o => {
-            if (o === card) return false;
-            const r = o.getBoundingClientRect();
-            return ev.clientX > r.left && ev.clientX < r.right && ev.clientY > r.top && ev.clientY < r.bottom;
-          });
-          // One swap for each card that the pointer enters, so 2 cards do not swap back and forth.
-          if (over === last_over) return;
-          last_over = over;
-          if (!over) return;
-          const from = st.cards.findIndex(([k]) => k === key), to = st.cards.findIndex(([k]) => k === over.dataset.key);
-          flip(() => { move(from, to); if (to > from) over.after(card); else over.before(card); });
-          place(ev);
-        };
-        const on_up = () => {
-          cancelAnimationFrame(edge_frame);
-          document.removeEventListener('pointermove', on_move);
-          document.removeEventListener('pointerup', on_up);
-          document.removeEventListener('pointercancel', on_up);
-          const from = card.getBoundingClientRect();
-          card.style.transform = '';
-          card.classList.remove('cg_drag');
-          const to = card.getBoundingClientRect();
-          if (!reduce) card.animate([{transform: `translate(${from.left - to.left}px, ${from.top - to.top}px)`}, {transform: 'none'}], {duration: 250, easing: 'cubic-bezier(0.2, 0, 0, 1)'});
-          const n = st.cards.findIndex(([k]) => k === key);
+    function open_settings(key) {
+      const card=st.cards.find(([k])=>k===key), title=all_cards[key].title, filters=filters_of(key), line=all_cards[key].kind==='line';
+      const name=`cg_size_${ds.state}`;
+      // Why: a click on the button of the open popover closes it, so the popover keeps its content for that click.
+      if(!settings_popover.hidden&&settings_key===key) return;
+      settings_key=key;settings_shown=false;
+      settings_popover.innerHTML=`<h2 id="cg_settings_title_${ds.state}">${title}<span class="cg_sr"> settings</span></h2>
+        <fieldset><legend class="cg_legend">Size</legend><div class="cg_sizes">${sizes.map(([value,label])=>`<div class="sketch-choice-card cg_size"><label><input class="cg_sr" type="radio" name="${name}" value="${value}" ${card[1]===value?'checked':''}><span class="cg_span" aria-hidden="true">${[0,1,2,3].map(cell=>`<i${cell<value?' class="cg_on"':''}></i>`).join('')}</span>${label}</label></div>`).join('')}</div></fieldset>
+        ${line?`<div class="cg_fields"><label class="sketch-field">Period<select class="sketch-input" data-weeks>${[4,6].map(count=>`<option value="${count}" ${filters.weeks===count?'selected':''}>${count} weeks</option>`).join('')}</select></label><label class="sketch-field">Region<select class="sketch-input" data-region>${Object.entries(regions).map(([value,[label]])=>`<option value="${value}" ${filters.region===value?'selected':''}>${label}</option>`).join('')}</select></label></div>
+        <label class="sketch-switch"><input type="checkbox" role="switch" data-compare ${filters.compare?'checked':''}>Previous period</label>`:''}
+        <div class="sketch-row"><button class="sketch-button" type="button" data-apply>Apply</button><button class="sketch-button secondary" type="button" data-sketch-close>Cancel</button></div>`;
+      settings_popover.querySelector('[data-apply]').addEventListener('click',()=>{
+        const pick=sel=>settings_popover.querySelector(sel);
+        flip(()=>{
+          card[1]=Number(pick('input[type="radio"]:checked').value);
+          if(line) st.filters[key]={weeks:Number(pick('[data-weeks]').value), region:pick('[data-region]').value, compare:pick('[data-compare]').checked};
           draw_cards();
-          if (JSON.stringify(undo) !== JSON.stringify(st.cards)) say(`${title} is now in place ${n + 1} of ${st.cards.length}.`, undo);
+        });
+        say(`${title} updated.`,true);
+        grid.querySelector(`[data-key="${key}"] [data-settings-button]`).focus();
+      });
+      if(window.initSketch) initSketch();
+    }
+    function remove_card(key, focus=true) {
+      const index=st.cards.findIndex(([k])=>k===key), title=all_cards[key].title;
+      flip(()=>{st.cards=st.cards.filter(([k])=>k!==key);draw_cards();});
+      if(!focus) return;
+      say(`${title} removed.`,true,true);
+      (grid.querySelector(`[data-key="${st.cards[Math.min(index,st.cards.length-1)]?.[0]}"] [data-remove]`)||$('[data-add]')).focus();
+    }
+    const move_hint='Alt + \u2191 or Alt + \u2193 moves this card.', touch_hint='Drag the title line to move a card.', drag_start=6;
+    let moved=false, hinted=false, touch_hinted=false;
+    section.openSettings=()=>grid.querySelector(`[data-key="${ds.settings}"] [data-settings-button]`).click();
+    function wire(el) {
+      const key=el.dataset.key,title=all_cards[key].title;
+      const step=by=>{
+        const from=st.cards.findIndex(([k])=>k===key), to=from+by;
+        if(to<0 || to>=st.cards.length){say('This card is already at the edge.');return;}
+        flip(()=>{move(from,to);draw_cards();});say(`${title} is now in place ${to+1} of ${st.cards.length}.`,true);
+        moved=true;grid.querySelector(`[data-key="${key}"]`).focus();moved=false;
+      };
+      el.querySelector('[data-settings-button]').addEventListener('click',()=>open_settings(key));
+      el.querySelector('[data-remove]').addEventListener('click',()=>remove_card(key));
+      el.addEventListener('focus',()=>{if(!moved&&!hinted&&el.matches(':focus-visible')) {hinted=true;say(move_hint);}});
+      el.addEventListener('keydown',event=>{
+        if(event.target!==el || !event.altKey || !['ArrowUp','ArrowDown'].includes(event.key)) return;
+        event.preventDefault();step(event.key==='ArrowUp'?-1:1);
+      });
+      // Why: a browser that does not apply touch-action none to this touch must not scroll the page during a drag.
+      el.querySelector('.cg_title').addEventListener('touchmove',event=>{if(event.cancelable) event.preventDefault();},{passive:false});
+      el.addEventListener('pointerdown', e => {
+        if(e.button || e.target.closest('button,a')) return;
+        // Why: the body of a card must scroll the page on a touch screen, so only the title line has touch-action none.
+        if(e.pointerType!=='mouse' && !e.target.closest('.cg_title')) {
+          if(!touch_hinted) {touch_hinted=true;say(touch_hint);}
+          return;
+        }
+        const before=st.cards.map(c=>[...c]), card=el, id=e.pointerId, x0=e.clientX, y0=e.clientY;
+        let slot=null, home=null, last_over=null, last_ev=e, edge_frame=0;
+        const under=ev=>[...grid.querySelectorAll('[data-key]')].find(o=>{
+          if(o===card) return false;
+          const r=o.getBoundingClientRect();
+          return ev.clientX>r.left && ev.clientX<r.right && ev.clientY>r.top && ev.clientY<r.bottom;
+        });
+        const lift=()=>{
+          card.sketchMotion?.cancel();
+          home=card.getBoundingClientRect();
+          slot=document.createElement('div');
+          slot.className='cg_slot';slot.dataset.slot='';
+          slot.style.gridColumn=card.style.gridColumn;slot.style.height=`${home.height}px`;
+          card.before(slot);
+          Object.assign(card.style,{left:`${home.left}px`,top:`${home.top}px`,width:`${home.width}px`,height:`${home.height}px`});
+          card.classList.add('cg_drag');grid.classList.add('cg_dragging');
+          // Why: with the capture, the drag goes on when the pointer leaves the frame of the page.
+          try {grid.setPointerCapture(id);} catch {}
+          document.addEventListener('keydown',on_key,true);
+          edge_frame=requestAnimationFrame(edge);
         };
-        document.addEventListener('pointermove', on_move);
-        document.addEventListener('pointerup', on_up);
-        document.addEventListener('pointercancel', on_up);
+        const place=ev=>{
+          const left=Math.min(Math.max(home.left+ev.clientX-x0,0),Math.max(0,document.documentElement.clientWidth-home.width));
+          card.style.transform=`translate(${left-home.left}px, ${ev.clientY-y0}px)`;
+        };
+        const land=ev=>{
+          const over=under(ev);
+          if(over===last_over) return;
+          last_over=over;
+          if(!over) return;
+          const from=st.cards.findIndex(([k])=>k===key), to=st.cards.findIndex(([k])=>k===over.dataset.key);
+          flip(()=>{move(from,to);if(to>from) over.after(slot);else over.before(slot);});
+          // Why: a card that came below the pointer must not take the place back at the next move.
+          last_over=under(ev)||null;
+        };
+        const edge=()=>{
+          const y=last_ev.clientY, step=y<48?-12:y>innerHeight-48?12:0;
+          if(step) {scrollBy(0,step);land(last_ev);}
+          edge_frame=requestAnimationFrame(edge);
+        };
+        const on_move=ev=>{
+          if(ev.pointerId!==id) return;
+          if(!slot) {
+            if(Math.hypot(ev.clientX-x0,ev.clientY-y0)<drag_start) return;
+            lift();
+          }
+          last_ev=ev;place(ev);land(ev);
+        };
+        const end=back=>{
+          document.removeEventListener('pointermove',on_move);
+          document.removeEventListener('pointerup',on_up);
+          document.removeEventListener('pointercancel',on_up);
+          document.removeEventListener('keydown',on_key,true);
+          if(!slot) return;
+          cancelAnimationFrame(edge_frame);
+          grid.classList.remove('cg_dragging');
+          if(back) st.cards=before;
+          const n=st.cards.findIndex(([k])=>k===key), changed=JSON.stringify(before)!==JSON.stringify(st.cards);
+          draw_cards();
+          const placed=grid.querySelector(`[data-key="${key}"]`);
+          placed.classList.add('cg_drop');
+          if(!reduce) sketch.motion(placed,'layout');
+          moved=true;placed.focus({preventScroll:true});moved=false;
+          if(changed) say(`${title} is now in place ${n+1} of ${st.cards.length}.`,true);
+        };
+        const on_up=ev=>{if(ev.pointerId===id) end(false);};
+        const on_key=ev=>{if(ev.key==='Escape') {ev.preventDefault();end(true);}};
+        document.addEventListener('pointermove',on_move);
+        document.addEventListener('pointerup',on_up);
+        document.addEventListener('pointercancel',on_up);
       });
     }
 
-    // The states tablet and phone narrow the page. The grid follows its own width, not the window.
     if (ds.width) frame.style.setProperty('--cg-w', `${ds.width}px`);
 
     st.cols = cols_for(grid.clientWidth || 1120);
     draw();
-    // The cards slide only when a settled page changes its width. The first layout, and a hidden state that shows, set the columns at once.
+
     const settled_at = performance.now() + 800;
     let last_w = grid.clientWidth;
     new ResizeObserver(() => {
@@ -332,34 +516,29 @@
       if (!w) return;
       const cols = cols_for(w);
       if (cols === st.cols) return;
-      if (slide) flip(() => { st.cols = cols; draw_cards(); });
-      else {
-        // Set the spans in place, so an open menu keeps its card. The kit then places the menu again.
-        st.cols = cols;
-        grid.style.setProperty('--cols', cols);
-        st.cards.forEach(([key, size]) => { const el = grid.querySelector(`[data-key="${key}"]`); if (el) el.style.gridColumn = `span ${Math.min(size, cols)}`; });
-        dispatchEvent(new Event('resize'));
-      }
+      if (slide) flip(() => { st.cols = cols; fit_cols(); });
+      else {st.cols=cols;fit_cols();}
     }).observe(grid);
-
-    if (ds.hide) say(`${all_cards[ds.hide].title} is hidden. Add it again from Add a card.`, start.map(c => [...c]));
-    else if (st.edit && ds.none === undefined) say('Drag a card by its handle, or use the arrows or the card menu. One layout serves every width.');
-    if (ds.openSize) $(`#size_${ds.openSize}_${id}`).setAttribute('data-open', '');
-    if (ds.openCard) $(`#card_${ds.openCard}_${id}`).setAttribute('data-open', '');
-    if (ds.openCatalog !== undefined) $(`#catalog_${id}`).setAttribute('data-open', '');
-    if (ds.drag) {
-      const card = grid.querySelector(`[data-key="${ds.drag}"]`);
-      card.classList.add('cg_drag', 'cg_lifted');
-    }
+    if(ds.removed) remove_card(ds.removed, false);
+    ready = true;
   }
 
   document.querySelectorAll('[data-state]').forEach(fill);
 </script>
 <script src="../../../assets/sketch.js"></script>
 <script>
-  // The kit gives each menu item the role menuitem. A choice with a check keeps the role menuitemradio, as navigation/account-menu does.
-  const keep_radios = () => document.querySelectorAll('.sketch-menu-item[aria-checked]').forEach(item => item.setAttribute('role', 'menuitemradio'));
-  const kit_init = window.initSketch;
-  window.initSketch = (...args) => { kit_init(...args); keep_radios(); };
-  keep_radios();
+(()=>{
+  const page=document.querySelector('[data-sketch]');
+  function showState(){
+    const states=[...page.querySelectorAll('[data-state]')];
+    const current=states.find(s=>s.dataset.state===location.hash.slice(1))||states[0];
+    page.querySelectorAll('dialog[open]').forEach(d=>d.close());
+    states.forEach(s=>s.hidden=s!==current);
+    if(current.hasAttribute('data-dialog')) current.openLibrary();
+    else if(current.hasAttribute('data-settings')) current.openSettings();
+  }
+  addEventListener('hashchange',showState);
+  showState();
+})();
 </script>
+</body></html>

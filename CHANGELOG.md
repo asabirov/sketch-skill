@@ -12,6 +12,28 @@
 - **Row swipe actions.** A pattern for a phone list where a person drags one row to the side and does the most frequent action on that record, without opening it. A long drag does the action in one move, and a delete has an Undo. ([issue](https://github.com/asabirov/sketch-skill/issues/191))
 - **Context menu with a preview.** A pattern for a phone list where a person keeps a finger on a row, the row lifts as a card over a dim page, and a menu of the record's actions opens under the card. ([issue](https://github.com/asabirov/sketch-skill/issues/192))
 
+## 0.37.0 — 2026-12-19
+
+### Added
+
+- **Add filter chips.** A report reader adds a grouping, a comparison or a filter in two steps, then edits or removes its chip. ([issue](https://github.com/asabirov/sketch-skill/issues/138), [PR](https://github.com/asabirov/sketch-skill/pull/160))
+- **Chart data table.** A report reader checks the exact value of each chart period in a table below the chart. Each chart period sits above its table column, a hover shows a tooltip, and a click marks the period in the table. ([issue](https://github.com/asabirov/sketch-skill/issues/139), [PR](https://github.com/asabirov/sketch-skill/pull/182))
+- **Compare period.** A report reader chooses an earlier period and checks its line against the current period. ([issue](https://github.com/asabirov/sketch-skill/issues/140), [PR](https://github.com/asabirov/sketch-skill/pull/161))
+- **Page feedback.** People send feedback about the current page without leaving it. ([issue](https://github.com/asabirov/sketch-skill/issues/142), [PR](https://github.com/asabirov/sketch-skill/pull/170))
+- **Activity timeline.** An operator checks the order of changes to one record and adds a note to it. ([issue](https://github.com/asabirov/sketch-skill/issues/143), [PR](https://github.com/asabirov/sketch-skill/pull/178))
+- **Filter tabs.** People narrow a long list to one status with one click. ([issue](https://github.com/asabirov/sketch-skill/issues/144), [PR](https://github.com/asabirov/sketch-skill/pull/162))
+- **Key-value editor.** An operator keeps free key and value pairs on one record. ([issue](https://github.com/asabirov/sketch-skill/issues/145), [PR](https://github.com/asabirov/sketch-skill/pull/179))
+- **Line item breakdown.** An operator checks how adjustments change the net amount of one record. ([issue](https://github.com/asabirov/sketch-skill/issues/146), [PR](https://github.com/asabirov/sketch-skill/pull/176))
+- **Property sidebar.** An operator reads and copies the properties of one record beside its main content. ([issue](https://github.com/asabirov/sketch-skill/issues/147), [PR](https://github.com/asabirov/sketch-skill/pull/177))
+
+### Changed
+
+- **Dashboard grid.** The dashboard grid pattern now has one edit mode and a card library. Each person adds, removes and reorders cards on each screen width. A card lifts when you drag it, and card settings open in a popover. ([issue](https://github.com/asabirov/sketch-skill/issues/141), [PR](https://github.com/asabirov/sketch-skill/pull/159))
+
+### Fixed
+
+- **Sign-in methods on a phone.** On a phone, each value of a sign-in methods row now has its own line, so the row does not wrap in an uneven way with the system font of a Mac or an iPhone. ([PR](https://github.com/asabirov/sketch-skill/pull/207))
+
 ## 0.36.0 — 2026-12-18
 
 ### Added

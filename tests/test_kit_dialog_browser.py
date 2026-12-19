@@ -94,6 +94,7 @@ new MutationObserver((records, watch) => {
   document.head.append(Object.assign(document.createElement('style'), { textContent: 'html [data-sketch] dialog.sketch-dialog.sketch-dialog { height: auto; }' }));
 }).observe(document, { childList: true, subtree: true });
 """
+FRAME_DRAWN = "() => new Promise(requestAnimationFrame).then(() => new Promise(requestAnimationFrame))"
 
 OPEN_EASING = "cubic-bezier(0.23, 1, 0.32, 1)"
 CLOSE_EASING = "cubic-bezier(0.4, 0, 1, 1)"
@@ -403,6 +404,8 @@ class KitDialogHeightBrowserTest(unittest.TestCase):
         page.goto(url)
         wait_for_geist(page)
         page.wait_for_function("() => document.querySelector('dialog.sketch-dialog[open]')")
+        # Why: the kit places an older WebKit window in a ResizeObserver callback, and that callback runs when the browser draws the first frame.
+        page.evaluate(FRAME_DRAWN)
         return page
 
     def test_each_window_is_as_tall_as_its_content_and_centred(self):

@@ -1,6 +1,6 @@
 # Pattern library
 
-The library has 166 patterns in 15 categories. A pattern is a part of a page. A whole page is a template, in [templates.md](templates.md). A whole recorded prototype is in [prototypes.md](prototypes.md). A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation. The `Patterns:` line of `pattern.md` names the patterns that the sketch uses, or says `none`. The `Platforms:` line of `pattern.md` names the platforms that the pattern fits: `mobile app`, `desktop app`, `web` or `all`.
+The library has 175 patterns in 15 categories. A pattern is a part of a page. A whole page is a template, in [templates.md](templates.md). A whole recorded prototype is in [prototypes.md](prototypes.md). A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation. The `Patterns:` line of `pattern.md` names the patterns that the sketch uses, or says `none`. The `Platforms:` line of `pattern.md` names the platforms that the pattern fits: `mobile app`, `desktop app`, `web` or `all`.
 
 Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits the screen. A pattern value is a proposal to the designer, not a design-system token.
 
@@ -27,9 +27,12 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | Pattern | Best for | Platforms |
 | --- | --- | --- |
 | [`analytics/account-list`](../patterns/analytics/account-list/) | a card on an overview page that compares the money in a few accounts, pots or wallets, and opens one of them. | all |
+| [`analytics/add-filter-chips`](../patterns/analytics/add-filter-chips/) | a report reader adds a grouping, a comparison or a filter in two steps, then edits or removes its chip. | web |
 | [`analytics/balance-card`](../patterns/analytics/balance-card/) | a person opens a money product to see how much money the business has now, and how the total moved over a period that they choose. | all |
 | [`analytics/breakdown-table`](../patterns/analytics/breakdown-table/) | a report that splits the money in and the money out of a range into their largest parts, with each part's share of the total. | all |
-| [`analytics/dashboard-grid`](../patterns/analytics/dashboard-grid/) | a dashboard home where each person chooses which cards to see, their order and their size, and the same layout must hold from a phone to a wide screen. | all |
+| [`analytics/chart-data-table`](../patterns/analytics/chart-data-table/) | a report reader checks the exact value of each chart period without leaving the chart. | web |
+| [`analytics/compare-period`](../patterns/analytics/compare-period/) | a report reader chooses an earlier period and checks its line against the current period. | web |
+| [`analytics/dashboard-grid`](../patterns/analytics/dashboard-grid/) | a dashboard where each person adds, removes and reorders cards across screen widths. | all |
 | [`analytics/day-grid-scroller`](../patterns/analytics/day-grid-scroller/) | a daily count over many weeks, such as activity, contributions or sales, in a grid that is wider than the screen. The reader cares most about the newest days, and goes back in time by scrolling sideways. | all |
 | [`analytics/earnings-estimate-slider`](../patterns/analytics/earnings-estimate-slider/) | a page that offers a savings or an investment product, where a person wants to see what their own balance earns, and what a higher balance earns. | all |
 | [`analytics/flow-chart`](../patterns/analytics/flow-chart/) | a report that shows where the money of a period came from and where it went, in one picture. | all |
@@ -52,6 +55,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`communication/conversation-pane`](../patterns/communication/conversation-pane/) | a chat app where one-to-one and small group conversations get their own page. Use it for a list of conversations beside the open conversation, with a reading pane and a composer. | all |
 | [`communication/message-box`](../patterns/communication/message-box/) | A person writes a message or a reply in a chat, comment thread, or support conversation. | all |
 | [`communication/messenger`](../patterns/communication/messenger/) | an app where a person talks with people, groups and agents in separate chats. The person picks one chat from all their chats, reads it, answers, and goes back to the list. | all |
+| [`communication/page-feedback`](../patterns/communication/page-feedback/) | People send feedback about the current page without leaving it. | web |
 | [`communication/post-editor`](../patterns/communication/post-editor/) | a person writes a short post for a team feed, a community or a project page, and attaches files to it. The variation wysiwyg shows the format as the person types, with no toolbar, for a team product whose people need bold, lists or links. | all |
 | [`communication/reaction-bar`](../patterns/communication/reaction-bar/) | a product where a member answers a post or a comment with one mark, and sees which marks other members gave, without a new comment. | all |
 | [`communication/reply-tree`](../patterns/communication/reply-tree/) | a product where many members answer one post, and an answer gets its own answers. A reader sees each reply, and a line shows which comment a reply answers. | all |
@@ -64,6 +68,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 
 | Pattern | Best for | Platforms |
 | --- | --- | --- |
+| [`data/activity-timeline`](../patterns/data/activity-timeline/) | an operator checks the order of changes to one record and adds context. | web |
 | [`data/bulk-action-bar`](../patterns/data/bulk-action-bar/) | a work tool where a person gives many records of a list the same change, such as a status, an owner or a date, in one step, and then goes on with the same records. | all |
 | [`data/card-strips`](../patterns/data/card-strips/) | a team product where a member wants a look at each group of records before a choice. | all |
 | [`data/catalog`](../patterns/data/catalog/) | a product with one set of records that people scan by picture, compare by field and follow by status. | all |
@@ -75,15 +80,19 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`data/fact-cards`](../patterns/data/fact-cards/) | a team product where a member scans many records by their main numbers, and then opens one record. | all |
 | [`data/file-field`](../patterns/data/file-field/) | a form where a person adds one or more files to a record before saving, such as an application, a claim or a request. | all |
 | [`data/filter-bar`](../patterns/data/filter-bar/) | a long list of payments, where a person narrows the list by date, by words or by amount, and sometimes by a less common field. | all |
+| [`data/filter-tabs`](../patterns/data/filter-tabs/) | People narrow a long list to one status with one click. | web |
 | [`data/filterable-list`](../patterns/data/filterable-list/) | a list that a person narrows with filters, puts in groups and sorts, such as the page of a business tool with each action that waits for this person: an approval, a missing receipt or a document to sign, each with its due date. The variation fixed-groups is a list of tickets in groups by who must act next. The variation stage-tabs is an inbox with one tab for each stage of a record, such as a bill. | all |
 | [`data/form-add-rows`](../patterns/data/form-add-rows/) | rows that a person adds and removes in a form, with a total below them. | all |
 | [`data/image-upload-modal`](../patterns/data/image-upload-modal/) | a person adds or replaces one image of a record or a setting, such as a logo or a cover, and each step from the choice of the file to the end of the upload stays in one window over the page. | all |
 | [`data/kanban`](../patterns/data/kanban/) | a team product where a member compares the groups of its records, such as the stages, and then opens one record. | all |
+| [`data/key-value-editor`](../patterns/data/key-value-editor/) | an operator maintains free key and value pairs on one record. | web |
 | [`data/leaderboard`](../patterns/data/leaderboard/) | a team product where a member compares many records by their rank in one number, and then opens one record. | all |
+| [`data/line-item-breakdown`](../patterns/data/line-item-breakdown/) | an operator checks how adjustments change the net amount of one record. | web |
 | [`data/list-with-pane`](../patterns/data/list-with-pane/) | a list of records where a person checks one record after the other in a pane, and keeps the place in the list. | all |
 | [`data/loading-state`](../patterns/data/loading-state/) | a product that reads each list from a server, where a read is fast most times and slow some times. The place of the content shows quiet rows while the read runs, and it says so when the read is slow or fails. A button that works shows it in the button, and work with a known total shows a bar. | all |
 | [`data/new-item`](../patterns/data/new-item/) | a product where a person makes a new record, such as a ticket, a recipient, a payment or an invoice. The variation form asks on one page. The variation steps asks in steps. The variation live-preview shows the result beside the form. | all |
 | [`data/page-drop`](../patterns/data/page-drop/) | a page of files, such as a project folder or a document store, where a person drops files anywhere on the page to upload them to the open folder. | all |
+| [`data/property-sidebar`](../patterns/data/property-sidebar/) | an operator reads and copies the properties of one record beside its main content. | web |
 | [`data/pull-to-refresh`](../patterns/data/pull-to-refresh/) | a phone app with a list that the server changes, where the person asks for the newest content with a pull down at the top of the list. | mobile app |
 | [`data/ranked-groups`](../patterns/data/ranked-groups/) | a team product where a member compares groups of records by one number first, and then wants the best records of each group. | all |
 | [`data/record-page`](../patterns/data/record-page/) | a money product where a person opens one account to see what it holds, to get the numbers that a sender needs, and to check the last payments. | all |
