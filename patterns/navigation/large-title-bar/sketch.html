@@ -6,11 +6,11 @@ Row opens: on the record's own page. A result of the search closes the search an
 page. The rows of the page are sample content, and the sketch opens nothing.
 Related: navigation/top-bar is the bar of a signed-in product on each platform, with a search
 field that always shows. navigation/global-search is the search window itself.
-The page starts with a large title in its content. The bar above holds only Back and Search.
+The page starts with a large title in its content. The bar above holds Back and a More button.
 When the title goes under the bar, a small title fades in at the centre of the bar. The bar has
 no line, and the content fades under it. A pull down at the top of the page shows a circle that
 fills with the pull. After 100 px the circle is dark and shows the search icon, and a release
-opens the search card. The Search button of the bar opens the same card.
+opens the search card.
 Transitions, with the values of transitions.json. Each value is estimated.
 - The scroll and the pull: the content follows the finger. These moves have no duration.
 - The small title: opacity 130ms linear.
@@ -18,7 +18,7 @@ Transitions, with the values of transitions.json. Each value is estimated.
   ease-out after a pull.
 - The search closes: card-close 150ms ease-in, scrim-out 150ms ease-in.
 Reduced motion: the content still follows the finger. Each layer shows and goes at once.
-No value in this file is a design-system token.
+No value in this file belongs to a design system.
 -->
 <html lang="en">
 <meta charset="utf-8">
@@ -31,8 +31,13 @@ No value in this file is a design-system token.
   [data-sketch] [tabindex="-1"]:focus { outline: 0; }
   [data-sketch] .hidden-words { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-  /* One phone column: a bar with no line, and a page that scrolls under it. */
-  [data-sketch] .phone { position: relative; width: min(440px, 100%); height: 100vh; height: 100dvh; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 56px minmax(0, 1fr); overflow: clip; }
+  /* One phone frame: a bar with no line, and a page that scrolls under it. The frame keeps the
+     width of a phone at every window width, and a border draws its sides from 600 px, as in the
+     voice-message sketch. The frame fills the window height, and the page scrolls inside it. */
+  html { height: 100%; }
+  body[data-sketch] { height: 100%; overflow: hidden; }
+  [data-sketch] .phone { position: relative; isolation: isolate; width: min(100%, 430px); height: 100%; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 56px minmax(0, 1fr); overflow: hidden; }
+  @media (min-width: 600px) { [data-sketch] .phone { border-inline: var(--sketch-stroke) solid var(--sketch-muted); } }
   [data-sketch] .title-bar { position: relative; z-index: 2; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 4px; padding: 0 8px; background: var(--sketch-page); }
   [data-sketch] .title-bar::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 16px; background: linear-gradient(var(--sketch-page), transparent); pointer-events: none; }
   [data-sketch] .small-title { overflow: hidden; font-weight: 600; text-align: center; text-overflow: ellipsis; white-space: nowrap; opacity: 0; transition: opacity 130ms linear; }
@@ -57,7 +62,7 @@ No value in this file is a design-system token.
   [data-sketch] .pull-find span { display: flex; }
 
   /* The search card: the field stays in one place, and each search state gives the list under it. */
-  [data-sketch] .find-scrim { position: fixed; inset: 0; z-index: 42; }
+  [data-sketch] .find-scrim { position: absolute; inset: 0; z-index: 42; }
   [data-sketch] .finder-head { position: absolute; top: 8px; left: 8px; right: 8px; z-index: 44; display: grid; grid-template-columns: 24px minmax(0, 1fr) 44px; align-items: center; gap: 4px; height: 56px; padding: 0 4px 0 14px; border: var(--sketch-stroke) solid var(--sketch-ink); border-bottom: 0; border-radius: 18px 18px 0 0; background: var(--sketch-page); transform-origin: 50% 0; }
   [data-sketch] .finder-head .sketch-input { width: 100%; min-width: 0; }
   [data-sketch] .finder-body { position: absolute; top: 8px; left: 8px; right: 8px; z-index: 44; display: grid; align-content: start; max-height: calc(100% - 24px); padding: 8px; border: var(--sketch-stroke) solid var(--sketch-ink); border-top: 1px solid var(--sketch-wash); border-radius: 0 0 18px 18px; background: var(--sketch-page); overflow-y: auto; transform-origin: 50% -56px; }
@@ -92,8 +97,8 @@ No value in this file is a design-system token.
 <main class="phone">
   <header class="title-bar">
     <button class="sketch-icon-button quiet" type="button" aria-label="Back" data-sketch-toast="The page before this one opens in the built app (sample)"><i data-icon="chevron-left"></i></button>
-    <p class="small-title" aria-hidden="true">Recipes</p>
-    <button class="sketch-icon-button quiet" type="button" aria-label="Search" data-find><i data-icon="search"></i></button>
+    <p class="small-title" aria-hidden="true"><i data-icon="box"></i>Recipes<i data-icon="chevron-down"></i></p>
+    <button class="sketch-icon-button quiet" type="button" aria-label="More" data-sketch-toast="More opens a menu in the built app (sample)"><i data-icon="more"></i></button>
   </header>
   <p class="hidden-words" role="status" id="live"></p>
 
@@ -217,17 +222,17 @@ No value in this file is a design-system token.
     setTimeout(done, 150);
   };
 
-  // The pull: a finger on a touch screen, or a drag with a mouse. It starts only at the top of the page.
-  const pull_start = (y, target, slack) => {
+  // The pull: a finger on a touch screen only. It starts at the top of the page, after 12 px down.
+  const pull_start = (y, target) => {
     const scroller = target.closest && target.closest('.page-scroll');
     if (!scroller || finding.includes(id_now())) return;
-    pull = { page: scroller.closest('.page'), scroller, y0: y, base: parseFloat(scroller.closest('.page').style.getPropertyValue('--y')) || 0, y: 0, on: false, slack };
+    pull = { page: scroller.closest('.page'), scroller, y0: y, base: parseFloat(scroller.closest('.page').style.getPropertyValue('--y')) || 0, y: 0, on: false };
   };
   const pull_move = (y, event) => {
     if (!pull) return;
     const dy = y - pull.y0;
     if (!pull.on) {
-      if (pull.scroller.scrollTop > 0 || (dy < pull.slack && !pull.base)) return;
+      if (pull.scroller.scrollTop > 0 || (dy < 12 && !pull.base)) return;
       pull.on = true;
       pull.page.classList.remove('returning');
       pull.page.classList.add('dragging');
@@ -247,19 +252,15 @@ No value in this file is a design-system token.
     else go('large', 'return', y);
   };
   // A finger starts the pull with its first move down, before the browser starts a scroll of its own.
-  document.addEventListener('touchstart', event => pull_start(event.touches[0].clientY, event.target, 1), { passive: true });
+  document.addEventListener('touchstart', event => pull_start(event.touches[0].clientY, event.target), { passive: true });
   document.addEventListener('touchmove', event => pull_move(event.touches[0].clientY, event), { passive: false });
   document.addEventListener('touchend', pull_end);
   document.addEventListener('touchcancel', pull_end);
-  document.addEventListener('pointerdown', event => { if (event.pointerType === 'mouse' && !event.button) pull_start(event.clientY, event.target, 6); });
-  document.addEventListener('pointermove', event => { if (event.pointerType === 'mouse') pull_move(event.clientY, event); });
-  document.addEventListener('pointerup', event => { if (event.pointerType === 'mouse') pull_end(); });
   document.addEventListener('scroll', event => { if (event.target.matches && event.target.matches('.page-scroll')) set_under(); }, true);
 
   input.addEventListener('input', search);
   document.addEventListener('click', event => {
-    if (event.target.closest('[data-find]')) open_find(0);
-    else if (event.target.closest('[data-result]')) close_find(`${event.target.closest('[data-result]').querySelector('span').textContent} opens on its own page in the built app`);
+    if (event.target.closest('[data-result]')) close_find(`${event.target.closest('[data-result]').querySelector('span').textContent} opens on its own page in the built app`);
     else if (event.target.closest('[data-close]')) close_find();
   });
   document.addEventListener('keydown', event => {
@@ -315,7 +316,7 @@ No value in this file is a design-system token.
     }
     if (!moved) return;
     if (finding.includes(id)) { if (!typed) input.focus({ preventScroll: true }); }
-    else if (kind === 'closed') document.querySelector('[data-find]').focus({ preventScroll: true });
+    else if (kind === 'closed') state.querySelector('.page-scroll').focus({ preventScroll: true });
   };
   addEventListener('hashchange', () => sync(true));
   addEventListener('resize', set_under);
