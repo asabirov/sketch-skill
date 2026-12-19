@@ -20,12 +20,12 @@ Related: `navigation/top-bar` is the bar of a signed-in product on each platform
 
 ## Transitions
 
-- `large` to `collapsed`, and back. Trigger: a scroll of the page. Moves: the large title moves with the content, at the same size. This move has no duration. When the large title is under the bar, the small title fades in. opacity, 130 ms, linear. estimated. The source shows no way back. The designer drew the same fade for it.
+- `large` to `collapsed`, and back. Trigger: a scroll of the page. Moves: the large title moves with the content, at the same size. This move has no duration. When the large title is under the bar, the small title fades in with the kit motion `open`, and it fades out with `close`. estimated. The source shows no way back. The designer drew the same fade for it.
 - `large` to `pull-short` and to `pull-ready`. Trigger: a pull down at the top of the page. Moves: the content follows the finger. The circle shows after 20 px, and its ring grows with the pull. At 100 px, the circle gets dark in one step. This move has no duration. estimated: the source shows about 20 points and about 100 points.
-- `pull-ready` to `search`. Trigger: the release. Moves: the card grows from the place of the circle and fades in with `card-open`. 150 ms, ease-out. The dim layer comes with `scrim-in`. 150 ms, ease-out. The content goes back to the top with `content-return`. 300 ms, ease-out. estimated: the source shows 130 to 170 ms for the card. The 300 ms is the designer's choice.
-- `pull-short` to `large`. Trigger: a release before 100 px. Moves: `content-return`. estimated, the designer's choice. The source shows no such release.
+- `pull-ready` to `search`. Trigger: the release. Moves: the card fades in with the kit motion `open`. 120 ms. The dim layer comes with `open`. 120 ms. The content settles back with `layout`. 300 ms. estimated: the source shows 130 to 170 ms for the card. The 300 ms is the designer's choice.
+- `pull-short` to `large`. Trigger: a release before 100 px. Moves: the content settles back with the kit motion `layout`. estimated, the designer's choice. The source shows no such release.
 - `search` to `results` and to `no-result`, and back. Trigger: each change of the text. Moves: none. The list changes at once.
-- `search`, `results` and `no-result` to `large`. Trigger: tap on Close, a tap outside the card, Escape, or tap on a result. Moves: the card gets small and fades with `card-close`. 150 ms, ease-in. The dim layer fades with `scrim-out`. 150 ms, ease-in. estimated, the designer's choice. The source shows no close.
+- `search`, `results` and `no-result` to `large`. Trigger: tap on Close, a tap outside the card, Escape, or tap on a result. Moves: the card fades out with the kit motion `close`. 100 ms. The dim layer fades with `close`. 100 ms. estimated, the designer's choice. The source shows no close.
 
 ## Hard cases
 

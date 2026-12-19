@@ -13,10 +13,10 @@ fills with the pull. After 100 px the circle is dark and shows the search icon, 
 opens the search card.
 Transitions, with the values of transitions.json. Each value is estimated.
 - The scroll and the pull: the content follows the finger. These moves have no duration.
-- The small title: opacity 130ms linear.
-- The search opens: card-open 150ms ease-out, scrim-in 150ms ease-out, and content-return 300ms
-  ease-out after a pull.
-- The search closes: card-close 150ms ease-in, scrim-out 150ms ease-in.
+- The small title fades with the kit motion `open` or `close`.
+- The search opens: the card and the dim layer fade in with `open`, and the content settles back
+  with `layout` after a pull.
+- The search closes: the card and the dim layer fade out with `close`.
 Reduced motion: the content still follows the finger. Each layer shows and goes at once.
 No value in this file belongs to a design system.
 -->
@@ -40,7 +40,7 @@ No value in this file belongs to a design system.
   @media (min-width: 600px) { [data-sketch] .phone { border-inline: var(--sketch-stroke) solid var(--sketch-muted); } }
   [data-sketch] .title-bar { position: relative; z-index: 2; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 4px; padding: 0 8px; background: var(--sketch-page); }
   [data-sketch] .title-bar::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 16px; background: linear-gradient(var(--sketch-page), transparent); pointer-events: none; }
-  [data-sketch] .small-title { overflow: hidden; font-weight: 600; text-align: center; text-overflow: ellipsis; white-space: nowrap; opacity: 0; transition: opacity 130ms linear; }
+  [data-sketch] .small-title { overflow: hidden; font-weight: 600; text-align: center; text-overflow: ellipsis; white-space: nowrap; opacity: 0; }
   [data-sketch] .phone.under .small-title { opacity: 1; }
   [data-sketch] .page { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
   [data-sketch] .page-scroll { position: relative; overflow-x: clip; overflow-y: auto; overscroll-behavior: contain; }
@@ -63,9 +63,9 @@ No value in this file belongs to a design system.
 
   /* The search card: the field stays in one place, and each search state gives the list under it. */
   [data-sketch] .find-scrim { position: absolute; inset: 0; z-index: 42; }
-  [data-sketch] .finder-head { position: absolute; top: 8px; left: 8px; right: 8px; z-index: 44; display: grid; grid-template-columns: 24px minmax(0, 1fr) 44px; align-items: center; gap: 4px; height: 56px; padding: 0 4px 0 14px; border: var(--sketch-stroke) solid var(--sketch-ink); border-bottom: 0; border-radius: 18px 18px 0 0; background: var(--sketch-page); transform-origin: 50% 0; }
+  [data-sketch] .finder-head { position: absolute; top: 8px; left: 8px; right: 8px; z-index: 44; display: grid; grid-template-columns: 24px minmax(0, 1fr) 44px; align-items: center; gap: 4px; height: 56px; padding: 0 4px 0 14px; border: var(--sketch-stroke) solid var(--sketch-ink); border-bottom: 0; border-radius: 18px 18px 0 0; background: var(--sketch-page); }
   [data-sketch] .finder-head .sketch-input { width: 100%; min-width: 0; }
-  [data-sketch] .finder-body { position: absolute; top: 8px; left: 8px; right: 8px; z-index: 44; display: grid; align-content: start; max-height: calc(100% - 24px); padding: 8px; border: var(--sketch-stroke) solid var(--sketch-ink); border-top: 1px solid var(--sketch-wash); border-radius: 0 0 18px 18px; background: var(--sketch-page); overflow-y: auto; transform-origin: 50% -56px; }
+  [data-sketch] .finder-body { position: absolute; top: 8px; left: 8px; right: 8px; z-index: 44; display: grid; align-content: start; max-height: calc(100% - 24px); padding: 8px; border: var(--sketch-stroke) solid var(--sketch-ink); border-top: 1px solid var(--sketch-wash); border-radius: 0 0 18px 18px; background: var(--sketch-page); overflow-y: auto; }
   [data-sketch] .finder-body .sketch-menu-item { min-height: 44px; justify-content: space-between; gap: 12px; text-align: left; }
   [data-sketch] .finder-body .sketch-menu-item small { flex: none; color: var(--sketch-muted); font-size: 13px; font-weight: 400; }
   [data-sketch] .finder-body .sketch-menu-item span { min-width: 0; overflow-wrap: anywhere; }
@@ -76,21 +76,6 @@ No value in this file belongs to a design system.
   [data-sketch] .finder-empty b { overflow-wrap: anywhere; }
   [data-sketch] .finder-empty .sketch-button { min-height: 44px; }
 
-  @keyframes card-open { from { opacity: 0; transform: scale(.3); } }
-  @keyframes card-close { to { opacity: 0; transform: scale(.3); } }
-  @keyframes scrim-in { from { opacity: 0; } }
-  @keyframes scrim-out { to { opacity: 0; } }
-  @keyframes content-return { from { transform: translateY(var(--from, 0px)); } }
-  [data-sketch] :is(.finder-head, .finder-body).opening { animation: card-open 150ms ease-out both; }
-  [data-sketch] :is(.finder-head, .finder-body).closing { animation: card-close 150ms ease-in both; }
-  [data-sketch] .find-scrim.coming { animation: scrim-in 150ms ease-out both; }
-  [data-sketch] .find-scrim.going { animation: scrim-out 150ms ease-in both; }
-  [data-sketch] .page.returning .page-body { animation: content-return 300ms ease-out both; }
-
-  @media (prefers-reduced-motion: reduce) {
-    [data-sketch] :is(.finder-head, .finder-body, .find-scrim, .page-body) { animation: none !important; }
-    [data-sketch] .small-title { transition: none; }
-  }
 </style>
 <body data-sketch>
 
@@ -179,10 +164,11 @@ No value in this file belongs to a design system.
   const state_of = id => document.querySelector(`[data-state="${id}"]`);
   const phone = document.querySelector('.phone');
   const head = document.querySelector('.finder-head');
+  const title = document.querySelector('.small-title');
   const input = document.getElementById('find');
   const live = document.getElementById('live');
   const finding = ['search', 'results', 'no-result'];
-  const moves = ['opening', 'closing', 'coming', 'going', 'returning', 'dragging', 'ready'];
+  const moves = ['dragging', 'ready'];
   const places = [['Shopping list', 'Page'], ['Meal plan', 'Page'], ['Soups', 'Page'], ...window.sample_recipes.map(name => [name, 'Recipe'])];
   const point = 100;
   const limit = 140;
@@ -191,8 +177,8 @@ No value in this file belongs to a design system.
 
   const current = () => state_of(location.hash.slice(1)) || document.querySelector('[data-state]');
   const id_now = () => current().dataset.state;
-  const go = (id, kind, from) => {
-    enter = { kind, from };
+  const go = (id, kind) => {
+    enter = { kind };
     if (id_now() === id) sync(true);
     else location.hash = id;
   };
@@ -202,24 +188,32 @@ No value in this file belongs to a design system.
     page.style.setProperty('--shown', y >= 20 ? 1 : 0);
     page.classList.toggle('ready', y >= point);
   };
-  // The small title shows when the large title is under the bar.
-  const set_under = () => {
+  // The small title shows when the large title is under the bar. Its fade is the kit motion.
+  const set_under = (animate = false) => {
     const box = current().querySelector('.large-title').getBoundingClientRect();
-    if (box.height) phone.classList.toggle('under', box.bottom <= phone.getBoundingClientRect().top + 56);
+    if (!box.height) return;
+    const under = box.bottom <= phone.getBoundingClientRect().top + 56;
+    const was = phone.classList.contains('under');
+    phone.classList.toggle('under', under);
+    if (under === was) return;
+    if (!animate || reduced.matches) { title.sketchMotion?.cancel(); return; }
+    sketch.motion(title, under ? 'open' : 'close');
   };
   const matches = query => places.filter(([name]) => name.toLowerCase().includes(query.toLowerCase()));
   const search = () => {
     const query = input.value.trim();
     go(!query ? 'search' : matches(query).length ? 'results' : 'no-result', 'typed');
   };
-  const open_find = from => { input.value = ''; go('search', 'open', from); };
+  const open_find = () => { input.value = ''; go('search', 'open'); };
   const close_find = words => {
     const done = () => { input.value = ''; if (words) live.textContent = words; go('large', 'closed'); };
     if (reduced.matches) { done(); return; }
-    head.classList.add('closing');
-    current().querySelector('.finder-body').classList.add('closing');
-    current().querySelector('.find-scrim').classList.add('going');
-    setTimeout(done, 150);
+    const state = current();
+    Promise.all([
+      sketch.motion(head, 'close'),
+      sketch.motion(state.querySelector('.finder-body'), 'close'),
+      sketch.motion(state.querySelector('.find-scrim'), 'close'),
+    ]).then(done);
   };
 
   // The pull: a finger on a touch screen only. It starts at the top of the page, after 12 px down.
@@ -234,8 +228,8 @@ No value in this file belongs to a design system.
     if (!pull.on) {
       if (pull.scroller.scrollTop > 0 || (dy < 12 && !pull.base)) return;
       pull.on = true;
-      pull.page.classList.remove('returning');
       pull.page.classList.add('dragging');
+      pull.page.querySelector('.page-body').sketchMotion?.cancel();
     }
     if (event.cancelable) event.preventDefault();
     pull.y = Math.max(0, Math.min(limit, pull.base + dy));
@@ -248,15 +242,15 @@ No value in this file belongs to a design system.
     const held = pull.on || pull.base;
     pull = null;
     if (!held) return;
-    if (y >= point) open_find(y);
-    else go('large', 'return', y);
+    if (y >= point) open_find();
+    else go('large', 'return');
   };
   // A finger starts the pull with its first move down, before the browser starts a scroll of its own.
   document.addEventListener('touchstart', event => pull_start(event.touches[0].clientY, event.target), { passive: true });
   document.addEventListener('touchmove', event => pull_move(event.touches[0].clientY, event), { passive: false });
   document.addEventListener('touchend', pull_end);
   document.addEventListener('touchcancel', pull_end);
-  document.addEventListener('scroll', event => { if (event.target.matches && event.target.matches('.page-scroll')) set_under(); }, true);
+  document.addEventListener('scroll', event => { if (event.target.matches && event.target.matches('.page-scroll')) set_under(true); }, true);
 
   input.addEventListener('input', search);
   document.addEventListener('click', event => {
@@ -268,10 +262,6 @@ No value in this file belongs to a design system.
     if (event.key === 'Escape') close_find();
     if (event.key === 'Enter' && event.target === input) { const first = current().querySelector('[data-result]'); if (first) first.click(); }
   });
-  document.addEventListener('animationend', event => {
-    if (['card-open', 'scrim-in', 'content-return'].includes(event.animationName)) (event.target.closest('.page-body') ? event.target.closest('.page') : event.target).classList.remove('opening', 'coming', 'returning');
-  });
-
   const sync = moved => {
     const state = current();
     const id = state.dataset.state;
@@ -286,7 +276,7 @@ No value in this file belongs to a design system.
     document.querySelectorAll('.page').forEach(page => {
       page.classList.remove(...moves);
       page.querySelectorAll('.finder-body, .find-scrim').forEach(el => el.classList.remove(...moves));
-      ['--y', '--p', '--shown', '--from'].forEach(name => page.style.removeProperty(name));
+      ['--y', '--p', '--shown'].forEach(name => page.style.removeProperty(name));
     });
     const still = { 'pull-short': 50, 'pull-ready': 110 }[id];
     if (still) place(state, still);
@@ -306,20 +296,19 @@ No value in this file belongs to a design system.
     const kind = enter && enter.kind;
     enter = null;
     if (move.kind === 'open') {
-      head.classList.add('opening');
-      state.querySelector('.finder-body').classList.add('opening');
-      state.querySelector('.find-scrim').classList.add('coming');
+      sketch.motion(head, 'open');
+      sketch.motion(state.querySelector('.finder-body'), 'open');
+      sketch.motion(state.querySelector('.find-scrim'), 'open');
     }
-    if ((move.kind === 'open' || move.kind === 'return') && move.from) {
-      state.style.setProperty('--from', `${move.from}px`);
-      state.classList.add('returning');
+    if (move.kind === 'open' || move.kind === 'return') {
+      sketch.motion(state.querySelector('.page-body'), 'layout');
     }
     if (!moved) return;
     if (finding.includes(id)) { if (!typed) input.focus({ preventScroll: true }); }
     else if (kind === 'closed') state.querySelector('.page-scroll').focus({ preventScroll: true });
   };
   addEventListener('hashchange', () => sync(true));
-  addEventListener('resize', set_under);
+  addEventListener('resize', () => set_under(false));
   sync(false);
 })();
 </script>
