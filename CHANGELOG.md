@@ -17,7 +17,7 @@
 
 ### Fixed
 
-- **Sign-in methods on a phone.** Each row of the sign-in methods table now stays on one line per value on a phone, also with the system font of a Mac or an iPhone. ([PR](https://github.com/asabirov/sketch-skill/pull/207))
+- **Sign-in methods on a phone.** On a phone, each value of a sign-in methods row now has its own line, so the row does not wrap in an uneven way with the system font of a Mac or an iPhone. ([PR](https://github.com/asabirov/sketch-skill/pull/207))
 
 ## 0.36.0 — 2026-12-18
 
