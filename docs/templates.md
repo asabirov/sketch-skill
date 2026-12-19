@@ -1,6 +1,6 @@
 # Templates
 
-The skill has 38 page templates in 9 categories. Copy the file at the path of an entry to start a sketch. A click on a picture opens it at its full size. The patterns are in [library.md](library.md) and the prototypes are in [prototypes.md](prototypes.md).
+The skill has 39 page templates in 9 categories. Copy the file at the path of an entry to start a sketch. A click on a picture opens it at its full size. The patterns are in [library.md](library.md) and the prototypes are in [prototypes.md](prototypes.md).
 
 Run `python3 docs/render.py` from the repository root to refresh these pictures after a template changes. It needs Python 3 with Pillow and the `agent-browser` CLI.
 
@@ -37,6 +37,10 @@ Run `python3 docs/render.py` from the repository root to refresh these pictures 
 <tr>
 <td width="460"><a href="templates/analytics/dashboard-metrics.png"><img src="templates/analytics/dashboard-metrics.png" width="440" alt="Dashboard: Metrics"></a></td>
 <td><b>Metrics</b><br>A first page that shows a small number of key numbers and one chart, such as sales or sign-ups.<br>Platforms: all<br><a href="../templates/analytics/dashboard-metrics/sketch.html"><code>templates/analytics/dashboard-metrics/sketch.html</code></a></td>
+</tr>
+<tr>
+<td width="460"><a href="templates/analytics/metric-detail.png"><img src="templates/analytics/metric-detail.png" width="440" alt="Metric: Detail"></a></td>
+<td><b>Detail</b><br>Studying one metric over time, grouped by a dimension such as region or plan.<br>Platforms: all<br><a href="../templates/analytics/metric-detail/sketch.html"><code>templates/analytics/metric-detail/sketch.html</code></a></td>
 </tr>
 </table>
 
