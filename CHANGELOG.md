@@ -15,6 +15,10 @@
 - **Line item breakdown.** An operator checks how adjustments change the net amount of one record. ([issue](https://github.com/asabirov/sketch-skill/issues/146), [PR](https://github.com/asabirov/sketch-skill/pull/176))
 - **Property sidebar.** An operator reads and copies the properties of one record beside its main content. ([issue](https://github.com/asabirov/sketch-skill/issues/147), [PR](https://github.com/asabirov/sketch-skill/pull/177))
 
+### Fixed
+
+- **Sign-in methods on a phone.** Each row of the sign-in methods table now stays on one line per value on a phone, also with the system font of a Mac or an iPhone. ([PR](https://github.com/asabirov/sketch-skill/pull/207))
+
 ## 0.36.0 — 2026-12-18
 
 ### Added
