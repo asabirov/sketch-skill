@@ -1,0 +1,369 @@
+<!doctype html>
+<!--
+  Best for: a product that people open each day, where the product tells them one time about one new feature with a moving preview, and they try the feature or put the news off.
+  Row opens: no rows.
+  Related: onboarding/coachmark-tip is the tip that this card leaves on the new control after "Preview it". Its markup and its rules come from that record. onboarding/feature-banner is a box in the page of the feature that moves the content, and this card lies over a corner of each page and shows a moving preview. notifications/updates-panel is the list of all the news that a person opens, and this card comes one time without a request. navigation/bottom-sheet is a sheet that a person opens and drags, and the sheet of this card on a narrow screen has no drag.
+  The card lies over the lower left corner of the app. It takes no room in the page, and the page below stays in use.
+  From the top: a round close button half outside the top left corner, a media area with a small copy of the app that plays a loop of 2 frames, a thin line, a small mark with the bold line "New in <product>", a heading, 2 lines of text, the text button "Not now" and the filled button "Preview it" with an arrow.
+  The close button, "Not now" and Escape take the card away. "Preview it" takes the card away, opens the feature and puts the tip of onboarding/coachmark-tip on the new control.
+  Transition values, from transitions.json. The one picture of the source shows no motion, so each value is a default of the kit or the designer's choice. estimated.
+  - card, the card: animation sketch-motion-layout, 300 ms after 600 ms, cubic-bezier(0, 0, 0.2, 1). Only on a load with no state in the address.
+  - card, the second frame of the preview: animation wn_loop, 4000 ms, linear, without end. The dot on the bell of the preview: animation wn_dot, 1600 ms, ease-out, without end. On the card that comes in, the two start after 900 ms.
+  - preview-spotlight, the card: opacity and translate, 120 ms, cubic-bezier(0.23, 1, 0.32, 1). The card leaves to the closed state with the same motion.
+  - preview-spotlight, the tip on the new control: it shows at once, 0 ms, as in onboarding/coachmark-tip.
+  The hover, the focus and a change of step have no motion.
+  With reduced motion, the card comes and goes at once, the preview shows its first frame, and the dot on the bell is still.
+  No value in this file is a design-system value.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What's new card</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<script>
+  /* The mark before "New in <product>": one large spark and one small spark. */
+  window.sketchGlyphs = {
+    sparkle: 'M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9zM18.5 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z',
+  };
+</script>
+<style>
+/* The stage is the window of the app. The app scrolls in it, and the card keeps its place over the app. */
+  [data-sketch] .wn_stage { position: relative; height: 100dvh; overflow: hidden; container: wn_stage / size; }
+  [data-sketch] .wn_app { height: 100%; overflow-y: auto; }
+  [data-sketch] .wn_home { min-height: 280px; }
+  [data-sketch] .wn_rows > li { flex-wrap: nowrap; }
+  [data-sketch] .wn_rows > li > div { flex: 1; min-width: 0; }
+  [data-sketch] .wn_rows p { margin: 0; }
+
+/* New component: the what's new card. It lies over the lower left corner of the app and takes no room in the page. The page fills its outline, so the app does not show through. */
+  [data-sketch] .wn_card { position: absolute; left: 16px; bottom: 16px; z-index: 30; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); width: min(380px, calc(100cqw - 32px)); max-height: calc(100% - 48px); }
+  [data-sketch] .wn_card > .sketch-outline path { fill: var(--sketch-page); }
+/* The close button is a disc that lies half outside the top left corner. Its click area is 44 px. */
+  [data-sketch] .wn_close { position: absolute; top: -14px; left: -14px; z-index: 1; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; background: var(--sketch-page); border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 50%; cursor: pointer; }
+  [data-sketch] .wn_close::after { content: ""; position: absolute; inset: -7.7px; }
+  [data-sketch] .wn_close .sketch-icon { width: 16px; height: 16px; }
+  [data-sketch] .wn_close:is(:hover, .is-hover) { background: color-mix(in srgb, var(--sketch-ink) 10%, var(--sketch-page)); }
+/* The media area. The flat ground fill stands for the soft colours of the source. */
+  [data-sketch] .wn_media { position: relative; height: 176px; margin: 6px 6px 0; padding: 24px 28px 0; border-radius: 8px 8px 0 0; overflow: hidden; }
+  [data-sketch] .wn_note { position: absolute; top: 4px; left: 28px; margin: 0; font-size: 11px; color: var(--sketch-muted); }
+/* The small copy of the app: a rail of icons and one list. The bottom edge of the media cuts it. */
+  [data-sketch] .wn_window { display: grid; grid-template-columns: 34px minmax(0, 1fr); height: 100%; background: var(--sketch-page); border: 1px solid var(--sketch-muted); border-bottom: 0; border-radius: 10px 10px 0 0; overflow: hidden; font-size: 11px; line-height: 1.3; }
+  [data-sketch] .wn_mini_rail { display: grid; align-content: start; justify-items: center; gap: 4px; padding: 8px 0; border-right: 1px solid var(--sketch-wash); }
+  [data-sketch] .wn_mini_rail > span { position: relative; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; color: var(--sketch-muted); }
+  [data-sketch] .wn_mini_rail > .on { background: var(--sketch-wash); color: var(--sketch-ink); }
+  [data-sketch] .wn_mini_rail .sketch-icon { width: 14px; height: 14px; }
+  [data-sketch] .wn_pulse { position: absolute; top: 1px; right: 1px; outline: 1px solid var(--sketch-muted); outline-offset: 2px; }
+/* The 2 frames of the loop lie in one place. The second frame covers the first frame when it shows. */
+  [data-sketch] .wn_frames { display: grid; min-width: 0; }
+  [data-sketch] .wn_frame { grid-area: 1 / 1; display: grid; align-content: start; gap: 6px; min-width: 0; padding: 10px 10px 0; background: var(--sketch-page); }
+  [data-sketch] .wn_frame.b { opacity: 0; }
+  [data-sketch] .wn_mini_head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  [data-sketch] .wn_mini_head > strong { font-size: 12px; }
+  [data-sketch] .wn_mini_head > span { font-size: 10px; color: var(--sketch-muted); white-space: nowrap; }
+  [data-sketch] .wn_mini_row { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 7px; padding: 5px 8px; background: var(--sketch-wash); border-radius: 8px; }
+  [data-sketch] .wn_mini_row > :is(strong, span:last-child) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  [data-sketch] .wn_mini_row > span:last-child { grid-column: 2; font-size: 10px; color: var(--sketch-muted); }
+/* The text: the mark with the bold line, the heading and the body. The bold weight stands for the accent colour of the source. The thin line at its top divides it from the media. A long text scrolls here, so the buttons stay in view. */
+  [data-sketch] .wn_text { display: grid; align-content: start; gap: 6px; min-height: 0; padding: 16px 20px 0; border-top: 1px solid var(--sketch-muted); overflow-y: auto; }
+  [data-sketch] .wn_text > * { margin: 0; }
+  [data-sketch] .wn_eyebrow { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+  [data-sketch] .wn_eyebrow .sketch-icon { width: 16px; height: 16px; }
+  [data-sketch] .wn_body { min-height: 3em; color: var(--sketch-muted); }
+  [data-sketch] .wn_actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; padding: 12px 20px 16px; }
+  [data-sketch] .wn_actions > .sketch-dots { margin: 0 8px; }
+/* The pointer and the focus on one control, drawn without a pointer. */
+  [data-sketch] .wn_card .is-focus { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
+  [data-sketch] .wn_card .sketch-button.is-hover { background: color-mix(in srgb, var(--sketch-ink) 84%, transparent); }
+  [data-sketch] .wn_card :is(.sketch-button.quiet, .sketch-icon-button).is-hover { background: var(--sketch-wash); }
+/* The tip on the new control after "Preview it". This is sketch-tip of onboarding/coachmark-tip, with the same rules. */
+  [data-sketch] .sketch-tip-anchor { position: relative; }
+  [data-sketch] .sketch-tip { position: absolute; z-index: 3; top: calc(var(--below, 100%) + 20px); left: 0; display: grid; gap: 4px; width: min(280px, calc(100vw - 32px)); padding: 12px 44px 12px 16px; border-radius: var(--sketch-wobble); background: var(--sketch-ink); color: var(--sketch-page); text-align: left; }
+  [data-sketch] .sketch-tip p { margin: 0; }
+  [data-sketch] .sketch-tip .sketch-icon-button { position: absolute; top: 0; right: 0; color: inherit; }
+  [data-sketch] .sketch-tip .sketch-icon-button:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-page) 20%, transparent); }
+  [data-sketch] .sketch-tip :focus-visible { outline-color: var(--sketch-page); outline-offset: -4px; }
+  /* The line goes from the tip to the target, and the dot is on the target. */
+  [data-sketch] .sketch-tip::before { content: ""; position: absolute; left: 24px; bottom: 100%; width: 2px; height: 20px; background: var(--sketch-ink); }
+  [data-sketch] .sketch-tip::after { content: ""; position: absolute; left: 20px; bottom: calc(100% + 14px); width: 10px; height: 10px; border-radius: 50%; background: var(--sketch-ink); box-shadow: 0 0 0 2px var(--sketch-page); }
+/* The navigation of the app does not cut the tip, and the tip lies over the page. The anchor is as wide as the control, so the tip starts after the control. */
+  [data-sketch] .sketch-nav:has(.sketch-tip) { position: relative; z-index: 4; overflow: visible; }
+  [data-sketch] .sketch-nav > .sketch-tip-anchor { display: flex; align-self: start; width: fit-content; }
+  /* Below 600 px the navigation is a tab bar at the bottom edge. So the tip is above the control, and the line points down. */
+  @media (max-width: 599px) {
+    [data-sketch] .sketch-tip.after { top: auto; bottom: calc(100% + 20px); }
+    [data-sketch] .sketch-tip.after::before { top: 100%; bottom: auto; }
+    [data-sketch] .sketch-tip.after::after { top: calc(100% + 14px); bottom: auto; }
+  }
+  @media (min-width: 600px) {
+    [data-sketch] .sketch-tip.after { top: var(--at, 50%); left: calc(100% + 28px); right: auto; translate: 0 -50%; }
+    [data-sketch] .sketch-tip.after::before { top: calc(50% - 1px); bottom: auto; left: auto; right: 100%; width: 28px; height: 2px; }
+    [data-sketch] .sketch-tip.after::after { top: calc(50% - 5px); bottom: auto; left: -34px; right: auto; }
+  }
+
+/* Each motion value below comes from transitions.json. */
+  @keyframes wn_loop { 0%, 44% { opacity: 0; } 50%, 94% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes wn_dot { 0% { box-shadow: 0 0 0 0 var(--sketch-muted); } 70%, 100% { box-shadow: 0 0 0 6px transparent; } }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .wn_media:not(:has(> .wn_note)) .wn_frame.b { animation: wn_loop 4000ms linear infinite; }
+    [data-sketch] .wn_media:not(:has(> .wn_note)) .wn_pulse { animation: wn_dot 1600ms ease-out infinite; }
+    /* The card comes in only on a load with no state in the address. Its loop starts when the card is in place. */
+    [data-sketch] .wn_first .wn_card { animation-delay: 600ms; }
+    [data-sketch] .wn_first .wn_card :is(.wn_frame.b, .wn_pulse) { animation-delay: 900ms; }
+  }
+
+/* Narrow stage: the card is a sheet at the bottom edge. It has no shade, no handle and no drag, and the page above it stays in use. The close button is inside the corner. */
+  @container wn_stage (max-width: 599px) {
+    [data-sketch] .wn_card { left: 0; right: 0; bottom: 0; width: auto; background: var(--sketch-page); border: var(--sketch-stroke) solid var(--sketch-ink); border-bottom: 0; border-radius: 24px 20px 0 0 / 20px 24px 0 0; }
+    [data-sketch] .wn_card > .sketch-outline { display: none; }
+    [data-sketch] .wn_close { top: 10px; left: 10px; }
+    [data-sketch] .wn_note { left: 56px; }
+    [data-sketch] .wn_media { margin: 0; padding-left: 56px; border-radius: 22px 18px 0 0 / 18px 22px 0 0; }
+  }
+/* Short and wide stage: the media is at the left of the text, so the card is not as tall. */
+  @container wn_stage (min-width: 600px) and (max-height: 560px) {
+    [data-sketch] .wn_card { grid-template: minmax(0, 1fr) auto / 248px minmax(0, 1fr); width: min(640px, calc(100cqw - 32px)); }
+    [data-sketch] .wn_media { grid-row: 1 / -1; height: auto; min-height: 176px; margin: 6px 0 6px 6px; border-right: 1px solid var(--sketch-muted); border-radius: 8px 0 0 8px; }
+    [data-sketch] .wn_text { border-top: 0; }
+  }
+/* The state narrow-sheet in a wide window: a frame keeps the width of a phone, and the app inside it has the tab bar of a phone. */
+  @media (min-width: 600px) {
+    [data-sketch] .wn_phone .wn_stage { width: 390px; height: 720px; margin: 24px auto; border: var(--sketch-stroke) solid var(--sketch-muted); border-radius: 28px; }
+    [data-sketch] .wn_phone .sketch-shell { grid-template: auto 1fr auto / minmax(0, 1fr); min-height: 100%; }
+    [data-sketch] .wn_phone .sketch-shell > .sketch-nav { order: 1; position: sticky; bottom: 0; display: grid; grid-auto-flow: column; padding: 4px; border-top: var(--sketch-stroke) solid var(--sketch-ink); border-right: 0; }
+    [data-sketch] .wn_phone .sketch-shell > .sketch-nav a { flex-direction: column; justify-content: center; gap: 2px; padding: 4px; font-size: 12px; }
+    [data-sketch] .wn_phone .sketch-main { padding: 24px 16px; }
+  }
+</style>
+<body data-sketch>
+<section data-state="card"></section>
+<section data-state="close-hover"></section>
+<section data-state="close-focus"></section>
+<section data-state="not-now-hover"></section>
+<section data-state="not-now-focus"></section>
+<section data-state="preview-hover"></section>
+<section data-state="preview-focus"></section>
+<section data-state="media-still"></section>
+<section data-state="media-loading"></section>
+<section data-state="media-error"></section>
+<section data-state="long-text"></section>
+<section data-state="steps"></section>
+<section data-state="steps-2"></section>
+<section data-state="steps-3"></section>
+<section data-state="next-hover"></section>
+<section data-state="next-focus"></section>
+<section data-state="back-hover"></section>
+<section data-state="back-focus"></section>
+<section data-state="narrow-sheet" class="wn_phone"></section>
+<section data-state="preview-spotlight"></section>
+<section data-state="closed"></section>
+
+<template id="page">
+  <div class="wn_stage">
+    <div class="wn_app">
+      <div class="sketch-shell sketch-rail">
+        <header class="sketch-bar"><strong>Shop desk</strong><span class="sketch-spacer"></span><span class="sketch-avatar" role="img" aria-label="Account of Dana Reyes">DR</span></header>
+        <nav class="sketch-nav" aria-label="Main">
+          <a href="#__state__" aria-current="page" data-only="home" data-sketch-toast="Home is open (sample)"><i data-icon="home"></i>Home</a>
+          <a href="#__state__" data-only="activity" data-sketch-toast="Home opens (sample)"><i data-icon="home"></i>Home</a>
+          <a href="#__state__" data-only="home" data-sketch-toast="Activity opens (sample)"><i data-icon="bell"></i>Activity</a>
+          <div class="sketch-tip-anchor" data-only="activity">
+            <a href="#__state__" aria-current="page" aria-describedby="tip___state__" data-sketch-toast="Activity is open (sample)" data-new><i data-icon="bell"></i>Activity</a>
+            <aside class="sketch-tip after" id="tip___state__" aria-label="Tip" data-tip>
+              <strong>Your requests are here</strong>
+              <p>Each request that waits for you is in Activity.</p>
+              <button type="button" class="sketch-icon-button" aria-label="Close the tip" data-tip-close><i data-icon="close"></i></button>
+            </aside>
+          </div>
+          <a href="#__state__" data-sketch-toast="Tasks opens (sample)"><i data-icon="check"></i>Tasks</a>
+          <a href="#__state__" data-sketch-toast="Calendar opens (sample)"><i data-icon="calendar"></i>Calendar</a>
+        </nav>
+        <main class="sketch-main sketch-stack" data-only="home"><h1>Home</h1><div class="sketch-placeholder wn_home" tabindex="-1" data-content>Content of the page</div></main>
+        <main class="sketch-main sketch-stack" data-only="activity">
+          <div class="sketch-row"><h1>Activity</h1><span class="sketch-spacer"></span><span class="sketch-muted">2 need you</span></div>
+          <ul class="sketch-list wn_rows">
+            <li><span class="sketch-dot" aria-hidden="true"></span><div><strong>Invoice 1042</strong><p class="sketch-muted">Approve the payment of 480 EUR?</p></div><span class="sketch-muted">Needs you</span></li>
+            <li><span class="sketch-dot" aria-hidden="true"></span><div><strong>Maya Ortiz asks</strong><p class="sketch-muted">Choose a date for the review</p></div><span class="sketch-muted">Needs you</span></li>
+            <li><span class="sketch-dot hollow" aria-hidden="true"></span><div><strong>Export finished</strong><p class="sketch-muted">318 rows are in the file</p></div><span class="sketch-muted">Done</span></li>
+          </ul>
+        </main>
+      </div>
+    </div>
+
+    <section class="wn_card sketch-frame" role="dialog" aria-labelledby="title___state__" aria-describedby="body___state__" data-card data-only="card">
+      <button class="wn_close" type="button" aria-label="Close" data-leave="closed" data-close><i data-icon="close"></i></button>
+
+      <!-- The preview of the first feature. Frame 1 has 2 open requests. In frame 2, a third request comes to the top of the list. A filled dot is a request that waits for the person, and a hollow dot is a done one. -->
+      <div class="wn_media sketch-ground" role="img" aria-label="Preview of the Activity list, a loop of 2 frames. Frame 1: 2 requests need you. Frame 2: a third request comes to the top of the list, and the count shows 3." data-only="feature-1">
+        <p class="wn_note" data-only="media-still">Still picture</p>
+        <p class="wn_note" data-only="media-loading">Still picture. The preview loads.</p>
+        <p class="wn_note" data-only="media-error">Still picture. The preview did not load.</p>
+        <div class="wn_window">
+          <div class="wn_mini_rail"><span><i data-icon="home"></i></span><span class="on"><i data-icon="bell"></i><span class="sketch-dot wn_pulse"></span></span><span><i data-icon="check"></i></span><span><i data-icon="calendar"></i></span><span><i data-icon="settings"></i></span></div>
+          <div class="wn_frames">
+            <div class="wn_frame">
+              <div class="wn_mini_head"><strong>Activity</strong><span>2 need you</span></div>
+              <div class="wn_mini_row"><span class="sketch-dot"></span><strong>Invoice 1042</strong><span>Approve the payment of 480 EUR?</span></div>
+              <div class="wn_mini_row"><span class="sketch-dot"></span><strong>Maya Ortiz asks</strong><span>Choose a date for the review</span></div>
+              <div class="wn_mini_row"><span class="sketch-dot hollow"></span><strong>Export finished</strong><span>318 rows are in the file</span></div>
+            </div>
+            <div class="wn_frame b">
+              <div class="wn_mini_head"><strong>Activity</strong><span>3 need you</span></div>
+              <div class="wn_mini_row"><span class="sketch-dot"></span><strong>Stock is low</strong><span>Order 40 more boxes?</span></div>
+              <div class="wn_mini_row"><span class="sketch-dot"></span><strong>Invoice 1042</strong><span>Approve the payment of 480 EUR?</span></div>
+              <div class="wn_mini_row"><span class="sketch-dot"></span><strong>Maya Ortiz asks</strong><span>Choose a date for the review</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="wn_media sketch-ground" role="img" aria-label="Preview of the Tasks list, a loop of 2 frames. Frame 1: 4 tasks are open. Frame 2: a new task comes to the top of the list, and the count shows 5." data-only="feature-2">
+        <div class="wn_window">
+          <div class="wn_mini_rail"><span><i data-icon="home"></i></span><span><i data-icon="bell"></i></span><span class="on"><i data-icon="check"></i><span class="sketch-dot wn_pulse"></span></span><span><i data-icon="calendar"></i></span><span><i data-icon="settings"></i></span></div>
+          <div class="wn_frames">
+            <div class="wn_frame">
+              <div class="wn_mini_head"><strong>Tasks</strong><span>4 open</span></div>
+              <div class="wn_mini_row"><span class="sketch-dot"></span><strong>Send the offer</strong><span>Due today</span></div>
+              <div class="wn_mini_row"><span class="sketch-dot"></span><strong>Call the supplier</strong><span>Due tomorrow</span></div>
+              <div class="wn_mini_row"><span class="sketch-dot hollow"></span><strong>Book the room</strong><span>Done</span></div>
+            </div>
+            <div class="wn_frame b">
+              <div class="wn_mini_head"><strong>Tasks</strong><span>5 open</span></div>
+              <div class="wn_mini_row"><span class="sketch-dot"></span><strong>Check the invoice</strong><span>Due on Friday</span></div>
+              <div class="wn_mini_row"><span class="sketch-dot"></span><strong>Send the offer</strong><span>Due today</span></div>
+              <div class="wn_mini_row"><span class="sketch-dot"></span><strong>Call the supplier</strong><span>Due tomorrow</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="wn_media sketch-ground" role="img" aria-label="Preview of the Calendar list, a loop of 2 frames. Frame 1: 2 meetings are today. Frame 2: a new meeting comes to the top of the list, and the count shows 3." data-only="feature-3">
+        <div class="wn_window">
+          <div class="wn_mini_rail"><span><i data-icon="home"></i></span><span><i data-icon="bell"></i></span><span><i data-icon="check"></i></span><span class="on"><i data-icon="calendar"></i><span class="sketch-dot wn_pulse"></span></span><span><i data-icon="settings"></i></span></div>
+          <div class="wn_frames">
+            <div class="wn_frame">
+              <div class="wn_mini_head"><strong>Calendar</strong><span>2 today</span></div>
+              <div class="wn_mini_row"><span class="sketch-dot"></span><strong>Review with Maya</strong><span>10:00, room 2</span></div>
+              <div class="wn_mini_row"><span class="sketch-dot"></span><strong>Supplier call</strong><span>14:30, by phone</span></div>
+              <div class="wn_mini_row"><span class="sketch-dot hollow"></span><strong>Morning meeting</strong><span>Done</span></div>
+            </div>
+            <div class="wn_frame b">
+              <div class="wn_mini_head"><strong>Calendar</strong><span>3 today</span></div>
+              <div class="wn_mini_row"><span class="sketch-dot"></span><strong>Demo for the team</strong><span>16:00, room 1</span></div>
+              <div class="wn_mini_row"><span class="sketch-dot"></span><strong>Review with Maya</strong><span>10:00, room 2</span></div>
+              <div class="wn_mini_row"><span class="sketch-dot"></span><strong>Supplier call</strong><span>14:30, by phone</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wn_text">
+        <p class="wn_eyebrow"><i data-glyph="sparkle"></i><strong>New in Shop desk</strong><span class="sketch-spacer"></span><span class="sketch-muted" data-only="step-1">1 of 3</span><span class="sketch-muted" data-only="step-2">2 of 3</span><span class="sketch-muted" data-only="step-3">3 of 3</span></p>
+        <h2 id="title___state__" data-only="words-1">Meet the Activity list</h2>
+        <p class="wn_body" id="body___state__" data-only="words-1">Each request that waits for you is now in one list. The bell shows a dot when a new one comes.</p>
+        <h2 id="title___state__" data-only="words-2">Give each task a due date</h2>
+        <p class="wn_body" id="body___state__" data-only="words-2">Each task can have a due date now. The list puts the tasks for today at the top.</p>
+        <h2 id="title___state__" data-only="words-3">See your day in Calendar</h2>
+        <p class="wn_body" id="body___state__" data-only="words-3">Calendar shows each meeting of the day in one list. A new meeting comes into the list at once.</p>
+        <h2 id="title___state__" data-only="long-text">Meet the Activity list, the one place for each request that waits for your answer</h2>
+        <p class="wn_body" id="body___state__" data-only="long-text">Each request that waits for you is now in one list: a payment to approve, a question from a person in your team, a file that is ready. The bell shows a dot when a new request comes, and the count at the top of the list tells you how many are open. Open a row to answer it, and the row goes to the done part of the list. You can set which requests come here in the settings of your account.</p>
+      </div>
+
+      <div class="wn_actions" data-only="single">
+        <button class="sketch-button quiet" type="button" data-leave="closed" data-later>Not now</button>
+        <button class="sketch-button" type="button" data-leave="preview-spotlight" data-preview>Preview it<i data-icon="arrow-right"></i></button>
+      </div>
+      <!-- The card of 3 features. Back and Next change the feature in place. The close button stands for "Not now". -->
+      <div class="wn_actions" data-only="tour">
+        <button class="sketch-icon-button" type="button" aria-label="Back" disabled data-only="step-1"><i data-icon="chevron-left"></i></button>
+        <button class="sketch-icon-button" type="button" aria-label="Back" data-step="steps" data-back data-only="step-2"><i data-icon="chevron-left"></i></button>
+        <button class="sketch-icon-button" type="button" aria-label="Back" data-step="steps-2" data-back data-only="step-3"><i data-icon="chevron-left"></i></button>
+        <span class="sketch-dots" aria-hidden="true"><i class="on" data-only="step-1"></i><i data-only="step-2 step-3"></i><i class="on" data-only="step-2"></i><i data-only="step-1 step-3"></i><i class="on" data-only="step-3"></i><i data-only="step-1 step-2"></i></span>
+        <button class="sketch-icon-button" type="button" aria-label="Next" data-step="steps-2" data-next data-only="step-1"><i data-icon="chevron-right"></i></button>
+        <button class="sketch-icon-button" type="button" aria-label="Next" data-step="steps-3" data-next data-only="step-2"><i data-icon="chevron-right"></i></button>
+        <button class="sketch-icon-button" type="button" aria-label="Next" disabled data-only="step-3"><i data-icon="chevron-right"></i></button>
+        <span class="sketch-spacer"></span>
+        <button class="sketch-button" type="button" data-leave="preview-spotlight" data-preview data-only="step-1">Preview it<i data-icon="arrow-right"></i></button>
+        <button class="sketch-button" type="button" data-sketch-toast="Tasks opens with the tip on its control (sample)" data-preview data-only="step-2">Preview it<i data-icon="arrow-right"></i></button>
+        <button class="sketch-button" type="button" data-sketch-toast="Calendar opens with the tip on its control (sample)" data-preview data-only="step-3">Preview it<i data-icon="arrow-right"></i></button>
+      </div>
+    </section>
+  </div>
+</template>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+  const state_sections = [...document.querySelectorAll('[data-state]')];
+  const shown_section = () => state_sections.find(section => !section.hidden);
+  // The parts of each state. A state that this list does not name has the parts of the first state.
+  const single = 'home card single feature-1 words-1';
+  const tour_1 = 'home card tour feature-1 words-1 step-1', tour_2 = 'home card tour feature-2 words-2 step-2';
+  const parts = {
+    'long-text': 'home card single feature-1',
+    'steps': tour_1, 'next-hover': tour_1, 'next-focus': tour_1,
+    'steps-2': tour_2, 'back-hover': tour_2, 'back-focus': tour_2,
+    'steps-3': 'home card tour feature-3 words-3 step-3',
+    'preview-spotlight': 'activity',
+    'closed': 'home',
+  };
+  // A state that shows the pointer or the focus on one control gives that control a class, so the control looks the same without a pointer.
+  const looks = {
+    'close-hover': ['[data-close]', 'is-hover'], 'close-focus': ['[data-close]', 'is-focus'],
+    'not-now-hover': ['[data-later]', 'is-hover'], 'not-now-focus': ['[data-later]', 'is-focus'],
+    'preview-hover': ['[data-preview]', 'is-hover'], 'preview-focus': ['[data-preview]', 'is-focus'],
+    'next-hover': ['[data-next]', 'is-hover'], 'next-focus': ['[data-next]', 'is-focus'],
+    'back-hover': ['[data-back]', 'is-hover'], 'back-focus': ['[data-back]', 'is-focus'],
+  };
+  // Copy the template into each state. A part with data-only stays only when it names the state or one of the parts of the state.
+  state_sections.forEach(section => {
+    const state = section.dataset.state, words = [state, ...(parts[state] || single).split(' ')];
+    section.innerHTML = document.getElementById('page').innerHTML.replaceAll('__state__', state);
+    section.querySelectorAll('[data-only]').forEach(part => { if (!part.dataset.only.split(' ').some(word => words.includes(word))) part.remove(); });
+    if (looks[state]) section.querySelector(looks[state][0]).classList.add(looks[state][1]);
+  });
+
+  // On a load with no state in the address, the card comes in after the app. A state that opens from its address has no motion.
+  const first = state_sections[0];
+  if (!location.hash) {
+    first.classList.add('wn_first');
+    first.querySelector('[data-card]').classList.add('sketch-motion-layout');
+  }
+
+  // The close button, "Not now", Escape and "Preview it" take the card away with the same motion. Then the next state opens, and the focus goes to a part that stays.
+  let focus_next = null;
+  function leave(card, to) {
+    card.style.pointerEvents = 'none';
+    sketch.motion(card, 'dismiss').then(() => {
+      focus_next = to === 'closed' ? ['[data-content]'] : ['[data-new]'];
+      location.hash = to;
+    });
+  }
+  // Back and Next change the feature in place, with no motion. The focus stays on the same button, or goes to the other one at the first and the last feature.
+  document.addEventListener('click', event => {
+    const leaver = event.target.closest('[data-leave]'), stepper = event.target.closest('[data-step]');
+    if (leaver) leave(leaver.closest('[data-card]'), leaver.dataset.leave);
+    if (stepper) {
+      focus_next = 'next' in stepper.dataset ? ['[data-next]', '[data-back]'] : ['[data-back]', '[data-next]'];
+      location.hash = stepper.dataset.step;
+    }
+    // The close button of the tip takes the tip away, and the focus stays on the new control.
+    const tip_close = event.target.closest('[data-tip-close]');
+    if (tip_close) { const tip = tip_close.closest('[data-tip]'), control = tip.parentElement.querySelector('[data-new]'); control.removeAttribute('aria-describedby'); tip.remove(); control.focus(); }
+  });
+  document.addEventListener('keydown', event => {
+    const card = event.key === 'Escape' && event.target.closest('[data-card]');
+    if (card) leave(card, 'closed');
+  });
+  addEventListener('hashchange', () => {
+    const section = shown_section();
+    // A card that left is whole again when its state opens the next time, and it does not come in again.
+    state_sections.forEach(other => {
+      const card = other !== section && other.querySelector('[data-card]');
+      if (!card) return;
+      card.sketchMotion?.cancel();
+      card.removeAttribute('style');
+      card.classList.remove('sketch-motion-layout');
+      other.classList.remove('wn_first');
+    });
+    if (focus_next) focus_next.map(part => section.querySelector(part)).find(Boolean)?.focus({ preventScroll: true });
+    focus_next = null;
+  });
+  initSketch();
+</script>
