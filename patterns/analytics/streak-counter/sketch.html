@@ -1,0 +1,260 @@
+<!doctype html>
+<!--
+Best for: a phone app for a daily habit, where a person starts a count of days in a row, and later
+sees whether the count is safe, at risk or lost.
+Row opens: no rows.
+Related: onboarding/first-run-questions is the flow that can end with this screen.
+analytics/day-grid-scroller shows the actions of many days. This pattern shows one count and 7 days.
+The person starts the streak with a slide, not with a tap. The thumb follows the finger, and the
+track gets shorter. After a release at the end, the slider changes to a button, the title changes
+and the mark of the streak gets solid. The first milestone shows the 7 days of the week and the
+next goal. Two later screens show a missed day that the person can still repair, and a lost streak.
+Transitions, with the values of transitions.json. Each value is estimated.
+- The drag: the thumb and the track follow the finger. This move has no duration.
+- A release at the end: button-in 150ms ease-out, title-in 200ms ease-out, mark-solid 200ms ease-out.
+- A release before the end, a tap, and a start from the keyboard: margin-left 200ms
+  cubic-bezier(0, 0, 0.2, 1).
+- To the milestone: step-exit 400ms cubic-bezier(0.4, 0, 1, 1), then step-enter 880ms
+  cubic-bezier(0.05, 0.7, 0.1, 1), 440ms after the tap.
+Reduced motion: the thumb still follows the finger. After the release, the end position shows at
+once. No other part moves.
+No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Streak counter</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  [data-sketch] h1 { margin: 0; font-size: 24px; line-height: 1.2; }
+  [data-sketch] p { margin: 0; }
+  [data-sketch] [tabindex="-1"]:focus { outline: 0; }
+
+  /* One phone column. The main control is at the bottom, in reach of the thumb. */
+  [data-sketch] .streak { width: min(440px, 100%); min-height: 100vh; min-height: 100dvh; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); overflow: clip; }
+  [data-sketch] .screen { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto; gap: 24px; padding: 32px 16px; }
+  [data-sketch] .screen-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: center; justify-items: center; text-align: center; }
+  [data-sketch] .screen-foot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-height: 56px; align-content: end; }
+  [data-sketch] .screen-foot .sketch-button { width: 100%; min-height: 56px; }
+
+  /* The mark of the streak: a count in a circle. It is dim with a broken line before the start, and solid after it. */
+  [data-sketch] .mark { display: grid; place-content: center; width: 144px; height: 144px; border: var(--sketch-stroke) dashed var(--sketch-muted); border-radius: 50%; color: var(--sketch-muted); }
+  [data-sketch] .mark strong { font-size: 56px; line-height: 1; }
+  [data-sketch] .mark.on { border-style: solid; border-color: var(--sketch-ink); background: var(--sketch-ink); color: var(--sketch-page); }
+  [data-sketch] .mark.risk { border-color: var(--sketch-ink); color: var(--sketch-ink); }
+
+  /* The slider: the thumb follows the finger, and the track gets shorter from the left. The slider keeps the width of its column. */
+  [data-sketch] .slide { --x: 0px; min-width: 0; height: 56px; touch-action: pan-y; }
+  [data-sketch] .slide-track { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; height: 100%; margin-left: var(--x); padding-left: 56px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 28px; overflow: hidden; white-space: nowrap; }
+  [data-sketch] .slide-track span { overflow: hidden; text-align: center; }
+  [data-sketch] .slide.settling .slide-track { transition: margin-left 200ms cubic-bezier(0, 0, 0.2, 1); }
+  [data-sketch] .slide-thumb { position: absolute; left: 4px; top: 4px; width: 46px; height: 46px; min-width: 0; min-height: 0; border-radius: 50%; background: var(--sketch-ink); color: var(--sketch-page); cursor: grab; touch-action: none; }
+  [data-sketch] .slide-thumb::after { content: ""; position: absolute; inset: -5px; }
+  [data-sketch] .slide-thumb:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 84%, transparent); color: var(--sketch-page); }
+  [data-sketch] .slide.dragging .slide-thumb { cursor: grabbing; }
+
+  /* After the release: the button, the title and the mark change together. */
+  @keyframes button-in { from { opacity: 0; } }
+  @keyframes title-in { from { opacity: 0; } }
+  @keyframes mark-solid { from { border-color: var(--sketch-muted); background: transparent; color: var(--sketch-muted); } }
+  [data-sketch] .screen.starting .screen-foot .sketch-button { animation: button-in 150ms ease-out both; }
+  [data-sketch] .screen.starting h1 { animation: title-in 200ms ease-out both; }
+  [data-sketch] .screen.starting .mark { animation: mark-solid 200ms ease-out both; }
+
+  /* To the milestone: the old screen leaves, then the new screen enters and settles. */
+  @keyframes step-exit { to { opacity: 0; transform: translateX(-40%); } }
+  @keyframes step-enter { from { opacity: 0; transform: translateX(60%); } }
+  [data-sketch] .screen.leaving { animation: step-exit 400ms cubic-bezier(0.4, 0, 1, 1) both; }
+  [data-sketch] .screen.entering { animation: step-enter 880ms cubic-bezier(0.05, 0.7, 0.1, 1) 40ms both; }
+
+  /* The 7 days of the week. A word under each mark names its state. */
+  [data-sketch] .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; width: 100%; margin: 0; padding: 0; list-style: none; font-size: 13px; }
+  [data-sketch] .days li { display: grid; gap: 4px; justify-items: center; }
+  [data-sketch] .days i { display: grid; place-items: center; width: 28px; height: 28px; border: var(--sketch-stroke) dashed var(--sketch-muted); border-radius: 50%; font-style: normal; font-weight: 600; line-height: 1; }
+  [data-sketch] .days .done i { border-style: solid; border-color: var(--sketch-ink); background: var(--sketch-ink); }
+  [data-sketch] .days :is(.today, .missed) i { border-style: solid; border-color: var(--sketch-ink); }
+  [data-sketch] .days small { min-height: 18px; font-size: 12px; color: var(--sketch-muted); }
+  [data-sketch] .days :is(.today, .missed) small { color: var(--sketch-ink); font-weight: 600; }
+  [data-sketch] .goal { display: grid; gap: 8px; width: 100%; text-align: left; }
+  @media (max-width: 359px) { [data-sketch] .days small { font-size: 11px; } [data-sketch] .days :is(.today, .missed) small { font-weight: 500; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-sketch] :is(.screen, .screen h1, .screen .mark, .screen-foot .sketch-button) { animation: none !important; }
+    [data-sketch] .slide.settling .slide-track { transition: none; }
+  }
+</style>
+<body data-sketch>
+
+<main class="streak">
+  <section data-state="invite" class="screen" aria-labelledby="h-invite">
+    <div class="screen-body">
+      <div class="mark" role="img" aria-label="No streak yet"><strong>0</strong></div>
+      <h1 id="h-invite" tabindex="-1">Start your streak</h1>
+      <p>Read one piece each day. Each day in a row adds 1 to your streak.</p>
+    </div>
+    <div class="screen-foot">
+      <div class="slide"><div class="slide-track"><button class="slide-thumb sketch-icon-button" type="button" aria-label="Start the streak"><i data-icon="arrow-right"></i></button><span>Slide to start</span></div></div>
+    </div>
+  </section>
+
+  <section data-state="sliding" class="screen" aria-labelledby="h-sliding">
+    <div class="screen-body">
+      <div class="mark" role="img" aria-label="No streak yet"><strong>0</strong></div>
+      <h1 id="h-sliding" tabindex="-1">Start your streak</h1>
+      <p>Read one piece each day. Each day in a row adds 1 to your streak.</p>
+    </div>
+    <div class="screen-foot">
+      <div class="slide" style="--x:45%"><div class="slide-track"><button class="slide-thumb sketch-icon-button" type="button" aria-label="Start the streak"><i data-icon="arrow-right"></i></button><span>Slide to start</span></div></div>
+    </div>
+  </section>
+
+  <section data-state="started" class="screen" aria-labelledby="h-started">
+    <div class="screen-body">
+      <div class="mark on" role="img" aria-label="Streak: 1 day"><strong>1</strong></div>
+      <h1 id="h-started" tabindex="-1">Day 1</h1>
+      <p>Your streak is on. Read one piece tomorrow to keep it.</p>
+    </div>
+    <div class="screen-foot"><button class="sketch-button" type="button" data-go="milestone">Continue</button></div>
+  </section>
+
+  <section data-state="milestone" class="screen" aria-labelledby="h-milestone">
+    <div class="screen-body">
+      <h1 id="h-milestone" tabindex="-1">1 day in a row</h1>
+      <ol class="days" aria-label="This week">
+        <li class="done"><i aria-hidden="true"></i><span>Mon</span><small>Today</small></li>
+        <li><i aria-hidden="true"></i><span>Tue</span><small></small></li>
+        <li><i aria-hidden="true"></i><span>Wed</span><small></small></li>
+        <li><i aria-hidden="true"></i><span>Thu</span><small></small></li>
+        <li><i aria-hidden="true"></i><span>Fri</span><small></small></li>
+        <li><i aria-hidden="true"></i><span>Sat</span><small></small></li>
+        <li><i aria-hidden="true"></i><span>Sun</span><small></small></li>
+      </ol>
+      <div class="goal">
+        <p><strong>Next goal: 3 days</strong></p>
+        <span class="sketch-meter" role="img" aria-label="1 of 3 days"><i style="width:33%"></i></span>
+        <p class="sketch-muted">2 more days</p>
+      </div>
+    </div>
+    <div class="screen-foot"><button class="sketch-button" type="button" data-sketch-toast="The reading list opens in the built app (sample)">Done</button></div>
+  </section>
+
+  <section data-state="missed-day" class="screen" aria-labelledby="h-missed">
+    <div class="screen-body">
+      <div class="mark risk" role="img" aria-label="Streak at risk: 4 days"><strong>4</strong></div>
+      <h1 id="h-missed" tabindex="-1">You missed yesterday</h1>
+      <p>Read one piece today, and your 4-day streak stays.</p>
+      <ol class="days" aria-label="This week">
+        <li class="done"><i aria-hidden="true"></i><span>Mon</span><small>Done</small></li>
+        <li class="done"><i aria-hidden="true"></i><span>Tue</span><small>Done</small></li>
+        <li class="done"><i aria-hidden="true"></i><span>Wed</span><small>Done</small></li>
+        <li class="done"><i aria-hidden="true"></i><span>Thu</span><small>Done</small></li>
+        <li class="missed"><i aria-hidden="true">×</i><span>Fri</span><small>Missed</small></li>
+        <li class="today"><i aria-hidden="true"></i><span>Sat</span><small>Today</small></li>
+        <li><i aria-hidden="true"></i><span>Sun</span><small></small></li>
+      </ol>
+    </div>
+    <div class="screen-foot"><button class="sketch-button" type="button" data-sketch-toast="The reading list opens in the built app (sample)">Read now</button></div>
+  </section>
+
+  <section data-state="lost" class="screen" aria-labelledby="h-lost">
+    <div class="screen-body">
+      <div class="mark" role="img" aria-label="No streak now"><strong>0</strong></div>
+      <h1 id="h-lost" tabindex="-1">Your streak ended at 4 days</h1>
+      <p>Your longest streak is 9 days. It stays in your record.</p>
+    </div>
+    <div class="screen-foot">
+      <div class="slide"><div class="slide-track"><button class="slide-thumb sketch-icon-button" type="button" aria-label="Start a new streak"><i data-icon="arrow-right"></i></button><span>Slide to start again</span></div></div>
+    </div>
+  </section>
+</main>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const state_of = id => document.querySelector(`[data-state="${id}"]`);
+  const moves = ['starting', 'leaving', 'entering'];
+  let enter = '';
+  let drag = null;
+  let after_pointer = false;
+
+  const reach = slide => slide.clientWidth - 56;
+  const place = (slide, x, settle) => {
+    slide.classList.toggle('settling', settle && !reduced.matches);
+    slide.style.setProperty('--x', `${Math.max(0, Math.min(x, reach(slide)))}px`);
+  };
+  const start = () => { enter = 'starting'; location.hash = 'started'; };
+  // A start with no drag: the thumb goes to the end in 200 ms, then the streak starts.
+  const start_from_key = slide => {
+    if (reduced.matches) { start(); return; }
+    place(slide, reach(slide), true);
+    setTimeout(start, 200);
+  };
+  // A tap with no drag: the thumb moves 24 px and comes back, to show that it slides.
+  const nudge = slide => {
+    place(slide, 24, true);
+    setTimeout(() => place(slide, 0, true), 200);
+  };
+
+  document.addEventListener('pointerdown', event => {
+    const thumb = event.target.closest('.slide-thumb');
+    if (!thumb) return;
+    const slide = thumb.closest('.slide');
+    const track = slide.querySelector('.slide-track');
+    drag = { slide, from: event.clientX, base: parseFloat(getComputedStyle(track).marginLeft) || 0, moved: false };
+    slide.classList.add('dragging');
+    thumb.setPointerCapture(event.pointerId);
+  });
+  document.addEventListener('pointermove', event => {
+    if (!drag) return;
+    const x = drag.base + event.clientX - drag.from;
+    if (Math.abs(event.clientX - drag.from) > 4) drag.moved = true;
+    if (drag.moved) place(drag.slide, x, false);
+  });
+  const release = () => {
+    if (!drag) return;
+    const { slide, moved } = drag;
+    drag = null;
+    after_pointer = true;
+    setTimeout(() => { after_pointer = false; }, 50);
+    slide.classList.remove('dragging');
+    if (!moved) { nudge(slide); return; }
+    const x = parseFloat(slide.style.getPropertyValue('--x')) || 0;
+    if (x >= reach(slide) * 0.85) start();
+    else place(slide, 0, true);
+  };
+  document.addEventListener('pointerup', release);
+  document.addEventListener('pointercancel', release);
+
+  document.addEventListener('click', event => {
+    const thumb = event.target.closest('.slide-thumb');
+    if (thumb) { if (!after_pointer) start_from_key(thumb.closest('.slide')); return; }
+    const button = event.target.closest('[data-go]');
+    if (!button) return;
+    const current = button.closest('[data-state]');
+    if (reduced.matches) { location.hash = button.dataset.go; return; }
+    current.classList.add('leaving');
+    setTimeout(() => { enter = 'entering'; location.hash = button.dataset.go; }, 400);
+  });
+  document.addEventListener('animationend', event => {
+    const screen = event.target.closest('[data-state]');
+    if (screen && event.target.matches('[data-state], .mark')) screen.classList.remove(...moves);
+  });
+
+  const sync = moved => {
+    const state = state_of(location.hash.slice(1)) || document.querySelector('[data-state]');
+    document.querySelectorAll('[data-state]').forEach(el => el.classList.remove(...moves));
+    document.querySelectorAll('.slide').forEach(slide => { slide.classList.remove('settling'); slide.style.removeProperty('--x'); });
+    state_of('sliding').querySelector('.slide').style.setProperty('--x', '45%');
+    if (!moved) return;
+    if (enter && !reduced.matches) state.classList.add(enter);
+    enter = '';
+    const target = state.querySelector('h1');
+    if (target) requestAnimationFrame(() => target.focus({ preventScroll: true }));
+  };
+  addEventListener('hashchange', () => sync(true));
+  sync(false);
+})();
+</script>
+</body>
+</html>
