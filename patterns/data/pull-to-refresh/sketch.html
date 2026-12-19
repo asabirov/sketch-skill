@@ -184,6 +184,7 @@ No value in this file belongs to a design system.
   const point = 40;
   const limit = 80;
   const per_line = 5;
+  const slop = 12;
   let enter = null;
   let drag = null;
   let timer = 0;
@@ -207,21 +208,29 @@ No value in this file belongs to a design system.
   };
 
   document.addEventListener('pointerdown', event => {
+    if (event.pointerType !== 'touch') return;
     const pull = event.target.closest('.pull');
     if (!pull || event.target.closest('button') || pull.dataset.state === 'refreshing') return;
-    drag = { pull, from: event.clientY, base: parseFloat(pull.style.getPropertyValue('--y')) || 0, y: 0 };
+    if (pull.scrollTop > 0 || (document.scrollingElement || document.documentElement).scrollTop > 0) return;
+    drag = { pull, from: event.clientY, start_x: event.clientX, base: parseFloat(pull.style.getPropertyValue('--y')) || 0, y: 0, on: false };
   });
   document.addEventListener('pointermove', event => {
     if (!drag) return;
-    drag.y = Math.max(0, Math.min(limit, drag.base + (event.clientY - drag.from) * ratio));
-    drag.pull.classList.toggle('dragging', drag.y > 0);
+    const dy = event.clientY - drag.from;
+    if (!drag.on) {
+      if (dy < slop || dy <= Math.abs(event.clientX - drag.start_x)) return;
+      drag.on = true;
+      drag.pull.classList.add('dragging');
+    }
+    drag.y = Math.max(0, Math.min(limit, drag.base + dy * ratio));
     place(drag.pull, drag.y);
   });
   const release = () => {
     if (!drag) return;
-    const { pull, y } = drag;
+    const { pull, y, on } = drag;
     drag = null;
     pull.classList.remove('dragging');
+    if (!on) return;
     if (y >= point) { start_refresh(y); return; }
     if (y > 0) go(pull.dataset.state === 'short-pull' || pull.dataset.state === 'ready' ? 'rest' : pull.dataset.state, 'returning', y, Math.floor(y / per_line));
   };

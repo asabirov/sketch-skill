@@ -11,15 +11,15 @@ Related: `data/loading-state` shows the first read of a list, and this pattern s
 ## States
 
 - `rest`: the list at its top. A line above the rows gives the time of the last refresh. A bar above the list has the title and a Refresh button. Opens on: the page of the list.
-- `short-pull`: the list is 20 px down. The mark above the list shows 4 of its 8 short lines. A release here moves the list back, and nothing refreshes. Opens on: a pull down of less than 200 px at the top of the list.
-- `ready`: the list is 40 px down, and the mark is complete. A release here starts the refresh. Opens on: a pull down of 200 px or more. The source shows the pull and the mark that grows. It does not show the point where a release starts a refresh. The 40 px is the designer's choice.
+- `short-pull`: the list is 20 px down. The mark above the list shows 4 of its 8 short lines. A release here moves the list back, and nothing refreshes. Opens on: a touch drag down of less than 200 px at the top of the list.
+- `ready`: the list is 40 px down, and the mark is complete. A release here starts the refresh. Opens on: a touch drag down of 200 px or more. The source shows the pull and the mark that grows. It does not show the point where a release starts a refresh. The 40 px is the designer's choice.
 - `refreshing`: the list stays 40 px down, and the mark turns. The old rows stay. The Refresh button is off. Opens on: a release in `ready`, the Refresh button, or "Try again" of `failed`. The source shows no refresh that runs. The designer drew it.
 - `refreshed`: the list is at its top again. A new row is first in the list, with the badge "New". The line above the rows gives the new time. Opens on: the answer of the server. The source shows no result. The designer drew it.
 - `failed`: the list is at its top with the old rows and the old time. A box above the list says that the list did not refresh, what to check, and how old the rows are. The box has the button "Try again". Opens on: a refresh that fails. The source shows no failed refresh. The designer drew it.
 
 ## Transitions
 
-- `rest` to `short-pull` and to `ready`. Trigger: a pull down on the list. Moves: the list goes down by 0.2 of the distance of the finger, to 80 px at most. The mark gets one more line for each 5 px of the list. This move has no duration. estimated: in the source, the list moved about 45 points for a pull of 220 points.
+- `rest` to `short-pull` and to `ready`. Trigger: a touch drag down on the list. Moves: the list goes down by 0.2 of the distance of the finger, to 80 px at most. The mark gets one more line for each 5 px of the list. This move has no duration. estimated: in the source, the list moved about 45 points for a pull of 220 points.
 - `short-pull` to `rest`. Trigger: a release. Moves: the list goes back to its top with `list-return`. 390 ms, ease-out. The mark gets small and fades with `mark-out`. 390 ms, ease-out. estimated duration. The easing is the designer's choice. The check of the durations cannot drag, so `transitions.json` gives these 2 values under `refreshed`.
 - `ready` to `refreshing`. Trigger: a release. Moves: the list goes to 40 px with `list-hold`. 200 ms, ease-out. The mark turns by one line at a time with `mark-turn`. 1000 ms for one turn, steps(8), with no end. estimated, the designer's choice.
 - `rest` to `refreshing`. Trigger: the Refresh button. Moves: the same 2 moves, from the top of the list. estimated, the designer's choice.
@@ -40,7 +40,7 @@ Related: `data/loading-state` shows the first read of a list, and this pattern s
 - Long text: the title of a row wraps in its row.
 - Narrow screen: one column. The Refresh button stays in the bar.
 - Wide screen: the column stays at most 440 px wide, in the centre.
-- Keyboard and pointer: a pull has no keyboard form. The Refresh button does the same work. While the refresh runs, the button is off. After the button starts a refresh, the focus is on the title.
+- Touch, mouse and keyboard: a touch drag pulls the list. A mouse and a keyboard use the Refresh button in the bar, because a mouse drag selects text and a keyboard has no drag. While the refresh runs, the button is off. After the button starts a refresh, the focus is on the title.
 - Screen reader: a status line says "Refreshing the list", and then the result. The box of `failed` is an alert.
 - Hover and focus: each button has the hover and the focus ring of the kit.
 - Reduced motion: the list still follows the finger. The list does not move after a release, and the mark does not turn. The word "Refreshing" shows next to the mark.
