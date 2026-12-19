@@ -1,0 +1,233 @@
+<!doctype html>
+<!--
+  Best for: a report reader adds a grouping, a comparison or a filter in two steps, then edits or removes its chip.
+  Row opens: no rows.
+  Related: analytics/report-controls is a bar with a custom range and a direction. data/filter-bar filters a list of records by many kinds of field. data/date-range-picker picks a custom range.
+  A row of chips above a table. An add chip has a dashed line and a plus in a circle. A set chip has a clear button in a circle, a name, a line and a value. The grouping, the comparison and each filter are separate: a change of one keeps each other one. Each control changes the table.
+  Transition values, from transitions.json: none. All changes are immediate, 0 ms, estimated.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add filter chips</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  [data-sketch] .afc_row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  [data-sketch] .afc_add { padding-left: 12px; border-style: dashed; }
+  [data-sketch] .afc_chip { width: max-content; max-width: 100%; }
+  [data-sketch] .afc_name { padding: 0 10px 0 4px; border-right: 1px solid var(--sketch-muted); }
+  [data-sketch] .afc_name.afc_first { padding-left: 16px; }
+  [data-sketch] .afc_label { position: relative; cursor: pointer; }
+  [data-sketch] .afc_label::after { content: ""; position: absolute; inset: -12px 0; }
+  [data-sketch] .afc_chip > .afc_value { flex: none; width: auto; padding: 10px 36px 10px 8px; border-radius: 0 22px 22px 0; font-weight: 700; }
+  [data-sketch] .afc_chip > .afc_value.afc_first { padding-left: 16px; border-radius: 22px; }
+  [data-sketch] .afc_chip > button.sketch-addon { color: var(--sketch-ink); }
+  [data-sketch] .afc_two > button { position: relative; }
+  [data-sketch] .afc_two > button::after { content: ""; position: absolute; inset: -2px 0; }
+  [data-sketch] .afc_value option { font-weight: 400; }
+  [data-sketch] .afc_edit { align-self: stretch; gap: 0; min-height: 40px; padding: 0 16px 0 0; border: 0; border-radius: 0 22px 22px 0; }
+  [data-sketch] .afc_edit strong { padding-left: 8px; }
+  [data-sketch] .sketch-input-group.afc_two:focus-within { outline: 0; }
+  [data-sketch] .sketch-input-group.afc_two > :focus-visible { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: -4px; }
+  [data-sketch] .afc_pop { width: min(320px, calc(100vw - 32px)); }
+  [data-sketch] .afc_pop select.sketch-input { width: 100%; max-width: none; }
+  [data-sketch] .afc_fields { display: grid; }
+  [data-sketch] .afc_field { justify-content: flex-start; }
+  [data-sketch] .afc_head { display: flex; align-items: center; gap: 8px; }
+  [data-sketch] .afc_head h2 { margin: 0; }
+  [data-sketch] .afc_number { display: flex; align-items: center; gap: 8px; }
+  [data-sketch] .afc_count { margin: 0; }
+  [data-sketch] .afc_table .afc_number_cell { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  [data-sketch] .afc_table .afc_row_name { position: sticky; left: 0; background: var(--sketch-page); }
+  [data-sketch] .afc_table [scope="row"] { border-bottom: 1px solid var(--sketch-wash); color: var(--sketch-ink); }
+  [data-sketch] .afc_empty { justify-items: start; padding: 24px 0; }
+  @media (max-width: 599px) {
+    [data-sketch] .afc_table tr { display: table-row; padding: 0; border-bottom: 0; }
+    [data-sketch] .afc_table td { padding: 10px 12px; border-bottom: 1px solid var(--sketch-wash); }
+  }
+</style>
+<body data-sketch>
+<section data-state="chips"></section>
+<section data-state="group-menu" data-open="group"></section>
+<section data-state="group-added" data-group="region"></section>
+<section data-state="filter-menu" data-open="filter"></section>
+<section data-state="filter-choice" data-open="filter" data-step="team"></section>
+<section data-state="filter-number" data-open="filter" data-step="seats"></section>
+<section data-state="filter-added" data-team="Cedar"></section>
+<section data-state="compare-added" data-compare="period"></section>
+<section data-state="all-added" data-range="month" data-interval="week" data-compare="period" data-group="region" data-team="Cedar" data-sign=">" data-number="17"></section>
+<section data-state="no-match" data-group="region" data-sign=">" data-number="40"></section>
+
+<template id="page">
+  <main class="sketch-main">
+    <h1>New seats</h1>
+    <div class="afc_row" data-row></div>
+    <div class="sketch-menu" id="compare___s__" aria-label="Compare">
+      <button class="sketch-menu-item" type="button" data-set-compare="period">Previous period</button>
+      <button class="sketch-menu-item" type="button" data-set-compare="year">Previous year</button>
+    </div>
+    <div class="sketch-menu" id="group___s__" aria-label="Group by">
+      <button class="sketch-menu-item" type="button" data-set-group="region">Region</button>
+      <button class="sketch-menu-item" type="button" data-set-group="team">Team</button>
+    </div>
+    <div class="sketch-popover afc_pop" id="filter___s__" role="dialog" aria-label="Filter">
+      <div class="afc_fields" data-step="fields">
+        <button class="sketch-button quiet afc_field" type="button" data-field="team">Team</button>
+        <button class="sketch-button quiet afc_field" type="button" data-field="seats">Seats</button>
+      </div>
+      <form class="sketch-stack" data-step="team" hidden>
+        <div class="afc_head"><button class="sketch-icon-button quiet" type="button" aria-label="Back to the fields" data-back><i data-icon="chevron-left"></i></button><h2>Team</h2></div>
+        <select class="sketch-input" aria-label="Team" data-team><option>Cedar</option><option>Willow</option><option>Maple</option></select>
+        <button class="sketch-button" type="submit">Apply</button>
+      </form>
+      <form class="sketch-stack" data-step="seats" hidden>
+        <div class="afc_head"><button class="sketch-icon-button quiet" type="button" aria-label="Back to the fields" data-back><i data-icon="chevron-left"></i></button><h2>Seats</h2></div>
+        <label class="sketch-field">Condition <select class="sketch-input" data-sign><option value="=">is equal to</option><option value="&gt;">is greater than</option><option value="&lt;">is less than</option></select></label>
+        <span class="afc_number"><i data-icon="arrow-right"></i><input class="sketch-input" type="number" min="1" required aria-label="Seat count" data-number></span>
+        <button class="sketch-button" type="submit">Apply</button>
+      </form>
+    </div>
+    <div class="sketch-stack" data-result></div>
+  </main>
+</template>
+
+<script>
+  window.sketchGlyphs = {
+    'plus-circle': 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8v8M8 12h8',
+    'close-circle': 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9 9l6 6M15 9l-6 6',
+  };
+  const day_ms = 86400000, today = Date.UTC(2026, 11, 17) / day_ms;
+  const range_names = {week: 'Last 7 days', month: 'Last 4 weeks', quarter: 'Quarter to date'};
+  const range_starts = {week: today - 6, month: today - 27, quarter: Date.UTC(2026, 9, 1) / day_ms};
+  const interval_names = {day: 'Daily', week: 'Weekly', month: 'Monthly'};
+  const compare_names = {period: 'Previous period', year: 'Previous year'};
+  const group_names = {region: 'Region', team: 'Team'};
+  const group_values = {region: ['North', 'South'], team: ['Cedar', 'Willow', 'Maple']};
+  const month_names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const date_of = day => new Date(day * day_ms);
+  const day_name = day => `${date_of(day).getUTCDate()} ${month_names[date_of(day).getUTCMonth()]}`;
+  const month_of = day => date_of(day).getUTCFullYear() * 12 + date_of(day).getUTCMonth();
+
+  const mix = n => { let x = Math.imul(n ^ 0x9e3779b9, 0x85ebca6b); x ^= x >>> 13; x = Math.imul(x, 0xc2b2ae35); return (x ^ (x >>> 16)) >>> 0; };
+  const accounts_on = day => Array.from({length: mix(day) % 3}, (_, i) => {
+    const part = mix(day * 8 + i + 1);
+    return {team: group_values.team[part % 3], region: group_values.region[(part >>> 3) % 2], seats: 2 + (part >>> 8) % 39};
+  });
+
+  function columns_of(from, interval) {
+    const columns = [];
+    for (let day = from; day <= today; day += 1) {
+      const key = interval === 'day' ? day : interval === 'week' ? Math.floor((day - from) / 7) : month_of(day);
+      if (columns.at(-1)?.key !== key) columns.push({key, days: []});
+      columns.at(-1).days.push(day);
+    }
+    return columns.map(({days}) => ({days, name: interval === 'month' ? `${month_names[month_of(days[0]) % 12]} ${Math.floor(month_of(days[0]) / 12)}`
+      : days.length > 1 ? `${day_name(days[0])} – ${day_name(days.at(-1))}` : day_name(days[0])}));
+  }
+
+  function fill(section) {
+    const id = section.dataset.state, ds = section.dataset;
+    section.innerHTML = document.getElementById('page').innerHTML.replaceAll('__s__', id);
+    const $ = sel => section.querySelector(sel);
+    const st = {range: ds.range || 'quarter', interval: ds.interval || 'day', compare: ds.compare || '', group: ds.group || '', team: ds.team || '', sign: ds.sign || '', number: Number(ds.number) || 0};
+    const later = sel => setTimeout(() => $(sel)?.focus());
+
+    function draw_row() {
+      const options = (names, chosen) => Object.entries(names).map(([key, name]) => `<option value="${key}"${key === chosen ? ' selected' : ''}>${name}</option>`).join('');
+      const add = (key, name) => `<button class="sketch-button secondary pill afc_add" type="button" data-sketch-popover="${key}_${id}" data-add="${key}"><i data-glyph="plus-circle"></i>${name}</button>`;
+      const clear = (key, name) => `<button class="sketch-addon action" type="button" aria-label="Remove ${name}" data-remove="${key}"><i data-glyph="close-circle"></i></button>`;
+      const chosen = (key, name, thing, names) => `<span class="sketch-input-group rounded afc_chip afc_two">${clear(key, thing)}<label class="sketch-addon afc_name afc_label" for="${key}_value_${id}">${name}</label><select class="sketch-input quiet afc_value" id="${key}_value_${id}" data-${key}>${options(names, st[key])}</select></span>`;
+      const filter = (key, name, value) => `<span class="sketch-input-group rounded afc_chip afc_two">${clear(key, `the ${name} filter`)}<button class="sketch-button quiet afc_edit" type="button" data-sketch-popover="filter_${id}" data-edit="${key}"><span class="sketch-addon afc_name">${name}</span><strong>${value}</strong></button></span>`;
+      $('[data-row]').innerHTML = `<label class="sketch-input-group rounded afc_chip"><span class="sketch-addon afc_name afc_first">Date range</span><select class="sketch-input quiet afc_value" data-range>${options(range_names, st.range)}</select></label>
+        <span class="sketch-input-group rounded afc_chip"><select class="sketch-input quiet afc_value afc_first" aria-label="Interval" data-interval>${options(interval_names, st.interval)}</select></span>
+        ${st.compare ? chosen('compare', 'Compare', 'the comparison', compare_names) : add('compare', 'Compare')}
+        ${st.group ? chosen('group', 'Group by', 'the grouping', group_names) : add('group', 'Group by')}
+        ${st.team ? filter('team', 'Team', st.team) : ''}
+        ${st.sign ? filter('sign', 'Seats', `${st.sign} ${st.number}`) : ''}
+        ${st.team && st.sign ? '' : add('filter', 'Filter')}`;
+      if (!window.initSketch) return;
+      section.querySelectorAll('[data-open]').forEach(layer => layer.removeAttribute('data-open'));
+      window.initSketch();
+    }
+
+    function draw_result() {
+      const from = range_starts[st.range], back = st.compare === 'year' ? 365 : today - from + 1;
+      const columns = columns_of(from, st.interval);
+      const keep = account => (!st.team || account.team === st.team) && (!st.sign || {'=': account.seats === st.number, '>': account.seats > st.number, '<': account.seats < st.number}[st.sign]);
+      const found = columns.flatMap(column => column.days).flatMap(accounts_on).filter(keep);
+      if (!found.length) {
+        const filtered = st.team || st.sign;
+        $('[data-result]').innerHTML = `<div class="sketch-stack afc_empty"><p class="afc_count" role="status">${filtered ? 'No accounts match these filters in this date range.' : 'No accounts in this date range.'}</p>
+          ${filtered ? '<button class="sketch-button secondary" type="button" data-clear-filters>Clear filters</button>' : ''}</div>`;
+        return;
+      }
+      const seats = (days, shift, value) => days.flatMap(day => accounts_on(day - shift)).filter(account => keep(account) && (!value || account[st.group] === value)).reduce((sum, account) => sum + account.seats, 0);
+      const values = st.group ? group_values[st.group].filter(value => found.some(account => account[st.group] === value)) : [''];
+      const earlier = compare_names[st.compare];
+      const rows = values.flatMap(value => [[value || 'All accounts', 0, value]].concat(earlier ? [[value ? `${value}, ${earlier.toLowerCase()}` : earlier, back, value]] : []));
+      $('[data-result]').innerHTML = `<p class="sketch-muted afc_count" role="status">${found.length} ${found.length === 1 ? 'account' : 'accounts'}</p>
+        <div class="sketch-table-box" tabindex="0" role="region" aria-label="New seats by date"><table class="sketch-table afc_table">
+          <tbody><tr><th class="afc_row_name" scope="col">${group_names[st.group] || 'Seats'}</th><th class="afc_number_cell" scope="col">Total</th>${columns.map(column => `<th class="afc_number_cell" scope="col">${column.name}</th>`).join('')}</tr>
+          ${rows.map(([name, shift, value]) => {
+            const cells = columns.map(column => seats(column.days, shift, value));
+            return `<tr><th class="afc_row_name" scope="row">${name}</th><td class="afc_number_cell">${cells.reduce((sum, cell) => sum + cell, 0)}</td>${cells.map(cell => `<td class="afc_number_cell">${cell}</td>`).join('')}</tr>`;
+          }).join('')}</tbody>
+        </table></div>`;
+    }
+
+    function show_step(step, adding) {
+      section.querySelectorAll('[data-step]').forEach(part => { part.hidden = part.dataset.step !== step; });
+      $('[data-field="team"]').hidden = Boolean(st.team);
+      $('[data-field="seats"]').hidden = Boolean(st.sign);
+      section.querySelectorAll('[data-back]').forEach(button => { button.hidden = !adding; });
+      $('[data-team]').value = st.team || 'Cedar';
+      $('[data-sign]').value = st.sign || '>';
+      $('[data-number]').value = st.number || 17;
+    }
+    function open_step(step, adding) {
+      show_step(step, adding);
+      later({fields: '[data-field]:not([hidden])', team: '[data-team]', seats: '[data-sign]'}[step]);
+    }
+    function change(values, focus) {
+      Object.assign(st, values);
+      draw_row();
+      draw_result();
+      later(focus);
+    }
+
+    section.addEventListener('click', event => {
+      const hit = name => event.target.closest(`[${name}]`);
+      if (hit('data-add')?.dataset.add === 'filter') open_step('fields', true);
+      if (hit('data-edit')) open_step(hit('data-edit').dataset.edit === 'team' ? 'team' : 'seats', false);
+      if (hit('data-field')) open_step(hit('data-field').dataset.field, true);
+      if (hit('data-back')) open_step('fields', true);
+      if (hit('data-set-compare')) change({compare: hit('data-set-compare').dataset.setCompare}, '[data-compare]');
+      if (hit('data-set-group')) change({group: hit('data-set-group').dataset.setGroup}, '[data-group]');
+      if (hit('data-remove')) {
+        const key = hit('data-remove').dataset.remove;
+        change({[key]: ''}, `[data-add="${key === 'compare' || key === 'group' ? key : 'filter'}"]`);
+      }
+      if (hit('data-clear-filters')) change({team: '', sign: ''}, '[data-add="filter"]');
+    });
+    section.addEventListener('submit', event => {
+      event.preventDefault();
+      if (event.target.dataset.step === 'team') change({team: $('[data-team]').value}, '[data-edit="team"]');
+      else change({sign: $('[data-sign]').value, number: Number($('[data-number]').value)}, '[data-edit="sign"]');
+    });
+    section.addEventListener('change', event => {
+      const key = ['range', 'interval', 'compare', 'group'].find(name => event.target.matches(`[data-${name}]`));
+      if (!key) return;
+      st[key] = event.target.value;
+      draw_result();
+    });
+
+    draw_row();
+    draw_result();
+    show_step(ds.step || 'fields', true);
+    if (ds.open) $(`#${ds.open}_${id}`).setAttribute('data-open', '');
+  }
+
+  document.querySelectorAll('[data-state]').forEach(fill);
+</script>
+<script src="../../../assets/sketch.js"></script>
