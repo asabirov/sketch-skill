@@ -40,7 +40,7 @@ Run `python3 docs/render.py` from the repository root to refresh these pictures 
 </tr>
 <tr>
 <td width="460"><a href="templates/analytics/overview-with-rail.png"><img src="templates/analytics/overview-with-rail.png" width="440" alt="Overview: Guidance rail"></a></td>
-<td><b>Guidance rail</b><br>An overview with charts and a guidance rail.<br>Platforms: all<br><a href="../templates/analytics/overview-with-rail/sketch.html"><code>templates/analytics/overview-with-rail/sketch.html</code></a></td>
+<td><b>Guidance rail</b><br>An overview with charts and a guidance rail.<br>Platforms: web<br><a href="../templates/analytics/overview-with-rail/sketch.html"><code>templates/analytics/overview-with-rail/sketch.html</code></a></td>
 </tr>
 </table>
 

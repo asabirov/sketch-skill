@@ -1,6 +1,6 @@
 <!-- Best for: An overview with charts and a guidance rail. -->
 <!-- Patterns: analytics/dashboard-grid (Customise); analytics/time-chart; analytics/report-controls; data/empty-state; onboarding/tip-carousel -->
-<!-- Platforms: all -->
+<!-- Platforms: web -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -13,15 +13,19 @@
 [data-sketch] .rail { min-width: 0; display: grid; align-content: start; gap: 32px; }
 [data-sketch] .rail_head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
 [data-sketch] .rail_head h2 { margin: 0; }
+[data-sketch] .tip_steps { display: flex; align-items: center; gap: 8px; }
+[data-sketch] .tip_count { min-width: 32px; text-align: center; white-space: nowrap; }
 [data-sketch] .tip_body { display: grid; grid-template-rows: auto auto 1fr auto; gap: 20px; min-height: 290px; }
 [data-sketch] .tip_body h3 { font-size: 24px; margin: 0; }
 [data-sketch] .tip_body p { margin: 0; line-height: 1.55; }
 [data-sketch] .tip_foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 [data-sketch] .rail_group { display: grid; gap: 16px; }
 [data-sketch] .overview_header { flex-wrap: wrap; justify-content: space-between; }
+[data-sketch] .overview_header h1 { margin: 0; }
 [data-sketch] .overview_actions { flex-wrap: nowrap; flex-shrink: 0; }
 [data-sketch] .overview_actions button { white-space: nowrap; }
 [data-sketch] .overview { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 36px; }
+[data-sketch] .overview.rail-closed { grid-template-columns: minmax(0, 1fr); }
 [data-sketch] .charts { display: grid; gap: 28px; min-width: 0; }
 [data-sketch] .chart_group { display: grid; gap: 12px; }
 [data-sketch] .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
@@ -30,91 +34,284 @@
 [data-sketch] .updated { text-align: right; font-size: 14px; }
 [data-sketch] .empty_card { display: grid; gap: 24px; min-height: 160px; }
 [data-sketch] .empty_card p { text-align: center; }
+
+/* Edit mode: a title line with settings and remove, as analytics/dashboard-grid shows it. */
+[data-sketch] .card_title { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; }
+[data-sketch] .card_title h2 { margin: 0; }
+[data-sketch] .card_tools { display: none; margin: -8px -12px -8px auto; }
+[data-sketch] [data-edit] .card_tools { display: flex; }
+[data-sketch] .card_pop h2 { margin: 0; }
+[data-sketch] .card_picks { display: grid; gap: 8px; }
+
+/* Loading and error states, as analytics/time-chart shows them. */
+[data-sketch] .cc_pulse { height: 220px; border-radius: var(--sketch-wobble); background: var(--sketch-wash); animation: cc_pulse 1000ms ease infinite alternate; }
+[data-sketch] .cc_pulse.cc_line { height: 18px; width: 160px; }
+@keyframes cc_pulse { to { opacity: .4; } }
+[data-sketch] .cc_empty { display: grid; place-items: center; align-content: center; gap: 12px; min-height: 220px; border: 1px dashed var(--sketch-muted); border-radius: var(--sketch-wobble); text-align: center; }
+[data-sketch] .cc_empty p { margin: 0; }
 @media (max-width: 999px) { [data-sketch] .overview { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { [data-sketch] .cc_pulse { animation: none; } }
 </style>
 </head>
 <body data-sketch>
 <section data-state="overview">
 <main class="sketch-main" style="max-width:none">
-<header class="rail_head overview_header"><h1 tabindex="-1">Overview</h1><div class="sketch-row overview_actions"><button class="sketch-button secondary" data-sketch-toast="Customise uses the dashboard grid (sample)">Customise</button><button class="sketch-button secondary" data-sketch-toast="Feedback opened (sample)">Feedback</button></div></header>
-<div class="overview">
+<header class="rail_head overview_header"><h1 tabindex="-1">Overview</h1>
+  <div class="sketch-row overview_actions">
+    <button class="sketch-button secondary" type="button" data-customize>Customise</button>
+    <button class="sketch-button secondary" type="button" data-feedback data-sketch-toast="Feedback opened (sample)">Feedback</button>
+    <button class="sketch-button secondary" type="button" data-add aria-label="Add cards" hidden><i data-icon="plus"></i>Card</button>
+    <button class="sketch-button" type="button" data-done hidden>Done</button>
+    <button class="sketch-button secondary" type="button" data-show-tips hidden>Show tips</button>
+  </div>
+</header>
+<div class="overview" data-overview>
+  <div class="charts" data-charts>
+    <div class="sketch-grid" data-empty-grid style="--phone:1;--tablet:2;--wide:2"></div>
+  </div>
+  <aside class="rail" data-rail aria-label="Guidance rail">
+    <section class="rail_group" data-tips="first-tip"></section>
+  </aside>
+</div>
+<dialog class="sketch-dialog card_dialog" id="add_dialog" aria-label="Add cards">
+  <div class="rail_head"><h2>Add cards</h2><button class="sketch-icon-button" type="button" data-sketch-close aria-label="Close library"><i data-icon="close"></i></button></div>
+  <div class="card_picks" data-picks></div>
+  <div class="sketch-row"><button class="sketch-button" type="button" data-apply-add>Apply</button><button class="sketch-button secondary" type="button" data-sketch-close>Cancel</button></div>
+</dialog>
+</main>
+</section>
+<section data-state="loading">
+<main class="sketch-main" style="max-width:none">
+<header class="rail_head overview_header"><h1 tabindex="-1">Overview</h1>
+  <div class="sketch-row overview_actions"><button class="sketch-button secondary" type="button" data-loaded>Loaded</button></div>
+</header>
 <div class="charts">
-<section class="chart_group">
-<h2>Volume</h2>
-<div class="controls">
-<label>Date range<select class="sketch-input"><option>Last 12 months</option><option>Last 6 months</option></select></label>
-<label>Interval<select class="sketch-input"><option>Monthly</option><option>Quarterly</option></select></label>
-<label>Compare<select class="sketch-input"><option>Previous year</option><option>None</option></select></label>
+  <section class="chart_group"><h2>Volume</h2>
+    <div class="sketch-panel sketch-frame sketch-stack"><span class="cc_pulse cc_line"></span><div class="cc_pulse" role="status" aria-label="Loading"></div></div>
+  </section>
+  <section class="chart_group"><h2>New accounts</h2>
+    <div class="sketch-panel sketch-frame sketch-stack"><span class="cc_pulse cc_line"></span><div class="cc_pulse" role="status" aria-label="Loading"></div></div>
+  </section>
 </div>
-<div class="sketch-panel sketch-frame sketch-stack">
-<b>Volume</b>
-<strong style="font-size:28px">0</strong>
-<div class="sketch-chart" style="--n:6">
-<div class="sketch-plot line" style="--h:130px">
-<span class="sketch-tick" style="--v:100%"><span>100</span></span>
-<span class="sketch-tick" style="--v:0%"><span>0</span></span>
-<svg class="sketch-line" viewBox="0 0 60 100" preserveAspectRatio="none" role="img" aria-label="Zero in each month"><polyline points="5,100 15,100 25,100 35,100 45,100 55,100"/></svg>
-</div>
-<ol class="sketch-periods" aria-hidden="true"><li>Jan</li><li>Mar</li><li>May</li><li>Jul</li><li>Sep</li><li>Nov</li></ol>
-</div>
-</div>
-<span class="updated">Updated 17 Dec, 05:00</span>
-<p class="filter_status" aria-live="polite"></p>
+</main>
 </section>
-<section class="chart_group">
-<h2>New accounts</h2>
-<div class="controls">
-<label>Date range<select class="sketch-input"><option>Last 12 months</option><option>Last 6 months</option></select></label>
-<label>Interval<select class="sketch-input"><option>Monthly</option><option>Quarterly</option></select></label>
-<label>Compare<select class="sketch-input"><option>Previous year</option><option>None</option></select></label>
-</div>
-<div class="sketch-panel sketch-frame sketch-stack">
-<b>New accounts</b>
-<strong style="font-size:28px">0</strong>
-<div class="sketch-chart" style="--n:6">
-<div class="sketch-plot line" style="--h:130px">
-<span class="sketch-tick" style="--v:100%"><span>100</span></span>
-<span class="sketch-tick" style="--v:0%"><span>0</span></span>
-<svg class="sketch-line" viewBox="0 0 60 100" preserveAspectRatio="none" role="img" aria-label="Zero in each month"><polyline points="5,100 15,100 25,100 35,100 45,100 55,100"/></svg>
-</div>
-<ol class="sketch-periods" aria-hidden="true"><li>Jan</li><li>Mar</li><li>May</li><li>Jul</li><li>Sep</li><li>Nov</li></ol>
-</div>
-</div>
-<span class="updated">Updated 17 Dec, 05:00</span>
-<p class="filter_status" aria-live="polite"></p>
-</section>
-<div class="sketch-grid" style="--phone:1;--tablet:2;--wide:2">
-<section class="sketch-panel sketch-frame empty_card"><h2>Top changes</h2><p>No data</p><span class="updated">Updated 17 Dec, 05:00</span></section>
-<section class="sketch-panel sketch-frame empty_card"><h2>Top accounts</h2><p>No data</p><span class="updated">Updated 17 Dec, 05:00</span></section>
-</div>
-</div>
-<aside class="rail" aria-label="Guidance rail">
-<section class="rail_group" data-tips="first-tip"></section>
-</aside>
+<section data-state="error">
+<main class="sketch-main" style="max-width:none">
+<header class="rail_head overview_header"><h1 tabindex="-1">Overview</h1>
+  <div class="sketch-row overview_actions"><button class="sketch-button secondary" type="button" data-back>Back to overview</button></div>
+</header>
+<div class="charts">
+  <div class="cc_empty">
+    <p role="alert">Overview could not load the charts.</p>
+    <div class="sketch-row"><button class="sketch-button" type="button" data-retry>Try again</button></div>
+  </div>
 </div>
 </main>
 </section>
 <script>
-function show_tip(group, state) {
-  const tips = [['Planning', 'Choose useful numbers', 'Keep the numbers you check each week together.', '3 min'], ['Setup', 'Compare two periods', 'Use the same interval to see what changed.', '2 min']];
-  const index = state === 'tip-closed' || state === 'next-tip' ? 1 : 0, tip = tips[index];
-  if (state === 'all-closed') { group.replaceChildren(); group.hidden = true; return; }
-  group.hidden = false;
-  group.innerHTML = '<div class="rail_head"><h2>Opportunities</h2></div>';
-  group.innerHTML += `<article class="sketch-panel sketch-frame tip_body"><div class="rail_head"><span class="sketch-badge">${tip[0]}</span><button class="sketch-icon-button" type="button" aria-label="Close tip" data-dismiss><i data-icon="close"></i></button></div><h3>${tip[1]}</h3><p>${tip[2]}</p><div class="tip_foot"><a href="#documents" data-doc>View documents</a><span>${tip[3]}</span></div></article>`;
-  function change(next) {
-    show_tip(group, next);
-    if (!group.hidden) group.querySelector('button')?.focus();
-    else document.querySelector('h1')?.focus();
-  }
-  group.querySelector('[data-dismiss]').addEventListener('click', () => change(index === tips.length - 1 ? 'all-closed' : 'tip-closed'));
-  group.querySelector('[data-doc]').addEventListener('click', event => { event.preventDefault(); sketchToast('Documents opened (sample)', event.currentTarget); });
-  if (window.initSketch) initSketch();
+/* A button that shows another state moves the focus to the first control of that state. */
+function go(state) {
+  const focus = () => document.querySelector(`[data-state="${state}"]`)?.querySelector('a[href], button:not(:disabled), input:not(:disabled), [tabindex="0"]')?.focus();
+  if (location.hash === `#${state}`) { focus(); return; }
+  addEventListener('hashchange', focus, {once: true});
+  location.hash = state;
 }
-document.querySelectorAll('[data-tips]').forEach(group => show_tip(group, group.dataset.tips));
-document.querySelectorAll('select').forEach(field => field.addEventListener('change', () => {
-  field.closest('.chart_group').querySelector('.filter_status').textContent = 'Showing ' + [...field.closest('.controls').querySelectorAll('select')].map(e => e.value).join(', ') + ' (sample)';
-}));
+document.querySelector('[data-loaded]').addEventListener('click', () => go('overview'));
+document.querySelector('[data-retry]').addEventListener('click', () => go('loading'));
+document.querySelector('[data-back]').addEventListener('click', () => go('overview'));
+
+/* The tip carousel: 3 tips, previous and next, a position count and a close control. */
+const tips = [
+  ['Planning', 'Choose useful numbers', 'Keep the numbers you check each week together.', '3 min'],
+  ['Setup', 'Compare two periods', 'Use the same interval to see what changed.', '2 min'],
+  ['Sharing', 'Share a weekly report', 'Send the same numbers to your team each Monday.', '4 min'],
+];
+function sync_rail() {
+  const rail = document.querySelector('[data-rail]');
+  const group = document.querySelector('[data-tips]');
+  const closed = group.hidden;
+  rail.hidden = closed;
+  document.querySelector('[data-overview]').classList.toggle('rail-closed', closed);
+  document.querySelector('[data-show-tips]').hidden = !closed;
+}
+function show_tips(group) {
+  const left = [0, 1, 2];
+  let at = 0;
+  group.innerHTML = '<div class="rail_head"><h2>Opportunities</h2><div class="tip_steps" role="group" aria-label="Tips">'
+    + '<button class="sketch-icon-button" type="button" aria-label="Previous tip" data-step="-1"><i data-icon="chevron-left"></i></button>'
+    + '<span class="sketch-counter tip_count" aria-live="polite"></span>'
+    + '<button class="sketch-icon-button" type="button" aria-label="Next tip" data-step="1"><i data-icon="chevron-right"></i></button>'
+    + '</div></div>';
+  const steps = group.querySelector('.tip_steps'), [previous, next] = steps.querySelectorAll('button');
+  function draw() {
+    group.querySelector('article')?.remove();
+    group.hidden = !left.length;
+    sync_rail();
+    if (group.hidden) return;
+    const tip = tips[left[at]];
+    steps.hidden = left.length < 2;
+    previous.disabled = at === 0;
+    next.disabled = at === left.length - 1;
+    steps.querySelector('.tip_count').textContent = `${at + 1} / ${left.length}`;
+    group.insertAdjacentHTML('beforeend', `<article class="sketch-panel sketch-frame tip_body">
+      <div class="rail_head"><span class="sketch-badge">${tip[0]}</span><button class="sketch-icon-button" type="button" aria-label="Close tip" data-dismiss><i data-icon="close"></i></button></div>
+      <h3>${tip[1]}</h3><p>${tip[2]}</p>
+      <div class="tip_foot"><a href="#documents" data-doc>View documents</a><span>${tip[3]}</span></div>
+    </article>`);
+    group.querySelector('[data-dismiss]').addEventListener('click', () => {
+      left.splice(at, 1);
+      at = Math.min(at, left.length - 1);
+      draw();
+      (group.hidden ? document.querySelector('[data-show-tips]') : group.querySelector('[data-dismiss]')).focus();
+    });
+    group.querySelector('[data-doc]').addEventListener('click', event => { event.preventDefault(); sketchToast('Documents opened (sample)', event.currentTarget); });
+    if (window.initSketch) initSketch();
+  }
+  [previous, next].forEach(button => button.addEventListener('click', () => {
+    at += Number(button.dataset.step);
+    draw();
+    (button.disabled ? (button === next ? previous : next) : button).focus();
+  }));
+  draw();
+}
+show_tips(document.querySelector('[data-tips]'));
+document.querySelector('[data-show-tips]').addEventListener('click', () => {
+  show_tips(document.querySelector('[data-tips]'));
+  document.querySelector('[data-tips]').querySelector('[data-dismiss]')?.focus();
+});
+
+/* The cards: 2 charts and 2 empty cards. Customise opens the edit mode of the dashboard grid. */
+const card_defs = {
+  volume:   {kind:'chart', title:'Volume', total:'300', line:'5,70 15,58 25,62 35,40 45,46 55,24', aria:'Volume by month: 30, 42, 38, 60, 54, 76.', updated:'17 Dec, 05:00', size:'medium'},
+  accounts: {kind:'chart', title:'New accounts', total:'124', line:'5,86 15,80 25,84 35,76 45,78 55,72', aria:'New accounts by month: 14, 20, 16, 24, 22, 28.', updated:'17 Dec, 05:00', size:'medium'},
+  changes:  {kind:'empty', title:'Top changes', updated:'17 Dec, 05:00', size:'medium'},
+  top:      {kind:'empty', title:'Top accounts', updated:'17 Dec, 05:00', size:'medium'},
+};
+const plot_h = {small:'90px', medium:'130px', large:'180px'};
+const card_h = {small:'120px', medium:'160px', large:'200px'};
+let visible = ['volume', 'accounts', 'changes', 'top'];
+let edit = false;
+const charts = document.querySelector('[data-charts]');
+const empty_grid = document.querySelector('[data-empty-grid]');
+
+function tools_html(def) {
+  return `<div class="card_tools">
+    <button class="sketch-icon-button quiet" type="button" aria-label="Settings for ${def.title}" data-sketch-popover="settings_${def.key}" data-settings><i data-icon="sliders"></i></button>
+    <button class="sketch-icon-button quiet" type="button" aria-label="Remove ${def.title}" data-remove><i data-icon="close"></i></button>
+  </div>`;
+}
+function popover_html(def) {
+  return `<div class="sketch-popover card_pop" id="settings_${def.key}" role="dialog" hidden>
+    <h2>${def.title}<span> settings</span></h2>
+    <div class="sketch-segmented" role="radiogroup" aria-label="Size">
+      <label><input type="radio" name="size_${def.key}" value="small" ${def.size === 'small' ? 'checked' : ''}>Small</label>
+      <label><input type="radio" name="size_${def.key}" value="medium" ${def.size === 'medium' ? 'checked' : ''}>Medium</label>
+      <label><input type="radio" name="size_${def.key}" value="large" ${def.size === 'large' ? 'checked' : ''}>Large</label>
+    </div>
+    <div class="sketch-row"><button class="sketch-button" type="button" data-size-apply data-sketch-close>Apply</button><button class="sketch-button secondary" type="button" data-sketch-close>Cancel</button></div>
+  </div>`;
+}
+function render_card(key) {
+  const def = {...card_defs[key], key};
+  const el = document.createElement('section');
+  if (def.kind === 'chart') {
+    el.className = 'chart_group';
+    el.dataset.card = key;
+    el.style.setProperty('--plot-h', plot_h[def.size]);
+    el.innerHTML = `<div class="card_title"><h2>${def.title}</h2>${tools_html(def)}</div>
+      <div class="controls">
+        <label>Date range<select class="sketch-input"><option>Last 12 months</option><option>Last 6 months</option></select></label>
+        <label>Interval<select class="sketch-input"><option>Monthly</option><option>Quarterly</option></select></label>
+        <label>Compare<select class="sketch-input"><option>Previous year</option><option>None</option></select></label>
+      </div>
+      <div class="sketch-panel sketch-frame sketch-stack">
+        <b>${def.title}</b><strong style="font-size:28px">${def.total}</strong>
+        <div class="sketch-chart" style="--n:6">
+          <div class="sketch-plot line" style="--h:var(--plot-h)">
+            <span class="sketch-tick" style="--v:100%"><span>100</span></span>
+            <span class="sketch-tick" style="--v:0%"><span>0</span></span>
+            <svg class="sketch-line" viewBox="0 0 60 100" preserveAspectRatio="none" role="img" aria-label="${def.aria}"><polyline points="${def.line}"/></svg>
+          </div>
+          <ol class="sketch-periods" aria-hidden="true"><li>Jan</li><li>Mar</li><li>May</li><li>Jul</li><li>Sep</li><li>Nov</li></ol>
+        </div>
+      </div>
+      <span class="updated">Updated ${def.updated}</span>
+      <p class="filter_status" aria-live="polite"></p>
+      ${popover_html(def)}`;
+  } else {
+    el.className = 'sketch-panel sketch-frame empty_card';
+    el.dataset.card = key;
+    el.style.minHeight = card_h[def.size];
+    el.innerHTML = `<div class="card_title"><h2>${def.title}</h2>${tools_html(def)}</div>
+      <p>No data</p>
+      <span class="updated">Updated ${def.updated}</span>
+      ${popover_html(def)}`;
+  }
+  wire_card(el, def);
+  return el;
+}
+function wire_card(el, def) {
+  el.querySelector('[data-size-apply]').addEventListener('click', () => {
+    const value = el.querySelector('.sketch-popover input:checked').value;
+    card_defs[def.key].size = value;
+    if (def.kind === 'chart') el.style.setProperty('--plot-h', plot_h[value]);
+    else el.style.minHeight = card_h[value];
+    sketchToast(`${def.title} updated. Saved (sample).`, el.querySelector('[data-settings]'));
+  });
+  el.querySelector('[data-remove]').addEventListener('click', () => {
+    visible = visible.filter(k => k !== def.key);
+    el.remove();
+    sync_empty_grid();
+    sketchToast(`${def.title} removed. Saved (sample).`);
+    (charts.querySelector('[data-remove]') || document.querySelector('[data-add]')).focus();
+  });
+  el.querySelectorAll('select').forEach(field => field.addEventListener('change', () => {
+    el.querySelector('.filter_status').textContent = 'Showing ' + [...el.querySelectorAll('.controls select')].map(e => e.value).join(', ') + ' (sample)';
+  }));
+}
+function sync_empty_grid() {
+  empty_grid.hidden = !visible.some(key => card_defs[key].kind === 'empty');
+}
+function add_card(key) {
+  visible.push(key);
+  const el = render_card(key);
+  if (card_defs[key].kind === 'chart') empty_grid.before(el);
+  else empty_grid.append(el);
+  sync_empty_grid();
+}
+visible.forEach(add_card);
+if (window.initSketch) initSketch();
+
+function set_edit(on) {
+  edit = on;
+  document.querySelector('[data-state="overview"]').toggleAttribute('data-edit', on);
+  document.querySelector('[data-customize]').hidden = on;
+  document.querySelector('[data-feedback]').hidden = on;
+  document.querySelector('[data-add]').hidden = !on;
+  document.querySelector('[data-done]').hidden = !on;
+}
+document.querySelector('[data-customize]').addEventListener('click', () => { set_edit(true); document.querySelector('[data-done]').focus(); });
+document.querySelector('[data-done]').addEventListener('click', () => { set_edit(false); document.querySelector('[data-customize]').focus(); });
+
+const add_dialog = document.getElementById('add_dialog');
+add_dialog.addEventListener('close', () => document.querySelector('[data-add]').focus());
+document.querySelector('[data-add]').addEventListener('click', () => {
+  const removed = Object.keys(card_defs).filter(key => !visible.includes(key));
+  const picks = add_dialog.querySelector('[data-picks]');
+  picks.innerHTML = removed.length
+    ? removed.map(key => `<label class="sketch-switch"><input type="checkbox" value="${key}">${card_defs[key].title}</label>`).join('')
+    : '<p>All cards are on the page.</p>';
+  add_dialog.querySelector('[data-apply-add]').hidden = !removed.length;
+  add_dialog.showModal();
+  if (removed.length) picks.querySelector('input').focus();
+});
+add_dialog.querySelector('[data-apply-add]').addEventListener('click', () => {
+  const picked = [...add_dialog.querySelectorAll('[data-picks] input:checked')].map(input => input.value);
+  add_dialog.close();
+  picked.forEach(add_card);
+  if (window.initSketch) initSketch();
+  if (picked.length) sketchToast('Cards added. Saved (sample).');
+});
 </script>
 <script src="../../../assets/sketch.js"></script>
 </body>
