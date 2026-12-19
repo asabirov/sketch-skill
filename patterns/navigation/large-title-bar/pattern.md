@@ -14,7 +14,7 @@ Related: `navigation/top-bar` is the bar of a signed-in product on each platform
 - `collapsed`: the page is scrolled, and the large title is under the bar. A small title shows at the centre of the bar. The content fades at the lower edge of the bar. Opens on: a scroll past the large title.
 - `pull-short`: the content is 50 px down. A circle with a small arrow shows at the top centre. A ring around the circle is half full. Opens on: a pull down of 20 px or more at the top of the page.
 - `pull-ready`: the content is 110 px down. The circle is dark and shows the search icon. A release here opens the search. Opens on: a pull down of 100 px or more.
-- `search`: a card at the top of the screen, over a dim page. The card holds the search field with the focus, a Close button and a "Recent" list of 3 places. Opens on: the release of a pull of 100 px or more.
+- `search`: a card at the top of the screen, over a dim page. The card holds the search field, a Close button and a "Recent" list of 3 places. The field takes the focus after the card opens. Opens on: the release of a pull of 100 px or more.
 - `results`: the card shows each place that has the typed text in its name. Each result names its kind. The first result has a fill. The last row searches in the text of each record. Opens on: text in the search field.
 - `no-result`: the card says that no place has the typed text in its name. It says what to do, and it has a button that searches in the text. Opens on: text with no match. The source shows no such state. The designer drew it.
 
@@ -36,7 +36,7 @@ Related: `navigation/top-bar` is the bar of a signed-in product on each platform
 - Short page: when the content is shorter than the screen, the page does not scroll, and the large title stays. The sketch has 24 rows, so its page scrolls at each screen height.
 - Search from a scrolled page: in a product, the page keeps its place behind the card. The sketch goes back to the top.
 - Phone keyboard: the card is at the top of the screen, so the keyboard does not cover the results. The sketch draws no keyboard.
-- Keyboard: a pull has no keyboard form. The search opens by its address. The field takes the focus, and the keyboard opens at once. Enter opens the first result. Escape closes the card, and the page takes the focus.
+- Keyboard: a pull has no keyboard form. The search opens by its address. The field takes the focus after the card opens, and the keyboard opens. Enter opens the first result. Escape closes the card, and the page takes the focus.
 - Mouse: a mouse does not pull and selects text, and each state opens by its address.
 - Screen reader: the large title is the heading of the page. The small title is a copy for the eye, and a screen reader does not read it. A status line says the number of results, or "No result". The page behind the open card is inert.
 - Long title: the large title wraps to more lines. The small title stays on one line and ends with 3 dots.
@@ -44,7 +44,7 @@ Related: `navigation/top-bar` is the bar of a signed-in product on each platform
 - Narrow screen: one phone frame. The bar keeps Back and More at 44 px each, and the small title gets the space between them.
 - Wide screen: one phone frame of the same size in the centre. A border draws its sides from 600 px.
 - Empty, error, loading and slow network: the source shows no such state. The search reads the names on the phone, so each letter gives its results at once.
-- Hover and focus: each button, each result and the page that scrolls have a focus ring. A result under the pointer has a grey fill.
+- Hover and focus: each button, each result and the page that scrolls have a focus ring. The search field shows only its cursor on focus, and its ring only when the keyboard moves the focus. A result under the pointer has a grey fill.
 - Reduced motion: the content still follows the finger. The card and the small title show and go at once.
 
 ## Notes

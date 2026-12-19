@@ -65,7 +65,10 @@ No value in this file belongs to a design system.
   [data-sketch] .find-scrim { position: absolute; inset: 0; z-index: 42; }
   [data-sketch] .finder-head { position: absolute; top: 8px; left: 8px; right: 8px; z-index: 44; display: grid; grid-template-columns: 24px minmax(0, 1fr) 44px; align-items: center; gap: 4px; height: 56px; padding: 0 4px 0 14px; border: var(--sketch-stroke) solid var(--sketch-ink); border-bottom: 0; border-radius: 18px 18px 0 0; background: var(--sketch-page); }
   [data-sketch] .finder-head .sketch-input { width: 100%; min-width: 0; }
-  [data-sketch] .finder-head .sketch-input.quiet:focus { background-color: var(--sketch-wash); }
+  /* The focused field shows only the text cursor, as the source does. The ring appears only when
+     the keyboard moves the focus (Tab), and it is the kit focus style. */
+  [data-sketch] .finder-head .sketch-input.quiet:focus-visible { outline: 0; }
+  [data-sketch].keyboard .finder-head .sketch-input.quiet:focus-visible { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
   [data-sketch] .finder-body { position: absolute; top: 8px; left: 8px; right: 8px; z-index: 44; display: grid; align-content: start; max-height: calc(100% - 24px); padding: 8px; border: var(--sketch-stroke) solid var(--sketch-ink); border-top: 1px solid var(--sketch-wash); border-radius: 0 0 18px 18px; background: var(--sketch-page); overflow-y: auto; }
   [data-sketch] .finder-body .sketch-menu-item { min-height: 44px; justify-content: space-between; gap: 12px; text-align: left; }
   [data-sketch] .finder-body .sketch-menu-item small { flex: none; color: var(--sketch-muted); font-size: 13px; font-weight: 400; }
@@ -175,6 +178,7 @@ No value in this file belongs to a design system.
   const limit = 140;
   let enter = null;
   let pull = null;
+  let was_finding = false;
 
   const current = () => state_of(location.hash.slice(1)) || document.querySelector('[data-state]');
   const id_now = () => current().dataset.state;
@@ -253,6 +257,9 @@ No value in this file belongs to a design system.
   document.addEventListener('touchend', pull_end);
   document.addEventListener('touchcancel', pull_end);
   document.addEventListener('scroll', event => { if (event.target.matches && event.target.matches('.page-scroll')) set_under(true); }, true);
+  // A focus ring shows only when the keyboard moves the focus, not for a touch, a mouse or a script focus.
+  document.addEventListener('keydown', event => { if (event.key === 'Tab') document.body.classList.add('keyboard'); });
+  document.addEventListener('pointerdown', () => document.body.classList.remove('keyboard'));
 
   input.addEventListener('input', search);
   document.addEventListener('click', event => {
@@ -297,23 +304,24 @@ No value in this file belongs to a design system.
     const move = moved && enter && !reduced.matches ? enter : {};
     const kind = enter && enter.kind;
     enter = null;
+    const opening = finding.includes(id) && !was_finding;
     let opened = null;
-    if (move.kind === 'open') {
+    if (opening && !reduced.matches) {
       opened = Promise.all([
         sketch.motion(head, 'open'),
         sketch.motion(state.querySelector('.finder-body'), 'open'),
         sketch.motion(state.querySelector('.find-scrim'), 'open'),
       ]);
-    } else if (finding.includes(id)) {
-      // The card that an address or typed text opens shows at once: end any lingering motion.
+    } else if (finding.includes(id) && !opening) {
+      // The card that typed text changes shows at once: end any lingering motion.
       state.querySelectorAll('.finder-body, .find-scrim').forEach(el => el.sketchMotion?.cancel());
     }
     if (head.hidden) head.sketchMotion?.cancel();
     if (move.kind === 'open' || move.kind === 'return') {
       sketch.motion(state.querySelector('.page-body'), 'layout');
     }
-    // The search field takes the focus each time the card opens, so the keyboard is ready at once.
-    // After a pull the focus waits for the open motion; an address opens the card at once.
+    // The field takes the focus after the card's open motion ends, when the field is fully visible.
+    // If the motion is cut, the field takes no focus.
     if (finding.includes(id)) {
       if (!typed) {
         if (opened) opened.then(() => { if (!head.hidden) input.focus({ preventScroll: true }); }).catch(() => {});
@@ -322,6 +330,7 @@ No value in this file belongs to a design system.
     } else if (moved && kind === 'closed') {
       state.querySelector('.page-scroll').focus({ preventScroll: true });
     }
+    was_finding = finding.includes(id);
   };
   addEventListener('hashchange', () => sync(true));
   addEventListener('resize', () => set_under(false));
