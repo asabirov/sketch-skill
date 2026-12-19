@@ -219,14 +219,15 @@ No value in this file belongs to a design system.
   // The pull: a finger on a touch screen only. It starts at the top of the page, after 12 px down.
   const pull_start = (y, target) => {
     const scroller = target.closest && target.closest('.page-scroll');
-    if (!scroller || finding.includes(id_now())) return;
+    if (!scroller || finding.includes(id_now()) || scroller.scrollTop > 0) return;
     pull = { page: scroller.closest('.page'), scroller, y0: y, base: parseFloat(scroller.closest('.page').style.getPropertyValue('--y')) || 0, y: 0, on: false };
   };
   const pull_move = (y, event) => {
     if (!pull) return;
     const dy = y - pull.y0;
     if (!pull.on) {
-      if (pull.scroller.scrollTop > 0 || (dy < 12 && !pull.base)) return;
+      if (pull.scroller.scrollTop > 0) { pull = null; return; }
+      if (dy < 12 && !pull.base) return;
       pull.on = true;
       pull.page.classList.add('dragging');
       pull.page.querySelector('.page-body').sketchMotion?.cancel();
@@ -299,7 +300,11 @@ No value in this file belongs to a design system.
       sketch.motion(head, 'open');
       sketch.motion(state.querySelector('.finder-body'), 'open');
       sketch.motion(state.querySelector('.find-scrim'), 'open');
+    } else if (finding.includes(id)) {
+      // The card that an address or typed text opens shows at once: end any lingering motion.
+      state.querySelectorAll('.finder-body, .find-scrim').forEach(el => el.sketchMotion?.cancel());
     }
+    if (head.hidden) head.sketchMotion?.cancel();
     if (move.kind === 'open' || move.kind === 'return') {
       sketch.motion(state.querySelector('.page-body'), 'layout');
     }
