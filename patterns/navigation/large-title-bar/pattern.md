@@ -10,7 +10,7 @@ Related: `navigation/top-bar` is the bar of a signed-in product on each platform
 
 ## States
 
-- `large`: the top of the page. A large title with an icon starts the content, at the left, and a More mark ends the row. The bar above holds only Back and More. The bar has no line. Opens on: the page.
+- `large`: the top of the page. A large title with an icon starts the content, at the left. The bar above holds only Back and More. The bar has no line. Opens on: the page.
 - `collapsed`: the page is scrolled, and the large title is under the bar. A small title shows at the centre of the bar. The content fades at the lower edge of the bar. Opens on: a scroll past the large title.
 - `pull-short`: the content is 50 px down. A circle with a small arrow shows at the top centre. A ring around the circle is half full. Opens on: a pull down of 20 px or more at the top of the page.
 - `pull-ready`: the content is 110 px down. The circle is dark and shows the search icon. A release here opens the search. Opens on: a pull down of 100 px or more.
@@ -58,5 +58,5 @@ Related: `navigation/top-bar` is the bar of a signed-in product on each platform
 - The first result has a fill, because Enter opens it.
 - In the source, the bar holds Back and More, and the small title has an icon and a small arrow. The sketch keeps these.
 - In the source, the small arrow is under the circle, and the circle and the arrow get the accent colour at the point. The sketch draws the arrow in the circle and gives the circle a dark fill.
-- The source shows the large title and its More mark, the check on the current page, the hint line, the clear mark, the scroll up, the pull, the release after the point and the typed text. The designer drew the return of the large title, `pull-short` as a state with a release, `no-result` and the close of the card. The owner chose the pull-down search and `no-result`.
+- The source shows the large title, the check on the current page, the hint line, the clear mark, the scroll up, the pull, the release after the point and the typed text. The designer drew the return of the large title, `pull-short` as a state with a release, `no-result` and the close of the card. The owner chose the pull-down search and `no-result`.
 - Local components: the bar with its 2 titles, the mark of the pull, and the search card.
