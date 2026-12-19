@@ -5,6 +5,7 @@
 ### Added
 
 - **Area start page.** A page template for the first visit to one product area. It shows independent tasks as start action cards, with a guide. ([issue](https://github.com/asabirov/sketch-skill/issues/155))
+- **Pull to refresh.** A phone app with a list that the server changes, where the person pulls the list down at its top to ask for the newest content. The old rows stay on the screen while the refresh runs, and a failed refresh says so. ([issue](https://github.com/asabirov/sketch-skill/issues/190))
 
 ## 0.36.0 — 2026-12-18
 

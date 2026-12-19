@@ -1,0 +1,266 @@
+<!doctype html>
+<!--
+Best for: a phone app with a list that the server changes, where the person asks for the newest
+content with a pull down at the top of the list.
+Row opens: no rows.
+Related: data/loading-state shows the first read of a list. This pattern shows a new read of a list
+that is already on the screen.
+The list follows the finger at 0.2 of the distance. A mark of 8 short lines shows above the list,
+one line for each 5 px of the list. At 40 px the mark is complete, and a release starts the
+refresh. Before 40 px, a release moves the list back, and nothing refreshes. While the refresh
+runs, the list stays 40 px down and the mark turns. The old rows stay on the screen in each state.
+A Refresh button in the bar does the same work for a keyboard and for a pointer that cannot drag.
+Transitions, with the values of transitions.json. Each value is estimated.
+- The drag: the list and the mark follow the finger. This move has no duration.
+- A release before the point, and the end of a refresh: list-return 390ms ease-out, mark-out 390ms
+  ease-out.
+- A release after the point, and the Refresh button: list-hold 200ms ease-out, then mark-turn
+  1000ms steps(8) with no end.
+Reduced motion: the list still follows the finger. The list does not move after a release, the mark
+does not turn, and the word "Refreshing" shows next to the mark.
+No value in this file belongs to a design system.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pull to refresh</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  [data-sketch] h1 { margin: 0; font-size: 20px; line-height: 1.2; }
+  [data-sketch] p { margin: 0; }
+  [data-sketch] [tabindex="-1"]:focus { outline: 0; }
+  [data-sketch] .hidden-words { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* One phone column: a bar that stays, and a list that the person can pull down. */
+  [data-sketch] .phone { width: min(440px, 100%); min-height: 100vh; min-height: 100dvh; margin: 0 auto; display: grid; grid-template-rows: auto 1fr; overflow: clip; overscroll-behavior-y: contain; }
+  [data-sketch] .phone-bar { justify-content: space-between; min-height: 56px; }
+  [data-sketch] .phone-bar .sketch-button { min-height: 44px; }
+  [data-sketch] .pull { --y: 0px; --shown: 0; position: relative; padding: 0 16px 24px; touch-action: pan-x pinch-zoom; }
+  [data-sketch] .pull.dragging { user-select: none; cursor: grabbing; }
+  [data-sketch] .pull-list { display: grid; gap: 4px; padding-top: 8px; transform: translateY(var(--y)); }
+  [data-sketch] .stamp { font-size: 13px; }
+  [data-sketch] .row-words { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  [data-sketch] .row-words b { font-weight: 500; overflow-wrap: anywhere; }
+  [data-sketch] .row-words small { color: var(--sketch-muted); font-size: 13px; }
+  [data-sketch] .refresh-failed { display: grid; gap: 8px; justify-items: start; padding: 12px; margin-bottom: 8px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); }
+  [data-sketch] .refresh-failed .sketch-button { min-height: 44px; }
+
+  /* The mark: 8 short lines in a circle. Line n shows when the list is n times 5 px down. */
+  [data-sketch] .pull-mark { position: absolute; top: max(0px, (var(--y) + 8px) / 2 - 12px); left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 8px; height: 24px; font-size: 13px; }
+  [data-sketch] .mark { position: relative; width: 24px; height: 24px; }
+  [data-sketch] .mark i { position: absolute; left: 11px; top: 1px; width: 2px; height: 7px; border-radius: 1px; background: var(--sketch-ink); transform-origin: 1px 11px; transform: rotate(calc(var(--i) * 45deg)); opacity: clamp(0, calc(var(--shown) - var(--i)), 1); }
+  [data-sketch] .mark i:nth-child(1) { --i: 0; } [data-sketch] .mark i:nth-child(2) { --i: 1; } [data-sketch] .mark i:nth-child(3) { --i: 2; } [data-sketch] .mark i:nth-child(4) { --i: 3; }
+  [data-sketch] .mark i:nth-child(5) { --i: 4; } [data-sketch] .mark i:nth-child(6) { --i: 5; } [data-sketch] .mark i:nth-child(7) { --i: 6; } [data-sketch] .mark i:nth-child(8) { --i: 7; }
+  [data-sketch] .mark-word { display: none; }
+
+  /* The refresh runs: each line is lighter than the line after it, and the mark turns by one line at a time. */
+  @keyframes mark-turn { to { transform: rotate(360deg); } }
+  [data-sketch] .pull.turning .mark i { opacity: calc(0.2 + var(--i) * 0.11); }
+  [data-sketch] .pull.turning .mark { animation: mark-turn 1000ms steps(8) infinite; }
+
+  /* After a release. --from is the place of the list at the release. */
+  @keyframes list-hold { from { transform: translateY(var(--from, 0px)); } }
+  @keyframes list-return { from { transform: translateY(var(--from, 40px)); } }
+  @keyframes mark-out { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(.4); } }
+  [data-sketch] .pull.holding .pull-list { animation: list-hold 200ms ease-out both; }
+  [data-sketch] .pull.returning .pull-list { animation: list-return 390ms ease-out both; }
+  [data-sketch] .pull.returning .pull-mark { top: max(0px, (var(--from, 40px) + 8px) / 2 - 12px); animation: mark-out 390ms ease-out both; }
+  [data-sketch] .pull.returning .mark i { opacity: clamp(0, calc(var(--left, 8) - var(--i)), 1); }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-sketch] :is(.pull-list, .pull-mark, .mark) { animation: none !important; }
+    [data-sketch] .pull.turning .mark i { opacity: 1; }
+    [data-sketch] .pull.turning .mark-word { display: inline; }
+  }
+</style>
+<body data-sketch>
+
+<main class="phone">
+  <header class="sketch-bar phone-bar">
+    <h1 id="title" tabindex="-1">Reading list</h1>
+    <button class="sketch-button secondary" type="button" id="refresh" data-refresh>Refresh</button>
+    <p class="hidden-words" role="status" id="live"></p>
+  </header>
+
+  <section data-state="rest" class="pull" aria-label="Reading list, rest">
+    <div class="pull-mark" aria-hidden="true"><span class="mark"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+    <div class="pull-list">
+      <p class="stamp sketch-muted">Updated at 10:42</p>
+      <ul class="sketch-list">
+        <li><span class="row-words"><b>The octopus has three hearts</b><small>4 minutes</small></span></li>
+        <li><span class="row-words"><b>Why bridges hum in the wind</b><small>6 minutes</small></span></li>
+        <li><span class="row-words"><b>A short history of the pencil</b><small>3 minutes</small></span></li>
+        <li><span class="row-words"><b>How bees count to four</b><small>5 minutes</small></span></li>
+        <li><span class="row-words"><b>The town that moved its river</b><small>8 minutes</small></span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section data-state="short-pull" class="pull" style="--y:20px;--shown:4" aria-label="Reading list, short pull">
+    <div class="pull-mark" aria-hidden="true"><span class="mark"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+    <div class="pull-list">
+      <p class="stamp sketch-muted">Updated at 10:42</p>
+      <ul class="sketch-list">
+        <li><span class="row-words"><b>The octopus has three hearts</b><small>4 minutes</small></span></li>
+        <li><span class="row-words"><b>Why bridges hum in the wind</b><small>6 minutes</small></span></li>
+        <li><span class="row-words"><b>A short history of the pencil</b><small>3 minutes</small></span></li>
+        <li><span class="row-words"><b>How bees count to four</b><small>5 minutes</small></span></li>
+        <li><span class="row-words"><b>The town that moved its river</b><small>8 minutes</small></span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section data-state="ready" class="pull" style="--y:40px;--shown:8" aria-label="Reading list, ready">
+    <div class="pull-mark" aria-hidden="true"><span class="mark"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+    <div class="pull-list">
+      <p class="stamp sketch-muted">Updated at 10:42</p>
+      <ul class="sketch-list">
+        <li><span class="row-words"><b>The octopus has three hearts</b><small>4 minutes</small></span></li>
+        <li><span class="row-words"><b>Why bridges hum in the wind</b><small>6 minutes</small></span></li>
+        <li><span class="row-words"><b>A short history of the pencil</b><small>3 minutes</small></span></li>
+        <li><span class="row-words"><b>How bees count to four</b><small>5 minutes</small></span></li>
+        <li><span class="row-words"><b>The town that moved its river</b><small>8 minutes</small></span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section data-state="refreshing" class="pull turning" style="--y:40px;--shown:8" aria-label="Reading list, refreshing">
+    <div class="pull-mark" aria-hidden="true"><span class="mark"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="mark-word">Refreshing</span></div>
+    <div class="pull-list">
+      <p class="stamp sketch-muted">Updated at 10:42</p>
+      <ul class="sketch-list">
+        <li><span class="row-words"><b>The octopus has three hearts</b><small>4 minutes</small></span></li>
+        <li><span class="row-words"><b>Why bridges hum in the wind</b><small>6 minutes</small></span></li>
+        <li><span class="row-words"><b>A short history of the pencil</b><small>3 minutes</small></span></li>
+        <li><span class="row-words"><b>How bees count to four</b><small>5 minutes</small></span></li>
+        <li><span class="row-words"><b>The town that moved its river</b><small>8 minutes</small></span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section data-state="refreshed" class="pull" aria-label="Reading list, refreshed">
+    <div class="pull-mark" aria-hidden="true"><span class="mark"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+    <div class="pull-list">
+      <p class="stamp sketch-muted">Updated at 10:47</p>
+      <ul class="sketch-list">
+        <li><span class="row-words"><b>What trees do at night</b><small>5 minutes</small></span><span class="sketch-badge">New</span></li>
+        <li><span class="row-words"><b>The octopus has three hearts</b><small>4 minutes</small></span></li>
+        <li><span class="row-words"><b>Why bridges hum in the wind</b><small>6 minutes</small></span></li>
+        <li><span class="row-words"><b>A short history of the pencil</b><small>3 minutes</small></span></li>
+        <li><span class="row-words"><b>How bees count to four</b><small>5 minutes</small></span></li>
+        <li><span class="row-words"><b>The town that moved its river</b><small>8 minutes</small></span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section data-state="failed" class="pull" aria-label="Reading list, failed">
+    <div class="pull-mark" aria-hidden="true"><span class="mark"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+    <div class="pull-list">
+      <div class="refresh-failed" role="alert">
+        <p><strong class="sketch-error">The list did not refresh.</strong> Check the network. The pieces below are from 10:42.</p>
+        <button class="sketch-button secondary" type="button" data-refresh>Try again</button>
+      </div>
+      <p class="stamp sketch-muted">Updated at 10:42</p>
+      <ul class="sketch-list">
+        <li><span class="row-words"><b>The octopus has three hearts</b><small>4 minutes</small></span></li>
+        <li><span class="row-words"><b>Why bridges hum in the wind</b><small>6 minutes</small></span></li>
+        <li><span class="row-words"><b>A short history of the pencil</b><small>3 minutes</small></span></li>
+        <li><span class="row-words"><b>How bees count to four</b><small>5 minutes</small></span></li>
+        <li><span class="row-words"><b>The town that moved its river</b><small>8 minutes</small></span></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const state_of = id => document.querySelector(`[data-state="${id}"]`);
+  const live = document.getElementById('live');
+  const refresh_button = document.getElementById('refresh');
+  const moves = ['holding', 'returning', 'dragging'];
+  const ratio = 0.2;
+  const point = 40;
+  const limit = 80;
+  const per_line = 5;
+  let enter = null;
+  let drag = null;
+  let timer = 0;
+
+  const place = (pull, y) => {
+    pull.style.setProperty('--y', `${y}px`);
+    pull.style.setProperty('--shown', Math.min(8, Math.floor(y / per_line)));
+  };
+  const current = () => state_of(location.hash.slice(1)) || document.querySelector('[data-state]');
+  const go = (id, kind, from, left) => {
+    enter = { kind, from, left };
+    if (location.hash.slice(1) === id) sync(true);
+    else location.hash = id;
+  };
+  // The sample refresh takes 1500 ms and gives 1 new row. A real refresh takes the time of the read.
+  const start_refresh = from => {
+    if (current().dataset.state === 'refreshing') return;
+    go('refreshing', 'holding', from);
+    clearTimeout(timer);
+    timer = setTimeout(() => go('refreshed', 'returning', point, 8), 1500);
+  };
+
+  document.addEventListener('pointerdown', event => {
+    const pull = event.target.closest('.pull');
+    if (!pull || event.target.closest('button') || pull.dataset.state === 'refreshing') return;
+    drag = { pull, from: event.clientY, base: parseFloat(pull.style.getPropertyValue('--y')) || 0, y: 0 };
+  });
+  document.addEventListener('pointermove', event => {
+    if (!drag) return;
+    drag.y = Math.max(0, Math.min(limit, drag.base + (event.clientY - drag.from) * ratio));
+    drag.pull.classList.toggle('dragging', drag.y > 0);
+    place(drag.pull, drag.y);
+  });
+  const release = () => {
+    if (!drag) return;
+    const { pull, y } = drag;
+    drag = null;
+    pull.classList.remove('dragging');
+    if (y >= point) { start_refresh(y); return; }
+    if (y > 0) go(pull.dataset.state === 'short-pull' || pull.dataset.state === 'ready' ? 'rest' : pull.dataset.state, 'returning', y, Math.floor(y / per_line));
+  };
+  document.addEventListener('pointerup', release);
+  document.addEventListener('pointercancel', release);
+
+  document.addEventListener('click', event => {
+    if (!event.target.closest('[data-refresh]')) return;
+    start_refresh(0);
+    document.getElementById('title').focus({ preventScroll: true });
+  });
+  document.addEventListener('animationend', event => {
+    if (event.target.matches('.pull-list')) event.target.closest('.pull').classList.remove(...moves);
+  });
+
+  const words = { refreshing: 'Refreshing the list', refreshed: 'The list is up to date. 1 new piece.' };
+  const sync = moved => {
+    const state = current();
+    const id = state.dataset.state;
+    document.querySelectorAll('.pull').forEach(pull => {
+      pull.classList.remove(...moves);
+      ['--y', '--shown', '--from', '--left'].forEach(name => pull.style.removeProperty(name));
+    });
+    const still = { 'short-pull': 20, ready: point, refreshing: point }[id];
+    if (still) place(state, still);
+    refresh_button.disabled = id === 'refreshing';
+    if (id !== 'refreshing') clearTimeout(timer);
+    if (!moved) { enter = null; return; }
+    live.textContent = words[id] || '';
+    if (enter && !reduced.matches) {
+      state.style.setProperty('--from', `${enter.from}px`);
+      if (enter.left !== undefined) state.style.setProperty('--left', enter.left);
+      state.classList.add(enter.kind);
+    }
+    enter = null;
+  };
+  addEventListener('hashchange', () => sync(true));
+  sync(false);
+})();
+</script>
+</body>
+</html>
