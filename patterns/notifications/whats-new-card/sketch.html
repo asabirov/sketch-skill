@@ -2,14 +2,15 @@
 <!--
   Best for: a product that people open each day, where the product tells them one time about one new feature with a moving preview, and they try the feature or put the news off.
   Row opens: no rows.
-  Related: onboarding/coachmark-tip is the tip that this card leaves on the new control after "Preview it". Its markup and its rules come from that record. onboarding/feature-banner is a box in the page of the feature that moves the content, and this card lies over a corner of each page and shows a moving preview. notifications/updates-panel is the list of all the news that a person opens, and this card comes one time without a request. navigation/bottom-sheet is a sheet that a person opens and drags, and the sheet of this card on a narrow screen has no drag.
+  Related: onboarding/coachmark-tip is the tip that this card can leave on the new control after "Preview it", when the check box "Highlight the new control" is on. Its markup and its rules come from that record. onboarding/feature-banner is a box in the page of the feature that moves the content, and this card lies over a corner of each page and shows a moving preview. notifications/updates-panel is the list of all the news that a person opens, and this card comes one time without a request. navigation/bottom-sheet is a sheet that a person opens and drags, and the sheet of this card on a narrow screen has no drag.
   The card lies over the lower left corner of the app. It takes no room in the page, and the page below stays in use.
   From the top: a round close button half outside the top left corner, a media area with a small copy of the app that plays a loop of 2 frames, a thin line, a small mark with the bold line "New in <product>", a heading, 2 lines of text, the text button "Not now" and the filled button "Preview it" with an arrow.
-  The close button, "Not now" and Escape take the card away. "Preview it" takes the card away, opens the feature and puts the tip of onboarding/coachmark-tip on the new control.
+  Above the buttons, a check box "Highlight the new control" is on. It turns the tip that follows "Preview it" on and off.
+  The close button, "Not now" and Escape take the card away. "Preview it" takes the card away and opens the feature. With the check box "Highlight the new control" on, it also puts the tip of onboarding/coachmark-tip on the new control; with the box off, the page opens with no tip.
   Transition values, from transitions.json. The one picture of the source shows no motion, so each value is a default of the kit or the designer's choice. estimated.
   - card, the card: animation sketch-motion-layout, 300 ms after 600 ms, cubic-bezier(0, 0, 0.2, 1). Only on a load with no state in the address.
   - card, the second frame of the preview: animation wn_loop, 4000 ms, linear, without end. The dot on the bell of the preview: animation wn_dot, 1600 ms, ease-out, without end. On the card that comes in, the two start after 900 ms.
-  - preview-spotlight, the card: opacity and translate, 120 ms, cubic-bezier(0.23, 1, 0.32, 1). The card leaves to the closed state with the same motion.
+  - preview-spotlight, the card: opacity and translate, 120 ms, cubic-bezier(0.23, 1, 0.32, 1). preview-plain, the card: the same motion. The card leaves to the closed state with this motion too.
   - preview-spotlight, the tip on the new control: it shows at once, 0 ms, as in onboarding/coachmark-tip.
   The hover, the focus and a change of step have no motion.
   With reduced motion, the card comes and goes at once, the preview shows its first frame, and the dot on the bell is still.
@@ -69,6 +70,8 @@
   [data-sketch] .wn_eyebrow { display: flex; align-items: center; gap: 6px; font-size: 13px; }
   [data-sketch] .wn_eyebrow .sketch-icon { width: 16px; height: 16px; }
   [data-sketch] .wn_body { min-height: 3em; color: var(--sketch-muted); }
+/* The check box that turns the highlight on and off. It sits in the text, so it lines up with the heading and the body. */
+  [data-sketch] .wn_option { margin: 2px -12px 0; }
   [data-sketch] .wn_actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; padding: 12px 20px 16px; }
   [data-sketch] .wn_actions > .sketch-dots { margin: 0 8px; }
 /* The pointer and the focus on one control, drawn without a pointer. */
@@ -155,6 +158,7 @@
 <section data-state="back-focus"></section>
 <section data-state="narrow-sheet" class="wn_phone"></section>
 <section data-state="preview-spotlight"></section>
+<section data-state="preview-plain"></section>
 <section data-state="closed"></section>
 
 <template id="page">
@@ -164,9 +168,10 @@
         <header class="sketch-bar"><strong>Shop desk</strong><span class="sketch-spacer"></span><span class="sketch-avatar" role="img" aria-label="Account of Dana Reyes">DR</span></header>
         <nav class="sketch-nav" aria-label="Main">
           <a href="#__state__" aria-current="page" data-only="home" data-sketch-toast="Home is open (sample)"><i data-icon="home"></i>Home</a>
-          <a href="#__state__" data-only="activity" data-sketch-toast="Home opens (sample)"><i data-icon="home"></i>Home</a>
+          <a href="#__state__" data-only="plain spotlight" data-sketch-toast="Home opens (sample)"><i data-icon="home"></i>Home</a>
           <a href="#__state__" data-only="home" data-sketch-toast="Activity opens (sample)"><i data-icon="bell"></i>Activity</a>
-          <div class="sketch-tip-anchor" data-only="activity">
+          <a href="#__state__" aria-current="page" data-only="plain" data-sketch-toast="Activity is open (sample)" data-new><i data-icon="bell"></i>Activity</a>
+          <div class="sketch-tip-anchor" data-only="spotlight">
             <a href="#__state__" aria-current="page" aria-describedby="tip___state__" data-sketch-toast="Activity is open (sample)" data-new><i data-icon="bell"></i>Activity</a>
             <aside class="sketch-tip after" id="tip___state__" aria-label="Tip" data-tip>
               <strong>Your requests are here</strong>
@@ -178,7 +183,7 @@
           <a href="#__state__" data-sketch-toast="Calendar opens (sample)"><i data-icon="calendar"></i>Calendar</a>
         </nav>
         <main class="sketch-main sketch-stack" data-only="home"><h1>Home</h1><div class="sketch-placeholder wn_home" tabindex="-1" data-content>Content of the page</div></main>
-        <main class="sketch-main sketch-stack" data-only="activity">
+        <main class="sketch-main sketch-stack" data-only="plain spotlight">
           <div class="sketch-row"><h1>Activity</h1><span class="sketch-spacer"></span><span class="sketch-muted">2 need you</span></div>
           <ul class="sketch-list wn_rows">
             <li><span class="sketch-dot" aria-hidden="true"></span><div><strong>Invoice 1042</strong><p class="sketch-muted">Approve the payment of 480 EUR?</p></div><span class="sketch-muted">Needs you</span></li>
@@ -264,11 +269,15 @@
         <p class="wn_body" id="body___state__" data-only="words-3">Calendar shows each meeting of the day in one list. A new meeting comes into the list at once.</p>
         <h2 id="title___state__" data-only="long-text">Meet the Activity list, the one place for each request that waits for your answer</h2>
         <p class="wn_body" id="body___state__" data-only="long-text">Each request that waits for you is now in one list: a payment to approve, a question from a person in your team, a file that is ready. The bell shows a dot when a new request comes, and the count at the top of the list tells you how many are open. Open a row to answer it, and the row goes to the done part of the list. You can set which requests come here in the settings of your account.</p>
+        <label class="sketch-choice wn_option">
+          <input type="checkbox" checked data-highlight>
+          Highlight the new control
+        </label>
       </div>
 
       <div class="wn_actions" data-only="single">
         <button class="sketch-button quiet" type="button" data-leave="closed" data-later>Not now</button>
-        <button class="sketch-button" type="button" data-leave="preview-spotlight" data-preview>Preview it<i data-icon="arrow-right"></i></button>
+        <button class="sketch-button" type="button" data-preview>Preview it<i data-icon="arrow-right"></i></button>
       </div>
       <!-- The card of 3 features. Back and Next change the feature in place. The close button stands for "Not now". -->
       <div class="wn_actions" data-only="tour">
@@ -280,9 +289,9 @@
         <button class="sketch-icon-button" type="button" aria-label="Next" data-step="steps-3" data-next data-only="step-2"><i data-icon="chevron-right"></i></button>
         <button class="sketch-icon-button" type="button" aria-label="Next" disabled data-only="step-3"><i data-icon="chevron-right"></i></button>
         <span class="sketch-spacer"></span>
-        <button class="sketch-button" type="button" data-leave="preview-spotlight" data-preview data-only="step-1">Preview it<i data-icon="arrow-right"></i></button>
-        <button class="sketch-button" type="button" data-sketch-toast="Tasks opens with the tip on its control (sample)" data-preview data-only="step-2">Preview it<i data-icon="arrow-right"></i></button>
-        <button class="sketch-button" type="button" data-sketch-toast="Calendar opens with the tip on its control (sample)" data-preview data-only="step-3">Preview it<i data-icon="arrow-right"></i></button>
+        <button class="sketch-button" type="button" data-preview data-only="step-1">Preview it<i data-icon="arrow-right"></i></button>
+        <button class="sketch-button" type="button" data-preview data-sample="Tasks" data-only="step-2">Preview it<i data-icon="arrow-right"></i></button>
+        <button class="sketch-button" type="button" data-preview data-sample="Calendar" data-only="step-3">Preview it<i data-icon="arrow-right"></i></button>
       </div>
     </section>
   </div>
@@ -300,7 +309,8 @@
     'steps': tour_1, 'next-hover': tour_1, 'next-focus': tour_1,
     'steps-2': tour_2, 'back-hover': tour_2, 'back-focus': tour_2,
     'steps-3': 'home card tour feature-3 words-3 step-3',
-    'preview-spotlight': 'activity',
+    'preview-spotlight': 'spotlight',
+    'preview-plain': 'plain',
     'closed': 'home',
   };
   // A state that shows the pointer or the focus on one control gives that control a class, so the control looks the same without a pointer.
@@ -342,6 +352,14 @@
     if (stepper) {
       focus_next = 'next' in stepper.dataset ? ['[data-next]', '[data-back]'] : ['[data-back]', '[data-next]'];
       location.hash = stepper.dataset.step;
+    }
+    // "Preview it" opens the feature. With the check box on, the tip points at the new control; with it off, the page opens with no tip. A sample feature of the tour shows a message instead.
+    const preview = event.target.closest('[data-preview]');
+    if (preview) {
+      const card = preview.closest('[data-card]');
+      const highlight = card.querySelector('[data-highlight]').checked;
+      if (preview.dataset.sample) sketchToast(`${preview.dataset.sample} opens ${highlight ? 'with the tip on its control ' : ''}(sample)`, preview);
+      else leave(card, highlight ? 'preview-spotlight' : 'preview-plain');
     }
     // The close button of the tip takes the tip away, and the focus stays on the new control.
     const tip_close = event.target.closest('[data-tip-close]');
