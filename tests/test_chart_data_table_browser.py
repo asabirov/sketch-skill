@@ -106,35 +106,108 @@ class ChartDataTableBrowserTest(unittest.TestCase):
                 expect(section.locator("polyline")).to_have_count(4)
                 expect(self.rows(section)).to_have_text(["Cedar", "Willow", "Maple", "Birch"])
 
-    def test_each_date_label_and_its_tick_are_below_the_point_of_the_period(self):
-        for state, labels in {"table": ["1 Dec 2026", "6 Dec 2026", "12 Dec 2026"], "long-range": ["1 Oct 2026", "1 Nov 2026", "1 Dec 2026"]}.items():
+    def columns(self, section):
+        return section.evaluate(
+            """section => {
+                const box = part => { const rect = part.getBoundingClientRect(); return {left: rect.left, right: rect.right, middle: (rect.left + rect.right) / 2}; };
+                const text = part => { const range = document.createRange(); range.selectNodeContents(part); return box(range); };
+                const plot = box(section.querySelector('.sketch-plot')), name = box(section.querySelector('thead th'));
+                return {plot, name, periods: [...section.querySelectorAll('[data-period]')].map(period => {
+                    const day = period.dataset.period, head = section.querySelector(`thead [data-column="${day}"]`);
+                    return {day: Number(day), name: period.getAttribute('aria-label'), period: box(period), head: box(head), date: head.textContent.replace(/\\s+/g, ' ').trim(),
+                        label: text(head.firstElementChild), tick: parseFloat(getComputedStyle(head, '::before').borderLeftWidth), tick_at: getComputedStyle(head, '::before').left,
+                        cells: [...section.querySelectorAll(`tbody [data-column="${day}"]`)].map(cell => ({cell: box(cell), value: box(cell.firstElementChild), text: text(cell.firstElementChild), euro: cell.textContent}))};
+                })};
+            }"""
+        )
+
+    def assert_each_period_is_above_its_column(self, section, days):
+        found = self.columns(section)
+        self.assertEqual(len(found["periods"]), days)
+        self.assertAlmostEqual(found["periods"][0]["period"]["left"], found["plot"]["left"], delta=1)
+        self.assertAlmostEqual(found["periods"][-1]["period"]["right"], found["plot"]["right"], delta=1)
+        longest = max(len(row["euro"]) for at in found["periods"] for row in at["cells"])
+        for at in found["periods"]:
+            self.assertAlmostEqual(at["period"]["middle"], at["head"]["middle"], delta=1, msg=at["name"])
+            self.assertAlmostEqual(at["period"]["left"], at["head"]["left"], delta=1, msg=at["name"])
+            self.assertAlmostEqual(at["period"]["right"], at["head"]["right"], delta=1, msg=at["name"])
+            self.assertGreater(len(at["cells"]), 1)
+            for row in at["cells"]:
+                self.assertAlmostEqual(row["cell"]["middle"], at["period"]["middle"], delta=1, msg=at["name"])
+                self.assertAlmostEqual(row["value"]["middle"], at["period"]["middle"], delta=1, msg=at["name"])
+                self.assertAlmostEqual(row["text"]["right"], row["value"]["right"], delta=1, msg=at["name"])
+                if len(row["euro"]) == longest:
+                    self.assertAlmostEqual(row["text"]["middle"], at["period"]["middle"], delta=1, msg=at["name"])
+        return found
+
+    def test_each_chart_period_is_above_the_centre_of_its_table_column(self):
+        for width in SIZES:
+            for state, days in {"table": 12, "grouped": 12, "group-limit": 12, "narrow": 12, "long-range": 73}.items():
+                with self.subTest(width=width, state=state):
+                    section = self.open(state, width)
+                    found = self.assert_each_period_is_above_its_column(section, days)
+                    self.assertAlmostEqual(found["plot"]["left"], found["name"]["right"], delta=1)
+                    section.get_by_role("region", name="Plan value by day").evaluate("box => { box.scrollLeft = box.scrollWidth; }")
+                    self.assert_each_period_is_above_its_column(section, days)
+                    if state == "table":
+                        section.get_by_role("button", name="Remove the comparison").click()
+                        section.get_by_role("button", name="Group by").click()
+                        self.assertGreater(len(self.assert_each_period_is_above_its_column(section, days)["periods"][0]["cells"]), 1)
+
+    def test_each_column_has_its_date_and_a_tick_below_the_point_of_the_period(self):
+        for state, days in {"table": 12, "long-range": 73}.items():
             for width in SIZES:
                 with self.subTest(state=state, width=width):
                     section = self.open(state, width)
-                    marks = section.locator(".sketch-chart").evaluate(
-                        """chart => [...chart.querySelectorAll('.sketch-periods > li')].flatMap((label, day) => {
-                            if (!label.textContent) return [];
-                            const text = document.createRange();
-                            text.selectNodeContents(label);
-                            const middle = box => (box.left + box.right) / 2;
-                            const period = chart.querySelector(`[data-period="${day}"]`);
-                            const tick = parseFloat(getComputedStyle(label, '::before').borderLeftWidth);
-                            return [{name: label.textContent, period: period.getAttribute('aria-label'), point: middle(period.getBoundingClientRect()),
-                                label: middle(text.getBoundingClientRect()), slot: middle(label.getBoundingClientRect()), tick,
-                                left: text.getBoundingClientRect().left, right: text.getBoundingClientRect().right, page: document.documentElement.clientWidth}];
-                        })"""
-                    )
-                    self.assertEqual([mark["name"] for mark in marks], labels)
-                    for mark in marks:
-                        self.assertTrue(mark["period"].startswith(f'{mark["name"]}: '))
-                        self.assertAlmostEqual(mark["label"], mark["point"], delta=1)
-                        self.assertAlmostEqual(mark["slot"], mark["point"], delta=1)
-                        self.assertEqual(mark["tick"], 1)
-                        self.assertGreaterEqual(mark["left"], 0)
-                        self.assertLessEqual(mark["right"], mark["page"])
+                    found = self.columns(section)
+                    self.assertEqual(len(found["periods"]), days)
+                    for at in found["periods"]:
+                        self.assertTrue(at["name"].startswith(f'{at["date"]}: '))
+                        self.assertRegex(at["date"], r"^\d{1,2} [A-Z][a-z]{2} 2026$")
+                        self.assertAlmostEqual(at["label"]["middle"], at["period"]["middle"], delta=1)
+                        self.assertGreaterEqual(at["label"]["left"], at["head"]["left"])
+                        self.assertLessEqual(at["label"]["right"], at["head"]["right"])
+                        self.assertEqual([at["tick"], at["tick_at"]], [1, f'{(at["head"]["right"] - at["head"]["left"]) / 2:g}px'])
                     section.locator('[data-period="0"]').hover()
                     dot = section.locator(".cdt_over .cdt_point").first.bounding_box()
-                    self.assertAlmostEqual(dot["x"] + dot["width"] / 2, marks[0]["point"], delta=1)
+                    self.assertAlmostEqual(dot["x"] + dot["width"] / 2, found["periods"][0]["period"]["middle"], delta=1)
+
+    def test_the_plot_and_the_table_scroll_as_one_area_and_the_first_column_and_the_axis_stay(self):
+        places = """section => Object.fromEntries(['.sketch-plot', 'table', 'thead th', '.cdt_corner', '.cdt_axis'].map(part => [part, section.querySelector(part).getBoundingClientRect().left]))"""
+        for width, scrolls in {390: True, 820: True, 1280: False}.items():
+            with self.subTest(width=width):
+                section = self.open("table", width)
+                area = section.get_by_role("region", name="Plan value by day")
+                expect(area.locator(".sketch-plot")).to_be_visible()
+                expect(area.locator("table")).to_be_visible()
+                self.assertEqual(area.evaluate("box => box.scrollWidth > box.clientWidth"), scrolls)
+                self.assertFalse(section.page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"))
+                if not scrolls:
+                    continue
+                before = section.evaluate(places)
+                area.evaluate("box => { box.scrollLeft = 100; }")
+                after = section.evaluate(places)
+                self.assertEqual(self.scroll_left(section), 100)
+                for part in (".sketch-plot", "table"):
+                    self.assertAlmostEqual(after[part], before[part] - 100, delta=1, msg=part)
+                for part in ("thead th", ".cdt_corner", ".cdt_axis"):
+                    self.assertAlmostEqual(after[part], before[part], delta=1, msg=part)
+        section = self.open("long-range", 1280)
+        self.assertTrue(section.get_by_role("region", name="Plan value by day").evaluate("box => box.scrollWidth > box.clientWidth"))
+
+    def test_each_value_of_the_axis_is_at_the_height_of_its_tick(self):
+        for width in SIZES:
+            for state in ("table", "group-limit"):
+                with self.subTest(width=width, state=state):
+                    section = self.open(state, width)
+                    middle = "parts => parts.map(part => { const box = part.getBoundingClientRect(); return (box.top + box.bottom) / 2; })"
+                    ticks = section.locator(".sketch-plot .sketch-tick").evaluate_all("parts => parts.map(part => part.getBoundingClientRect().bottom)")
+                    values = section.locator(".cdt_axis > span").evaluate_all(middle)
+                    self.assertEqual(len(values), 3)
+                    for tick, value in zip(ticks, values):
+                        self.assertAlmostEqual(value, tick, delta=1.5)
+                    axis, area = section.locator(".cdt_axis").bounding_box(), section.get_by_role("region", name="Plan value by day").bounding_box()
+                    self.assertAlmostEqual(axis["x"], area["x"] + area["width"], delta=1)
 
     def test_each_line_is_a_level_in_each_period_and_never_ends_with_a_rise(self):
         for state, days in {"table": 12, "grouped": 12, "group-limit": 12, "long-range": 73}.items():
@@ -177,6 +250,8 @@ class ChartDataTableBrowserTest(unittest.TestCase):
                 tip = section.locator(".cdt_tip")
                 tip_rows = tip.locator(".cdt_rows > span")
                 expect(tip).to_be_hidden()
+                section.locator('[data-period="11"]').scroll_into_view_if_needed()
+                at_start = self.scroll_left(section)
                 section.locator('[data-period="11"]').hover()
                 expect(tip).to_be_visible()
                 expect(tip.locator("strong")).to_have_text("Plan value")
@@ -188,7 +263,7 @@ class ChartDataTableBrowserTest(unittest.TestCase):
                 expect(section.locator(".cdt_guide")).to_be_visible()
                 expect(section.locator(".cdt_over .cdt_point")).to_have_count(2)
                 expect(section.locator(".cdt_marked")).to_have_count(0)
-                self.assertEqual(self.scroll_left(section), 0)
+                self.assertEqual(self.scroll_left(section), at_start)
                 section.locator('[data-period="0"]').hover()
                 expect(tip_rows.nth(0)).to_contain_text("1 Dec 2026")
                 section.locator('thead [data-column="0"]').hover()
@@ -250,30 +325,48 @@ class ChartDataTableBrowserTest(unittest.TestCase):
         self.assert_tip_clear_of_the_period(section)
         self.assertGreaterEqual(tip.bounding_box()["y"], plot.bounding_box()["y"] + plot.bounding_box()["height"])
 
+    def part_in_view(self, section, day):
+        """The period that the right edge of the area cuts, and a point on the part of it that is in view."""
+        period = section.locator(f'[data-period="{day}"]').bounding_box()
+        area = section.get_by_role("region", name="Plan value by day").bounding_box()
+        self.assertLess(period["x"], area["x"] + area["width"] - 8)
+        self.assertGreater(period["x"] + period["width"], area["x"] + area["width"] + 8)
+        return period["x"] + 6, period["y"] + period["height"] / 2
+
+    def assert_column_in_view(self, section, day):
+        column = section.locator(f'thead [data-column="{day}"]').bounding_box()
+        area = section.get_by_role("region", name="Plan value by day").bounding_box()
+        self.assertGreaterEqual(column["x"], section.locator("thead th").first.bounding_box()["x"] + section.locator("thead th").first.bounding_box()["width"] - 1)
+        self.assertAlmostEqual(column["x"] + column["width"], area["x"] + area["width"], delta=1)
+
     def test_a_click_marks_the_column_and_a_second_click_or_escape_removes_the_mark(self):
         section = self.open("narrow", 390)
+        page = section.page
         tip = section.locator(".cdt_tip")
-        last = section.locator('[data-period="11"]')
-        column = section.locator('thead [data-column="11"]')
-        last.hover()
+        cut = section.locator('[data-period="2"]')
+        column = section.locator('thead [data-column="2"]')
+        x, y = self.part_in_view(section, 2)
+        page.mouse.move(x, y)
         expect(tip).to_be_visible()
         expect(section.locator(".cdt_marked")).to_have_count(0)
         self.assertEqual(self.scroll_left(section), 0)
-        last.click()
-        expect(last).to_contain_class("cdt_marked")
-        expect(last).to_have_attribute("aria-pressed", "true")
+        page.mouse.click(x, y)
+        expect(cut).to_contain_class("cdt_marked")
+        expect(cut).to_have_attribute("aria-pressed", "true")
         expect(column).to_contain_class("cdt_marked")
-        expect(column).to_be_in_viewport(ratio=0.99)
         expect(tip).to_be_visible()
         moved = self.scroll_left(section)
         self.assertGreater(moved, 0)
-        last.click()
+        self.assert_column_in_view(section, 2)
+        self.assert_each_period_is_above_its_column(section, 12)
+        cut.click()
         expect(section.locator(".cdt_marked")).to_have_count(0)
-        expect(last).to_have_attribute("aria-pressed", "false")
+        expect(cut).to_have_attribute("aria-pressed", "false")
         self.assertEqual(self.scroll_left(section), moved)
-        last.click()
+        cut.click()
         expect(column).to_contain_class("cdt_marked")
-        section.page.keyboard.press("Escape")
+        self.assertEqual(self.scroll_left(section), moved)
+        page.keyboard.press("Escape")
         expect(section.locator(".cdt_marked")).to_have_count(0)
         expect(tip).to_be_hidden()
         expect(section).to_be_visible()
@@ -319,6 +412,9 @@ class ChartDataTableBrowserTest(unittest.TestCase):
                     expect(period).to_be_focused()
                     expect(section.locator(".cdt_tip")).to_be_visible()
                     tip, ring = section.locator(".cdt_tip").bounding_box(), period.bounding_box()
+                    area, name = section.get_by_role("region", name="Plan value by day").bounding_box(), section.locator("thead th").first.bounding_box()
+                    self.assertGreaterEqual(ring["x"], name["x"] + name["width"] - 1)
+                    self.assertLessEqual(ring["x"] + ring["width"], area["x"] + area["width"] + 1)
                     apart = tip["x"] >= ring["x"] + ring["width"] or tip["x"] + tip["width"] <= ring["x"]
                     above = tip["y"] + tip["height"] <= ring["y"] or tip["y"] >= ring["y"] + ring["height"]
                     self.assertTrue(apart or above, (tip, ring))
@@ -327,11 +423,12 @@ class ChartDataTableBrowserTest(unittest.TestCase):
     def test_a_tap_shows_the_tooltip_and_marks_the_column(self):
         section = self.open("narrow", 390, has_touch=True)
         tip = section.locator(".cdt_tip")
-        period = section.locator('[data-period="11"]')
-        period.tap()
+        period = section.locator('[data-period="2"]')
+        section.page.touchscreen.tap(*self.part_in_view(section, 2))
         expect(tip).to_be_visible()
         expect(period).to_contain_class("cdt_marked")
-        expect(section.locator('thead [data-column="11"]')).to_be_in_viewport(ratio=0.99)
+        self.assertGreater(self.scroll_left(section), 0)
+        self.assert_column_in_view(section, 2)
         section.get_by_role("heading", name="Plan value").tap()
         expect(tip).to_be_hidden()
         expect(period).to_contain_class("cdt_marked")

@@ -3,14 +3,16 @@
   Best for: a report reader checks the exact value of each chart period without leaving the chart.
   Row opens: no rows. The table rows do not open.
   One frame holds the chart and its table, so they read as one unit. The table has one column for each chart period and one row for each line. Each column date has its year.
-  Each period is one column of the plot. Its value is a level across the column, its point is at the centre of the column, and its date label and tick are below that centre.
-  The value axis is at the right of the chart, next to the last period. A long range keeps one column for each day, and the table scrolls sideways in its box.
+  The chart and the table share one x scale. Each period of the plot is exactly above its table column, and the header row of the table is the date axis of the chart.
+  The value of a period is a level across its column, and its point is at the centre of the column. The header has a tick and the date at that centre.
+  When the columns do not fit, the plot and the table scroll sideways as one area. The first column and the value axis stay in place.
+  The value axis is at the right of the chart, next to the last period. A long range keeps one column for each day.
   A grouping and a comparison work together. Each group has its own point shape. Its current line is solid with filled points, and its previous line is thin and dashed with empty points. The table has a row for each group and period.
   With a comparison, the chart draws at most 3 groups, and one line above the chart says so. The table keeps each group.
-  The pointer or keyboard focus on a chart period shows a tooltip, a thin vertical line and a dot on each line. It never marks the table and never scrolls it.
-  A click or Enter on a chart period marks the period and its table column, and scrolls the table by the least distance. A second click or Escape removes the mark.
+  The pointer or keyboard focus on a chart period shows a tooltip, a thin vertical line and a dot on each line. It never marks the table. The pointer never scrolls the area.
+  A click or Enter on a chart period marks the period and its table column, and scrolls the area by the least distance. A second click or Escape removes the mark.
   The frame also has a loading state, an empty state and a failed state.
-  Transition values, from transitions.json: the tooltip, the mark and the table scroll change at once, 0 ms, estimated.
+  Transition values, from transitions.json: the tooltip, the mark and the scroll position change at once, 0 ms, estimated.
   No value in this file is a design-system token.
 -->
 <html lang="en">
@@ -28,10 +30,15 @@
   [data-sketch] .cdt_value { padding: 0 16px 0 8px; }
   [data-sketch] .cdt_frame { min-width: 0; padding: 16px; }
   [data-sketch] .cdt_unit { display: grid; gap: 16px; min-width: 0; }
-  [data-sketch] .cdt_chart.sketch-chart { padding-left: 32px; padding-right: 44px; }
-  [data-sketch] .cdt_chart .sketch-periods > li { display: flex; flex-direction: column; align-items: center; }
-  [data-sketch] .cdt_chart .sketch-periods > .cdt_at::before { content: ""; height: 5px; margin: -6px 0 3px; border-left: 1px solid var(--sketch-ink); }
-  [data-sketch] .cdt_chart .sketch-tick > span { right: auto; left: calc(100% + 8px); }
+  [data-sketch] .cdt_area { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) max-content; min-width: 0; }
+  /* Why: the plot and the table take each width from --name and --col, so a period and its column have one x. A whole number of px keeps them equal in each browser. */
+  [data-sketch] .cdt_box { --name: 120px; --col: round(down, max(var(--min), (100cqi - var(--name)) / var(--n)), 1px); container-type: inline-size; scroll-padding-left: var(--name); padding-bottom: 4px; }
+  [data-sketch] :is(.cdt_chart.sketch-chart, .cdt_table) { width: calc(var(--name) + var(--n) * var(--col)); }
+  [data-sketch] .cdt_chart.sketch-chart { display: flex; gap: 0; padding: 0; }
+  [data-sketch] .cdt_corner { position: sticky; left: 0; z-index: 3; flex: none; width: var(--name); border-bottom: var(--sketch-stroke) solid var(--sketch-ink); background: var(--sketch-page); box-shadow: inset -1px 0 var(--sketch-ink); }
+  [data-sketch] .cdt_chart .sketch-plot { flex: none; width: calc(var(--n) * var(--col)); }
+  [data-sketch] .cdt_axis { position: relative; width: 36px; height: 240px; font-size: 12px; line-height: 1.2; color: var(--sketch-muted); white-space: nowrap; }
+  [data-sketch] .cdt_axis > span { position: absolute; left: 8px; bottom: var(--v); translate: 0 50%; }
   [data-sketch] .cdt_period { position: relative; z-index: 2; min-width: 0; padding: 0; border: 0; background: none; cursor: crosshair; }
   [data-sketch] .cdt_period.cdt_marked { background: var(--sketch-wash); }
   [data-sketch] .cdt_period:focus-visible { outline-offset: -3px; }
@@ -42,7 +49,7 @@
   [data-sketch] .cdt_point { position: absolute; z-index: 1; display: grid; translate: -50% 50%; pointer-events: none; }
   [data-sketch] .cdt_over { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
   [data-sketch] .cdt_guide { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--sketch-muted); translate: -50% 0; }
-  [data-sketch] .cdt_tip { position: absolute; z-index: 3; display: grid; gap: 6px; width: max-content; max-width: 100%; padding: 8px 12px; border-radius: 6px; background: var(--sketch-ink); color: var(--sketch-page); font-size: 13px; line-height: 1.3; pointer-events: none; }
+  [data-sketch] .cdt_tip { position: absolute; z-index: 4; display: grid; gap: 6px; width: max-content; max-width: 100%; padding: 8px 12px; border-radius: 6px; background: var(--sketch-ink); color: var(--sketch-page); font-size: 13px; line-height: 1.3; pointer-events: none; }
   [data-sketch] .cdt_tip > strong { padding-bottom: 4px; border-bottom: 1px solid var(--sketch-page); }
   [data-sketch] .cdt_rows { display: grid; grid-template-columns: repeat(var(--cols), auto); gap: 4px 10px; }
   [data-sketch] .cdt_rows > span { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; white-space: nowrap; }
@@ -59,17 +66,25 @@
   [data-sketch] :is(.cdt_wait, .cdt_lines) { display: grid; gap: 16px; }
   [data-sketch] .cdt_empty { display: grid; place-items: center; align-content: center; gap: 12px; min-height: 240px; text-align: center; }
   [data-sketch] .cdt_empty p { margin: 0; }
-  [data-sketch] .cdt_table { width: max-content; min-width: 100%; }
+  [data-sketch] .cdt_table { table-layout: fixed; }
   [data-sketch] .cdt_table :is(th, td) { white-space: nowrap; }
-  [data-sketch] .cdt_table .cdt_cell { min-width: 96px; text-align: right; font-variant-numeric: tabular-nums; }
-  [data-sketch] .cdt_table .cdt_row_name { position: sticky; left: 0; z-index: 1; min-width: 120px; background: var(--sketch-page); box-shadow: inset -1px 0 var(--sketch-ink); }
+  [data-sketch] .cdt_table .cdt_col_name { width: var(--name); }
+  [data-sketch] .cdt_table .cdt_col { width: var(--col); }
+  [data-sketch] .cdt_table .cdt_cell { padding-left: 2px; padding-right: 2px; text-align: center; font-variant-numeric: tabular-nums; }
+  [data-sketch] .cdt_table th.cdt_cell { position: relative; padding-top: 10px; font-size: 12px; line-height: 1.3; }
+  [data-sketch] .cdt_table th.cdt_cell::before { content: ""; position: absolute; top: 0; left: 50%; height: 5px; border-left: 1px solid var(--sketch-ink); translate: -50%; }
+  [data-sketch] .cdt_table th.cdt_cell > span { display: block; }
+  [data-sketch] .cdt_table th.cdt_cell > span + span { font-weight: 400; }
+  /* Why: each value is as wide as the longest value, so the decimal points are in one line and the value is below the point of its period. */
+  [data-sketch] .cdt_num { display: inline-grid; justify-items: end; }
+  [data-sketch] .cdt_num::before { content: var(--long); height: 0; visibility: hidden; }
+  [data-sketch] .cdt_table .cdt_row_name { position: sticky; left: 0; z-index: 1; background: var(--sketch-page); box-shadow: inset -1px 0 var(--sketch-ink); }
   [data-sketch] .cdt_table [scope="row"] { border-bottom: 1px solid var(--sketch-wash); color: var(--sketch-ink); }
   [data-sketch] .cdt_table tbody tr:is(:last-child, .cdt_pair) > * { border-bottom: 0; }
   [data-sketch] .cdt_table .cdt_earlier { font-weight: 400; }
   [data-sketch] .cdt_table .cdt_marked { background: var(--sketch-wash); }
-  [data-sketch] .cdt_table th.cdt_marked { color: var(--sketch-ink); border-radius: 7px 5px 0 0 / 5px 7px 0 0; }
+  [data-sketch] .cdt_table th.cdt_marked { color: var(--sketch-ink); }
   [data-sketch] .cdt_table tbody tr:last-child > .cdt_marked { border-radius: 0 0 6px 4px / 0 0 4px 7px; }
-  [data-sketch] .cdt_box { padding-bottom: 4px; }
   [data-sketch] .cdt_box::-webkit-scrollbar { height: 14px; }
   [data-sketch] .cdt_box::-webkit-scrollbar-track { background: linear-gradient(var(--sketch-muted), var(--sketch-muted)) center / 100% 1px no-repeat; }
   [data-sketch] .cdt_box::-webkit-scrollbar-thumb { background: var(--sketch-page); border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 8px 6px 7px 5px / 6px 7px 5px 8px; }
@@ -114,8 +129,8 @@
   const date_name = time => { const date = new Date(time); return `${date.getUTCDate()} ${months[date.getUTCMonth()]} ${date.getUTCFullYear()}`; };
   const steps = (days, levels) => Array.from({length: days}, (_, day) => levels.findLast(([from]) => day >= from)[1]);
   const ranges = {
-    short: {start: Date.UTC(2026, 11, 1), days: 12, labels: [0, 5, 11], current: [[0, 8], [2, 12], [5, 18], [7, 24], [10, 32]], earlier: [[0, 4], [3, 8], [6, 12], [8, 16], [11, 20]]},
-    long: {start: Date.UTC(2026, 9, 1), days: 73, labels: [0, 31, 61], current: [[0, 8], [20, 12], [41, 18], [55, 24], [66, 32]], earlier: [[0, 4], [25, 8], [47, 12], [60, 16], [70, 20]]},
+    short: {start: Date.UTC(2026, 11, 1), days: 12, current: [[0, 8], [2, 12], [5, 18], [7, 24], [10, 32]], earlier: [[0, 4], [3, 8], [6, 12], [8, 16], [11, 20]]},
+    long: {start: Date.UTC(2026, 9, 1), days: 73, current: [[0, 8], [20, 12], [41, 18], [55, 24], [66, 32]], earlier: [[0, 4], [25, 8], [47, 12], [60, 16], [70, 20]]},
   };
 
   function fill(section) {
@@ -150,7 +165,8 @@
     function draw() {
       const lines = series(), drawn = lines.filter(line => line.drawn), at = value => 100 - value / axis_top * 100;
       axis_top = [10, 16, 20, 40].find(top => top >= Math.max(...drawn.flatMap(line => line.values)));
-      const every = Math.ceil(range.days / 6), grouping = groupings[st.group];
+      const every = 2, grouping = groupings[st.group], longest = lines.flatMap(line => line.values.map(euro)).reduce((long, value) => value.length > long.length ? value : long);
+      const head = date => { const cut = date.lastIndexOf(' '); return `<span>${date.slice(0, cut)}</span> <span>${date.slice(cut + 1)}</span>`; };
       // Why: the level of a period goes across its column, so the line rises only between 2 periods and the last value has its own level.
       const points = values => values.map((value, day) => `${day * 10},${at(value)} ${day * 10 + 10},${at(value)}`).join(' ');
       const chip = (key, name, value, thing) => `<span class="sketch-input-group rounded cdt_chip"><button class="sketch-addon action" type="button" aria-label="Remove ${thing}" data-${key}="off"><i data-glyph="close-circle"></i></button><span class="sketch-addon cdt_name">${name}</span><strong class="cdt_value">${value}</strong></span>`;
@@ -162,22 +178,27 @@
         if (window.initSketch) initSketch();
         return;
       }
-      $('[data-unit]').innerHTML = `${drawn.length < lines.length ? `<p class="sketch-muted cdt_note">The chart compares the ${chart_groups} largest ${grouping.many}. The table has each ${grouping.one}.</p>` : ''}<div class="sketch-chart cdt_chart" style="--n:${range.days}" role="group" aria-label="Plan value in euro for each day, from ${dates[0]} to ${dates.at(-1)}. The table below gives each value.">
-          <div class="sketch-plot line" style="--h:240px"><span class="sketch-tick" style="--v:0%"><span>€0</span></span><span class="sketch-tick" style="--v:50%"><span>€${axis_top / 2}</span></span><span class="sketch-tick" style="--v:100%"><span>€${axis_top}</span></span>
-            <svg class="sketch-line" viewBox="0 0 ${range.days * 10} 100" preserveAspectRatio="none" aria-hidden="true">${drawn.slice().reverse().map(line => `<polyline class="${line_class(line)}" points="${points(line.values)}"></polyline>`).join('')}</svg>
-            ${drawn.filter(line => line.shape).reverse().map(line => line.values.map((value, day) => (range.days - 1 - day) % every ? '' : `<span class="cdt_point" style="left:${(day + 0.5) / range.days * 100}%;bottom:${value / axis_top * 100}%">${mark_of(line.shape, line.earlier)}</span>`).join('')).join('')}
-            <span class="cdt_over" hidden data-over></span>
-            ${dates.map((date, day) => `<button class="cdt_period${st.marked === day ? ' cdt_marked' : ''}" type="button" ${range.days > 31 ? 'tabindex="-1"' : ''} data-period="${day}" aria-pressed="${st.marked === day}" aria-label="${date}: ${values_at(day)}"></button>`).join('')}
-            <span class="cdt_tip" hidden aria-hidden="true" data-tip></span></div>
-          <ul class="sketch-periods" style="--n:${range.days}" aria-hidden="true">${dates.map((date, day) => range.labels.includes(day) ? `<li class="cdt_at">${date}</li>` : '<li></li>').join('')}</ul>
+      $('[data-unit]').innerHTML = `${drawn.length < lines.length ? `<p class="sketch-muted cdt_note">The chart compares the ${chart_groups} largest ${grouping.many}. The table has each ${grouping.one}.</p>` : ''}<div class="cdt_area">
+        <div class="sketch-table-box cdt_box" ${range.days > 31 ? 'tabindex="0"' : ''} role="region" aria-label="Plan value by day" data-box style="--n:${range.days};--long:'${longest}';--min:${longest.length * 9 + 12}px">
+          <div class="sketch-chart cdt_chart" role="group" aria-label="Plan value in euro for each day, from ${dates[0]} to ${dates.at(-1)}. The table below gives each value."><span class="cdt_corner"></span>
+            <div class="sketch-plot line" style="--h:240px"><span class="sketch-tick" style="--v:0%"></span><span class="sketch-tick" style="--v:50%"></span><span class="sketch-tick" style="--v:100%"></span>
+              <svg class="sketch-line" viewBox="0 0 ${range.days * 10} 100" preserveAspectRatio="none" aria-hidden="true">${drawn.slice().reverse().map(line => `<polyline class="${line_class(line)}" points="${points(line.values)}"></polyline>`).join('')}</svg>
+              ${drawn.filter(line => line.shape).reverse().map(line => line.values.map((value, day) => (range.days - 1 - day) % every ? '' : `<span class="cdt_point" style="left:${(day + 0.5) / range.days * 100}%;bottom:${value / axis_top * 100}%">${mark_of(line.shape, line.earlier)}</span>`).join('')).join('')}
+              <span class="cdt_over" hidden data-over></span>
+              ${dates.map((date, day) => `<button class="cdt_period${st.marked === day ? ' cdt_marked' : ''}" type="button" ${range.days > 31 ? 'tabindex="-1"' : ''} data-period="${day}" aria-pressed="${st.marked === day}" aria-label="${date}: ${values_at(day)}"></button>`).join('')}</div>
+          </div>
+          <table class="sketch-table sketch-data cdt_table"><colgroup><col class="cdt_col_name"><col class="cdt_col" span="${range.days}"></colgroup>
+            <thead><tr><th class="cdt_row_name" scope="col">${grouping ? grouping.name : 'Line'}</th>${dates.map((date, day) => `<th class="cdt_cell${st.marked === day ? ' cdt_marked' : ''}" scope="col" data-column="${day}">${head(date)}</th>`).join('')}</tr></thead>
+            <tbody>${lines.map(line => `<tr${line.shape && st.compare && !line.earlier ? ' class="cdt_pair"' : ''}><th class="cdt_row_name${line.earlier ? ' cdt_earlier' : ''}" scope="row"${line.of ? ` aria-label="${line.of}: ${line.row}"` : ''}><span class="sketch-key cdt_key"><span class="cdt_sample">${line.drawn ? `<i class="line ${line_class(line)}"></i>${mark_of(line.shape, line.earlier)}` : ''}</span>${line.row}</span></th>${line.values.map((value, day) => `<td class="cdt_cell${st.marked === day ? ' cdt_marked' : ''}" data-column="${day}"><span class="cdt_num">${euro(value)}</span></td>`).join('')}</tr>`).join('')}</tbody>
+          </table>
         </div>
-        <div class="sketch-table-box cdt_box" tabindex="0" role="region" aria-label="Plan value by day" data-box><table class="sketch-table sketch-data cdt_table">
-          <thead><tr><th class="cdt_row_name" scope="col">${grouping ? grouping.name : 'Line'}</th>${dates.map((date, day) => `<th class="cdt_cell${st.marked === day ? ' cdt_marked' : ''}" scope="col" data-column="${day}">${date}</th>`).join('')}</tr></thead>
-          <tbody>${lines.map(line => `<tr${line.shape && st.compare && !line.earlier ? ' class="cdt_pair"' : ''}><th class="cdt_row_name${line.earlier ? ' cdt_earlier' : ''}" scope="row"${line.of ? ` aria-label="${line.of}: ${line.row}"` : ''}><span class="sketch-key cdt_key"><span class="cdt_sample">${line.drawn ? `<i class="line ${line_class(line)}"></i>${mark_of(line.shape, line.earlier)}` : ''}</span>${line.row}</span></th>${line.values.map((value, day) => `<td class="cdt_cell${st.marked === day ? ' cdt_marked' : ''}" data-column="${day}">${euro(value)}</td>`).join('')}</tr>`).join('')}</tbody>
-        </table></div>`;
+        <div class="cdt_axis" aria-hidden="true"><span style="--v:0%">€0</span><span style="--v:50%">€${axis_top / 2}</span><span style="--v:100%">€${axis_top}</span></div>
+        <span class="cdt_tip" hidden aria-hidden="true" data-tip></span>
+      </div>`;
       if (window.initSketch) initSketch();
       if (st.marked !== null) show_column(st.marked);
-      if (st.tip !== null) show_tip(st.tip);
+      // Why: a state that starts with a tooltip brings its period into view. The pointer never scrolls the area.
+      if (st.tip !== null) { show_column(st.tip); show_tip(st.tip); }
     }
 
     function show_column(day) {
@@ -187,17 +208,20 @@
       else if (right > box.scrollLeft + room) box.scrollLeft = right - room;
     }
 
-    // Why: a tooltip wider than half of the plot has no room beside the line at each period. It then goes above the plot, or below it when the page has no room above, so it never covers a dot of the period.
+    // Why: the room of the tooltip is the part of the plot that is in view. A tooltip wider than half of that room has no room beside the line at each period. It then goes above the plot, or below it when the page has no room above, so it never covers a dot of the period.
     function place_tip() {
-      const tip = $('[data-tip]'), plot = tip.parentElement, gap = 12, x = (st.tip + 0.5) / range.days * plot.clientWidth, y = st.tip_y;
-      const room = plot.clientWidth, height = plot.clientHeight, wide = tip.offsetWidth, high = tip.offsetHeight;
+      const tip = $('[data-tip]'), area = tip.parentElement.getBoundingClientRect(), box = $('[data-box]'), view = box.getBoundingClientRect(), plot = box.querySelector('.sketch-plot').getBoundingClientRect();
+      const gap = 12, y = st.tip_y, wide = tip.offsetWidth, high = tip.offsetHeight, column = plot.width / range.days, x = plot.left + (st.tip + 0.5) * column - area.left;
+      const start = Math.max(plot.left, view.left + box.querySelector('.cdt_corner').offsetWidth) - area.left, end = Math.min(plot.right, view.right) - area.left;
       // Why: keyboard focus draws a ring on the whole period, so the tooltip starts outside the period and the ring stays whole.
-      const aside = gap + (y === null ? room / range.days / 2 : 0), beside = wide + aside <= room / 2;
-      const left = !beside ? x - wide / 2 : x + aside + wide <= room ? x + aside : x - aside - wide;
-      const inside = y === null ? 8 : y + gap + high <= height ? y + gap : y - gap - high;
-      const outside = plot.getBoundingClientRect().top >= high + gap ? -gap - high : height + gap;
-      tip.style.left = `${Math.max(0, Math.min(room - wide, left))}px`;
-      tip.style.top = `${beside ? Math.max(0, Math.min(height - high, inside)) : outside}px`;
+      const aside = gap + (y === null ? column / 2 : 0), beside = wide + aside <= (end - start) / 2;
+      const left = !beside ? x - wide / 2 : x + aside + wide <= end ? x + aside : x - aside - wide;
+      const inside = y === null ? 8 : y + gap + high <= plot.height ? y + gap : y - gap - high;
+      const outside = plot.top >= high + gap ? -gap - high : plot.height + gap;
+      tip.style.left = `${Math.max(beside ? start : 0, Math.min((beside ? end : area.width) - wide, left))}px`;
+      tip.style.top = `${plot.top - area.top + (beside ? Math.max(0, Math.min(plot.height - high, inside)) : outside)}px`;
+      // Why: after a scroll, the period of the tooltip can be out of view. The tooltip then has no period to point at.
+      tip.style.visibility = x < start || x > end ? 'hidden' : '';
     }
 
     // Why: with no y, the tooltip keeps its height on the same period. A null y puts it at the top of the plot.
@@ -257,7 +281,12 @@
       if (focused) show_tip(Number(focused.dataset.period), null);
       else hide_tip();
     });
-    section.addEventListener('focusin', event => { if (period_of(event) !== null && event.target.matches(':focus-visible')) show_tip(period_of(event), null); });
+    section.addEventListener('focusin', event => {
+      if (period_of(event) === null || !event.target.matches(':focus-visible')) return;
+      // Why: the browser leaves a period with focus partly below the fixed column or the edge of the area. The whole focus ring must be in view.
+      show_column(period_of(event));
+      show_tip(period_of(event), null);
+    });
     section.addEventListener('focusout', event => { if (period_of(event) !== null && !section.querySelector('[data-period]:hover')) hide_tip(); });
     section.addEventListener('click', event => {
       if (period_of(event) === null) return;
@@ -266,6 +295,7 @@
     });
     document.addEventListener('pointerdown', event => { if (event.pointerType === 'touch' && period_of(event) === null) hide_tip(); });
     addEventListener('resize', () => { if (st.tip !== null && !section.hidden) place_tip(); });
+    section.addEventListener('scroll', () => { if (st.tip !== null) place_tip(); }, true);
     draw();
     section.sketchDraw = () => { st.marked = at_start('marked'); st.tip = at_start('tip'); st.tip_y = null; draw(); };
     section.sketchClear = () => {
