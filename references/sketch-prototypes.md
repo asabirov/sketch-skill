@@ -241,6 +241,7 @@ A new record goes in the root that the root rule in [SKILL.md](../SKILL.md) give
 ## Draw the product, not the task
 
 - Use the real content of the product: names, amounts, dates and statuses. A heading names the thing on the screen, such as "Alex". It does not name the task, such as "See your money".
+- If a filter, a strip of days or a group depends on today, compute each sample date from today. A fixed date makes the sketch empty or wrong on a later day.
 - Give each screen one main thing, and draw it largest. Put the other items in rows, a `sketch-table` or badges. Align numbers on the right, and give each amount its sign.
 - Show how the person moves between screens: the shell, the tabs and the back links. Draw each row that opens something as a control, with a chevron. An Inbox row is the exception: the whole row is its link.
 - When two roles see different screens, draw each role's own view. Show what differs between the views.
