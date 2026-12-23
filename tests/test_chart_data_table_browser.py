@@ -125,12 +125,13 @@ class ChartDataTableBrowserTest(unittest.TestCase):
             """section => {
                 const box = part => { const rect = part.getBoundingClientRect(); return {left: rect.left, right: rect.right, middle: (rect.left + rect.right) / 2}; };
                 const text = part => { const range = document.createRange(); range.selectNodeContents(part); return box(range); };
+                const year_gap = part => { const [date, year] = part.querySelectorAll(':scope > span'); return year.getBoundingClientRect().top - date.getBoundingClientRect().bottom; };
                 const plot = box(section.querySelector('.sketch-plot')), name = box(section.querySelector('thead th')), lines = box(section.querySelector('.sketch-line'));
                 return {plot, name, lines, periods: [...section.querySelectorAll('[data-period]')].map(period => {
                     const day = period.dataset.period, head = section.querySelector(`thead [data-column="${day}"]`);
                     const date = section.querySelector(`.sketch-periods [data-date="${day}"]`), words = part => part.textContent.replace(/\\s+/g, ' ').trim();
                     return {day: Number(day), name: period.getAttribute('aria-label'), period: box(period), head: box(head), date: words(head), axis_date: words(date), at: box(date), label: text(date),
-                        tick: parseFloat(getComputedStyle(date, '::before').borderLeftWidth), head_tick: getComputedStyle(head, '::before').content,
+                        tick: parseFloat(getComputedStyle(date, '::before').borderLeftWidth), head_tick: getComputedStyle(head, '::before').content, head_gap: year_gap(head), axis_gap: year_gap(date),
                         cells: [...section.querySelectorAll(`tbody [data-column="${day}"]`)].map(cell => ({cell: box(cell), value: box(cell.firstElementChild), text: text(cell.firstElementChild), euro: cell.textContent}))};
                 })};
             }"""
@@ -204,6 +205,8 @@ class ChartDataTableBrowserTest(unittest.TestCase):
                         self.assertGreaterEqual(at["label"]["left"], at["at"]["left"])
                         self.assertLessEqual(at["label"]["right"], at["at"]["right"])
                         self.assertEqual([at["tick"], at["head_tick"]], [1, "none"])
+                        self.assertAlmostEqual(at["head_gap"], 2, delta=0.5)
+                        self.assertAlmostEqual(at["axis_gap"], 2, delta=0.5)
                     section.locator('[data-period="0"]').hover()
                     dot = section.locator(".cdt_over .cdt_point").first.bounding_box()
                     self.assertAlmostEqual(dot["x"] + dot["width"] / 2, found["periods"][0]["period"]["middle"], delta=1)

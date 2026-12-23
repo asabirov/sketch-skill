@@ -57,8 +57,8 @@ Contains: chart: analytics/time-chart (needs current and previous lines); groupi
 - The value of a period is a level across its column. A line rises or falls only on the edge between 2 columns.
 - A line starts at the left edge of the first column and ends at the right edge of the last column. The last value has a level, so no line ends with a rise.
 - The point of a period is at the centre of its column. The dot, the vertical line, the tick and the date of the chart are at that position. The header date and each value of the table column are at that same position.
-- The chart has its own date axis below the plot. Each period has a tick and its date, with the year on a second line. If the dates do not fit, the axis has the date of each n-th period, always at the centre of that period.
-- The table has its own header row. Each column has its date, with the year on a second line.
+- The chart has its own date axis below the plot. Each period has a tick and its date, with the year on a second line, 2 px below the date. If the dates do not fit, the axis has the date of each n-th period, always at the centre of that period.
+- The table has its own header row. Each column has its date, with the year on a second line, 2 px below the date.
 
 ## Hard cases
 
@@ -95,7 +95,7 @@ A dashed line means a projected value in the kit. This record has no projected v
 The point shapes are circle, square, triangle and diamond. They are local rules, because the kit draws only round points.
 The kit draws tick values at the left, inside the chart. This record has them in a local column at the right of the chart, outside its scroll box, because the latest period is at the right and the values must stay in place.
 The plot has a dashed grid line at the middle value and at the highest value. It has none at the lowest value, because the lower line of the plot is that line. A local rule puts each grid line 1 px lower, so the scroll box does not cut the line of the highest value.
-The kit period labels are a row below the plot. This record has that row as the date axis of the chart. Local rules draw the tick of each date and put the year on a second line.
+The kit period labels are a row below the plot. This record has that row as the date axis of the chart. Local rules draw the tick of each date and put the year on a second line, 2 px below the date.
 The kit plot and the kit table each take their own width. Local rules give both the same column width, as a whole number of px, and the same fixed width at the left, so a period and its column have one x.
 Each value has the width of the longest value and is in the centre of its column. So the decimal points are in one line, and the value is below the point of its period.
 The kit has no rule for a drawn scrollbar, a marked column or a fixed first column. This record draws each one with local rules: an outlined thumb on a thin line, a wash on the marked column, and a line at the right of the fixed column.
