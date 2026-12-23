@@ -1,19 +1,22 @@
 <!doctype html>
 <!--
-  Best for: a product that people open each day, where the product tells them one time about one new feature with a moving preview, and they try the feature or put the news off.
+  Best for: a product that people open each day, where the product tells them one time about one piece of news with a preview. The news is a new feature, and they try it, set it up or put it off. Or the news is a change that the product already made, and they accept it or turn it off.
   Row opens: no rows.
-  Related: onboarding/coachmark-tip is the tip that this card can leave on the new control after "Preview it", when the check box "Highlight the new control" is on. Its markup and its rules come from that record. onboarding/feature-banner is a box in the page of the feature that moves the content, and this card lies over a corner of each page and shows a moving preview. notifications/updates-panel is the list of all the news that a person opens, and this card comes one time without a request. navigation/bottom-sheet is a sheet that a person opens and drags, and the sheet of this card on a narrow screen has no drag.
+  Related: onboarding/coachmark-tip is the tip that this card can leave on the new control after "Preview it", when the check box "Highlight the new control" is on. Its markup and its rules come from that record. onboarding/feature-banner is a box in the page of the feature that moves the content, and this card lies over a corner of each page and shows a moving preview. notifications/updates-panel is the list of all the news that a person opens, and this card comes one time without a request. navigation/bottom-sheet is a sheet that a person opens and drags, and the sheet of this card on a narrow screen has no drag. These 3 records tell a person about a feature: notifications/whats-new-card gives one piece of news one time and points at no control, onboarding/coachmark-tip points at one new control in the page until the person closes it, and onboarding/tip-carousel is a rail that stays and shows learning tips one after the other.
   The card lies over the lower left corner of the app. It takes no room in the page, and the page below stays in use.
   From the top: a round close button half outside the top left corner, a media area with a small copy of the app that plays a loop of 2 frames, a thin line, a small mark with the bold line "New in <product>", a heading, 2 lines of text, the text button "Not now" and the filled button "Preview it" with an arrow.
   Above the buttons, a check box "Highlight the new control" is on. It turns the tip that follows "Preview it" on and off.
   The close button, "Not now" and Escape take the card away. "Preview it" takes the card away and opens the feature. With the check box "Highlight the new control" on, it also puts the tip of onboarding/coachmark-tip on the new control; with the box off, the page opens with no tip.
-  Transition values, from transitions.json. The one picture of the source shows no motion, so each value is a default of the kit or the designer's choice. estimated.
+  The card of a change that the product already made: a round close button half outside the top right corner, a list preview that does not move, a heading, one line of text, the filled button "Got it" and the button "Turn off auto-update" with a light fill. The 2 buttons start at the left edge. "Got it" takes the card away. "Turn off auto-update" changes the card in place into a small card that says that the setting is off, with Undo and the place of the setting. If the change fails, the card stays with one line of error above the buttons.
+  The card of a feature with options has "Try it" in place of "Preview it". "Try it" grows the card in place into a bigger window with the options, Back and Done. Back and Escape return to the card and keep the choices. Only Done saves. Then the window shrinks in place into a small card that says so. If the save fails, the window stays with the choices and one line of error above the buttons.
+  Transition values, from transitions.json. The pictures of the source show no motion, so each value is a default of the kit or the designer's choice. estimated.
   - card, the card: animation sketch-motion-layout, 300 ms after 600 ms, cubic-bezier(0, 0, 0.2, 1). Only on a load with no state in the address.
   - card, the second frame of the preview: animation wn_loop, 4000 ms, linear, without end. The dot on the bell of the preview: animation wn_dot, 1600 ms, ease-out, without end. On the card that comes in, the two start after 900 ms.
   - preview-spotlight, the card: opacity and translate, 120 ms, cubic-bezier(0.23, 1, 0.32, 1). preview-plain, the card: the same motion. The card leaves to the closed state with this motion too.
   - preview-spotlight, the tip on the new control: it shows at once, 0 ms, as in onboarding/coachmark-tip.
+  - try-it-options, try-it, try-it-saved, default-change-off and default-change, the card: width and height, 300 ms, cubic-bezier(0, 0, 0.2, 1). The old content and the new content of the card: opacity, the same 300 ms and the same easing. These are the values of the layout motion of the kit. Only after a click on "Try it", Back, Done, "Turn off auto-update" or Undo.
   The hover, the focus and a change of step have no motion.
-  With reduced motion, the card comes and goes at once, the preview shows its first frame, and the dot on the bell is still.
+  With reduced motion, the card comes and goes at once, one card changes into the next card at once, the preview shows its first frame, and the dot on the bell is still.
   No value in this file is a design-system value.
 -->
 <html lang="en">
@@ -22,9 +25,10 @@
 <title>What's new card</title>
 <link rel="stylesheet" href="../../../assets/sketch.css">
 <script>
-  /* The mark before "New in <product>": one large spark and one small spark. */
+  /* The mark before "New in <product>": one large spark and one small spark. The mark of each row in the list preview: a burst of 8 rays. */
   window.sketchGlyphs = {
     sparkle: 'M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9zM18.5 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z',
+    burst: 'M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4',
   };
 </script>
 <style>
@@ -74,10 +78,45 @@
   [data-sketch] .wn_option { margin: 2px -12px 0; }
   [data-sketch] .wn_actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; padding: 12px 20px 16px; }
   [data-sketch] .wn_actions > .sketch-dots { margin: 0 8px; }
+/* One line of error lies directly above the buttons that it is about. */
+  [data-sketch] .wn_actions > .sketch-error { flex: 0 0 100%; margin: 0; }
+/* The card of a change that the product already made. The close button is at the top right corner, no line divides the preview from the text, and the buttons start at the left edge. */
+  [data-sketch] .wn_change .wn_close { left: auto; right: -14px; }
+  [data-sketch] .wn_change .wn_text { padding-top: 12px; border-top: 0; }
+  [data-sketch] .wn_change .wn_actions { justify-content: flex-start; }
+  [data-sketch] :is(.wn_change, .wn_plain) .wn_body { min-height: 0; }
+/* Its preview is a list. The top row is the new entry, with the filled mark of the kit. The 2 rows below it are placeholders. The whole list fades out toward the bottom. */
+  [data-sketch] .wn_media.wn_list { display: grid; align-content: start; gap: 4px; height: 152px; padding: 14px 14px 0; mask-image: linear-gradient(#000 40%, transparent 96%); }
+  [data-sketch] .wn_list_row { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 12px; border: 1px solid transparent; border-radius: 10px; }
+  [data-sketch] .wn_list_row.new { background: var(--sketch-page); border-color: var(--sketch-muted); }
+  [data-sketch] .wn_list_row > .sketch-icon { flex: none; width: 18px; height: 18px; }
+  [data-sketch] .wn_list_row > .sketch-badge { margin-left: auto; }
+  [data-sketch] .wn_list_row > .sketch-skeleton { width: 52%; }
+  [data-sketch] .wn_list_row:last-child > .sketch-skeleton { width: 40%; }
+/* A card with no preview: the answer after a change or after a save. Its heading starts with a check mark. */
+  [data-sketch] .wn_plain { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); }
+  [data-sketch] .wn_plain .wn_text { border-top: 0; }
+  [data-sketch] .wn_plain .wn_text:last-child { padding-bottom: 16px; }
+  [data-sketch] .wn_result { display: flex; align-items: center; gap: 8px; }
+  [data-sketch] .wn_result .sketch-icon { flex: none; width: 18px; height: 18px; }
+/* The window of options that the card grows into after "Try it". The heading and the buttons keep their place, and a long list of options scrolls between them. A thin line at the top of the buttons shows where the list ends. */
+  [data-sketch] .wn_options { width: min(480px, calc(100cqw - 32px)); max-height: min(520px, calc(100% - 48px)); }
+  [data-sketch] .wn_head { padding: 16px 20px 4px; }
+  [data-sketch] .wn_head > h2 { margin: 0; }
+  [data-sketch] .wn_choices { display: grid; align-content: start; gap: 8px; min-height: 0; padding: 4px 20px; overflow-y: auto; }
+  [data-sketch] .wn_choices legend { font-weight: 600; }
+  [data-sketch] .wn_options .wn_actions { border-top: 1px solid var(--sketch-muted); }
 /* The pointer and the focus on one control, drawn without a pointer. */
   [data-sketch] .wn_card .is-focus { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
   [data-sketch] .wn_card .sketch-button.is-hover { background: color-mix(in srgb, var(--sketch-ink) 84%, transparent); }
   [data-sketch] .wn_card :is(.sketch-button.quiet, .sketch-icon-button).is-hover { background: var(--sketch-wash); }
+  [data-sketch] .wn_card .sketch-button.soft.is-hover { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+  [data-sketch] .wn_card .sketch-choice.is-hover { background: var(--sketch-wash); }
+/* While one card changes into the next card, the old content lies over the new content and fades. The card cuts each part that is below its bottom edge. The script sets the size of the old content. */
+  [data-sketch] .wn_morph { clip-path: inset(-20px -20px 0 -20px); }
+  [data-sketch] .wn_morph > :is(.wn_text, .wn_choices) { overflow: hidden; }
+  [data-sketch] .wn_ghost { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+  [data-sketch] .wn_ghost > .wn_card { left: 0; right: auto; bottom: 0; z-index: auto; max-height: none; border: 0; background: none; }
 /* The tip on the new control after "Preview it". This is sketch-tip of onboarding/coachmark-tip, with the same rules. */
   [data-sketch] .sketch-tip-anchor { position: relative; }
   [data-sketch] .sketch-tip { position: absolute; z-index: 3; top: calc(var(--below, 100%) + 20px); left: 0; display: grid; gap: 4px; width: min(280px, calc(100vw - 32px)); padding: 12px 44px 12px 16px; border-radius: var(--sketch-wobble); background: var(--sketch-ink); color: var(--sketch-page); text-align: left; }
@@ -121,12 +160,23 @@
     [data-sketch] .wn_close { top: 10px; left: 10px; }
     [data-sketch] .wn_note { left: 56px; }
     [data-sketch] .wn_media { margin: 0; padding-left: 56px; border-radius: 22px 18px 0 0 / 18px 22px 0 0; }
+    /* The close button of the change card is inside the top right corner, and the top row of the list ends before it. In a card with no preview, the text starts or ends before the close button. */
+    [data-sketch] .wn_change .wn_close { right: 10px; }
+    [data-sketch] .wn_media.wn_list { padding: 14px 56px 0 14px; }
+    [data-sketch] .wn_head { padding-left: 56px; }
+    [data-sketch] .wn_plain .wn_text { padding-left: 56px; }
+    [data-sketch] .wn_change.wn_plain .wn_text { padding-left: 20px; padding-right: 56px; }
   }
 /* Short and wide stage: the media is at the left of the text, so the card is not as tall. */
   @container wn_stage (min-width: 600px) and (max-height: 560px) {
     [data-sketch] .wn_card { grid-template: minmax(0, 1fr) auto / 248px minmax(0, 1fr); width: min(640px, calc(100cqw - 32px)); }
     [data-sketch] .wn_media { grid-row: 1 / -1; height: auto; min-height: 176px; margin: 6px 0 6px 6px; border-right: 1px solid var(--sketch-muted); border-radius: 8px 0 0 8px; }
     [data-sketch] .wn_text { border-top: 0; }
+    /* The list preview has no line at its right. A card with no preview and the window of options keep one column. The 2 groups of options lie side by side. */
+    [data-sketch] .wn_media.wn_list { height: auto; border-right: 0; }
+    [data-sketch] .wn_plain { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); width: min(380px, calc(100cqw - 32px)); }
+    [data-sketch] .wn_options { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+    [data-sketch] .wn_choices { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
   }
 /* The state narrow-sheet in a wide window: a frame keeps the width of a phone, and the app inside it has the tab bar of a phone. */
   @media (min-width: 600px) {
@@ -160,6 +210,26 @@
 <section data-state="preview-spotlight"></section>
 <section data-state="preview-plain"></section>
 <section data-state="closed"></section>
+<section data-state="default-change"></section>
+<section data-state="got-it-hover"></section>
+<section data-state="got-it-focus"></section>
+<section data-state="turn-off-hover"></section>
+<section data-state="turn-off-focus"></section>
+<section data-state="default-change-off"></section>
+<section data-state="default-change-error"></section>
+<section data-state="default-change-sheet" class="wn_phone"></section>
+<section data-state="try-it"></section>
+<section data-state="try-it-options"></section>
+<section data-state="try-it-back-hover"></section>
+<section data-state="try-it-back-focus"></section>
+<section data-state="try-it-done-hover"></section>
+<section data-state="try-it-done-focus"></section>
+<section data-state="try-it-option-hover"></section>
+<section data-state="try-it-option-focus"></section>
+<section data-state="try-it-long"></section>
+<section data-state="try-it-error"></section>
+<section data-state="try-it-saved"></section>
+<section data-state="try-it-options-sheet" class="wn_phone"></section>
 
 <template id="page">
   <div class="wn_stage">
@@ -258,6 +328,26 @@
           </div>
         </div>
       </div>
+      <!-- The preview of the feature with options. The daily summary is at the top of Home in the 2 frames, and frame 2 shows the next day. Here a filled dot is the new entry, and a hollow dot is a note that the person read. -->
+      <div class="wn_media sketch-ground" role="img" aria-label="Preview of Home, a loop of 2 frames. Frame 1: the daily summary of Monday is at the top of the list. Frame 2: the daily summary of Tuesday." data-only="feature-4">
+        <div class="wn_window">
+          <div class="wn_mini_rail"><span class="on"><i data-icon="home"></i><span class="sketch-dot wn_pulse"></span></span><span><i data-icon="bell"></i></span><span><i data-icon="check"></i></span><span><i data-icon="calendar"></i></span><span><i data-icon="settings"></i></span></div>
+          <div class="wn_frames">
+            <div class="wn_frame">
+              <div class="wn_mini_head"><strong>Home</strong><span>Monday</span></div>
+              <div class="wn_mini_row"><span class="sketch-dot"></span><strong>Daily summary</strong><span>2 requests, 4 tasks, 2 meetings</span></div>
+              <div class="wn_mini_row"><span class="sketch-dot hollow"></span><strong>Note of Maya Ortiz</strong><span>The offer is ready to send</span></div>
+              <div class="wn_mini_row"><span class="sketch-dot hollow"></span><strong>Note of Leo Brandt</strong><span>The stock count is on Friday</span></div>
+            </div>
+            <div class="wn_frame b">
+              <div class="wn_mini_head"><strong>Home</strong><span>Tuesday</span></div>
+              <div class="wn_mini_row"><span class="sketch-dot"></span><strong>Daily summary</strong><span>1 request, 3 tasks, 1 meeting</span></div>
+              <div class="wn_mini_row"><span class="sketch-dot hollow"></span><strong>Note of Ana Lima</strong><span>Room 2 is free after 15:00</span></div>
+              <div class="wn_mini_row"><span class="sketch-dot hollow"></span><strong>Note of Maya Ortiz</strong><span>The offer is ready to send</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <div class="wn_text">
         <p class="wn_eyebrow"><i data-glyph="sparkle"></i><strong>New in Shop desk</strong><span class="sketch-spacer"></span><span class="sketch-muted" data-only="step-1">1 of 3</span><span class="sketch-muted" data-only="step-2">2 of 3</span><span class="sketch-muted" data-only="step-3">3 of 3</span></p>
@@ -269,7 +359,9 @@
         <p class="wn_body" id="body___state__" data-only="words-3">Calendar shows each meeting of the day in one list. A new meeting comes into the list at once.</p>
         <h2 id="title___state__" data-only="long-text">Meet the Activity list, the one place for each request that waits for your answer</h2>
         <p class="wn_body" id="body___state__" data-only="long-text">Each request that waits for you is now in one list: a payment to approve, a question from a person in your team, a file that is ready. The bell shows a dot when a new request comes, and the count at the top of the list tells you how many are open. Open a row to answer it, and the row goes to the done part of the list. You can set which requests come here in the settings of your account.</p>
-        <label class="sketch-choice wn_option">
+        <h2 id="title___state__" data-only="words-4">Get a daily summary</h2>
+        <p class="wn_body" id="body___state__" data-only="words-4">Home can show what waits for you each day: your requests, tasks and meetings.</p>
+        <label class="sketch-choice wn_option" data-only="single tour">
           <input type="checkbox" checked data-highlight>
           Highlight the new control
         </label>
@@ -278,6 +370,11 @@
       <div class="wn_actions" data-only="single">
         <button class="sketch-button quiet" type="button" data-leave="closed" data-later>Not now</button>
         <button class="sketch-button" type="button" data-preview>Preview it<i data-icon="arrow-right"></i></button>
+      </div>
+      <!-- The card of a feature with options. "Try it" changes the card into the window of options, in the same place. -->
+      <div class="wn_actions" data-only="try">
+        <button class="sketch-button quiet" type="button" data-leave="closed" data-later>Not now</button>
+        <button class="sketch-button" type="button" data-morph="try-it-options" data-focus="[data-heading]" data-try>Try it</button>
       </div>
       <!-- The card of 3 features. Back and Next change the feature in place. The close button stands for "Not now". -->
       <div class="wn_actions" data-only="tour">
@@ -294,6 +391,78 @@
         <button class="sketch-button" type="button" data-preview data-sample="Calendar" data-only="step-3">Preview it<i data-icon="arrow-right"></i></button>
       </div>
     </section>
+
+    <!-- The card of a change that the product already made. "Got it" keeps the change, and "Turn off auto-update" is the way back. -->
+    <section class="wn_card wn_change sketch-frame" role="dialog" aria-labelledby="title___state__" aria-describedby="body___state__" data-card data-only="change">
+      <button class="wn_close" type="button" aria-label="Close" data-leave="closed" data-close><i data-icon="close"></i></button>
+      <div class="wn_media wn_list sketch-ground" role="img" aria-label="Preview of the list of models. The top row is the new entry, Latest model, with the mark New. 2 placeholder rows follow and fade out.">
+        <div class="wn_list_row new"><i data-glyph="burst"></i><strong>Latest model</strong><span class="sketch-badge strong">New</span></div>
+        <div class="wn_list_row"><i data-glyph="burst"></i><span class="sketch-skeleton"></span></div>
+        <div class="wn_list_row"><i data-glyph="burst"></i><span class="sketch-skeleton"></span></div>
+      </div>
+      <div class="wn_text">
+        <h2 id="title___state__">Get the latest models sooner</h2>
+        <p class="wn_body" id="body___state__">Shop desk installs each update, or reminds you.</p>
+      </div>
+      <div class="wn_actions">
+        <p class="sketch-error" role="alert" data-only="change-error">Error: auto-update did not turn off.</p>
+        <button class="sketch-button" type="button" data-leave="closed" data-got>Got it</button>
+        <button class="sketch-button soft" type="button" data-morph="default-change-off" data-focus="[data-undo]" data-off>Turn off auto-update</button>
+      </div>
+    </section>
+
+    <!-- The answer after "Turn off auto-update". Undo turns the change on again. -->
+    <section class="wn_card wn_change wn_plain sketch-frame" role="dialog" aria-labelledby="title___state__" aria-describedby="body___state__" data-card data-only="change-off">
+      <button class="wn_close" type="button" aria-label="Close" data-leave="closed" data-close><i data-icon="close"></i></button>
+      <div class="wn_text">
+        <h2 class="wn_result" id="title___state__"><i data-icon="check"></i>Auto-update is off</h2>
+        <p class="wn_body" id="body___state__">To turn it on again, open Settings, then Updates.</p>
+      </div>
+      <div class="wn_actions">
+        <button class="sketch-button soft" type="button" data-morph="default-change" data-focus="[data-off]" data-undo>Undo</button>
+      </div>
+    </section>
+
+    <!-- The window of options after "Try it". Back returns to the card and keeps the choices. Only Done saves. The options are a radio list and check boxes, because no choice applies before Done. -->
+    <section class="wn_card wn_options sketch-frame" role="dialog" aria-labelledby="title___state__" data-card data-only="options">
+      <button class="wn_close" type="button" aria-label="Close" data-leave="closed" data-close><i data-icon="close"></i></button>
+      <div class="wn_head"><h2 id="title___state__" tabindex="-1" data-heading>Set up the daily summary</h2></div>
+      <div class="wn_choices">
+        <fieldset>
+          <legend>When</legend>
+          <label class="sketch-choice"><input type="radio" name="when___state__" checked data-option-focus>Each morning</label>
+          <label class="sketch-choice" data-option-hover><input type="radio" name="when___state__" data-changed>Each evening, for the next day</label>
+          <label class="sketch-choice"><input type="radio" name="when___state__">Each Monday, for the week</label>
+        </fieldset>
+        <fieldset>
+          <legend>What it shows</legend>
+          <label class="sketch-choice"><input type="checkbox" checked>Requests that wait for you</label>
+          <label class="sketch-choice"><input type="checkbox" checked>Tasks</label>
+          <label class="sketch-choice"><input type="checkbox" data-changed>Meetings</label>
+          <label class="sketch-choice" data-only="options-long"><input type="checkbox">Notes of the team</label>
+          <label class="sketch-choice" data-only="options-long"><input type="checkbox">New orders</label>
+          <label class="sketch-choice" data-only="options-long"><input type="checkbox" checked>Late invoices</label>
+          <label class="sketch-choice" data-only="options-long"><input type="checkbox">Low stock</label>
+          <label class="sketch-choice" data-only="options-long"><input type="checkbox">Returns</label>
+          <label class="sketch-choice" data-only="options-long"><input type="checkbox">Deliveries of the day</label>
+          <label class="sketch-choice" data-only="options-long"><input type="checkbox">Free rooms</label>
+        </fieldset>
+      </div>
+      <div class="wn_actions">
+        <p class="sketch-error" role="alert" data-only="options-error">Error: the summary did not save. Try again.</p>
+        <button class="sketch-button quiet" type="button" data-morph="try-it" data-focus="[data-try]" data-options-back>Back</button>
+        <button class="sketch-button" type="button" data-morph="try-it-saved" data-focus="[data-close]" data-options-done>Done</button>
+      </div>
+    </section>
+
+    <!-- The answer after Done. -->
+    <section class="wn_card wn_plain sketch-frame" role="dialog" aria-labelledby="title___state__" aria-describedby="body___state__" data-card data-only="saved">
+      <button class="wn_close" type="button" aria-label="Close" data-leave="closed" data-close><i data-icon="close"></i></button>
+      <div class="wn_text">
+        <h2 class="wn_result" id="title___state__"><i data-icon="check"></i>The daily summary is on</h2>
+        <p class="wn_body" id="body___state__">To change it, open Settings, then Home.</p>
+      </div>
+    </section>
   </div>
 </template>
 
@@ -304,6 +473,7 @@
   // The parts of each state. A state that this list does not name has the parts of the first state.
   const single = 'home card single feature-1 words-1';
   const tour_1 = 'home card tour feature-1 words-1 step-1', tour_2 = 'home card tour feature-2 words-2 step-2';
+  const change = 'home change', options = 'home options';
   const parts = {
     'long-text': 'home card single feature-1',
     'steps': tour_1, 'next-hover': tour_1, 'next-focus': tour_1,
@@ -312,6 +482,15 @@
     'preview-spotlight': 'spotlight',
     'preview-plain': 'plain',
     'closed': 'home',
+    'default-change': change, 'got-it-hover': change, 'got-it-focus': change, 'turn-off-hover': change, 'turn-off-focus': change, 'default-change-sheet': change,
+    'default-change-error': 'home change change-error',
+    'default-change-off': 'home change-off',
+    'try-it': 'home card try feature-4 words-4',
+    'try-it-options': options, 'try-it-back-hover': options, 'try-it-back-focus': options, 'try-it-done-hover': options, 'try-it-done-focus': options,
+    'try-it-option-hover': options, 'try-it-option-focus': options, 'try-it-options-sheet': options,
+    'try-it-long': 'home options options-long',
+    'try-it-error': 'home options options-error',
+    'try-it-saved': 'home saved',
   };
   // A state that shows the pointer or the focus on one control gives that control a class, so the control looks the same without a pointer.
   const looks = {
@@ -320,6 +499,11 @@
     'preview-hover': ['[data-preview]', 'is-hover'], 'preview-focus': ['[data-preview]', 'is-focus'],
     'next-hover': ['[data-next]', 'is-hover'], 'next-focus': ['[data-next]', 'is-focus'],
     'back-hover': ['[data-back]', 'is-hover'], 'back-focus': ['[data-back]', 'is-focus'],
+    'got-it-hover': ['[data-got]', 'is-hover'], 'got-it-focus': ['[data-got]', 'is-focus'],
+    'turn-off-hover': ['[data-off]', 'is-hover'], 'turn-off-focus': ['[data-off]', 'is-focus'],
+    'try-it-back-hover': ['[data-options-back]', 'is-hover'], 'try-it-back-focus': ['[data-options-back]', 'is-focus'],
+    'try-it-done-hover': ['[data-options-done]', 'is-hover'], 'try-it-done-focus': ['[data-options-done]', 'is-focus'],
+    'try-it-option-hover': ['[data-option-hover]', 'is-hover'], 'try-it-option-focus': ['[data-option-focus]', 'is-focus'],
   };
   // Copy the template into each state. A part with data-only stays only when it names the state or one of the parts of the state.
   state_sections.forEach(section => {
@@ -327,6 +511,8 @@
     section.innerHTML = document.getElementById('page').innerHTML.replaceAll('__state__', state);
     section.querySelectorAll('[data-only]').forEach(part => { if (!part.dataset.only.split(' ').some(word => words.includes(word))) part.remove(); });
     if (looks[state]) section.querySelector(looks[state][0]).classList.add(looks[state][1]);
+    // In try-it-error, the person changed 2 choices before Done, and the window keeps them.
+    if (state === 'try-it-error') section.querySelectorAll('[data-changed]').forEach(input => { input.checked = true; });
   });
 
   // On a load with no state in the address, the card comes in after the app. A state that opens from its address has no motion.
@@ -345,10 +531,77 @@
       location.hash = to;
     });
   }
+  // One card changes into the next card in the same place: "Try it", Back and Done, "Turn off auto-update" and Undo. The next state opens at once.
+  // Then its card grows or shrinks from the size of the old card, and the old content fades over the new content. The motion is the layout motion of the kit.
+  // With reduced motion, the next card shows at once.
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const stage_width = card => card.closest('.wn_stage').getBoundingClientRect().width;
+  let old_card = null;
+  function morph(card, to, focus) {
+    focus_next = [focus];
+    if (!still.matches) {
+      const box = card.getBoundingClientRect(), ghost = card.cloneNode(true);
+      ghost.querySelectorAll('.sketch-outline, .wn_close, .wn_ghost').forEach(part => part.remove());
+      // The copy has no id and no name, so it takes no label and no radio group from a real card.
+      [ghost, ...ghost.querySelectorAll('[id], [name], [data-card]')].forEach(part => ['id', 'name', 'role', 'aria-labelledby', 'aria-describedby', 'data-card'].forEach(name => part.removeAttribute(name)));
+      // The copy keeps the frame of the preview that shows at this moment, and its loop does not play.
+      const moving = '.wn_frame.b, .wn_pulse', frames = [...card.querySelectorAll(moving)].filter(part => !part.closest('.wn_ghost'));
+      ghost.querySelectorAll(moving).forEach((part, at) => { part.style.cssText = `animation: none; opacity: ${getComputedStyle(frames[at]).opacity};`; });
+      ghost.classList.remove('wn_morph');
+      ghost.style.cssText = `width: ${box.width}px; height: ${box.height}px;`;
+      old_card = { box, ghost, stage: stage_width(card) };
+    }
+    location.hash = to;
+  }
+  function grow(card, old) {
+    // A state in the frame of a phone and a state in the wide window have cards in different places, so no motion joins them.
+    if (stage_width(card) !== old.stage) return;
+    const box = card.getBoundingClientRect(), style = getComputedStyle(card);
+    const timing = { duration: parseFloat(style.getPropertyValue('--sketch-motion-layout-duration')), easing: style.getPropertyValue('--sketch-motion-layout-easing').trim() };
+    const content = [...card.children].filter(part => !part.matches('.sketch-outline, .wn_close'));
+    const holder = document.createElement('div');
+    holder.className = 'wn_ghost';
+    holder.inert = true;
+    holder.append(old.ghost);
+    card.append(holder);
+    card.classList.add('wn_morph');
+    card.morph_motions = [
+      card.animate({ width: [`${old.box.width}px`, `${box.width}px`], height: [`${old.box.height}px`, `${box.height}px`] }, timing),
+      holder.animate({ opacity: [1, 0] }, timing),
+      ...content.map(part => part.animate({ opacity: [0, 1] }, timing)),
+    ];
+    card.morph_motions[0].finished.then(() => settle(card), () => {});
+  }
+  function settle(card) {
+    card.morph_motions?.forEach(motion => motion.cancel());
+    card.morph_motions = null;
+    card.querySelector('.wn_ghost')?.remove();
+    card.classList.remove('wn_morph');
+  }
+  // Back keeps the list and the choices of the window of options, and "Try it" opens the same list with the same choices again.
+  // The error line does not come back, because the next Done is a second try.
+  let kept = null;
+  function keep_choices(section) {
+    const to = section.dataset.state === 'try-it-long' ? 'try-it-long' : 'try-it-options';
+    return { to, choices: new Map([...section.querySelectorAll('.sketch-choice')].map(choice => [choice.textContent.trim(), choice.querySelector('input').checked])) };
+  }
+  function open_choices(kept) {
+    const section = state_sections.find(other => other.dataset.state === kept.to);
+    section.querySelectorAll('.sketch-choice').forEach(choice => {
+      const on = kept.choices.get(choice.textContent.trim());
+      if (on !== undefined) choice.querySelector('input').checked = on;
+    });
+    return kept.to;
+  }
   // Back and Next change the feature in place, with no motion. The focus stays on the same button, or goes to the other one at the first and the last feature.
   document.addEventListener('click', event => {
-    const leaver = event.target.closest('[data-leave]'), stepper = event.target.closest('[data-step]');
+    const leaver = event.target.closest('[data-leave]'), stepper = event.target.closest('[data-step]'), morpher = event.target.closest('[data-morph]');
     if (leaver) leave(leaver.closest('[data-card]'), leaver.dataset.leave);
+    if (morpher) {
+      if (morpher.matches('[data-options-back]')) kept = keep_choices(morpher.closest('[data-state]'));
+      const to = morpher.matches('[data-try]') && kept ? open_choices(kept) : morpher.dataset.morph;
+      morph(morpher.closest('[data-card]'), to, morpher.dataset.focus);
+    }
     if (stepper) {
       focus_next = 'next' in stepper.dataset ? ['[data-next]', '[data-back]'] : ['[data-back]', '[data-next]'];
       location.hash = stepper.dataset.step;
@@ -365,9 +618,12 @@
     const tip_close = event.target.closest('[data-tip-close]');
     if (tip_close) { const tip = tip_close.closest('[data-tip]'), control = tip.parentElement.querySelector('[data-new]'); control.removeAttribute('aria-describedby'); tip.remove(); control.focus(); }
   });
+  // Escape closes the card. In the window of options, Escape does the same as Back.
   document.addEventListener('keydown', event => {
     const card = event.key === 'Escape' && event.target.closest('[data-card]');
-    if (card) leave(card, 'closed');
+    if (!card) return;
+    const back = card.querySelector('[data-options-back]');
+    if (back) back.click(); else leave(card, 'closed');
   });
   addEventListener('hashchange', () => {
     const section = shown_section();
@@ -376,10 +632,14 @@
       const card = other !== section && other.querySelector('[data-card]');
       if (!card) return;
       card.sketchMotion?.cancel();
+      settle(card);
       card.removeAttribute('style');
       card.classList.remove('sketch-motion-layout');
       other.classList.remove('wn_first');
     });
+    const card = section.querySelector('[data-card]');
+    if (card && old_card) grow(card, old_card);
+    old_card = null;
     if (focus_next) focus_next.map(part => section.querySelector(part)).find(Boolean)?.focus({ preventScroll: true });
     focus_next = null;
   });
