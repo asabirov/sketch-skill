@@ -251,6 +251,20 @@ class MetricDetailBrowserTest(unittest.TestCase):
                 expect(page.locator('section[data-state="export-ready"]')).to_be_visible()
                 check()
 
+    def test_a_keyboard_open_of_the_export_menu_moves_focus_in_and_escape_returns_it_but_a_review_link_does_not(self):
+        page = self.page(390)
+        section = self.show(page, "export-menu")
+        expect(section.locator("#export-menu-options")).to_be_visible()
+        self.assertTrue(page.evaluate("() => !document.activeElement.closest('#export-menu-options')"))
+        page = self.page(390)
+        self.show(page, "metric")
+        page.get_by_role("button", name="Export", exact=True).focus()
+        page.keyboard.press("Enter")
+        expect(page.locator("#export-menu-options")).to_be_visible()
+        expect(page.locator("#export-menu-options .sketch-menu-item").first).to_be_focused()
+        page.keyboard.press("Escape")
+        expect(page.locator('section[data-state="export-menu"]').get_by_role("button", name="Export", exact=True)).to_be_focused()
+
 
 if __name__ == "__main__":
     unittest.main()
