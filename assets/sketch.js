@@ -356,7 +356,8 @@
 
   /* States: each [data-state="id"] is one screen. The address #id shows it; no address shows the
      first. An overlay marked data-open inside a state opens with it, so a review can link to it. */
-  const showState = (moveFocus = false) => {
+  let navigated = false;
+  const showState = (moveFocus = navigated) => {
     const states = [...page.querySelectorAll('[data-state]')];
     if (!states.length) return;
     const current = states.find(state => state.dataset.state === location.hash.slice(1)) || states[0];
@@ -369,7 +370,7 @@
       if (trigger) openLayer(layer, trigger, moveFocus);
     });
   };
-  addEventListener('hashchange', () => showState(true));
+  addEventListener('hashchange', () => { navigated = true; showState(true); });
 
   /* The seven named motions. sketch.motion(element, name) runs one and returns the promise of its
      end. The duration and the easing are the --sketch-motion-<name> custom properties in sketch.css,
