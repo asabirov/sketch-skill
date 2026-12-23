@@ -6,7 +6,7 @@
 
 - **Metric detail.** The data table fills its box, and the chart and its dates scroll with the table. Each chart period is above its table column. The legend is gone, and the row names keep the line keys. Space of 64 px, with no line, separates the chart dates from the table. Export is an icon at the right end of the toolbar. Copy link, Open in report tool, the Updated line and the breadcrumb are gone. ([issue](https://github.com/asabirov/sketch-skill/issues/215), [PR](https://github.com/asabirov/sketch-skill/pull/216))
 - **Chart data table.** The year line of each table header and chart date starts 2 px below the date. ([issue](https://github.com/asabirov/sketch-skill/issues/215), [PR](https://github.com/asabirov/sketch-skill/pull/216))
-- **What's new card.** The card has 2 more cases. It tells a person about a setting that the product already turned on, with a way to turn it off. After "Try it", the card grows in place into a window with the options of the feature, with Back and Done. ([issue](https://github.com/asabirov/sketch-skill/issues/218), [PR](https://github.com/asabirov/sketch-skill/pull/PRNUM))
+- **What's new card.** The card has 2 more cases. It tells a person about a setting that the product already turned on, with a way to turn it off. After "Try it", the card grows in place into a window with the options of the feature, with Back and Done. ([issue](https://github.com/asabirov/sketch-skill/issues/218), [PR](https://github.com/asabirov/sketch-skill/pull/219))
 
 ## 0.38.0 — 2026-12-19
 
