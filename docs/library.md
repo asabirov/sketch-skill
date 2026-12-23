@@ -190,7 +190,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`notifications/notification-panel`](../patterns/notifications/notification-panel/) | a product where events of a person's own work arrive while the person does a different job: a mention, a request, an approval or a finished job. The person sees at once that an event came, reads the newest events without a change of page, and goes to the record of one event. | all |
 | [`notifications/subscribe-popover`](../patterns/notifications/subscribe-popover/) | a product that a person follows with no account. The person chooses where the alerts go: an email address, a phone number or a feed reader. | all |
 | [`notifications/updates-panel`](../patterns/notifications/updates-panel/) | a product that changes often, where the people who use it each day learn what is new without a visit to a different site. A panel below its own button in the top bar lists the news of the product, the newest first. Use it for news that the maker of the product sends to each person. Do not use it for notifications, which are the events of a person's own work. | all |
-| [`notifications/whats-new-card`](../patterns/notifications/whats-new-card/) | a product that people open each day, where the product tells them one time about one new feature with a moving preview, and they try the feature or put the news off. | all |
+| [`notifications/whats-new-card`](../patterns/notifications/whats-new-card/) | a product that people open each day, where the product tells them one time about one piece of news with a preview. The news is a new feature, and they try it, set it up or put it off. Or the news is a change that the product already made, and they accept it or turn it off. | all |
 
 ## onboarding
 
