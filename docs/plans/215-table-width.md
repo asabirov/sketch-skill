@@ -1,59 +1,74 @@
-# 215: Width and spacing of a short data table
+# 215: Table width and app spacing
 
-1. **Why is this necessary?** The 1560 px table exceeds its box at 1280 px. Chart periods and table columns do not align.
-2. **How often?** 22 of 26 states use this table. One report during 19–23 December 2026. Runtime counts are unknown.
-3. **Is there a simpler option?** Yes. One scroll box and one width align both without scroll synchronization code.
+1. **Why is this necessary?** The 1560 px table exceeds its box at 1280 px. The owner needs an app example and spacing comparison.
+2. **How often?** 22 of 26 template states contain the table. One report during 19–23 December 2026. Runtime counts are unknown.
+3. **Is there a simpler option?** Yes. Share one chart/table width and use the kit's existing page spacing.
 
-Issue: [#215](https://github.com/asabirov/sketch-skill/issues/215). Version 4. [cto] gpt-6-astra. Design only.
+Issue: [#215](https://github.com/asabirov/sketch-skill/issues/215). Version 5. [cto] gpt-6-astra. Prototype only.
 
-## Proposed result
+## Recommendation: system spacing
 
-In `templates/analytics/metric-detail/sketch.html`:
+Use 32 px page padding from 600 px. Below 600 px, use 24 px vertical and 16 px horizontal padding. Keep 24 px section gaps.
+Use `sketch-stack`'s 16 px gap for smaller groups, not as the page gap.
+One container owns page padding.
 
-1. **Toolbar.** Remove Copy link and Open in report tool. Move Export from the title row to the filter toolbar's right end. Use the kit `download` icon in a 44 px `sketch-icon-button`. Keep “Export” as its accessible name and tooltip. At 390 px, it aligns with the final toolbar row.
-2. **Space.** Delete “Updated 12 Dec, 09:00” from all 25 headers.
-3. **Separation.** Use no `sketch-ground` fill. Put a 1 px `--sketch-muted` line above the table, 24 px below the chart date labels. Keep the sticky first column on `--sketch-page`.
-4. **Alignment.** Remove the separate legend, retaining row keys. Move the chart and dates into `data-scroll`. Remove the early closing `chart-wrap` tag in `grouped` and `grouped-plan`.
-5. **Width.** Replace `min-width: 1560px` with a shared width that fills the box. Use `table-layout: fixed` and `10px 12px` cell padding. Keep a 140 px first column and twelve period columns of at least 62 px.
+The prototype starts with **System** selected.
+**Current** shows version 4 spacing inside the same shell.
+This spacing change awaits approval.
 
-In `patterns/analytics/chart-data-table/sketch.html` and `pattern.md`, specify the approved 2 px year gap in headers and chart dates.
+## Checked sources
 
-**Redesign:** shared kit rules could replace both sets of column rules. Keep this local until both need identical behavior.
+| Source | Value | Meaning |
+| --- | --- | --- |
+| [Kit, line 11](../../assets/sketch.css#L11) | `--sketch-space: 8px` | Base spacing unit |
+| [Kit, line 111](../../assets/sketch.css#L111) | `sketch-stack`: 16 px | Group gap |
+| [Kit, line 286](../../assets/sketch.css#L286) | `sketch-main`: 24 px gap, 24/16 px padding | Phone page spacing |
+| [Kit, line 531](../../assets/sketch.css#L531) | 32 px padding | Page spacing from 600 px |
+| [Template, line 8](../../templates/analytics/metric-detail/sketch.html#L8) | 32 px padding, 28 px gap | Current desktop overrides |
+| [Template, line 36](../../templates/analytics/metric-detail/sketch.html#L36) | 20 px padding, 24 px gap | Current phone overrides |
 
-## Spacing options
+The template's 28 px gap and 20 px padding are off the 8 px grid.
+Its 32 px and 24 px values are on that grid, but come from local declarations.
+Smaller component gaps remain unchanged.
 
-The main design keeps A. B and C are separate options awaiting the owner's choice.
+## Working example
 
-- **A:** no further cuts. Desktop padding remains 32 px and section gaps remain 28 px.
-- **B:** padding becomes 24 px. The chart moves up 8 px.
-- **C:** section gaps become 24 px. The chart moves up 12 px.
+Open [215-app-example.html](215-app-example.html) as a local file.
+Its inline kit CSS and JavaScript need no server or network.
+The kit shell has a top bar and desktop sidebar.
+On phones, navigation follows the page and does not cover the table.
 
-## Acceptance criteria
+The spacing control changes both modes in place.
+Export opens its menu and shows the template's sample export response.
+It does not create a real report.
+Navigation, filters, tooltips, and table scrolling remain clickable.
 
-1. All 25 toolbars have one Export action at their right end, aligned with the final controls. The title row has no export actions.
-2. Copy link, Open in report tool, and the Updated line are absent.
-3. Export keeps its accessible name, hover tooltip, keyboard focus tooltip, and menu below the icon.
-4. All 22 table states have row keys, no separate legend, no gray fill, and the separation line.
-5. At 1280 px, all 12 columns show without sideways scrolling.
-6. At 390 px, 62 px columns scroll with the chart. The first column stays, and the page does not scroll sideways.
-7. At both widths, each chart period center stays within 1 px of its column center, including after scrolling.
-8. Pattern headers and chart dates have a 2 px year gap.
-9. Implementation passes `python3 -m pytest tests -q` with Playwright available.
+## Retained decisions
 
-## Evidence and limits
+Keep only Export at the toolbar's right end.
+Remove Copy link, Open in report tool, the Updated line, and the separate legend.
+Keep row keys, the unfilled table, and its 1 px separation line.
+Use a shared width, 140 px first column, period columns of at least 62 px, and 10/12 px cell padding.
+Keep the approved 2 px year gap in the chart-data-table pattern.
 
-Playwright 1.65.0 Chrome headless shell, 2× pixels. Before: version 3 at `cffd6d9`. After: temporary version 4 trials.
-All 26 states checked at both widths. Maximum alignment error: 0.102 px. Sketch files remain unchanged.
+## Acceptance and evidence
 
-- Before, 1280 px: ![Before](215-before-1280.png)
-- After, 1280 px: ![After](215-after-1280.png)
-- Before, 390 px: ![Before](215-before-390.png)
-- After, 390 px: ![After](215-after-390.png)
-- A: ![Current spacing](215-space-a-1280.png)
-- B: ![Smaller padding](215-space-b-1280.png)
-- C: ![Smaller gaps](215-space-c-1280.png)
-- Year gap, retained, 3×: ![2 px gap](215-head-gap-2px.png)
+1. The standalone file stays below 1 MiB and works offline at 1280 px and 390 px.
+2. Both spacing modes match the source values above and work with keyboard controls.
+3. Export keeps its accessible name, hover/focus tooltip, and menu below the icon.
+4. All 12 columns fit at 1280 px. At 390 px, chart and table scroll together while the first column stays.
+5. Period centers stay within 1 px of column centers. The page never scrolls sideways.
+6. Implementation passes `make check`.
 
-At 390 px, the value axis scrolls away. App Card padding and the second date range remain outside scope. Existing comparison controls remain below 44 px.
+Playwright headless-shell checks cover 26 states, both modes, and both widths.
+The file is 295,260 bytes. Repository sketch files remain unchanged.
+
+- System, 1280 px: ![System](215-after-1280.png)
+- System, 390 px: ![System](215-after-390.png)
+- Current, 1280 px: ![Current](215-current-1280.png)
+- Current, 390 px: ![Current](215-current-390.png)
+- Retained year gap: ![2 px](215-head-gap-2px.png)
+
+The value axis scrolls away on phones. Existing comparison controls remain below 44 px. App Card padding and the second date range remain outside scope.
 
 Back-end lesson: keep one source for each shared value.
