@@ -1,74 +1,68 @@
-# 215: Table width and app spacing
+# 215: Table width and proximity
 
-1. **Why is this necessary?** The 1560 px table exceeds its box at 1280 px. The owner needs an app example and spacing comparison.
-2. **How often?** 22 of 26 template states contain the table. One report during 19–23 December 2026. Runtime counts are unknown.
-3. **Is there a simpler option?** Yes. Share one chart/table width and use the kit's existing page spacing.
+1. **Why is this necessary?** The owner finds the chart and table too close. Their boundary needs more space and less visual weight.
+2. **How often?** This review covers 22 table states in one prototype on 23 December 2026. Runtime counts are unknown.
+3. **Is there a simpler option?** Yes. Use space to separate the sections and remove the extra line.
 
-Issue: [#215](https://github.com/asabirov/sketch-skill/issues/215). Version 5. [cto] gpt-6-astra. Prototype only.
+Issue: [#215](https://github.com/asabirov/sketch-skill/issues/215). Version 6. [cto] gpt-6-astra. Prototype only.
 
-## Recommendation: system spacing
+## Recommendation
 
-Use 32 px page padding from 600 px. Below 600 px, use 24 px vertical and 16 px horizontal padding. Keep 24 px section gaps.
-Use `sketch-stack`'s 16 px gap for smaller groups, not as the page gap.
-One container owns page padding.
+Use **48 px without a line** between the chart's date labels and the table.
+This is twice the 24 px group gap and three times the 16 px internal gap.
+Space separates the two main sections without another horizontal rule beside the chart baseline and table rows.
+This is the prototype default and awaits approval.
 
-The prototype starts with **System** selected.
-**Current** shows version 4 spacing inside the same shell.
-This spacing change awaits approval.
+## Spacing levels (Gestalt proximity)
 
-## Checked sources
+- **Related items: 8 px.** Use for the title and info icon, and between the chart and its date labels.
+- **Inside groups: 16 px.** Use between the title and value, and between toolbar controls.
+- **Between groups: 24 px.** Use between the breadcrumb, metric group, toolbar, and chart region.
+- **Between main sections: 48 px.** Use between the chart labels and table. The wider comparison uses 64 px.
 
-| Source | Value | Meaning |
+All levels follow the kit's [8 px base](../../assets/sketch.css#L11).
+The kit has [8 px rows and 16 px stacks](../../assets/sketch.css#L111), plus [24 px page gaps](../../assets/sketch.css#L286).
+It also uses 48 px for narrow-page padding and column gaps, but defines no chart-to-table spacing role.
+These section roles are proposed.
+
+Keep 32 px page padding from 600 px.
+Below 600 px, keep 24 px vertical and 16 px horizontal padding.
+Remove the template's 28 px page gap and 20 px phone padding from this prototype.
+Remove default heading margins so explicit group gaps control the layout.
+Keep existing component padding and table density.
+
+## Compare in the app
+
+Open [215-app-example.html](215-app-example.html) without a server.
+The **Chart gap** switch changes three variants in place:
+
+| Variant | Use | Cost |
 | --- | --- | --- |
-| [Kit, line 11](../../assets/sketch.css#L11) | `--sketch-space: 8px` | Base spacing unit |
-| [Kit, line 111](../../assets/sketch.css#L111) | `sketch-stack`: 16 px | Group gap |
-| [Kit, line 286](../../assets/sketch.css#L286) | `sketch-main`: 24 px gap, 24/16 px padding | Phone page spacing |
-| [Kit, line 531](../../assets/sketch.css#L531) | 32 px padding | Page spacing from 600 px |
-| [Template, line 8](../../templates/analytics/metric-detail/sketch.html#L8) | 32 px padding, 28 px gap | Current desktop overrides |
-| [Template, line 36](../../templates/analytics/metric-detail/sketch.html#L36) | 20 px padding, 24 px gap | Current phone overrides |
+| **48 px, no line** | Clear sections with less ink | Recommended |
+| 48 px, with line | Compare the line at equal spacing | Adds visual weight |
+| 64 px, no line | Stronger separation | Adds 16 px of page height |
 
-The template's 28 px gap and 20 px padding are off the 8 px grid.
-Its 32 px and 24 px values are on that grid, but come from local declarations.
-Smaller component gaps remain unchanged.
+The choice criteria are a clear boundary, less visual weight, and useful phone height.
+The line variant isolates the line's effect. The 64 px variant tests whether more space adds enough value.
 
-## Working example
+## Acceptance
 
-Open [215-app-example.html](215-app-example.html) as a local file.
-Its inline kit CSS and JavaScript need no server or network.
-The kit shell has a top bar and desktop sidebar.
-On phones, navigation follows the page and does not cover the table.
-
-The spacing control changes both modes in place.
-Export opens its menu and shows the template's sample export response.
-It does not create a real report.
-Navigation, filters, tooltips, and table scrolling remain clickable.
-
-## Retained decisions
-
-Keep only Export at the toolbar's right end.
-Remove Copy link, Open in report tool, the Updated line, and the separate legend.
-Keep row keys, the unfilled table, and its 1 px separation line.
-Use a shared width, 140 px first column, period columns of at least 62 px, and 10/12 px cell padding.
-Keep the approved 2 px year gap in the chart-data-table pattern.
-
-## Acceptance and evidence
-
-1. The standalone file stays below 1 MiB and works offline at 1280 px and 390 px.
-2. Both spacing modes match the source values above and work with keyboard controls.
-3. Export keeps its accessible name, hover/focus tooltip, and menu below the icon.
-4. All 12 columns fit at 1280 px. At 390 px, chart and table scroll together while the first column stays.
+1. All three variants work offline at 1280 px and 390 px, including keyboard selection.
+2. The measured chart-to-table gap is 48 or 64 px. Only the line variant has a top border.
+3. Export stays at the toolbar's right end with its accessible name, tooltip, and working sample menu.
+4. All 12 columns fit at 1280 px. At 390 px, chart and table scroll together with the first column pinned.
 5. Period centers stay within 1 px of column centers. The page never scrolls sideways.
-6. Implementation passes `make check`.
+6. The standalone file stays below 1 MiB. Repository sketch sources remain unchanged.
 
-Playwright headless-shell checks cover 26 states, both modes, and both widths.
-The file is 295,260 bytes. Repository sketch files remain unchanged.
+Checks: 26 states at both requested widths, plus layout checks at four other widths.
+At doubled text size, the comparison chip overflows on phones.
+Existing comparison targets remain below 44 px.
 
-- System, 1280 px: ![System](215-after-1280.png)
-- System, 390 px: ![System](215-after-390.png)
-- Current, 1280 px: ![Current](215-current-1280.png)
-- Current, 390 px: ![Current](215-current-390.png)
-- Retained year gap: ![2 px](215-head-gap-2px.png)
+## Pictures
 
-The value axis scrolls away on phones. Existing comparison controls remain below 44 px. App Card padding and the second date range remain outside scope.
+- Recommended: ![1280 px](215-after-1280.png) ![390 px](215-after-390.png)
+- 48 px without a line: ![48 px, no line](215-gap-48-space-1280.png)
+- 48 px with a line: ![48 px, line](215-gap-48-line-1280.png)
+- 64 px without a line: ![64 px, no line](215-gap-64-space-1280.png)
 
 Back-end lesson: keep one source for each shared value.
