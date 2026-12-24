@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.41.0 — 2026-12-24
+
+### Changed
+
+- **What's new card.** The card has 2 more cases. It tells a person about a setting that the product already turned on, with a way to turn it off. After "Try it", the card grows in place into a window with the options of the feature, with Back and Done. ([issue](https://github.com/asabirov/sketch-skill/issues/218), [PR](https://github.com/asabirov/sketch-skill/pull/219))
+
 ## 0.40.0 — 2026-12-23
 
 ### Fixed
