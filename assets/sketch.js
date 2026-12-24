@@ -188,13 +188,14 @@
   };
 
   /* A native dialog: data-sketch-open="id" shows it, data-sketch-close closes the nearest one. */
-  const showDialog = (dialog, opener) => {
+  const showDialog = (dialog, opener, moveFocus = true) => {
     if (dialog.open) return;
     /* Focus goes back to something that stays visible: the trigger of a menu that held the opener. */
     dialog.classList.toggle('sketch-dialog-moves', !!opener);
     opener = opener || page.querySelector(`[data-sketch-open="${dialog.id}"]`);
     dialog.sketchOpener = open?.layer.contains(opener) ? open.trigger : opener;
     dialog.showModal();
+    if (!moveFocus) document.activeElement?.blur();
   };
 
   /* One toast at a time, announced politely, gone after four seconds. */
@@ -355,7 +356,8 @@
 
   /* States: each [data-state="id"] is one screen. The address #id shows it; no address shows the
      first. An overlay marked data-open inside a state opens with it, so a review can link to it. */
-  const showState = () => {
+  let navigated = false;
+  const showState = (moveFocus = navigated) => {
     const states = [...page.querySelectorAll('[data-state]')];
     if (!states.length) return;
     const current = states.find(state => state.dataset.state === location.hash.slice(1)) || states[0];
@@ -363,12 +365,12 @@
     page.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
     states.forEach(state => { state.hidden = state !== current; });
     current.querySelectorAll('[data-open]').forEach(layer => {
-      if (layer.matches('dialog')) { showDialog(layer, null); return; }
+      if (layer.matches('dialog')) { showDialog(layer, null, moveFocus); return; }
       const trigger = page.querySelector(`[data-sketch-popover="${layer.id}"]`);
-      if (trigger) openLayer(layer, trigger, false);
+      if (trigger) openLayer(layer, trigger, moveFocus);
     });
   };
-  addEventListener('hashchange', showState);
+  addEventListener('hashchange', () => { navigated = true; showState(true); });
 
   /* The seven named motions. sketch.motion(element, name) runs one and returns the promise of its
      end. The duration and the easing are the --sketch-motion-<name> custom properties in sketch.css,

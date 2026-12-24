@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.40.0 — 2026-12-23
+
+### Fixed
+
+- **State focus.** A control that changes the state address now moves the focus into the menu or dialog that the new state opens. On the first load of a state address, the focus stays on the page. Escape closes the layer and returns the focus to its trigger. ([issue](https://github.com/asabirov/sketch-skill/issues/215), [PR](https://github.com/asabirov/sketch-skill/pull/217))
+
 ## 0.39.0 — 2026-12-23
 
 ### Changed
