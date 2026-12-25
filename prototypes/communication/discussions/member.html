@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Discussions prototype sketch</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* The design system of the app. Every screen uses these scales and these components, and nothing else.
+     Type: 12 meta, 14 body, 16 title of a row or a pane, 20 section heading, 28 page title.
+     Space: 4, 8, 12, 16, 24, 32. */
+  [data-sketch] { --t-meta: 12px; --t-body: 14px; --t-title: 16px; --t-head: 20px; --t-page: 28px;
+    --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --bar: 56px; --line: 1px solid var(--sketch-wash); }
+  [data-sketch] .ui p, [data-sketch] .ui h1, [data-sketch] .ui h2, [data-sketch] .ui h3 { margin: 0; overflow-wrap: anywhere; }
+  [data-sketch] .ui h1 { font-size: var(--t-page); line-height: 1.25; }
+  [data-sketch] .ui h2 { font-size: var(--t-head); line-height: 1.3; }
+  [data-sketch] .ui_meta { font-size: var(--t-meta); color: var(--sketch-muted); }
+  [data-sketch] .ui_hidden_title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  [data-sketch] .emoji { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; font-style: normal; line-height: 1; filter: grayscale(1) contrast(1.8) brightness(0.72); }
+
+  /* The frame (layouts/app-frame): the app bar, the side list and the main region. The app fills the window. */
+  [data-sketch] .ui { display: grid; grid-template: var(--bar) minmax(0, 1fr) / minmax(0, 1fr); height: 100dvh; font-size: var(--t-body); }
+  [data-sketch] .ui_bar { display: flex; align-items: center; gap: var(--s2); padding: 0 var(--s3); border-bottom: var(--sketch-stroke) solid var(--sketch-ink); }
+  [data-sketch] .ui_brand { font-size: var(--t-title); font-weight: 700; padding-left: var(--s1); }
+  [data-sketch] .ui_body { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 0; position: relative; }
+  [data-sketch] .ui_nav { display: none; align-content: start; gap: var(--s1); padding: var(--s4) var(--s3); overflow-y: auto; border-right: var(--sketch-stroke) solid var(--sketch-ink); background: var(--sketch-page); }
+  [data-sketch] .ui_nav_open .ui_nav { display: grid; position: absolute; z-index: 40; inset: 0 auto 0 0; width: min(300px, 86vw); box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--sketch-ink) 30%, transparent); }
+  [data-sketch] .ui_nav_head { display: flex; align-items: center; justify-content: space-between; }
+  [data-sketch] .ui_nav h2 { font-size: var(--t-meta); text-transform: uppercase; letter-spacing: .04em; color: var(--sketch-muted); padding: var(--s3) var(--s2) var(--s1); }
+  [data-sketch] .ui_nav_item { display: flex; align-items: center; gap: var(--s2); width: 100%; min-height: 44px; padding: 0 var(--s2); border: 0; border-radius: var(--sketch-wobble); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  [data-sketch] .ui_nav_item:hover { background: var(--sketch-wash); }
+  [data-sketch] .ui_nav_item[aria-current="page"] { background: var(--sketch-wash); font-weight: 700; }
+  [data-sketch] .ui_nav_item .ui_meta { margin-left: auto; }
+  [data-sketch] .ui_main { min-width: 0; min-height: 0; overflow-y: auto; }
+  [data-sketch] .ui_page { display: grid; gap: var(--s5); max-width: 760px; margin: 0 auto; padding: var(--s5) var(--s4) var(--s6); }
+  @media (min-width: 1000px) {
+    [data-sketch] .ui_body:has(> .ui_nav) { grid-template-columns: 248px minmax(0, 1fr); }
+    [data-sketch] .ui_nav, [data-sketch] .ui_nav_open .ui_nav { display: grid; position: static; width: auto; box-shadow: none; }
+    [data-sketch] .ui_menu_button, [data-sketch] .ui_nav_close { display: none; }
+    [data-sketch] .ui_page { padding: var(--s6) var(--s6) var(--s6); }
+  }
+
+  /* Text button: the same quiet button for Reply, for the thread summary and for "Show more replies". */
+  [data-sketch] .ui_act { display: inline-flex; align-items: center; gap: var(--s1); min-height: 44px; min-width: 44px; padding: 0 var(--s2); border: 0; border-radius: var(--sketch-wobble); background: none; color: inherit; font: inherit; font-size: var(--t-body); cursor: pointer; }
+  [data-sketch] .ui_act:hover { background: var(--sketch-wash); }
+  [data-sketch] .ui_act:focus-visible { outline: 2px dashed var(--sketch-ink); outline-offset: 2px; }
+  [data-sketch] .ui_act b { font-weight: 700; }
+
+  /* Tab row: a quiet filter above a list. The current tab has a line under it. */
+  [data-sketch] .ui_tabs { display: flex; flex-wrap: wrap; gap: 0 var(--s1); border-bottom: var(--line); }
+  [data-sketch] .ui_tab { min-height: 44px; padding: 0 var(--s2); border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; color: var(--sketch-muted); font: inherit; cursor: pointer; }
+  [data-sketch] .ui_tab:hover { color: inherit; }
+  [data-sketch] .ui_tab[aria-current="page"] { color: inherit; font-weight: 700; border-bottom-color: var(--sketch-ink); }
+  [data-sketch] .ui_tab:focus-visible { outline: 2px dashed var(--sketch-ink); outline-offset: -2px; }
+
+  /* Search field. */
+  [data-sketch] .ui_search { display: flex; align-items: center; gap: var(--s1); min-width: 0; padding: 0 var(--s1) 0 var(--s3); border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); }
+  [data-sketch] .ui_search input { flex: 1; min-width: 0; min-height: 42px; border: 0; background: none; font: inherit; color: inherit; }
+  [data-sketch] .ui_search input:focus-visible { outline: none; }
+  [data-sketch] .ui_search:focus-within { outline: 2px dashed var(--sketch-ink); outline-offset: 3px; }
+
+  /* The head of a page: the title, one line of meta, and the actions at the right. */
+  [data-sketch] .ui_head { display: grid; gap: var(--s2); }
+  [data-sketch] .ui_head_top { display: flex; align-items: flex-start; gap: var(--s3); }
+  [data-sketch] .ui_head_top > :first-child { flex: 1; min-width: 0; }
+  [data-sketch] .ui_head_meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+  [data-sketch] .ui_back { display: inline-flex; align-items: center; gap: var(--s1); min-height: 44px; color: inherit; justify-self: start; }
+
+  /* List row: one discussion in the list. Rows are parts of one list, with a thin line between them. */
+  [data-sketch] .ui_rows { margin: 0; padding: 0; list-style: none; border-top: var(--line); }
+  [data-sketch] .ui_row { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: var(--s1) var(--s3); align-items: start; padding: var(--s3) 0; border-bottom: var(--line); position: relative; }
+  [data-sketch] .ui_row_title { font-size: var(--t-title); font-weight: 700; line-height: 1.4; }
+  [data-sketch] .ui_row_title a { color: inherit; text-decoration: none; }
+  [data-sketch] .ui_row_title a::after { content: ""; position: absolute; inset: 0; }
+  [data-sketch] .ui_row_title a:hover { text-decoration: underline; }
+  [data-sketch] .ui_row_title a:focus-visible { outline: 0; }
+  [data-sketch] .ui_row:has(.ui_row_title a:focus-visible) { outline: 2px dashed var(--sketch-ink); outline-offset: 2px; }
+  [data-sketch] .ui_row_meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); margin-top: var(--s1); }
+  [data-sketch] .ui_row_count { display: inline-flex; align-items: center; gap: var(--s1); padding-top: var(--s1); color: var(--sketch-muted); }
+  [data-sketch] .ui_row mark, [data-sketch] .msg mark { background: var(--sketch-wash); color: inherit; outline: 1px solid var(--sketch-ink); }
+  [data-sketch] .ui_group { font-size: var(--t-meta); text-transform: uppercase; letter-spacing: .04em; color: var(--sketch-muted); }
+  [data-sketch] .ui_empty { display: grid; justify-items: center; gap: var(--s3); padding: var(--s6) var(--s4); text-align: center; }
+
+  /* Message: the one component for a post, a comment, a reply and a chat message. The avatar at the left, the name, a badge and the time
+     on one line, then the words, the files and one row of actions. A line under the avatar joins the replies of a comment (the reply tree). */
+  [data-sketch] .msg_list { display: grid; gap: var(--s4); margin: 0; padding: 0; list-style: none; }
+  [data-sketch] .msg { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 0 var(--s2); scroll-margin: var(--s4); }
+  [data-sketch] .msg > .sketch-avatar { width: 32px; height: 32px; font-size: var(--t-meta); margin-top: 6px; }
+  [data-sketch] .msg_by { display: flex; align-items: center; flex-wrap: wrap; gap: 0 var(--s2); min-height: 44px; }
+  [data-sketch] .msg_by b { font-size: var(--t-body); }
+  [data-sketch] .ui .msg_by a.msg_when { position: relative; display: inline; min-width: 0; min-height: 0; color: var(--sketch-muted); font-size: var(--t-meta); text-decoration: none; }
+  [data-sketch] .ui .msg_by a.msg_when::after { content: ""; position: absolute; left: 0; top: 50%; width: 100%; min-width: 44px; height: 44px; transform: translateY(-50%); }
+  [data-sketch] .ui .msg_by a.msg_when:hover { text-decoration: underline; }
+  [data-sketch] .msg_line { grid-column: 1; grid-row: 2; position: relative; }
+  [data-sketch] .msg:has(> .msg_body > .msg_replies) > .msg_line::before { content: ""; position: absolute; left: 50%; top: 0; bottom: var(--s1); border-left: var(--sketch-stroke) solid var(--sketch-muted); transform: translateX(-50%); }
+  [data-sketch] .msg_body { grid-column: 2; grid-row: 2; display: grid; gap: var(--s1); min-width: 0; }
+  [data-sketch] .msg_text { white-space: pre-wrap; line-height: 1.5; }
+  [data-sketch] .msg_quote { margin: 0; padding: 2px 0 2px var(--s3); border-left: 3px solid var(--sketch-muted); color: var(--sketch-muted); white-space: pre-wrap; }
+  [data-sketch] .msg_acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1); min-height: 44px; margin-left: calc(-1 * var(--s2)); }
+  [data-sketch] .msg_acts .sketch-chip { min-height: 32px; gap: var(--s1); padding: 0 var(--s2); font-size: var(--t-body); }
+  [data-sketch] .msg_acts .sketch-chip:first-child { margin-left: var(--s2); }
+  [data-sketch] .msg_replies { display: grid; gap: var(--s3); margin: var(--s2) 0 0; padding: 0; list-style: none; }
+  [data-sketch] .msg.is-marked > .msg_by, [data-sketch] .msg.is-marked > .msg_body > :is(.msg_text, .msg_quote):first-child { background: var(--sketch-wash); }
+  [data-sketch] .msg.is-marked > .msg_by { padding-left: var(--s1); margin-left: calc(-1 * var(--s1)); }
+  [data-sketch] .msg.is-marked > .msg_body > :is(.msg_text, .msg_quote):first-child { padding: 0 var(--s1) var(--s1); margin-left: calc(-1 * var(--s1)); }
+  [data-sketch] .msg_post .msg_text { font-size: var(--t-title); }
+  @media (max-width: 599px) {
+    [data-sketch] .msg { grid-template-columns: 24px minmax(0, 1fr); }
+    [data-sketch] .msg > .sketch-avatar { width: 24px; height: 24px; font-size: 9px; margin-top: 10px; }
+  }
+
+  /* Thread summary: the line under a chat message that has a thread. */
+  [data-sketch] .msg_summary { justify-self: start; margin-left: calc(-1 * var(--s2)); }
+  [data-sketch] .msg_summary .ui_meta { font-weight: 400; }
+
+  /* Composer: the one message box. Its text grows with the words, Ctrl+Enter sends, the clip adds a file, and the send button names its act. */
+  [data-sketch] .composer { display: grid; gap: var(--s2); padding: var(--s2) var(--s3); }
+  [data-sketch] .message-input { width: 100%; min-height: 44px; max-height: 240px; resize: none; border: 0; padding: var(--s2) 0; background: none; color: inherit; font: inherit; line-height: 1.5; overflow-y: auto; }
+  [data-sketch] .message-input:focus-visible { outline: none; }
+  /* The focus line goes around the whole composer, as it goes around the search field. */
+  [data-sketch] .composer:has(.message-input:focus-visible) { outline: 2px dashed var(--sketch-ink); outline-offset: 3px; }
+  /* A message takes the focus when the app goes to it. The mark shows where it is, so it draws no box. */
+  [data-sketch] .msg:focus { outline: none; }
+  [data-sketch] .composer-controls { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s1) var(--s2); }
+  [data-sketch] .composer-controls .sketch-spacer { flex: 1; }
+  [data-sketch] .composer-controls [type="submit"] { margin-left: auto; }
+  [data-sketch] .attachment-list { display: flex; gap: var(--s2); flex-wrap: wrap; }
+  [data-sketch] .attachment { display: inline-flex; align-items: center; gap: var(--s2); border: 1px solid var(--sketch-ink); border-radius: 8px; padding: 2px var(--s2); max-width: 100%; font-size: var(--t-body); }
+  [data-sketch] .attachment-name { min-width: 0; overflow-wrap: anywhere; }
+  [data-sketch] .attachment .sketch-icon-button { min-width: 36px; min-height: 36px; }
+  [data-sketch] .ui .sketch-button { min-height: 44px; font-size: var(--t-body); }
+  [data-sketch] .ui_field { display: grid; gap: var(--s1); }
+  [data-sketch] .ui_field > span { font-weight: 700; }
+
+  /* Menu and reaction picker. */
+  [data-sketch] .ui_picker { display: flex; gap: var(--s1); padding: var(--s1); }
+  [data-sketch] .ui_picker button { min-width: 44px; min-height: 44px; border: 0; border-radius: 8px; background: none; font-size: 20px; cursor: pointer; }
+  [data-sketch] .ui_picker button:hover { background: var(--sketch-wash); }
+
+  /* The discussion page: the post, then the comments, then the comment composer at the end. */
+  [data-sketch] .ui_thread { display: grid; gap: var(--s4); padding-top: var(--s5); border-top: var(--sketch-stroke) solid var(--sketch-ink); }
+
+  /* The channel view (layouts/split-panel): the main column and the thread panel (communication/thread-panel), with a plain line between
+     them. From 1000 px they stand side by side, and the panel has a fixed width of 400 px. Below 1000 px the panel takes the place of the
+     main column, and the main column keeps its scroll position. */
+  [data-sketch] .ui_split { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); height: 100%; min-height: 0; overflow: clip; }
+  [data-sketch] .ui_split > .ui_pane { grid-area: 1 / 1; }
+  [data-sketch] .ui_split > .ui_panel { background: var(--sketch-page); }
+  @media (max-width: 999px) { [data-sketch] .ui_split.is-open > .ui_pane:first-child { visibility: hidden; } }
+  @media (min-width: 1000px) {
+    [data-sketch] .ui_split.is-open { grid-template-columns: minmax(0, 1fr) 400px; }
+    [data-sketch] .ui_split.is-open > .ui_panel { grid-area: 1 / 2; border-left: var(--sketch-stroke) solid var(--sketch-ink); }
+    [data-sketch] .ui_split > .ui_pane:first-child { border-right: 0; }
+  }
+  /* A pane: a bar, the messages, which scroll on their own, and the composer at the foot. */
+  [data-sketch] .ui_pane { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); min-width: 0; min-height: 0; }
+  [data-sketch] .ui_pane_bar { display: flex; align-items: center; gap: var(--s1); min-height: var(--bar); padding: 0 var(--s2) 0 var(--s4); border-bottom: var(--line); }
+  [data-sketch] .ui_pane_title { flex: 1; min-width: 0; display: grid; }
+  [data-sketch] .ui_pane_title b { font-size: var(--t-title); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  [data-sketch] .ui_pane_title .ui_meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  [data-sketch] .ui_scroll { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  [data-sketch] .ui_scroll > .msg_list { align-content: end; min-height: 100%; padding: var(--s4); box-sizing: border-box; }
+  [data-sketch] .ui_pane_foot { padding: var(--s2) var(--s4) var(--s4); }
+  [data-sketch] .ui_divider { display: flex; align-items: center; gap: var(--s3); font-size: var(--t-meta); color: var(--sketch-muted); }
+  [data-sketch] .ui_divider::before, [data-sketch] .ui_divider::after { content: ""; flex: 1; border-top: var(--line); }
+
+  [data-sketch] .ui_scroll > .ui_empty { min-height: 100%; align-content: center; box-sizing: border-box; }
+  /* The toast has no controls. A tap goes through it to the composer or the menu under it. */
+  [data-sketch] .sketch-toast { pointer-events: none; }
+</style>
+<body data-sketch>
+<!-- Each state is a start point of the one app below. The app draws itself from the data of the state, and then every control works in place. -->
+<section data-state="d01-discussions" aria-label="The list of all discussions, with the pinned post first"></section>
+<section data-state="d02-category-questions" aria-label="The tab Questions filters the list to that category"></section>
+<section data-state="d03-search" aria-label="A search for &quot;seed&quot; marks the word in the titles"></section>
+<section data-state="d04-search-no-match" aria-label="A search with no match, and a button that clears it"></section>
+<section data-state="d05-category-empty" aria-label="A category with no discussions, and a New discussion button"></section>
+<section data-state="d06-new-discussion" aria-label="The form of a new discussion: category, title and message"></section>
+<section data-state="d07-new-discussion-ready" aria-label="The new discussion has a title, a message and a file"></section>
+<section data-state="d08-discussion-started" aria-label="The new discussion is open, and a toast says that you follow it"></section>
+<section data-state="d09-discussion" aria-label="A discussion: the post, the comments with their replies, and the comment box"></section>
+<section data-state="d10-reply-open" aria-label="The reply box opens under the comment that you answer"></section>
+<section data-state="d11-reply-typed-with-file" aria-label="The reply box has text and a file, and Reply is on"></section>
+<section data-state="d12-reply-sent" aria-label="The reply is under the comment, after its last reply"></section>
+<section data-state="d13-reply-to-a-reply" aria-label="A reply to a reply starts with the name of that member"></section>
+<section data-state="d14-comment-typed" aria-label="The comment box at the end has text"></section>
+<section data-state="d15-comment-sent" aria-label="The new comment is the last comment"></section>
+<section data-state="d16-reaction-picker" aria-label="The reaction picker of a comment"></section>
+<section data-state="d17-message-menu" aria-label="The menu of a message: Copy link, Quote reply and Report"></section>
+<section data-state="d18-quote-reply" aria-label="Quote reply puts the quoted words in the reply box"></section>
+<section data-state="d19-comment-linked" aria-label="The time link of a comment marks that comment"></section>
+<div id="app"></div>
+<script>
+/* Line icons that the kit does not have. The kit draws <i data-glyph="name"></i> with the paths in window.sketchGlyphs. */
+window.sketchGlyphs = { 'paperclip': 'M19 11l-7 7a4 4 0 0 1-6-6l8-8a3 3 0 0 1 4 4l-8 8a1.5 1.5 0 0 1-2-2l7-7', 'thread': 'M5 4.5v7a4 4 0 0 0 4 4h1M10 11.5h9v8h-9z', 'reply': 'M10 8l-5 4 5 4M5 12h9a5 5 0 0 1 5 5v1', 'pin': 'M9 4h6l-1 6 3 3H7l3-3zM12 13v7', 'flag': 'M6 21V4M6 4h11l-2 4 2 4H6' };
+</script>
+<script src="../../../assets/sketch.js"></script>
+<script>
+/* The discussions app: the forum only. It uses the design system that the channels app uses: the app bar, the tab row, the list row,
+   the message, the composer, the menu, the reaction picker, the buttons, the avatar and the badge. Each state of the address is a start
+   point: it sets the sample data and the view, and then each control works in place. */
+(() => {
+  const app = document.getElementById('app');
+  const esc = text => String(text).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const EMOJI = { '👍': 'Thumbs up', '🙏': 'Thanks', '❤️': 'Heart', '👀': 'Eyes' };
+  const CATS = { ann: 'Announcements', q: 'Questions', idea: 'Ideas', show: 'Show and tell' };
+  const CAT_TEXT = { all: 'Questions, ideas and news of the garden club.', ann: 'News from the committee.', q: 'Ask the other members for help.', idea: 'Ideas for the garden and the shed.', show: 'Show what grows on your plot.' };
+  const FILES = ['photo-of-bed.png', 'plot-plan.pdf', 'seed-list.pdf'];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let S = null, uid = 1, starting = false;
+  const id = () => `n${uid++}`;
+  const r = list => Object.fromEntries(list.map(([e, n]) => [e, { n, mine: false }]));
+  const m = (by, ini, age, text, extra = {}) => ({ id: id(), by, ini, age, text, files: [], reacts: {}, replies: [], ...extra });
+
+  /* The sample data. Each state starts from a new copy. */
+  const fresh = () => {
+    uid = 1;
+    const posts = [
+      { id: 'p1', cat: 'ann', pinned: true, title: 'Read this first: how to ask for help', order: 1,
+        post: m('Mara Lind', 'ML', '3 weeks ago', 'Say which plot and which bed. Add a picture if you can. Then the other members can answer at once.', { reacts: r([['👍', 17]]) }),
+        comments: [m('Sam Kim', 'SK', '3 weeks ago', 'Thanks. Can we add a picture of the plot map to this post?', { replies: [m('Mara Lind', 'ML', '3 weeks ago', 'Yes. The map is on the board in the shed. I add a photo this week.', { role: 'Author' })] })] },
+      { id: 'p2', cat: 'q', title: 'Can I sow broad beans in November?', order: 9,
+        post: m('Noor Haddad', 'NH', '2 h ago', 'I have a winter sort from the seed swap. Is the middle of November too late for my plot by the north wall?', { reacts: r([['👍', 4], ['🙏', 1]]) }),
+        comments: [
+          m('Emi Tanaka', 'ET', '2 h ago', 'Yes, you can. Sow a winter sort until the middle of November, and cover the row before the first hard frost.', { reacts: r([['👍', 6]]), replies: [
+            m('Noor Haddad', 'NH', '2 h ago', 'Thanks. Is fleece enough as a cover?', { role: 'Author' }),
+            m('Emi Tanaka', 'ET', '1 h ago', 'Fleece is enough for one night of frost. Add straw for a longer cold time.', { reacts: r([['🙏', 1]]) })] }),
+          m('Paul Verbeek', 'PV', '1 h ago', 'I sowed in December once. Half of the seed came up in March.'),
+          m('Ravi Shah', 'RS', '50 min ago', 'Soak the seed for one night before you sow it. Then it comes up a week earlier.', { reacts: r([['👀', 2]]), replies: [
+            m('Ines Moreau', 'IM', '45 min ago', 'How long do you soak them?'),
+            m('Ravi Shah', 'RS', '40 min ago', 'One night, in cold water.'),
+            m('Noor Haddad', 'NH', '30 min ago', 'I try that with half of the row.', { role: 'Author' }),
+            m('Ines Moreau', 'IM', '20 min ago', 'Please tell us which half comes up first.', { reacts: r([['👍', 2]]) }),
+            m('Paul Verbeek', 'PV', '10 min ago', 'Mark the soaked half with a stick.')] })] },
+      { id: 'p3', cat: 'q', title: 'The water tap at plot 12 leaks', order: 7,
+        post: m('Lee Ortiz', 'LO', '5 h ago', 'The tap drips all night, and the path is wet in the morning.', { reacts: r([['👀', 3]]) }),
+        comments: [m('Sam Kim', 'SK', '4 h ago', 'I have a new washer in the shed. I can fix it on Saturday.', { reacts: r([['🙏', 2]]) })] },
+      { id: 'p4', cat: 'idea', title: 'A seed swap shelf in the shed', order: 8,
+        post: m('Ines Moreau', 'IM', '1 day ago', 'Members put spare seed on one shelf, and take what they need. A list on the door says what is there.', { reacts: r([['❤️', 9]]) }),
+        comments: [
+          m('Jonas Weber', 'JW', '20 h ago', 'Good idea. Mice can be a problem, so use tins with a lid.', { replies: [
+            m('Ines Moreau', 'IM', '18 h ago', 'Tins are good. I have 6 old tea tins.', { role: 'Author' }),
+            m('Paul Verbeek', 'PV', '16 h ago', 'I can make labels for the tins.')] }),
+          m('Emi Tanaka', 'ET', '12 h ago', 'Add the year of each packet to the list. Old seed comes up less.'),
+          m('Sam Kim', 'SK', '3 h ago', 'Who keeps the list up to date?')] },
+      { id: 'p5', cat: 'q', title: 'Which compost is right for seed trays?', order: 5,
+        post: m('Ravi Shah', 'RS', '2 days ago', 'The garden compost is too rough for small seed. What do you use?', { reacts: r([['👍', 5]]) }),
+        comments: [
+          m('Mara Lind', 'ML', '2 days ago', 'Sieve the garden compost, and mix it with one part of sand. Fine seed needs a fine top layer.', { reacts: r([['👍', 4]]) }),
+          m('Jonas Weber', 'JW', '1 day ago', 'I buy seed compost. It has no weed seed in it.')] }
+    ];
+    return { view: 'list', cat: 'all', q: '', post: null, reply_to: null, show_all: {}, marked: null, target: null,
+      drafts: {}, files: {}, newpost: null, posts };
+  };
+
+  /* Finders. */
+  const post_of = pid => S.posts.find(p => p.id === pid);
+  const walk = fn => {
+    for (const p of S.posts) {
+      if (fn(p.post, { post: p, kind: 'post' })) return;
+      for (const c of p.comments) {
+        if (fn(c, { post: p, kind: 'comment', top: c })) return;
+        for (const rp of c.replies) if (fn(rp, { post: p, kind: 'reply', top: c })) return;
+      }
+    }
+  };
+  const find = mid => { let out = null; walk((msg, where) => { if (msg.id === mid) { out = { msg, ...where }; return true; } }); return out; };
+  const count = p => p.comments.reduce((n, c) => n + 1 + c.replies.length, 0);
+
+  /* Text: a line that starts with "> " is a quote. A search word is marked. */
+  const mark = text => {
+    const q = S.q.trim(), safe = esc(text);
+    if (!q || S.view !== 'list') return safe;
+    return safe.replace(new RegExp(esc(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), found => `<mark>${found}</mark>`);
+  };
+  const words = text => {
+    const parts = [];
+    String(text).split('\n').forEach(line => {
+      const quote = line.startsWith('> '), last = parts[parts.length - 1];
+      if (last && last.quote === quote) last.lines.push(quote ? line.slice(2) : line); else parts.push({ quote, lines: [quote ? line.slice(2) : line] });
+    });
+    return parts.map(p => p.quote ? `<blockquote class="msg_quote">${esc(p.lines.join('\n'))}</blockquote>` : (p.lines.join('\n').trim() ? `<p class="msg_text">${esc(p.lines.join('\n').trim())}</p>` : '')).join('');
+  };
+
+  /* Component: avatar. */
+  const avatar = msg => `<span class="sketch-avatar" aria-hidden="true">${esc(msg.ini)}</span>`;
+  /* Component: file card. With a remove button it is a card of a composer. */
+  const file_card = (name, remove) => `<span class="attachment"><i data-glyph="paperclip"></i><span class="attachment-name">${esc(name)}</span>${remove ? `<button type="button" class="sketch-icon-button" aria-label="Remove ${esc(name)}" data-act="unattach" data-i="${remove - 1}"><i data-icon="close"></i></button>` : ''}</span>`;
+  const files = list => list && list.length ? `<div class="attachment-list">${list.map(n => file_card(n)).join('')}</div>` : '';
+  /* Component: reaction chips, the reaction button and the more button. */
+  const chips = msg => Object.entries(msg.reacts).filter(([, x]) => x.n > 0).map(([e, x]) =>
+    `<button class="sketch-chip" type="button" aria-pressed="${x.mine}" aria-label="${EMOJI[e]}, ${x.n}" data-act="react" data-emoji="${e}" data-m="${msg.id}"><span class="emoji" aria-hidden="true">${e}</span>${x.n}</button>`).join('');
+
+  /* Component: message. kind is post, comment or reply. */
+  const message = (msg, kind, inner = '') => {
+    return `<li class="msg${kind === 'post' ? ' msg_post' : ''}${S.marked === msg.id ? ' is-marked' : ''}" id="m-${msg.id}" tabindex="-1">
+      ${avatar(msg)}
+      <p class="msg_by"><b>${esc(msg.by)}</b>${msg.role ? `<span class="sketch-badge">${esc(msg.role)}</span>` : ''}<a class="msg_when" href="#" data-act="when" data-m="${msg.id}"${S.marked === msg.id ? ' aria-current="location"' : ''}>${esc(msg.age)}</a></p>
+      <span class="msg_line" aria-hidden="true"></span>
+      <div class="msg_body">${words(msg.text)}${files(msg.files)}
+        <div class="msg_acts">${chips(msg)}<button class="sketch-icon-button" type="button" aria-label="Add a reaction to the message of ${esc(msg.by)}" data-sketch-popover="ui_picker" data-target="${msg.id}"><i data-icon="smile"></i></button><button class="ui_act" type="button" data-act="reply" data-m="${msg.id}" aria-label="Reply to ${esc(msg.by)}"><i data-glyph="reply"></i>Reply</button><button class="sketch-icon-button" type="button" aria-label="More actions for the message of ${esc(msg.by)}" data-sketch-popover="ui_menu" data-target="${msg.id}"><i data-icon="more"></i></button></div>
+        ${inner}
+      </div>
+    </li>`;
+  };
+
+  /* Component: composer. One message box for a comment, a reply and a new discussion. */
+  const composer = (key, label, hint, send, extra = '') => {
+    const list = S.files[key] || [], text = S.drafts[key] || '';
+    return `<form class="sketch-frame composer" data-box="${key}" aria-label="${esc(label)}">
+      <div class="attachment-list"${list.length ? '' : ' hidden'}>${list.map((n, i) => file_card(n, i + 1)).join('')}</div>
+      <textarea class="message-input" rows="1" aria-label="${esc(label)}" placeholder="${esc(hint)}" aria-keyshortcuts="Control+Enter Meta+Enter" data-key="box-${key}">${esc(text)}</textarea>
+      <div class="composer-controls"><button type="button" class="sketch-icon-button" aria-label="Attach a file" data-act="attach"><i data-glyph="paperclip"></i></button>${extra}<span class="sketch-spacer"></span>${key.startsWith('reply-') ? '<button type="button" class="sketch-button secondary" data-act="reply-cancel">Cancel</button>' : ''}<button type="submit" class="sketch-button" data-key="send-${key}"${text.trim() || list.length ? '' : ' disabled'}>${esc(send)}</button></div>
+    </form>`;
+  };
+
+  /* Component: follow button. The same toggle as on a thread of the channels app. */
+  const follow = (on, key) => `<button class="sketch-button secondary" type="button" aria-pressed="${!!on}" data-act="follow" data-f="${key}"><i data-icon="bell"></i>${on ? 'Following' : 'Follow'}</button>`;
+
+  /* The frame: the app bar and one column. The forum has no side list. */
+  const frame = inner => `<div class="ui">
+    <header class="ui_bar"><span class="ui_brand">Garden club</span></header>
+    <div class="ui_body"><main class="ui_main" data-scroll="main">${inner}</main></div>
+  </div>`;
+
+  /* Component: tab row. The categories, as a quiet filter above the list. */
+  const tabs = () => `<nav class="ui_tabs" aria-label="Categories">${[['all', 'All'], ...Object.entries(CATS)].map(([k, v]) => `<button class="ui_tab" type="button" data-act="cat" data-v="${k}" data-key="tab-${k}"${S.cat === k ? ' aria-current="page"' : ''}>${v}</button>`).join('')}</nav>`;
+
+  /* Screen: the list of discussions. */
+  const visible = () => {
+    const q = S.q.trim().toLowerCase();
+    return S.posts.filter(p => (S.cat === 'all' || p.cat === S.cat) && (!q || `${p.title} ${p.post.text}`.toLowerCase().includes(q)))
+      .sort((a, b) => (!!b.pinned - !!a.pinned) || b.order - a.order);
+  };
+  const row = p => `<li class="ui_row">
+      ${avatar(p.post)}
+      <div><h3 class="ui_row_title"><a href="#" data-act="open-post" data-v="${p.id}">${mark(p.title)}</a></h3>
+      <p class="ui_row_meta ui_meta">${S.cat === 'all' ? `<span class="sketch-badge">${CATS[p.cat]}</span>` : ''}<span>${esc(p.post.by)} started ${esc(p.post.age)}</span>${p.follow ? '<span>· Following</span>' : ''}</p></div>
+      <span class="ui_row_count" role="img" aria-label="${count(p)} comments and replies"><i data-icon="comment"></i>${count(p)}</span>
+    </li>`;
+  const rows = () => {
+    const list = visible();
+    if (!list.length) return S.q.trim()
+      ? `<div class="ui_empty"><p>No discussion matches “${esc(S.q.trim())}”.</p><button class="sketch-button secondary" type="button" data-act="q-clear">Clear the search</button></div>`
+      : `<div class="ui_empty"><p>No discussions in ${CATS[S.cat]} yet.</p><button class="sketch-button" type="button" data-act="new">New discussion</button></div>`;
+    const pinned = list.filter(p => p.pinned), rest = list.filter(p => !p.pinned);
+    return `${pinned.length ? `<p class="ui_group"><i data-glyph="pin"></i> Pinned</p><ul class="ui_rows">${pinned.map(row).join('')}</ul>` : ''}${rest.length ? `<ul class="ui_rows">${rest.map(row).join('')}</ul>` : ''}`;
+  };
+  const list_screen = () => `<div class="ui_page">
+    <div class="ui_head"><div class="ui_head_top"><h1>${S.cat === 'all' ? 'Discussions' : CATS[S.cat]}</h1><button class="sketch-button" type="button" data-act="new" data-key="new">New discussion</button></div><p class="ui_meta">${CAT_TEXT[S.cat]}</p></div>
+    ${tabs()}
+    <div class="ui_search"><i data-icon="search"></i><input type="search" aria-label="Search the discussions" placeholder="Search the discussions" data-in="q" data-key="q" value="${esc(S.q)}"><button class="sketch-icon-button" type="button" aria-label="Clear the search" data-act="q-clear"${S.q ? '' : ' hidden'}><i data-icon="close"></i></button></div>
+    <div class="ui_list" aria-live="polite">${rows()}</div>
+  </div>`;
+
+  /* Screen: a new discussion. */
+  const new_screen = () => {
+    const n = S.newpost;
+    return `<div class="ui_page">
+      <a class="ui_back" href="#" data-act="back"><i data-icon="arrow-left"></i>Discussions</a>
+      <h1>Start a discussion</h1>
+      <label class="ui_field"><span>Category</span><select class="sketch-input" data-in="new-cat" data-key="new-cat">${['q', 'idea', 'show'].map(k => `<option value="${k}"${n.cat === k ? ' selected' : ''}>${CATS[k]}</option>`).join('')}</select><span class="ui_meta" aria-live="polite">${CAT_TEXT[n.cat]}</span></label>
+      <label class="ui_field"><span>Title</span><input class="sketch-input" data-in="new-title" data-key="new-title" placeholder="Say what you need in a few words" value="${esc(n.title)}"></label>
+      <div class="ui_field"><span id="ui_new_label">Message</span>${composer('new', 'Message of the new discussion', 'Give the details. Ctrl+Enter starts the discussion.', 'Start discussion')}</div>
+    </div>`;
+  };
+
+  /* Screen: a discussion. The post, the comments with their replies under them, and the comment composer at the end. */
+  const discussion_screen = () => {
+    const p = post_of(S.post);
+    const reply_box = msg => S.reply_to === msg.id ? composer(`reply-${p.id}`, `Reply to ${msg.by}`, 'Write a reply', 'Reply') : '';
+    const comment = c => {
+      const many = c.replies.length > 3 && !S.show_all[c.id];
+      const shown = many ? c.replies.slice(-2) : c.replies;
+      const replies = c.replies.length ? `<ul class="msg_replies" aria-label="Replies to ${esc(c.by)}">${many ? `<li><button class="ui_act" type="button" data-act="more-replies" data-m="${c.id}"><i data-icon="chevron-down"></i>Show ${c.replies.length - 2} more replies</button></li>` : ''}${shown.map(rp => message(rp, 'reply', reply_box(rp))).join('')}</ul>` : '';
+      return message(c, 'comment', reply_box(c) + replies);
+    };
+    return `<div class="ui_page">
+      <a class="ui_back" href="#" data-act="back"><i data-icon="arrow-left"></i>${p.cat === 'ann' ? 'Discussions' : CATS[p.cat]}</a>
+      <div class="ui_head"><div class="ui_head_top"><h1 id="ui_title">${esc(p.title)}</h1>${follow(p.follow, p.id)}</div>
+      <p class="ui_head_meta ui_meta"><span class="sketch-badge">${CATS[p.cat]}</span><span>${esc(p.post.by)} started this discussion ${esc(p.post.age)} · ${count(p)} comments and replies</span></p></div>
+      <ul class="msg_list">${message({ ...p.post, role: 'Author' }, 'post')}</ul>
+      <section class="ui_thread" aria-labelledby="ui_comments"><h2 id="ui_comments">${p.comments.length} ${p.comments.length === 1 ? 'comment' : 'comments'}</h2>
+        ${p.comments.length ? `<ul class="msg_list">${p.comments.map(comment).join('')}</ul>` : '<p class="ui_meta">No comments yet. Be the first to answer.</p>'}
+        ${composer(`comment-${p.id}`, 'Add a comment', 'Add a comment', 'Comment')}
+      </section>
+    </div>`;
+  };
+
+  /* The shared layers: one reaction picker and one menu for every message. */
+  const layers = () => `<div class="sketch-popover ui_picker" id="ui_picker" role="dialog" aria-label="Add a reaction">${Object.keys(EMOJI).map(e => `<button type="button" aria-label="${EMOJI[e]}" data-act="pick" data-emoji="${e}"><span class="emoji" aria-hidden="true">${e}</span></button>`).join('')}</div>
+    <div class="sketch-menu" id="ui_menu" aria-label="Message actions"><button class="sketch-menu-item" type="button" data-act="copy"><i data-icon="link"></i>Copy link</button><button class="sketch-menu-item" type="button" data-act="quote"><i data-glyph="reply"></i>Quote reply</button><button class="sketch-menu-item" type="button" data-act="report"><i data-glyph="flag"></i>Report</button></div>`;
+
+  /* Drawing. The page draws itself again after each change of the data, and keeps the scroll and the focus. */
+  const fit = field => { field.style.height = 'auto'; field.style.height = `${Math.min(field.scrollHeight, 240)}px`; };
+  const render = (opts = {}) => {
+    const scrolls = Object.fromEntries([...app.querySelectorAll('[data-scroll]')].map(el => [el.dataset.scroll, el.scrollTop]));
+    const active = document.activeElement, key = active?.dataset?.key;
+    const sel = key && 'selectionStart' in active ? [active.selectionStart, active.selectionEnd] : null;
+    app.innerHTML = frame(S.view === 'list' ? list_screen() : S.view === 'new' ? new_screen() : discussion_screen()) + layers();
+    initSketch();
+    app.querySelectorAll('.message-input').forEach(fit);
+    for (const [name, top] of Object.entries(scrolls)) {
+      const el = app.querySelector(`[data-scroll="${name}"]`);
+      if (el && !opts.top) el.scrollTop = top;
+    }
+    const again = key && app.querySelector(`[data-key="${key}"]`);
+    if (again && !opts.focus) { again.focus({ preventScroll: true }); if (sel && 'setSelectionRange' in again) try { again.setSelectionRange(...sel); } catch {} }
+    if (opts.focus) { const el = app.querySelector(opts.focus); if (el) { el.focus({ preventScroll: !opts.reveal }); if ('setSelectionRange' in el && el.value != null) try { el.setSelectionRange(el.value.length, el.value.length); } catch {} } }
+  };
+  const go = (view, extra = {}) => { Object.assign(S, { view, marked: null }, extra); render({ top: true }); app.querySelector('[data-scroll="main"]').scrollTop = 0; };
+  const jump = mid => {
+    if (S.marked !== mid) { S.marked = mid; render(); }
+    const el = app.querySelector(`#m-${mid}`);
+    if (!el) return;
+    el.scrollIntoView({ block: 'center', behavior: reduce.matches || starting ? 'auto' : 'smooth' });
+    el.focus({ preventScroll: true });
+  };
+  const toast = text => sketchToast(text);
+  const box_field = key => `[data-box="${key}"] .message-input`;
+
+  /* Sending from a composer. */
+  const send = form => {
+    const key = form.dataset.box, text = (S.drafts[key] || '').trim(), list = S.files[key] || [];
+    if (!text && !list.length) return;
+    const msg = m('You', 'YO', 'now', text, { files: [...list] });
+    const clear = () => { S.drafts[key] = ''; S.files[key] = []; };
+    if (key === 'new') {
+      if (!S.newpost.title.trim()) { toast('Add a title first'); app.querySelector('[data-in="new-title"]').focus(); return; }
+      const p = { id: id(), cat: S.newpost.cat, title: S.newpost.title.trim(), order: 99 + uid, post: msg, comments: [], follow: true };
+      S.posts.push(p); clear(); S.newpost = null;
+      go('post', { post: p.id, cat: p.cat });
+      toast('Discussion started. You follow it.');
+      return;
+    }
+    if (key.startsWith('comment-')) {
+      const p = post_of(key.slice(8)); p.comments.push(msg); p.order = 99 + uid; p.follow = true; clear();
+      render({ focus: box_field(key) }); jump(msg.id); app.querySelector(box_field(key)).focus({ preventScroll: true }); return;
+    }
+    if (key.startsWith('reply-')) {
+      const where = find(S.reply_to), top = where.top;
+      const at = where.kind === 'reply' ? top.replies.indexOf(where.msg) + 1 : top.replies.length;
+      top.replies.splice(at, 0, msg); S.show_all[top.id] = true; where.post.order = 99 + uid; where.post.follow = true;
+      clear(); S.reply_to = null; render(); jump(msg.id); return;
+    }
+  };
+
+  /* The menu and the picker act on the message of the button that opened them. */
+  document.addEventListener('click', event => {
+    const opener = event.target.closest('#app [data-target]');
+    if (opener) S.target = opener.dataset.target;
+  }, true);
+
+  document.addEventListener('click', event => {
+    const el = event.target.closest('#app [data-act]');
+    if (!el) return;
+    if (el.matches('a')) event.preventDefault();
+    const act = el.dataset.act, v = el.dataset.v;
+    switch (act) {
+      /* A tab filters the list. The focus stays on the tab. */
+      case 'cat': go('list', { cat: v, q: '', reply_to: null }); break;
+      case 'q-clear': S.q = ''; render({ focus: '[data-in="q"]' }); break;
+      case 'new': S.newpost = S.newpost || { cat: S.cat === 'idea' || S.cat === 'show' ? S.cat : 'q', title: '' }; go('new'); app.querySelector('[data-in="new-title"]').focus(); break;
+      case 'back': if (S.view === 'new') S.newpost = null; go('list', { cat: S.view === 'post' && post_of(S.post).cat !== 'ann' ? post_of(S.post).cat : S.view === 'new' ? S.cat : 'all', reply_to: null }); break;
+      case 'open-post': go('post', { post: v, reply_to: null }); app.querySelector('#ui_title').setAttribute('tabindex', '-1'); app.querySelector('#ui_title').focus({ preventScroll: true }); break;
+      case 'follow': {
+        const target = post_of(el.dataset.f);
+        target.follow = !target.follow; render(); toast(target.follow ? 'You follow this discussion. New replies send you a notification.' : 'You do not follow this discussion now.'); break;
+      }
+      case 'react': { const x = find(el.dataset.m).msg.reacts[el.dataset.emoji]; x.mine = !x.mine; x.n += x.mine ? 1 : -1; render(); break; }
+      case 'pick': {
+        const msg = find(S.target).msg, x = msg.reacts[el.dataset.emoji] || (msg.reacts[el.dataset.emoji] = { n: 0, mine: false });
+        if (!x.mine) { x.mine = true; x.n += 1; }
+        render(); break;
+      }
+      case 'when': jump(el.dataset.m); break;
+      case 'more-replies': S.show_all[el.dataset.m] = true; render(); break;
+      case 'reply': case 'quote': {
+        const mid = act === 'reply' ? el.dataset.m : S.target, where = find(mid);
+        const quote = act === 'quote' ? `> ${where.msg.by}: ${where.msg.text.replace(/\n/g, ' ')}\n` : '';
+        if (where.kind === 'post') {
+          const key = `comment-${where.post.id}`;
+          if (quote) S.drafts[key] = quote + (S.drafts[key] || '');
+          render({ focus: box_field(key), reveal: true });
+        } else {
+          const key = `reply-${where.post.id}`;
+          if (act !== 'reply' || S.reply_to !== mid) {
+            S.reply_to = mid;
+            const mention = where.kind === 'reply' && where.msg.by !== 'You' && !quote ? `@${where.msg.by} ` : '';
+            S.drafts[key] = quote + mention;
+            S.files[key] = [];
+          }
+          render({ focus: box_field(key) });
+          app.querySelector(`[data-box="${key}"]`).scrollIntoView({ block: 'nearest' });
+        }
+        break;
+      }
+      case 'reply-cancel': { const back = S.reply_to; S.reply_to = null; render({ focus: `#m-${back} [data-act="reply"]` }); break; }
+      case 'copy': toast('Link copied'); break;
+      case 'report': toast('Report sent. A moderator reads it.'); break;
+      case 'attach': { const key = el.closest('form').dataset.box, list = S.files[key] = S.files[key] || []; list.push(FILES[list.length % FILES.length]); render({ focus: `[data-box="${key}"] [data-act="attach"]` }); break; }
+      case 'unattach': { const key = el.closest('form').dataset.box; S.files[key].splice(+el.dataset.i, 1); render({ focus: box_field(key) }); break; }
+    }
+  });
+
+  document.addEventListener('input', event => {
+    const el = event.target;
+    if (!el.closest('#app')) return;
+    if (el.matches('.message-input')) {
+      const form = el.closest('form'), key = form.dataset.box;
+      S.drafts[key] = el.value; fit(el);
+      form.querySelector('[type="submit"]').disabled = !el.value.trim() && !(S.files[key] || []).length;
+      return;
+    }
+    const k = el.dataset.in;
+    if (k === 'q') { S.q = el.value; app.querySelector('.ui_list').innerHTML = rows(); app.querySelector('[data-act="q-clear"]').hidden = !el.value; initSketch(); }
+    if (k === 'new-title') S.newpost.title = el.value;
+  });
+  document.addEventListener('change', event => {
+    const el = event.target;
+    if (!el.closest('#app')) return;
+    if (el.dataset.in === 'new-cat') { S.newpost.cat = el.value; render(); }
+  });
+  document.addEventListener('submit', event => { if (!event.target.closest('#app')) return; event.preventDefault(); send(event.target); });
+  document.addEventListener('keydown', event => {
+    const el = event.target;
+    if (el.matches('#app .message-input') && event.key === 'Enter' && (event.ctrlKey || event.metaKey) && !event.isComposing) { event.preventDefault(); send(el.closest('form')); }
+    if (el.matches('#app [data-in="q"]') && event.key === 'Escape' && el.value) { event.preventDefault(); S.q = ''; render({ focus: '[data-in="q"]' }); }
+  });
+
+  /* The states of the address. */
+  const reply_state = () => { S.view = 'post'; S.post = 'p2'; };
+  const scenes = {
+    'd01-discussions': () => {},
+    'd02-category-questions': () => { S.cat = 'q'; },
+    'd03-search': () => { S.q = 'seed'; },
+    'd04-search-no-match': () => { S.q = 'pond'; },
+    'd05-category-empty': () => { S.cat = 'show'; },
+    'd06-new-discussion': () => { S.view = 'new'; S.newpost = { cat: 'q', title: '' }; return () => app.querySelector('[data-in="new-title"]').focus(); },
+    'd07-new-discussion-ready': () => { S.view = 'new'; S.newpost = { cat: 'q', title: 'The gate lock is stiff' }; S.drafts.new = 'The key turns only half way when it is cold. Who has oil for the lock?'; S.files.new = ['photo-of-lock.png']; },
+    'd08-discussion-started': () => {
+      S.posts.push({ id: 'p6', cat: 'q', title: 'The gate lock is stiff', order: 50, follow: true, post: m('You', 'YO', 'now', 'The key turns only half way when it is cold. Who has oil for the lock?', { files: ['photo-of-lock.png'] }), comments: [] });
+      S.view = 'post'; S.post = 'p6'; return () => toast('Discussion started. You follow it.');
+    },
+    'd09-discussion': () => { reply_state(); },
+    'd10-reply-open': () => { reply_state(); S.reply_to = post_of('p2').comments[0].id; return () => { app.querySelector(box_field('reply-p2')).focus(); app.querySelector('[data-box="reply-p2"]').scrollIntoView({ block: 'center' }); }; },
+    'd11-reply-typed-with-file': () => { reply_state(); S.reply_to = post_of('p2').comments[0].id; S.drafts['reply-p2'] = 'I use fleece and straw. The row lived through 3 nights of frost.'; S.files['reply-p2'] = ['photo-of-bed.png']; return () => app.querySelector('[data-box="reply-p2"]').scrollIntoView({ block: 'center' }); },
+    'd12-reply-sent': () => { reply_state(); post_of('p2').follow = true; const c = post_of('p2').comments[0]; const msg = m('You', 'YO', 'now', 'I use fleece and straw. The row lived through 3 nights of frost.', { files: ['photo-of-bed.png'] }); c.replies.push(msg); return () => jump(msg.id); },
+    'd13-reply-to-a-reply': () => { reply_state(); const target = post_of('p2').comments[0].replies[0]; S.reply_to = target.id; S.drafts['reply-p2'] = `@${target.by} `; return () => { app.querySelector('[data-box="reply-p2"]').scrollIntoView({ block: 'center' }); app.querySelector(box_field('reply-p2')).focus({ preventScroll: true }); }; },
+    'd14-comment-typed': () => { reply_state(); S.drafts['comment-p2'] = 'My beans from 10 November came up in February.'; return () => app.querySelector('[data-box="comment-p2"]').scrollIntoView({ block: 'center' }); },
+    'd15-comment-sent': () => { reply_state(); post_of('p2').follow = true; const msg = m('You', 'YO', 'now', 'My beans from 10 November came up in February.'); post_of('p2').comments.push(msg); return () => jump(msg.id); },
+    'd16-reaction-picker': () => { reply_state(); return () => app.querySelector(`#m-${post_of('p2').comments[1].id} [data-sketch-popover="ui_picker"]`).click(); },
+    'd17-message-menu': () => { reply_state(); return () => app.querySelector(`#m-${post_of('p2').comments[0].id} [data-sketch-popover="ui_menu"]`).click(); },
+    'd18-quote-reply': () => { reply_state(); const c = post_of('p2').comments[2]; S.show_all[c.id] = true; S.reply_to = c.replies[1].id; S.drafts['reply-p2'] = `> ${c.replies[1].by}: ${c.replies[1].text}\n`; return () => { app.querySelector('[data-box="reply-p2"]').scrollIntoView({ block: 'center' }); app.querySelector(box_field('reply-p2')).focus({ preventScroll: true }); }; },
+    'd19-comment-linked': () => { reply_state(); const target = post_of('p2').comments[2]; S.marked = target.id; return () => jump(target.id); }
+  };
+  const start = () => {
+    S = fresh();
+    const after = (scenes[location.hash.slice(1)] || scenes['d01-discussions'])();
+    render({ top: true });
+    app.querySelector('[data-scroll="main"]').scrollTop = 0;
+    if (after) setTimeout(() => { starting = true; after(); starting = false; }, 60);
+  };
+  addEventListener('hashchange', start);
+  start();
+})();
+
+</script>
+</body>
+</html>

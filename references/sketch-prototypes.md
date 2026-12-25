@@ -103,7 +103,7 @@ Overlays fill their outline with the page, so the page under them does not show 
   - `analytics/usage-overview` and `onboarding/explainer-dialog`: a split window that is at most 860 px wide, with a padding of 0. Each half has its own padding.
   - `pickers/rule-start-dialog`: at most 720 px wide.
   - `data/record-summary`: the page viewer is at most 1100 px wide.
-  - `settings/notification-settings` (`sketch-by-group.html`), `profile/avatar-upload` and the prototype `profile/profile-page` (`member.html`): at most 560 px wide.
+  - `settings/notification-settings` (`sketch-by-group.html`), `data/image-upload-modal#avatar-upload` and the prototype `profile/profile-page` (`member.html`): at most 560 px wide.
   - `navigation/menu-command-palette`: at most 640 px wide. It is not centred up and down. Its top is at 10% of the screen height.
   - `agents/new-agent`: a padding of 0. Its head, body and foot have their own padding of 24 px at the sides, and lines between them.
 - When its trigger opens a dialog, the dialog and its backdrop fade in over 200 ms with the `open` easing, and the window rises 8 px. They fade out over 150 ms with the `close` easing, and the window goes down 8 px. A dialog that an address opens shows and closes at once, with no motion. With reduced motion, no dialog moves.

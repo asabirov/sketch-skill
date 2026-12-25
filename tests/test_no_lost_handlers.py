@@ -79,6 +79,13 @@ INTENTIONAL_LOSSES = {
     ("library/navigation/sidebar-shortcuts", "[data-go]"): "sidebar-bookmarks became sidebar-shortcuts in issue #149",
     ("library/navigation/sidebar-shortcuts", "keydown"): "sidebar-bookmarks became sidebar-shortcuts in issue #149",
     ("library/settings/notification-settings", ".settings_list [aria-current]"): "the round r10 redraw replaced settings_list with settings_nav",
+    ("library/communication/messenger", ".rail_avatar"): "chat-list became messenger in ff554b8, which replaced the data-screen mechanism with state-address sections",
+    ("library/communication/messenger", ":disabled"): "chat-list became messenger in ff554b8, which replaced the data-screen mechanism with state-address sections",
+    ("library/communication/messenger", "[data-filter]"): "chat-list became messenger in ff554b8, which replaced the data-screen mechanism with state-address sections",
+    ("library/communication/messenger", "[data-filter-scope]"): "chat-list became messenger in ff554b8, which replaced the data-screen mechanism with state-address sections",
+    ("library/communication/messenger", "[data-screen]"): "chat-list became messenger in ff554b8, which replaced the data-screen mechanism with state-address sections",
+    ("library/communication/messenger", "[hidden]"): "chat-list became messenger in ff554b8, which replaced the data-screen mechanism with state-address sections",
+    ("library/communication/messenger", "animationend"): "chat-list became messenger in ff554b8, which replaced the data-screen mechanism with state-address sections",
 }
 
 

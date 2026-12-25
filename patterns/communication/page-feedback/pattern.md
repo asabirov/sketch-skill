@@ -1,11 +1,12 @@
 # Page feedback
 
 Captured: 2026-12-17, owner pictures
-Best for: People send feedback about the current page without leaving it.
+Best for: people send feedback about the current page without leaving it.
 Platforms: web
 Row opens: no rows
 Layer: part
 Patterns: none
+Related: `communication/support-widget`, a small widget that opens a support chat. `notices/toast`, the confirmation after the feedback is sent.
 Contains: message: kit textarea; actions: kit buttons; support and documents: kit links (optional).
 
 ## States

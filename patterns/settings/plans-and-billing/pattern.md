@@ -5,7 +5,7 @@ Best for: a product family where one account can pay for more than one product, 
 Platforms: all
 Row opens: on the record's own page. The capture did not click Manage, so this value is the designer's reading of its arrow.
 Patterns: none
-Related: the template `pricing/plans` compares the plans of one product before a purchase. `settings/settings` is the settings page that holds this page.
+Related: `settings/settings` is the settings page that holds this page.
 
 ## States
 

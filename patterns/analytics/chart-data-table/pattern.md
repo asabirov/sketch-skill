@@ -1,4 +1,4 @@
-# Chart Data Table
+# Chart data table
 
 Captured: 2026-12-17, from owner pictures.
 Best for: a report reader checks the exact value of each chart period without leaving the chart.
@@ -6,6 +6,7 @@ Platforms: web
 Row opens: no rows. The table rows do not open.
 Layer: region
 Patterns: analytics/time-chart; analytics/add-filter-chips; analytics/compare-period; data/loading-state; data/empty-state
+Related: `analytics/table-summary-graphs`, a table with a small chart in each row. `analytics/breakdown-table`, the shares of one total in a table.
 Contains: chart: analytics/time-chart (needs current and previous lines); grouping (optional): analytics/add-filter-chips (needs group-added); comparison (optional): analytics/compare-period (needs compare-on).
 
 ## States

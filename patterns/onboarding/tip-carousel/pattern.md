@@ -1,9 +1,12 @@
 # Tip carousel
 
+Captured: 2026-12-17, recorded by an agent
+
 Best for: a guidance rail that shows one dismissible learning tip at a time.
 Platforms: web
 Row opens: no rows. The document link opens the tip document.
 Patterns: none
+Related: `onboarding/coachmark-tip`, a tip that points at one new part until the person closes it.
 Layer: region
 Contains: heading; previous and next controls; position count; tip card; tag (optional); reading time (optional); document link (optional); close control.
 

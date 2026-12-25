@@ -5,7 +5,7 @@ Best for: a reader of a publication home looks through 6 to 10 stories of one to
 Platforms: web
 Row opens: a new page. A card opens its story.
 Patterns: none
-Related: `data/card-strips` is a row of cards that scrolls sideways in an app. `marketing/feature-preview` shows one wide slide at a time. `marketing/editorial-index` is the page that holds this row.
+Related: `data/fact-cards#card-strips` is a row of cards that scrolls sideways in an app. `marketing/feature-preview` shows one wide slide at a time. `marketing/editorial-index` is the page that holds this row.
 
 One row of story cards scrolls sideways below a title. 2 arrow buttons below the row move it.
 

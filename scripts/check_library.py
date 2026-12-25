@@ -817,6 +817,42 @@ def check_platforms_lines(root, repository=None):
             repository.close()
 
 
+# The head lines that each pattern.md must hold.
+REQUIRED_HEAD_LINES = ("Captured:", "Best for:", "Platforms:", "Row opens:", "Patterns:", "Related:")
+
+
+def check_head_lines(root, repository=None):
+    """Fail when a pattern.md lacks a required head line or has a capital Best for.
+
+    AGENTS.md names the required head lines and the optional ones. The check
+    reads only the required ones, and the Best for line must start lowercase,
+    as the other records do.
+    """
+    own = repository is None
+    if own:
+        repository = Repository(root.parent)
+    try:
+        repo = repository.repo
+        findings = []
+        root_rel = root.relative_to(repo)
+        walker = Walker(repository, root_rel)
+        findings.extend(walker.findings)
+        for entry in walker.entries:
+            if entry.is_dir or entry.name != "pattern.md":
+                continue
+            rel = str(entry.rel)
+            text = entry.read()
+            for line in REQUIRED_HEAD_LINES:
+                if not re.search(rf"(?m)^{re.escape(line)}", text):
+                    findings.append(f"{rel}: no {line} line")
+            if re.search(r"(?m)^Best for:\s*[A-Z]", text):
+                findings.append(f"{rel}: the Best for line starts with a capital letter")
+        return findings
+    finally:
+        if own:
+            repository.close()
+
+
 def check_template_folders(templates, repository=None):
     """Fail when a template is not a folder with one sketch.html.
 
@@ -955,6 +991,7 @@ def main(argv=None):
         findings.extend(check_variation_files(root, repository))
         findings.extend(check_patterns_lines(root, repository))
         findings.extend(check_platforms_lines(root, repository))
+        findings.extend(check_head_lines(root, repository))
         findings.extend(check_template_folders(repo / "templates", repository))
         findings.extend(check_prototypes(repo / "prototypes", repository))
     finally:

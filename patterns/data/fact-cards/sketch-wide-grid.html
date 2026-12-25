@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   Best for: a team product where a member chooses one group of records, and then scans all records of that group.
-  Row opens: on the record's own page. That page has its own pattern, data/record-summary. The state product-page shows only a plain box for it.
+  Row opens: on the record's own page. That page has its own pattern, data/record-summary. The state wide-grid-product-page shows only a plain box for it.
   A card has its own pattern, data/fact-cards. So each card of this sketch is a plain box with the name of its product and the number of the chosen metric.
   The sketch holds only the parts that a page of one group needs. It leaves out the parts that belong to the source app.
   The title is at the left edge of the column, and the search field is at the right edge. The source has them in the middle. The owner asked for a page in balance, so the head and the cards have the same 2 edges.
@@ -12,7 +12,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Product cards of one group</title>
+<title>Fact cards</title>
 <link rel="stylesheet" href="../../../assets/sketch.css">
 <style>
   /* One column 811 px wide. The head and the cards have the same left edge and the same right edge. A group has a path back to all products. */
@@ -75,17 +75,17 @@
 </style>
 <body data-sketch>
 <!-- The page script copies the template into each list state, and it fills the boxes from the list of products. -->
-<section data-state="cards"></section>
-<section data-state="filtered"></section>
-<section data-state="metric-changed"></section>
-<section data-state="no-match"></section>
-<section data-state="product-page"></section>
+<section data-state="wide-grid-cards"></section>
+<section data-state="wide-grid-filtered"></section>
+<section data-state="wide-grid-metric-changed"></section>
+<section data-state="wide-grid-no-match"></section>
+<section data-state="wide-grid-product-page"></section>
 
 <!-- The page of all products, and the page of one group. A path leads back from a group, and links lead to the other groups. -->
 <template id="screen">
   <main class="cards_main">
     <header class="head">
-      <nav class="cards_crumbs" aria-label="Path" data-crumbs hidden><a href="#cards" data-clear>Products</a><i data-icon="chevron-right"></i><span aria-current="page" data-title></span></nav>
+      <nav class="cards_crumbs" aria-label="Path" data-crumbs hidden><a href="#wide-grid-cards" data-clear>Products</a><i data-icon="chevron-right"></i><span aria-current="page" data-title></span></nav>
       <div class="head_top">
         <h1 class="head_title" data-title>Products</h1>
         <fieldset class="head_metric"><legend class="head_hidden">Metric</legend>
@@ -107,7 +107,7 @@
 <!-- The page of a product has its own pattern, data/record-summary. This state shows a link back and a plain box with the name of that pattern. -->
 <template id="page">
   <main class="cards_main">
-    <nav aria-label="Back"><a class="cards_back" href="#cards" data-back><i data-icon="chevron-left"></i>Back to the cards</a></nav>
+    <nav aria-label="Back"><a class="cards_back" href="#wide-grid-cards" data-back><i data-icon="chevron-left"></i>Back to the cards</a></nav>
     <div class="sketch-placeholder cards_other"><div><h1 data-fill="name"></h1><p>Pattern: data/record-summary</p></div></div>
   </main>
 </template>
@@ -158,7 +158,7 @@
 
   const root = document.documentElement;
   const state_sections = [...document.querySelectorAll('[data-state]')];
-  const list_states = ['cards', 'filtered', 'metric-changed', 'no-match'];
+  const list_states = ['wide-grid-cards', 'wide-grid-filtered', 'wide-grid-metric-changed', 'wide-grid-no-match'];
   const empty_view = { stage: '', term: '', metric: 'mrr' };
   const template_html = id => document.getElementById(id).innerHTML;
   const shown_section = () => state_sections.find(section => !section.hidden);
@@ -167,7 +167,7 @@
   let view = { ...empty_view };
   let all_cards = false;
   let shown_product = 2;
-  let last_list = 'cards';
+  let last_list = 'wide-grid-cards';
   let pending_focus = null;
 
   function found_products(wanted) {
@@ -176,20 +176,20 @@
   }
   // The metric is not a filter. It keeps its value when the member opens a group, or goes back to all products.
   const has_filter = wanted => wanted.stage !== '' || wanted.term !== '';
-  const state_of = wanted => !found_products(wanted).length ? 'no-match' : has_filter(wanted) ? 'filtered' : wanted.metric !== empty_view.metric ? 'metric-changed' : 'cards';
+  const state_of = wanted => !found_products(wanted).length ? 'wide-grid-no-match' : has_filter(wanted) ? 'wide-grid-filtered' : wanted.metric !== empty_view.metric ? 'wide-grid-metric-changed' : 'wide-grid-cards';
   // The cards in the order of the chosen metric, with the largest number first. Cards with the same number keep the order of the list.
   const ranked = (list, metric) => [...list].sort((a, b) => amount_of(b, metric) - amount_of(a, metric) || a.at - b.at);
-  // Each list state has a view of its own, so an address such as #filtered shows a filtered list. No sample product is in the Scale stage.
+  // Each list state has a view of its own, so an address such as #wide-grid-filtered shows a filtered list. No sample product is in the Scale stage.
   function default_view(state) {
-    if (state === 'filtered') return { ...empty_view, stage: 'Pilot' };
-    if (state === 'metric-changed') return { ...empty_view, metric: 'revenue' };
-    if (state === 'no-match') return { ...empty_view, stage: 'Scale' };
+    if (state === 'wide-grid-filtered') return { ...empty_view, stage: 'Pilot' };
+    if (state === 'wide-grid-metric-changed') return { ...empty_view, metric: 'revenue' };
+    if (state === 'wide-grid-no-match') return { ...empty_view, stage: 'Scale' };
     return { ...empty_view };
   }
   const view_of = state => state === state_of(view) ? view : default_view(state);
 
   // A card has its own pattern, so each card is a plain box with the name of its product and the number of the chosen metric.
-  const card_box = (product, metric) => `<a class="sketch-placeholder cards_box" href="#product-page" data-product="${product.at}"><span>${escape_html(product.name)}</span><span class="cards_box_number">${metric.short} ${amount_text(amount_of(product, metric), metric)}</span></a>`;
+  const card_box = (product, metric) => `<a class="sketch-placeholder cards_box" href="#wide-grid-product-page" data-product="${product.at}"><span>${escape_html(product.name)}</span><span class="cards_box_number">${metric.short} ${amount_text(amount_of(product, metric), metric)}</span></a>`;
   function grid_html(found, metric) {
     const shown = all_cards ? found : found.slice(0, first_cards);
     const more = shown.length < found.length ? '<div class="cards_more"><button type="button" class="sketch-button secondary" data-more>Load more</button></div>' : '';
@@ -217,14 +217,14 @@
       section.querySelectorAll('[data-crumbs]').forEach(path => { path.hidden = !has_filter(wanted); });
       section.querySelectorAll('[data-groups-title]').forEach(part => { part.textContent = wanted.stage ? 'Other stages' : 'Stages'; });
       section.querySelectorAll('[data-slot="groups"]').forEach(slot => {
-        slot.innerHTML = stages.filter(stage => stage !== wanted.stage).map(stage => `<a class="sketch-chip" href="#filtered" data-stage="${stage}">${stage}</a>`).join('');
+        slot.innerHTML = stages.filter(stage => stage !== wanted.stage).map(stage => `<a class="sketch-chip" href="#wide-grid-filtered" data-stage="${stage}">${stage}</a>`).join('');
       });
     });
     initSketch();
   }
   // The state product-page names the product that the member opened.
   function fill_page() {
-    const section = state_sections.find(part => part.dataset.state === 'product-page');
+    const section = state_sections.find(part => part.dataset.state === 'wide-grid-product-page');
     section.querySelector('[data-fill="name"]').textContent = `The page of ${products[shown_product].name}`;
     section.querySelector('[data-back]').href = `#${last_list}`;
   }

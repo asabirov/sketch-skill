@@ -1,4 +1,4 @@
-# Transaction filters
+# Filter bar
 
 Captured: 2026-12-01, recorded by an agent
 Best for: a long list of payments, where a person narrows the list by date, by words or by amount, and sometimes by a less common field.

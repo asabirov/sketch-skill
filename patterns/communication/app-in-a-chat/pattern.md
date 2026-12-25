@@ -5,6 +5,7 @@ Best for: an assistant that puts a small working app into a conversation. Use it
 Platforms: all
 Row opens: no rows.
 Patterns: none
+Related: `communication/assistant`, an assistant chat that does a task. `communication/message-box`, the field where a person writes a message.
 
 ## States
 
