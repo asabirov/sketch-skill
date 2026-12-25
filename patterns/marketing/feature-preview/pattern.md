@@ -94,7 +94,7 @@ Best for: a visitor of a public product page follows the 3 steps of one task, wi
 
 Row opens: in place. A step, or an arrow button, shows the preview of that step in the same place.
 
-Related: `marketing/feature-preview` moves a row of wide slides. `marketing/feature-preview` changes a preview from a row of tabs. `data/card-strips` is a row of cards that scrolls sideways.
+Related: `marketing/feature-preview` moves a row of wide slides. `marketing/feature-preview` changes a preview from a row of tabs. `data/fact-cards#card-strips` is a row of cards that scrolls sideways.
 
 #### States
 
@@ -136,7 +136,7 @@ Best for: a visitor of a public product page reads 2 to 4 benefits in turn, each
 
 Row opens: in place. An arrow button moves the row of slides by one slide.
 
-Related: `marketing/feature-preview` keeps all steps in view below one preview. `data/card-strips` is a row of small cards that scrolls sideways. `marketing/customer-story-carousel` changes one card in place.
+Related: `marketing/feature-preview` keeps all steps in view below one preview. `data/fact-cards#card-strips` is a row of small cards that scrolls sideways. `marketing/customer-story-carousel` changes one card in place.
 
 #### States
 

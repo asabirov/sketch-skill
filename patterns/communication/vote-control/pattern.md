@@ -5,7 +5,7 @@ Best for: a product where members sort the comments of a post by their worth, an
 Platforms: all
 Row opens: no rows. A vote changes the control in place.
 Patterns: communication/reaction-bar; communication/reply-tree
-Related: `data/sort-heads` is the control that sorts the rows of a table by a column.
+Related: `data/leaderboard#sort-heads` is the control that sorts the rows of a table by a column.
 
 ## States
 

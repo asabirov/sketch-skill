@@ -149,7 +149,7 @@ Related: `data/fact-cards` has the same head above cards. `data/leaderboard#sort
 
 - The pattern holds only the parts that ranked groups need. The sketch leaves out the flags, the count of records and the share of each record of the source.
 - The source has one fixed number, and no control chooses it. The owner asked for a metric switch in the head of the cards and the tables, so the switch chooses the number here. In the sketch, the number of a stage is the sum of the chosen metric of its products.
-- In the source, the name of a group opens the cards of that group. In the sketch, the name is not a link. The pattern `data/wide-grid` draws the page of one group.
+- In the source, the name of a group opens the cards of that group. In the sketch, the name is not a link. The pattern `data/fact-cards#wide-grid` draws the page of one group.
 - The source has no filter. The owner asked for the head of the cards screen above ranked rows. So the search field, the metric switch, the 3 filters, the sheet and `ranked-groups-no-match` come from `data/fact-cards`, with no change. The source has one fixed order, so the head has no control for the order.
 - The owner asked for no box around a table. Each group keeps its box, because the box is the group: it holds the rank, the name and the number of the group with its records. No box is around all groups.
 - The sketch plays no value on a record. The capture did not read a record of this source.
