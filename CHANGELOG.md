@@ -19,6 +19,7 @@
 - A field with an error has one look in each part of the kit. ([#223](https://github.com/asabirov/sketch-skill/pull/223))
 - The kit docs describe more kit parts, icons and variables, and the gallery shows facts and reference level examples. ([#223](https://github.com/asabirov/sketch-skill/pull/223))
 - The kit has new script names for the toast, the start and the glyphs. The old names still work. ([#223](https://github.com/asabirov/sketch-skill/pull/223))
+- Chart bars, chart rules, table rules, split dividers and goal tracks now have hand-drawn uneven edges, and a reference level label no longer covers a bar. ([#223](https://github.com/asabirov/sketch-skill/pull/223))
 
 ### Fixed
 
