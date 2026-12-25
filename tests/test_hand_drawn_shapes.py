@@ -73,6 +73,13 @@ class HandDrawnShapesBrowserTest(unittest.TestCase):
         )
         label = chart.locator(".sketch-ref > span")
         plot = chart.locator(".sketch-plot")
+        self._assert_label_clear_of_bars(chart, label, plot)
+        # A long label on a narrow plot would wrap to 2 lines without the one-line rule.
+        label.evaluate("label => { label.textContent = 'Minimum level that each quarter must reach'; }")
+        plot.evaluate("plot => { plot.style.width = '120px'; }")
+        self._assert_label_clear_of_bars(chart, label, plot)
+
+    def _assert_label_clear_of_bars(self, chart, label, plot):
         label_box = label.bounding_box()
         plot_box = plot.bounding_box()
         self.assertLessEqual(label_box["y"] + label_box["height"], plot_box["y"] + 1)
