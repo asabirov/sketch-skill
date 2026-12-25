@@ -209,6 +209,86 @@ class KitMotionTest(unittest.TestCase):
                 browser.close()
 
 
+class KitErrorAndPictureTest(unittest.TestCase):
+    def test_picture_choice_label_fills_card_and_previews_match(self):
+        if sync_playwright is None:
+            if os.environ.get("REQUIRE_BROWSER_TESTS") == "1":
+                self.fail("Playwright is required")
+            self.skipTest("Playwright is not installed")
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch()
+            try:
+                for width, height in ((390, 844), (1440, 900)):
+                    for path in (
+                        "templates/settings/theme-picker/sketch.html",
+                        "templates/settings/icon-grid/sketch.html",
+                    ):
+                        with self.subTest(width=width, page=path):
+                            page = browser.new_page(
+                                viewport={"width": width, "height": height},
+                                reduced_motion="reduce", timezone_id="UTC",
+                            )
+                            page.add_init_script(GEIST_FONT_FACE)
+                            page.goto((ROOT / path).as_uri())
+                            wait_for_geist(page)
+                            cards = page.evaluate('''() => [...document.querySelectorAll('.sketch-choice-card.picture')].map(card => {
+                                const label = card.querySelector('label');
+                                const preview = label.firstElementChild;
+                                return {
+                                    gap: card.getBoundingClientRect().width - label.getBoundingClientRect().width,
+                                    preview: preview.getBoundingClientRect().width,
+                                };
+                            })''')
+                            self.assertTrue(cards)
+                            for item in cards:
+                                self.assertLessEqual(item["gap"], 25, item)
+                            widths = {round(item["preview"], 1) for item in cards}
+                            self.assertEqual(len(widths), 1, widths)
+                            page.close()
+            finally:
+                browser.close()
+
+    def test_error_treatment_is_one_look(self):
+        if sync_playwright is None:
+            if os.environ.get("REQUIRE_BROWSER_TESTS") == "1":
+                self.fail("Playwright is required")
+            self.skipTest("Playwright is not installed")
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch()
+            try:
+                page = browser.new_page(
+                    viewport={"width": 390, "height": 844},
+                    reduced_motion="reduce", timezone_id="UTC",
+                )
+                page.add_init_script(GEIST_FONT_FACE)
+                page.goto((ROOT / "patterns/data/new-item/sketch.html").as_uri())
+                wait_for_geist(page)
+                result = page.evaluate('''() => {
+                    const field = document.createElement('input');
+                    field.className = 'sketch-input';
+                    field.setAttribute('aria-invalid', 'true');
+                    const code = document.createElement('input');
+                    code.className = 'sketch-input code';
+                    code.setAttribute('aria-invalid', 'true');
+                    const group = document.createElement('span');
+                    group.className = 'sketch-input-group';
+                    group.innerHTML = '<input aria-invalid="true">';
+                    document.body.append(field, code, group);
+                    return [field, code, group].map(element => ({
+                        border: getComputedStyle(element).borderTopWidth,
+                        shadow: getComputedStyle(element).boxShadow,
+                    }));
+                }''')
+                for style in result:
+                    self.assertNotEqual(style["border"], "1.7px")
+                    self.assertEqual(style["shadow"], "none")
+                borders = {style["border"] for style in result}
+                self.assertEqual(len(borders), 1, result)
+                page.close()
+            finally:
+                browser.close()
+
+
 class KitPressedAndGuardTest(unittest.TestCase):
     def test_pressed_soft_controls_fill(self):
         if sync_playwright is None:

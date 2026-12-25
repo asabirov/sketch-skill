@@ -30,7 +30,7 @@ The duplicate check excludes these pages in [tests/test_kit_parts.py](../tests/t
 | `sketch-button quiet` | `compact`, `expanded-wash` | Narrow padding, or a wash when expanded. |
 | `sketch-button small` | `small-icon` | A 14 px icon. |
 | `sketch-icon-button` | `round`, `copy-feedback` | Round quiet buttons, or copy feedback. |
-| `sketch-input-group` | `spaced`, `rounded`, `full-height`, `ellipsis`, `inset-error`, `disabled-frame` | Spacing, shape, field height, truncated text, inset error line, or disabled frame. |
+| `sketch-input-group` | `spaced`, `rounded`, `full-height`, `ellipsis`, `disabled-frame` | Spacing, shape, field height, truncated text, or disabled frame. |
 | `sketch-addon` | `prefix`, `plain`, `suffix`, `action`, `divided` | Prefix, plain prefix, suffix, action, or divided action. |
 | `sketch-link` | `inherit`, `start` | Inherited type, or alignment at the start. |
 | `sketch-row-card` | `wrap-title` | A title that wraps with its badge. |
@@ -74,6 +74,7 @@ Use these names:
 - Theme: no class and no button. The library styles the dark theme from `html[data-theme="dark"]` (`assets/sketch.css`). When `<html>` has no `data-theme` at load, `assets/sketch.js` sets it from `?theme=light` or `?theme=dark` in the address. If the address has no such value, the script follows the system theme. The script never changes a value that the page or the address set.
 - Link: `sketch-link` is a link in a line of text or below a field, on an `a` or a `button`, with an optional glyph after its words.
 - Hint: `sketch-tooltip` is one short line in a filled label above its control. Put it in a `sketch-tooltip-anchor`; it shows on the pointer and on the focus. Add `below` to put it under, `start` or `end` to pin an edge.
+- Coachmark tip: `sketch-tip-note` is a filled note that points at one new control until the person closes it. Put it in a `sketch-tip-anchor`.
 - Notice: `sketch-notice` is one line of news with a glyph, a link and a close button.
 - Loading: `sketch-skeleton` is a grey bar in place of a value that is not there yet. Add `wide` for a full line.
 - Mark: `sketch-disc` is a small round mark before a word, such as a status. `sketch-dot` is a small dot for a notification; add `hollow` to keep only its rim.
