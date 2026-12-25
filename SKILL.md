@@ -13,6 +13,7 @@ A sketch is a disposable page drawn with one marker. It shows layout and behavio
 | --- | --- |
 | Draw a sketch, or start one from a page template | [references/sketch-prototypes.md](references/sketch-prototypes.md) |
 | Draw a chart, or choose a chart template | [references/charts.md](references/charts.md) |
+| Record the transitions of a pattern | [references/transitions.md](references/transitions.md) |
 
 The skill folder holds `assets/`, `references/` and 3 roots of records: `patterns/`, `templates/` and `prototypes/`. Each root holds `{category}/` folders. A pattern is a part of a page. A template is one whole page. A prototype is one whole recorded run, with a sketch for each side. Keep the installed skill unchanged. Copy a template to the project, edit it, then run `python3 "<skill-folder>/assets/sketch_inline.py" page.html > sketch.html` from the project folder.
 

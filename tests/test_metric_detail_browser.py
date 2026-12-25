@@ -12,10 +12,10 @@ except ImportError:
 from browser_fonts import GEIST_FONT_FACE, wait_for_geist
 
 ROOT = pathlib.Path(__file__).parents[1]
-SKETCH = (ROOT / "templates" / "analytics" / "metric-detail" / "sketch.html").as_uri()
+SKETCH = (ROOT / "patterns" / "analytics" / "metric-detail" / "sketch.html").as_uri()
 REQUIRED = os.environ.get("REQUIRE_BROWSER_TESTS") == "1"
 SIZES = {390: 844, 1280: 800}
-STATES = re.findall(r'data-state="([^"]+)"', (ROOT / "templates" / "analytics" / "metric-detail" / "sketch.html").read_text(encoding="utf-8"))
+STATES = re.findall(r'data-state="([^"]+)"', (ROOT / "patterns" / "analytics" / "metric-detail" / "sketch.html").read_text(encoding="utf-8"))
 WAIT_STATES = {"loading", "empty", "error"}
 TABLE_STATES = [state for state in STATES if state not in WAIT_STATES]
 

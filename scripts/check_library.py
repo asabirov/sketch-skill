@@ -817,10 +817,8 @@ def check_platforms_lines(root, repository=None):
             repository.close()
 
 
-# The head lines that each pattern.md must hold, and the ones it may hold.
-# AGENTS.md defines each line as required or optional.
+# The head lines that each pattern.md must hold.
 REQUIRED_HEAD_LINES = ("Captured:", "Best for:", "Platforms:", "Row opens:", "Patterns:", "Related:")
-OPTIONAL_HEAD_LINES = ("Layer:", "Contains:", "Opens:")
 
 
 def check_head_lines(root, repository=None):
