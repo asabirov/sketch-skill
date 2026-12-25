@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.43.0 — 2026-12-25
+
+### Added
+
+- A new metric-detail pattern in the analytics category, with its states and transitions. ([#222](https://github.com/asabirov/sketch-skill/pull/222))
+
+### Changed
+
+- Six duplicate patterns merge into four: conversation-pane into messenger, card-strips and wide-grid into fact-cards, ranked-groups and sort-heads into leaderboard, and avatar-upload into image-upload-modal. ([#222](https://github.com/asabirov/sketch-skill/pull/222))
+- Three full templates become short start pages that use kit parts only: metric-detail, notes-three-columns and per-section-save. ([#222](https://github.com/asabirov/sketch-skill/pull/222))
+
+### Fixed
+
+- The action menu no longer scrolls sideways at a narrow width. The actions that do not fit move into the More menu. ([#222](https://github.com/asabirov/sketch-skill/pull/222))
+
 ## 0.42.0 — 2026-12-25
 
 ### Added
