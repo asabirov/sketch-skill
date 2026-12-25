@@ -8,13 +8,16 @@
 - New kit parts: a tile, a secret, a notice, a tip, a picture choice card, a tight stack, a column that fills the screen below the bar, a main number and a number cell that aligns to the right. ([#223](https://github.com/asabirov/sketch-skill/pull/223))
 - Tabs, menu items, links, row cards, choice cards and drop zones now move a little when you press them, as buttons do. ([#223](https://github.com/asabirov/sketch-skill/pull/223))
 - A menu item with the keyboard focus now looks different from a menu item under the pointer. ([#223](https://github.com/asabirov/sketch-skill/pull/223))
+- You can set the text and the screen reader labels of the day strip. ([#223](https://github.com/asabirov/sketch-skill/pull/223))
 
 ### Changed
 
+- A split dialog now shows its picture and two columns from 600 px wide, not from 720 px. ([#223](https://github.com/asabirov/sketch-skill/pull/223))
+- Screens, split panes and drawers now fit the visible height of the browser when its bars show or hide. ([#223](https://github.com/asabirov/sketch-skill/pull/223))
 - The drawer now has the same drawn outline and stack level as the other overlays. ([#223](https://github.com/asabirov/sketch-skill/pull/223))
 - Headings, numbers, gaps and text margins in templates now come from the kit, not from sizes set by hand. ([#223](https://github.com/asabirov/sketch-skill/pull/223))
 - A field with an error has one look in each part of the kit. ([#223](https://github.com/asabirov/sketch-skill/pull/223))
-- The kit docs and the gallery now list each kit part, icon and variable. ([#223](https://github.com/asabirov/sketch-skill/pull/223))
+- The kit docs describe more kit parts, icons and variables, and the gallery shows facts and reference level examples. ([#223](https://github.com/asabirov/sketch-skill/pull/223))
 - The kit has new script names for the toast, the start and the glyphs. The old names still work. ([#223](https://github.com/asabirov/sketch-skill/pull/223))
 
 ### Fixed
@@ -22,7 +25,7 @@
 - The words of a pressed soft chip and the icon of a pressed soft icon button are now easy to see. ([#223](https://github.com/asabirov/sketch-skill/pull/223))
 - A page that uses a glyph with no glyph table now still draws its frame, tabs and states. ([#223](https://github.com/asabirov/sketch-skill/pull/223))
 - A frame no longer shows an error when a page replaces its content. ([#223](https://github.com/asabirov/sketch-skill/pull/223))
-- A disabled control no longer changes when the pointer is on it, and each disabled control has the same look. ([#223](https://github.com/asabirov/sketch-skill/pull/223))
+- A disabled button, chip, icon button, menu item, tab, tile or row card no longer changes when the pointer is on it. A disabled grip now has the same faded look as the other disabled controls. ([#223](https://github.com/asabirov/sketch-skill/pull/223))
 
 ## 0.41.0 — 2026-12-24
 
