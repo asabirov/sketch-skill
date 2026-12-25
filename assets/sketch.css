@@ -355,6 +355,8 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 /* A bar chart: each <i> gets its value as a height. */
 [data-sketch] .sketch-bars { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; align-items: end; height: 160px; text-align: center; }
 [data-sketch] .sketch-bars i { background: var(--sketch-ink); border-radius: 7px 3px 0 0 / 5px 8px 0 0; }
+/* Why: a rough edge is an SVG filter, and Chromium cannot load a filter from a data URI, so sketch.js injects it. */
+[data-sketch] :is(.sketch-bars i, .sketch-plot > div > i, .sketch-goal > .track) { filter: url(#sketch-rough); }
 [data-sketch] .sketch-split { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; }
 [data-sketch] .sketch-split.panes { align-content: stretch; } /* On a phone, the open column fills the screen, so its last form is at the foot. */
 /* A handle on the line between 2 columns of a split: <div class="sketch-split-handle" aria-label="Width of the list"></div>. A drag or an arrow key sets --pane on the split:
@@ -463,10 +465,11 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 [data-sketch] :is(.sketch-line, .sketch-spark) .area { fill: var(--sketch-wash); stroke: none; }
 [data-sketch] .sketch-line .compare { stroke: var(--sketch-muted); stroke-width: 1px; }
 [data-sketch] .sketch-key i.line.compare { border-top: 1px solid var(--sketch-muted); }
-/* A reference level in a plot, such as a minimum: <span class="sketch-ref" style="--v:25%"><span>Minimum €100k</span></span>. Its label is on the left. */
-[data-sketch] .sketch-ref { position: absolute; left: 0; right: 0; bottom: var(--v); pointer-events: none; }
-[data-sketch] .sketch-ref::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 6px; background: var(--sketch-ink); -webkit-mask: var(--sketch-rule-mask) repeat-x center / auto 100%; mask: var(--sketch-rule-mask) repeat-x center / auto 100%; }
-[data-sketch] .sketch-ref > span { position: absolute; left: 0; bottom: 3px; padding: 0 2px; font-size: 12px; line-height: 1.2; background: var(--sketch-page); }
+/* A reference level in a plot, such as a minimum: <span class="sketch-ref" style="--v:25%"><span>Minimum €100k</span></span>. Its label sits above the plot. */
+[data-sketch] .sketch-plot:has(> .sketch-ref) { margin-top: 20px; }
+[data-sketch] .sketch-ref { position: absolute; left: 0; right: 0; top: 0; bottom: 0; pointer-events: none; }
+[data-sketch] .sketch-ref::after { content: ""; position: absolute; left: 0; right: 0; bottom: calc(var(--v) - 3px); height: 6px; background: var(--sketch-ink); -webkit-mask: var(--sketch-rule-mask) repeat-x center / auto 100%; mask: var(--sketch-rule-mask) repeat-x center / auto 100%; }
+[data-sketch] .sketch-ref > span { position: absolute; left: 0; top: -20px; font-size: 12px; line-height: 1.2; }
 /* "ends" on a sketch-periods row keeps its first and last label inside the chart. A label that is wider than its period spills to both sides. */
 [data-sketch] .sketch-periods.ends > li { display: flex; flex-direction: column; align-items: center; }
 [data-sketch] .sketch-periods.ends > li:first-child { align-items: flex-start; }

@@ -2,6 +2,32 @@
 (() => {
   const page = document.querySelector('[data-sketch]');
   if (!page) return;
+  const defs = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  defs.setAttribute('aria-hidden', 'true');
+  defs.style.position = 'absolute';
+  defs.style.width = '0';
+  defs.style.height = '0';
+  const rough = document.createElementNS('http://www.w3.org/2000/svg', 'filter');
+  rough.setAttribute('id', 'sketch-rough');
+  rough.setAttribute('x', '-20%');
+  rough.setAttribute('y', '-20%');
+  rough.setAttribute('width', '140%');
+  rough.setAttribute('height', '140%');
+  const noise = document.createElementNS('http://www.w3.org/2000/svg', 'feTurbulence');
+  noise.setAttribute('type', 'fractalNoise');
+  noise.setAttribute('baseFrequency', '0.04');
+  noise.setAttribute('numOctaves', '2');
+  noise.setAttribute('seed', '7');
+  noise.setAttribute('result', 'noise');
+  const displace = document.createElementNS('http://www.w3.org/2000/svg', 'feDisplacementMap');
+  displace.setAttribute('in', 'SourceGraphic');
+  displace.setAttribute('in2', 'noise');
+  displace.setAttribute('scale', '3');
+  displace.setAttribute('xChannelSelector', 'R');
+  displace.setAttribute('yChannelSelector', 'G');
+  rough.append(noise, displace);
+  defs.append(rough);
+  page.append(defs);
   // A page can set html[data-theme] and may change it at any time; the CSS reads it.
   // Until the page sets it, follow the system theme. Never overwrite a value the page set.
   const root = document.documentElement;
