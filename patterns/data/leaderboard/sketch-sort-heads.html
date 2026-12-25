@@ -13,7 +13,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Product table with sort heads</title>
+<title>Leaderboard</title>
 <link rel="stylesheet" href="../../../assets/sketch.css">
 <style>
   [data-sketch] .board_hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -133,12 +133,12 @@
 </style>
 <body data-sketch>
 <!-- The page script copies the template into each list state, and it fills the rows from the list of products. -->
-<section data-state="table"></section>
-<section data-state="sorted"></section>
-<section data-state="metric-changed"></section>
-<section data-state="no-match"></section>
-<section data-state="filters-open"></section>
-<section data-state="product-page"></section>
+<section data-state="sort-heads-table"></section>
+<section data-state="sort-heads-sorted"></section>
+<section data-state="sort-heads-metric-changed"></section>
+<section data-state="sort-heads-no-match"></section>
+<section data-state="sort-heads-filters-open"></section>
+<section data-state="sort-heads-product-page"></section>
 
 <!-- The head has the title, the search field, the Filters button with the metric switch and the filters, and one button. A click on the head of a number column ranks the rows by that number. A second click turns the order round. -->
 <template id="screen">
@@ -175,7 +175,7 @@
 <!-- The page of a product has its own pattern, data/record-summary. This state shows a link back and a plain box with the name of that pattern. -->
 <template id="page">
   <main class="board_main">
-    <nav aria-label="Back"><a class="board_back" href="#table" data-back><i data-icon="chevron-left"></i>Back to the table</a></nav>
+    <nav aria-label="Back"><a class="board_back" href="#sort-heads-table" data-back><i data-icon="chevron-left"></i>Back to the table</a></nav>
     <div class="sketch-placeholder board_other"><div><h1 data-fill="name"></h1><p>Pattern: data/record-summary</p></div></div>
   </main>
 </template>
@@ -234,7 +234,7 @@
 
   const root = document.documentElement;
   const state_sections = [...document.querySelectorAll('[data-state]')];
-  const list_states = ['table', 'sorted', 'metric-changed', 'no-match', 'filters-open'];
+  const list_states = ['sort-heads-table', 'sort-heads-sorted', 'sort-heads-metric-changed', 'sort-heads-no-match', 'sort-heads-filters-open'];
   const no_filter = { stage: '', lead: '', min: '', max: '' };
   const first_view = { term: '', ...no_filter, metric: 'mrr', by: 'amount', dir: 'desc' };
   const template_html = id => document.getElementById(id).innerHTML;
@@ -246,7 +246,7 @@
   let pending_focus = null;
   // Below 1024 px, the filters are in a sheet. The state filters-open shows the sheet over the list that the member has.
   const wide = matchMedia('(min-width: 1024px)');
-  const sheet_open = () => shown_section().dataset.state === 'filters-open' && !wide.matches;
+  const sheet_open = () => shown_section().dataset.state === 'sort-heads-filters-open' && !wide.matches;
 
   // The products that match the words of the search field and each filter.
   function found_products(wanted) {
@@ -282,7 +282,7 @@
     section.querySelector('[data-filters-open]').setAttribute('aria-label', `Filters${count ? `, ${count} set` : ''}, metric ${metric.label}`);
     section.querySelector('[data-filters-done]').textContent = `Show ${found} ${found === 1 ? 'product' : 'products'}`;
     // Below 1024 px, the state filters-open has the filters in a sheet, and the parts behind the sheet take no input.
-    const sheet = section.dataset.state === 'filters-open' && !wide.matches;
+    const sheet = section.dataset.state === 'sort-heads-filters-open' && !wide.matches;
     const filters = section.querySelector('[data-filters]');
     filters.setAttribute('role', sheet ? 'dialog' : 'group');
     if (sheet) filters.setAttribute('aria-modal', 'true'); else filters.removeAttribute('aria-modal');
@@ -296,19 +296,19 @@
     return [...list].sort((a, b) => (value(a) < 0) - (value(b) < 0) || sign * (value(a) - value(b)) || a.at - b.at);
   }
   const is_first_order = wanted => wanted.by === first_view.by && wanted.dir === first_view.dir;
-  const state_of = wanted => !found_products(wanted).length ? 'no-match' : !is_first_order(wanted) ? 'sorted' : wanted.metric !== first_view.metric ? 'metric-changed' : 'table';
+  const state_of = wanted => !found_products(wanted).length ? 'sort-heads-no-match' : !is_first_order(wanted) ? 'sort-heads-sorted' : wanted.metric !== first_view.metric ? 'sort-heads-metric-changed' : 'sort-heads-table';
   // Each list state has a view of its own, so an address such as #sorted shows a sorted list. No sample product has the word "ferry".
   function default_view(state) {
-    if (state === 'sorted') return { ...first_view, by: 'growth' };
-    if (state === 'metric-changed') return { ...first_view, metric: 'revenue' };
-    if (state === 'no-match') return { ...first_view, term: 'ferry' };
+    if (state === 'sort-heads-sorted') return { ...first_view, by: 'growth' };
+    if (state === 'sort-heads-metric-changed') return { ...first_view, metric: 'revenue' };
+    if (state === 'sort-heads-no-match') return { ...first_view, term: 'ferry' };
     return { ...first_view };
   }
-  const view_of = state => state === 'filters-open' || state === state_of(view) ? view : default_view(state);
+  const view_of = state => state === 'sort-heads-filters-open' || state === state_of(view) ? view : default_view(state);
 
   // An avatar has 2 letters. The avatar of a product is a square, and the avatar of a person is a circle.
   const avatar = (name, shape) => `<span class="sketch-avatar${shape}" aria-hidden="true">${escape_html(name.split(' ').map(word => word[0]).join('').slice(0, 2).toUpperCase())}</span>`;
-  const name_link = product => `<span class="board_who">${avatar(product.name, ' square')}<a href="#product-page" data-product="${product.at}">${escape_html(product.name)}</a></span>`;
+  const name_link = product => `<span class="board_who">${avatar(product.name, ' square')}<a href="#sort-heads-product-page" data-product="${product.at}">${escape_html(product.name)}</a></span>`;
   function list_html(found, wanted) {
     const mark = { desc: ['descending', '↓'], asc: ['ascending', '↑'] }[wanted.dir];
     const metric = metric_of(wanted.metric);
@@ -331,7 +331,7 @@
   }
   // The state product-page names the product that the member opened.
   function fill_page() {
-    const section = state_sections.find(part => part.dataset.state === 'product-page');
+    const section = state_sections.find(part => part.dataset.state === 'sort-heads-product-page');
     section.querySelector('[data-fill="name"]').textContent = `The page of ${products[shown_product].name}`;
     section.querySelector('[data-back]').href = `#${state_of(view)}`;
   }
@@ -342,7 +342,7 @@
   }
   function apply_view() {
     fill_lists();
-    go(sheet_open() ? 'filters-open' : state_of(view));
+    go(sheet_open() ? 'sort-heads-filters-open' : state_of(view));
   }
   function focus_pending() {
     const control = pending_focus && shown_section().querySelector(pending_focus);
@@ -407,7 +407,7 @@
     if (event.target.closest('[data-filters-open]')) {
       view = shown_view();
       pending_focus = '[data-metric-switch] input:checked';
-      location.hash = 'filters-open';
+      location.hash = 'sort-heads-filters-open';
     } else if (event.target.closest('[data-filters-close]') && sheet_open()) close_sheet();
   });
   document.addEventListener('keydown', event => {
@@ -420,7 +420,7 @@
   addEventListener('hashchange', () => {
     const state = shown_section().dataset.state;
     if (list_states.includes(state)) {
-      if (state !== 'filters-open' && state_of(view) !== state) view = default_view(state);
+      if (state !== 'sort-heads-filters-open' && state_of(view) !== state) view = default_view(state);
       fill_lists();
     } else {
       fill_page();

@@ -1,4 +1,4 @@
-# Key Value Editor
+# Key value editor
 
 Captured: 2026-12-17, from owner pictures
 Best for: an operator maintains free key and value pairs on one record.
@@ -6,6 +6,7 @@ Platforms: web
 Row opens: no rows. The designer chose a modal editor.
 Layer: region
 Patterns: none
+Related: `data/property-sidebar`, the properties of one record. `data/activity-timeline`, the order of changes to one record.
 
 ## States
 
@@ -41,34 +42,7 @@ Patterns: none
 - In the error state, Save stays off until a field changes or a removal leaves only valid rows. The error message gives the reason.
 - After a removal, the rows are checked again. If each row that remains is valid, or no row remains, the error message goes and Save is on.
 
-## Owner layout revision
-
-- Edit opens a native modal titled Edit metadata. The closed record remains behind it.
-- Each item has a Key input, a Value input and a trash button.
-- Add another item sits at the left. Cancel and Save sit at the right.
-- Escape, Cancel and the close button discard the draft and return focus to Edit.
-- The state formerly called edit is now editor-open.
-- Fields have the kit label gap. Items are 24 px apart. Modal sections are 24 px apart, or 20 px on a phone.
-
-## Empty editor revision
-
-- Key and Value have the same 44 px height, with one line of text.
-- The person can remove every row and save an empty record.
-- Save uses a direct click action, so it also works inside a frame without native form submission.
-- The existing editor states remain Drawn. The new state uses the same estimated entry fade.
-
-## Restored details
-
-- The closed block is 320 px wide in each state, as in a side column. The modal keeps its own width.
-- The edit control is an icon-only button at the heading. It is a kit secondary button with the edit glyph and the accessible name Edit metadata. Its outline ends on the right edge of the block.
-- In the narrow block, a key takes 40% of the width at most. A long key and a long value wrap, each in its own column.
-- Not drawn: the side column and the content next to it. They belong to the whole page.
-
-## Owner fix round
-
-- Value is a one-line input, the same as Key. It has no scroll bar and no resize handle. A long value scrolls inside its field.
-
-## Owner fix round 2
-
-- The closed block has the earlier table layout again: a muted key and its value side by side in one row. The bold key above its value is removed.
-- The editor did not change. Key and Value stay one-line inputs.
+- Edit opens a native modal titled Edit metadata. Each item has a Key input, a Value input and a trash button. Add another item sits at the left, and Cancel and Save sit at the right. Escape, Cancel and the close button discard the draft and return focus to Edit.
+- Key and Value have the same 44 px height, with one line of text. The person can remove every row and save an empty record. Save uses a direct click action, so it also works inside a frame without native form submission.
+- Fields have the kit label gap. Items are 24 px apart, and modal sections are 24 px apart, or 20 px on a phone.
+- The closed block is 320 px wide in each state. The edit control is an icon-only kit secondary button at the heading, with the edit glyph and the accessible name Edit metadata. In the narrow block, a key takes 40% of the width at most, and a long key and a long value wrap each in its own column. In the closed block, a muted key and its value sit side by side in one row.

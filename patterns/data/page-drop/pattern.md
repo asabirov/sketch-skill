@@ -55,28 +55,7 @@ The page is the folder "Launch" of a project. It has a folder path, the title, a
 - Name the target folder on the label, so the person knows where the files go before the drop.
 - The sketch reads only the name and the size of a dropped file. It uploads nothing. Each upload succeeds. Open `#upload-failed` to see an error. A direct state starts no upload.
 
-## Fixes in round u2
-
-The owner asked for a review of this pattern next to the other file patterns. These faults were found and fixed:
-
-1. Retry was in the size column, which is hidden below 600 px. So a failed upload could not be retried on a phone. Retry is now next to the error, below the name, as in `data/file-field`.
-2. The More buttons only showed a toast. They now open a kit menu with Download and Delete. Delete has Undo, and a view-only folder shows only Download.
-3. The "New" badge was in the date column, which is hidden on a phone. It is now below the name. On a narrow screen, the size and the date also show below the name.
-4. The label of a drag over a view-only folder used a cross icon, which looks like a close button. It now uses a lock icon, as the folder row does.
-
-## Fixes in round u4
-
-1. A click on Photos opened an empty folder, although its row said 12 files. Photos now opens with its 12 files in the new state `photos-folder`.
-2. Contracts showed 2 files, although its row said 4. It now shows its 4 view-only files.
-3. The empty folder needs a folder with no files, so the list has a new folder Drafts with 0 files.
-4. The owner asked for less noise. The line "Drop files anywhere on this page to upload them to this folder." above the list is gone. The view-only line keeps only "Ask the owner of the folder for edit access to upload.", because the badge already says View only.
-
-## Fixes in round u3
-
-The owner marked a large gap between a folder name and its "12 files" line.
-
-1. The folder name was a button with a height of 44 px, so its second line sat far below it. The button is now as tall as its text, and it takes a click on the whole folder row. The target stays large.
-2. Retry in a failed row was 44 px tall, so the error line was taller than the second line of the other rows. Retry is now 28 px tall, with a 44 px target.
-3. Each row now has a gap of 4 or 5 px between the name and its second line. This was measured in every state at 1366 and 390 px wide.
-
-The drop target was checked at the 5 sizes. The frame covers the screen and the label fits at each size.
+- The folder name button is as tall as its text, and a click on the whole folder row opens it. The target stays large.
+- Retry sits next to the error, below the name, so a failed upload can be retried on a phone. It is 28 px tall with a 44 px target.
+- Each row has a gap of 4 or 5 px between the name and its second line.
+- The More button opens a kit menu with Download and Delete. Delete has Undo, and a view-only folder shows only Download. The drag label of a view-only folder uses a lock icon.

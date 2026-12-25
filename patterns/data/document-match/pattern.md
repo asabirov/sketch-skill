@@ -5,6 +5,7 @@ Best for: a finance product where a person matches a bank transaction with an in
 Platforms: all
 Row opens: on the record's own page. A row of the source's bill list opens a side panel with a Review button, and Review opens this screen as its own page.
 Patterns: none
+Related: `data/file-field`, the field that holds the file. `data/edit-dialog`, a dialog that edits one record.
 
 ## States
 

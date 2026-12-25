@@ -5,7 +5,7 @@ Best for: an app where a person talks with people, groups and agents in separate
 Platforms: all
 Row opens: on the record's own page. On a phone, a tap on a row opens the chat on the full screen. From 600 px, the chat opens beside the list.
 Patterns: none
-Related: `communication/message-box` is the field where the person writes a message. `communication/voice-message` is a spoken message in a chat. `communication/conversation-pane` is the list of conversations of a team chat. `navigation/swipe-back` is the drag that goes back from a chat on a phone. `navigation/bottom-sheet` is the sheet that the Menu button opens on a phone.
+Related: `communication/message-box` is the field where the person writes a message. `communication/voice-message` is a spoken message in a chat. `navigation/swipe-back` is the drag that goes back from a chat on a phone. `navigation/bottom-sheet` is the sheet that the Menu button opens on a phone.
 
 ## States
 
@@ -63,3 +63,44 @@ Each motion with a name is a motion of the kit's motion library. With reduced mo
 - The sketch adds the title "Chats". The source shows no title on this screen.
 - The answers in the sketch are samples. Each chat gives 2 answers in turn, 1400 ms after a message. This time is no motion value.
 - Keep these parts when the look changes: the list beside the chat from 600 px, one line for each part of a row, the marks and their corners, the message field at the foot, and the "Row opens" value.
+
+## Variations
+
+### `conversation-pane` — Conversation pane
+File: sketch-conversation-pane.html
+
+Best for: a chat app where one-to-one and small group conversations get their own page, with a list of conversations beside the open conversation, a reading pane and a composer.
+
+Row opens: in the pane beside the list. On a phone, the pane takes the place of the list.
+
+Related: `communication/message-box` is the field where the person writes a message.
+
+#### States
+
+- `conversation-pane-list`: the "Direct messages" heading with a filter for unreads and a new-message button. The list of conversations. From 600 px, the pane on the right asks the person to pick a conversation. Opens on: the DMs link in the rail.
+- `conversation-pane-conversation`: the selected row has the wash. The pane shows the name, the messages, the reactions with counts, a reply link with the time of the last reply, and a composer. On a phone the pane replaces the list and has a Back button. Opens on: a click on a row.
+- `conversation-pane-unreads`: the list holds only the unread conversations, with a way back to all. Opens on: the unreads filter.
+- `conversation-pane-empty`: no conversations, with "New message". Opens on: a new account.
+
+A row has an avatar, the name, a preview of two lines and a time. An unread row is bold and has a filled count. A group conversation lists its names.
+
+#### Transitions
+
+The source pages give no motion values. Each value below is the designer's choice from the kit motion tokens.
+
+- `conversation-pane-list` to `conversation-pane-conversation`. Trigger: a click on a row. Moves: the pane fades in (opacity 150 ms, cubic-bezier(0.4, 0, 0.2, 1)). estimated.
+- `conversation-pane-list` to `conversation-pane-unreads`. Trigger: a click on the unreads filter. Moves: nothing. The list changes in place. estimated.
+
+#### Hard cases
+
+- Long preview: the preview stops after two lines with an ellipsis.
+- Many names in a group conversation: the names wrap in the title.
+- A reaction that the person added: its chip is pressed. A second click removes it.
+- Empty list and failed load: not seen.
+
+#### Notes
+
+- The unread count on a row and on the rail are the same signal at two levels.
+- The reply link opens a thread. The sketch keeps it as plain text, because only this app has it.
+- The sketch keeps no brand, text or picture of the source. The sample rows are fabricated.
+- The cut frames are not committed.

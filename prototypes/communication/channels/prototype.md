@@ -13,7 +13,7 @@ This prototype is the chat part only. It has no discussions, no categories and n
 
 | Side | Sketch | Record | States |
 | --- | --- | --- | ---: |
-| The chat side | `channels-prototype.html` | `channels-prototype.md` | 27 |
+| The chat side | `member.html` | `member.md` | 27 |
 
 The sketch is one page. It opens on its first state, and the address `#state-id` shows any other state. The record of the side holds its decisions, the recorded motion of each state, the controls that work, the layout at each width and the checks.
 

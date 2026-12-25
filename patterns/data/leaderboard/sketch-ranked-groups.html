@@ -13,7 +13,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ranked groups of products</title>
+<title>Leaderboard</title>
 <link rel="stylesheet" href="../../../assets/sketch.css">
 <style>
   /* The boxes are 576 px wide at most. At 1024 px and up, the side column of the head makes the page 264 px wider. */
@@ -114,11 +114,11 @@
 </style>
 <body data-sketch>
 <!-- The page script copies the template into each list state, and it fills the boxes from the list of products. -->
-<section data-state="groups"></section>
-<section data-state="metric-changed"></section>
-<section data-state="no-match"></section>
-<section data-state="filters-open"></section>
-<section data-state="product-page"></section>
+<section data-state="ranked-groups-groups"></section>
+<section data-state="ranked-groups-metric-changed"></section>
+<section data-state="ranked-groups-no-match"></section>
+<section data-state="ranked-groups-filters-open"></section>
+<section data-state="ranked-groups-product-page"></section>
 
 <!-- The head has the title, the search field, the Filters button with the metric switch and the filters, and one button. Each stage is one box, and the boxes are in the order of their number. -->
 <template id="screen">
@@ -155,7 +155,7 @@
 <!-- The page of a product has its own pattern, data/record-summary. This state shows a link back and a plain box with the name of that pattern. -->
 <template id="page">
   <main class="board_main">
-    <nav aria-label="Back"><a class="board_back" href="#groups" data-back><i data-icon="chevron-left"></i>Back to the groups</a></nav>
+    <nav aria-label="Back"><a class="board_back" href="#ranked-groups-groups" data-back><i data-icon="chevron-left"></i>Back to the groups</a></nav>
     <div class="sketch-placeholder board_other"><div><h1 data-fill="name"></h1><p>Pattern: data/record-summary</p></div></div>
   </main>
 </template>
@@ -207,7 +207,7 @@
 
   const root = document.documentElement;
   const state_sections = [...document.querySelectorAll('[data-state]')];
-  const list_states = ['groups', 'metric-changed', 'no-match', 'filters-open'];
+  const list_states = ['ranked-groups-groups', 'ranked-groups-metric-changed', 'ranked-groups-no-match', 'ranked-groups-filters-open'];
   const no_filter = { stage: '', lead: '', min: '', max: '' };
   const first_view = { term: '', ...no_filter, metric: 'mrr' };
   const template_html = id => document.getElementById(id).innerHTML;
@@ -219,7 +219,7 @@
   let pending_focus = null;
   // Below 1024 px, the filters are in a sheet. The state filters-open shows the sheet over the list that the member has.
   const wide = matchMedia('(min-width: 1024px)');
-  const sheet_open = () => shown_section().dataset.state === 'filters-open' && !wide.matches;
+  const sheet_open = () => shown_section().dataset.state === 'ranked-groups-filters-open' && !wide.matches;
 
   // The products that match the words of the search field and each filter.
   function found_products(wanted) {
@@ -255,17 +255,17 @@
     section.querySelector('[data-filters-open]').setAttribute('aria-label', `Filters${count ? `, ${count} set` : ''}, metric ${metric.label}`);
     section.querySelector('[data-filters-done]').textContent = `Show ${found} ${found === 1 ? 'product' : 'products'}`;
     // Below 1024 px, the state filters-open has the filters in a sheet, and the parts behind the sheet take no input.
-    const sheet = section.dataset.state === 'filters-open' && !wide.matches;
+    const sheet = section.dataset.state === 'ranked-groups-filters-open' && !wide.matches;
     const filters = section.querySelector('[data-filters]');
     filters.setAttribute('role', sheet ? 'dialog' : 'group');
     if (sheet) filters.setAttribute('aria-modal', 'true'); else filters.removeAttribute('aria-modal');
     section.querySelector('.head_scrim').hidden = !sheet;
     section.querySelectorAll('.head_search, .head_open, .head_tools, .head_list').forEach(part => { part.inert = sheet; });
   }
-  const state_of = wanted => !found_products(wanted).length ? 'no-match' : wanted.metric !== first_view.metric ? 'metric-changed' : 'groups';
+  const state_of = wanted => !found_products(wanted).length ? 'ranked-groups-no-match' : wanted.metric !== first_view.metric ? 'ranked-groups-metric-changed' : 'ranked-groups-groups';
   // Each list state has a view of its own, so the address #no-match shows the empty result. No sample product has the word "ferry".
-  const default_view = state => state === 'no-match' ? { ...first_view, term: 'ferry' } : state === 'metric-changed' ? { ...first_view, metric: 'revenue' } : { ...first_view };
-  const view_of = state => state === 'filters-open' || state === state_of(view) ? view : default_view(state);
+  const default_view = state => state === 'ranked-groups-no-match' ? { ...first_view, term: 'ferry' } : state === 'ranked-groups-metric-changed' ? { ...first_view, metric: 'revenue' } : { ...first_view };
+  const view_of = state => state === 'ranked-groups-filters-open' || state === state_of(view) ? view : default_view(state);
 
   // An avatar has 2 letters. The avatar of a product is a square, and the avatar of a person is a circle.
   const avatar = (name, shape) => `<span class="sketch-avatar${shape}" aria-hidden="true">${escape_html(name.split(' ').map(word => word[0]).join('').slice(0, 2).toUpperCase())}</span>`;
@@ -279,7 +279,7 @@
       .sort((a, b) => b.number - a.number);
     return `<ol class="board_groups">${groups.map((group, at) => !group.rows.length ? '' : `<li class="board_group">
       <span class="board_group_rank">${at + 1}</span><h3>${group.stage}</h3><span class="board_num">${amount_text(group.number, metric)}</span>
-      <ol class="board_group_rows">${group.rows.slice(0, group_rows).map(product => `<li><a href="#product-page" data-product="${product.at}"><span class="board_who">${avatar(product.name, ' square')}<span>${escape_html(product.name)}</span></span><span class="board_num">${amount_text(amount_of(product, metric), metric)}</span></a></li>`).join('')}</ol></li>`).join('')}</ol>`;
+      <ol class="board_group_rows">${group.rows.slice(0, group_rows).map(product => `<li><a href="#ranked-groups-product-page" data-product="${product.at}"><span class="board_who">${avatar(product.name, ' square')}<span>${escape_html(product.name)}</span></span><span class="board_num">${amount_text(amount_of(product, metric), metric)}</span></a></li>`).join('')}</ol></li>`).join('')}</ol>`;
   }
 
   function fill_lists() {
@@ -293,7 +293,7 @@
   }
   // The state product-page names the product that the member opened.
   function fill_page() {
-    const section = state_sections.find(part => part.dataset.state === 'product-page');
+    const section = state_sections.find(part => part.dataset.state === 'ranked-groups-product-page');
     section.querySelector('[data-fill="name"]').textContent = `The page of ${products[shown_product].name}`;
     section.querySelector('[data-back]').href = `#${state_of(view)}`;
   }
@@ -304,7 +304,7 @@
   }
   function apply_view() {
     fill_lists();
-    go(sheet_open() ? 'filters-open' : state_of(view));
+    go(sheet_open() ? 'ranked-groups-filters-open' : state_of(view));
   }
   function focus_pending() {
     const control = pending_focus && shown_section().querySelector(pending_focus);
@@ -362,7 +362,7 @@
     if (event.target.closest('[data-filters-open]')) {
       view = shown_view();
       pending_focus = '[data-metric-switch] input:checked';
-      location.hash = 'filters-open';
+      location.hash = 'ranked-groups-filters-open';
     } else if (event.target.closest('[data-filters-close]') && sheet_open()) close_sheet();
   });
   document.addEventListener('keydown', event => {
@@ -375,7 +375,7 @@
   addEventListener('hashchange', () => {
     const state = shown_section().dataset.state;
     if (list_states.includes(state)) {
-      if (state !== 'filters-open' && state_of(view) !== state) view = default_view(state);
+      if (state !== 'ranked-groups-filters-open' && state_of(view) !== state) view = default_view(state);
       fill_lists();
     } else {
       fill_page();

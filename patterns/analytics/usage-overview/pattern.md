@@ -1,4 +1,4 @@
-# Credit account
+# Usage overview
 
 Captured: 2026-12-01, recorded by an agent
 Best for: a product that gives a business a credit line for its cards, where an admin checks how much of the limit is in use, when the next repayment leaves, and what changed the balance each month.

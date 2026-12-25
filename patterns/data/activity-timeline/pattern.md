@@ -1,4 +1,4 @@
-# Activity Timeline
+# Activity timeline
 
 Captured: 2026-12-17, from owner pictures
 Best for: an operator checks the order of changes to one record and adds context.
@@ -6,6 +6,7 @@ Platforms: web
 Row opens: no rows. The designer chose in-place controls.
 Layer: region
 Patterns: none
+Related: `data/property-sidebar`, the properties of one record beside its content. `data/key-value-editor`, free pairs on one record.
 
 ## States
 
@@ -41,49 +42,7 @@ Patterns: none
 - Mixed event kinds (optional).
 - Blank notes cannot save. Cancel preserves the events.
 
-## Owner layout revision
-
-- The format hint and the shortcuts of the note form share its footer.
-- Note actions open a kit menu. Edit preserves the note text. Delete removes the note.
-- A vertical line joins each mark to the next mark. Author and note text are 4 px apart. Events are 24 px apart.
-- Format hint, keyboard labels and note actions (optional).
-
-- The note action button and date keep the kit 8 px gap at every width.
-- Cancel and Add note keep the kit 8 px gap at every width.
-- This spacing revision adds no motion. Duration, delay and easing remain estimated.
-
-## Frame interaction revision
-
-- Add note, Command and Enter, and Ctrl and Enter call the same save action without native form submission.
-- A saved note becomes the newest entry. The field empties and closes. Earlier entries remain.
-- Each note has the title Note. The author line (optional) appears as quiet text below it.
-- Edit changes the selected note. Delete removes only the selected note.
-- The revised note states remain Drawn. Note submission updates immediately, with a 0 ms estimated duration.
-
-## Restored details
-
-- The mark of the latest event is a filled kit dot. The mark of each earlier event is a hollow kit dot. A saved note becomes the latest event and gets the filled mark.
-- Each time is a kit link button with a dotted underline. The pointer or the focus opens a kit tooltip with the full time: the year, the seconds and the time zone. The tooltip opens below the time, so it does not cover Add note.
-- A thin line separates each event from the next event. The line starts at the text column and does not cross the marks.
-- The 24 px between events did not change. The line is in the middle of this space.
-
-## Owner fix round
-
-- A hotkey in a button is small monospace text after the words of the button. It is 12 px, in the monospace font of the browser.
-- The hotkey of Add note reads ⌘ Enter. The hotkey of Cancel reads Esc. The earlier text had the font of the button, at 11 px, and read Cmd+Enter.
-- The hotkey style is a local rule of this record and a candidate for a kit part.
-
-## Owner fix round 2
-
-- Each hotkey follows the rule of the page feedback record: a `kbd` element with 12 px monospace text, 8 px after the words of its button.
-- On an Apple device, the hotkey of Add note reads ⌘ Enter. On each other device, it reads Ctrl Enter.
-- Each button names its hotkey for assistive technology with `aria-keyshortcuts`. The `kbd` text is hidden from assistive technology.
-
-## Owner fix round 3
-
-- The note form is a kit popover, not a block above the timeline. The page does not move when it opens or closes.
-- The popover opens 8 px below its opener, with its right edge on the right edge of the opener. If it does not fit below, it opens above.
-- Add note opens the popover at the Add note button. Edit note opens it at the Note actions button of that note, with the note text and a Save note button.
-- The popover is 480 px wide at most and keeps 16 px from each side of the screen.
-- A popover was chosen and not a kit dialog. The form has one field, and the backdrop of a dialog hides the events that the note is about.
-- The hotkeys did not change.
+- The note popover opens 8 px below its opener, with its right edge on the right edge of the opener, and opens above when it does not fit below. It is 480 px wide at most and keeps 16 px from each side of the screen.
+- A saved note becomes the newest entry. The field empties and closes. Edit note changes the selected note, and Delete note removes only it. Add note, ⌘ Enter and Ctrl Enter save without native form submission.
+- Each note has the title Note, and its author line is quiet text below it. The note action button and its date keep the kit 8 px gap, as do Cancel and Add note.
+- The hotkey of Add note reads ⌘ Enter on an Apple device and Ctrl Enter elsewhere. Each hotkey is a `kbd` element of 12 px monospace text, 8 px after the words of its button, with `aria-keyshortcuts`. This local rule is a candidate for a kit part.

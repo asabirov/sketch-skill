@@ -1,4 +1,4 @@
-# Spend policies
+# Rule list
 
 Captured: 2026-12-01, recorded by an agent
 Best for: a product where the people of a business spend company money, and an admin decides which rules each payment must follow, such as a receipt, a note or a category.
