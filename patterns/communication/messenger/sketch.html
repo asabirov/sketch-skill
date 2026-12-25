@@ -197,12 +197,6 @@
     if (view.chat) return view.note || 'chat';
     return view.rail ? 'rail' : 'list';
   }
-  // The kit motions. A motion that ends leaves no style on its element, also with reduced motion.
-  const play_motion = (element, name) => window.sketch.motion(element, name).then(() => {
-    element.sketchMotion?.cancel();
-    ['opacity', 'transform', 'translate'].forEach(property => element.style.removeProperty(property));
-  }).catch(() => {});
-
   const count = chat => !chat.unread ? '' : `<span class="sketch-badge strong" aria-label="${chat.unread > 99 ? 'More than 99' : chat.unread} new ${chat.unread === 1 ? 'message' : 'messages'}">${chat.unread > 99 ? '99+' : chat.unread}</span>`;
   function row(chat) {
     const last = view.query ? found_in(chat) : chat.messages.at(-1);
@@ -243,7 +237,7 @@
     thread.insertAdjacentHTML('beforeend', bubble(message));
     initSketch();
     to_end();
-    play_motion(thread.lastElementChild, motion);
+    sketch.motion(thread.lastElementChild, motion);
   }
   const to_end = () => { part('scroll').scrollTop = part('scroll').scrollHeight; };
   const fit = field => { field.style.height = 'auto'; field.style.height = field.value ? `${field.scrollHeight + field.offsetHeight - field.clientHeight}px` : ''; };
@@ -285,8 +279,8 @@
     fit(text);
     to_end();
     // On a phone the chat is a new screen. On a wider screen only the content of the pane changes.
-    if (phone.matches) { play_motion(part('chat'), 'move-in'); app.querySelector('[data-back]').focus({ preventScroll: true }); }
-    else { play_motion(thread, 'open'); text.focus({ preventScroll: true }); }
+    if (phone.matches) { sketch.motion(part('chat'), 'move-in'); app.querySelector('[data-back]').focus({ preventScroll: true }); }
+    else { sketch.motion(thread, 'open'); text.focus({ preventScroll: true }); }
   }
   function go_to_list() {
     if (!view.chat) return;
@@ -296,7 +290,7 @@
     draw_list();
     show();
     part('scroll_rows').scrollTop = view.top;
-    if (phone.matches) play_motion(part('list'), 'layout');
+    if (phone.matches) sketch.motion(part('list'), 'layout');
     (rows.querySelector(`[data-row="${id}"] a`) || find).focus({ preventScroll: true });
   }
   function send() {
@@ -313,7 +307,7 @@
     draw_status(chat);
     show();
     add_bubble(chat, message, 'move-in');
-    play_motion(app.querySelector('[data-send]'), 'push');
+    sketch.motion(app.querySelector('[data-send]'), 'push');
     text.focus();
     clearTimeout(chat.timer);
     chat.timer = setTimeout(() => answer(chat), answer_ms);
@@ -332,7 +326,7 @@
     } else chat.unread += 1;
     draw_list();
     show();
-    if (chat.id !== view.chat && !view.query) play_motion(rows.querySelector(`[data-row="${chat.id}"]`), 'layout');
+    if (chat.id !== view.chat && !view.query) sketch.motion(rows.querySelector(`[data-row="${chat.id}"]`), 'layout');
   }
   function search(words) {
     view.query = words.trim().toLowerCase();
@@ -381,8 +375,8 @@
     else if (on('back')) { event.preventDefault(); go_to_list(); }
     else if (on('send')) send();
     else if (on('clear')) { find.value = ''; search(''); find.focus(); }
-    else if (on('rail')) { view.rail = !view.rail; find.value = ''; search(''); play_motion(part('list'), 'layout'); app.querySelector('[data-rail]').focus(); }
-    else if (on('find')) { view.rail = false; show(); play_motion(part('list'), 'layout'); find.focus(); }
+    else if (on('rail')) { view.rail = !view.rail; find.value = ''; search(''); sketch.motion(part('list'), 'layout'); app.querySelector('[data-rail]').focus(); }
+    else if (on('find')) { view.rail = false; show(); sketch.motion(part('list'), 'layout'); find.focus(); }
   });
   app.addEventListener('input', event => {
     if (event.target === find) search(find.value);

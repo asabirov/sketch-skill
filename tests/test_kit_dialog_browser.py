@@ -295,14 +295,14 @@ class KitDialogBrowserTest(unittest.TestCase):
                     continue
                 rise = "0px 8px"
                 self.assertEqual(opening, [
-                    ["box", "opacity", 200, OPEN_EASING, "0", "1"],
-                    ["box", "translate", 200, OPEN_EASING, rise, "none"],
-                    ["::backdrop", "opacity", 200, OPEN_EASING, "0", "1"],
+                    ["box", "opacity", 120, OPEN_EASING, "0", "1"],
+                    ["box", "translate", 120, OPEN_EASING, rise, "none"],
+                    ["::backdrop", "opacity", 120, OPEN_EASING, "0", "1"],
                 ])
                 self.assertEqual([step for step in closing if step[1] in ("opacity", "translate")], [
-                    ["box", "opacity", 150, CLOSE_EASING, "1", "0"],
-                    ["box", "translate", 150, CLOSE_EASING, "none", rise],
-                    ["::backdrop", "opacity", 150, CLOSE_EASING, "1", "0"],
+                    ["box", "opacity", 100, CLOSE_EASING, "1", "0"],
+                    ["box", "translate", 100, CLOSE_EASING, "none", rise],
+                    ["::backdrop", "opacity", 100, CLOSE_EASING, "1", "0"],
                 ])
                 if width == 390:
                     self.assertEqual(page.evaluate(DIALOG, dialog_id)["box"][:2], [32, 358])

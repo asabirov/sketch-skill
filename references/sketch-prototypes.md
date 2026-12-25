@@ -191,26 +191,11 @@ The returned object has these methods:
 The implementation is in `assets/sketch.js`. Its layout is in `assets/sketch.css`.
 Both `settings/audit-log` and `data/date-range-picker#day-strip` use it.
 
-### A panel that slides in
-
-Add `sketch-slide-in` to a panel that opens at the right edge, such as a thread or a detail panel. Each time the panel shows, it slides in from the right edge in 300 ms, with cubic-bezier(0.2, 0, 0, 1).
-
-```html
-<main class="sketch-split" style="overflow: clip">
-  <section>The list</section>
-  <aside class="sketch-slide-in" hidden>The open item</aside>
-</main>
-```
-
-- The panel covers what is under it, and its left edge is a line. At rest, this line lies on the line of the column before it.
-- The parent must clip the panel, so that the page does not scroll sideways while the panel slides.
-- With reduced motion, the panel shows at once. The close has no motion.
-
 To start a sketch, choose a category and copy one template to the project. Then change the words and the rows. Run the inlining command before you open the sketch.
 
 ## Motion
 
-The kit has seven named motions, one per job. Each motion is a CSS class `sketch-motion-<name>` and a call `sketch.motion(element, name)`, with `--sketch-motion-<name>-duration` and `--sketch-motion-<name>-easing` variables. With reduced motion, each motion ends at once.
+The kit has seven named motions, one per job. Each motion is a call `sketch.motion(element, name)`, with `--sketch-motion-<name>-duration` and `--sketch-motion-<name>-easing` variables. `open` and `layout` also have a class, `sketch-motion-open` and `sketch-motion-layout`, for the sketches that use the class. With reduced motion, each motion ends at once.
 
 - `open` fades a surface in, such as a dialog, a menu or a scrim.
 - `close` fades a surface out.
@@ -221,6 +206,12 @@ The kit has seven named motions, one per job. Each motion is a CSS class `sketch
 - `push` is the press of a button: it presses down and back.
 
 Example: `sketch.motion(button, "push")` presses a button and returns a promise that resolves when the press ends.
+
+`close`, `dismiss` and `move-out` end with the element gone. When the promise resolves, set `hidden` on the element.
+
+A kit part with its own motion, such as the switch or the drawer, uses a motion variable for its duration and easing. Put each nonessential motion inside a `@media (prefers-reduced-motion: no-preference)` block. Keep a `@media (prefers-reduced-motion: reduce)` block only for the end state of an exit motion.
+
+A loading loop uses the kit `sketch-spin` or `sketch-pulse` class. `sketch-spin` turns a mark once in 800 ms. `sketch-pulse` thins a mark to 40% opacity and back, in 1000 ms.
 
 ## Start from a template
 

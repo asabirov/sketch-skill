@@ -62,13 +62,35 @@ class MotionLibraryTest(unittest.TestCase):
         self.css = (ROOT / "assets" / "sketch.css").read_text(encoding="utf-8")
         self.js = (ROOT / "assets" / "sketch.js").read_text(encoding="utf-8")
 
-    def test_each_motion_has_keyframes_a_class_and_variables(self):
+    def test_each_motion_has_keyframes_and_variables(self):
         for name in MOTIONS:
             with self.subTest(name=name):
                 self.assertIn(f"@keyframes sketch-motion-{name}", self.css)
-                self.assertIn(f".sketch-motion-{name}", self.css)
                 self.assertIn(f"--sketch-motion-{name}-duration", self.css)
                 self.assertIn(f"--sketch-motion-{name}-easing", self.css)
+
+    def test_only_the_used_motions_keep_an_animation_class(self):
+        for name in ("open", "layout"):
+            self.assertIn(f"[data-sketch] .sketch-motion-{name} {{ animation:", self.css)
+        for name in ("close", "dismiss", "move-in", "move-out", "push"):
+            self.assertNotIn(f"[data-sketch] .sketch-motion-{name} {{ animation:", self.css)
+
+    def test_the_kit_has_one_spin_and_one_pulse(self):
+        self.assertIn("@keyframes sketch-spin", self.css)
+        self.assertIn("@keyframes sketch-pulse", self.css)
+        self.assertIn("--sketch-motion-spin-duration", self.css)
+        self.assertIn("--sketch-motion-pulse-duration", self.css)
+
+    def test_move_in_does_not_overshoot(self):
+        easing = easing_of(self.css, "move-in")
+        peak = max_of_easing(easing, self.css)
+        self.assertIsNotNone(peak)
+        self.assertLessEqual(peak, 1 + 1e-6)
+
+    def test_the_measured_spring_stays_under_its_own_name(self):
+        self.assertIn("--sketch-motion-spring-easing", self.css)
+        spring = easing_of(self.css, "spring")
+        self.assertTrue(spring.startswith("linear("))
 
     def test_each_motion_is_in_the_script(self):
         for name in MOTIONS:
@@ -80,9 +102,8 @@ class MotionLibraryTest(unittest.TestCase):
         self.assertIn("prefers-reduced-motion: reduce", self.css)
         self.assertIn("prefers-reduced-motion: reduce", self.js)
 
-    def test_the_present_slide_in_motion_still_works(self):
-        self.assertIn("@keyframes sketch-slide-in", self.css)
-        self.assertIn(".sketch-slide-in", self.css)
+    def test_the_slide_in_part_is_gone(self):
+        self.assertNotIn("sketch-slide-in", self.css)
 
     def test_motion_reads_the_elements_computed_style(self):
         self.assertIn("const style = getComputedStyle(element)", self.js)
