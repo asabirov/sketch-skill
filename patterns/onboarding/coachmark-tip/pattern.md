@@ -5,6 +5,7 @@ Best for: a product that adds a new part to a screen that people already know. O
 Platforms: all
 Row opens: no rows.
 Patterns: layouts/app-frame; navigation/product-switcher
+Related: `onboarding/feature-banner`, a banner that points at one new part. `onboarding/feature-tour`, a tour of several parts.
 
 ## States
 

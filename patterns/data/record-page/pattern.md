@@ -1,4 +1,4 @@
-# Account page
+# Record page
 
 Captured: 2026-12-01, recorded by an agent
 Best for: a money product where a person opens one account to see what it holds, to get the numbers that a sender needs, and to check the last payments.

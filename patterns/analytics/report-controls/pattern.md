@@ -1,11 +1,11 @@
-# Filter bar with range and direction
+# Report controls
 
 Captured: 2026-11-25, recorded by an agent
 Best for: the top of a report page, where a person sets what the whole report shows: a saved view, filters, a date range and the direction of the money.
 Platforms: all
 Row opens: no rows.
 Patterns: none
-Related: `analytics/range-brush` sets the same range by a drag on a time line. `analytics/time-chart`, `analytics/breakdown-table` and `analytics/written-insights` follow the filters of this bar. `data/catalog` has a bar with the views, Filter and Sort for a set of records, with no range. The sketch template `search/results` filters in a side panel.
+Related: `analytics/range-brush` sets the same range by a drag on a time line. `analytics/time-chart`, `analytics/breakdown-table` and `analytics/written-insights` follow the filters of this bar. `data/catalog` has a bar with the views, Filter and Sort for a set of records, with no range. The sketch template `data/list-search-results` filters in a side panel.
 
 ## Scenarios
 

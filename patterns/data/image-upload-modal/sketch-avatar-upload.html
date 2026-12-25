@@ -1,5 +1,6 @@
 <!doctype html>
 <!--
+Variation avatar-upload of data/image-upload-modal.
 Best for: a person adds, replaces, crops or removes the photo that stands for them in a product.
 Row opens: no rows.
 Layer: part.
@@ -13,7 +14,7 @@ No value in this file is a design-system token.
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Avatar upload</title>
+<title>Image upload modal</title>
 <link rel="stylesheet" href="../../../assets/sketch.css">
 <style>
 [data-sketch] .av-page { padding: 24px 16px 48px; }
@@ -89,16 +90,16 @@ No value in this file is a design-system token.
 </style>
 <body data-sketch>
 <main class="sketch-narrow av-page" style="--width:640px">
-<section data-state="no-photo" aria-label="No photo yet"><div class="mount"></div></section>
-<section data-state="drag-over" aria-label="A photo dragged over the avatar" hidden><div class="mount"></div></section>
-<section data-state="reject-type" aria-label="A file that is not an image" hidden><div class="mount"></div></section>
-<section data-state="reject-size" aria-label="An image that is too big" hidden><div class="mount"></div></section>
-<section data-state="crop" aria-label="Crop dialog" hidden><div class="mount"></div></section>
-<section data-state="crop-zoomed" aria-label="Crop dialog, zoomed and moved" hidden><div class="mount"></div></section>
-<section data-state="uploading" aria-label="New photo uploading" hidden><div class="mount"></div></section>
-<section data-state="upload-failed" aria-label="Upload failed, with a retry mark on the avatar" hidden><div class="mount"></div></section>
-<section data-state="has-photo" aria-label="Photo saved" hidden><div class="mount"></div></section>
-<section data-state="adjust-crop" aria-label="Crop dialog for the saved photo" hidden><div class="mount"></div></section>
+<section data-state="avatar-upload-no-photo" aria-label="No photo yet"><div class="mount"></div></section>
+<section data-state="avatar-upload-drag-over" aria-label="A photo dragged over the avatar" hidden><div class="mount"></div></section>
+<section data-state="avatar-upload-reject-type" aria-label="A file that is not an image" hidden><div class="mount"></div></section>
+<section data-state="avatar-upload-reject-size" aria-label="An image that is too big" hidden><div class="mount"></div></section>
+<section data-state="avatar-upload-crop" aria-label="Crop dialog" hidden><div class="mount"></div></section>
+<section data-state="avatar-upload-crop-zoomed" aria-label="Crop dialog, zoomed and moved" hidden><div class="mount"></div></section>
+<section data-state="avatar-upload-uploading" aria-label="New photo uploading" hidden><div class="mount"></div></section>
+<section data-state="avatar-upload-upload-failed" aria-label="Upload failed, with a retry mark on the avatar" hidden><div class="mount"></div></section>
+<section data-state="avatar-upload-has-photo" aria-label="Photo saved" hidden><div class="mount"></div></section>
+<section data-state="avatar-upload-adjust-crop" aria-label="Crop dialog for the saved photo" hidden><div class="mount"></div></section>
 </main>
 <input id="av-input" type="file" accept="image/png,image/jpeg,image/webp" hidden aria-label="Choose a photo">
 <script src="../../../assets/sketch.js"></script>
@@ -134,16 +135,16 @@ No value in this file is a design-system token.
   const make = patch => Object.assign(blank(), patch);
   const saved = () => ({ zoom: 1.4, x: 0, y: 20 });
   const presets = {
-    'no-photo': () => blank(),
-    'drag-over': () => make({ drag: true }),
-    'reject-type': () => make({ error: 'Error: notes.pdf is not a PNG, JPG or WebP image.' }),
-    'reject-size': () => make({ error: 'Error: holiday-raw.png is larger than 10 MB.' }),
-    'crop': () => make({ phase: 'crop', file_name: 'robin-2026.jpg' }),
-    'crop-zoomed': () => make({ phase: 'crop', file_name: 'robin-2026.jpg', crop: { zoom: 1.8, x: 0, y: 30 } }),
-    'uploading': () => make({ phase: 'uploading', file_name: 'robin-2026.jpg', crop: saved(), progress: 45 }),
-    'upload-failed': () => make({ phase: 'failed', file_name: 'robin-2026.jpg', crop: saved(), error: 'Upload failed.' }),
-    'has-photo': () => make({ photo: saved(), file_name: 'robin-2026.jpg' }),
-    'adjust-crop': () => make({ photo: saved(), file_name: 'robin-2026.jpg', phase: 'crop', adjusting: true, crop: saved() })
+    'avatar-upload-no-photo': () => blank(),
+    'avatar-upload-drag-over': () => make({ drag: true }),
+    'avatar-upload-reject-type': () => make({ error: 'Error: notes.pdf is not a PNG, JPG or WebP image.' }),
+    'avatar-upload-reject-size': () => make({ error: 'Error: holiday-raw.png is larger than 10 MB.' }),
+    'avatar-upload-crop': () => make({ phase: 'avatar-upload-crop', file_name: 'robin-2026.jpg' }),
+    'avatar-upload-crop-zoomed': () => make({ phase: 'avatar-upload-crop', file_name: 'robin-2026.jpg', crop: { zoom: 1.8, x: 0, y: 30 } }),
+    'avatar-upload-uploading': () => make({ phase: 'avatar-upload-uploading', file_name: 'robin-2026.jpg', crop: saved(), progress: 45 }),
+    'avatar-upload-upload-failed': () => make({ phase: 'failed', file_name: 'robin-2026.jpg', crop: saved(), error: 'Upload failed.' }),
+    'avatar-upload-has-photo': () => make({ photo: saved(), file_name: 'robin-2026.jpg' }),
+    'avatar-upload-adjust-crop': () => make({ photo: saved(), file_name: 'robin-2026.jpg', phase: 'avatar-upload-crop', adjusting: true, crop: saved() })
   };
 
   const ids = [...document.querySelectorAll('[data-state]')].map(section => section.dataset.state);
@@ -162,7 +163,7 @@ No value in this file is a design-system token.
     return `<svg class="av-ring" viewBox="0 0 96 96" aria-hidden="true"><circle class="av-ring-track" cx="48" cy="48" r="${r}"/><circle class="av-ring-fill" cx="48" cy="48" r="${r}" stroke-dasharray="${length}" stroke-dashoffset="${length * (1 - progress / 100)}"/></svg>`;
   };
   const circle_html = () => {
-    const uploading = model.phase === 'uploading';
+    const uploading = model.phase === 'avatar-upload-uploading';
     const shown = uploading ? model.crop : model.photo;
     return `<span class="av-circle">${shown ? photo_svg(avatar_box(shown), 'av-photo') : 'RP'}${uploading ? ring(model.progress) : ''}</span>`;
   };
@@ -186,13 +187,13 @@ No value in this file is a design-system token.
   };
 
   const retry_icon = '<svg class="av-crop-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7 M13 2v3h-3"/></svg>';
-  const zone_name = () => model.phase === 'uploading' ? `Uploading photo, ${Math.round(model.progress)}%`
+  const zone_name = () => model.phase === 'avatar-upload-uploading' ? `Uploading photo, ${Math.round(model.progress)}%`
     : model.phase === 'failed' ? `${model.error} Retry`
     : model.error ? `${model.error} Choose another photo`
     : model.photo ? 'Adjust photo' : 'Upload photo';
   const edit_icon = '<svg class="av-crop-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 2.5l3 3L5 14H2v-3z M9 4l3 3"/></svg>';
   const view = () => {
-    const busy = model.phase === 'uploading';
+    const busy = model.phase === 'avatar-upload-uploading';
     const failed = model.phase === 'failed';
     const has = !!model.photo;
     const rejected = !failed && !!model.error;
@@ -216,7 +217,7 @@ No value in this file is a design-system token.
       <label class="sketch-field">Display name <input class="sketch-input" value="Robin Park" autocomplete="name"></label>
       <p class="av-hidden" role="status">${esc(model.error || model.status)}</p>
     </form>
-    ${model.phase === 'crop' ? crop_dialog() : ''}`;
+    ${model.phase === 'avatar-upload-crop' ? crop_dialog() : ''}`;
   };
 
   const mount_now = () => document.querySelector(`[data-state="${current_id()}"] .mount`);
@@ -231,9 +232,9 @@ No value in this file is a design-system token.
     window.initSketch();
     rendering = false;
     mount_now().querySelectorAll('dialog').forEach(dialog => dialog.addEventListener('close', () => {
-      if (rendering || !dialog.isConnected || model.phase !== 'crop') return;
+      if (rendering || !dialog.isConnected || model.phase !== 'avatar-upload-crop') return;
       model.phase = 'idle';
-      go(model.photo ? 'has-photo' : 'no-photo', '.av-zone');
+      go(model.photo ? 'avatar-upload-has-photo' : 'avatar-upload-no-photo', '.av-zone');
     }));
     if (focus_after) mount_now().querySelector(focus_after)?.focus();
     focus_after = '';
@@ -255,8 +256,8 @@ No value in this file is a design-system token.
   };
 
   const start_upload = () => {
-    model.phase = 'uploading'; model.progress = 0; model.error = '';
-    go('uploading', '.av-zone');
+    model.phase = 'avatar-upload-uploading'; model.progress = 0; model.error = '';
+    go('avatar-upload-uploading', '.av-zone');
     clearInterval(timer);
     timer = setInterval(() => {
       model.progress = Math.min(100, model.progress + 12 + Math.random() * 14);
@@ -269,24 +270,24 @@ No value in this file is a design-system token.
       }
       clearInterval(timer);
       model.photo = { ...model.crop }; model.phase = 'idle'; model.status = 'Photo updated.';
-      go('has-photo', '.av-zone');
+      go('avatar-upload-has-photo', '.av-zone');
     }, 300);
   };
 
   const take_file = picked => {
     model.drag = false; model.status = '';
     const type_ok = /^image\/(png|jpeg|webp)$/.test(picked.type) || /\.(png|jpe?g|webp)$/i.test(picked.name);
-    if (!type_ok) { model.error = `Error: ${picked.name} is not a PNG, JPG or WebP image.`; go('reject-type', '.av-zone'); return; }
-    if (picked.size > 10 * MB) { model.error = `Error: ${picked.name} is larger than 10 MB.`; go('reject-size', '.av-zone'); return; }
-    model.error = ''; model.file_name = picked.name; model.crop = fresh_crop(); model.phase = 'crop'; model.adjusting = false;
-    go('crop');
+    if (!type_ok) { model.error = `Error: ${picked.name} is not a PNG, JPG or WebP image.`; go('avatar-upload-reject-type', '.av-zone'); return; }
+    if (picked.size > 10 * MB) { model.error = `Error: ${picked.name} is larger than 10 MB.`; go('avatar-upload-reject-size', '.av-zone'); return; }
+    model.error = ''; model.file_name = picked.name; model.crop = fresh_crop(); model.phase = 'avatar-upload-crop'; model.adjusting = false;
+    go('avatar-upload-crop');
   };
 
   /* An empty avatar opens the file picker. A saved photo opens its crop. A click on the crop area, or a drop on it, takes another photo. */
   const press_zone = () => {
-    if (model.phase === 'uploading') return;
+    if (model.phase === 'avatar-upload-uploading') return;
     if (model.phase === 'failed') { start_upload(); return; }
-    if (model.photo) { model.crop = { ...model.photo }; model.phase = 'crop'; model.adjusting = true; model.error = ''; go('adjust-crop'); return; }
+    if (model.photo) { model.crop = { ...model.photo }; model.phase = 'avatar-upload-crop'; model.adjusting = true; model.error = ''; go('avatar-upload-adjust-crop'); return; }
     input.click();
   };
   const input = document.getElementById('av-input');
@@ -299,8 +300,8 @@ No value in this file is a design-system token.
     if (!button) return;
     const act = button.dataset.act;
     if (act === 'browse') input.click();
-    if (act === 'remove') { model = make({ status: 'Photo removed.' }); go('no-photo', '.av-zone'); }
-    if (act === 'crop-cancel') close_dialog(() => { model.phase = 'idle'; model.crop = model.photo ? { ...model.photo } : fresh_crop(); go(model.photo ? 'has-photo' : 'no-photo', '.av-zone'); });
+    if (act === 'remove') { model = make({ status: 'Photo removed.' }); go('avatar-upload-no-photo', '.av-zone'); }
+    if (act === 'crop-cancel') close_dialog(() => { model.phase = 'idle'; model.crop = model.photo ? { ...model.photo } : fresh_crop(); go(model.photo ? 'avatar-upload-has-photo' : 'avatar-upload-no-photo', '.av-zone'); });
     if (act === 'crop-save') close_dialog(start_upload);
   });
   document.addEventListener('input', event => {
@@ -352,22 +353,22 @@ No value in this file is a design-system token.
 
   /* A real drag over the avatar changes its look in place. The address keeps its state. */
   const set_drag = on => {
-    if (model.drag === on || model.phase === 'uploading') return;
+    if (model.drag === on || model.phase === 'avatar-upload-uploading') return;
     model.drag = on;
-    mount_now().querySelector(model.phase === 'crop' ? '.av-stage' : '.av-zone')?.toggleAttribute('data-dragging', on);
+    mount_now().querySelector(model.phase === 'avatar-upload-crop' ? '.av-stage' : '.av-zone')?.toggleAttribute('data-dragging', on);
   };
   document.addEventListener('dragover', event => {
-    const inside = !!event.target.closest?.(model.phase === 'crop' ? '.av-stage' : '.av-field');
+    const inside = !!event.target.closest?.(model.phase === 'avatar-upload-crop' ? '.av-stage' : '.av-field');
     set_drag(inside);
     if (inside) event.preventDefault();
   });
   document.addEventListener('dragleave', event => { if (!event.relatedTarget) set_drag(false); });
   document.addEventListener('drop', event => {
-    const inside = !!event.target.closest?.(model.phase === 'crop' ? '.av-stage' : '.av-field');
+    const inside = !!event.target.closest?.(model.phase === 'avatar-upload-crop' ? '.av-stage' : '.av-field');
     set_drag(false);
     if (!inside) return;
     event.preventDefault();
-    if (event.dataTransfer.files[0] && model.phase !== 'uploading') take_file(event.dataTransfer.files[0]);
+    if (event.dataTransfer.files[0] && model.phase !== 'avatar-upload-uploading') take_file(event.dataTransfer.files[0]);
   });
 
   addEventListener('hashchange', render);

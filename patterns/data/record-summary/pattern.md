@@ -1,4 +1,4 @@
-# Product page
+# Record summary
 
 Captured: 2026-11-20, recorded by an agent
 Best for: a team product where a member reads the main numbers of one record, then the course of one number, and then the facts.

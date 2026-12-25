@@ -1,6 +1,6 @@
-# Channels prototype
+# Channels: member side
 
-File: `channels-prototype.html`. It is the chat part only, with 27 states. It has no discussions, no categories and no link to the forum. The forum part is a separate prototype: `discussions-prototype.html`. Both prototypes use the same design system.
+File: `member.html`. It is the chat part only, with 27 states. It has no discussions, no categories and no link to the forum. The forum part is a separate prototype: `communication/discussions`. Both prototypes use the same design system.
 
 Related: `navigation/swipe-back` draws the back gesture of the thread page, the thread panel and the full view.
 

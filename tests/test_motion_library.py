@@ -11,7 +11,7 @@ MOTIONS = ("open", "close", "dismiss", "move-in", "move-out", "layout", "push")
 # use a motion whose easing never passes 1.
 FLOW_SKETCHES = (
     "patterns/communication/assistant/sketch.html",
-    "prototypes/communication/discussions/discussions-prototype.html",
+    "prototypes/communication/discussions/member.html",
 )
 
 

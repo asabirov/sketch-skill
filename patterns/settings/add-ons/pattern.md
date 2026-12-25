@@ -1,4 +1,4 @@
-# Marketplace
+# Add-ons
 
 Captured: 2026-11-24, recorded by an agent
 Best for: a person looks for an add-on for a product, searches and filters a large catalog, reads about one item and adds it to their account.

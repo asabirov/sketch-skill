@@ -5,6 +5,7 @@ Best for: a product where many members answer one post, and an answer gets its o
 Platforms: all
 Row opens: in place. A reply box opens under its comment, and a click on the age of a comment marks that comment.
 Patterns: communication/message-box; communication/reaction-bar
+Related: `communication/post-editor`, writing a post. `communication/thread-panel`, a thread that opens beside a list.
 
 ## States
 

@@ -5,6 +5,7 @@ Best for: a developer copies a request for one API operation in the language of 
 Platforms: web
 Row opens: no rows
 Patterns: docs/api-endpoint-reference; docs/api-navigation; docs/docs-header
+Related: `docs/help-center-home`, the home of the help center.
 
 The code column of an API reference. A row of language buttons and a credentials field are above a request box and a response box.
 
