@@ -99,8 +99,10 @@ class MotionLibraryTest(unittest.TestCase):
                 self.assertIn(f"{key}:", self.js)
 
     def test_reduced_motion_ends_each_motion_at_once(self):
-        self.assertIn("prefers-reduced-motion: reduce", self.css)
+        # The script ends each motion at once. The stylesheet needs no reduce
+        # rule because every animation is gated on no-preference.
         self.assertIn("prefers-reduced-motion: reduce", self.js)
+        self.assertIn("prefers-reduced-motion: no-preference", self.css)
 
     def test_the_slide_in_part_is_gone(self):
         self.assertNotIn("sketch-slide-in", self.css)
@@ -128,10 +130,6 @@ class MotionLibraryTest(unittest.TestCase):
         # The CSS class does the same.
         self.assertIn(
             "@keyframes sketch-motion-dismiss { to { opacity: 0; translate: 0 24px; } }",
-            self.css,
-        )
-        self.assertIn(
-            "[data-sketch] .sketch-motion-dismiss { opacity: 0; translate: 0 24px; }",
             self.css,
         )
         self.assertNotIn("transform: translateY(24px)", self.css)

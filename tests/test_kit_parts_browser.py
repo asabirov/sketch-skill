@@ -248,53 +248,69 @@ class KitMotionFixTest(unittest.TestCase):
                 finally:
                     page.close(); browser.close(); playwright.stop()
 
-    def test_reduced_motion_clears_a_stale_style(self):
-        playwright, browser, page = self._open("reduce")
-        try:
-            state = page.evaluate('''async () => {
-                const div = document.createElement('div');
-                document.body.append(div);
-                div.style.opacity = '0.5';
-                div.style.translate = '10px 20px';
-                div.style.transform = 'translateY(5px)';
-                await sketch.motion(div, 'open');
-                return [div.style.opacity, div.style.translate, div.style.transform];
-            }''')
-            self.assertEqual(state, ["", "", ""])
-        finally:
-            page.close(); browser.close(); playwright.stop()
+    def test_an_exit_then_open_clears_the_stale_style(self):
+        for motion in ("reduce", "no-preference"):
+            for name in ("dismiss", "move-out"):
+                with self.subTest(motion=motion, name=name):
+                    playwright, browser, page = self._open(motion)
+                    try:
+                        state = page.evaluate('''async (name) => {
+                            const div = document.createElement('div');
+                            div.textContent = 'sample';
+                            document.body.append(div);
+                            div.style.opacity = '0.5';
+                            div.style.translate = '10px 20px';
+                            div.style.transform = 'translateY(5px)';
+                            await sketch.motion(div, name);
+                            await sketch.motion(div, 'open');
+                            return [div.style.opacity, div.style.translate, div.style.transform,
+                                getComputedStyle(div).opacity];
+                        }''', name)
+                        self.assertEqual(state[:3], ["", "", ""])
+                        self.assertEqual(state[3], "1")
+                    finally:
+                        page.close(); browser.close(); playwright.stop()
 
     def test_a_finished_press_leaves_no_animation(self):
-        playwright, browser, page = self._open("no-preference")
-        try:
-            state = page.evaluate('''async () => {
-                const div = document.createElement('div');
-                document.body.append(div);
-                await sketch.motion(div, 'push');
-                const running = div.getAnimations().length;
-                div.style.transform = 'translateY(5px)';
-                const transform = getComputedStyle(div).transform;
-                return [running, transform];
-            }''')
-            self.assertEqual(state[0], 0)
-            self.assertNotEqual(state[1], "matrix(1, 0, 0, 1, 0, 0)")
-        finally:
-            page.close(); browser.close(); playwright.stop()
+        for motion in ("reduce", "no-preference"):
+            with self.subTest(motion=motion):
+                playwright, browser, page = self._open(motion)
+                try:
+                    state = page.evaluate('''async () => {
+                        const div = document.createElement('div');
+                        document.body.append(div);
+                        await sketch.motion(div, 'push');
+                        const running = div.getAnimations().length;
+                        div.style.transform = 'translateY(5px)';
+                        const transform = getComputedStyle(div).transform;
+                        return [running, transform];
+                    }''')
+                    self.assertEqual(state[0], 0)
+                    self.assertNotEqual(state[1], "matrix(1, 0, 0, 1, 0, 0)")
+                finally:
+                    page.close(); browser.close(); playwright.stop()
 
     def test_a_closed_box_stays_invisible_until_hidden(self):
-        playwright, browser, page = self._open("no-preference")
-        try:
-            state = page.evaluate('''async () => {
-                const div = document.createElement('div');
-                div.textContent = 'sample';
-                document.body.append(div);
-                await sketch.motion(div, 'close');
-                const box = div.getBoundingClientRect();
-                return [getComputedStyle(div).opacity, box.width > 0 || box.height > 0];
-            }''')
-            self.assertEqual(state, ["0", True])
-        finally:
-            page.close(); browser.close(); playwright.stop()
+        for motion in ("reduce", "no-preference"):
+            with self.subTest(motion=motion):
+                playwright, browser, page = self._open(motion)
+                try:
+                    state = page.evaluate('''async () => {
+                        const div = document.createElement('div');
+                        div.textContent = 'sample';
+                        document.body.append(div);
+                        await sketch.motion(div, 'close');
+                        const box = div.getBoundingClientRect();
+                        const invisible = [getComputedStyle(div).opacity, box.width > 0 || box.height > 0];
+                        div.hidden = true;
+                        const gone = div.getBoundingClientRect();
+                        return [invisible, div.checkVisibility(), gone.width === 0 && gone.height === 0];
+                    }''')
+                    self.assertEqual(state[0], ["0", True])
+                    self.assertFalse(state[1])
+                    self.assertTrue(state[2])
+                finally:
+                    page.close(); browser.close(); playwright.stop()
 
 
 class DayStripTest(unittest.TestCase):

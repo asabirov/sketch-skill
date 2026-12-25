@@ -400,10 +400,10 @@
     const duration = toMilliseconds(style.getPropertyValue(`--sketch-motion-${name}-duration`));
     const easing = style.getPropertyValue(`--sketch-motion-${name}-easing`).trim() || 'ease';
     element.sketchMotion?.cancel();
+    element.style.removeProperty('opacity');
+    element.style.removeProperty('translate');
+    element.style.removeProperty('transform');
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      element.style.removeProperty('opacity');
-      element.style.removeProperty('translate');
-      element.style.removeProperty('transform');
       if (exitMotions.has(name)) {
         const end = keyframes[keyframes.length - 1];
         Object.entries(end).forEach(([property, value]) => { element.style[property] = value; });
