@@ -2,9 +2,27 @@
 
 ## 0.42.0 — 2026-12-25
 
+### Added
+
+- The kit loads the Geist font, also in a sketch that you save as one file. ([#223](https://github.com/asabirov/sketch-skill/pull/223))
+- New kit parts: a tile, a secret, a notice, a tip, a picture choice card, a tight stack, a column that fills the screen below the bar, a main number and a number cell that aligns to the right. ([#223](https://github.com/asabirov/sketch-skill/pull/223))
+- Tabs, menu items, links, row cards, choice cards and drop zones now move a little when you press them, as buttons do. ([#223](https://github.com/asabirov/sketch-skill/pull/223))
+- A menu item with the keyboard focus now looks different from a menu item under the pointer. ([#223](https://github.com/asabirov/sketch-skill/pull/223))
+
 ### Changed
 
-- **Kit audit.** One rule now stands for each repeated value: the fills and strokes are named tokens, a pressed chip or icon button fills with the ink, and a hover keeps its wash off a disabled control. The kit adds a tile, a secret and a notice, a picture choice card, a tight stack, a column that fills the screen, a main number and a right-aligned `num` table cell. The drawer joins the overlays. A heading in a bar and the metric numbers in a dashboard use kit rules instead of inline sizes. The Geist font is embedded in a single-file sketch. New glyph and day-strip names sit under `sketch`, with the old names kept. ([issue](https://github.com/asabirov/sketch-skill/issues/221), [PR](https://github.com/asabirov/sketch-skill/pull/223))
+- The drawer now has the same drawn outline and stack level as the other overlays. ([#223](https://github.com/asabirov/sketch-skill/pull/223))
+- Headings, numbers, gaps and text margins in templates now come from the kit, not from sizes set by hand. ([#223](https://github.com/asabirov/sketch-skill/pull/223))
+- A field with an error has one look in each part of the kit. ([#223](https://github.com/asabirov/sketch-skill/pull/223))
+- The kit docs and the gallery now list each kit part, icon and variable. ([#223](https://github.com/asabirov/sketch-skill/pull/223))
+- The kit has new script names for the toast, the start and the glyphs. The old names still work. ([#223](https://github.com/asabirov/sketch-skill/pull/223))
+
+### Fixed
+
+- The words of a pressed soft chip and the icon of a pressed soft icon button are now easy to see. ([#223](https://github.com/asabirov/sketch-skill/pull/223))
+- A page that uses a glyph with no glyph table now still draws its frame, tabs and states. ([#223](https://github.com/asabirov/sketch-skill/pull/223))
+- A frame no longer shows an error when a page replaces its content. ([#223](https://github.com/asabirov/sketch-skill/pull/223))
+- A disabled control no longer changes when the pointer is on it, and each disabled control has the same look. ([#223](https://github.com/asabirov/sketch-skill/pull/223))
 
 ## 0.41.0 — 2026-12-24
 
