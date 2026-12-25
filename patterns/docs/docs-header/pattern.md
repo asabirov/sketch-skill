@@ -36,5 +36,5 @@ The header of a docs site in 2 rows. Row 1 has the name and the links that leave
 - Keep the version before the sections, because the version applies to each section.
 - Each section link opens its own page. So the sections are links in the form of tabs, and the sketch does not use `sketch-tabs`.
 - The search control is a button, because it opens the search and takes no text itself. Keep the key hint on it.
-- The sketch has 4 parts that the kit lacks: `sketch-nav-tabs`, `sketch-button quiet`, `sketch-button small` and `sketch-icon-button quiet`. It adds the glyphs `sun`, `book`, `flask`, `code` and `megaphone`.
+- The sketch has 4 parts that the kit lacks: `docs_nav_tabs`, `sketch-button quiet`, `sketch-button small` and `sketch-icon-button quiet`. It adds the glyphs `sun`, `book`, `flask`, `code` and `megaphone`.
 - The logo of the source, its name and its words are not in the sketch. The words, the names and the code are sample content.

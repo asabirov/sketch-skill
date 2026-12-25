@@ -37,5 +37,5 @@ The page of one API operation. It gives the address, the last requests, the para
 - Keep the name, the type and "required" of a field in one line. A developer scans the names first.
 - Put the field for a parameter in the row of that parameter. The value goes into the code example at once.
 - Keep the responses closed until the developer asks. A body can have 30 fields.
-- The sketch has 4 parts that the kit lacks: `sketch-split-button`, `sketch-icon-button quiet`, `sketch-dot` and `sketch-link`. It adds the glyph `key`. The method is the `sketch-badge` of the kit at a small size.
+- The sketch has 4 parts that the kit lacks: `aer_split_button`, `sketch-icon-button quiet`, `sketch-dot` and `sketch-link`. It adds the glyph `key`. The method is the `sketch-badge` of the kit at a small size.
 - The words, the names and the code are sample content.
