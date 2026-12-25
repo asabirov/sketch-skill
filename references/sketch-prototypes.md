@@ -17,7 +17,7 @@ Set up the sketch in this sequence from the project folder:
 
 After you add frames or icons by script, call `initSketch()`. Run step 3 again after each edit and after you copy an earlier sketch, so that the page holds the current kit.
 
-`assets/sketch-gallery.html` shows components below in use. Copy markup from it. Do not draw your own version of a component that the library has.
+`assets/sketch-gallery.html` shows a sample of the parts below in use: actions, choices, fields, facts, a reference level, the inbox row, tabs, the table and the overlays. For a part it does not show, copy the markup from the rule below or from a pattern that uses it.
 
 Kit modifier rules live in [assets/sketch.css](../assets/sketch.css).
 Use a modifier to keep a different form of a shared part.
@@ -29,8 +29,8 @@ The duplicate check excludes these pages in [tests/test_kit_parts.py](../tests/t
 | --- | --- | --- |
 | `sketch-button quiet` | `compact`, `expanded-wash` | Narrow padding, or a wash when expanded. |
 | `sketch-button small` | `small-icon` | A 14 px icon. |
-| `sketch-icon-button` | `round`, `muted-disabled`, `copy-feedback` | Round quiet buttons, muted disabled soft buttons, or copy feedback. |
-| `sketch-input-group` | `spaced`, `rounded`, `full-height`, `ellipsis`, `inset-error`, `disabled-frame` | Spacing, shape, field height, truncated text, inset error line, or disabled frame. |
+| `sketch-icon-button` | `round`, `copy-feedback` | Round quiet buttons, or copy feedback. |
+| `sketch-input-group` | `spaced`, `rounded`, `full-height`, `ellipsis`, `disabled-frame` | Spacing, shape, field height, truncated text, or disabled frame. |
 | `sketch-addon` | `prefix`, `plain`, `suffix`, `action`, `divided` | Prefix, plain prefix, suffix, action, or divided action. |
 | `sketch-link` | `inherit`, `start` | Inherited type, or alignment at the start. |
 | `sketch-row-card` | `wrap-title` | A title that wraps with its badge. |
@@ -41,16 +41,20 @@ The duplicate check excludes these pages in [tests/test_kit_parts.py](../tests/t
 
 Use these names:
 
-- Layout: `sketch-stack` puts children in a column, `sketch-row` puts them in a wrapping row, and `sketch-spacer` pushes the rest of a row to the end. `sketch-muted` is secondary text.
+- Layout: `sketch-stack` puts children in a column, with `tight` for a smaller gap, `sketch-row` puts them in a wrapping row, and `sketch-spacer` pushes the rest of a row to the end. `sketch-muted` is secondary text.
 - Region: `sketch-panel sketch-frame` draws an outline around a selected region.
+- Page: `sketch-shell` is the app frame, with a `sketch-bar` header and a `sketch-nav` of links. On a phone the nav is a bottom tab bar; with `sketch-rail` it is an icon rail from 600 px. `sketch-main` centres a wide column, `sketch-narrow` a narrow one, and `sketch-grid` lays blocks out in 1, 2 then 4 columns with `--phone`, `--tablet` and `--wide`. `sketch-span` spans a grid block across the columns. `sketch-board` scrolls its columns sideways, such as a board of tickets.
 - Ground and accent: `sketch-ground` fills one side of a split area, such as the document side. `sketch-accent` fills the block that needs a decision. Each fill is the ink thinned on the page, and the accent differs more from the page than the ground.
-- Actions: `sketch-button`, with `secondary` for an outlined button, `soft` for a wash and no line, `quiet` for no wash until the pointer is on it, `pill` for round ends, and `small` for a compact button. `sketch-icon-button` with an `aria-label` is a 44px button that holds only an icon, with `soft` for a wash and `quiet` for no outline.
-- Icons: `<i data-icon="name"></i>` becomes a line icon. The names are close, plus, minus, check, chevron-down, chevron-up, chevron-left, chevron-right, arrow-left, arrow-right, search, menu, more, edit, trash, sliders, settings, comment, user, home, bell, calendar, copy, link, upload, download, eye, filter, external, info, warning, image, send, smile and box. Use `smile` for a reaction and `box` for an order or a parcel. In a line of words, an icon sits on the middle of the words.
+- Actions: `sketch-button`, with `secondary` for an outlined button, `soft` for a wash and no line, `quiet` for no wash until the pointer is on it, `pill` for round ends, and `small` for a compact button. `sketch-icon-button` with an `aria-label` is a 44px button that holds only an icon, with `soft` for a wash and `quiet` for a pressed icon that fills.
+- Icons: `<i data-icon="name"></i>` becomes a line icon. The names are close, plus, minus, check, chevron-down, chevron-up, chevron-left, chevron-right, arrow-left, arrow-right, search, menu, more, edit, trash, archive, sliders, settings, comment, user, home, bell, inbox, calendar, copy, link, upload, download, eye, filter, external, info, warning, image, send, smile and box. Use `smile` for a reaction and `box` for an order or a parcel. In a line of words, an icon sits on the middle of the words.
+- Glyphs: a pattern that needs more icons sets `window.sketch.glyphs` before the kit loads; `<i data-glyph="name"></i>` becomes that icon. The old name `window.sketchGlyphs` still works.
 - Fields: `<label class="sketch-field">Name <input class="sketch-input"></label>`. The same class goes on a `select` and a `textarea`. For a choice from a list, use `<select class="sketch-input">` and do not draw your own dropdown. A `select` or a `button` with the class `sketch-input` is at most 320px wide. A text field fills the line. Its open list is drawn as a `sketch-menu`. Where the browser supports `appearance: base-select`, `sketch.css` draws the list. In every other browser, `sketch.js` opens a `sketch-menu` listbox of the options. For an error, add `aria-invalid="true"` to the input and a `sketch-error` text that starts with "Error:". Add `code` to a one-time-code field and `quiet` to a borderless select that sits on a chart. A `sketch-input-group` frames one field with a `sketch-addon` span before it or after it. Add `pill` for round ends and `stack` for a column of full lines below 600 px.
 - Choices: `sketch-choice` for a checkbox or a radio, `sketch-switch` for a checkbox with `role="switch"`, `sketch-segmented` for a radio group with `light` for quiet words and `soft` for a wash, and `sketch-chip` for a button with `aria-pressed` and `soft` for a wash.
 - Status: `sketch-badge` is an outlined word, and `sketch-badge strong` is a filled word. Add `soft` for a badge in a wash, and `method` for the short method word of an API reference.
+- Steps: `sketch-dots` is a row of step dots, with `on` for the current one. `sketch-steps` is a numbered list of steps, with `aria-current` on the current one.
+- Bars: `sketch-bars` is a small bar chart; each `i` gets its value as `--v`.
 - Tabs: `sketch-tabs` holds buttons with `role="tab"` and `aria-controls`. The script shows the selected panel and moves with the arrow keys.
-- Table: `<div class="sketch-table-box"><table class="sketch-table">`. The box scrolls the table sideways on a narrow screen.
+- Table: `<div class="sketch-table-box"><table class="sketch-table">`. The box scrolls the table sideways on a narrow screen. Add `num` to a `th` or a `td` to right-align a number.
   Cells share their first text baseline, including phone rows, so links and buttons align by their text.
   Name groups with a direct avatar or icon share that baseline. Controls keep their contents centred.
   See the `.sketch-table td` and phone `.sketch-table tr` rules in [assets/sketch.css](../assets/sketch.css).
@@ -70,19 +74,24 @@ Use these names:
 - Theme: no class and no button. The library styles the dark theme from `html[data-theme="dark"]` (`assets/sketch.css`). When `<html>` has no `data-theme` at load, `assets/sketch.js` sets it from `?theme=light` or `?theme=dark` in the address. If the address has no such value, the script follows the system theme. The script never changes a value that the page or the address set.
 - Link: `sketch-link` is a link in a line of text or below a field, on an `a` or a `button`, with an optional glyph after its words.
 - Hint: `sketch-tooltip` is one short line in a filled label above its control. Put it in a `sketch-tooltip-anchor`; it shows on the pointer and on the focus. Add `below` to put it under, `start` or `end` to pin an edge.
+- Coachmark tip: `sketch-tip-note` is a filled note that points at one new control until the person closes it. Put it in a `sketch-tip-anchor`.
+- Notice: `sketch-notice` is one line of news with a glyph, a link and a close button.
 - Loading: `sketch-skeleton` is a grey bar in place of a value that is not there yet. Add `wide` for a full line.
 - Mark: `sketch-disc` is a small round mark before a word, such as a status. `sketch-dot` is a small dot for a notification; add `hollow` to keep only its rim.
 - Count: `sketch-count` is the count in a tab or a menu item, on a pale ground. `sketch-counter` is a count in plain text.
+- Secret: `sketch-secret` shows dots in the place of a secret value, such as a setup key or a backup code.
 - Media: `sketch-media` is a frame with a `sketch-media-button` play button over its corner.
 - Card row: `sketch-row-card` is a whole row that acts on one item, as an `a` or a `button`.
+- Tile: `sketch-tile` is a button as a tile with a glyph, a name and an optional line. The state word stands in its top corner.
 - Drawer: `sketch-drawer` is a panel that floats over the right side of the page, with `sketch-drawer-head`, `sketch-drawer-body` and `sketch-drawer-foot`. Add `open` to show it.
 - Combobox: `sketch-combobox` is a field that opens a `sketch-combobox-list` of values, with a search field above the values.
-- Choice card: `sketch-choice-card` is one card among a few choices. Its label covers the card, and the input is native.
+- Choice card: `sketch-choice-card` is one card among a few choices. Its label covers the card, and the input is native. Add `picture` for a picture above the name and the input.
 - Drop zone: `sketch-dropzone` is a zone that accepts a file.
 - Drag handle: `sketch-grip` is a drag handle for a list.
 - Browser frame: `sketch-browser` is a browser window drawn for a screenshot.
 - Info mark: `sketch-info-button` is a small round info mark that shows a tooltip.
 - Nav trigger: `sketch-nav-trigger` is a trigger that opens a nav list below it.
+- Owner: `sketch-owner` is the muted owner line under the title of a system dialog.
 
 Overlays fill their outline with the page, so the page under them does not show through:
 
@@ -111,6 +120,9 @@ The stylesheet defines these variables:
 - `--sketch-muted`, which is the ink thinned
 - `--sketch-wash`, which is the ink at a tenth, for a hover
 - `--sketch-stroke`
+- `--sketch-space`, which is the gap of a tight stack
+- `--sketch-dialog-room`, which is the dialog width that fits the screen
+- `--sketch-drawer-top`, which is the top of a drawer
 - `--sketch-wobble`
 
 Draw all of your own elements, such as charts, rules, markers and icons, with these variables and nothing else.

@@ -33,7 +33,7 @@ One wide photo card holds a tag, a quote, a name and a role. One line for each s
 
 - Keep one story in view. The lines show how many stories there are and which one is shown.
 - Each line is 72 px wide in the sketch, and its target is 44 px tall.
-- The sketch has one part that the kit lacks: `sketch-step-lines`.
+- The sketch has one part that the kit lacks: `csc_step_lines`.
 - The words, the names and the numbers are sample content. The pictures and the logos of the source are not in the sketch.
 
 ## Variations
@@ -72,5 +72,5 @@ Related: `marketing/customer-story-carousel` is the same carousel with a large p
 
 - Make the first sentence the claim. The reader who reads only the bold words gets the point.
 - Keep a quote to 4 lines on a wide screen.
-- The sketch has one part that the kit lacks: `sketch-step-lines`.
+- The sketch has one part that the kit lacks: `csc_step_lines`.
 - The words, the names and the numbers are sample content. The pictures and the logos of the source are not in the sketch.

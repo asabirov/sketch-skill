@@ -33,6 +33,6 @@ Patterns: layouts/app-frame; navigation/product-switcher
 - Form `tip-open`: use it for a new control that the person only has to notice.
 - Form `tip-with-link`: use it when the new part has its own page or its own panel, so the tip can open it.
 - The side navigation, the top bar and the page are plain boxes. `layouts/app-frame` draws them.
-- Local components: `sketch-tip` is the filled tip with its line and dot. `sketch-segmented soft` is the switcher on a pale track. `sketch-dot` is the small dot on a toggle button of the switcher.
+- Local components: `sketch-tip-note` is the filled tip with its line and dot. `sketch-segmented soft` is the switcher on a pale track. `sketch-dot` is the small dot on a toggle button of the switcher.
 - Drawn by the agent: the `dismissed` state and the narrow layout, because the capture has neither.
 - Parts of the source that the sketch leaves out: the text of the source's tips.
