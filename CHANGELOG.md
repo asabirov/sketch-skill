@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.42.0 — 2026-12-25
+
+### Changed
+
+- **Kit audit.** One rule now stands for each repeated value: the fills and strokes are named tokens, a pressed chip or icon button fills with the ink, and a hover keeps its wash off a disabled control. The kit adds a tile, a secret and a notice, a picture choice card, a tight stack, a column that fills the screen, a main number and a right-aligned `num` table cell. The drawer joins the overlays. A heading in a bar and the metric numbers in a dashboard use kit rules instead of inline sizes. The Geist font is embedded in a single-file sketch. New glyph and day-strip names sit under `sketch`, with the old names kept. ([issue](https://github.com/asabirov/sketch-skill/issues/221), [PR](https://github.com/asabirov/sketch-skill/pull/223))
+
 ## 0.41.0 — 2026-12-24
 
 ### Changed

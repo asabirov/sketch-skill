@@ -34,4 +34,4 @@ Related: `data/new-item` moves money one time, in its variation form. `data/filt
 - Generate rule stays off until a rule is chosen or the field has text. The button says what it makes.
 - The custom rule is a quiet button in the same line as the toggle buttons. It is a way out of the list, so it has less weight than the list.
 - The counter is one short line, such as 75/1000 characters. It needs no sentence.
-- New components in this sketch: `sketch-toggle`, `sketch-button quiet` and `sketch-counter`. New glyphs: `distribute`, `redirect`, `recurring`, `scale` and `sparkle`.
+- New components in this sketch: `tr_toggle`, `sketch-button quiet` and `sketch-counter`. New glyphs: `distribute`, `redirect`, `recurring`, `scale` and `sparkle`.

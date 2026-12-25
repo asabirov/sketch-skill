@@ -44,10 +44,11 @@
     if (target.matches('dialog.sketch-dialog')) placeDialog(target);
     const w = target.clientWidth, h = target.clientHeight;
     const svg = target.querySelector(':scope > .sketch-outline');
+    if (!svg) return;
     svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
     svg.firstChild.setAttribute('d', `M7 3 Q${w*.18} -.5 ${w*.38} 2.5 T${w*.7} 2 Q${w*.9} .5 ${w-7} 3 Q${w-1} 1 ${w-2} 8 Q${w+1} ${h*.45} ${w-2} ${h-8} Q${w} ${h-2} ${w-8} ${h-2} Q${w*.7} ${h+1} ${w*.5} ${h-2} T7 ${h-2} Q1 ${h-1} 2 ${h-8} Q-1 ${h*.6} 2 9 Q1 2 7 3`);
   }));
-  const outlined = '.sketch-frame, .sketch-popover, .sketch-menu, .sketch-dialog, .sketch-toast';
+  const outlined = '.sketch-frame, .sketch-popover, .sketch-menu, .sketch-dialog, .sketch-toast, .sketch-drawer';
   const outline = frame => {
     if (frame.querySelector(':scope > .sketch-outline')) return;
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -89,12 +90,17 @@
   };
   /* A pattern that needs more icons sets window.sketchGlyphs before the kit loads. <i data-glyph="name"></i> becomes the svg. */
   const drawGlyph = slot => {
+    const name = slot.dataset.glyph;
+    if (!window.sketchGlyphs || !window.sketchGlyphs[name]) {
+      console.warn(`sketch: no glyph named "${name}"`);
+      return;
+    }
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('class', 'sketch-icon');
     svg.setAttribute('viewBox', '0 0 24 24');
     svg.setAttribute('aria-hidden', 'true');
     const path = document.createElementNS(svg.namespaceURI, 'path');
-    path.setAttribute('d', window.sketchGlyphs[slot.dataset.glyph]);
+    path.setAttribute('d', window.sketchGlyphs[name]);
     svg.append(path);
     slot.replaceWith(svg);
   };
@@ -392,6 +398,9 @@
     return parseFloat(text) || 0;
   };
   window.sketch = window.sketch || {};
+  window.sketch.glyphs = window.sketch.glyphs || window.sketchGlyphs || (window.sketchGlyphs = {});
+  window.sketchGlyphs = window.sketch.glyphs;
+  window.sketch.toast = window.sketchToast;
   window.sketch.motion = (element, name) => {
     const keyframes = motions[name];
     if (!keyframes) return Promise.reject(new Error(`No sketch motion named "${name}"`));
@@ -413,10 +422,11 @@
     return element.sketchMotion.finished;
   };
 
-  window.sketch.dayStrip = (root, { days, onChange }) => {
+  window.sketch.dayStrip = (root, { days, onChange, words = {} }) => {
+    const word = { all: 'All days', group: 'Actions on each day', action: 'action', actions: 'actions', none: 'no actions', showAll: 'Show all days.', ...words };
     document.documentElement.classList.add('sketch-day-strip-page');
     root.classList.add('sketch-day-strip');
-    root.innerHTML = '<div class="sketch-day-strip-controls"><button type="button" class="sketch-chip soft" data-clear><span>All days</span><i data-icon="close"></i></button></div><div class="sketch-day-strip-scroll"><div class="sketch-day-strip-days" role="group" aria-label="Actions on each day"></div><div class="sketch-day-strip-months" aria-hidden="true"></div></div>';
+    root.innerHTML = `<div class="sketch-day-strip-controls"><button type="button" class="sketch-chip soft" data-clear><span>${word.all}</span><i data-icon="close"></i></button></div><div class="sketch-day-strip-scroll"><div class="sketch-day-strip-days" role="group" aria-label="${word.group}"></div><div class="sketch-day-strip-months" aria-hidden="true"></div></div>`;
     const scroll = root.querySelector('.sketch-day-strip-scroll');
     const strip = root.querySelector('[role="group"]');
     const months = root.querySelector('.sketch-day-strip-months');
@@ -429,7 +439,7 @@
     const buttons = days.map((day, at) => {
       const button = Object.assign(document.createElement('button'), { type: 'button', className: 'sketch-day-strip-day' });
       button.dataset.day = day.date;
-      button.setAttribute('aria-label', `${label(at)}, ${day.count ? `${day.count} ${day.count === 1 ? 'action' : 'actions'}` : 'no actions'}`);
+      button.setAttribute('aria-label', `${label(at)}, ${day.count ? `${day.count} ${day.count === 1 ? word.action : word.actions}` : word.none}`);
       button.title = button.getAttribute('aria-label');
       const figure = document.createElement('i');
       figure.className = day.count ? 'sketch-day-strip-bar' : 'sketch-dot hollow';
@@ -466,9 +476,9 @@
         button.toggleAttribute('data-last', inside && at === to);
         button.tabIndex = at === focus ? 0 : -1;
       });
-      chip.firstElementChild.textContent = from === null ? 'All days' : from === to ? short(from) : `${short(from)} – ${short(to)}`;
+      chip.firstElementChild.textContent = from === null ? word.all : from === to ? short(from) : `${short(from)} – ${short(to)}`;
       chip.querySelector('.sketch-icon').toggleAttribute('hidden', from === null);
-      chip.setAttribute('aria-label', from === null ? 'All days' : `${chip.firstElementChild.textContent}. Show all days.`);
+      chip.setAttribute('aria-label', from === null ? word.all : `${chip.firstElementChild.textContent}. ${word.showAll}`);
     };
     const notify = () => onChange?.({ from: days[from]?.date ?? null, to: days[to]?.date ?? null, focus: days[focus]?.date });
     const pick = (at, extend) => {
@@ -573,7 +583,7 @@
           const count = days[at].count, figure = button.firstElementChild;
           figure.className = count ? 'sketch-day-strip-bar' : 'sketch-dot hollow';
           figure.style.height = count ? `${count / peak * 56}px` : '';
-          button.setAttribute('aria-label', `${label(at)}, ${count ? `${count} ${count === 1 ? 'action' : 'actions'}` : 'no actions'}`);
+          button.setAttribute('aria-label', `${label(at)}, ${count ? `${count} ${count === 1 ? word.action : word.actions}` : word.none}`);
           button.title = button.getAttribute('aria-label');
         });
       }
@@ -628,5 +638,6 @@
     applyTheme();
     showState();
   };
+  window.sketch.init = window.initSketch;
   window.initSketch();
 })();

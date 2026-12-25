@@ -169,7 +169,7 @@ class KitMotionTest(unittest.TestCase):
                                     getComputedStyle(card).transitionDuration,
                                     getComputedStyle(card.querySelector('small')).transitionDuration];
                             }''')
-                            expected = ["none", "0s", "0s"] if motion == "reduce" else ["run_line", "0.1s, 0.1s", "0.1s"]
+                            expected = ["none", "0s", "0s"] if motion == "reduce" else ["sketch-run-line", "0.1s, 0.1s", "0.1s"]
                             self.assertEqual(state, expected)
                             page.close()
             finally:
@@ -205,6 +205,126 @@ class KitMotionTest(unittest.TestCase):
                             value = page.locator(selector).first.evaluate("(e, property) => getComputedStyle(e)[property]", property_)
                             self.assertEqual(value, expected)
                             page.close()
+            finally:
+                browser.close()
+
+
+class KitPressedAndGuardTest(unittest.TestCase):
+    def test_pressed_soft_controls_fill(self):
+        if sync_playwright is None:
+            if os.environ.get("REQUIRE_BROWSER_TESTS") == "1":
+                self.fail("Playwright is required")
+            self.skipTest("Playwright is not installed")
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch()
+            try:
+                page = browser.new_page(viewport={"width": 390, "height": 844}, reduced_motion="reduce", timezone_id="UTC")
+                page.add_init_script(GEIST_FONT_FACE)
+                page.goto((ROOT / "templates/settings/toggles/sketch.html").as_uri())
+                wait_for_geist(page)
+                result = page.evaluate('''() => {
+                    const resolve = name => {
+                        const probe = document.createElement('div');
+                        probe.style.backgroundColor = name;
+                        document.body.append(probe);
+                        const value = getComputedStyle(probe).backgroundColor;
+                        probe.remove();
+                        return value;
+                    };
+                    const chip = document.createElement('button');
+                    chip.type = 'button';
+                    chip.className = 'sketch-chip soft';
+                    chip.setAttribute('aria-pressed', 'false');
+                    const icon = document.createElement('button');
+                    icon.type = 'button';
+                    icon.className = 'sketch-icon-button soft';
+                    icon.setAttribute('aria-pressed', 'false');
+                    icon.setAttribute('aria-label', 'Pick');
+                    icon.innerHTML = '<i data-icon="check"></i>';
+                    document.body.append(chip, icon);
+                    window.sketch.init();
+                    const before = { chip: getComputedStyle(chip).backgroundColor, icon: getComputedStyle(icon).backgroundColor };
+                    chip.setAttribute('aria-pressed', 'true');
+                    icon.setAttribute('aria-pressed', 'true');
+                    return {
+                        before,
+                        chip: getComputedStyle(chip).backgroundColor,
+                        chipColor: getComputedStyle(chip).color,
+                        icon: getComputedStyle(icon).backgroundColor,
+                        ink: resolve('var(--sketch-ink)'),
+                        page: resolve('var(--sketch-page)'),
+                        pressed: resolve('var(--sketch-fill-pressed)'),
+                    };
+                }''')
+                self.assertEqual(result["chip"], result["ink"])
+                self.assertEqual(result["chipColor"], result["page"])
+                self.assertEqual(result["icon"], result["pressed"])
+                self.assertNotEqual(result["before"]["chip"], result["chip"])
+                self.assertNotEqual(result["before"]["icon"], result["icon"])
+                page.close()
+            finally:
+                browser.close()
+
+    def test_missing_glyph_warns_and_is_left_alone(self):
+        if sync_playwright is None:
+            if os.environ.get("REQUIRE_BROWSER_TESTS") == "1":
+                self.fail("Playwright is required")
+            self.skipTest("Playwright is not installed")
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch()
+            try:
+                page = browser.new_page(viewport={"width": 390, "height": 844}, reduced_motion="reduce", timezone_id="UTC")
+                page.add_init_script(GEIST_FONT_FACE)
+                warnings = []
+                def collect(message):
+                    if message.type == "warning":
+                        warnings.append(message.text)
+                page.on("console", collect)
+                page.goto((ROOT / "templates/settings/toggles/sketch.html").as_uri())
+                wait_for_geist(page)
+                kept = page.evaluate('''() => {
+                    const slot = document.createElement('i');
+                    slot.dataset.glyph = 'no-such-glyph';
+                    document.body.append(slot);
+                    window.sketch.init();
+                    return document.body.contains(slot) && slot.matches('i');
+                }''')
+                self.assertTrue(kept)
+                self.assertTrue(any('no glyph named "no-such-glyph"' in warning for warning in warnings))
+                page.close()
+            finally:
+                browser.close()
+
+    def test_outline_observer_skips_a_frame_without_an_outline(self):
+        if sync_playwright is None:
+            if os.environ.get("REQUIRE_BROWSER_TESTS") == "1":
+                self.fail("Playwright is required")
+            self.skipTest("Playwright is not installed")
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch()
+            try:
+                page = browser.new_page(viewport={"width": 390, "height": 844}, reduced_motion="reduce", timezone_id="UTC")
+                page.add_init_script(GEIST_FONT_FACE)
+                errors = []
+                page.on("pageerror", lambda error: errors.append(str(error)))
+                page.goto((ROOT / "templates/settings/toggles/sketch.html").as_uri())
+                wait_for_geist(page)
+                removed = page.evaluate('''() => {
+                    const frame = document.createElement('div');
+                    frame.className = 'sketch-frame';
+                    frame.style.width = '100px';
+                    frame.style.height = '60px';
+                    document.body.append(frame);
+                    window.sketch.init();
+                    frame.querySelector('.sketch-outline').remove();
+                    frame.style.width = '160px';
+                    frame.style.height = '90px';
+                    return frame.querySelector('.sketch-outline') === null;
+                }''')
+                page.wait_for_timeout(200)
+                self.assertTrue(removed)
+                self.assertEqual(errors, [])
+                page.close()
             finally:
                 browser.close()
 

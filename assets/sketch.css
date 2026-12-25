@@ -3,14 +3,19 @@
    page, so a drawn frame sits on the page rather than around a card of some other colour. A
    browser paints its own colours into a native control, a link and an autofilled field, so each
    is taken back below. */
+@font-face { font-family: Geist; font-weight: 100 900; font-style: normal; font-display: block; src: url("fonts/Geist-Variable.woff2") format("woff2"); }
 [data-sketch] {
   color-scheme: light;
   --sketch-page: #fbfbf8; --sketch-ink: #1b1b19;
   --sketch-muted: color-mix(in srgb, var(--sketch-ink) 68%, transparent);
   --sketch-wash: color-mix(in srgb, var(--sketch-ink) 10%, transparent);
+  --sketch-fill-pressed: color-mix(in srgb, var(--sketch-ink) 18%, transparent);
+  --sketch-fill-hover: color-mix(in srgb, var(--sketch-ink) 84%, transparent);
   --sketch-stroke: 1.7px; --sketch-space: 8px;
   /* A drawn box: four unequal corner radii, so no edge looks machine-made. */
   --sketch-wobble: 18px 5px 14px 7px / 6px 16px 5px 17px;
+  --sketch-radius-pill: 22px 20px 23px 19px / 20px 23px 19px 22px;
+  --sketch-radius-field: 6px 16px 5px 15px / 15px 5px 17px 6px;
   --sketch-dialog-room: min(max(312px, 100vw - 64px), 100vw - 32px);
   /* The seven named motions, one per job, taken from the measured transitions. */
   --sketch-motion-open-duration: 120ms; --sketch-motion-open-easing: cubic-bezier(0.23, 1, 0.32, 1);
@@ -79,14 +84,14 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 }
 /* Filled in solid with the same marker, or left as the outline alone. */
 [data-sketch] .sketch-button.secondary { background: none; color: var(--sketch-ink); }
-[data-sketch] .sketch-button:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 84%, transparent); }
+[data-sketch] .sketch-button:hover:not(:disabled) { background: var(--sketch-fill-hover); }
 [data-sketch] .sketch-button.secondary:hover:not(:disabled) { background: var(--sketch-wash); }
 [data-sketch] .sketch-button:active:not(:disabled) { transform: translateY(1px); }
 [data-sketch] .sketch-button:disabled { opacity: .4; cursor: not-allowed; }
 [data-sketch] .sketch-input {
   min-height: 44px; width: 100%; padding: 10px 12px; background: none;
   border: var(--sketch-stroke) solid var(--sketch-ink);
-  border-radius: 6px 16px 5px 15px / 15px 5px 17px 6px;
+  border-radius: var(--sketch-radius-field);
 }
 /* A choice of a few short values does not need the full line. */
 [data-sketch] :is(select, button).sketch-input { max-width: 320px; }
@@ -109,16 +114,18 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 
 /* Layout: the spacing every sketch would otherwise write by hand. */
 [data-sketch] .sketch-stack { display: grid; gap: 16px; align-content: start; }
+[data-sketch] .sketch-stack.tight { gap: var(--sketch-space); }
+[data-sketch] :is(.sketch-stack.fill, .sketch-narrow.fill) { min-height: calc(100dvh - 62px); }
 [data-sketch] .sketch-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 [data-sketch] .sketch-spacer { flex: 1; }
 [data-sketch] .sketch-muted { color: var(--sketch-muted); }
 
 /* An overlay covers what lies under it, so the page fills its drawn outline. The fill follows the
    wobble: a rectangular background or a box shadow shows its corners outside the line. */
-[data-sketch] :is(.sketch-popover, .sketch-menu, .sketch-dialog, .sketch-toast) {
+[data-sketch] :is(.sketch-popover, .sketch-menu, .sketch-dialog, .sketch-toast, .sketch-drawer) {
   position: fixed; z-index: 40; isolation: isolate; margin: 0; border: 0; background: none; color: inherit; overflow: visible;
 }
-[data-sketch] :is(.sketch-popover, .sketch-menu, .sketch-dialog, .sketch-toast) > .sketch-outline path { fill: var(--sketch-page); }
+[data-sketch] :is(.sketch-popover, .sketch-menu, .sketch-dialog, .sketch-toast, .sketch-drawer) > .sketch-outline path { fill: var(--sketch-page); }
 [data-sketch] [hidden] { display: none !important; }
 [data-sketch] .sketch-popover { width: max-content; max-width: min(360px, calc(100vw - 16px)); padding: 16px; display: grid; gap: 12px; }
 [data-sketch] .sketch-menu { min-width: 200px; max-width: calc(100vw - 16px); padding: 8px; display: grid; }
@@ -126,7 +133,8 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
   display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 8px 12px;
   background: none; border: 0; border-radius: var(--sketch-wobble); text-align: left; text-decoration: none; cursor: pointer;
 }
-[data-sketch] .sketch-menu-item:is(:hover, :focus-visible):not(:disabled) { background: var(--sketch-wash); outline: 0; }
+[data-sketch] .sketch-menu-item:hover:not(:disabled) { background: var(--sketch-wash); }
+[data-sketch] .sketch-menu-item:focus-visible { background: var(--sketch-wash); }
 /* A disabled row and a disabled group label take the muted ink, not opacity, so they keep 4.5:1 on the page. */
 [data-sketch] .sketch-menu-item:disabled { color: var(--sketch-muted); cursor: not-allowed; }
 [data-sketch] .sketch-menu-group-label { padding: 12px 12px 4px; font-weight: 600; }
@@ -152,8 +160,9 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 [data-sketch] .sketch-icon-button:hover:not(:disabled) { background: var(--sketch-wash); }
 /* A hover rule outranks a state rule, so each state that fills names its own hover (#155). */
 [data-sketch] .sketch-icon-button:is([aria-pressed="true"], [aria-expanded="true"]),
-[data-sketch] .sketch-icon-button:is([aria-pressed="true"], [aria-expanded="true"]):hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+[data-sketch] .sketch-icon-button:is([aria-pressed="true"], [aria-expanded="true"]):hover:not(:disabled) { background: var(--sketch-fill-pressed); }
 [data-sketch] :is(.sketch-icon-button, .sketch-chip, .sketch-segmented label):active { transform: translateY(1px); }
+[data-sketch] :is(.sketch-tabs [role="tab"], .sketch-menu-item, .sketch-nav a, .sketch-row-card, .sketch-link, .sketch-nav-trigger, .sketch-choice-card, .sketch-dropzone):active:not(:disabled) { transform: translateY(1px); }
 [data-sketch] :is(.sketch-icon-button, .sketch-chip):disabled { opacity: .4; cursor: not-allowed; }
 
 /* One of a few modes: native radios, so the arrow keys work. The chosen one is filled. */
@@ -192,7 +201,7 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 [data-sketch] .sketch-chip:hover:not(:disabled) { background: var(--sketch-wash); }
 [data-sketch] .sketch-chip[aria-pressed="true"] { background: var(--sketch-ink); color: var(--sketch-page); }
 /* Without this, a pressed chip on hover took the wash and kept the page as its words (#155). */
-[data-sketch] .sketch-chip[aria-pressed="true"]:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 84%, transparent); }
+[data-sketch] .sketch-chip[aria-pressed="true"]:hover:not(:disabled) { background: var(--sketch-fill-hover); }
 [data-sketch] .sketch-badge {
   display: inline-block; padding: 1px 8px; font-size: 13px; font-weight: 600; white-space: nowrap;
   border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 4px 9px 5px 8px / 8px 4px 9px 5px;
@@ -243,7 +252,7 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 [data-sketch] .sketch-tabs [role="tab"] {
   min-height: 44px; padding: 0 12px; background: none; border: 0; border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap;
 }
-[data-sketch] .sketch-tabs [role="tab"]:hover { background: var(--sketch-wash); }
+[data-sketch] .sketch-tabs [role="tab"]:hover:not(:disabled) { background: var(--sketch-wash); }
 [data-sketch] .sketch-tabs [role="tab"][aria-selected="true"] { border-bottom-color: var(--sketch-ink); font-weight: 600; }
 
 /* Records in a table. A wide table scrolls inside its own box, not the page. */
@@ -251,6 +260,7 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 [data-sketch] .sketch-table { width: 100%; border-collapse: collapse; }
 [data-sketch] .sketch-table th { text-align: left; font-weight: 600; color: var(--sketch-muted); padding: 8px 12px; border-bottom: var(--sketch-stroke) solid var(--sketch-ink); white-space: nowrap; }
 [data-sketch] .sketch-table td { vertical-align: baseline; padding: 10px 12px; border-bottom: 1px solid var(--sketch-wash); }
+[data-sketch] :is(.sketch-table th.num, .sketch-table td.num) { text-align: right; font-variant-numeric: tabular-nums; }
 [data-sketch] .sketch-table td > :not(button, a, .sketch-button, [role]):has(> .sketch-avatar, > .sketch-icon) { align-items: baseline; }
 [data-sketch] .sketch-table td > :not(button, a) > :is(.sketch-avatar, .sketch-icon) { align-self: center; }
 [data-sketch] .sketch-table .sketch-icon-button::before { content: "\200b"; grid-area: 1 / 1; }
@@ -267,19 +277,37 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
   background: linear-gradient(to top right, transparent calc(50% - 1px), var(--sketch-wash) 50%, transparent calc(50% + 1px)),
               linear-gradient(to bottom right, transparent calc(50% - 1px), var(--sketch-wash) 50%, transparent calc(50% + 1px));
 }
+/* A button as a tile with a glyph, a name and an optional line. The state word stands in the top corner, outside the flow. */
+[data-sketch] .sketch-tile { position: relative; display: grid; align-content: start; justify-items: start; gap: 6px; padding: 20px; border: var(--sketch-stroke) solid var(--sketch-muted); border-radius: var(--sketch-wobble); background: none; text-align: left; cursor: pointer; }
+[data-sketch] .sketch-tile:hover:not(:disabled) { border-color: var(--sketch-ink); background: var(--sketch-wash); }
+[data-sketch] .sketch-tile > .sketch-icon { width: 18px; height: 18px; margin-bottom: 6px; }
+[data-sketch] .sketch-tile > b { font-size: 16px; font-weight: 500; }
+[data-sketch] .sketch-tile > span { font-size: 13px; color: var(--sketch-muted); }
+[data-sketch] .sketch-tile > .sketch-badge { position: absolute; top: 16px; right: 16px; font-size: 12px; color: var(--sketch-ink); }
+/* Dots in the place of a secret value, such as a setup key or a backup code. It never holds a real value. */
+[data-sketch] .sketch-secret { display: inline-block; padding: 6px 12px; border-radius: var(--sketch-wobble); background: var(--sketch-wash); font-family: ui-monospace, monospace; letter-spacing: 2px; white-space: nowrap; }
+/* One line of news with a glyph, a link and a close button. */
+[data-sketch] .sketch-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 0 0 0 14px; border-radius: var(--sketch-wobble); font-size: 14px; }
+[data-sketch] .sketch-notice > p { margin: 0; padding: 8px 0; }
+[data-sketch] .sketch-notice > .sketch-link { margin-right: auto; white-space: nowrap; }
+[data-sketch] .sketch-notice > .sketch-icon-button { margin-left: auto; }
+[data-sketch] .sketch-notice > .sketch-icon { flex: none; width: 18px; height: 18px; }
+[data-sketch] .sketch-notice .sketch-link::after { content: "›"; }
 /* Page layouts for templates/<category>/<name>/sketch.html. Phone first, then a tablet step at 600 px and a desktop step at 1000 px.
    .sketch-phone-only, .sketch-from-tablet, .sketch-from-desktop and .sketch-until-desktop show an element only at those widths. */
-[data-sketch] :is(.sketch-main, .sketch-narrow, .sketch-stack) > :is(h1, h2, h3, p, fieldset) { margin: 0; }
+[data-sketch] :is(.sketch-main, .sketch-narrow, .sketch-stack, .sketch-row, .sketch-bar, .sketch-panel, .sketch-popover, .sketch-dialog) > :is(h1, h2, h3, p, fieldset),
+[data-sketch] .sketch-list li :is(h1, h2, h3, p, fieldset) { margin: 0; }
 [data-sketch] .sketch-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 16px; border-bottom: var(--sketch-stroke) solid var(--sketch-ink); }
+[data-sketch] .sketch-bar h1 { font-size: 14px; }
 [data-sketch] .sketch-nav { display: flex; gap: 4px; padding: 8px 16px; overflow-x: auto; }
 [data-sketch] :is(.sketch-nav, .sketch-bar, .sketch-list, .sketch-main, .sketch-narrow) a:not(.sketch-button), [data-sketch] .sketch-split > * > a:not(.sketch-button) { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-width: 44px; min-height: 44px; }
-[data-sketch] :is(.sketch-main, .sketch-narrow, .sketch-split > *) > a:not(.sketch-button) { justify-self: start; }
+[data-sketch] :is(.sketch-main, .sketch-narrow, .sketch-stack, .sketch-panel, .sketch-split > *) > a:not(.sketch-button) { justify-self: start; }
 [data-sketch] :is(.sketch-tabs [role="tab"], .sketch-switch, input[type="range"]) { min-width: 44px; min-height: 44px; } /* Every touch target is at least 44 px. */
 [data-sketch] .sketch-nav a { padding: 0 12px; white-space: nowrap; text-decoration: none; border-radius: var(--sketch-wobble); }
 [data-sketch] .sketch-nav a:hover { background: var(--sketch-wash); }
 [data-sketch] .sketch-nav a[aria-current] { font-weight: 600; background: var(--sketch-wash); }
 /* An app shell: a bottom tab bar on a phone, an icon rail from 600 px with .sketch-rail, a side nav from 1000 px. */
-[data-sketch] .sketch-shell { display: grid; grid-template: auto 1fr auto / minmax(0, 1fr); min-height: 100vh; }
+[data-sketch] .sketch-shell { display: grid; grid-template: auto 1fr auto / minmax(0, 1fr); min-height: 100dvh; }
 [data-sketch] .sketch-shell > .sketch-bar { grid-column: 1 / -1; }
 [data-sketch] .sketch-shell > .sketch-nav { order: 1; position: sticky; bottom: 0; z-index: 1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 4px; background: var(--sketch-page); border-top: var(--sketch-stroke) solid var(--sketch-ink); }
 [data-sketch] .sketch-shell > .sketch-nav a { flex-direction: column; gap: 2px; padding: 4px; font-size: 12px; }
@@ -308,7 +336,7 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 [data-sketch] .sketch-list > li.sketch-conversation:has(a:focus-visible) { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 2px; }
 [data-sketch] .sketch-list > li.sketch-conversation:hover { background: var(--sketch-wash); }
 [data-sketch] .sketch-list > li.sketch-conversation:has([aria-current]) { background: var(--sketch-ink); color: var(--sketch-page); }
-[data-sketch] .sketch-list > li.sketch-conversation:has([aria-current]):hover { background: color-mix(in srgb, var(--sketch-ink) 84%, transparent); }
+[data-sketch] .sketch-list > li.sketch-conversation:has([aria-current]):hover { background: var(--sketch-fill-hover); }
 [data-sketch] .sketch-list > li.sketch-conversation:has([aria-current]) > div:last-child, [data-sketch] .sketch-list > li.sketch-conversation:has([aria-current]) .sketch-muted { color: color-mix(in srgb, var(--sketch-page) 72%, transparent); }
 [data-sketch] .sketch-list > li.sketch-conversation:has([aria-current]) .sketch-badge.strong { background: var(--sketch-page); color: var(--sketch-ink); border-color: var(--sketch-page); }
 [data-sketch] fieldset { border: 0; padding: 0; margin: 0; } [data-sketch] legend { padding: 0; } [data-sketch] fieldset > .sketch-choice { margin: 0 -12px; }
@@ -422,6 +450,9 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 [data-sketch] .sketch-summary dd > b { font-size: 18px; font-variant-numeric: tabular-nums; }
 [data-sketch] .sketch-summary > div:first-child dd > b { font-size: 30px; line-height: 1.2; }
 [data-sketch] .sketch-summary dd > span { display: block; font-size: 12px; }
+/* A main metric number in a dashboard, with its smaller numbers: <b class="sketch-main-number"> and <b class="sketch-number">. */
+[data-sketch] .sketch-main-number { font-size: 36px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+[data-sketch] .sketch-number { font-size: 24px; line-height: 1.2; font-variant-numeric: tabular-nums; }
 /* A bar of two parts: <i class="second"> is the upper part, in a thinned ink, with a gap of page below it. */
 [data-sketch] :is(.sketch-plot > div, .sketch-key) i.second { background: color-mix(in srgb, var(--sketch-ink) 55%, var(--sketch-page)); }
 [data-sketch] .sketch-plot > div > i.second { box-shadow: inset 0 -2px var(--sketch-page); }
@@ -508,10 +539,10 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
   [data-sketch] .sketch-rail { grid-template: auto 1fr / 88px minmax(0, 1fr); }
   [data-sketch] .sketch-rail > .sketch-nav { order: 0; position: static; grid-auto-flow: row; align-content: start; padding: 16px 8px; border-top: 0; border-right: var(--sketch-stroke) solid var(--sketch-ink); }
   [data-sketch] .sketch-grid { grid-template-columns: repeat(var(--tablet, 2), minmax(0, 1fr)); }
-  [data-sketch] .sketch-split { grid-template-columns: var(--pane, 260px) minmax(0, 1fr); min-height: calc(100vh - 62px); align-content: stretch; }
+  [data-sketch] .sketch-split { grid-template-columns: var(--pane, 260px) minmax(0, 1fr); min-height: calc(100dvh - 62px); align-content: stretch; }
   [data-sketch] .sketch-split > :not(:last-child) { border-right: var(--sketch-stroke) solid var(--sketch-ink); }
   /* With "panes", the split fills the screen below the bar, each column scrolls on its own, and a column's last form stays at its foot. */
-  [data-sketch] .sketch-shell:has(> .sketch-split.panes) { height: 100vh; } [data-sketch] .sketch-split.panes { grid-template-rows: minmax(0, 1fr); min-height: 0; }
+  [data-sketch] .sketch-shell:has(> .sketch-split.panes) { height: 100dvh; } [data-sketch] .sketch-split.panes { grid-template-rows: minmax(0, 1fr); min-height: 0; }
   [data-sketch] .sketch-split.panes { grid-template-columns: var(--split, var(--pane, 260px) minmax(0, 1fr)); }
   [data-sketch] .sketch-split.panes > * { min-height: 0; overflow-y: auto; }
   [data-sketch] .sketch-split.panes > * > form:last-child { position: sticky; bottom: 0; padding-block: 8px; background: var(--sketch-page); }
@@ -549,20 +580,20 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 
 /* A button with a wash, no fill, round ends or a small size. */
 [data-sketch] .sketch-button.soft { background: var(--sketch-wash); color: var(--sketch-ink); border-color: transparent; }
-[data-sketch] .sketch-button.soft:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+[data-sketch] .sketch-button.soft:hover:not(:disabled) { background: var(--sketch-fill-pressed); }
 [data-sketch] .sketch-button.quiet { background: none; border-color: transparent; color: var(--sketch-ink); }
 [data-sketch] .sketch-button.quiet:hover:not(:disabled) { background: var(--sketch-wash); }
-[data-sketch] .sketch-button.pill { border-radius: 22px 20px 23px 19px / 20px 23px 19px 22px; }
-[data-sketch] .sketch-button.small { position: relative; min-height: 32px; padding: 4px 12px; font-size: 14px; }
+[data-sketch] .sketch-button.pill { border-radius: var(--sketch-radius-pill); }
+[data-sketch] .sketch-button.small { position: relative; min-height: 32px; padding: 4px 12px; }
 [data-sketch] .sketch-button.small::after { content: ""; position: absolute; inset: -6px 0; }
 
-/* An icon button with a wash or no outline. */
+/* An icon button with a wash, or a pressed icon that fills. */
 [data-sketch] .sketch-icon-button.soft { position: relative; width: 32px; height: 32px; min-width: 0; min-height: 0; border-radius: 50%; background: var(--sketch-wash); }
 [data-sketch] .sketch-icon-button.soft::after { content: ""; position: absolute; inset: -6px; }
-[data-sketch] .sketch-icon-button.soft:hover:not(:disabled) { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+[data-sketch] .sketch-icon-button.soft:hover:not(:disabled) { background: var(--sketch-fill-pressed); }
 [data-sketch] .sketch-icon-button.soft .sketch-icon { width: 16px; height: 16px; }
-[data-sketch] .sketch-icon-button.quiet { border-color: transparent; }
-[data-sketch] .sketch-icon-button.quiet:hover { background: var(--sketch-wash); }
+[data-sketch] .sketch-icon-button.soft:is([aria-pressed="true"], [aria-expanded="true"]),
+[data-sketch] .sketch-icon-button.soft:is([aria-pressed="true"], [aria-expanded="true"]):hover:not(:disabled) { background: var(--sketch-fill-pressed); }
 [data-sketch] .sketch-icon-button.quiet[aria-pressed="true"] .sketch-icon { fill: currentColor; }
 
 /* A badge on a wash, or the short method word of an API reference. */
@@ -571,19 +602,20 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 
 /* A one-time-code field or a borderless input. */
 [data-sketch] .sketch-input.code { width: 244px; max-width: 100%; height: 58px; padding: 0 14px; font-size: 30px; font-weight: 300; letter-spacing: 7px; font-variant-numeric: tabular-nums; }
-[data-sketch] .sketch-input.code[aria-invalid="true"] { border-width: var(--sketch-stroke); box-shadow: inset 0 0 0 1.5px var(--sketch-ink); }
+[data-sketch] .sketch-input.code[aria-invalid="true"] { border-width: var(--sketch-stroke); box-shadow: inset 0 0 0 var(--sketch-stroke) var(--sketch-ink); }
 [data-sketch] .sketch-input.quiet { width: auto; border-color: transparent; padding-left: 8px; background-color: transparent; }
-[data-sketch] .sketch-input.quiet:hover { background-color: var(--sketch-wash); }
+[data-sketch] .sketch-input.quiet:hover:not(:disabled) { background-color: var(--sketch-wash); }
 
 /* A chip on a wash. */
 [data-sketch] .sketch-chip.soft { border-color: transparent; background: var(--sketch-wash); font-size: 14px; }
-[data-sketch] .sketch-chip.soft:hover { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+[data-sketch] .sketch-chip.soft:hover:not(:disabled) { background: var(--sketch-fill-pressed); }
 [data-sketch] .sketch-chip.soft .sketch-icon { width: 16px; height: 16px; }
+[data-sketch] .sketch-chip.soft[aria-pressed="true"],
+[data-sketch] .sketch-chip.soft[aria-pressed="true"]:hover:not(:disabled) { background: var(--sketch-ink); color: var(--sketch-page); }
 
 /* One field frame with an addon before or after the field. */
-[data-sketch] .sketch-input-group { display: flex; align-items: stretch; min-height: 44px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 6px 16px 5px 15px / 15px 5px 17px 6px; color: var(--sketch-ink); }
+[data-sketch] .sketch-input-group { display: flex; align-items: stretch; min-height: 44px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-radius-field); color: var(--sketch-ink); }
 [data-sketch] .sketch-input-group:focus-within { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
-[data-sketch] .sketch-input-group > .sketch-input { flex: 1; min-width: 0; min-height: 40px; border: 0; }
 [data-sketch] .sketch-input-group > .sketch-input:focus-visible { outline: 0; }
 [data-sketch] .sketch-input-group > :is(.sketch-input, output) { flex: 1; min-width: 0; min-height: 40px; padding: 10px 12px; border: 0; }
 [data-sketch] .sketch-input-group > .sketch-input::-webkit-search-cancel-button { display: none; }
@@ -591,16 +623,16 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 [data-sketch] .sketch-addon { color: var(--sketch-muted); white-space: nowrap; }
 [data-sketch] .sketch-addon + .sketch-input { padding-left: 6px; }
 [data-sketch] button.sketch-addon { cursor: pointer; }
-[data-sketch] button.sketch-addon:hover { background: var(--sketch-wash); }
+[data-sketch] button.sketch-addon:hover:not(:disabled) { background: var(--sketch-wash); }
 [data-sketch] .sketch-input-group.pill { gap: 4px; padding: 3px; background: var(--sketch-page); border-radius: 26px 24px 27px 23px / 24px 27px 23px 26px; }
 [data-sketch] .sketch-input-group.pill > .sketch-input { min-height: 44px; padding-inline: 16px; }
 [data-sketch] .sketch-input-group.pill > button.sketch-addon { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--sketch-wash); color: var(--sketch-ink); cursor: pointer; }
-[data-sketch] .sketch-input-group.pill > button.sketch-addon:hover { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+[data-sketch] .sketch-input-group.pill > button.sketch-addon:hover { background: var(--sketch-fill-pressed); }
 [data-sketch] .sketch-input-group.pill:focus-within { outline: 0; }
 [data-sketch] .sketch-input-group.pill:has(> .sketch-input:focus-visible) { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
-@media (width < 600px) {
+@media (max-width: 599px) {
   [data-sketch] .sketch-input-group.stack { display: contents; }
-  [data-sketch] .sketch-input-group.stack > .sketch-input { grid-column: 1 / -1; min-height: 44px; padding-inline: 16px; background: var(--sketch-page); border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 22px 20px 23px 19px / 20px 23px 19px 22px; }
+  [data-sketch] .sketch-input-group.stack > .sketch-input { grid-column: 1 / -1; min-height: 44px; padding-inline: 16px; background: var(--sketch-page); border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-radius-pill); }
   [data-sketch] .sketch-input-group.stack > .sketch-input:focus-visible { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
 }
 
@@ -633,7 +665,7 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 [data-sketch] .sketch-segmented.light { gap: 8px; padding: 0; border: 0; }
 [data-sketch] .sketch-segmented.light label { min-height: 36px; padding: 0 12px; border: 1px solid var(--sketch-muted); color: var(--sketch-muted); }
 [data-sketch] .sketch-segmented.light label::after { content: ""; position: absolute; inset: -4px 0; }
-[data-sketch] .sketch-segmented.light label:has(input:checked) { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); border-color: var(--sketch-ink); color: var(--sketch-ink); }
+[data-sketch] .sketch-segmented.light label:has(input:checked) { background: var(--sketch-fill-pressed); border-color: var(--sketch-ink); color: var(--sketch-ink); }
 [data-sketch] .sketch-segmented.soft { border-color: transparent; background: var(--sketch-wash); }
 [data-sketch] .sketch-segmented.soft label:hover { background: color-mix(in srgb, var(--sketch-ink) 10%, transparent); }
 [data-sketch] .sketch-segmented.soft label:has(input:checked) { background: var(--sketch-page); color: var(--sketch-ink); box-shadow: 0 0 0 1px var(--sketch-muted); }
@@ -642,9 +674,9 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 [data-sketch] .sketch-media { position: relative; }
 [data-sketch] .sketch-media[data-playing]::after { content: ""; position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; background: var(--sketch-ink); transform-origin: 0 50%; scale: 0 1; }
 @media (prefers-reduced-motion: no-preference) {
-  [data-sketch] .sketch-media[data-playing]::after { animation: run_line var(--run-time) linear forwards; }
+  [data-sketch] .sketch-media[data-playing]::after { animation: sketch-run-line var(--run-time) linear forwards; }
 }
-@keyframes run_line { to { scale: 1 1; } }
+@keyframes sketch-run-line { to { scale: 1 1; } }
 [data-sketch] .sketch-media-button { position: absolute; left: 12px; bottom: 12px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
 [data-sketch] .sketch-media-button::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: var(--sketch-page); border: var(--sketch-stroke) solid var(--sketch-ink); }
 [data-sketch] .sketch-media-button .sketch-icon { position: relative; width: 16px; height: 16px; }
@@ -652,7 +684,7 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 
 /* A whole row that acts on one item. */
 [data-sketch] :is(a, button).sketch-row-card:not(.sketch-button) { display: flex; justify-content: flex-start; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 12px 16px; background: none; color: inherit; text-align: left; text-decoration: none; cursor: pointer; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); }
-[data-sketch] :is(a, button).sketch-row-card:hover { background: var(--sketch-wash); }
+[data-sketch] :is(a, button).sketch-row-card:hover:not(:disabled) { background: var(--sketch-wash); }
 [data-sketch] .sketch-row-card > span:not(.sketch-disc) { flex: 1; min-width: 0; display: grid; gap: 2px; }
 [data-sketch] .sketch-row-card b { font-weight: 500; }
 [data-sketch] .sketch-row-card small { color: var(--sketch-muted); font-size: 13px; }
@@ -671,7 +703,7 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 [data-sketch] .sketch-dialog.split > .text > .sketch-row { justify-self: stretch; }
 [data-sketch] .sketch-dialog.split > .picture { display: none; }
 [data-sketch] .sketch-dialog.split > .close { position: absolute; z-index: 1; top: 12px; right: 12px; background: var(--sketch-page); border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 50%; }
-@media (min-width: 720px) {
+@media (min-width: 600px) {
   [data-sketch] .sketch-dialog.split[open] { grid-template-columns: minmax(0, 4fr) minmax(0, 3fr); }
   [data-sketch] .sketch-dialog.split > .picture { display: grid; place-items: center; margin: 3px; border: 0; border-radius: 0 12px 12px 0; min-height: 0; }
 }
@@ -681,7 +713,7 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 [data-sketch] .sketch-counter { color: var(--sketch-muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 
 /* A panel that floats over the right side of the page. */
-[data-sketch] .sketch-drawer { position: fixed; z-index: 20; right: 16px; top: var(--sketch-drawer-top, 112px); width: min(380px, calc(100vw - 32px)); max-height: calc(100vh - var(--sketch-drawer-top, 112px) - 16px); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--sketch-page); border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 0; opacity: 0; transform: translateX(16px); visibility: hidden; }
+[data-sketch] .sketch-drawer { position: fixed; z-index: 40; right: 16px; top: var(--sketch-drawer-top, 112px); width: min(380px, calc(100vw - 32px)); max-height: calc(100dvh - var(--sketch-drawer-top, 112px) - 16px); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; opacity: 0; transform: translateX(16px); visibility: hidden; }
 [data-sketch] .sketch-drawer.open { opacity: 1; transform: none; visibility: visible; }
 [data-sketch] .sketch-drawer-head { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 20px; }
 [data-sketch] .sketch-drawer-head > :first-child { flex: 1; min-width: 0; margin: 0; font-size: 16px; overflow-wrap: anywhere; }
@@ -723,6 +755,9 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 [data-sketch] .sketch-choice-card:has(input:checked) small { color: var(--sketch-ink); }
 [data-sketch] .sketch-choice-card .sketch-icon-button { margin-left: -10px; color: var(--sketch-muted); }
 [data-sketch] .sketch-choice-card .sketch-icon-button .sketch-icon { width: 16px; height: 16px; }
+/* A picture form of the choice card: the picture sits above the name and the input. */
+[data-sketch] .sketch-choice-card.picture { align-items: stretch; gap: 8px; min-height: 0; padding: 10px; }
+[data-sketch] .sketch-choice-card.picture > label { flex-direction: column; align-items: stretch; gap: 8px; min-height: 0; }
 @media (prefers-reduced-motion: no-preference) {
   [data-sketch] .sketch-choice-card { transition: background-color 100ms cubic-bezier(0.35, 0, 0.5, 1), border-color 100ms cubic-bezier(0.35, 0, 0.5, 1); }
   [data-sketch] .sketch-choice-card small { transition: color 100ms cubic-bezier(0.35, 0, 0.5, 1); }
@@ -736,7 +771,7 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 
 /* A drag handle for a list. */
 [data-sketch] .sketch-grip { display: grid; place-items: center; width: 44px; min-height: 44px; margin-left: -16px; padding: 0 0 0 12px; border: 0; background: none; color: var(--sketch-muted); cursor: grab; touch-action: none; border-radius: var(--sketch-wobble); }
-[data-sketch] .sketch-grip:disabled { opacity: 0.35; cursor: default; }
+[data-sketch] .sketch-grip:disabled { opacity: .4; cursor: default; }
 
 /* A browser window drawn for a screenshot. */
 [data-sketch] .sketch-browser { display: grid; grid-template-columns: minmax(0, 1fr); background: var(--sketch-page); border-radius: 10px; overflow: hidden; }
@@ -752,15 +787,15 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 [data-sketch] .sketch-info-button .sketch-icon { width: 16px; height: 16px; margin: 0; }
 
 /* A trigger that opens a nav list below it. */
-[data-sketch] .sketch-nav-trigger { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 12px; background: none; border: 0; border-radius: 22px 20px 23px 19px / 20px 23px 19px 22px; white-space: nowrap; cursor: pointer; }
+[data-sketch] .sketch-nav-trigger { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 12px; background: none; border: 0; border-radius: var(--sketch-radius-pill); white-space: nowrap; cursor: pointer; }
 [data-sketch] .sketch-nav-trigger:hover { background: var(--sketch-wash); }
-[data-sketch] .sketch-nav-trigger[aria-expanded="true"], [data-sketch] .sketch-nav-trigger[aria-expanded="true"]:hover { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+[data-sketch] .sketch-nav-trigger[aria-expanded="true"], [data-sketch] .sketch-nav-trigger[aria-expanded="true"]:hover { background: var(--sketch-fill-pressed); }
 [data-sketch] .sketch-nav-trigger[aria-expanded="true"] .sketch-icon { rotate: 180deg; }
 
 /* Modifiers that keep a different form of a shared part. */
 [data-sketch] .sketch-button:where(.compact).quiet { padding-inline: 10px; }
 [data-sketch] .sketch-input-group.spaced { align-items: center; gap: 8px; padding: 0 12px; color: inherit; }
-[data-sketch] .sketch-input-group.inset-error:has([aria-invalid="true"]) { box-shadow: inset 0 0 0 1.5px var(--sketch-ink); }
+[data-sketch] .sketch-input-group.inset-error:has([aria-invalid="true"]) { box-shadow: inset 0 0 0 var(--sketch-stroke) var(--sketch-ink); }
 [data-sketch] .sketch-input-group.spaced > input { flex: 1; min-width: 0; min-height: 40px; padding: 0; border: 0; background: none; outline: 0; font-variant-numeric: tabular-nums; }
 [data-sketch] .sketch-addon.plain { display: inline-grid; place-items: center; flex: none; padding: 0 0 0 12px; background: none; border: 0; }
 [data-sketch] .sketch-addon.suffix:last-child { min-width: 44px; padding: 0 12px; border-left: 1px solid var(--sketch-muted); border-radius: 0 16px 15px 0; color: var(--sketch-ink); }
@@ -768,18 +803,17 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 [data-sketch] .sketch-link.inherit { color: inherit; font: inherit; }
 [data-sketch] .sketch-row-card.wrap-title b { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 [data-sketch] .sketch-link.start { justify-self: start; }
-[data-sketch] .sketch-icon-button.muted-disabled.soft:disabled { opacity: .4; cursor: not-allowed; }
 [data-sketch] .sketch-button.small-icon.small .sketch-icon { width: 14px; height: 14px; }
 [data-sketch] .sketch-tooltip-anchor.lowered { vertical-align: -4px; }
 [data-sketch] .sketch-tooltip.align-start { text-align: left; }
 [data-sketch] .sketch-icon-button.round.quiet { border-radius: 50%; background: none; }
 [data-sketch] .sketch-icon-button.copy-feedback.quiet:hover, [data-sketch] .sketch-icon-button.copy-feedback.quiet[data-copied] { background: var(--sketch-wash); }
 [data-sketch] .sketch-dot.corner { position: absolute; top: 8px; right: 4px; }
-[data-sketch] .sketch-button.expanded-wash.quiet[aria-expanded="true"] { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+[data-sketch] .sketch-button.expanded-wash.quiet[aria-expanded="true"] { background: var(--sketch-fill-pressed); }
 [data-sketch] .sketch-input-group.disabled-frame:has(:disabled) { border-style: dashed; color: var(--sketch-muted); }
 [data-sketch] .sketch-tooltip-anchor.controlled:is(:hover, :focus-within):not([data-closed]) .sketch-tooltip, [data-sketch] .sketch-tooltip[data-open] { visibility: visible; }
 [data-sketch] .sketch-input-group.ellipsis > .sketch-input { text-overflow: ellipsis; }
-[data-sketch] .sketch-dot.hollow { background: none; box-shadow: inset 0 0 0 1.5px currentColor; }
+[data-sketch] .sketch-dot.hollow { background: none; box-shadow: inset 0 0 0 var(--sketch-stroke) currentColor; }
 [data-sketch] .sketch-input-group.full-height > .sketch-input { min-height: 44px; }
 [data-sketch] .sketch-count.corner { position: absolute; top: 2px; right: 2px; min-width: 20px; padding: 0 5px; font-size: 12px; line-height: 16px; }
 [data-sketch] .sketch-input-group.rounded { align-items: center; border-radius: 24px 22px 25px 21px / 22px 25px 21px 24px; }
