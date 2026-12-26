@@ -158,30 +158,30 @@ class TransitionsEmbeddedRecordsTests(unittest.TestCase):
             expected = json.loads(transitions.read_text(encoding="utf-8"))
             for sketch in sorted(transitions.parent.glob("sketch*.html")):
                 records = embedded_records(sketch.read_text(encoding="utf-8"))
-                if records is None:
+                if not records:
                     continue
-                for record in expected:
+                for embedded in records:
                     match = next(
                         (
-                            embedded
-                            for embedded in records
-                            if embedded.get("label") == record.get("label")
-                            and embedded.get("element") == record.get("element")
-                            and embedded.get("property") == record.get("property")
-                            and embedded.get("animation") == record.get("animation")
+                            record
+                            for record in expected
+                            if record.get("label") == embedded.get("label")
+                            and record.get("element") == embedded.get("element")
+                            and record.get("property") == embedded.get("property")
+                            and record.get("animation") == embedded.get("animation")
                         ),
                         None,
                     )
                     if match is None:
                         mismatches.append(
-                            f"{sketch.relative_to(PATTERNS)}: no embedded record for {json.dumps(record)}"
+                            f"{sketch.relative_to(PATTERNS)}: embedded record has no transitions.json record: {json.dumps(embedded)}"
                         )
                         continue
                     for field in MOTION_FIELDS:
-                        if match.get(field) != record.get(field):
+                        if embedded.get(field) != match.get(field):
                             mismatches.append(
-                                f"{sketch.relative_to(PATTERNS)}: {record.get('label')} {field} "
-                                f"{json.dumps(match.get(field))} != {json.dumps(record.get(field))}"
+                                f"{sketch.relative_to(PATTERNS)}: {embedded.get('label')} {field} "
+                                f"{json.dumps(embedded.get(field))} != {json.dumps(match.get(field))}"
                             )
         self.assertEqual(mismatches, [])
 
