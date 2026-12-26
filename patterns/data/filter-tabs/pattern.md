@@ -1,11 +1,12 @@
 # Filter tabs
 
 Captured: 2026-12-17, owner pictures
-Best for: People narrow a long list to one status with one click.
+Best for: people narrow a long list to one status with one click.
 Platforms: web
 Row opens: no rows
 Layer: part
 Patterns: none
+Related: `data/filter-bar`, a filter field above a list. `analytics/add-filter-chips`, filters that a report reader adds and edits.
 Contains: status buttons: kit buttons; tab actions: kit menu items.
 
 ## States

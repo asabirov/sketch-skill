@@ -5,7 +5,7 @@ Best for: a product that can do one job in 2 different ways, where a customer mu
 Platforms: all
 Row opens: no rows
 Patterns: none
-Related: the template `pricing/plans` compares paid plans in columns. `onboarding/feature-intro-steps` starts a feature that has one way. `settings/integrations` manages the connections after this choice.
+Related: `onboarding/feature-intro-steps` starts a feature that has one way. `settings/integrations` manages the connections after this choice.
 
 ## States
 

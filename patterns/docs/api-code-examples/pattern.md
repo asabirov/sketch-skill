@@ -5,6 +5,7 @@ Best for: a developer copies a request for one API operation in the language of 
 Platforms: web
 Row opens: no rows
 Patterns: docs/api-endpoint-reference; docs/api-navigation; docs/docs-header
+Related: `docs/help-center-home`, the home of the help center.
 
 The code column of an API reference. A row of language buttons and a credentials field are above a request box and a response box.
 
@@ -38,5 +39,5 @@ The code column of an API reference. A row of language buttons and a credentials
 - Keep the language row above the request, and the response directly below the request.
 - Put the value of the credentials field and of each parameter into the request. The developer copies a request that is ready.
 - Never show a real token in the field or in the code.
-- The sketch has 4 parts that the kit lacks: `sketch-toggle` in the form `stacked`, `sketch-input-group` with a `sketch-addon` before and after the field, `sketch-icon-button quiet` and `sketch-dot`. It adds the glyphs `terminal`, `code`, `lock-open` and `more-vertical`.
+- The sketch has 4 parts that the kit lacks: `code_toggle` in the form `stacked`, `sketch-input-group` with a `sketch-addon` before and after the field, `sketch-icon-button quiet` and `sketch-dot`. It adds the glyphs `terminal`, `code`, `lock-open` and `more-vertical`.
 - The words, the names and the code are sample content.

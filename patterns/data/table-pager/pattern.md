@@ -5,7 +5,7 @@ Best for: a money product where a person reads a long list of records, such as t
 Platforms: all
 Row opens: in a pane. This is the designer's choice. The sketch draws no pane, because this pattern is only the pager. The rows are not links.
 Patterns: none
-Related: `data/sort-heads` draws the head of a table. This pattern draws its foot. `analytics/breakdown-table` is a short report table that needs no pager.
+Related: `data/leaderboard#sort-heads` draws the head of a table. This pattern draws its foot. `analytics/breakdown-table` is a short report table that needs no pager.
 
 The pager shows the total and 4 quiet buttons under the table: First page, Previous page, Next page and Last page. First page and Last page have a double chevron. Each page has its own address. The sketch draws only the pager, below a short table.
 

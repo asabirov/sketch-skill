@@ -4,7 +4,7 @@ The Logo row shows the logo as a round picture with an Edit link below it. Edit 
 data/image-upload-modal at its pick step, with the current logo and Remove when the row has one. The
 modal does the pick, the edit and the upload with its ring. Remove takes the logo away only at Save.
 Each save shows a kit toast that names the change, and a refused save shows an error toast with Retry.
-The pattern and the template draw the same page, so each check runs on both files.
+Each check runs on the pattern, which draws the page.
 
 By default, the checks run on a phone in portrait and in landscape. With UI_FULL=1, they also run
 on each size of the design rules and on the foldable devices.
@@ -27,7 +27,6 @@ from browser_fonts import GEIST_FONT_FACE, wait_for_geist
 ROOT = pathlib.Path(__file__).parents[1]
 FILES = {
     "pattern": (ROOT / "patterns" / "settings" / "per-section-save-settings" / "sketch.html").as_uri(),
-    "template": (ROOT / "templates" / "settings" / "per-section-save" / "sketch.html").as_uri(),
 }
 REQUIRED = os.environ.get("REQUIRE_BROWSER_TESTS") == "1"
 PHONE = [("phone 390x844", {"viewport": {"width": 390, "height": 844}}), ("phone landscape 844x390", {"viewport": {"width": 844, "height": 390}})]

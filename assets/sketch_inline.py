@@ -7,17 +7,20 @@ or run it on a page that already holds an inlined kit. Each inlined block carrie
 data-sketch-kit="<version>". The version is read from metadata.version in SKILL.md. The kit is
 read from this script's own folder, so the page never carries a copy of it.
 """
+import base64
 import pathlib
 import re
 import sys
 
 here = pathlib.Path(__file__).resolve().parent
-version_match = re.search(r'^\s*version:\s*"([^"]+)"', (here.parent / "SKILL.md").read_text(), re.M)
+version_match = re.search(r'^\s*version:\s*"([^"]+)"', (here.parent / "SKILL.md").read_text(encoding="utf-8"), re.M)
 if not version_match:
     sys.exit("sketch_inline: no metadata.version in SKILL.md")
 version = version_match.group(1)
-css = (here / "sketch.css").read_text()
-js = (here / "sketch.js").read_text()
+css = (here / "sketch.css").read_text(encoding="utf-8")
+font = base64.b64encode((here / "fonts" / "Geist-Variable.woff2").read_bytes()).decode("ascii")
+css = css.replace('url("fonts/Geist-Variable.woff2")', f'url("data:font/woff2;base64,{font}")')
+js = (here / "sketch.js").read_text(encoding="utf-8")
 css_head = css.lstrip().split("\n", 1)[0].strip()
 js_head = js.lstrip().split("\n", 1)[0].strip()
 
@@ -26,7 +29,7 @@ script_block = f'<script data-sketch-kit="{version}">\n{js}</script>'
 
 if len(sys.argv) != 2:
     sys.exit('Usage: python3 "<skill-folder>/assets/sketch_inline.py" page.html > sketch.html')
-page = pathlib.Path(sys.argv[1]).read_text()
+page = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
 
 link = re.compile(r'<link\b[^>]*href="(?:(?:\.\./)*assets/)?sketch\.css"[^>]*>')
 script_link = re.compile(r'<script\b[^>]*src="(?:(?:\.\./)*assets/)?sketch\.js"[^>]*>\s*</script>')
@@ -63,4 +66,4 @@ page = marked_style.sub(lambda _: style_block, page)
 page = marked_script.sub(lambda _: script_block, page)
 page = unmarked_style.sub(lambda m: style_block if is_inlined_css(m) else m.group(0), page)
 page = unmarked_script.sub(lambda m: script_block if is_inlined_js(m) else m.group(0), page)
-sys.stdout.write(page)
+sys.stdout.buffer.write(page.encode("utf-8"))

@@ -5,7 +5,7 @@ Best for: a business tool with an assistant that answers questions about the per
 Platforms: all
 Row opens: on the record's own page. A row of the past conversations opens that conversation on the page of the assistant, in the place of the open one. The source shows no row, so this is the designer's choice.
 Patterns: none
-Related: `communication/message-box` is the field where the person writes. `layouts/app-frame` holds the assistant button on each page and the link to the page of the assistant. `communication/support-widget` is a window where a person of the support team answers. `communication/conversation-pane` shows the conversations in a list beside the open one, at all times.
+Related: `communication/message-box` is the field where the person writes. `layouts/app-frame` holds the assistant button on each page and the link to the page of the assistant. `communication/support-widget` is a window where a person of the support team answers. `communication/messenger#conversation-pane` shows the conversations in a list beside the open one, at all times.
 
 ## States
 

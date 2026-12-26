@@ -5,6 +5,7 @@ Best for: a person lets an outside app act for their account, and later takes th
 Platforms: all
 Row opens: in place. The designer's choice: Disconnect in the row opens a confirmation over the list. The source shows no confirmation.
 Patterns: settings/settings
+Related: `account/step-up-check`, a person proves again who they are before a risky change. `account/two-step-sign-in`, a second proof of the person after a password.
 
 ## States
 

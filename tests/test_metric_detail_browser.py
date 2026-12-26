@@ -12,10 +12,10 @@ except ImportError:
 from browser_fonts import GEIST_FONT_FACE, wait_for_geist
 
 ROOT = pathlib.Path(__file__).parents[1]
-SKETCH = (ROOT / "templates" / "analytics" / "metric-detail" / "sketch.html").as_uri()
+SKETCH = (ROOT / "patterns" / "analytics" / "metric-detail" / "sketch.html").as_uri()
 REQUIRED = os.environ.get("REQUIRE_BROWSER_TESTS") == "1"
 SIZES = {390: 844, 1280: 800}
-STATES = re.findall(r'data-state="([^"]+)"', (ROOT / "templates" / "analytics" / "metric-detail" / "sketch.html").read_text(encoding="utf-8"))
+STATES = re.findall(r'data-state="([^"]+)"', (ROOT / "patterns" / "analytics" / "metric-detail" / "sketch.html").read_text(encoding="utf-8"))
 WAIT_STATES = {"loading", "empty", "error"}
 TABLE_STATES = [state for state in STATES if state not in WAIT_STATES]
 
@@ -172,6 +172,49 @@ class MetricDetailBrowserTest(unittest.TestCase):
         section.locator('.period-target[data-period="1"]').hover()
         expect(section.locator('thead [data-column="1"]')).to_have_class(re.compile(r"\bmarked\b"))
         self.assertEqual(section.locator(".data-scroll").evaluate("box => box.scrollLeft"), 0)
+
+    def add_filter(self, page):
+        page.locator('section[data-state="metric"]').get_by_role("button", name="+ Filter").click()
+        page.get_by_role("button", name="Team", exact=True).click()
+        expect(page.locator('section[data-state="filter-choice"]')).to_be_visible()
+        page.locator('section[data-state="filter-choice"]').get_by_role("button", name="Apply").click()
+        expect(page.locator('section[data-state="filter-added"]')).to_be_visible()
+
+    def add_group(self, page, from_state="metric"):
+        page.locator(f'section[data-state="{from_state}"]').get_by_role("button", name="+ Group by").click()
+        page.locator('section[data-state="group-menu"]').get_by_role("button", name="Region", exact=True).click()
+        expect(page.locator('section[data-state="grouped"]')).to_be_visible()
+
+    def test_a_filter_stays_when_a_group_is_added(self):
+        page = self.page(390)
+        self.show(page, "metric")
+        self.add_filter(page)
+        self.add_group(page, from_state="filter-added")
+        expect(page.locator('section[data-state="grouped"] .filter-chip')).to_be_visible()
+        expect(page.locator('section[data-state="grouped"] .filter-chip [data-filter-value]')).to_have_text("Cedar")
+
+    def test_a_group_stays_when_a_filter_is_added(self):
+        page = self.page(390)
+        self.show(page, "metric")
+        self.add_group(page)
+        page.locator('section[data-state="grouped"]').get_by_role("button", name="+ Filter").click()
+        page.get_by_role("button", name="Team", exact=True).click()
+        expect(page.locator('section[data-state="filter-choice"]')).to_be_visible()
+        page.locator('section[data-state="filter-choice"]').get_by_role("button", name="Apply").click()
+        expect(page.locator('section[data-state="filter-added"]')).to_be_visible()
+        expect(page.locator('section[data-state="filter-added"] .group-chip .group-value')).to_have_text("Region: 4")
+
+    def test_removing_a_group_brings_back_the_compare_period(self):
+        page = self.page(390)
+        self.show(page, "metric")
+        page.locator('section[data-state="metric"] button.compare-trigger').click()
+        page.get_by_role("button", name="Previous year").click()
+        expect(page.locator('section[data-state="previous-year"]')).to_be_visible()
+        self.add_group(page, from_state="previous-year")
+        expect(page.locator('section[data-state="grouped"] [data-compare-value]')).to_have_text("")
+        page.locator('section[data-state="grouped"]').get_by_role("button", name="Remove grouping").click()
+        expect(page.locator('section[data-state="previous-year"]')).to_be_visible()
+        expect(page.locator('section[data-state="previous-year"] [data-compare-value]')).to_have_text("Previous year")
 
     def configurations(self):
         sizes = [(390, 844), (844, 390)]

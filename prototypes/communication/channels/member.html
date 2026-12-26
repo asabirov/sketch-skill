@@ -1,0 +1,797 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Channels prototype sketch</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* The design system of the prototype. Every screen uses these scales and these components, and nothing else.
+     Type: 12 meta, 14 body, 16 title of a row or a pane, 20 section heading, 28 page title.
+     Space: 4, 8, 12, 16, 24, 32. */
+  [data-sketch] { --t-meta: 12px; --t-body: 14px; --t-title: 16px; --t-head: 20px; --t-page: 28px;
+    --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --bar: 56px; --line: 1px solid var(--sketch-wash); }
+  [data-sketch] .ui p, [data-sketch] .ui h1, [data-sketch] .ui h2, [data-sketch] .ui h3 { margin: 0; overflow-wrap: anywhere; }
+  [data-sketch] .ui h1 { font-size: var(--t-page); line-height: 1.25; }
+  [data-sketch] .ui h2 { font-size: var(--t-head); line-height: 1.3; }
+  [data-sketch] .ui_meta { font-size: var(--t-meta); color: var(--sketch-muted); }
+  [data-sketch] .ui_hidden_title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  [data-sketch] .emoji { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; font-style: normal; line-height: 1; filter: grayscale(1) contrast(1.8) brightness(0.72); }
+
+  /* The frame (layouts/app-frame): the app bar, the side list and the main region. The app fills the window. */
+  [data-sketch] .ui { display: grid; grid-template: var(--bar) minmax(0, 1fr) / minmax(0, 1fr); height: 100dvh; font-size: var(--t-body); }
+  [data-sketch] .ui_bar { display: flex; align-items: center; gap: var(--s2); padding: 0 var(--s3); border-bottom: var(--sketch-stroke) solid var(--sketch-ink); }
+  [data-sketch] .ui_brand { font-size: var(--t-title); font-weight: 700; padding-left: var(--s1); }
+  [data-sketch] .ui_body { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 0; position: relative; }
+  [data-sketch] .ui_nav { display: none; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--s1); padding: var(--s4) var(--s3); overflow-y: auto; border-right: var(--sketch-stroke) solid var(--sketch-ink); background: var(--sketch-page); }
+  [data-sketch] .ui_nav_open .ui_nav { display: grid; position: absolute; z-index: 40; inset: 0 auto 0 0; width: min(300px, 86vw); box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--sketch-ink) 30%, transparent); }
+  [data-sketch] .ui_nav_head { display: flex; align-items: center; justify-content: space-between; }
+  [data-sketch] .ui_nav h2 { font-size: var(--t-meta); text-transform: uppercase; letter-spacing: .04em; color: var(--sketch-muted); padding: var(--s3) var(--s2) var(--s1); }
+  [data-sketch] .ui_nav_item { display: flex; align-items: center; gap: var(--s2); width: 100%; box-sizing: border-box; min-height: 44px; padding: 0 var(--s2); border: 0; border-radius: var(--sketch-wobble); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  [data-sketch] .ui_nav_item:hover { background: var(--sketch-wash); }
+  [data-sketch] .ui_nav_item[aria-current="page"] { background: var(--sketch-wash); font-weight: 700; }
+  [data-sketch] .ui_nav_item .ui_meta { margin-left: auto; }
+  [data-sketch] .ui_nav_label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* A followed thread stands under its channel, with an indent. The threads hang from one tree line, which stops at the last thread of
+     the channel (navigation/channel-threads). */
+  [data-sketch] .ui_nav_thread { min-height: 36px; padding-left: var(--s6); position: relative; color: var(--sketch-muted); }
+  [data-sketch] .ui_nav_thread::before { content: ""; position: absolute; left: var(--s4); top: calc(-1 * var(--s1)); width: var(--s2); height: calc(50% + var(--s1)); border-left: 1px solid var(--sketch-muted); border-bottom: 1px solid var(--sketch-muted); border-bottom-left-radius: 6px; }
+  [data-sketch] .ui_nav_thread:not(.is-last)::after { content: ""; position: absolute; left: var(--s4); top: 50%; bottom: 0; border-left: 1px solid var(--sketch-muted); }
+  [data-sketch] .ui_nav_thread[aria-current] { background: var(--sketch-wash); color: inherit; font-weight: 700; }
+  /* Unread: the item is bold, and a count stands at the right. */
+  [data-sketch] .ui_nav_item.is-unread { color: inherit; font-weight: 700; }
+  [data-sketch] .ui_unread { flex: none; min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--sketch-ink); color: var(--sketch-page); font-size: var(--t-meta); font-weight: 700; line-height: 20px; text-align: center; }
+  [data-sketch] .ui_main { min-width: 0; min-height: 0; overflow-y: auto; }
+  [data-sketch] .ui_page { display: grid; gap: var(--s5); max-width: 760px; margin: 0 auto; padding: var(--s5) var(--s4) var(--s6); }
+  @media (min-width: 1000px) {
+    [data-sketch] .ui_body:has(> .ui_nav) { grid-template-columns: var(--nav-w, 248px) minmax(0, 1fr); }
+    [data-sketch] .ui_nav, [data-sketch] .ui_nav_open .ui_nav { display: grid; position: static; width: auto; box-shadow: none; }
+    [data-sketch] .ui_menu_button, [data-sketch] .ui_nav_close { display: none; }
+    [data-sketch] .ui_page { padding: var(--s6) var(--s6) var(--s6); }
+  }
+
+  /* Text button: the same quiet button for Reply, for the thread summary and for "Show more replies". */
+  [data-sketch] .ui_act { display: inline-flex; align-items: center; gap: var(--s1); min-height: 44px; min-width: 44px; padding: 0 var(--s2); border: 0; border-radius: var(--sketch-wobble); background: none; color: inherit; font: inherit; font-size: var(--t-body); cursor: pointer; }
+  [data-sketch] .ui_act:hover { background: var(--sketch-wash); }
+  [data-sketch] .ui_act:focus-visible { outline: 2px dashed var(--sketch-ink); outline-offset: 2px; }
+  [data-sketch] .ui_act b { font-weight: 700; }
+
+  /* Tab row: a quiet filter above a list. The current tab has a line under it. */
+  [data-sketch] .ui_tabs { display: flex; flex-wrap: wrap; gap: 0 var(--s1); border-bottom: var(--line); }
+  [data-sketch] .ui_tab { min-height: 44px; padding: 0 var(--s2); border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; color: var(--sketch-muted); font: inherit; cursor: pointer; }
+  [data-sketch] .ui_tab:hover { color: inherit; }
+  [data-sketch] .ui_tab[aria-current="page"] { color: inherit; font-weight: 700; border-bottom-color: var(--sketch-ink); }
+  [data-sketch] .ui_tab:focus-visible { outline: 2px dashed var(--sketch-ink); outline-offset: -2px; }
+
+  /* Search field. */
+  [data-sketch] .ui_search { display: flex; align-items: center; gap: var(--s1); min-width: 0; padding: 0 var(--s1) 0 var(--s3); border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); }
+  [data-sketch] .ui_search input { flex: 1; min-width: 0; min-height: 42px; border: 0; background: none; font: inherit; color: inherit; }
+  [data-sketch] .ui_search input:focus-visible { outline: none; }
+  [data-sketch] .ui_search:focus-within { outline: 2px dashed var(--sketch-ink); outline-offset: 3px; }
+
+  /* The head of a page: the title, one line of meta, and the actions at the right. */
+  [data-sketch] .ui_head { display: grid; gap: var(--s2); }
+  [data-sketch] .ui_head_top { display: flex; align-items: flex-start; gap: var(--s3); }
+  [data-sketch] .ui_head_top > :first-child { flex: 1; min-width: 0; }
+  [data-sketch] .ui_head_meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+  [data-sketch] .ui_back { display: inline-flex; align-items: center; gap: var(--s1); min-height: 44px; color: inherit; justify-self: start; }
+
+  /* List row: one discussion in the list. Rows are parts of one list, with a thin line between them. */
+  [data-sketch] .ui_rows { margin: 0; padding: 0; list-style: none; border-top: var(--line); }
+  [data-sketch] .ui_row { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: var(--s1) var(--s3); align-items: start; padding: var(--s3) 0; border-bottom: var(--line); position: relative; }
+  [data-sketch] .ui_row_title { font-size: var(--t-title); font-weight: 700; line-height: 1.4; }
+  [data-sketch] .ui_row_title a { color: inherit; text-decoration: none; }
+  [data-sketch] .ui_row_title a::after { content: ""; position: absolute; inset: 0; }
+  [data-sketch] .ui_row_title a:hover { text-decoration: underline; }
+  [data-sketch] .ui_row_title a:focus-visible { outline: 0; }
+  [data-sketch] .ui_row:has(.ui_row_title a:focus-visible) { outline: 2px dashed var(--sketch-ink); outline-offset: 2px; }
+  [data-sketch] .ui_row_meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); margin-top: var(--s1); }
+  [data-sketch] .ui_row_count { display: inline-flex; align-items: center; gap: var(--s1); padding-top: var(--s1); color: var(--sketch-muted); }
+  [data-sketch] .ui_row mark, [data-sketch] .msg mark { background: var(--sketch-wash); color: inherit; outline: 1px solid var(--sketch-ink); }
+  [data-sketch] .ui_group { font-size: var(--t-meta); text-transform: uppercase; letter-spacing: .04em; color: var(--sketch-muted); }
+  [data-sketch] .ui_empty { display: grid; justify-items: center; gap: var(--s3); padding: var(--s6) var(--s4); text-align: center; }
+
+  /* Message: the one component for a post, a comment, a reply and a chat message. The avatar at the left, the name, a badge and the time
+     on one line, then the words, the files and one row of actions. A line under the avatar joins the replies of a comment (the reply tree). */
+  [data-sketch] .msg_list { display: grid; gap: var(--s4); margin: 0; padding: 0; list-style: none; }
+  [data-sketch] .msg { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 0 var(--s2); scroll-margin: var(--s4); }
+  [data-sketch] .msg > .sketch-avatar { width: 32px; height: 32px; font-size: var(--t-meta); margin-top: 6px; }
+  [data-sketch] .msg_by { display: flex; align-items: center; flex-wrap: wrap; gap: 0 var(--s2); min-height: 44px; }
+  [data-sketch] .msg_by b { font-size: var(--t-body); }
+  [data-sketch] .ui .msg_by a.msg_when { position: relative; display: inline; min-width: 0; min-height: 0; color: var(--sketch-muted); font-size: var(--t-meta); text-decoration: none; }
+  [data-sketch] .ui .msg_by a.msg_when::after { content: ""; position: absolute; left: 0; top: 50%; width: 100%; min-width: 44px; height: 44px; transform: translateY(-50%); }
+  [data-sketch] .ui .msg_by a.msg_when:hover { text-decoration: underline; }
+  [data-sketch] .msg_line { grid-column: 1; grid-row: 2; position: relative; }
+  [data-sketch] .msg:has(> .msg_body > .msg_replies) > .msg_line::before { content: ""; position: absolute; left: 50%; top: 0; bottom: var(--s1); border-left: var(--sketch-stroke) solid var(--sketch-muted); transform: translateX(-50%); }
+  [data-sketch] .msg_body { grid-column: 2; grid-row: 2; display: grid; gap: var(--s1); min-width: 0; }
+  [data-sketch] .msg_text { white-space: pre-wrap; line-height: 1.5; }
+  [data-sketch] .msg_quote { margin: 0; padding: 2px 0 2px var(--s3); border-left: 3px solid var(--sketch-muted); color: var(--sketch-muted); white-space: pre-wrap; }
+  [data-sketch] .msg_acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1); min-height: 44px; margin-left: calc(-1 * var(--s2)); }
+  [data-sketch] .msg_acts .sketch-chip { min-height: 32px; gap: var(--s1); padding: 0 var(--s2); font-size: var(--t-body); }
+  [data-sketch] .msg_acts .sketch-chip:first-child { margin-left: var(--s2); }
+  [data-sketch] .msg_replies { display: grid; gap: var(--s3); margin: var(--s2) 0 0; padding: 0; list-style: none; }
+  /* Mark: a grey band over the whole row, with the avatar. It is a background and a shadow, so it changes no size, padding, border or line,
+     and nothing moves when a message gets or loses the mark. */
+  [data-sketch] .msg.is-marked { background: var(--sketch-wash); box-shadow: 0 0 0 var(--s2) var(--sketch-wash); border-radius: 2px; }
+  [data-sketch] .msg_post .msg_text { font-size: var(--t-title); }
+  @media (max-width: 599px) {
+    [data-sketch] .msg { grid-template-columns: 24px minmax(0, 1fr); }
+    [data-sketch] .msg > .sketch-avatar { width: 24px; height: 24px; font-size: 9px; margin-top: 10px; }
+  }
+
+  /* Thread card: the card under a chat message that has a thread. A bent line goes from the avatar to the card. The card shows the name of
+     the thread, the count with an arrow into the thread, and the last reply. Each line is one line high, so the card has one height. */
+  [data-sketch] .msg_card { display: grid; gap: 2px; justify-self: start; width: min(100%, 420px); height: 60px; box-sizing: border-box; margin-top: var(--s1); padding: var(--s2) var(--s3); border: 1px solid var(--sketch-muted); border-radius: 8px; background: var(--sketch-page); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  [data-sketch] .msg_card:hover { border-color: var(--sketch-ink); background: var(--sketch-wash); }
+  [data-sketch] .msg_card:focus-visible { outline: 2px dashed var(--sketch-ink); outline-offset: 2px; }
+  [data-sketch] .msg_card_top { display: flex; align-items: center; gap: var(--s3); min-width: 0; }
+  [data-sketch] .msg_card_name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  [data-sketch] .msg_card_count { flex: none; display: inline-flex; align-items: center; gap: 2px; font-size: var(--t-meta); font-weight: 700; }
+  [data-sketch] .msg_card_count [data-glyph] { width: 16px; height: 16px; }
+  [data-sketch] .msg_card_last { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t-meta); color: var(--sketch-muted); }
+  [data-sketch] .msg_card_last b { color: var(--sketch-ink); }
+  [data-sketch] .msg:has(> .msg_body > .msg_card) > .msg_line::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 30px; width: calc(50% + var(--s2)); border-left: var(--sketch-stroke) solid var(--sketch-muted); border-bottom: var(--sketch-stroke) solid var(--sketch-muted); border-bottom-left-radius: 8px; box-sizing: border-box; }
+
+  /* Composer: the one message box. Its text grows with the words, Ctrl+Enter sends, the clip adds a file, and the send button names its act. */
+  [data-sketch] .composer { display: grid; gap: var(--s2); padding: var(--s2) var(--s3); }
+  [data-sketch] .message-input { width: 100%; min-height: 44px; max-height: 240px; resize: none; border: 0; padding: var(--s2) 0; background: none; color: inherit; font: inherit; line-height: 1.5; overflow-y: auto; }
+  [data-sketch] .message-input:focus-visible { outline: none; }
+  /* The focus line goes around the whole composer, as it goes around the search field. */
+  [data-sketch] .composer:has(.message-input:focus-visible) { outline: 2px dashed var(--sketch-ink); outline-offset: 3px; }
+  /* A message takes the focus when the prototype goes to it. The mark shows where it is, so it draws no box. */
+  [data-sketch] .msg:focus { outline: none; }
+  [data-sketch] .composer-controls { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s1) var(--s2); }
+  [data-sketch] .composer-controls .sketch-spacer { flex: 1; }
+  [data-sketch] .composer-controls [type="submit"] { margin-left: auto; }
+  [data-sketch] .attachment-list { display: flex; gap: var(--s2); flex-wrap: wrap; }
+  [data-sketch] .attachment { display: inline-flex; align-items: center; gap: var(--s2); border: 1px solid var(--sketch-ink); border-radius: 8px; padding: 2px var(--s2); max-width: 100%; font-size: var(--t-body); }
+  [data-sketch] .attachment-name { min-width: 0; overflow-wrap: anywhere; }
+  [data-sketch] .attachment .sketch-icon-button { min-width: 36px; min-height: 36px; }
+  [data-sketch] .ui .sketch-button { min-height: 44px; font-size: var(--t-body); }
+  [data-sketch] .ui_field { display: grid; gap: var(--s1); }
+  [data-sketch] .ui_field > span { font-weight: 700; }
+
+  /* Menu and reaction picker. */
+  [data-sketch] .ui_picker { display: flex; gap: var(--s1); padding: var(--s1); }
+  [data-sketch] .ui_picker button { min-width: 44px; min-height: 44px; border: 0; border-radius: 8px; background: none; font-size: 20px; cursor: pointer; }
+  [data-sketch] .ui_picker button:hover { background: var(--sketch-wash); }
+
+  /* The discussion page: the post, then the comments, then the comment composer at the end. */
+  [data-sketch] .ui_thread { display: grid; gap: var(--s4); padding-top: var(--s5); border-top: var(--sketch-stroke) solid var(--sketch-ink); }
+
+  /* The channel view (layouts/split-panel): the main column and the thread panel (communication/thread-panel), with a plain line between
+     them. From 1000 px they stand side by side. The panel is 400 px wide at the start, and a drag on the line sets its width. The channel
+     keeps at least 360 px. Below 1000 px the panel takes the place of the main column, and the main column keeps its scroll position. */
+  [data-sketch] .ui_split { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); height: 100%; min-height: 0; overflow: clip; position: relative; }
+  [data-sketch] .ui_split > .ui_pane { grid-area: 1 / 1; }
+  [data-sketch] .ui_split > .ui_panel { background: var(--sketch-page); }
+  @media (max-width: 999px) { [data-sketch] .ui_split.is-open > .ui_pane:first-child { visibility: hidden; } }
+  /* The full view is a page over its channel at each width. The channel stays under it, hidden, for a swipe back. */
+  [data-sketch] .ui_split.is-full > .ui_pane:first-child { visibility: hidden; }
+  /* A thread page that slides in or out, or that a swipe moves, shows the channel under it. Only the page moves (navigation/swipe-back). */
+  [data-sketch] .ui_split.is-moving > .ui_pane:first-child, [data-sketch] .ui_split.is-swiping > .ui_pane:first-child, [data-sketch] .ui_split:has(> .ui_ghost) > .ui_pane:first-child { visibility: visible; }
+  [data-sketch] .ui_split > .ui_panel { z-index: 2; touch-action: pan-y; }
+  [data-sketch] .ui_split.is-swiping > .ui_panel { transform: translateX(calc(var(--swipe, 0) * 100%)); box-shadow: calc(-1 * var(--sketch-stroke)) 0 0 var(--sketch-ink); }
+  [data-sketch] .ui_split.is-settling > .ui_panel, [data-sketch] .ui_split.is-settling > .ui_shade { transition: transform var(--sketch-motion-move-out-duration) var(--sketch-motion-move-out-easing), opacity var(--sketch-motion-move-out-duration) var(--sketch-motion-move-out-easing); }
+  [data-sketch] .ui_shade { display: none; position: absolute; inset: 0; z-index: 1; background: var(--sketch-ink); opacity: calc((1 - var(--swipe, 0)) * .3); }
+  [data-sketch] .ui_split.is-swiping.is-full > .ui_shade { display: block; }
+  [data-sketch] .ui_ghost { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+  @media (max-width: 999px) { [data-sketch] .ui_split.is-swiping > .ui_shade { display: block; } }
+  @media (min-width: 1000px) {
+    [data-sketch] .ui_split.is-open { grid-template-columns: minmax(0, 1fr) min(var(--panel-w, 400px), calc(100% - 360px)); }
+    [data-sketch] .ui_split.is-open > .ui_panel { grid-area: 1 / 2; border-left: var(--sketch-stroke) solid var(--sketch-ink); }
+    [data-sketch] .ui_split > .ui_pane:first-child { border-right: 0; }
+  }
+  /* A pane: a bar, the messages, which scroll on their own, and the composer at the foot. */
+  [data-sketch] .ui_pane { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); min-width: 0; min-height: 0; }
+  [data-sketch] .ui_pane_bar { display: flex; align-items: center; gap: var(--s1); min-height: var(--bar); padding: 0 var(--s2) 0 var(--s4); border-bottom: var(--line); }
+  [data-sketch] .ui_pane_title { flex: 1; min-width: 0; display: grid; }
+  [data-sketch] .ui_pane_title b { font-size: var(--t-title); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  [data-sketch] .ui_pane_title .ui_meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  [data-sketch] .ui_scroll { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  [data-sketch] .ui_scroll > .msg_list { align-content: end; min-height: 100%; padding: var(--s4); box-sizing: border-box; }
+  [data-sketch] .ui_pane_foot { padding: var(--s2) var(--s4) var(--s4); }
+  [data-sketch] .ui_divider { display: flex; align-items: center; gap: var(--s3); font-size: var(--t-meta); color: var(--sketch-muted); }
+  [data-sketch] .ui_divider::before, [data-sketch] .ui_divider::after { content: ""; flex: 1; border-top: var(--line); }
+
+  /* The full view of a thread fills the main area. The channel name in its bar is a link back to the channel, with a 44 px target. */
+  [data-sketch] .ui_full .ui_scroll > .msg_list, [data-sketch] .ui_full .ui_pane_foot { width: 100%; max-width: 760px; margin: 0 auto; box-sizing: border-box; }
+  [data-sketch] .ui .ui_crumb { position: relative; color: inherit; font-weight: 700; }
+  [data-sketch] .ui .ui_crumb::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: 44px; transform: translate(-50%, -50%); }
+
+  /* The "New" line stands before the first unread message. It is darker than a day line. */
+  [data-sketch] .ui_divider.ui_new { color: var(--sketch-ink); font-weight: 700; }
+  [data-sketch] .ui_divider.ui_new::before, [data-sketch] .ui_divider.ui_new::after { border-top: var(--sketch-stroke) solid var(--sketch-ink); }
+
+  /* Resize line: an 8 px target over the plain line between 2 columns. It draws no grip. On hover and in a drag the line gets thicker,
+     and the focus draws a dashed box. Below 1000 px the columns do not stand side by side, so there is no resize line. */
+  [data-sketch] .ui_resize { display: none; }
+  @media (min-width: 1000px) {
+    [data-sketch] .ui_resize { display: block; position: absolute; z-index: 5; top: 0; bottom: 0; width: 8px; margin-left: -4px; cursor: col-resize; touch-action: none; }
+    [data-sketch] .ui_resize_nav { left: var(--nav-w, 248px); }
+    [data-sketch] .ui_resize_panel { right: min(var(--panel-w, 400px), calc(100% - 360px)); margin: 0 -4px 0 0; }
+    [data-sketch] .ui_resize::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; transform: translateX(-50%); background: var(--sketch-ink); opacity: 0; }
+    [data-sketch] .ui_resize:hover::after, [data-sketch] .ui_resize.is-dragging::after { opacity: 1; }
+    [data-sketch] .ui_resize:focus-visible { outline: 2px dashed var(--sketch-ink); outline-offset: 0; }
+  }
+
+  [data-sketch] .ui_scroll > .ui_empty { min-height: 100%; align-content: center; box-sizing: border-box; }
+  /* The toast has no controls. A tap goes through it to the composer or the menu under it. */
+  [data-sketch] .sketch-toast { pointer-events: none; }
+
+  /* Nothing moves on a press. The kit moves a pressed button 1 px down, and this prototype turns that off. */
+  [data-sketch] .ui :is(.sketch-button, .sketch-icon-button, .sketch-chip):active { transform: none; }
+
+  /* Follow: a quiet bell. It is filled when you follow, with no grey box. */
+  [data-sketch] .ui .ui_follow[aria-pressed="true"], [data-sketch] .ui .ui_follow[aria-pressed="true"]:hover:not(:disabled) { background: none; }
+  [data-sketch] .ui .ui_follow:hover:not(:disabled) { background: var(--sketch-wash); }
+  [data-sketch] .ui_follow[aria-pressed="true"] .sketch-icon { fill: currentColor; }
+
+  /* Tooltip: the words of an icon button. It shows on hover and on keyboard focus, under the button, and it takes no space. */
+  [data-sketch] .ui_tip { position: relative; }
+  [data-sketch] .ui_tip::after { content: attr(data-tip); position: absolute; z-index: 30; top: calc(100% + var(--s1)); right: 0; width: max-content; max-width: 240px; padding: var(--s1) var(--s2); border-radius: 4px; background: var(--sketch-ink); color: var(--sketch-page); font-size: var(--t-meta); line-height: 1.4; text-align: left; white-space: normal; opacity: 0; pointer-events: none; }
+  [data-sketch] .ui_tip_start::after { left: 0; right: auto; }
+  [data-sketch] .ui_tip:focus-visible::after { opacity: 1; }
+  @media (hover: hover) { [data-sketch] .ui_tip:hover::after { opacity: 1; } }
+
+  /* Counts use digits of one width, so a chip, a count or a card does not change its width when the number changes. */
+  [data-sketch] .ui :is(.sketch-chip, .ui_unread, .msg_card_count) { font-variant-numeric: tabular-nums; }
+</style>
+<body data-sketch>
+<!-- Each state is a start point of the one prototype below. The prototype draws itself from the data of the state, and then every control works in place. -->
+<section data-state="c01-channel" aria-label="The channel garden-team: messages, thread summaries and the message box"></section>
+<section data-state="c02-message-with-file" aria-label="The message box has text and a file"></section>
+<section data-state="c03-message-sent" aria-label="The sent message is the last message, with the mark"></section>
+<section data-state="c04-menu-open" aria-label="Below 1000 px, the menu shows the side list over the page"></section>
+<section data-state="c05-reaction-picker" aria-label="The reaction picker of a message"></section>
+<section data-state="c06-message-menu" aria-label="The menu of a message: Copy link, Quote reply and Report"></section>
+<section data-state="c07-message-linked" aria-label="The time link of a message marks that message"></section>
+<section data-state="c08-thread-open" aria-label="The thread panel opens next to the channel, or in its place below 1000 px"></section>
+<section data-state="c09-thread-reply-typed" aria-label="The thread reply box has text"></section>
+<section data-state="c10-thread-reply-sent" aria-label="The thread reply is sent, and you follow the thread"></section>
+<section data-state="c11-thread-mention" aria-label="Reply on a thread reply puts the name of that member in the box"></section>
+<section data-state="c12-thread-quote" aria-label="Quote reply puts the quoted words in the thread reply box"></section>
+<section data-state="c13-thread-new" aria-label="A message with no replies opens an empty thread"></section>
+<section data-state="c14-thread-started" aria-label="The first reply starts the thread, and the channel shows its summary"></section>
+<section data-state="c15-thread-followed" aria-label="The bell of the thread is filled, and a toast says what Follow does"></section>
+<section data-state="c16-channel-empty" aria-label="A channel with no messages, and the message box"></section>
+<section data-state="c17-channel-first-message" aria-label="The first message in a channel that was empty"></section>
+<section data-state="c18-unread-channel" aria-label="An unread channel opens at the New line"></section>
+<section data-state="c19-unread-thread" aria-label="A followed thread with an unread reply opens from the side list in full view"></section>
+<section data-state="c20-columns-resized" aria-label="The side list and the thread panel have new widths"></section>
+<section data-state="c21-thread-panel-menu" aria-label="The menu of the thread panel has Open in full view"></section>
+<section data-state="c22-thread-full-view" aria-label="The thread in full view fills the main area, with a link back to the channel"></section>
+<section data-state="c23-thread-full-view-reply-sent" aria-label="A reply sent in the full view of a thread"></section>
+<section data-state="c24-thread-page" aria-label="Below 1000 px, a thread opens on its own page, which comes in from the right over the channel, with Back"></section>
+<section data-state="c25-thread-swipe" aria-label="A swipe from the left edge holds the thread half way. Below 1000 px the channel shows under it, dimmed"></section>
+<section data-state="c26-full-view-swipe" aria-label="A swipe from the left edge holds the full view of a thread half way, with its channel dimmed under it"></section>
+<section data-state="c27-thread-left" aria-label="After Back or a swipe, the message of the thread that you left keeps the grey band"></section>
+<div id="app"></div>
+<script>
+/* Line icons that the kit does not have. The kit draws <i data-glyph="name"></i> with the paths in window.sketchGlyphs. */
+window.sketchGlyphs = { 'paperclip': 'M19 11l-7 7a4 4 0 0 1-6-6l8-8a3 3 0 0 1 4 4l-8 8a1.5 1.5 0 0 1-2-2l7-7', 'reply': 'M10 8l-5 4 5 4M5 12h9a5 5 0 0 1 5 5v1', 'pin': 'M9 4h6l-1 6 3 3H7l3-3zM12 13v7', 'flag': 'M6 21V4M6 4h11l-2 4 2 4H6', 'into': 'M5 12h14M13 6l6 6-6 6', 'expand': 'M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7' };
+</script>
+<script src="../../../assets/sketch.js"></script>
+<script>
+/* The channels prototype: the chat only. It uses the design system that the discussions prototype uses: the app bar, the side list,
+   the message, the composer, the menu, the reaction picker, the buttons and the avatar. The channel view is layouts/split-panel
+   with a plain line that a person drags to resize the thread panel, and the thread is communication/thread-panel. A thread opens from its
+   message, from its card or from the side list. Each state of the address is a start point: it sets the sample data and the view, and then
+   each control works in place. */
+(() => {
+  const app = document.getElementById('app');
+  const esc = text => String(text).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const EMOJI = { '👍': 'Thumbs up', '🙏': 'Thanks', '❤️': 'Heart', '👀': 'Eyes' };
+  const FILES = ['photo-of-bed.png', 'plot-plan.pdf', 'seed-list.pdf'];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let S = null, uid = 1, starting = false;
+  const id = () => `n${uid++}`;
+  const r = list => Object.fromEntries(list.map(([e, n]) => [e, { n, mine: false }]));
+  const m = (by, ini, age, text, extra = {}) => ({ id: id(), by, ini, age, text, files: [], reacts: {}, thread: [], ...extra });
+
+  /* The sample data. Each state starts from a new copy. */
+  const fresh = () => {
+    uid = 1;
+    const channels = {
+      'garden-team': { topic: 'The work in the garden and the shed', msgs: [
+        { day: 'Tuesday 24 November' },
+        m('Ines Calder', 'IC', '09:05', 'The compost delivery is late. The new date is 26 November.'),
+        m('Priya Nair', 'PN', '09:12', 'The new tool rack is the wrong size. Who can call the shop?', { name: 'Tool rack is the wrong size', old: true, follow: true, thread: [
+          m('Tomas Reyes', 'TR', '09:20', 'I can call them today.'),
+          m('Priya Nair', 'PN', '09:31', 'Thanks.')] }),
+        { day: 'Today' },
+        m('Tomas Reyes', 'TR', '09:30', 'Can we close the shed at 16:00 on Friday? The floor needs paint, and the paint must dry before Monday.', { name: 'Shed closed on Friday', reacts: r([['👍', 3]]), thread: [
+          m('Priya Nair', 'PN', '09:34', 'That is fine for me. I change the hours on the gate.'),
+          m('Sam Okafor', 'SO', '09:41', 'Does the paint need the full weekend?'),
+          m('Ines Calder', 'IC', '09:58', '16:00 is fine. I tell the members who collect tools on Friday.')] }),
+        m('Priya Nair', 'PN', '10:05', 'The photos of the new gate are ready. Which one goes on the notice board?', { files: ['gate-photos.zip'] })] },
+      general: { topic: 'News for all members', unread: 2, msgs: [
+        { day: 'Today' },
+        m('Mara Lind', 'ML', '08:00', 'The open day is on 5 December, from 10:00 to 14:00.', { name: 'Helpers for the open day', reacts: r([['❤️', 5]]), thread: [
+          m('Jonas Weber', 'JW', '08:40', 'I bring soup for the helpers.'),
+          m('Emi Tanaka', 'ET', '08:52', 'I can show the children how to sow cress.')] }),
+        m('Sam Kim', 'SK', '09:15', 'The water is off on Thursday from 08:00 to 12:00.', { reacts: r([['🙏', 4]]) }),
+        m('Ines Calder', 'IC', '09:40', 'The gate code changes on Monday. Ask the committee for the new code.')] },
+      tools: { topic: 'Lend and borrow tools', msgs: [
+        { day: 'Monday 23 November' },
+        m('Lee Ortiz', 'LO', '18:10', 'Who has a long ladder for the pear tree?', { name: 'Long ladder for the pear tree', follow: true, unread: 1, thread: [
+          m('You', 'YO', '18:22', 'Mine is in the shed, at the back wall. Take it.'),
+          m('Lee Ortiz', 'LO', '18:30', 'Thanks. I bring it back on Sunday.'),
+          m('Lee Ortiz', 'LO', '08:15', 'The ladder is back in the shed. Thanks again.')] }),
+        m('Ravi Shah', 'RS', '19:02', 'The big wheelbarrow has a flat tyre. Please do not use it.')] },
+      'seed-swap': { topic: 'Swap seed with other members', msgs: [] }
+    };
+    return { channel: 'garden-team', thread: null, marked: null, nav_open: false, target: null, drafts: {}, files: {}, channels,
+      new_chat: null, new_thread: null, full: false, left: null, swipe: null, sizes: { nav: 248, panel: 400 } };
+  };
+
+  /* Finders. */
+  const walk = fn => {
+    for (const [name, ch] of Object.entries(S.channels)) for (const msg of ch.msgs) {
+      if (msg.day) continue;
+      if (fn(msg, { channel: name, kind: 'chat' })) return;
+      for (const tr of msg.thread) if (fn(tr, { channel: name, kind: 'thread', root: msg })) return;
+    }
+  };
+  const find = mid => { let out = null; walk((msg, where) => { if (msg.id === mid) { out = { msg, ...where }; return true; } }); return out; };
+
+  /* Text: a line that starts with "> " is a quote. */
+  const words = text => {
+    const parts = [];
+    String(text).split('\n').forEach(line => {
+      const quote = line.startsWith('> '), last = parts[parts.length - 1];
+      if (last && last.quote === quote) last.lines.push(quote ? line.slice(2) : line); else parts.push({ quote, lines: [quote ? line.slice(2) : line] });
+    });
+    return parts.map(p => p.quote ? `<blockquote class="msg_quote">${esc(p.lines.join('\n'))}</blockquote>` : (p.lines.join('\n').trim() ? `<p class="msg_text">${esc(p.lines.join('\n').trim())}</p>` : '')).join('');
+  };
+
+  /* The name of a thread. A new thread takes the first words of its message. */
+  const oneline = text => String(text).replace(/^> .*\n?/gm, '').replace(/\s+/g, ' ').trim();
+  const short = (text, n = 40) => { const line = oneline(text); if (line.length <= n) return line; const cut = line.slice(0, n); return `${cut.slice(0, cut.lastIndexOf(' ') > 20 ? cut.lastIndexOf(' ') : n).replace(/[\s.,;:!?]+$/, '')}…`; };
+  const thread_name = msg => msg.name || short(msg.text);
+
+  /* Component: avatar. */
+  const avatar = msg => `<span class="sketch-avatar" aria-hidden="true">${esc(msg.ini)}</span>`;
+  /* Component: file card. With a remove button it is a card of a composer. */
+  const file_card = (name, remove) => `<span class="attachment"><i data-glyph="paperclip"></i><span class="attachment-name">${esc(name)}</span>${remove ? `<button type="button" class="sketch-icon-button" aria-label="Remove ${esc(name)}" data-act="unattach" data-i="${remove - 1}"><i data-icon="close"></i></button>` : ''}</span>`;
+  const files = list => list && list.length ? `<div class="attachment-list">${list.map(n => file_card(n)).join('')}</div>` : '';
+  /* Component: reaction chips. */
+  const chips = msg => Object.entries(msg.reacts).filter(([, x]) => x.n > 0).map(([e, x]) =>
+    `<button class="sketch-chip" type="button" aria-pressed="${x.mine}" aria-label="${EMOJI[e]}, ${x.n}" data-act="react" data-emoji="${e}" data-m="${msg.id}"><span class="emoji" aria-hidden="true">${e}</span>${x.n}</button>`).join('');
+
+  /* Component: thread card. It stands under its message, and a bent line joins them. It shows the name of the thread, the count with an
+     arrow into the thread, and the last reply. A thread with no reply of today says "No recent messages". */
+  const card = msg => {
+    const n = msg.thread.length, last = msg.thread[n - 1];
+    return `<button class="msg_card" type="button" data-act="open-thread" data-m="${msg.id}">
+      <span class="msg_card_top"><b class="msg_card_name">${esc(thread_name(msg))}</b><span class="msg_card_count">${n} ${n === 1 ? 'reply' : 'replies'}<i data-glyph="into"></i></span></span>
+      <span class="msg_card_last">${msg.old ? 'No recent messages' : `<b>${esc(last.by)}</b> ${esc(oneline(last.text))}`}</span>
+    </button>`;
+  };
+
+  /* Component: message. kind is chat (in the channel) or thread (in the thread panel). A chat message with replies has the thread card. */
+  const message = (msg, kind) => {
+    const summary = kind === 'chat' && msg.thread.length ? card(msg) : '';
+    return `<li class="msg${S.marked === msg.id || (kind === 'chat' && (S.thread === msg.id || S.left === msg.id)) ? ' is-marked' : ''}" id="m-${kind}-${msg.id}" tabindex="-1">
+      ${avatar(msg)}
+      <p class="msg_by"><b>${esc(msg.by)}</b><a class="msg_when" href="#" data-act="when" data-m="${msg.id}"${S.marked === msg.id ? ' aria-current="location"' : ''}>${esc(msg.age)}</a></p>
+      <span class="msg_line" aria-hidden="true"></span>
+      <div class="msg_body">${words(msg.text)}${files(msg.files)}
+        <div class="msg_acts">${chips(msg)}<button class="sketch-icon-button" type="button" aria-label="Add a reaction to the message of ${esc(msg.by)}" data-sketch-popover="ui_picker" data-target="${msg.id}"><i data-icon="smile"></i></button><button class="ui_act" type="button" data-act="reply" data-m="${msg.id}" aria-label="Reply in the thread of ${esc(msg.by)}"><i data-glyph="reply"></i>Reply</button><button class="sketch-icon-button" type="button" aria-label="More actions for the message of ${esc(msg.by)}" data-sketch-popover="ui_menu" data-target="${msg.id}"><i data-icon="more"></i></button></div>
+        ${summary}
+      </div>
+    </li>`;
+  };
+
+  /* Component: composer. One message box for a channel message and a thread reply. */
+  const composer = (key, label, hint, send) => {
+    const list = S.files[key] || [], text = S.drafts[key] || '';
+    return `<form class="sketch-frame composer" data-box="${key}" aria-label="${esc(label)}">
+      <div class="attachment-list"${list.length ? '' : ' hidden'}>${list.map((n, i) => file_card(n, i + 1)).join('')}</div>
+      <textarea class="message-input" rows="1" aria-label="${esc(label)}" placeholder="${esc(hint)}" aria-keyshortcuts="Control+Enter Meta+Enter" data-key="box-${key}">${esc(text)}</textarea>
+      <div class="composer-controls"><button type="button" class="sketch-icon-button" aria-label="Attach a file" data-act="attach"><i data-glyph="paperclip"></i></button><span class="sketch-spacer"></span><button type="submit" class="sketch-button" data-key="send-${key}"${text.trim() || list.length ? '' : ' disabled'}>${esc(send)}</button></div>
+    </form>`;
+  };
+
+  /* Follow is a quiet icon button. The bell is filled when you follow, and the tooltip says the state in words. */
+  const follow = (on, key) => `<button class="sketch-icon-button ui_tip ui_follow" type="button" aria-pressed="${!!on}" aria-label="Follow the thread" data-tip="${on ? 'Following. New replies send you a notification.' : 'Follow the thread'}" data-act="follow" data-f="${key}"><i data-icon="bell"></i></button>`;
+
+  /* Component: unread count. A channel or a thread with unread messages is bold and shows the count. */
+  const unread = n => n ? `<span class="ui_unread">${n}<span class="ui_hidden_title"> unread</span></span>` : '';
+
+  /* Component: resize line. The plain line between 2 columns. A drag or an arrow key on the focused line sets the width of a column.
+     It shows only from 1000 px, where the columns stand side by side. */
+  const LIMITS = { nav: [180, 360], panel: [300, 640] };
+  const resizer = (key, label) => `<div class="ui_resize ui_resize_${key}" role="separator" tabindex="0" aria-orientation="vertical" aria-label="${label}" aria-valuemin="${LIMITS[key][0]}" aria-valuemax="${LIMITS[key][1]}" aria-valuenow="${S.sizes[key]}" data-resize="${key}"></div>`;
+
+  /* The frame: the app bar and the side list. Under each channel, the side list shows the threads that you follow. They hang from one
+     tree line below the channel, and the line stops at the last thread (navigation/channel-threads). */
+  const nav = () => {
+    const item = (label, act, value, current, extra = '', cls = '', n = 0) => `<button class="ui_nav_item${cls}${n ? ' is-unread' : ''}" type="button" data-act="${act}" data-v="${value}"${extra}${current ? ` aria-current="${current}"` : ''}><span class="ui_nav_label">${label}</span>${unread(n)}</button>`;
+    return `<nav class="ui_nav" aria-label="Sections">
+      <div class="ui_nav_head"><h2>Channels</h2><button class="sketch-icon-button ui_nav_close" type="button" aria-label="Close the menu" data-act="nav-close"><i data-icon="close"></i></button></div>
+      ${Object.entries(S.channels).map(([name, ch]) => item(`<span aria-hidden="true">#</span>${name}`, 'channel', name, S.channel === name && !S.full && 'page', '', '', ch.unread)
+        + ch.msgs.filter(x => !x.day && x.follow).map((x, i, list) => item(esc(thread_name(x)), 'nav-thread', name, S.thread === x.id && (S.full ? 'page' : 'true'), ` data-m="${x.id}"`, ` ui_nav_thread${i === list.length - 1 ? ' is-last' : ''}`, x.unread)).join('')).join('')}
+    </nav>`;
+  };
+  const frame = inner => `<div class="ui${S.nav_open ? ' ui_nav_open' : ''}">
+    <header class="ui_bar"><button class="sketch-icon-button ui_menu_button" type="button" aria-label="Open the menu" aria-expanded="${S.nav_open}" data-act="nav-open"><i data-icon="menu"></i></button><span class="ui_brand">Garden club</span></header>
+    <div class="ui_body" style="--nav-w: ${S.sizes.nav}px">${nav()}${resizer('nav', 'Width of the side list')}<main class="ui_main" data-scroll="main">${inner}</main></div>
+  </div>`;
+
+  /* Screen: a channel, with the thread panel (layouts/split-panel and communication/thread-panel). A plain line divides them, and a drag
+     on the line sets the width of the panel. A "New" line stands before the first unread message.
+     A thread that opens from the side list, or from "Open in full view", is the full view: it fills the main area in place of the channel.
+     Its bar has the name of the thread and the channel name as a link back to the channel.
+     Below 1000 px the thread is a page of its own over the channel, and the full view is a page at each width. The channel stays under
+     the page, hidden, so a swipe from the left edge of the page shows it (navigation/swipe-back). The shade dims the channel in a swipe. */
+  const channel_screen = () => {
+    const ch = S.channels[S.channel], root = S.thread && find(S.thread)?.msg;
+    const thread_list = () => `<div class="ui_scroll" data-scroll="thread"><ul class="msg_list">${message(root, 'thread')}${root.thread.length ? `<li class="ui_divider">${root.thread.length} ${root.thread.length === 1 ? 'reply' : 'replies'}</li>` : '<li class="ui_divider">No replies yet</li>'}${root.thread.map(x => new_line(x, S.new_thread) + message(x, 'thread')).join('')}</ul></div>
+        <div class="ui_pane_foot">${composer(`thread-${root.id}`, 'Reply in the thread', 'Reply in the thread', 'Reply')}</div>`;
+    const swipe = S.swipe === null ? '' : ' is-swiping', shade = root ? '<div class="ui_shade" data-act="swipe-back" aria-hidden="true"></div>' : '';
+    const back = (cls, act) => `<button class="sketch-icon-button ${cls} ui_tip ui_tip_start" type="button" aria-label="Back to #${S.channel}" data-tip="Back to #${S.channel}" data-act="${act}"><i data-icon="arrow-left"></i></button>`;
+    const full = root && S.full ? `<section class="ui_pane ui_panel ui_full" aria-label="Thread">
+        <header class="ui_pane_bar">${back('sketch-until-desktop', 'close-thread')}<div class="ui_pane_title"><b tabindex="-1">${esc(thread_name(root))}</b><span class="ui_meta">Thread in <a class="ui_crumb" href="#" data-act="channel" data-v="${S.channel}" aria-label="Back to #${S.channel}">#${S.channel}</a></span></div>${follow(root.follow, root.id)}</header>
+        ${thread_list()}
+      </section>` : '';
+    const panel = full || (root ? `<section class="ui_pane ui_panel" aria-label="Thread">
+        <header class="ui_pane_bar">${back('sketch-until-desktop', 'close-thread')}<div class="ui_pane_title"><b>${esc(thread_name(root))}</b><span class="ui_meta">Thread in #${S.channel}</span></div>${follow(root.follow, root.id)}<button class="sketch-icon-button ui_tip" type="button" aria-label="More actions for the thread" data-tip="More actions" data-sketch-popover="ui_thread_menu"><i data-icon="more"></i></button><button class="sketch-icon-button sketch-from-desktop ui_tip" type="button" aria-label="Close the thread" data-tip="Close the thread" data-act="close-thread"><i data-icon="close"></i></button></header>
+        ${thread_list()}
+      </section>` : '');
+    const body = ch.msgs.length
+      ? `<ul class="msg_list">${ch.msgs.map(x => x.day ? `<li class="ui_divider">${esc(x.day)}</li>` : new_line(x, S.new_chat) + message(x, 'chat')).join('')}</ul>`
+      : `<div class="ui_empty ui_empty_pane"><p>No messages in #${S.channel} yet.</p><p class="ui_meta">Write the first message in the box below.</p></div>`;
+    return `<div class="ui_split${root ? (S.full ? ' is-full' : ' is-open') : ''}${swipe}" style="--panel-w: ${S.sizes.panel}px${swipe ? `; --swipe: ${S.swipe}` : ''}">
+      <section class="ui_pane" aria-label="#${S.channel}"${root && swipe && (S.full || narrow()) ? ' inert' : ''}>
+        <header class="ui_pane_bar"><div class="ui_pane_title"><b tabindex="-1"><span aria-hidden="true">#</span>${S.channel}</b><span class="ui_meta">${esc(ch.topic)}</span></div></header>
+        <div class="ui_scroll" data-scroll="channel">${body}</div>
+        <div class="ui_pane_foot">${composer(`chat-${S.channel}`, `Message #${S.channel}`, `Message #${S.channel}`, 'Send')}</div>
+      </section>${root && !S.full ? resizer('panel', 'Width of the thread panel') : ''}${shade}${panel}
+    </div>`;
+  };
+  const new_line = (msg, first) => msg.id === first ? '<li class="ui_divider ui_new">New</li>' : '';
+
+  /* The shared layers: one reaction picker and one menu for every message, and the menu of the thread panel. */
+  const layers = () => `<div class="sketch-popover ui_picker" id="ui_picker" role="dialog" aria-label="Add a reaction">${Object.keys(EMOJI).map(e => `<button type="button" aria-label="${EMOJI[e]}" data-act="pick" data-emoji="${e}"><span class="emoji" aria-hidden="true">${e}</span></button>`).join('')}</div>
+    <div class="sketch-menu" id="ui_menu" aria-label="Message actions"><button class="sketch-menu-item" type="button" data-act="copy"><i data-icon="link"></i>Copy link</button><button class="sketch-menu-item" type="button" data-act="quote"><i data-glyph="reply"></i>Quote reply</button><button class="sketch-menu-item" type="button" data-act="report"><i data-glyph="flag"></i>Report</button></div>
+    <div class="sketch-menu" id="ui_thread_menu" aria-label="Thread actions"><button class="sketch-menu-item" type="button" data-act="full-view"><i data-glyph="expand"></i>Open in full view</button></div>`;
+
+  /* Drawing. The page draws itself again after each change of the data, and keeps the scroll and the focus. */
+  const fit = field => { field.style.height = 'auto'; field.style.height = `${Math.min(field.scrollHeight, 240)}px`; };
+  /* The message under the clicked control keeps its place on the screen when a column gets wider or narrower. Without such a message, a
+     list at its end stays at its end, as the reply box grows or shrinks, and any other list keeps its first message in place. */
+  let anchor = null;
+  const render = (opts = {}) => {
+    const scrolls = Object.fromEntries([...app.querySelectorAll('[data-scroll]')].map(el => [el.dataset.scroll, el.scrollTop]));
+    const keep = {};
+    app.querySelectorAll('[data-scroll="channel"], [data-scroll="thread"]').forEach(box => {
+      const top = box.getBoundingClientRect().top;
+      const held = anchor && box.querySelector(`#${anchor}`);
+      if (!held && box.scrollHeight - box.scrollTop - box.clientHeight < 2) { keep[box.dataset.scroll] = ['end']; return; }
+      const pick = held || [...box.querySelectorAll('.msg')].find(x => x.getBoundingClientRect().bottom > top);
+      if (pick) keep[box.dataset.scroll] = [pick.id, pick.getBoundingClientRect().top];
+    });
+    anchor = null;
+    const active = document.activeElement, key = active?.dataset?.key;
+    const sel = key && 'selectionStart' in active ? [active.selectionStart, active.selectionEnd] : null;
+    app.innerHTML = frame(channel_screen()) + layers();
+    initSketch();
+    app.querySelectorAll('.message-input').forEach(fit);
+    for (const [name, top] of Object.entries(scrolls)) {
+      const el = app.querySelector(`[data-scroll="${name}"]`);
+      if (el && !opts.top) el.scrollTop = top;
+    }
+    if (!opts.top) for (const [name, [id, was]] of Object.entries(keep)) {
+      const box = app.querySelector(`[data-scroll="${name}"]`);
+      if (!box || (opts.bottom || []).includes(name) || (opts.show || []).includes(name)) continue;
+      if (id === 'end') { box.scrollTop = box.scrollHeight; continue; }
+      const el = box.querySelector(`#${id}`);
+      if (el) box.scrollTop += el.getBoundingClientRect().top - was;
+    }
+    if (opts.bottom) opts.bottom.forEach(name => { const el = app.querySelector(`[data-scroll="${name}"]`); if (el) el.scrollTop = el.scrollHeight; });
+    if (opts.show) reveal(opts.show);
+    const again = key && app.querySelector(`[data-key="${key}"]`);
+    if (again && !opts.focus) { again.focus({ preventScroll: true }); if (sel && 'setSelectionRange' in again) try { again.setSelectionRange(...sel); } catch {} }
+    if (opts.focus) { const el = app.querySelector(opts.focus); if (el) { el.focus({ preventScroll: true }); if ('setSelectionRange' in el && el.value != null) try { el.setSelectionRange(el.value.length, el.value.length); } catch {} } }
+  };
+  /* Unread messages. Opening a channel or a thread marks it as read, puts the "New" line before the first unread message and scrolls to it. */
+  const read_channel = () => {
+    const ch = S.channels[S.channel], list = ch.msgs.filter(x => !x.day);
+    S.new_chat = ch.unread ? list[list.length - ch.unread].id : null; ch.unread = 0;
+  };
+  const read_thread = () => {
+    const root = S.thread && find(S.thread)?.msg;
+    S.new_thread = root && root.unread ? root.thread[root.thread.length - root.unread].id : null;
+    if (root) root.unread = 0;
+  };
+  const reveal = names => names.forEach(name => {
+    const box = app.querySelector(`[data-scroll="${name}"]`), line = box && box.querySelector('.ui_new');
+    if (!box) return;
+    if (line) box.scrollTop += line.getBoundingClientRect().top - box.getBoundingClientRect().top - 8; else box.scrollTop = box.scrollHeight;
+  });
+  const go = (extra = {}) => {
+    Object.assign(S, { nav_open: false, marked: null, left: null, swipe: null }, extra); if (!S.full) read_channel(); read_thread();
+    render({ top: true, show: ['channel', 'thread'] }); app.querySelector('[data-scroll="main"]').scrollTop = 0;
+  };
+  /* The mark shows the message that a time link names, and a message that you just sent. */
+  const jump = (mid, kind) => {
+    if (S.marked !== mid) { S.marked = mid; render(); }
+    const el = app.querySelector(`#m-${kind}-${mid}`);
+    if (!el) return;
+    /* A message that is already in full view does not scroll. */
+    const box = el.closest('[data-scroll]').getBoundingClientRect(), r = el.getBoundingClientRect();
+    if (r.top < box.top || r.bottom > box.bottom) el.scrollIntoView({ block: 'nearest', behavior: reduce.matches || starting ? 'auto' : 'smooth' });
+    el.focus({ preventScroll: true });
+  };
+  const toast = text => sketchToast(text);
+  const box_field = key => `[data-box="${key}"] .message-input`;
+
+  /* Sending from a composer. */
+  const send = form => {
+    const key = form.dataset.box, text = (S.drafts[key] || '').trim(), list = S.files[key] || [];
+    if (!text && !list.length) return;
+    const msg = m('You', 'YO', 'now', text, { files: [...list] });
+    S.drafts[key] = ''; S.files[key] = [];
+    if (key.startsWith('chat-')) {
+      const msgs = S.channels[S.channel].msgs;
+      if (!msgs.some(x => x.day === 'Today')) msgs.push({ day: 'Today' });
+      msgs.push(msg); S.marked = msg.id;
+      render({ bottom: ['channel'], focus: box_field(key) }); return;
+    }
+    if (key.startsWith('thread-')) {
+      const root = find(key.slice(7)).msg; root.thread.push(msg); root.follow = true; root.old = false; root.name = thread_name(root); S.marked = msg.id;
+      render({ bottom: ['thread'], focus: box_field(key) }); return;
+    }
+  };
+
+  /* While the side list is open over the page, a tap outside it only closes it. The tap does not reach the page under the shade. */
+  addEventListener('click', event => {
+    if (!S.nav_open || !event.target.closest('#app') || event.target.closest('.ui_nav, .ui_menu_button')) return;
+    event.preventDefault(); event.stopPropagation(); S.nav_open = false; render({ focus: '.ui_menu_button' });
+  }, true);
+
+  /* The menu and the picker act on the message of the button that opened them. */
+  document.addEventListener('click', event => {
+    const opener = event.target.closest('#app [data-target]');
+    if (opener) S.target = opener.dataset.target;
+  }, true);
+
+  /* A thread that is already open does not open again: its "New" line and its scroll stay, and only the reply box changes. */
+  const open_thread = (mid, draft) => {
+    const again = S.thread === mid, key = `thread-${mid}`;
+    if (draft) S.drafts[key] = draft + (S.drafts[key] || '');
+    if (again) { render({ focus: box_field(key) }); return; }
+    S.thread = mid; S.marked = null; S.left = null; read_thread();
+    render({ show: ['thread'], focus: box_field(key) }); slide_in();
+  };
+
+  /* Back, the link back, the shade and a swipe all leave the thread for its channel. The message of the thread keeps the soft fill, so
+     the person sees where they were (navigation/channel-threads). Below 1000 px, Back slides the page out to the right. */
+  const leave_thread = (focus, slid) => {
+    const root = find(S.thread).msg, page = app.querySelector('.ui_split > .ui_panel');
+    const ghost = !slid && narrow() && !reduce.matches && page ? page.cloneNode(true) : null;
+    Object.assign(S, { thread: null, full: false, new_thread: null, swipe: null, left: root.id });
+    read_channel();
+    render({ focus: focus || `#m-chat-${root.id} ${root.thread.length ? '.msg_card' : '[data-act="reply"]'}` });
+    if (!ghost) return;
+    ghost.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
+    ghost.classList.add('ui_ghost'); ghost.inert = true; ghost.setAttribute('aria-hidden', 'true');
+    app.querySelector('.ui_split').append(ghost);
+    ghost.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(100%)' }], { duration: 520, easing: motion('move-out') }).finished.then(() => ghost.remove(), () => ghost.remove());
+  };
+  /* Below 1000 px a thread page comes in from the right over the channel (navigation/channel-threads). Only the page moves. */
+  /* The kit names this motion move in: 520 ms with a spring. */
+  const motion = name => getComputedStyle(app).getPropertyValue(`--sketch-motion-${name}-easing`).trim();
+  const wide = matchMedia('(min-width: 1000px)'), narrow = () => !wide.matches;
+  const slide_in = () => {
+    const page = app.querySelector('.ui_split > .ui_panel');
+    if (!page || reduce.matches || !narrow() || S.swipe !== null) return;
+    const split = page.parentElement, under = split.querySelector(':scope > .ui_pane:first-child');
+    split.classList.add('is-moving'); under.inert = true;
+    page.animate([{ transform: 'translateX(100%)' }, { transform: 'translateX(0)' }], { duration: 520, easing: motion('move-in') }).finished.then(() => { split.classList.remove('is-moving'); under.inert = false; }, () => {});
+  };
+
+  /* Swipe back (navigation/swipe-back). A drag to the right that starts within 24 px of the left edge of the thread page, the thread
+     panel or the full view moves that page with the finger. Nothing else moves. Where the page stands over the channel, the channel
+     shows under it, dimmed. A release after one third of the width, or a short fast flick, goes back to the channel. A shorter drag lets
+     the page go back to its place. A page that a state holds half way takes a drag from each point, and a tap on the shade goes back. */
+  let swipe = null;
+  const settle = back => {
+    const split = app.querySelector('.ui_split'), page = split && split.querySelector(':scope > .ui_panel');
+    if (!page) return;
+    const finish = () => {
+      if (back) { leave_thread(null, true); return; }
+      S.swipe = null; split.classList.remove('is-swiping', 'is-settling'); split.style.removeProperty('--swipe');
+    };
+    const now = parseFloat(split.style.getPropertyValue('--swipe')) || 0, to = back ? 1 : 0;
+    if (reduce.matches || Math.abs(now - to) < .002) { finish(); return; }
+    let done = false;
+    const end = () => { if (!done) { done = true; finish(); } };
+    page.addEventListener('transitionend', event => { if (event.target === page && event.propertyName === 'transform') end(); });
+    setTimeout(end, 700);
+    split.classList.add('is-swiping', 'is-settling'); page.getBoundingClientRect(); split.style.setProperty('--swipe', to);
+  };
+  document.addEventListener('pointerdown', event => {
+    const page = event.target.closest('#app .ui_split > .ui_panel');
+    if (!page || event.button !== 0 || swipe) return;
+    const box = page.getBoundingClientRect(), held = (S.swipe || 0) * box.width;
+    if (!held && event.clientX - box.left > 24) return;
+    swipe = { page, split: page.parentElement, id: event.pointerId, start: event.clientX - held, y: event.clientY, last: event.clientX, time: event.timeStamp, velocity: 0, distance: held, extent: box.width, moved: held > 0 };
+  });
+  document.addEventListener('pointermove', event => {
+    if (!swipe || event.pointerId !== swipe.id) return;
+    const elapsed = event.timeStamp - swipe.time;
+    if (elapsed > 0) swipe.velocity = (event.clientX - swipe.last) / elapsed;
+    swipe.last = event.clientX; swipe.time = event.timeStamp;
+    swipe.distance = Math.max(0, Math.min(swipe.extent, event.clientX - swipe.start));
+    if (!swipe.moved) {
+      if (swipe.distance < 8) { if (Math.abs(event.clientY - swipe.y) > 8) swipe = null; return; }
+      swipe.moved = true;
+    }
+    if (!swipe.captured) { swipe.captured = true; try { swipe.page.setPointerCapture(swipe.id); } catch {} getSelection().removeAllRanges(); }
+    S.swipe = swipe.distance / swipe.extent;
+    swipe.split.classList.remove('is-settling'); swipe.split.classList.add('is-swiping'); swipe.split.style.setProperty('--swipe', S.swipe);
+  });
+  const let_go = event => {
+    if (!swipe || event.pointerId !== swipe.id) return;
+    const { moved, distance, extent, velocity, time } = swipe;
+    swipe = null;
+    if (!moved) return;
+    /* The release of a drag does not press the control under the pointer. */
+    const stop_click = pressed => { pressed.stopPropagation(); pressed.preventDefault(); };
+    addEventListener('click', stop_click, { capture: true, once: true });
+    setTimeout(() => removeEventListener('click', stop_click, { capture: true }));
+    settle(event.type !== 'pointercancel' && (distance >= extent / 3 || (distance > 24 && velocity > .5 && event.timeStamp - time < 120)));
+  };
+  document.addEventListener('pointerup', let_go); document.addEventListener('pointercancel', let_go);
+
+  document.addEventListener('click', event => {
+    const el = event.target.closest('#app [data-act]');
+    if (!el) return;
+    if (el.matches('a')) event.preventDefault();
+    anchor = el.closest('.msg')?.id || null;
+    const act = el.dataset.act, v = el.dataset.v;
+    switch (act) {
+      case 'nav-open': S.nav_open = true; render({ focus: '.ui_nav [aria-current="page"]' }); break;
+      case 'nav-close': S.nav_open = false; render({ focus: '.ui_menu_button' }); break;
+      /* A section of the side list opens at its start, and the focus goes to its title. */
+      /* The item of the view that shows now changes nothing on the screen. It only moves the focus. */
+      case 'channel':
+        if (el.closest('.ui_full')) { leave_thread('.ui_pane_title b'); break; }
+        if (!(v === S.channel && !S.thread && !S.nav_open)) go({ channel: v, thread: null, full: false });
+        app.querySelector('.ui_pane_title b').focus({ preventScroll: true }); break;
+      case 'nav-thread':
+        if (!(S.full && S.thread === el.dataset.m && !S.nav_open)) { go({ channel: v, thread: el.dataset.m, full: true }); slide_in(); }
+        app.querySelector(box_field(`thread-${el.dataset.m}`)).focus({ preventScroll: true }); break;
+      case 'full-view': S.full = true; S.marked = null; render({ focus: '.ui_full .ui_pane_title b' }); break;
+      case 'follow': {
+        const target = find(el.dataset.f).msg;
+        target.follow = !target.follow; render(); toast(target.follow ? 'You follow this thread. New replies send you a notification.' : 'You do not follow this thread now.'); break;
+      }
+      case 'react': { const x = find(el.dataset.m).msg.reacts[el.dataset.emoji]; x.mine = !x.mine; x.n += x.mine ? 1 : -1; render(); break; }
+      case 'pick': {
+        const msg = find(S.target).msg, x = msg.reacts[el.dataset.emoji] || (msg.reacts[el.dataset.emoji] = { n: 0, mine: false });
+        if (!x.mine) { x.mine = true; x.n += 1; }
+        render(); break;
+      }
+      case 'when': jump(el.dataset.m, el.closest('.ui_panel') ? 'thread' : 'chat'); break;
+      /* Reply always leads to the thread composer. On a thread reply, it also puts "@name" in it. */
+      case 'reply': case 'quote': {
+        const mid = act === 'reply' ? el.dataset.m : S.target, where = find(mid);
+        const root = where.kind === 'chat' ? where.msg : where.root;
+        const quote = act === 'quote' ? `> ${where.msg.by}: ${where.msg.text.replace(/\n/g, ' ')}\n` : '';
+        const mention = !quote && where.kind === 'thread' && where.msg.by !== 'You' ? `@${where.msg.by} ` : '';
+        if (root.id !== S.thread) S.full = false;
+        open_thread(root.id, quote + mention);
+        break;
+      }
+      case 'copy': toast('Link copied'); break;
+      case 'report': toast('Report sent. A moderator reads it.'); break;
+      case 'attach': { const key = el.closest('form').dataset.box, list = S.files[key] = S.files[key] || []; list.push(FILES[list.length % FILES.length]); render({ focus: `[data-box="${key}"] [data-act="attach"]` }); break; }
+      case 'unattach': { const key = el.closest('form').dataset.box; S.files[key].splice(+el.dataset.i, 1); render({ focus: box_field(key) }); break; }
+      case 'open-thread': S.full = false; open_thread(el.dataset.m, ''); break;
+      case 'close-thread': leave_thread(); break;
+      case 'swipe-back': settle(true); break;
+    }
+  });
+
+  document.addEventListener('input', event => {
+    const el = event.target;
+    if (!el.matches('#app .message-input')) return;
+    const form = el.closest('form'), key = form.dataset.box;
+    S.drafts[key] = el.value; fit(el);
+    form.querySelector('[type="submit"]').disabled = !el.value.trim() && !(S.files[key] || []).length;
+  });
+  document.addEventListener('submit', event => { if (!event.target.closest('#app')) return; event.preventDefault(); send(event.target); });
+  document.addEventListener('keydown', event => {
+    const el = event.target;
+    if (el.matches('#app .message-input') && event.key === 'Enter' && (event.ctrlKey || event.metaKey) && !event.isComposing) { event.preventDefault(); send(el.closest('form')); }
+    if (event.key === 'Escape' && S.nav_open) { S.nav_open = false; render({ focus: '.ui_menu_button' }); }
+  });
+
+  /* Resize: a drag on a resize line, or an arrow key on the focused line. The width stays between the limits, and the channel keeps
+     at least 360 px. */
+  const limit = key => {
+    const [min, max] = LIMITS[key], split = app.querySelector('.ui_split');
+    return [min, key === 'panel' ? Math.max(min, Math.min(max, split.clientWidth - 360)) : max];
+  };
+  const set_size = (key, px) => {
+    const handle = app.querySelector(`[data-resize="${key}"]`);
+    if (!handle) return;
+    const [min, max] = limit(key), value = Math.round(Math.min(max, Math.max(min, px)));
+    S.sizes[key] = value;
+    handle.parentElement.style.setProperty(key === 'nav' ? '--nav-w' : '--panel-w', `${value}px`);
+    handle.setAttribute('aria-valuenow', value); handle.setAttribute('aria-valuemax', max);
+    if (key === 'nav') set_size('panel', S.sizes.panel);
+  };
+  let drag = null;
+  document.addEventListener('pointerdown', event => {
+    const handle = event.target.closest('#app [data-resize]');
+    if (!handle || event.button !== 0) return;
+    event.preventDefault(); handle.focus(); handle.setPointerCapture(event.pointerId); handle.classList.add('is-dragging');
+    drag = { key: handle.dataset.resize, handle };
+  });
+  document.addEventListener('pointermove', event => {
+    if (!drag) return;
+    const box = drag.key === 'nav' ? app.querySelector('.ui_body').getBoundingClientRect() : app.querySelector('.ui_split').getBoundingClientRect();
+    set_size(drag.key, drag.key === 'nav' ? event.clientX - box.left : box.right - event.clientX);
+  });
+  const stop = () => { if (drag) { drag.handle.classList.remove('is-dragging'); drag = null; } };
+  document.addEventListener('pointerup', stop); document.addEventListener('pointercancel', stop);
+  document.addEventListener('keydown', event => {
+    const handle = event.target.closest('#app [data-resize]');
+    if (!handle) return;
+    const key = handle.dataset.resize, step = event.shiftKey ? 64 : 16, grow = key === 'nav' ? 'ArrowRight' : 'ArrowLeft', shrink = key === 'nav' ? 'ArrowLeft' : 'ArrowRight';
+    const [min, max] = limit(key), now = S.sizes[key];
+    const to = { [grow]: now + step, [shrink]: now - step, Home: min, End: max }[event.key];
+    if (to === undefined) return;
+    event.preventDefault(); set_size(key, to);
+  });
+
+  /* The states of the address. */
+  const team = i => S.channels['garden-team'].msgs[i];
+  const FRIDAY = 4, GATE = 5;
+  const focus_box = key => () => app.querySelector(box_field(key)).focus({ preventScroll: true });
+  const scenes = {
+    'c01-channel': () => {},
+    'c02-message-with-file': () => { S.drafts['chat-garden-team'] = 'Here is the plan of the notice board.'; S.files['chat-garden-team'] = ['plot-plan.pdf']; },
+    'c03-message-sent': () => { const msg = m('You', 'YO', 'now', 'The second photo is best. It shows the new lock.'); S.channels['garden-team'].msgs.push(msg); S.marked = msg.id; },
+    'c04-menu-open': () => { S.nav_open = true; },
+    'c05-reaction-picker': () => () => app.querySelector(`#m-chat-${team(GATE).id} [data-sketch-popover="ui_picker"]`).click(),
+    'c06-message-menu': () => () => app.querySelector(`#m-chat-${team(GATE).id} [data-sketch-popover="ui_menu"]`).click(),
+    'c07-message-linked': () => { S.marked = team(1).id; return () => jump(team(1).id, 'chat'); },
+    'c08-thread-open': () => { S.thread = team(FRIDAY).id; },
+    'c09-thread-reply-typed': () => { S.thread = team(FRIDAY).id; S.drafts[`thread-${team(FRIDAY).id}`] = 'Two coats need 24 hours. Friday at 16:00 is fine.'; return focus_box(`thread-${team(FRIDAY).id}`); },
+    'c10-thread-reply-sent': () => { const root = team(FRIDAY), msg = m('You', 'YO', 'now', 'Two coats need 24 hours. Friday at 16:00 is fine.'); S.thread = root.id; root.thread.push(msg); root.follow = true; S.marked = msg.id; },
+    'c11-thread-mention': () => { const root = team(FRIDAY); S.thread = root.id; S.drafts[`thread-${root.id}`] = `@${root.thread[1].by} `; return focus_box(`thread-${root.id}`); },
+    'c12-thread-quote': () => { const root = team(FRIDAY), q = root.thread[1]; S.thread = root.id; S.drafts[`thread-${root.id}`] = `> ${q.by}: ${q.text}\n`; return focus_box(`thread-${root.id}`); },
+    'c13-thread-new': () => { S.thread = team(GATE).id; return focus_box(`thread-${team(GATE).id}`); },
+    'c14-thread-started': () => { const root = team(GATE), msg = m('You', 'YO', 'now', 'The second photo. The lock is easy to see.'); S.thread = root.id; root.thread.push(msg); root.follow = true; S.marked = msg.id; },
+    'c15-thread-followed': () => { const root = team(FRIDAY); S.thread = root.id; root.follow = true; return () => toast('You follow this thread. New replies send you a notification.'); },
+    'c16-channel-empty': () => { S.channel = 'seed-swap'; return focus_box('chat-seed-swap'); },
+    'c17-channel-first-message': () => { const msg = m('You', 'YO', 'now', 'I have spare seed of red kale. Who wants some?'); S.channel = 'seed-swap'; S.channels['seed-swap'].msgs.push({ day: 'Today' }, msg); S.marked = msg.id; },
+    'c18-unread-channel': () => { S.channel = 'general'; },
+    'c19-unread-thread': () => { S.channel = 'tools'; S.thread = S.channels.tools.msgs[1].id; S.full = true; },
+    'c20-columns-resized': () => { S.sizes = { nav: 320, panel: 520 }; S.thread = team(FRIDAY).id; },
+    'c21-thread-panel-menu': () => { S.thread = team(FRIDAY).id; return () => app.querySelector('[data-sketch-popover="ui_thread_menu"]').click(); },
+    'c22-thread-full-view': () => { S.thread = team(FRIDAY).id; S.full = true; },
+    'c23-thread-full-view-reply-sent': () => { const root = team(2), msg = m('You', 'YO', 'now', 'I called the shop. They change the rack on Monday.'); S.thread = root.id; S.full = true; root.thread.push(msg); root.old = false; S.marked = msg.id; },
+    'c24-thread-page': () => { S.thread = team(2).id; return () => slide_in(); },
+    'c25-thread-swipe': () => { S.thread = team(FRIDAY).id; S.swipe = .5; },
+    'c26-full-view-swipe': () => { S.channel = 'tools'; S.thread = S.channels.tools.msgs[1].id; S.full = true; S.swipe = .5; },
+    'c27-thread-left': () => { S.left = team(FRIDAY).id; return () => app.querySelector(`#m-chat-${team(FRIDAY).id} .msg_card`).focus({ preventScroll: true }); }
+  };
+  const start = () => {
+    S = fresh();
+    const after = (scenes[location.hash.slice(1)] || scenes['c01-channel'])();
+    if (!S.full) read_channel(); read_thread();
+    render({ top: true, show: ['channel', 'thread'] });
+    app.querySelector('[data-scroll="main"]').scrollTop = 0;
+    if (after) setTimeout(() => { starting = true; after(); starting = false; }, 60);
+  };
+  addEventListener('hashchange', start);
+  start();
+})();
+</script>
+</body>
+</html>

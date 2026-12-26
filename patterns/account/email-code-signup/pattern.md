@@ -1,4 +1,4 @@
-# Sign-up and workspace creation
+# Email code signup
 
 Captured: 2026-11-09, recorded by an agent
 Best for: the sign-up of a work tool that signs in with an emailed code, creates a workspace, and waits while the workspace is built. Use it for a passwordless sign-in, a "building your workspace" wait, and the new-login security email.

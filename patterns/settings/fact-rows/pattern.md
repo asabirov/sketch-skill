@@ -1,4 +1,4 @@
-# Editable facts
+# Fact rows
 
 Captured: 2026-12-01, recorded by an agent
 Best for: a business product where an admin checks the facts of the company or of their own profile, and changes one fact at a time. Some facts are fixed after the sign-up.
