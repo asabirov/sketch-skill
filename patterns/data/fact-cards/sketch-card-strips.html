@@ -1,18 +1,18 @@
+<!doctype html>
 <!--
   Best for: a team product where a member wants a look at each group of records before a choice.
-  Row opens: on the record's own page. That page has its own pattern, record-product-page. The state product-page shows only a plain box for it.
-  The cards of one group have their own pattern, record-fact-cards. The state group shows only a plain box for it.
+  Row opens: on the record's own page. That page has its own pattern, data/record-summary. The state card-strips-product-page shows only a plain box for it.
+  The cards of one group have their own pattern, data/fact-cards. The state card-strips-group shows only a plain box for it.
   The sketch holds only the parts that rows of small cards need. It leaves out the parts that belong to the source app.
   Transition values, from transitions.json:
-  - cards: the pointer goes over a small card, and the border of the card goes from grey to ink. border-color 100 ms, cubic-bezier(0.35, 0, 0.5, 1), estimated. The capture read this value on a card of /acquire.
-  - group and product-page: 0 ms. The source loads a new page.
+  - card-strips-cards: the pointer goes over a small card, and the border of the card goes from grey to ink. border-color 100 ms, cubic-bezier(0.35, 0, 0.5, 1), estimated. The capture read this value on a card of /acquire.
+  - card-strips-group and card-strips-product-page: 0 ms. The source loads a new page.
   No value in this file is a design-system token.
 -->
-<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rows of product cards</title>
+<title>Fact cards</title>
 <link rel="stylesheet" href="../../../assets/sketch.css">
 <style>
 [data-sketch] .cards_hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -54,24 +54,24 @@
   }
 </style>
 <body data-sketch>
-<section data-state="cards">
+<section data-state="card-strips-cards">
   <main class="cards_main">
     <header class="cards_top"><h1>Products</h1></header>
     <div class="cards_strips" data-slot="strips"></div>
   </main>
 </section>
-<section data-state="group"></section>
-<section data-state="product-page"></section>
+<section data-state="card-strips-group"></section>
+<section data-state="card-strips-product-page"></section>
 <template id="other">
   <main class="cards_main">
-    <nav aria-label="Back"><a class="cards_back" href="#cards" data-back><i data-icon="chevron-left"></i>Back to the rows</a></nav>
+    <nav aria-label="Back"><a class="cards_back" href="#card-strips-cards" data-back><i data-icon="chevron-left"></i>Back to the rows</a></nav>
     <div class="sketch-placeholder cards_other"><div><h1 data-fill="what"></h1><p>Pattern: <span data-fill="pattern"></span></p></div></div>
   </main>
 </template>
 <script src="../../../assets/sketch.js"></script>
 <script>
 const transition_records = [
-    { label: 'cards', trigger: 'the pointer goes over a small card', element: 'card', property: 'border-color', animation: null, duration: 100, delay: 0, easing: 'cubic-bezier(0.35, 0, 0.5, 1)', measurement: 'estimated' }
+    { label: 'card-strips-cards', trigger: 'the pointer goes over a small card', element: 'card', property: 'border-color', animation: null, duration: 100, delay: 0, easing: 'cubic-bezier(0.35, 0, 0.5, 1)', measurement: 'estimated' }
   ];
 </script>
 <script>
@@ -121,20 +121,20 @@ const escape_html = text => String(text).replace(/[&<>"]/g, sign => ({ '&': '&am
 
   const number_cell = (label, value) => `<div><dt>${label}</dt><dd>${value}</dd></div>`;
   const numbers = product => `<dl class="cards_numbers">${number_cell('Users', number_text(product.users))}${number_cell('Growth', growth_text(product))}${number_cell('Review', product.review)}</dl>`;
-  const mini_card = product => `<a class="cards_mini" href="#product-page" data-product="${product.at}">
+  const mini_card = product => `<a class="cards_mini" href="#card-strips-product-page" data-product="${product.at}">
     <span class="cards_mini_head"><span class="sketch-placeholder">Picture</span><strong>${escape_html(product.name)}</strong></span>
     ${numbers(product)}</a>`;
   const strip = (stage, found) => `<section class="cards_strip" aria-label="${stage}">
     <div class="sketch-row cards_strip_head"><h2>${stage}</h2><span class="sketch-spacer"></span>
-      <a class="cards_all" href="#group" data-stage="${stage}">View all<span class="cards_hidden"> products in ${stage}</span><i data-icon="chevron-right"></i></a></div>
+      <a class="cards_all" href="#card-strips-group" data-stage="${stage}">View all<span class="cards_hidden"> products in ${stage}</span><i data-icon="chevron-right"></i></a></div>
     <div class="cards_scroller">${found.map(mini_card).join('')}</div></section>`;
   // A group with no product has no row.
   const groups = stages.map(stage => [stage, products.filter(product => product.stage === stage)]).filter(([, group]) => group.length);
   document.querySelector('[data-slot="strips"]').innerHTML = groups.map(([stage, group]) => strip(stage, group)).join('');
   // Each of the 2 other states is a plain box that names what the member opened, and the pattern that draws it.
   const boxes = {
-    group: () => [`The cards of ${shown_stage}`, 'record-fact-cards'],
-    'product-page': () => [`The page of ${products[shown_product].name}`, 'record-product-page']
+    'card-strips-group': () => [`The cards of ${shown_stage}`, 'data/fact-cards'],
+    'card-strips-product-page': () => [`The page of ${products[shown_product].name}`, 'data/record-summary']
   };
   state_sections.filter(section => boxes[section.dataset.state]).forEach(section => { section.innerHTML = document.getElementById('other').innerHTML; });
   initSketch();
@@ -149,7 +149,7 @@ const escape_html = text => String(text).replace(/[&<>"]/g, sign => ({ '&': '&am
       pending_focus = '[data-back]';
     } else if (hit('[data-back]')) {
       // The focus goes back to the link of the group, or to the small card of the product.
-      pending_focus = shown_section().dataset.state === 'group' ? `[data-stage="${shown_stage}"]` : `[data-product="${shown_product}"]`;
+      pending_focus = shown_section().dataset.state === 'card-strips-group' ? `[data-stage="${shown_stage}"]` : `[data-product="${shown_product}"]`;
     }
   }, true);
   addEventListener('hashchange', () => {

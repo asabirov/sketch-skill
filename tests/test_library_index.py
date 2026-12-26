@@ -56,6 +56,20 @@ class PatternIndexTest(unittest.TestCase):
         expected = {c.capitalize(): str(sum(1 for p in self.patterns if p.startswith(f"{c}/"))) for c in self.categories}
         self.assertEqual(rows, expected)
 
+    def test_library_rows_hold_each_pattern_best_for_line(self):
+        index = read("docs/library.md")
+        for pattern in self.patterns:
+            with self.subTest(pattern=pattern):
+                row = re.search(
+                    rf"^\| \[`{re.escape(pattern)}`\]\(\.\./patterns/{re.escape(pattern)}/\) \| (.+) \| ({PLATFORM_VALUE}) \|$",
+                    index, re.M,
+                )
+                self.assertIsNotNone(row, "no library row")
+                record = (ROOT / "patterns" / pattern / "pattern.md").read_text(encoding="utf-8")
+                best_for = re.search(r"(?m)^Best for:\s*(.*)$", record)
+                self.assertIsNotNone(best_for, "no Best for line")
+                self.assertEqual(row.group(1), best_for.group(1))
+
 
 class TemplateIndexTest(unittest.TestCase):
     def setUp(self):

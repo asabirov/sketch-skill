@@ -5,7 +5,7 @@ Best for: a page that offers a savings or an investment product, where a person 
 Platforms: all
 Row opens: no rows.
 Patterns: onboarding/feature-intro-benefits
-Related: `analytics/balance-card` shows one balance with its change. `analytics/summary-card` shows one total. The template `settings/sliders` is a general page of sliders. The template `pricing/plans` compares fixed plans.
+Related: `analytics/balance-card` shows one balance with its change. `analytics/summary-card` shows one total. The template `settings/sliders` is a general page of sliders.
 
 ## States
 
@@ -31,6 +31,6 @@ Related: `analytics/balance-card` shows one balance with its change. `analytics/
 - One control changes 3 facts. The person learns the rule of the product by play, without a table of rates.
 - The earnings have an arrow mark that points up and to the right. They have the same weight as the other 2 facts.
 - The info button after "Estimated earnings" shows one line in a tooltip. The capture did not open it, so the agent wrote the line.
-- Local components: `sketch-range` is the slider with the wide handle and the grip. `sketch-tooltip` is the filled one-line label above the info button. The glyph `arrow-up-right` is the mark of the earnings.
+- Local components: `es_range` is the slider with the wide handle and the grip. `sketch-tooltip` is the filled one-line label above the info button. The glyph `arrow-up-right` is the mark of the earnings.
 - Drawn by the agent: the state `moved`, the rule of the yield, the 2 paragraphs of the basis and the narrow layout. The capture has one picture, at laptop width, with the basis closed.
 - Left out: the names of the source's funds. The sketch has its own names.

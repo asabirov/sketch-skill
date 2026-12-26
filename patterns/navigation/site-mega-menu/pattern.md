@@ -79,5 +79,5 @@ The menu fills the screen of the phone. A row with a chevron changes the content
 - Keep one level on the screen at a time. Do not open a group as an accordion in the list.
 - Keep Close at the same place in each level. Keep Back at the start of the bar, with the name of the level above.
 - Keep the 3 account buttons at the foot in each level. The main action is the only solid button.
-- The sketch has 2 parts that the kit lacks: `sketch-nav-rows` and `sketch-button soft` with `pill`.
+- The sketch has 2 parts that the kit lacks: `mega_nav_rows` and `sketch-button soft` with `pill`.
 

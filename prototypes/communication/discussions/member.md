@@ -1,6 +1,6 @@
-# Discussions prototype
+# Discussions: member side
 
-File: `discussions-prototype.html`. It is the forum part only, with 19 states. It is one column, with no side list. It has no channels and no link to channels. The chat part is a separate prototype: `channels-prototype.html`. Both prototypes use the same design system.
+File: `member.html`. It is the forum part only, with 19 states. It is one column, with no side list. It has no channels and no link to channels. The chat part is a separate prototype: `communication/channels`. Both prototypes use the same design system.
 
 ## Design system
 

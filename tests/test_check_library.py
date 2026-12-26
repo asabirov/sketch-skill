@@ -181,7 +181,7 @@ class LibraryCheckTests(unittest.TestCase):
             root = pathlib.Path(directory)
             (root / "data" / "sample").mkdir(parents=True)
             (root / "data" / "sample" / "pattern.md").write_text(
-                "Platforms: all\nPatterns: none\nThe ratio is 44/100 and the date is 2026/11.\n", encoding="utf-8")
+                "Captured: 2026-11-09, recorded by an agent\nBest for: a sample.\nPlatforms: all\nRow opens: no rows.\nPatterns: none\nRelated: none\nThe ratio is 44/100 and the date is 2026/11.\n", encoding="utf-8")
             result = self.module.main(["--root", str(root)])
         self.assertEqual(0, result)
 

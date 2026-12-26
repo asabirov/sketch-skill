@@ -1,4 +1,4 @@
-# Transaction filters
+# Filter bar
 
 Captured: 2026-12-01, recorded by an agent
 Best for: a long list of payments, where a person narrows the list by date, by words or by amount, and sometimes by a less common field.
@@ -44,6 +44,6 @@ Related: `analytics/report-controls` sets one range and one direction for a whol
 - The dash between From and To says that the 2 fields are one range.
 - The sign inside each amount field (=, ≥, ≤) says what the number means before a person reads the label.
 - The amount filter asks for the direction first, because "more than 500" means a different thing for money in and money out.
-- New components in this sketch: `sketch-range-grid`, `sketch-range-fields` and `sketch-input-group` with `sketch-addon`. New glyphs: `filter-lines`, `sparkle`, `at-least`, `coin`, `tag`, `store`, `bank`, `wallet`, `card`, `status` and `paperclip`.
+- New components in this sketch: `fbar_range_grid`, `fbar_range_fields` and `sketch-input-group` with `sketch-addon`. New glyphs: `filter-lines`, `sparkle`, `at-least`, `coin`, `tag`, `store`, `bank`, `wallet`, `card`, `status` and `paperclip`.
 - Drawn by the agent, because the capture opened only the first kind of the Filters popover: the check boxes of each other kind.
 - The sketch has a Later years arrow after a click on the Earlier years arrow. The source capture shows only the Earlier years arrow.

@@ -75,5 +75,23 @@ class ComponentDiscoveryTest(unittest.TestCase):
                 check.test_no_remaining_component_spans_three_records()
 
 
+class TipNoteInKitTest(unittest.TestCase):
+    def test_tip_note_is_a_kit_part_not_duplicated(self):
+        css = (ROOT / "assets" / "sketch.css").read_text(encoding="utf-8")
+        self.assertIn(".sketch-tip-note", css)
+        self.assertIn(".sketch-tip-anchor", css)
+        for record in (
+            "patterns/onboarding/coachmark-tip/sketch.html",
+            "patterns/notifications/whats-new-card/sketch.html",
+        ):
+            text = (ROOT / record).read_text(encoding="utf-8")
+            for rule in (
+                "padding: 12px 44px 12px 16px",
+                "width: min(280px, calc(100vw - 32px))",
+            ):
+                with self.subTest(record=record, rule=rule):
+                    self.assertNotIn(rule, text)
+
+
 if __name__ == "__main__":
     unittest.main()

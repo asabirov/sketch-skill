@@ -13,7 +13,7 @@ This prototype is the forum part only. It has no channels and no link to channel
 
 | Side | Sketch | Record | States |
 | --- | --- | --- | ---: |
-| The forum side | `discussions-prototype.html` | `discussions-prototype.md` | 19 |
+| The forum side | `member.html` | `member.md` | 19 |
 
 The sketch is one page. It opens on its first state, and the address `#state-id` shows any other state. The record of the side holds its decisions, the recorded motion of each state, the controls that work, the layout at each width and the checks.
 

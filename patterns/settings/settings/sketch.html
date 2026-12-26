@@ -309,6 +309,7 @@
   const kept_values = {};
   let shown_state = null;
   let keep_words = false;
+  let from_input = false;
 
   // A section that is not a state of the record, such as Privacy, opens from its own address too.
   const none = document.getElementById('fw_none');
@@ -377,10 +378,11 @@
 
   function show() {
     const state = state_of();
-    if (state in sample_words && search.value.trim() === '') search.value = sample_words[state];
+    if (state in sample_words && !from_input) search.value = sample_words[state];
     // A result keeps the words of the search field. Each other change of section clears them.
-    if (!(state in sample_words) && state !== 'sections' && state !== 'sign-out-confirm' && !keep_words) search.value = '';
+    if (!(state in sample_words) && state !== 'sign-out-confirm' && !keep_words && !from_input) search.value = '';
     keep_words = false;
+    from_input = false;
     if (state === 'general-more') { more_open = true; open_section = 'general'; }
     else if (state === 'general') { more_open = false; open_section = 'general'; }
     else if (state === 'signed-out') { signed_in = false; open_section = 'account'; }
@@ -454,6 +456,7 @@
 
   search.addEventListener('input', () => {
     selected = 0;
+    from_input = true;
     const found = find_settings(search.value);
     const next = search.value.trim() === '' ? open_section : found.length ? 'search-results' : 'search-empty';
     if (next !== state_of()) location.replace(`#${next}`); else show();

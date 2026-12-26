@@ -1,11 +1,11 @@
-# Product page
+# Record summary
 
 Captured: 2026-11-20, recorded by an agent
 Best for: a team product where a member reads the main numbers of one record, then the course of one number, and then the facts.
 Platforms: all
 Row opens: no rows. The cards of other records at the end of the page are a part of the pattern `data/fact-cards`.
 Patterns: data/fact-cards
-Related: `data/wide-grid`, `data/kanban`, `data/leaderboard`, `data/sort-heads` and `data/ranked-groups` open this page from a card or a row. Each of them shows a plain box with the name of this pattern.
+Related: `data/fact-cards#wide-grid`, `data/kanban`, `data/leaderboard`, `data/leaderboard#sort-heads` and `data/leaderboard#ranked-groups` open this page from a card or a row. Each of them shows a plain box with the name of this pattern.
 
 ## States
 

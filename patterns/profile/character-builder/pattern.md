@@ -5,6 +5,7 @@ Best for: a mobile character or avatar builder where the user picks parts and se
 Platforms: mobile app
 Row opens: no rows.
 Patterns: none
+Related: `profile/profile-card`, the card that shows the avatar. `profile/member-profile`, the page that shows the profile.
 
 ## States
 

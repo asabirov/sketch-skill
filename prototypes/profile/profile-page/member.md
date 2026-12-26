@@ -12,7 +12,7 @@ Sketch: `member.html`. It has 18 states. It draws the page where a member edits 
 
 ## Decisions
 
-- **One rule for both images.** The header image uses the rules of `profile/avatar-upload`. Progress, a failed upload and a rejected file show only inside the image, so no other part of the page moves.
+- **One rule for both images.** The header image uses the rules of `data/image-upload-modal#avatar-upload`. Progress, a failed upload and a rejected file show only inside the image, so no other part of the page moves.
 - **Save.** The header image and the photo save when their upload ends. The fields save with Save changes.
 - **No state moves the page.** The name, the fields and Save keep their place in each state. Each field keeps one line for its hint or its error. The save words have their own line, and Save keeps its label.
 - **Sample words.** The member is "Robin Park", with the username `robinpark`, a headline, an About text, a location and the website `robinpark.example`. The sketch has no brand, no logo and no personal data.
@@ -43,11 +43,11 @@ Sketch: `member.html`. It has 18 states. It draws the page where a member edits 
 
 ## Steps with no picture
 
-The prototype is drawn, so no state has a recorded picture. Each state follows the rules of `profile/avatar-upload` and `data/file-field`.
+The prototype is drawn, so no state has a recorded picture. Each state follows the rules of `data/image-upload-modal#avatar-upload` and `data/file-field`.
 
 ## Motion notes
 
-- The durations come from the measured transitions of `profile/avatar-upload` and `data/file-field`. Each other change is at once.
+- The durations come from the measured transitions of `data/image-upload-modal#avatar-upload` and `data/file-field`. Each other change is at once.
 - With reduced motion, the drop areas, the ring, the bars and the dialog change at once.
 
 ## Layout by width

@@ -5,7 +5,7 @@ Best for: a money product where a person reads each payment in and out, and sort
 Platforms: all
 Row opens: in a pane. `data/list-with-pane` shows the pane.
 Patterns: none
-Related: `data/filter-bar` and `data/table-view-menus` show the bar above such a table. `data/bulk-action-bar` shows the check boxes and the bar for the checked rows. `data/sort-heads` is a table head that sorts. `analytics/table-summary-graphs` shows the totals above such a table. `data/empty-state` shows a list with no match. `analytics/breakdown-table` shows sums for each group, not single payments.
+Related: `data/filter-bar` and `data/table-view-menus` show the bar above such a table. `data/bulk-action-bar` shows the check boxes and the bar for the checked rows. `data/leaderboard#sort-heads` is a table head that sorts. `analytics/table-summary-graphs` shows the totals above such a table. `data/empty-state` shows a list with no match. `analytics/breakdown-table` shows sums for each group, not single payments.
 
 ## States
 

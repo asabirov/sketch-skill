@@ -5,7 +5,7 @@ Best for: a work tool where a person gives many records of a list the same chang
 Platforms: all
 Row opens: on the record's own page. The source frames show no row that opens. This is the designer's choice: the record number is a link, and a check box at the start of the row selects the row.
 Patterns: none
-Related: `pickers/record-picker` selects many records in a sheet or a dialog for one action. `data/sort-heads` and `data/wide-grid` are tables that can take this bar.
+Related: `pickers/record-picker` selects many records in a sheet or a dialog for one action. `data/leaderboard#sort-heads` and `data/fact-cards#wide-grid` are tables that can take this bar.
 
 ## States
 

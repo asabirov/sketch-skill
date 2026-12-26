@@ -32,6 +32,16 @@ class TransitionsStatesTests(unittest.TestCase):
                 missing.append(f"{pattern.relative_to(PATTERNS)}: {label}")
         self.assertEqual(missing, [])
 
+    def test_every_transition_entry_has_a_measurement(self):
+        missing = []
+        for transitions in sorted(PATTERNS.glob("*/*/transitions.json")):
+            pattern = transitions.parent
+            for index, record in enumerate(json.loads(transitions.read_text(encoding="utf-8"))):
+                value = record.get("measurement")
+                if value not in ("measured", "estimated"):
+                    missing.append(f"{pattern.relative_to(PATTERNS)}[{index}]: {record.get('label')}")
+        self.assertEqual(missing, [])
+
 
 INLINE_SCRIPT = re.compile(r"<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>")
 
