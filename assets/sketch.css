@@ -25,10 +25,14 @@
   --sketch-motion-open-duration: 120ms; --sketch-motion-open-easing: cubic-bezier(0.23, 1, 0.32, 1);
   --sketch-motion-close-duration: 100ms; --sketch-motion-close-easing: cubic-bezier(0.4, 0, 1, 1);
   --sketch-motion-dismiss-duration: 120ms; --sketch-motion-dismiss-easing: cubic-bezier(0.23, 1, 0.32, 1);
-  --sketch-motion-move-in-duration: 520ms; --sketch-motion-move-in-easing: linear(0 0%, 0.009 1.05%, 0.035 2.1%, 0.141 4.4%, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017 18.6%, 1.077 20.5%, 1.121 22.4%, 1.149 24.3%, 1.159 25.7%, 1.163 27.1%, 1.161 28.5%, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991 47.05%, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1 100%);
-  --sketch-motion-move-out-duration: 520ms; --sketch-motion-move-out-easing: var(--sketch-motion-move-in-easing);
+  --sketch-motion-move-in-duration: 500ms; --sketch-motion-move-in-easing: cubic-bezier(0.2, 0, 0, 1);
+  --sketch-motion-move-out-duration: 500ms; --sketch-motion-move-out-easing: var(--sketch-motion-move-in-easing);
   --sketch-motion-layout-duration: 300ms; --sketch-motion-layout-easing: cubic-bezier(0, 0, 0.2, 1);
   --sketch-motion-push-duration: 120ms; --sketch-motion-push-easing: cubic-bezier(0.23, 1, 0.32, 1);
+  --sketch-motion-control-duration: 100ms; --sketch-motion-control-easing: cubic-bezier(0.35, 0, 0.5, 1);
+  --sketch-motion-spin-duration: 800ms; --sketch-motion-pulse-duration: 1000ms;
+  /* Why: the spring is the measured push of one full phone screen, so it stays under its own name, not a named motion. */
+  --sketch-motion-spring-easing: linear(0 0%, 0.009 1.05%, 0.035 2.1%, 0.141 4.4%, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017 18.6%, 1.077 20.5%, 1.121 22.4%, 1.149 24.3%, 1.159 25.7%, 1.163 27.1%, 1.161 28.5%, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991 47.05%, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1 100%);
   margin: 0; color: var(--sketch-ink); background: var(--sketch-page);
   font: 14px/1.5 Geist, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
@@ -152,6 +156,17 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 [data-sketch] .sketch-dialog:focus-visible { outline: 0; }
 [data-sketch] .sketch-dialog::backdrop, [data-sketch] .sketch-scrim { background: color-mix(in srgb, var(--sketch-page) 40%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 [data-sketch] .sketch-toast { left: 50%; bottom: 24px; transform: translateX(-50%); max-width: calc(100vw - 32px); padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
+/* The popover, the menu and the toast fade in with the open motion and fade out with the close motion. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-sketch] :is(.sketch-popover, .sketch-menu, .sketch-toast) {
+    transition: opacity var(--sketch-motion-open-duration) var(--sketch-motion-open-easing), display var(--sketch-motion-open-duration) allow-discrete;
+  }
+  [data-sketch] :is(.sketch-popover, .sketch-menu, .sketch-toast)[hidden] {
+    opacity: 0;
+    transition: opacity var(--sketch-motion-close-duration) var(--sketch-motion-close-easing), display var(--sketch-motion-close-duration) allow-discrete;
+  }
+  @starting-style { [data-sketch] :is(.sketch-popover, .sketch-menu, .sketch-toast) { opacity: 0; } }
+}
 
 /* Icons: one line set drawn with the marker. Write <i data-icon="close"></i>. */
 /* An icon alone keeps 20px. An icon in a line of words matches the text size and sits on the middle of the words. */
@@ -192,10 +207,10 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 }
 [data-sketch] .sketch-switch input[type="checkbox"]::before {
   content: ""; position: absolute; top: 3px; left: 3px; width: 15px; height: 15px; border-radius: 50%;
-  background: var(--sketch-ink); transition: transform .16s;
+  background: var(--sketch-ink);
 }
 [data-sketch] .sketch-switch input[type="checkbox"]:checked::before { background: var(--sketch-page); transform: translateX(16px); }
-@media (prefers-reduced-motion: reduce) { [data-sketch] .sketch-switch input::before { transition: none; } }
+@media (prefers-reduced-motion: no-preference) { [data-sketch] .sketch-switch input[type="checkbox"]::before { transition: transform var(--sketch-motion-control-duration) var(--sketch-motion-control-easing); } }
 
 /* A chip is a filter or a removable tag: a button. A badge is a passive status word. */
 [data-sketch] .sketch-chip {
@@ -362,15 +377,11 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 /* A handle on the line between 2 columns of a split: <div class="sketch-split-handle" aria-label="Width of the list"></div>. A drag or an arrow key sets --pane on the split:
    the width of the column before the handle, or with "end" the column after it. Below 600 px the columns stack, so the handle is gone. */
 [data-sketch] .sketch-split-handle { display: none; }
-/* A panel that slides in from the right edge each time it shows: <aside class="sketch-slide-in" hidden>. It covers what is under it,
-   and its left edge is the line. The parent must clip it, for example with overflow: clip. With reduced motion, it shows at once. */
-@keyframes sketch-slide-in { from { transform: translateX(100%); } }
-[data-sketch] .sketch-slide-in { background: var(--sketch-page); box-shadow: calc(-1 * var(--sketch-stroke)) 0 0 var(--sketch-ink); }
-@media (prefers-reduced-motion: no-preference) { [data-sketch] .sketch-slide-in { animation: sketch-slide-in 300ms cubic-bezier(0.2, 0, 0, 1); } }
-/* The seven named motions. Add one class to an element, or call sketch.motion(element, name). Each
-   duration and easing is a custom property above, so the class and the script run the same motion.
-   open fades in, close fades out, dismiss fades out and drops, move-in and move-out slide a page or
-   a panel in from or out to the right edge, layout settles reflowed content, and push is a press. */
+/* The seven named motions. Call sketch.motion(element, name) for each one. The open and layout
+   classes stay for the sketches that use them. Each duration and easing is a custom property above,
+   so a class and the script run the same motion. open fades in, close fades out, dismiss fades out
+   and drops, move-in and move-out slide a page or a panel in from or out to the right edge, layout
+   settles reflowed content, and push is a press. */
 @keyframes sketch-motion-open { from { opacity: 0; } }
 @keyframes sketch-motion-close { to { opacity: 0; } }
 @keyframes sketch-motion-dismiss { to { opacity: 0; translate: 0 24px; } }
@@ -380,30 +391,26 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 @keyframes sketch-motion-push { 50% { transform: scale(0.96); } }
 @media (prefers-reduced-motion: no-preference) {
   [data-sketch] .sketch-motion-open { animation: sketch-motion-open var(--sketch-motion-open-duration) var(--sketch-motion-open-easing) both; }
-  [data-sketch] .sketch-motion-close { animation: sketch-motion-close var(--sketch-motion-close-duration) var(--sketch-motion-close-easing) both; }
-  [data-sketch] .sketch-motion-dismiss { animation: sketch-motion-dismiss var(--sketch-motion-dismiss-duration) var(--sketch-motion-dismiss-easing) both; }
-  [data-sketch] .sketch-motion-move-in { animation: sketch-motion-move-in var(--sketch-motion-move-in-duration) var(--sketch-motion-move-in-easing) both; }
-  [data-sketch] .sketch-motion-move-out { animation: sketch-motion-move-out var(--sketch-motion-move-out-duration) var(--sketch-motion-move-out-easing) both; }
   [data-sketch] .sketch-motion-layout { animation: sketch-motion-layout var(--sketch-motion-layout-duration) var(--sketch-motion-layout-easing) both; }
-  [data-sketch] .sketch-motion-push { animation: sketch-motion-push var(--sketch-motion-push-duration) var(--sketch-motion-push-easing) both; }
+}
+/* A loading loop: sketch-spin turns a mark and sketch-pulse thins one. Each has one kit time. */
+@keyframes sketch-spin { to { rotate: 1turn; } }
+@keyframes sketch-pulse { 50% { opacity: .4; } }
+@media (prefers-reduced-motion: no-preference) {
+  [data-sketch] .sketch-spin { animation: sketch-spin var(--sketch-motion-spin-duration) linear infinite; }
+  [data-sketch] .sketch-pulse { animation: sketch-pulse var(--sketch-motion-pulse-duration) ease-in-out infinite; }
 }
 @media (prefers-reduced-motion: no-preference) {
   [data-sketch] dialog.sketch-dialog-moves, [data-sketch] dialog.sketch-dialog-moves::backdrop {
-    transition: opacity 150ms var(--sketch-motion-close-easing), translate 150ms var(--sketch-motion-close-easing), display 150ms allow-discrete, overlay 150ms allow-discrete;
+    transition: opacity var(--sketch-motion-close-duration) var(--sketch-motion-close-easing), translate var(--sketch-motion-close-duration) var(--sketch-motion-close-easing), display var(--sketch-motion-close-duration) allow-discrete, overlay var(--sketch-motion-close-duration) allow-discrete;
   }
-  [data-sketch] dialog.sketch-dialog-moves[open], [data-sketch] dialog.sketch-dialog-moves[open]::backdrop { transition-duration: 200ms; transition-timing-function: var(--sketch-motion-open-easing); }
+  [data-sketch] dialog.sketch-dialog-moves[open], [data-sketch] dialog.sketch-dialog-moves[open]::backdrop { transition-duration: var(--sketch-motion-open-duration); transition-timing-function: var(--sketch-motion-open-easing); }
   [data-sketch] dialog.sketch-dialog-moves:not([open]), [data-sketch] dialog.sketch-dialog-moves:not([open])::backdrop { opacity: 0; }
   [data-sketch] dialog.sketch-dialog-moves:not([open]) { translate: 0 8px; }
   @starting-style {
     [data-sketch] dialog.sketch-dialog-moves[open], [data-sketch] dialog.sketch-dialog-moves[open]::backdrop { opacity: 0; }
     [data-sketch] dialog.sketch-dialog-moves[open] { translate: 0 8px; }
   }
-}
-/* With reduced motion, the three exit motions end at once: the element is gone. */
-@media (prefers-reduced-motion: reduce) {
-  [data-sketch] .sketch-motion-close { opacity: 0; }
-  [data-sketch] .sketch-motion-dismiss { opacity: 0; translate: 0 24px; }
-  [data-sketch] .sketch-motion-move-out { transform: translateX(100%); }
 }
 /* A board scrolls inside its own box until its columns fit. */
 [data-sketch] .sketch-board { display: grid; grid-auto-flow: column; grid-auto-columns: 85%; gap: 16px; align-items: start; overflow-x: auto; scroll-snap-type: x mandatory; }
@@ -737,8 +744,10 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 [data-sketch] .sketch-drawer-foot { display: grid; gap: 4px; padding: 12px 20px 8px; border-top: 1px solid var(--sketch-muted); }
 @media (max-width: 599px) { [data-sketch] .sketch-drawer { right: 8px; width: calc(100vw - 16px); } }
 @media (prefers-reduced-motion: no-preference) {
-  [data-sketch] .sketch-drawer { transition: opacity 150ms cubic-bezier(.16, 1, .3, 1), transform 150ms cubic-bezier(.16, 1, .3, 1), top 150ms cubic-bezier(.16, 1, .3, 1), visibility 0s 150ms; }
-  [data-sketch] .sketch-drawer.open { transition-delay: 0s; }
+  [data-sketch] .sketch-drawer {
+    transition: opacity var(--sketch-motion-close-duration) var(--sketch-motion-close-easing), transform var(--sketch-motion-close-duration) var(--sketch-motion-close-easing), top var(--sketch-motion-close-duration) var(--sketch-motion-close-easing), visibility 0s var(--sketch-motion-close-duration);
+  }
+  [data-sketch] .sketch-drawer.open { transition-duration: var(--sketch-motion-open-duration); transition-delay: 0s; }
 }
 
 /* A field that opens a list of values. */
@@ -751,8 +760,8 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 [data-sketch] .sketch-combobox-list .sketch-menu-item[data-active] { background: var(--sketch-wash); }
 [data-sketch] .sketch-combobox-list .sketch-badge { font-weight: 400; }
 @media (prefers-reduced-motion: no-preference) {
-  [data-sketch] .sketch-combobox-list .sketch-menu-item { transition: background-color 100ms ease; }
-  [data-sketch] .sketch-combobox-list { transition: opacity 100ms ease-out, filter 100ms ease-out, display 110ms allow-discrete; }
+  [data-sketch] .sketch-combobox-list .sketch-menu-item { transition: background-color var(--sketch-motion-control-duration) var(--sketch-motion-control-easing); }
+  [data-sketch] .sketch-combobox-list { transition: opacity var(--sketch-motion-open-duration) var(--sketch-motion-open-easing), filter var(--sketch-motion-open-duration) var(--sketch-motion-open-easing), display var(--sketch-motion-open-duration) allow-discrete; }
   [data-sketch] .sketch-combobox-list[hidden] { opacity: 0; filter: blur(2px); }
   @starting-style { [data-sketch] .sketch-combobox-list { opacity: 0; filter: blur(2px); } }
 }
@@ -774,8 +783,8 @@ html[data-theme="dark"] [data-sketch], html[data-theme="dark"][data-sketch] {
 [data-sketch] .sketch-choice-card.picture { align-items: stretch; gap: 8px; min-height: 0; padding: 10px; }
 [data-sketch] .sketch-choice-card.picture > label { flex: 1; min-width: 0; flex-direction: column; align-items: stretch; gap: 8px; min-height: 0; }
 @media (prefers-reduced-motion: no-preference) {
-  [data-sketch] .sketch-choice-card { transition: background-color 100ms cubic-bezier(0.35, 0, 0.5, 1), border-color 100ms cubic-bezier(0.35, 0, 0.5, 1); }
-  [data-sketch] .sketch-choice-card small { transition: color 100ms cubic-bezier(0.35, 0, 0.5, 1); }
+  [data-sketch] .sketch-choice-card { transition: background-color var(--sketch-motion-control-duration) var(--sketch-motion-control-easing), border-color var(--sketch-motion-control-duration) var(--sketch-motion-control-easing); }
+  [data-sketch] .sketch-choice-card small { transition: color var(--sketch-motion-control-duration) var(--sketch-motion-control-easing); }
 }
 
 /* A zone that accepts a file. */

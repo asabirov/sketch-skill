@@ -1,6 +1,9 @@
 import os
 import pathlib
+import sys
 import unittest
+
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
 
 try:
     from playwright.sync_api import sync_playwright
@@ -207,6 +210,107 @@ class KitMotionTest(unittest.TestCase):
                             page.close()
             finally:
                 browser.close()
+
+
+class KitMotionFixTest(unittest.TestCase):
+    """The motion fixes M1 to M4: one switch thumb, one clean reduced motion, one
+    finished press and one closed box that stays invisible until it is hidden."""
+
+    def _open(self, motion):
+        if sync_playwright is None:
+            if os.environ.get("REQUIRE_BROWSER_TESTS") == "1":
+                self.fail("Playwright is required")
+            self.skipTest("Playwright is not installed")
+        playwright = sync_playwright().start()
+        browser = playwright.chromium.launch()
+        page = browser.new_page(
+            viewport={"width": 390, "height": 844},
+            reduced_motion=motion, timezone_id="UTC",
+        )
+        page.add_init_script(GEIST_FONT_FACE)
+        page.goto((ROOT / "patterns/data/new-item/sketch.html").as_uri())
+        wait_for_geist(page)
+        return playwright, browser, page
+
+    def test_switch_thumb_moves_only_with_motion(self):
+        for motion in ("reduce", "no-preference"):
+            with self.subTest(motion=motion):
+                playwright, browser, page = self._open(motion)
+                try:
+                    duration = page.evaluate('''() => {
+                        const label = document.createElement('label');
+                        label.className = 'sketch-switch';
+                        label.innerHTML = '<input type="checkbox">';
+                        document.body.append(label);
+                        return getComputedStyle(label.querySelector('input'), '::before').transitionDuration;
+                    }''')
+                    self.assertEqual(duration, "0s" if motion == "reduce" else "0.1s")
+                finally:
+                    page.close(); browser.close(); playwright.stop()
+
+    def test_an_exit_then_open_clears_the_stale_style(self):
+        for motion in ("reduce", "no-preference"):
+            for name in ("dismiss", "move-out"):
+                with self.subTest(motion=motion, name=name):
+                    playwright, browser, page = self._open(motion)
+                    try:
+                        state = page.evaluate('''async (name) => {
+                            const div = document.createElement('div');
+                            div.textContent = 'sample';
+                            document.body.append(div);
+                            div.style.opacity = '0.5';
+                            div.style.translate = '10px 20px';
+                            div.style.transform = 'translateY(5px)';
+                            await sketch.motion(div, name);
+                            await sketch.motion(div, 'open');
+                            return [div.style.opacity, div.style.translate, div.style.transform,
+                                getComputedStyle(div).opacity];
+                        }''', name)
+                        self.assertEqual(state[:3], ["", "", ""])
+                        self.assertEqual(state[3], "1")
+                    finally:
+                        page.close(); browser.close(); playwright.stop()
+
+    def test_a_finished_press_leaves_no_animation(self):
+        for motion in ("reduce", "no-preference"):
+            with self.subTest(motion=motion):
+                playwright, browser, page = self._open(motion)
+                try:
+                    state = page.evaluate('''async () => {
+                        const div = document.createElement('div');
+                        document.body.append(div);
+                        await sketch.motion(div, 'push');
+                        const running = div.getAnimations().length;
+                        div.style.transform = 'translateY(5px)';
+                        const transform = getComputedStyle(div).transform;
+                        return [running, transform];
+                    }''')
+                    self.assertEqual(state[0], 0)
+                    self.assertNotEqual(state[1], "matrix(1, 0, 0, 1, 0, 0)")
+                finally:
+                    page.close(); browser.close(); playwright.stop()
+
+    def test_a_closed_box_stays_invisible_until_hidden(self):
+        for motion in ("reduce", "no-preference"):
+            with self.subTest(motion=motion):
+                playwright, browser, page = self._open(motion)
+                try:
+                    state = page.evaluate('''async () => {
+                        const div = document.createElement('div');
+                        div.textContent = 'sample';
+                        document.body.append(div);
+                        await sketch.motion(div, 'close');
+                        const box = div.getBoundingClientRect();
+                        const invisible = [getComputedStyle(div).opacity, box.width > 0 || box.height > 0];
+                        div.hidden = true;
+                        const gone = div.getBoundingClientRect();
+                        return [invisible, div.checkVisibility(), gone.width === 0 && gone.height === 0];
+                    }''')
+                    self.assertEqual(state[0], ["0", True])
+                    self.assertFalse(state[1])
+                    self.assertTrue(state[2])
+                finally:
+                    page.close(); browser.close(); playwright.stop()
 
 
 class KitErrorAndPictureTest(unittest.TestCase):
