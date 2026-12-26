@@ -137,10 +137,7 @@ def load_map(repository):
             except (OSError, ValueError):
                 data = {}
             break
-    return {
-        "library": set(data.get("library", {})),
-        "templates": set(data.get("templates", {})),
-    }, walker.findings
+    return data, walker.findings
 
 
 def categories_of(root_rel, entries, name_map):
@@ -310,7 +307,11 @@ def check_names(root, repository=None):
     if own:
         repository = Repository(root.parent)
     try:
-        name_map, map_findings = load_map(repository)
+        data, map_findings = load_map(repository)
+        name_map = {
+            "library": set(data.get("library", {})),
+            "templates": set(data.get("templates", {})),
+        }
         repo = repository.repo
         root_rel = root.relative_to(repo)
         patterns = Walker(repository, root_rel)
@@ -989,18 +990,8 @@ def check_name_map_targets(root, repository=None):
     try:
         repo = repository.repo
         findings = []
-        walker = Walker(repository, pathlib.Path("scripts"))
-        findings.extend(walker.findings)
-        data = {}
-        for entry in walker.entries:
-            if entry.is_dir:
-                continue
-            if entry.rel == pathlib.Path("scripts") / "name_map.json":
-                try:
-                    data = json.loads(entry.read())
-                except (OSError, ValueError):
-                    data = {}
-                break
+        data, map_findings = load_map(repository)
+        findings.extend(map_findings)
         records = set()
         variations = {}
         root_rel = root.relative_to(repo)
