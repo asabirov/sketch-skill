@@ -8,7 +8,7 @@
 
 ### Added
 
-- **Update available card.** A new pattern for a desktop app: a card over the lower right corner tells a person that a new version is ready. It has 20 states, and the dismissed state is its quiet form. ([issue](https://github.com/asabirov/sketch-skill/issues/225), [PR](https://github.com/asabirov/sketch-skill/pull/226))
+- **Update available card.** A new pattern for a desktop app. A card over the lower right corner tells a person that a new version is ready. It has 20 states. The dismissed state is its quiet form. ([issue](https://github.com/asabirov/sketch-skill/issues/225), [PR](https://github.com/asabirov/sketch-skill/pull/226))
 - **Spin and pulse motions.** The kit now has a spin motion and a pulse motion for a loading mark. Eight sketches use them in place of their own copies. ([issue](https://github.com/asabirov/sketch-skill/issues/221), [PR](https://github.com/asabirov/sketch-skill/pull/224))
 
 ### Changed
