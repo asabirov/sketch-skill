@@ -19,7 +19,7 @@
 ### Fixed
 
 - **Reduced motion.** When you ask for reduced motion, the switch and the settings, first-run questions and live preview sign-up sketches no longer move. ([issue](https://github.com/asabirov/sketch-skill/issues/221), [PR](https://github.com/asabirov/sketch-skill/pull/224))
-- **Hidden after a motion.** An element that a motion takes away is now hidden when the motion ends, and it keeps no old styles. ([issue](https://github.com/asabirov/sketch-skill/issues/221), [PR](https://github.com/asabirov/sketch-skill/pull/224))
+- **Hidden after a motion.** An element that a motion takes away is now hidden when the motion ends. The next motion of that element first removes the old styles. ([issue](https://github.com/asabirov/sketch-skill/issues/221), [PR](https://github.com/asabirov/sketch-skill/pull/224))
 
 ### Removed
 
