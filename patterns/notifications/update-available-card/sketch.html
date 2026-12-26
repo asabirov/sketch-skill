@@ -1,0 +1,391 @@
+<!doctype html>
+<!--
+  Best for: a desktop app that updates itself, where the app tells a person that a new version is ready. The person starts the update, follows it, and restarts the app at a moment that suits them.
+  Row opens: no rows.
+  Related: notifications/whats-new-card is the other card of this family. This card comes before an update, and notifications/whats-new-card comes after it and shows what is new. notifications/updates-panel is the list of all the news that a person opens, and this card comes without a request.
+  The card lies over the lower right corner of the app. It takes no room in the page, and the page below stays in use.
+  From the top: a round close button half outside the top right corner, the bold title "Update Available", the grey version line, a smaller grey note about the open sessions, the underlined link "Release notes" and the filled button "Update" from edge to edge.
+  "Release notes" opens the notes in the card, and the card grows up. "Update" starts the download. The card then shows a progress bar with its percent, then "Restart now" and "Later", then a countdown, then the installation.
+  The close button and Escape put the card away to the status bar. The version number there gets a small dot, and it opens the card again. A required update has no close button.
+  After "Update", "Restart now", "Retry" or "Restart to update", the sketch moves the update on by time. A state that opens from its address is still.
+  Transition values, from transitions.json. The picture shows no motion. One value is measured, and each other value is a default of the kit or the designer's choice.
+  - downloading, the fill of the progress bar: width, 300 ms, ease-out. measured.
+  - available, the card: animation sketch-motion-layout, 300 ms after 600 ms, cubic-bezier(0, 0, 0.2, 1). Only on a load with no state in the address. estimated.
+  - available, the card after a click on the version number of the status bar: the same animation with no wait. estimated.
+  - release-notes-open, the notes: opacity, 120 ms, cubic-bezier(0.23, 1, 0.32, 1). estimated.
+  - dismissed, the card: opacity and translate, 120 ms, cubic-bezier(0.23, 1, 0.32, 1). estimated.
+  - updating, the fill of the busy bar: animation ua_busy, 1200 ms, linear, without end. estimated.
+  The hover, the focus and a change of the words of the card have no motion.
+  With reduced motion, the card comes and goes at once, the progress bar jumps to its value, and the busy bar is a still wash.
+  No value in this file is a design-system value.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Update available card</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+/* The stage is the window of the app: the view with the app in it, and the status bar below the view. The app scrolls in the view, and the card keeps its place over the app. */
+  [data-sketch] .ua_stage { display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 100dvh; overflow: hidden; }
+  [data-sketch] .ua_view { position: relative; min-height: 0; container: ua_view / size; }
+  [data-sketch] .ua_app { height: 100%; overflow-y: auto; }
+  [data-sketch] .ua_app > .sketch-shell { min-height: 100%; }
+  [data-sketch] .ua_home { min-height: 280px; }
+/* The status bar: one thin line of small text at the bottom edge of the window. */
+  [data-sketch] .ua_status { display: flex; align-items: center; gap: 16px; min-height: 28px; padding: 0 12px; border-top: var(--sketch-stroke) solid var(--sketch-ink); font-size: 12px; color: var(--sketch-muted); }
+/* The card that a person put away: the version number is a button with a small dot at its top right. Its click area is 44 px high. */
+  [data-sketch] .ua_reopen { position: relative; display: inline-flex; align-items: center; gap: 4px; height: 26px; margin-right: -8px; padding: 0 8px; border: 0; border-radius: 6px; background: none; color: var(--sketch-ink); font: inherit; cursor: pointer; }
+  [data-sketch] .ua_reopen::after { content: ""; position: absolute; inset: -18px 0 0; }
+  [data-sketch] .ua_reopen > .sketch-dot { align-self: start; margin-top: 6px; }
+  [data-sketch] .ua_reopen:hover { background: var(--sketch-wash); }
+  [data-sketch] .ua_reopen:focus-visible { outline-offset: -2px; }
+
+/* New component: the update card. It lies over the lower right corner of the app and takes no room in the page. The page fills its outline, so the app does not show through. */
+  [data-sketch] .ua_card { position: absolute; right: 16px; bottom: 16px; z-index: 30; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); width: min(360px, calc(100cqw - 32px)); max-height: calc(100% - 96px); }
+  [data-sketch] .ua_card > .sketch-outline path { fill: var(--sketch-page); }
+/* The close button is a disc that lies half outside the top right corner. Its click area is 44 px. */
+  [data-sketch] .ua_close { position: absolute; top: -14px; right: -14px; z-index: 1; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; background: var(--sketch-page); border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 50%; cursor: pointer; }
+  [data-sketch] .ua_close::after { content: ""; position: absolute; inset: -7.7px; }
+  [data-sketch] .ua_close .sketch-icon { width: 16px; height: 16px; }
+  [data-sketch] .ua_close:is(:hover, .is-hover) { background: color-mix(in srgb, var(--sketch-ink) 10%, var(--sketch-page)); }
+/* The text: the title, the version line and the smaller note. The grey of the source is the muted ink of the kit. A long text scrolls here, so the buttons stay in view. */
+  [data-sketch] .ua_text { display: grid; align-content: start; gap: 8px; min-height: 0; padding: 20px 20px 4px; overflow-y: auto; overflow-wrap: anywhere; }
+  [data-sketch] .ua_card:not(:has(.ua_actions)) .ua_text { padding-bottom: 20px; }
+  /* A thin line above the buttons while more text is below. The first layer moves with the text and covers the line at the end of the text. */
+  [data-sketch] .ua_card:has(.ua_actions) .ua_text { background: linear-gradient(var(--sketch-page), var(--sketch-page)) bottom / calc(100% - 40px) 2px no-repeat local, linear-gradient(var(--sketch-ink), var(--sketch-ink)) bottom / calc(100% - 40px) 1px no-repeat scroll; }
+  [data-sketch] .ua_text > * { margin: 0; }
+  [data-sketch] .ua_text > h2:focus-visible { outline-offset: 1px; }
+  [data-sketch] .ua_lead { color: var(--sketch-muted); }
+  [data-sketch] .ua_note { font-size: 14px; color: var(--sketch-muted); }
+  [data-sketch] .ua_text > .sketch-link { justify-self: start; color: var(--sketch-muted); }
+  [data-sketch] .ua_text > .sketch-link:is(:focus-visible, .is-focus) { outline-offset: -2px; }
+  [data-sketch] .ua_text > .sketch-link:is(:hover, .is-hover) { color: var(--sketch-ink); text-decoration-color: currentColor; }
+/* The release notes open below the link. A thin line at the left edge keeps them apart from the words of the card. */
+  [data-sketch] .ua_notes { padding: 0 0 4px 12px; border-left: 1px solid var(--sketch-muted); font-size: 14px; }
+  [data-sketch] .ua_notes > * { margin: 0; }
+  [data-sketch] .ua_notes > ul { display: grid; gap: 4px; margin-top: 4px; padding-left: 18px; color: var(--sketch-muted); }
+/* The progress bar of the download is the meter of the kit, with the percent at its right end. */
+  [data-sketch] .ua_progress { display: flex; align-items: center; gap: 12px; min-height: 28px; }
+  [data-sketch] .ua_progress > .sketch-meter { flex: 1; }
+  [data-sketch] .ua_progress > span { min-width: 4ch; font-size: 14px; font-variant-numeric: tabular-nums; text-align: right; }
+/* The busy bar of the installation has no value. With reduced motion it is a still wash from edge to edge. */
+  [data-sketch] .ua_busy > i { background: color-mix(in srgb, var(--sketch-ink) 18%, transparent); }
+/* The list of the instances that block the update. The process number of each row shows only with the details. */
+  [data-sketch] .ua_label { font-size: 14px; font-weight: 600; }
+  [data-sketch] .ua_instances { display: grid; gap: 4px; padding: 0; list-style: none; font-size: 14px; }
+  [data-sketch] .ua_instances > li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; padding: 6px 10px; border-radius: 8px; background: var(--sketch-wash); }
+  [data-sketch] .ua_pid { display: none; color: var(--sketch-muted); font-variant-numeric: tabular-nums; }
+  [data-sketch] .ua_card:has([data-details-link][aria-expanded="true"]) .ua_pid { display: inline; }
+/* The buttons go from edge to edge. 2 buttons share the row. One line of error lies directly above the buttons that it is about. */
+  [data-sketch] .ua_actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 20px 20px; }
+  [data-sketch] .ua_actions > .sketch-button { flex: 1 1 0; min-width: fit-content; }
+  [data-sketch] .ua_actions > .sketch-error { flex: 0 0 100%; margin: 0; overflow-wrap: anywhere; }
+/* The pointer and the focus on one control, drawn without a pointer. */
+  [data-sketch] .ua_card .is-focus { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
+  [data-sketch] .ua_card .sketch-button.is-hover { background: color-mix(in srgb, var(--sketch-ink) 84%, transparent); }
+
+/* Each motion value below comes from transitions.json. */
+  @keyframes ua_busy { from { translate: -100% 0; } to { translate: 250% 0; } }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .ua_progress > .sketch-meter > i { transition: width 300ms ease-out; }
+    [data-sketch] .ua_busy > i { width: 40%; background: var(--sketch-ink); animation: ua_busy 1200ms linear infinite; }
+    /* The card comes in only on a load with no state in the address. */
+    [data-sketch] .ua_first .ua_card { animation-delay: 600ms; }
+  }
+
+/* Narrow view: the card is a sheet at the bottom edge, above the status bar. It has no shade, no handle and no drag, and the page above it stays in use. The close button is inside the corner, and the title ends before it. */
+  @container ua_view (max-width: 599px) {
+    [data-sketch] .ua_card { left: 0; right: 0; bottom: 0; width: auto; background: var(--sketch-page); border: var(--sketch-stroke) solid var(--sketch-ink); border-bottom: 0; border-radius: 24px 20px 0 0 / 20px 24px 0 0; }
+    [data-sketch] .ua_card > .sketch-outline { display: none; }
+    [data-sketch] .ua_close { top: 10px; right: 10px; }
+    [data-sketch] .ua_card:has(.ua_close) .ua_text > h2 { padding-right: 32px; }
+  }
+/* The state narrow in a wide window: a frame keeps the width of a phone, and the app inside it has the tab bar of a phone. */
+  @media (min-width: 600px) {
+    [data-sketch] .ua_phone .ua_stage { width: 390px; height: 720px; margin: 24px auto; border: var(--sketch-stroke) solid var(--sketch-muted); border-radius: 28px; }
+    [data-sketch] .ua_phone .sketch-shell { grid-template: auto 1fr auto / minmax(0, 1fr); }
+    [data-sketch] .ua_phone .sketch-shell > .sketch-nav { order: 1; position: sticky; bottom: 0; display: grid; grid-auto-flow: column; padding: 4px; border-top: var(--sketch-stroke) solid var(--sketch-ink); border-right: 0; }
+    [data-sketch] .ua_phone .sketch-shell > .sketch-nav a { flex-direction: column; justify-content: center; gap: 2px; padding: 4px; font-size: 12px; }
+    [data-sketch] .ua_phone .sketch-main { padding: 24px 16px; }
+  }
+</style>
+<body data-sketch>
+<section data-state="available"></section>
+<section data-state="close-hover"></section>
+<section data-state="close-focus"></section>
+<section data-state="update-hover"></section>
+<section data-state="update-focus"></section>
+<section data-state="release-notes-hover"></section>
+<section data-state="release-notes-focus"></section>
+<section data-state="release-notes-open"></section>
+<section data-state="downloading"></section>
+<section data-state="ready-to-restart"></section>
+<section data-state="restart-countdown"></section>
+<section data-state="restart-waiting"></section>
+<section data-state="updating"></section>
+<section data-state="failed"></section>
+<section data-state="offline"></section>
+<section data-state="blocked"></section>
+<section data-state="required"></section>
+<section data-state="dismissed"></section>
+<section data-state="long-text"></section>
+<section data-state="narrow" class="ua_phone"></section>
+
+<template id="page">
+  <div class="ua_stage">
+    <div class="ua_view">
+      <div class="ua_app">
+        <div class="sketch-shell sketch-rail">
+          <header class="sketch-bar"><strong>&lt;App&gt;</strong><span class="sketch-spacer"></span><span class="sketch-avatar" role="img" aria-label="Account of Dana Reyes">DR</span></header>
+          <nav class="sketch-nav" aria-label="Main">
+            <a href="#__state__" aria-current="page" data-sketch-toast="Home is open (sample)"><i data-icon="home"></i>Home</a>
+            <a href="#__state__" data-sketch-toast="Sessions opens (sample)"><i data-icon="inbox"></i>Sessions</a>
+            <a href="#__state__" data-sketch-toast="Settings opens (sample)"><i data-icon="settings"></i>Settings</a>
+          </nav>
+          <main class="sketch-main sketch-stack"><h1>Home</h1><div class="sketch-placeholder ua_home" tabindex="-1" data-content>Content of the page</div></main>
+        </div>
+      </div>
+
+      <section class="ua_card sketch-frame" role="dialog" aria-labelledby="title___state__" aria-describedby="body___state__" data-card data-only="card">
+        <button class="ua_close" type="button" aria-label="Minimize to status bar" data-close data-only="can-close"><i data-icon="close"></i></button>
+
+        <div class="ua_text">
+          <h2 id="title___state__" tabindex="-1" data-title data-only="offer offline">Update Available</h2>
+          <h2 id="title___state__" tabindex="-1" data-title data-only="long-text">Update Available for &lt;App&gt; and for Each Tool That It Installed on This Computer</h2>
+          <h2 id="title___state__" tabindex="-1" data-title data-only="downloading">Downloading Update</h2>
+          <h2 id="title___state__" tabindex="-1" data-title data-only="ready-to-restart">Ready to Restart</h2>
+          <h2 id="title___state__" tabindex="-1" data-title data-only="restart-countdown">Restarting in <span data-count>5</span> s</h2>
+          <h2 id="title___state__" tabindex="-1" data-title data-only="restart-waiting">Waiting for Active Agents</h2>
+          <h2 id="title___state__" tabindex="-1" data-title data-only="updating">Installing Update</h2>
+          <h2 id="title___state__" tabindex="-1" data-title data-only="failed">Update Failed</h2>
+          <h2 id="title___state__" tabindex="-1" data-title data-only="blocked">Update Blocked</h2>
+          <h2 id="title___state__" tabindex="-1" data-title data-only="required">Update Required</h2>
+
+          <p class="ua_lead" id="body___state__" data-only="offer offline">&lt;App&gt; v1.4.322 is ready.</p>
+          <p class="ua_lead" id="body___state__" data-only="long-text">&lt;App&gt; v1.4.322-beta.12+build.20261225.4 is ready for this computer and for each tool that it installed.</p>
+          <p class="ua_lead" id="body___state__" data-only="downloading">&lt;App&gt; v1.4.322 is downloading.</p>
+          <p class="ua_lead" id="body___state__" data-only="ready-to-restart">&lt;App&gt; v1.4.322 is downloaded. Restart when you're ready.</p>
+          <p class="ua_lead" id="body___state__" data-only="restart-countdown">&lt;App&gt; will save your sessions and restart after the countdown. Active agents may delay the restart.</p>
+          <p class="ua_lead" id="body___state__" data-only="restart-waiting">&lt;App&gt; is waiting for active agents before restarting.</p>
+          <p class="ua_lead" id="body___state__" data-only="updating">&lt;App&gt; restarts when v1.4.322 is installed.</p>
+          <p class="ua_lead" id="body___state__" data-only="failed">&lt;App&gt; stays open. No need to download again.</p>
+          <p class="ua_lead" id="body___state__" data-only="blocked">Another &lt;App&gt; instance is still using this app.</p>
+          <p class="ua_lead" id="body___state__" data-only="required">&lt;App&gt; v1.4.322 is required.</p>
+
+          <p class="ua_note" data-only="offer required">Your terminal sessions won't be interrupted during the update.</p>
+          <p class="ua_note" data-only="long-text">Your terminal sessions won't be interrupted during the update. The download runs behind your work, and you choose the moment of the restart. If an agent is active at that moment, the app waits for it and saves each session before it closes. After the restart, each window opens again in the same place.</p>
+
+          <!-- The download has a value, so its bar shows the value and the percent. -->
+          <div class="ua_progress" data-only="downloading">
+            <div class="sketch-meter" role="progressbar" aria-label="Download" aria-valuemin="0" aria-valuemax="100" aria-valuenow="42" aria-valuetext="Downloading... 42%" data-meter><i style="width: 42%"></i></div>
+            <span aria-hidden="true" data-percent>42%</span>
+          </div>
+          <!-- The installation has no value, so its bar is a busy bar. The line below it names the step. -->
+          <div class="sketch-meter ua_busy" role="progressbar" aria-label="Installation" data-only="updating"><i></i></div>
+          <p class="ua_note" role="status" data-step data-only="updating">Installing...</p>
+
+          <!-- The instances that still use the app. "Show details" adds the process number of each one and the way to stop it. -->
+          <p class="ua_label" data-only="blocked">Instances using &lt;App&gt;</p>
+          <ul class="ua_instances" data-only="blocked">
+            <li><span>Other &lt;App&gt; window</span><span class="ua_pid">PID 4812</span></li>
+            <li><span>Background server</span><span class="ua_pid">PID 5120</span></li>
+          </ul>
+          <button class="sketch-link" type="button" aria-expanded="false" aria-controls="details___state__" data-shut="Show details" data-open="Hide details" data-details-link data-only="blocked">Show details</button>
+          <p class="ua_note" id="details___state__" hidden data-only="blocked">Close any other &lt;App&gt; windows and stop the server from the terminal or service that started it. Connected devices will disconnect. Then retry.</p>
+
+          <!-- The release notes open in the card, so the person keeps the place. Their words are samples. -->
+          <button class="sketch-link" type="button" aria-expanded="false" aria-controls="notes___state__" data-notes-link data-only="offer required long-text">Release notes</button>
+          <div class="ua_notes" id="notes___state__" hidden data-only="offer required long-text">
+            <strong>New in v1.4.322</strong>
+            <ul>
+              <li>A session opens faster after a restart.</li>
+              <li>The search field keeps its text when you change the tab.</li>
+              <li>A long file name no longer breaks the side list.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="ua_actions" data-only="offer long-text">
+          <button class="sketch-button" type="button" data-go="downloading" data-run data-update data-main>Update</button>
+        </div>
+        <div class="ua_actions" data-only="ready-to-restart">
+          <button class="sketch-button soft" type="button" data-leave>Later</button>
+          <button class="sketch-button" type="button" data-go="restart-countdown" data-run data-focus="[data-later]" data-main>Restart now</button>
+        </div>
+        <!-- The countdown and the wait have one way out. "Later" stops the restart, and the update stays ready. -->
+        <div class="ua_actions" data-only="restart-countdown restart-waiting">
+          <button class="sketch-button soft" type="button" data-go="ready-to-restart" data-focus="[data-main]" data-later data-main>Later</button>
+        </div>
+        <div class="ua_actions" data-only="failed">
+          <p class="sketch-error" role="alert">Error: automatic installation failed. Retry, or install this update manually.</p>
+          <button class="sketch-button soft" type="button" data-sketch-toast="The download page opens in the browser (sample)">Download manually<i data-icon="external"></i></button>
+          <button class="sketch-button" type="button" data-go="updating" data-run data-main>Retry</button>
+        </div>
+        <div class="ua_actions" data-only="offline">
+          <p class="sketch-error" role="alert">Error: couldn't reach the update server. Try again in a few minutes.</p>
+          <button class="sketch-button" type="button" data-go="downloading" data-run data-main>Retry</button>
+        </div>
+        <div class="ua_actions" data-only="blocked">
+          <button class="sketch-button" type="button" data-go="updating" data-run data-main>Retry</button>
+        </div>
+        <div class="ua_actions" data-only="required">
+          <button class="sketch-button" type="button" data-go="updating" data-run data-main>Restart to update</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- The status bar. After the close button, the version number at the right end is a button with a dot, and it opens the card again. -->
+    <footer class="ua_status">
+      <span>2 sessions</span>
+      <span class="sketch-spacer"></span>
+      <span data-only="card">v1.4.321</span>
+      <button class="ua_reopen" type="button" aria-label="v1.4.321. Update available. Open the update card" data-reopen data-only="dismissed">v1.4.321<span class="sketch-dot" aria-hidden="true"></span></button>
+    </footer>
+  </div>
+</template>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+  const state_sections = [...document.querySelectorAll('[data-state]')];
+  const shown_section = () => state_sections.find(section => !section.hidden);
+  const section_of = state => state_sections.find(section => section.dataset.state === state);
+  // The parts of each state. A state that this list does not name has the parts of the first state.
+  const offer = 'card can-close offer', other = 'card can-close';
+  const parts = {
+    'long-text': other, 'downloading': other, 'ready-to-restart': other, 'restart-countdown': other, 'restart-waiting': other,
+    'updating': other, 'failed': other, 'offline': other, 'blocked': other,
+    'required': 'card',
+    'dismissed': 'no-card',
+  };
+  // A state that shows the pointer or the focus on one control gives that control a class, so the control looks the same without a pointer.
+  const looks = {
+    'close-hover': ['[data-close]', 'is-hover'], 'close-focus': ['[data-close]', 'is-focus'],
+    'update-hover': ['[data-update]', 'is-hover'], 'update-focus': ['[data-update]', 'is-focus'],
+    'release-notes-hover': ['[data-notes-link]', 'is-hover'], 'release-notes-focus': ['[data-notes-link]', 'is-focus'],
+  };
+  // A link opens or closes the part that it names: the release notes, or the details of the instances. The part fades in.
+  function toggle(control, moves) {
+    const region = document.getElementById(control.getAttribute('aria-controls')), open = region.hidden;
+    region.hidden = !open;
+    control.setAttribute('aria-expanded', String(open));
+    if (control.dataset.open) control.textContent = open ? control.dataset.open : control.dataset.shut;
+    if (open && moves) sketch.motion(region, 'open');
+  }
+  // Copy the template into each state. A part with data-only stays only when it names the state or one of the parts of the state.
+  state_sections.forEach(section => {
+    const state = section.dataset.state, words = [state, ...(parts[state] || offer).split(' ')];
+    section.innerHTML = document.getElementById('page').innerHTML.replaceAll('__state__', state);
+    section.querySelectorAll('[data-only]').forEach(part => { if (!part.dataset.only.split(' ').some(word => words.includes(word))) part.remove(); });
+    if (looks[state]) section.querySelector(looks[state][0]).classList.add(looks[state][1]);
+    if (state === 'release-notes-open') toggle(section.querySelector('[data-notes-link]'), false);
+  });
+
+  // On a load with no state in the address, the card comes in after the app. A state that opens from its address has no motion.
+  const first = state_sections[0];
+  if (!location.hash) {
+    first.classList.add('ua_first');
+    first.querySelector('[data-card]').classList.add('sketch-motion-layout');
+  }
+
+  // The values of a state that is still, and the values at the start of a run.
+  function set_progress(section, percent) {
+    const meter = section.querySelector('[data-meter]');
+    if (!meter) return;
+    meter.firstElementChild.style.width = `${percent}%`;
+    meter.setAttribute('aria-valuenow', percent);
+    meter.setAttribute('aria-valuetext', `Downloading... ${percent}%`);
+    section.querySelector('[data-percent]').textContent = `${percent}%`;
+  }
+  const set_count = (section, count) => section.querySelector('[data-count]')?.replaceChildren(String(count));
+  const set_step = (section, text) => section.querySelector('[data-step]')?.replaceChildren(text);
+  function set_values(section, start) {
+    set_progress(section, start ? 0 : 42);
+    set_count(section, 5);
+    set_step(section, start ? 'Preparing your update' : 'Installing...');
+  }
+  // A run: after "Update", "Restart now", "Retry" or "Restart to update", the sketch moves the update on by time. Each run ends when a different state opens.
+  let run_timer = null, run_state = null;
+  const stop_run = () => { clearTimeout(run_timer); run_timer = null; };
+  const later = (wait, act) => { run_timer = setTimeout(act, wait); };
+  const runs = {
+    'downloading': section => {
+      const values = [8, 27, 42, 68, 91, 100];
+      const next = at => later(600, () => { if (at === values.length) return go('ready-to-restart', { focus: ['[data-main]'], timed: true }); set_progress(section, values[at]); next(at + 1); });
+      next(0);
+    },
+    'restart-countdown': section => {
+      const next = count => later(1000, () => { if (!count) return go('restart-waiting', { focus: ['[data-later]'], run: true, timed: true }); set_count(section, count); next(count - 1); });
+      next(4);
+    },
+    'restart-waiting': () => later(3000, () => go('updating', { run: true, timed: true })),
+    'updating': section => {
+      const steps = ['Checking running <App> instances before restarting.', 'Installing...'];
+      const next = at => later(1200, () => { if (at === steps.length) return sketchToast('The app restarts now (sample)'); set_step(section, steps[at]); next(at + 1); });
+      next(0);
+    },
+  };
+  // A different state opens. After a click, the focus goes to the title of the next card or to its main button. After a step by time, the focus moves only when it was in the card.
+  let focus_next = null;
+  function go(to, { focus = ['[data-title]'], run = false, timed = false } = {}) {
+    const card = shown_section().querySelector('[data-card]');
+    focus_next = !timed || card?.contains(document.activeElement) ? focus : null;
+    stop_run();
+    if (run) { set_values(section_of(to), true); run_state = to; }
+    location.hash = to;
+  }
+  // The close button, "Later" of a ready update and Escape put the card away with one motion. Then the version number of the status bar has a dot, and the focus is on it.
+  let came_from = null;
+  function leave(card) {
+    const state = card.closest('[data-state]').dataset.state;
+    came_from = looks[state] || state === 'release-notes-open' ? 'available' : state;
+    stop_run();
+    card.style.pointerEvents = 'none';
+    sketch.motion(card, 'dismiss').then(() => { focus_next = ['[data-reopen]']; location.hash = 'dismissed'; });
+  }
+  // The version number opens the card again in the state that it had, and the card comes in with the motion of the first load.
+  function reopen() {
+    const to = came_from || 'available';
+    section_of(to).querySelector('[data-card]').classList.add('sketch-motion-layout');
+    go(to, { focus: ['[data-main]', '[data-title]'] });
+  }
+  let notes_open = false;
+  document.addEventListener('click', event => {
+    const pick = name => event.target.closest(`[data-${name}]`);
+    const section = shown_section(), state = section.dataset.state;
+    if (pick('close') || pick('leave')) leave(section.querySelector('[data-card]'));
+    const goer = pick('go');
+    if (goer) go(goer.dataset.go, { focus: [goer.dataset.focus || '[data-title]'], run: 'run' in goer.dataset });
+    if (pick('reopen')) reopen();
+    // "Release notes" of the first card opens the state release-notes-open, and the same link closes it. In each other card, the notes open in place.
+    const notes_link = pick('notes-link');
+    if (notes_link && state === 'release-notes-open') go('available', { focus: ['[data-notes-link]'] });
+    else if (notes_link && (state === 'available' || looks[state])) { notes_open = true; go('release-notes-open', { focus: ['[data-notes-link]'] }); }
+    else if (notes_link) toggle(notes_link, true);
+    const details_link = pick('details-link');
+    if (details_link) toggle(details_link, true);
+  });
+  // Escape puts the card away while the focus is in it. A required update has no close button, so Escape does nothing there.
+  document.addEventListener('keydown', event => {
+    const card = event.key === 'Escape' && event.target.closest('[data-card]');
+    if (card && card.querySelector('[data-close]')) leave(card);
+  });
+  addEventListener('hashchange', () => {
+    const section = shown_section(), state = section.dataset.state;
+    // A card that left is whole again when its state opens the next time, and it does not come in again. Each part that a person opened in place is closed, and each value is still.
+    state_sections.forEach(other => {
+      if (other === section) return;
+      const card = other.querySelector('[data-card]');
+      if (card) { card.sketchMotion?.cancel(); card.removeAttribute('style'); card.classList.remove('sketch-motion-layout'); }
+      other.classList.remove('ua_first');
+      if (other.dataset.state !== 'release-notes-open') other.querySelectorAll('[aria-expanded="true"]').forEach(control => toggle(control, false));
+      set_values(other, false);
+    });
+    if (run_state === state) runs[state](section); else { stop_run(); set_values(section, false); }
+    run_state = null;
+    if (notes_open && state === 'release-notes-open') sketch.motion(section.querySelector('.ua_notes'), 'open');
+    notes_open = false;
+    if (focus_next) focus_next.map(part => section.querySelector(part)).find(Boolean)?.focus({ preventScroll: true });
+    focus_next = null;
+  });
+  initSketch();
+</script>

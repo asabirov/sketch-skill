@@ -424,6 +424,7 @@
     return parseFloat(text) || 0;
   };
   window.sketch = window.sketch || {};
+  const exitMotions = new Set(['close', 'dismiss', 'move-out']);
   window.sketch.glyphs = window.sketch.glyphs || window.sketchGlyphs || (window.sketchGlyphs = {});
   window.sketchGlyphs = window.sketch.glyphs;
   window.sketch.toast = window.sketchToast;
@@ -434,9 +435,14 @@
     const duration = toMilliseconds(style.getPropertyValue(`--sketch-motion-${name}-duration`));
     const easing = style.getPropertyValue(`--sketch-motion-${name}-easing`).trim() || 'ease';
     element.sketchMotion?.cancel();
+    element.style.removeProperty('opacity');
+    element.style.removeProperty('translate');
+    element.style.removeProperty('transform');
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const end = keyframes[keyframes.length - 1];
-      Object.entries(end).forEach(([property, value]) => { element.style[property] = value; });
+      if (exitMotions.has(name)) {
+        const end = keyframes[keyframes.length - 1];
+        Object.entries(end).forEach(([property, value]) => { element.style[property] = value; });
+      }
       return Promise.resolve();
     }
     /* CSS applies the easing to each pair of keyframes, so copy it onto each keyframe and keep the
@@ -444,8 +450,11 @@
        timing in the script as in its CSS class. */
     const eased = keyframes.map((keyframe, index) =>
       index < keyframes.length - 1 ? { ...keyframe, easing } : keyframe);
-    element.sketchMotion = element.animate(eased, { duration, easing: 'linear', fill: 'forwards' });
-    return element.sketchMotion.finished;
+    const fill = exitMotions.has(name) ? 'forwards' : 'none';
+    const animation = element.animate(eased, { duration, easing: 'linear', fill });
+    element.sketchMotion = animation;
+    if (!exitMotions.has(name)) animation.finished.then(() => animation.cancel(), () => {});
+    return animation.finished;
   };
 
   window.sketch.dayStrip = (root, { days, onChange, words = {} }) => {

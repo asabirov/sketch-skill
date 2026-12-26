@@ -215,11 +215,6 @@
     return last.status === 'answered' && open_one.turns.length > 3 ? 'long' : last.status;
   }
 
-  // The kit motions. A motion that ends leaves no style on its element, also with reduced motion.
-  const play_motion = (element, name) => window.sketch.motion(element, name).then(() => {
-    element.sketchMotion?.cancel();
-    ['opacity', 'transform', 'translate'].forEach(property => element.style.removeProperty(property));
-  }).catch(() => {});
   const wait = ms => new Promise(resolve => timers.push(setTimeout(resolve, ms)));
   function stop_run() { run += 1; timers.forEach(clearTimeout); timers = []; }
   const element = (tag, name, text) => { const made = document.createElement(tag); if (name) made.className = name; if (text != null) made.textContent = text; return made; };
@@ -294,14 +289,14 @@
     turn.status = 'thinking'; turn.stopped = false; turn.shown = 0; turn.tries += 1;
     for (turn.step_at = 0; turn.step_at < turn.steps.length; turn.step_at += 1) {
       fill_answer(turn); show();
-      play_motion(turn.box.querySelector('li:last-child'), 'layout');
+      sketch.motion(turn.box.querySelector('li:last-child'), 'layout');
       to_end();
       await wait(step_ms);
       if (!alive()) return;
       if (turn.fail && turn.tries === 1 && turn.step_at === turn.steps.length - 1) {
         turn.status = 'error';
         fill_answer(turn); show();
-        play_motion(turn.box.firstElementChild, 'layout');
+        sketch.motion(turn.box.firstElementChild, 'layout');
         to_end();
         return;
       }
@@ -315,7 +310,7 @@
     while (turn.shown < words.length) {
       const word = element('span', '', (turn.shown ? ' ' : '') + words[turn.shown]);
       turn.text.lastElementChild.before(word);
-      play_motion(word, 'open');
+      sketch.motion(word, 'open');
       turn.shown += 1;
       to_end();
       await wait(word_ms);
@@ -324,7 +319,7 @@
     turn.status = 'answered';
     fill_answer(turn); show();
     // The first child is the text, which is on the screen already. Each block after it settles in turn.
-    for (const block of [...turn.box.children].slice(1)) { play_motion(block, 'layout'); to_end(); await wait(120); if (!alive()) return; }
+    for (const block of [...turn.box.children].slice(1)) { sketch.motion(block, 'layout'); to_end(); await wait(120); if (!alive()) return; }
     to_end();
   }
   function send(question, name = 'typed') {
@@ -338,8 +333,8 @@
     input.value = '';
     add_turn(turn);
     show();
-    play_motion(turn.asked, 'layout');
-    if (first) play_motion(field, 'layout');
+    sketch.motion(turn.asked, 'layout');
+    if (first) sketch.motion(field, 'layout');
     input.focus();
     work(turn);
   }
@@ -405,14 +400,14 @@
   function open_history() {
     history_open = true;
     show();
-    play_motion(panel, 'open');
+    sketch.motion(panel, 'open');
     search_field.focus();
   }
   async function close_history(focus_back = true) {
     if (!history_open) return;
     history_open = false;
     part('history_button').setAttribute('aria-expanded', 'false');
-    await play_motion(panel, 'close');
+    await sketch.motion(panel, 'close');
     search_field.value = '';
     show();
     if (focus_back) part('history_button').focus();
@@ -425,7 +420,7 @@
     search_field.value = '';
     draw_thread();
     show();
-    play_motion(thread, 'layout');
+    sketch.motion(thread, 'layout');
     to_end();
     input.focus();
   }
@@ -435,7 +430,7 @@
     surface = surface === 'page' ? 'window' : 'page';
     history_open = false;
     show();
-    play_motion(surface_box, 'layout');
+    sketch.motion(surface_box, 'layout');
     to_end();
     input.focus();
   }
@@ -444,17 +439,17 @@
     surface = 'window';
     show();
     input.focus();
+    sketch.motion(surface_box, 'open');
     if (reduced.matches) return;
-    surface_box.animate([{ opacity: 0, transform: 'translateY(16px) scale(0.96)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: 'ease' });
     launcher.hidden = false;
     launcher.inert = true;
     launcher.animate([{ transform: 'scale(1)' }, { transform: 'scale(0)' }], { duration: 400, easing: 'cubic-bezier(0.5, 0, 0.3, 1)' }).finished.then(() => { launcher.inert = false; launcher.hidden = surface !== 'launcher'; }).catch(() => {});
   }
   async function minimise() {
-    await play_motion(surface_box, 'dismiss');
+    await sketch.motion(surface_box, 'dismiss');
     surface = 'launcher';
     show();
-    play_motion(part('launcher'), 'open');
+    sketch.motion(part('launcher'), 'open');
     part('launcher').focus();
   }
 
@@ -490,10 +485,10 @@
     const on = name => event.target.closest(`[data-${name}]`);
     if (history_open && !panel.contains(event.target) && !on('history')) close_history(false);
     if (on('sample')) send(on('sample').textContent, on('sample').dataset.sample);
-    else if (on('ask')) { play_motion(on('ask'), 'push'); send(input.value); }
+    else if (on('ask')) { sketch.motion(on('ask'), 'push'); send(input.value); }
     else if (on('stop')) stop_answer();
     else if (on('history')) { if (history_open) close_history(); else open_history(); }
-    else if (on('new')) { stop_run(); leave_open_one(); open_one = { turns: [] }; draw_thread(); show(); play_motion(field, 'layout'); input.focus(); }
+    else if (on('new')) { stop_run(); leave_open_one(); open_one = { turns: [] }; draw_thread(); show(); sketch.motion(field, 'layout'); input.focus(); }
     else if (event.target.closest('.assistant_row')) open_conversation(event.target.closest('.assistant_row').conversation);
     else if (on('swap')) swap_surface();
     else if (on('minimise')) minimise();

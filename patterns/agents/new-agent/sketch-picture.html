@@ -43,12 +43,10 @@
   [data-sketch] .create_dialog .create_submit:disabled { opacity: 1; background-color: var(--sketch-wash); border-color: transparent; color: var(--sketch-muted); }
   /* Each motion value below comes from transitions.json. */
   @media (prefers-reduced-motion: no-preference) {
-    [data-sketch] .create_scrim.enter { animation: scrim-enter 120ms cubic-bezier(0.23, 1, 0.32, 1); }
-    [data-sketch] .create_scrim.exit { animation: scrim-exit 120ms cubic-bezier(0.23, 1, 0.32, 1) forwards; }
+    [data-sketch] .create_scrim.enter { animation: sketch-motion-open 120ms cubic-bezier(0.23, 1, 0.32, 1); }
+    [data-sketch] .create_scrim.exit { animation: sketch-motion-close 120ms cubic-bezier(0.23, 1, 0.32, 1) forwards; }
     [data-sketch] .create_dialog.enter { animation: sketch-motion-open var(--sketch-motion-open-duration) var(--sketch-motion-open-easing); }
   }
-  @keyframes scrim-enter { from { opacity: 0; } }
-  @keyframes scrim-exit { to { opacity: 0; } }
   /* The picture: a round frame. A crossed box stands for the chosen picture. */
   [data-sketch] .create_photo { display: grid; place-items: center; width: 96px; height: 96px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 50%; }
   [data-sketch] .sketch-placeholder.create_photo { min-height: 0; padding: 0; overflow: hidden; }
@@ -114,12 +112,6 @@
     if (!open) return `picture-${note === 'created' ? 'created' : 'closed'}`;
     return `picture-${draft.taken ? 'name-taken' : draft.name.trim() ? 'filled' : 'empty'}`;
   }
-  // The kit motions. A motion that ends leaves no style on its element, also with reduced motion.
-  const play_motion = (element, name) => window.sketch.motion(element, name).then(() => {
-    element.sketchMotion?.cancel();
-    ['opacity', 'transform', 'translate'].forEach(property => element.style.removeProperty(property));
-  }).catch(() => {});
-
   const avatar = agent => agent.picture ? '<span class="sketch-placeholder create_photo small" role="img" aria-label="Picture"></span>' : '<span class="create_photo small"><i data-icon="image"></i></span>';
 
   function draw_list() {
@@ -194,7 +186,7 @@
     draw_list();
     show();
     opener.focus();
-    play_motion(part('agents').firstElementChild, 'layout');
+    sketch.motion(part('agents').firstElementChild, 'layout');
   }
 
   // A state that opens from its address shows a sample.

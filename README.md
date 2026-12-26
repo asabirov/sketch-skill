@@ -71,7 +71,7 @@ Each root holds `{category}/` folders, and each category holds one folder for ea
 
 ## Pattern library
 
-The library has 171 patterns in 15 categories. Each pattern holds a record, its transitions and a sketch. See each pattern and its "Best for" line in [`docs/library.md`](docs/library.md).
+The library has 172 patterns in 15 categories. Each pattern holds a record, its transitions and a sketch. See each pattern and its "Best for" line in [`docs/library.md`](docs/library.md).
 
 | Category | Patterns | Holds |
 | --- | ---: | --- |
@@ -85,7 +85,7 @@ The library has 171 patterns in 15 categories. Each pattern holds a record, its 
 | Marketing | 23 | Public pages, previews and price tables |
 | Navigation | 15 | Menus, search, the side list, the large title bar and the top bar |
 | Notices | 4 | Full-page notice, inline notice, toast and cookie bar |
-| Notifications | 6 | Follow menu, subscribe popover, updates panel, inbox, notification panel and a what's new card |
+| Notifications | 7 | Follow menu, subscribe popover, updates panel, inbox, notification panel, a what's new card and an update available card |
 | Onboarding | 16 | Feature intro, tours, referrals, setup and first-run questions |
 | Pickers | 4 | Method choice and record picker |
 | Profile | 3 | Member page, profile card and character builder |

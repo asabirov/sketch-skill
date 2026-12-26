@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.44.0 — 2026-12-26
+
+### Migration
+
+1. If a sketch of yours uses the `sketch-slide-in` class, remove the class. The panel then shows with no slide. (See **Slide-in panel motion**.)
+
+### Added
+
+- **Update available card.** A new pattern for a desktop app. A card over the lower right corner tells a person that a new version is ready. It has 20 states. The dismissed state is its quiet form. ([issue](https://github.com/asabirov/sketch-skill/issues/225), [PR](https://github.com/asabirov/sketch-skill/pull/226))
+- **Spin and pulse motions.** The kit now has a spin motion and a pulse motion for a loading mark. Eight sketches use them in place of their own copies. ([issue](https://github.com/asabirov/sketch-skill/issues/221), [PR](https://github.com/asabirov/sketch-skill/pull/224))
+
+### Changed
+
+- **Kit motions.** Dialogs, popovers, menus and toasts now open and close with the kit open and close motions. A motion that moves an element in or out now uses one easing curve. ([issue](https://github.com/asabirov/sketch-skill/issues/221), [PR](https://github.com/asabirov/sketch-skill/pull/224))
+- **Sketch motions.** Many sketches now use the kit motions and their settings in place of their own copies. ([issue](https://github.com/asabirov/sketch-skill/issues/221), [PR](https://github.com/asabirov/sketch-skill/pull/224))
+
+### Fixed
+
+- **Reduced motion.** When you ask for reduced motion, the switch and the settings, first-run questions and live preview sign-up sketches no longer move. ([issue](https://github.com/asabirov/sketch-skill/issues/221), [PR](https://github.com/asabirov/sketch-skill/pull/224))
+- **Hidden after a motion.** An element that a motion takes away is now hidden when the motion ends. The next motion of that element first removes the old styles. ([issue](https://github.com/asabirov/sketch-skill/issues/221), [PR](https://github.com/asabirov/sketch-skill/pull/224))
+
+### Removed
+
+- **Slide-in panel motion.** The kit no longer has the slide-in motion for a panel at the right edge. ([issue](https://github.com/asabirov/sketch-skill/issues/221), [PR](https://github.com/asabirov/sketch-skill/pull/224))
+
 ## 0.43.0 — 2026-12-25
 
 ### Added
