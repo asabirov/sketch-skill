@@ -974,6 +974,82 @@ def check_prototypes(prototypes, repository=None):
     return findings
 
 
+def check_name_map_targets(root, repository=None):
+    """Fail when a name map target names no record or no state of the record.
+
+    The library and templates sections of scripts/name_map.json map names to
+    record names, each with one optional #state id. The name must be a record
+    in patterns, templates or prototypes, and the state must be a variation of
+    the pattern. Each path of the paths section must exist under the
+    repository.
+    """
+    own = repository is None
+    if own:
+        repository = Repository(root.parent)
+    try:
+        repo = repository.repo
+        findings = []
+        walker = Walker(repository, pathlib.Path("scripts"))
+        findings.extend(walker.findings)
+        data = {}
+        for entry in walker.entries:
+            if entry.is_dir:
+                continue
+            if entry.rel == pathlib.Path("scripts") / "name_map.json":
+                try:
+                    data = json.loads(entry.read())
+                except (OSError, ValueError):
+                    data = {}
+                break
+        records = set()
+        variations = {}
+        root_rel = root.relative_to(repo)
+        for folder_rel, marker in (
+            (root_rel, "pattern.md"),
+            (pathlib.Path("templates"), "sketch.html"),
+            (pathlib.Path("prototypes"), "prototype.md"),
+        ):
+            walker = Walker(repository, folder_rel)
+            findings.extend(walker.findings)
+            for entry in walker.entries:
+                if entry.is_dir:
+                    continue
+                if entry.name == marker and entry.rel.parent.parent.parent == folder_rel:
+                    name = str(entry.rel.parent.relative_to(folder_rel))
+                    records.add(name)
+                    if marker == "pattern.md":
+                        variations[name] = set(variation_names(entry.read()))
+        for section in ("library", "templates"):
+            for key, value in data.get(section, {}).items():
+                targets = value if isinstance(value, list) else [value]
+                for target in targets:
+                    if target is None:
+                        continue
+                    name, _, state = target.partition("#")
+                    if name not in records:
+                        findings.append(
+                            f"scripts/name_map.json: {section} {key} targets {name}, which is no record"
+                        )
+                        continue
+                    if state and state not in variations.get(name, ()):
+                        findings.append(
+                            f"scripts/name_map.json: {section} {key} targets {name}#{state}, which has no such state"
+                        )
+        for key, value in data.get("paths", {}).items():
+            paths = value if isinstance(value, list) else [value]
+            for path in paths:
+                if path is None:
+                    continue
+                if not (repo / path).exists():
+                    findings.append(
+                        f"scripts/name_map.json: paths {key} targets {path}, which is missing"
+                    )
+        return findings
+    finally:
+        if own:
+            repository.close()
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", help="patterns directory to check instead of the repository one")
@@ -988,6 +1064,7 @@ def main(argv=None):
             if folder.is_dir():
                 findings.extend(check_tree(folder, repository))
         findings.extend(check_names(root, repository))
+        findings.extend(check_name_map_targets(root, repository))
         findings.extend(check_variation_files(root, repository))
         findings.extend(check_patterns_lines(root, repository))
         findings.extend(check_platforms_lines(root, repository))
