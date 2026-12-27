@@ -7,7 +7,8 @@
   Slots: main is one region. side is navigation/side-list. top is navigation/top-bar. The 3 optional slots are panel, foot and tabs.
   set_slots(names) turns each optional slot on or off. The address can also name the slots, such as ?slots=foot,tabs. With no such value, the 3 slots are on.
   A slot is a plain box with its name. In a state that goes across 2 slots, the sketch draws the real parts.
-  Transition values, from transitions.json: the file has no record. The panel, the side list and the section change at once, 0 ms. estimated.
+  The state side-list-frame-loading shows the frame at once, with pale blocks in the place of the page.
+  Transition values, from transitions.json: the file has no record. The panel, the side list, the section and the loaded page change at once, 0 ms. estimated.
   No value in this file is a design-system token.
 -->
 <html lang="en" data-slots="panel foot tabs">
@@ -27,6 +28,11 @@
 [data-sketch] .frame .sketch-placeholder { padding: 8px; text-align: center; overflow-wrap: anywhere; }
 [data-sketch] .frame_main_box { min-height: 320px; }
 [data-sketch] [data-variation="top-bar"] .frame_column > .sketch-main { max-width: none; }
+/* frame-loading: the frame is whole, and pale blocks stand in the place of the title and the content of the page. */
+  [data-sketch] .frame_loading { display: grid; justify-items: start; gap: 16px; }
+[data-sketch] .frame_loading_title { width: 220px; height: 28px; margin-bottom: 8px; }
+[data-sketch] .frame_loading_short { width: 60%; }
+[data-sketch] .frame_loading_block { height: 160px; margin: 8px 0; }
 /* side: a column of 248 px from 1000 px. Below 1000 px it is not on the page, and the state menu-open shows it over the page. It takes the full width of a phone. */
   [data-sketch] .frame_side { display: none; flex: 0 0 248px; box-sizing: border-box; align-content: start; gap: 12px; padding: 8px 12px 16px; border-right: 1px solid var(--sketch-wash); background: color-mix(in srgb, var(--sketch-wash) 35%, var(--sketch-page)); }
 [data-sketch] .frame_side > .frame_side_box { min-height: calc(100vh - 24px); }
@@ -69,7 +75,7 @@
 @media (min-width: 1000px) {
     [data-sketch] [data-state$="-panel-open"] .frame_panel { position: sticky; top: 0; flex: 0 0 320px; width: auto; height: 100vh; }
   }
-/* foot: a line at the foot of the window, such as a status. The sketch draws a plain box until a signed-in footer is captured. */
+/* foot: a line at the foot of the window, such as a status. The sketch draws a plain box. */
   [data-sketch] .frame_foot { padding: 24px 16px; }
 /* tabs: a tab bar at the bottom edge of a phone screen. The float button stands above it. */
   [data-sketch] .frame_tabs { position: sticky; bottom: 0; z-index: 1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 4px; background: var(--sketch-page); border-top: var(--sketch-stroke) solid var(--sketch-ink); }
@@ -84,21 +90,22 @@
 <section class="frame" data-state="side-list-panel-open" data-variation="side-list" data-kind="panel-open"></section>
 <section class="frame" data-state="side-list-section-selected" data-variation="side-list" data-kind="section-selected"></section>
 <section class="frame" data-state="side-list-menu-open" data-variation="side-list" data-kind="menu-open"></section>
+<section class="frame" data-state="side-list-frame-loading" data-variation="side-list" data-kind="frame-loading"></section>
 <template id="frame">
   <aside class="frame_side" aria-label="Side list" data-in="side-list-and-top-bar side-list">
     <div class="sketch-placeholder frame_side_box" data-only="panel-closed panel-open">side: navigation/side-list</div>
-    <div class="frame_side_head" data-only="section-selected menu-open">
+    <div class="frame_side_head" data-only="section-selected menu-open frame-loading">
       <div class="sketch-placeholder">navigation/account-menu</div>
       <a class="sketch-icon-button frame_side_close" href="#__v__-section-selected" aria-label="Close the side list" data-first="menu-open"><i data-icon="close"></i></a>
     </div>
-    <div class="sketch-placeholder" data-only="section-selected menu-open">navigation/product-switcher</div>
-    <nav class="frame_links" aria-label="Each day" data-only="section-selected menu-open">
+    <div class="sketch-placeholder" data-only="section-selected menu-open frame-loading">navigation/product-switcher</div>
+    <nav class="frame_links" aria-label="Each day" data-only="section-selected menu-open frame-loading">
       <a href="#__state__" data-page="Home"><i data-icon="home"></i>Home</a>
       <a href="#__state__" data-page="Tasks"><i data-icon="check"></i>Tasks<span class="frame_count" aria-label="3 open">3</span></a>
       <a href="#__state__" data-page="Assistant"><i data-icon="comment"></i>Assistant</a>
     </nav>
-    <hr class="frame_rule" data-only="section-selected menu-open">
-    <nav class="frame_links" aria-label="Sections" data-only="section-selected menu-open">
+    <hr class="frame_rule" data-only="section-selected menu-open frame-loading">
+    <nav class="frame_links" aria-label="Sections" data-only="section-selected menu-open frame-loading">
       <a href="#__state__" data-page="Orders"><i data-icon="box"></i>Orders</a>
       <a href="#__state__" data-page="Customers"><i data-icon="user"></i>Customers</a>
       <div class="frame_children"><a href="#__state__" data-page="All customers">All customers</a><a href="#__state__" data-page="Groups">Groups</a></div>
@@ -106,8 +113,8 @@
       <a href="#__state__" data-page="Reports"><i data-icon="calendar"></i>Reports</a>
       <a href="#__state__" data-page="Team"><i data-icon="smile"></i>Team</a>
     </nav>
-    <hr class="frame_rule" data-only="section-selected menu-open">
-    <div class="sketch-placeholder" data-only="section-selected menu-open">navigation/sidebar-shortcuts</div>
+    <hr class="frame_rule" data-only="section-selected menu-open frame-loading">
+    <div class="sketch-placeholder" data-only="section-selected menu-open frame-loading">navigation/sidebar-shortcuts</div>
   </aside>
 
   <div class="frame_column">
@@ -137,6 +144,12 @@
       <a class="sketch-button secondary frame_open_panel" href="#__v__-panel-open" data-only="panel-closed" data-first="panel-closed" style="justify-self:start">Open the panel</a>
       <div class="sketch-placeholder frame_main_box" data-only="panel-closed panel-open">main: one region</div>
       <div class="sketch-placeholder frame_main_box" data-only="section-selected menu-open">The page of the section</div>
+      <div class="frame_loading" role="status" aria-label="The page loads" data-only="frame-loading">
+        <span class="sketch-skeleton frame_loading_title"></span>
+        <span class="sketch-skeleton wide"></span><span class="sketch-skeleton wide"></span><span class="sketch-skeleton frame_loading_short"></span>
+        <span class="sketch-skeleton wide frame_loading_block"></span>
+        <span class="sketch-skeleton wide"></span><span class="sketch-skeleton frame_loading_short"></span>
+      </div>
     </main>
 
     <footer class="frame_foot">
@@ -213,7 +226,8 @@ document.addEventListener('click', event => {
     if (frame) moved_by_click = true;
     if (!link) return;
     show_page(frame.dataset.variation, link.dataset.page);
-    if (frame.dataset.kind === 'menu-open' && link.closest('.frame_side') && matchMedia('(max-width: 999px)').matches) {
+    const narrow = matchMedia('(max-width: 999px)').matches;
+    if ((link.closest('.frame_side') || link.closest('.frame_tabs')) && (frame.dataset.kind === 'frame-loading' || (frame.dataset.kind === 'menu-open' && narrow))) {
       event.preventDefault();
       location.hash = `${frame.dataset.variation}-section-selected`;
     }
