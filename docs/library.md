@@ -1,7 +1,7 @@
 # Pattern library
 
 
-The library has 172 patterns in 15 categories. A pattern is a part of a page. A whole page is a template, in [templates.md](templates.md). A whole recorded prototype is in [prototypes.md](prototypes.md). A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation. The `Patterns:` line of `pattern.md` names the patterns that the sketch uses, or says `none`. The `Platforms:` line of `pattern.md` names the platforms that the pattern fits: `mobile app`, `desktop app`, `web` or `all`.
+The library has 173 patterns in 15 categories. A pattern is a part of a page. A whole page is a template, in [templates.md](templates.md). A whole recorded prototype is in [prototypes.md](prototypes.md). A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation. The `Patterns:` line of `pattern.md` names the patterns that the sketch uses, or says `none`. The `Platforms:` line of `pattern.md` names the platforms that the pattern fits: `mobile app`, `desktop app`, `web` or `all`.
 
 
 Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits the screen. A pattern value is a proposal to the designer, not a design-system token.
@@ -163,6 +163,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`navigation/editorial-header`](../patterns/navigation/editorial-header/) | a reader of a publication with 10 to 15 topics goes to one topic from each page. | web |
 | [`navigation/global-search`](../patterns/navigation/global-search/) | a business tool with many kinds of record, where a person goes from any screen to a page or a record by its name, without the menus. | all |
 | [`navigation/large-title-bar`](../patterns/navigation/large-title-bar/) | a phone app where each main page shows its name in large letters at the top, the name stays in view while the person scrolls, and the search is one pull away. | mobile app |
+| [`navigation/panel-tabs`](../patterns/navigation/panel-tabs/) | one record or one area with a few parts of equal weight, where a person changes the part and stays on the page. | all |
 | [`navigation/product-switcher`](../patterns/navigation/product-switcher/) | a suite of 2 to 4 products under one sign-in, where a person changes the product many times a day and the frame stays the same. | all |
 | [`navigation/side-list`](../patterns/navigation/side-list/) | a signed-in product where a person moves between sections, child pages and groups from a list at the side of the frame. | all |
 | [`navigation/sidebar-shortcuts`](../patterns/navigation/sidebar-shortcuts/) | a tool with many pages, where each person keeps frequently used pages one click away. | all |

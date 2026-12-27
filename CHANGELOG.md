@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.44.1 — 2026-12-27
+
+### Fixed
+
+- **Old pattern names.** Six old pattern names, such as `comment-sort` and `card-strips`, now open the sketch that holds that content. Before, they pointed to sketches that the library no longer has. ([issue](https://github.com/asabirov/sketch-skill/issues/228), [PR](https://github.com/asabirov/sketch-skill/pull/229))
+
 ## 0.44.0 — 2026-12-26
 
 ### Migration

@@ -712,6 +712,86 @@ class PlatformsLineTests(unittest.TestCase):
         self.assertIn("templates/data/list/sketch.html: unknown platform 'phone'", findings)
 
 
+class NameMapTargetsTests(unittest.TestCase):
+    def setUp(self):
+        self.module = load_module()
+        self.directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.directory.cleanup)
+        self.repo = pathlib.Path(self.directory.name)
+
+    def write(self, name, text):
+        path = self.repo / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+
+    def write_map(self, data):
+        self.write("scripts/name_map.json", json.dumps(data))
+
+    def findings(self, data):
+        self.write_map(data)
+        return self.module.check_name_map_targets(self.repo / "patterns")
+
+    def pattern_with_variation(self, name, variation):
+        self.write(
+            f"patterns/{name}/pattern.md",
+            f"Patterns: none\n\n## Variations\n\n- `{variation}`: File: sketch.html\n",
+        )
+
+    def test_accepts_targets_that_name_records_and_states(self):
+        self.pattern_with_variation("data/sample", "browse")
+        self.write("patterns/data/other/pattern.md", "Patterns: none\n")
+        self.write("templates/board/kanban/sketch.html", "<title>x</title>")
+        self.write("prototypes/support/chat/prototype.md", "Patterns: none\n")
+        data = {
+            "library": {
+                "old/sample": "data/sample#browse",
+                "other/alias": "data/other",
+                "two/parts": ["data/sample", "data/other"],
+                "gone/alias": None,
+            },
+            "templates": {
+                "board/old-kanban": "board/kanban",
+                "support/old-chat": "support/chat",
+            },
+            "paths": {
+                "library/old/sample": "patterns/data/sample",
+                "templates/board/old-kanban": "templates/board/kanban",
+            },
+        }
+        self.assertEqual(self.findings(data), [])
+
+    def test_rejects_a_library_target_that_is_no_record(self):
+        self.write("patterns/data/sample/pattern.md", "Patterns: none\n")
+        findings = self.findings({"library": {"old/sample": "data/missing"}, "templates": {}, "paths": {}})
+        self.assertTrue(any("targets data/missing, which is no record" in f for f in findings))
+
+    def test_rejects_a_library_target_state_that_the_record_lacks(self):
+        self.pattern_with_variation("data/sample", "browse")
+        findings = self.findings({"library": {"old/sample": "data/sample#peek"}, "templates": {}, "paths": {}})
+        self.assertTrue(any("targets data/sample#peek, which has no such state" in f for f in findings))
+
+    def test_rejects_a_template_target_that_is_no_record(self):
+        findings = self.findings({"library": {}, "templates": {"app-shell/no-topbar": "layouts/missing"}, "paths": {}})
+        self.assertTrue(any("targets layouts/missing, which is no record" in f for f in findings))
+
+    def test_rejects_a_paths_target_that_is_missing(self):
+        self.write("patterns/data/sample/pattern.md", "Patterns: none\n")
+        findings = self.findings({"library": {}, "templates": {}, "paths": {"library/old/sample": "patterns/data/missing"}})
+        self.assertTrue(any("targets patterns/data/missing, which is missing" in f for f in findings))
+
+    def test_main_reports_a_stale_name_map_target(self):
+        self.write_map({"library": {"old/sample": "data/missing"}, "templates": {}, "paths": {}})
+        self.write(
+            "patterns/data/sample/pattern.md",
+            "Captured: 2026-11-09, recorded by an agent\nBest for: a sample.\nPlatforms: all\nRow opens: no rows.\nPatterns: none\nRelated: none\n",
+        )
+        output = io.StringIO()
+        with contextlib.redirect_stderr(output):
+            result = self.module.main(["--root", str(self.repo / "patterns")])
+        self.assertEqual(1, result)
+        self.assertIn("targets data/missing, which is no record", output.getvalue())
+
+
 class SymlinkScanTests(unittest.TestCase):
     def setUp(self):
         self.module = load_module()
