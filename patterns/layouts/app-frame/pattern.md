@@ -39,7 +39,7 @@ The sketch draws a slot as a plain box with its name. In a state that goes acros
 
 - `panel-closed` to `panel-open` of each variation, and back. Trigger: the button of the page, or the close button of the panel. Moves: the panel shows at once, and the page gets narrower at once. The focus goes to the close button, and back to the button of the page. 0 ms, none. estimated. A motion for it needs a round of its own.
 - `section-selected` of each variation. Trigger: a click on a link of the side list, of the top bar or of the tab bar. Moves: the mark and the title of the page change at once. 0 ms, none. estimated.
-- `side-list-frame-loading` to `side-list-section-selected`. Trigger: a click on a link of the side list, which brings the content of the page. Moves: the title and the page take the place of the pale blocks at once. 0 ms, none. estimated.
+- `side-list-frame-loading` to `side-list-section-selected`. Trigger: a click on a link of the side list or of the tab bar, which brings the content of the page. Moves: the title and the page take the place of the pale blocks at once. 0 ms, none. estimated.
 - `section-selected` to `menu-open` of each variation, and back. Trigger: the menu button, the close button, or a click on a link of the open list. Moves: the side list shows at once. 0 ms, none. estimated.
 
 ## Hard cases
@@ -49,7 +49,7 @@ The sketch draws a slot as a plain box with its name. In a state that goes acros
 - Panel: the button of the page goes when the panel is open, so it does not lie on the panel.
 - Foot and a short page: the foot stays at the bottom edge of the window, because the page takes the free height.
 - No optional slot: the frame is only the side list, the top bar and the page.
-- Slow network: the frame does not wait for the page. Each link of the side list works while the page loads, and the pale blocks do not move.
+- Slow network: the frame does not wait for the page. Each link of the side list and of the tab bar works while the page loads, and the pale blocks do not move.
 - Keyboard: the menu button, the button of the page and each close button are links to a state, so Enter works on each. After a change, the focus is on the control that reverses it.
 
 ## Variations
