@@ -1,0 +1,327 @@
+<!doctype html>
+<!--
+  Best for: a tool with many commands, where a person runs a command from the keyboard by its name, without the menus.
+  Row opens: no rows. A row runs its command, and the palette closes.
+  Related: navigation/global-search finds the records and the pages of a product. This palette runs commands. navigation/action-menu holds the few actions of one record.
+  One mark shows the row that Enter runs. The mark glides to the row below the pointer, and it jumps for the arrow keys.
+  Transition values, from transitions.json. Each value is measured, unless the line says estimated.
+  - open: the palette goes from clear to solid, opacity 140 ms, cubic-bezier(0.16, 1, 0.3, 1). It moves 4 px up, translate 160 ms, cubic-bezier(0.22, 1, 0.36, 1). The curve of the move is estimated.
+    The ground of the search row shows when the field gets the focus, background-color 140 ms, cubic-bezier(0.22, 1, 0.36, 1).
+  - results: the frame of the list follows the height of the list, height 160 ms, cubic-bezier(0.22, 1, 0.36, 1). The curve is estimated.
+  - no-result: the message goes from clear to solid, opacity 180 ms, cubic-bezier(0.16, 1, 0.3, 1).
+  - hover-focus: the mark glides to the row below the pointer, transform 160 ms, cubic-bezier(0.22, 1, 0.36, 1). The curve is estimated.
+  - closed: the palette goes clear, opacity 100 ms, cubic-bezier(0.7, 0, 0.84, 0).
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Command palette</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  [data-sketch] .cmd_page { justify-items: start; }
+  [data-sketch] .cmd_window { width: min(480px, var(--sketch-dialog-room)); max-height: calc(100dvh - min(12vh, 96px) - 16px); margin-top: min(12vh, 96px); padding: 0; gap: 0; overflow: hidden; }
+  [data-sketch] .cmd_window[open] { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
+  /* The search row: the icon, the field, the clear button, the close button and the keys that open the palette. */
+  [data-sketch] .cmd_bar { display: flex; align-items: center; gap: 4px; min-height: 54px; padding: 0 8px 0 16px; border-bottom: 1px solid var(--sketch-wash); }
+  [data-sketch] .cmd_bar.is_focus { background: color-mix(in srgb, var(--sketch-wash) 45%, var(--sketch-page)); }
+  [data-sketch] .cmd_input { flex: 1; min-width: 0; min-height: 44px; margin-left: 8px; border: 0; outline: 0; background: none; color: inherit; font: inherit; }
+  [data-sketch] .cmd_bar .sketch-icon-button { flex: none; border-color: transparent; }
+  [data-sketch] .cmd_esc { flex: none; min-width: 44px; min-height: 44px; padding: 0 8px; border: 0; border-radius: var(--sketch-wobble); background: none; color: var(--sketch-muted); font: inherit; font-size: 13px; cursor: pointer; }
+  [data-sketch] .cmd_esc:hover { background: var(--sketch-wash); color: var(--sketch-ink); }
+  [data-sketch] .cmd_esc .sketch-icon { display: none; }
+  [data-sketch] .cmd_window kbd { display: inline-grid; place-items: center; flex: none; min-width: 20px; height: 20px; box-sizing: border-box; padding: 0 4px; border: 1px solid var(--sketch-muted); border-radius: 4px; color: var(--sketch-muted); font: inherit; font-size: 12px; }
+  [data-sketch] .cmd_bar > kbd { margin-right: 8px; }
+  /* The list scrolls inside the palette. One mark lies below the rows and shows the row that Enter runs. */
+  [data-sketch] .cmd_list { position: relative; display: grid; align-content: start; max-height: min(316px, 52dvh); box-sizing: border-box; padding: 8px; overflow-y: auto; }
+  [data-sketch] .cmd_group_name { margin: 0; padding: 8px 8px 4px; color: var(--sketch-muted); font-size: 13px; }
+  [data-sketch] .cmd_row { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 4px 8px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  [data-sketch] .cmd_row[hidden], [data-sketch] .cmd_none[hidden] { display: none; }
+  [data-sketch] .cmd_text { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+  [data-sketch] .cmd_name { min-width: 0; overflow-wrap: anywhere; }
+  [data-sketch] .cmd_name mark { background: none; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  [data-sketch] .cmd_note { flex: 1 1 140px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--sketch-muted); font-size: 13px; }
+  [data-sketch] .cmd_keys { display: flex; flex: none; gap: 4px; }
+  [data-sketch] .cmd_mark { position: absolute; z-index: 0; left: 8px; right: 8px; top: 0; height: 44px; border-radius: var(--sketch-wobble); background: var(--sketch-wash); opacity: 0; pointer-events: none; }
+  [data-sketch] .cmd_mark.is_on { opacity: 1; }
+  [data-sketch] .cmd_none { display: grid; justify-items: center; gap: 4px; padding: 32px 16px; text-align: center; overflow-wrap: anywhere; }
+  [data-sketch] .cmd_none p { margin: 0; }
+  [data-sketch] .cmd_live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* A narrow palette shows no key and no second line. Below 420 px the close button is an icon. */
+  @media (max-width: 479px) { [data-sketch] :is(.cmd_keys, .cmd_note, .cmd_bar > kbd) { display: none; } }
+  @media (max-width: 419px) {
+    [data-sketch] .cmd_esc span { display: none; }
+    [data-sketch] .cmd_esc .sketch-icon { display: block; }
+  }
+  /* The values of transitions.json. */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .cmd_window.cmd_from { opacity: 0; translate: 0 4px; }
+    [data-sketch] .cmd_window.cmd_enter { transition: opacity 140ms cubic-bezier(0.16, 1, 0.3, 1), translate 160ms cubic-bezier(0.22, 1, 0.36, 1); }
+    [data-sketch] .cmd_window.cmd_leave { opacity: 0; transition: opacity 100ms cubic-bezier(0.7, 0, 0.84, 0); }
+    [data-sketch] .cmd_bar { transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1); }
+    [data-sketch] .cmd_list.is_gliding { overflow: hidden; transition: height 160ms cubic-bezier(0.22, 1, 0.36, 1); }
+    [data-sketch] .cmd_mark { transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), height 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 80ms cubic-bezier(0.22, 1, 0.36, 1); }
+    [data-sketch] .cmd_mark.no_motion { transition: none; }
+    [data-sketch] .cmd_none { transition: opacity 180ms cubic-bezier(0.16, 1, 0.3, 1); }
+    @starting-style { [data-sketch] .cmd_none { opacity: 0; } }
+  }
+</style>
+<body data-sketch>
+<!-- The page script copies the templates into each state. -->
+<section data-state="closed"></section>
+<section data-state="open" data-back="closed"></section>
+<section data-state="results" data-back="closed"></section>
+<section data-state="no-result" data-back="closed"></section>
+<section data-state="long-text" data-back="closed"></section>
+<section data-state="hover-focus" data-back="closed"></section>
+
+<template id="page">
+  <main class="sketch-main cmd_page">
+    <h1>Projects</h1>
+    <button type="button" class="sketch-button secondary" data-opens="open">Open command palette</button>
+    <p class="sketch-muted" role="status" data-ran></p>
+    <div class="sketch-placeholder" style="min-height:240px;justify-self:stretch">Page of the product</div>
+  </main>
+  <!--window-->
+</template>
+
+<template id="window">
+  <dialog class="sketch-dialog cmd_window" data-open aria-label="Command palette">
+    <div class="cmd_bar">
+      <i data-icon="search"></i>
+      <input class="cmd_input" type="text" role="combobox" aria-expanded="true" aria-controls="list___state__" aria-label="Search project commands" placeholder="Search project commands" autocomplete="off">
+      <button type="button" class="sketch-icon-button" aria-label="Clear the search" data-clear hidden><i data-glyph="erase"></i></button>
+      <button type="button" class="cmd_esc" aria-label="Close the command palette" data-closes><span>Esc</span><i data-icon="close"></i></button>
+      <kbd aria-label="Command K opens the palette">⌘ K</kbd>
+    </div>
+    <div class="cmd_list" id="list___state__" role="listbox" aria-label="Commands">
+      <span class="cmd_mark" aria-hidden="true"></span>
+      <div data-group="Create"><p class="cmd_group_name">Create</p></div>
+      <div data-group="Project"><p class="cmd_group_name">Project</p></div>
+      <div class="cmd_none" data-part="none" hidden>
+        <i data-icon="search"></i>
+        <p><b>No results for “<span data-typed></span>”</b></p>
+        <p class="sketch-muted">Try a different word or clear the search.</p>
+      </div>
+    </div>
+    <p class="cmd_live" role="status" data-count></p>
+  </dialog>
+</template>
+
+<script>
+  window.sketchGlyphs = { erase: 'M9 6h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-6-6zM12 10l4 4M16 10l-4 4' };
+</script>
+<script src="../../../assets/sketch.js"></script>
+<script>
+  // Sample commands of a project tool. A command with "only" shows in that state alone.
+  const sample_commands = [
+    { group: 'Create', icon: 'plus', name: 'New project', note: 'Start from an empty setup', keys: ['N'] },
+    { group: 'Create', icon: 'edit', name: 'New document', note: 'Write a brief or a plan', keys: ['⇧', 'N'] },
+    { group: 'Create', icon: 'user', name: 'Invite teammate', note: 'Send an invite by email', keys: [] },
+    { group: 'Project', icon: 'sliders', name: 'Edit project', note: 'Change the project details', keys: ['E'] },
+    { group: 'Project', icon: 'copy', name: 'Duplicate project', note: 'Make a copy with the same setup', keys: ['D'] },
+    { group: 'Project', icon: 'link', name: 'Share project', note: 'Ask a person to work with you', keys: ['S'] },
+    { group: 'Project', icon: 'box', name: 'Move the project and all its documents to a different workspace', note: 'Each member, comment and file link of the project goes with it', keys: ['⇧', 'M'], only: 'long-text' },
+    { group: 'Project', icon: 'archive', name: 'Move the project and all its documents to the archive of the team', note: 'The team can open the project and cannot change it', keys: [], only: 'long-text' }
+  ];
+  // The typed words that a state shows when a review link opens it.
+  const sample_text = { open: '', results: 'pro', 'no-result': 'prozz', 'long-text': 'Move the project and all its documents', 'hover-focus': '' };
+  const leave_ms = 100;
+
+  const reduced_motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const state_sections = [...document.querySelectorAll('[data-state]')];
+  const template_html = id => document.getElementById(id).innerHTML;
+  const shown_section = () => state_sections.find(section => !section.hidden);
+  const escape_html = text => text.replace(/[&<>"]/g, sign => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[sign]));
+
+  state_sections.forEach(section => {
+    const state = section.dataset.state;
+    section.innerHTML = template_html('page').replace('<!--window-->', state === 'closed' ? '' : template_html('window')).replaceAll('__state__', state);
+    section.querySelectorAll('[data-group]').forEach(group => {
+      sample_commands.filter(command => command.group === group.dataset.group && (!command.only || command.only === state)).forEach(command => {
+        const keys = command.keys.map(key => `<kbd>${key}</kbd>`).join('');
+        group.insertAdjacentHTML('beforeend', `<button type="button" class="cmd_row" role="option" data-name="${command.name}" data-words="${(command.name + ' ' + command.note).toLowerCase()}"><i data-icon="${command.icon}"></i><span class="cmd_text"><span class="cmd_name">${command.name}</span><span class="cmd_note">${command.note}</span></span><span class="cmd_keys" aria-hidden="true">${keys}</span></button>`);
+      });
+    });
+  });
+
+  const fits = (command, text) => (command.name + ' ' + command.note).toLowerCase().includes(text.trim().toLowerCase());
+  // A state that shows a hard case keeps its place while its sample words are in the field.
+  function state_for(text, now) {
+    if (sample_text[now] === text && now !== 'open') return now;
+    if (!text.trim()) return 'open';
+    return sample_commands.some(command => !command.only && fits(command, text)) ? 'results' : 'no-result';
+  }
+  const visible_rows = section => [...section.querySelectorAll('.cmd_row')].filter(row => !row.hidden);
+
+  // Show the rows that have the typed words. The typed letters are bold in each name.
+  function draw_list(section) {
+    const input = section.querySelector('.cmd_input');
+    if (!input) return;
+    const text = input.value.trim().toLowerCase();
+    section.querySelectorAll('.cmd_row').forEach(row => {
+      row.hidden = !row.dataset.words.includes(text);
+      const name = row.dataset.name, at = text ? name.toLowerCase().indexOf(text) : -1;
+      row.querySelector('.cmd_name').innerHTML = at < 0 ? escape_html(name) : `${escape_html(name.slice(0, at))}<mark>${escape_html(name.slice(at, at + text.length))}</mark>${escape_html(name.slice(at + text.length))}`;
+    });
+    section.querySelectorAll('[data-group]').forEach(group => { group.hidden = !group.querySelector('.cmd_row:not([hidden])'); });
+    const rows = visible_rows(section);
+    section.querySelector('[data-part="none"]').hidden = rows.length > 0;
+    section.querySelector('[data-typed]').textContent = input.value.trim();
+    section.querySelector('[data-clear]').hidden = !input.value;
+    section.querySelector('[data-count]').textContent = rows.length ? `${rows.length} ${rows.length === 1 ? 'result' : 'results'}` : 'No results';
+    mark_row(section, rows[0], false);
+  }
+
+  // The mark shows which row Enter runs. The focus stays in the field. The mark glides for the pointer and jumps for the keys.
+  function mark_row(section, marked, glide) {
+    const mark = section.querySelector('.cmd_mark'), input = section.querySelector('.cmd_input');
+    section.querySelectorAll('.cmd_row').forEach((row, at) => {
+      row.id = `${section.dataset.state}-row-${at}`;
+      row.setAttribute('aria-selected', String(row === marked));
+    });
+    if (marked) input.setAttribute('aria-activedescendant', marked.id); else input.removeAttribute('aria-activedescendant');
+    mark.classList.toggle('no_motion', !glide || !mark.classList.contains('is_on'));
+    mark.classList.toggle('is_on', !!marked);
+    if (marked) {
+      mark.style.transform = `translateY(${marked.offsetTop}px)`;
+      mark.style.height = `${marked.offsetHeight}px`;
+    }
+  }
+
+  // The frame of the list goes from the height before the change to its new height.
+  function glide_height(list, from) {
+    list.classList.remove('is_gliding');
+    list.style.height = '';
+    const to = list.offsetHeight;
+    if (from === null || from === to || reduced_motion.matches) return;
+    list.style.height = `${from}px`;
+    list.getBoundingClientRect();
+    list.classList.add('is_gliding');
+    list.style.height = `${to}px`;
+  }
+  document.addEventListener('transitionend', event => {
+    if (!event.target.matches?.('.cmd_list') || event.propertyName !== 'height') return;
+    event.target.classList.remove('is_gliding');
+    event.target.style.height = '';
+  });
+
+  // A change of state copies the typed words into the palette of the new state.
+  let carried_text = null;
+  let carried_height = null;
+  let state_before = null;
+  let ran_text = '';
+  function enter_state() {
+    const section = shown_section(), state = section.dataset.state;
+    const input = section.querySelector('.cmd_input');
+    section.querySelector('[data-ran]').textContent = input ? '' : ran_text;
+    if (input) {
+      input.value = carried_text ?? sample_text[state];
+      input.focus();
+      input.setSelectionRange(input.value.length, input.value.length);
+      // The palette plays its entry only when the state before was closed.
+      const palette = section.querySelector('.cmd_window');
+      palette.classList.remove('cmd_enter');
+      if (state_before === 'closed' && !reduced_motion.matches) {
+        palette.classList.add('cmd_from');
+        palette.getBoundingClientRect();
+        palette.classList.add('cmd_enter');
+        palette.classList.remove('cmd_from');
+      }
+      draw_list(section);
+      glide_height(section.querySelector('.cmd_list'), carried_height);
+      // The ground of the search row shows after the first picture of the palette, so the change shows.
+      const bar = section.querySelector('.cmd_bar');
+      bar.classList.remove('is_focus');
+      requestAnimationFrame(() => requestAnimationFrame(() => bar.classList.toggle('is_focus', bar.contains(document.activeElement))));
+      if (state === 'hover-focus' && carried_text === null) {
+        // This state shows the mark below the pointer and the focus on the close button.
+        mark_row(section, visible_rows(section)[2], false);
+        section.querySelector('[data-closes]').focus({ focusVisible: true });
+      }
+    }
+    ran_text = '';
+    carried_text = null;
+    carried_height = null;
+    state_before = state;
+  }
+
+  function go_to(section, next, text) {
+    carried_text = text;
+    carried_height = section.querySelector('.cmd_list')?.offsetHeight ?? null;
+    location.hash = next;
+  }
+  // The palette goes clear, and then the page shows. A command that ran leaves one line on the page.
+  function close_palette(ran) {
+    const section = shown_section(), palette = section.querySelector('.cmd_window');
+    ran_text = ran || '';
+    if (!palette || reduced_motion.matches) { location.hash = 'closed'; return; }
+    palette.classList.add('cmd_leave');
+    setTimeout(() => { palette.classList.remove('cmd_leave', 'cmd_enter'); location.hash = 'closed'; }, leave_ms);
+  }
+  function show_text(section, input) {
+    const next = state_for(input.value, section.dataset.state);
+    if (next === section.dataset.state) {
+      const list = section.querySelector('.cmd_list'), from = list.offsetHeight;
+      draw_list(section);
+      glide_height(list, from);
+    } else go_to(section, next, input.value);
+  }
+
+  document.addEventListener('input', event => {
+    if (event.target.matches('.cmd_input')) show_text(shown_section(), event.target);
+  });
+  document.addEventListener('keydown', event => {
+    const section = shown_section(), input = section.querySelector('.cmd_input');
+    if (event.key.toLowerCase() === 'k' && (event.metaKey || event.ctrlKey)) {
+      event.preventDefault();
+      if (input) input.focus(); else location.hash = 'open';
+      return;
+    }
+    if (!input || !event.target.closest?.('.cmd_window')) return;
+    if (event.key === 'Escape') {
+      // Escape clears the typed words. With an empty field, it closes the palette.
+      event.preventDefault();
+      if (input.value) { input.value = ''; input.focus(); show_text(section, input); } else close_palette();
+      return;
+    }
+    if (event.target !== input) return;
+    const rows = visible_rows(section), at = rows.findIndex(row => row.getAttribute('aria-selected') === 'true');
+    const next = { ArrowDown: (at + 1) % rows.length, ArrowUp: (at - 1 + rows.length) % rows.length, Home: 0, End: rows.length - 1 }[event.key];
+    if (next !== undefined && rows.length) {
+      mark_row(section, rows[next], false);
+      rows[next].scrollIntoView({ block: 'nearest' });
+      event.preventDefault();
+    } else if (event.key === 'Enter' && rows[at]) rows[at].click();
+  });
+  // The mark follows the pointer.
+  document.addEventListener('pointermove', event => {
+    const row = event.target.closest?.('.cmd_row');
+    if (row && row.getAttribute('aria-selected') !== 'true') mark_row(shown_section(), row, true);
+  });
+
+  // A palette that the kit closes in place sends the sketch to the closed state.
+  function sync_address() {
+    const section = shown_section(), layer = section.querySelector('[data-open]');
+    if (layer && !layer.open) location.hash = section.dataset.back;
+  }
+  document.addEventListener('click', event => {
+    const opener = event.target.closest('[data-opens]'), section = shown_section(), row = event.target.closest('.cmd_row');
+    if (opener) { location.hash = opener.dataset.opens; return; }
+    if (event.target.closest('[data-closes]')) { close_palette(); return; }
+    if (event.target.closest('[data-clear]')) {
+      const input = section.querySelector('.cmd_input');
+      input.value = '';
+      input.focus();
+      show_text(section, input);
+      return;
+    }
+    if (row) { close_palette(`${row.dataset.name} selected (sample)`); return; }
+    sync_address();
+  });
+  document.addEventListener('close', sync_address, true);
+  addEventListener('hashchange', enter_state);
+
+  initSketch();
+  enter_state();
+</script>
