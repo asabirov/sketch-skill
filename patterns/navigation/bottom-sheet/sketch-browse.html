@@ -65,15 +65,17 @@ body[data-sketch] { display: flex; flex-direction: column; height: 100%; overflo
     [data-sketch] .menu_frame .phone_sheet_body { padding: 4px 8px 8px; }
   }
 @media (min-width: 600px) and (prefers-reduced-motion: no-preference) {
-    [data-sketch] .menu_frame .phone_sheet.enter_sheet { animation: sketch-motion-open 120ms var(--phone_out); }
+    [data-sketch] .menu_frame .phone_sheet.enter_sheet { animation: scrim-enter 120ms var(--phone_out); }
   }
 [data-sketch] .exit_scrim { pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
-    [data-sketch] .phone_scrim.enter_scrim { animation: sketch-motion-open 120ms var(--phone_out); }
-    [data-sketch] .phone_scrim.exit_scrim { animation: sketch-motion-close 120ms var(--phone_out) forwards; }
+    [data-sketch] .phone_scrim.enter_scrim { animation: scrim-enter 120ms var(--phone_out); }
+    [data-sketch] .phone_scrim.exit_scrim { animation: scrim-exit 120ms var(--phone_out) forwards; }
     [data-sketch] .phone_sheet.enter_sheet { animation: directory-enter 520ms var(--phone_spring); }
     [data-sketch] .phone_sheet.settle { transition: transform 520ms var(--phone_spring); }
   }
+@keyframes scrim-enter { from { opacity: 0; } }
+@keyframes scrim-exit { to { opacity: 0; } }
 @keyframes directory-enter { from { transform: translateY(100%); } }
 [data-sketch] .sheet_content { min-height: 200px; }
 /* The state "dragging" draws the sheet under the finger, 96px down. */
@@ -132,7 +134,7 @@ body[data-sketch] { display: flex; flex-direction: column; height: 100%; overflo
 <div data-screen="browse_sheet" data-show="sheet found"></div>
 </section>
 <section data-state="browse-no-match">
-<div data-screen="browse_sheet" data-show="sheet none"></div>
+<div data-screen="browse_sheet" data-show="sheet online none"></div>
 </section>
 <section data-state="browse-search-first-closed">
 <div data-screen="browse_top_sheet"></div>
@@ -147,7 +149,7 @@ body[data-sketch] { display: flex; flex-direction: column; height: 100%; overflo
 <div data-screen="browse_top_sheet" data-show="sheet found"></div>
 </section>
 <section data-state="browse-search-first-no-match">
-<div data-screen="browse_top_sheet" data-show="sheet none"></div>
+<div data-screen="browse_top_sheet" data-show="sheet online none"></div>
 </section>
 <template id="base_sheet">
 <div class="phone menu_frame">
@@ -518,7 +520,8 @@ body[data-sketch] { display: flex; flex-direction: column; height: 100%; overflo
 </script>
 <script>
 (() => {
-  const typed = {found: 'in', none: 'zq'};
+  /* The text of the state with no match is the name of a person who is not online, so the filter and the text have no row together. */
+  const typed = {found: 'in', none: 'jonas'};
   const filter = scope => {
     const field = [...scope.querySelectorAll('[data-filter]')].find(input => !input.closest('[hidden]')), chip = scope.querySelector('[data-tag][aria-pressed="true"]');
     const text = field ? field.value.trim().toLowerCase() : '', tag = chip ? chip.dataset.tag : '';
