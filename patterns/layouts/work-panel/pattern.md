@@ -17,7 +17,7 @@ Related: `layouts/split-panel` is a panel for one record, with no tabs. `navigat
 - `narrow`: the panel lies over the page from the right edge, and 56 px of the page stay in view. The page behind it is dim. The fold button is a close button. Opens on: the button in the top corner of the page, on a screen below 1000 px.
 - `many-tabs`: 7 tabs. The strip scrolls sideways and fades at the end that hides tabs. The open tab is in view. The plus button and the fold button stay in view. Opens on: more tabs than the strip has room for.
 - `no-tab`: the strip is empty, and the plus button and the fold button stay. The panel shows the start page of a new tab. Drawn by the agent. Opens on: the close button of the last tab.
-- `long-tab-name`: the open tab has a long page title. The tab is at most 152 px wide. The title stays on one line and ends with 3 dots, and the close button stays in view. Opens on: a page with a long title.
+- `long-tab-name`: the open tab has a long page title. The tab is at most 168 px wide. The title stays on one line and ends with 3 dots, and the close button stays in view. Opens on: a page with a long title.
 - `hover-focus`: the second tab has a pale ground and shows its close button, as it does below the pointer. The plus button has the focus outline of the kit. The line at the left edge of the panel shows. Drawn by the agent. Opens on: the pointer on a tab or on the edge, and Tab to a button.
 
 ## Transitions
@@ -39,9 +39,9 @@ Related: `layouts/split-panel` is a panel for one record, with no tabs. `navigat
 - Keyboard, the strip: Tab goes to the open tab, then to the plus button and the fold button, then into the panel. Arrow left and Arrow right go to the next tab and open it, and they go around at the ends. Home and End go to the first and the last tab. Delete and Backspace close the tab that has the focus.
 - A closed tab: the tab at its right comes to the front. If no tab is at its right, the tab at its left comes to the front. The focus goes to that tab.
 - The last tab closes: the panel stays open and shows the start page. The focus goes to its field. A row of the start page or the plus button makes a tab.
-- Many tabs: a tab keeps the width of a name that fits in 152 px. A tab with a longer name gets narrower first, and it is at least 88 px wide. Then the strip scrolls sideways, and the open tab scrolls into view.
-- Long name: a tab cuts a name that does not fit in 152 px. A row of the start page cuts its title and its grey line in the same way.
-- The close button of a tab shows on the open tab, below the pointer and with the focus in the tab. Each other tab keeps its full width for its name. Below the pointer, a tab keeps its width, and the close button takes the end of a name that has no room.
+- Many tabs: a tab keeps the width of a name that fits in 168 px. A tab with a longer name gets narrower first, and it is at least 128 px wide. Then the strip scrolls sideways, and the open tab scrolls into view.
+- Long name: a tab cuts a name that does not fit in 168 px. A row of the start page cuts its title and its grey line in the same way.
+- The close button of a tab is 44 px wide and 44 px high. It shows on the open tab, below the pointer and with the focus in the tab. Each tab keeps 44 px at its end for the button, so a name never lies under it.
 - Fold and open: the panel keeps its tabs, its open tab and its width. The focus goes to the button in the corner of the page, and back to the open tab.
 - Narrow screen: the panel is at most 360 px wide and has no edge to drag. While it is open, the page behind it takes no input.
 - A tool in a tab keeps its own content. The sketch shows a placeholder with the name of the tool.
@@ -56,4 +56,5 @@ Related: `layouts/split-panel` is a panel for one record, with no tabs. `navigat
 - The kit has a handle for the edge of a column. It keeps the width in the browser and has no largest width. This record needs a fixed range and a first width, so the edge is a local part.
 - Drawn by the agent: the fade at the end of a strip that scrolls.
 - The words are sample content.
-- Local components: the strip of tabs with a close button on each tab, the edge that sets the width, and the keys of a tool row.
+- The strip of tabs with a close button on each tab is the kit part `sketch-strip`. `layouts/app-frame` and `templates/layouts/app-with-work-panel` use it too.
+- Local components: the edge that sets the width, and the keys of a tool row.

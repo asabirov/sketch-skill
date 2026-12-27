@@ -376,6 +376,21 @@
       choosePane(handle, {ArrowLeft: now - step, ArrowRight: now + step, Home: min, End: max, Enter: null}[event.key]);
       event.preventDefault();
     }
+    const stripTab = event.target.closest('.sketch-strip-name[role="tab"]');
+    if (stripTab) {
+      const strip = stripTab.closest('.sketch-strip'), tabs = [...strip.querySelectorAll('[role="tab"]')], at = tabs.indexOf(stripTab);
+      const next = {ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: tabs.length - 1}[event.key];
+      if (next !== undefined) {
+        const reached = tabs[(next + tabs.length) % tabs.length];
+        reached.focus();
+        reached.click();
+        if (!reached.isConnected) strip.querySelector('[role="tab"][aria-selected="true"]')?.focus();
+        event.preventDefault();
+      } else if (event.key === 'Delete' || event.key === 'Backspace') {
+        stripTab.closest('.sketch-strip-tab').querySelector('.sketch-strip-close')?.click();
+        event.preventDefault();
+      }
+    }
     const tab = event.target.closest('.sketch-tabs [role="tab"]');
     if (tab && ['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) {
       const tabs = [...tab.parentElement.querySelectorAll('[role="tab"]')], at = tabs.indexOf(tab);
@@ -403,6 +418,53 @@
     });
   };
   addEventListener('hashchange', () => { navigated = true; showState(true); });
+
+  /* A strip of tabs, the kit part sketch-strip. The script lays each visible strip again after a change of its size, of its tabs or of the
+     open tab, and after the font loads. sketch.strip.select(tab) gives the open mark to one tab of a strip. A click on a tab or a close
+     button is the page's own handler. The arrow keys, Home and End click the tab that they reach, and Delete and Backspace click its close button. */
+  const stripFade = strip => {
+    strip.style.setProperty('--fade-start', strip.scrollLeft > 0 ? '16px' : '0px');
+    strip.style.setProperty('--fade-end', strip.scrollLeft + strip.clientWidth < strip.scrollWidth - 1 ? '16px' : '0px');
+  };
+  const stripLay = strip => {
+    if (!strip.getClientRects().length) return;
+    /* A tab keeps the width of a name that fits. A tab with a longer name gets narrower before the strip scrolls. */
+    strip.querySelectorAll('.sketch-strip-tab').forEach(tab => {
+      const label = tab.querySelector('.sketch-strip-label'), words = document.createRange();
+      words.selectNodeContents(label);
+      tab.style.minWidth = '';
+      const limits = getComputedStyle(tab), fit = Math.ceil(tab.offsetWidth - label.clientWidth + words.getBoundingClientRect().width);
+      if (fit <= parseFloat(limits.maxWidth)) tab.style.minWidth = `${Math.max(fit, parseFloat(limits.minWidth))}px`;
+    });
+    /* The open tab stays in view in a strip that scrolls, clear of the fades. */
+    const mark = strip.querySelector('[data-on]');
+    if (mark) {
+      const start = mark.offsetLeft - 16, end = mark.offsetLeft + mark.offsetWidth + 16;
+      if (start < strip.scrollLeft) strip.scrollLeft = Math.max(0, start);
+      else if (end > strip.scrollLeft + strip.clientWidth) strip.scrollLeft = end - strip.clientWidth;
+    }
+    stripFade(strip);
+  };
+  let stripFrame = 0;
+  const stripsLay = () => {
+    cancelAnimationFrame(stripFrame);
+    stripFrame = requestAnimationFrame(() => page.querySelectorAll('.sketch-strip').forEach(stripLay));
+  };
+  const stripSize = new ResizeObserver(stripsLay);
+  const stripChange = new MutationObserver(stripsLay);
+  window.sketch = window.sketch || {};
+  window.sketch.strip = {
+    lay: stripsLay,
+    select: tab => {
+      tab.closest('[role="tablist"]').querySelectorAll('[role="tab"]').forEach(other => {
+        other.setAttribute('aria-selected', String(other === tab));
+        other.tabIndex = other === tab ? 0 : -1;
+        other.closest('.sketch-strip-tab').toggleAttribute('data-on', other === tab);
+      });
+    },
+  };
+  document.addEventListener('scroll', event => { if (event.target.matches?.('.sketch-strip')) stripFade(event.target); }, true);
+  document.fonts.ready.then(stripsLay);
 
   /* The seven named motions. sketch.motion(element, name) runs one and returns the promise of its
      end. The duration and the easing are the --sketch-motion-<name> custom properties in sketch.css,
@@ -669,6 +731,12 @@
       const tabs = [...list.querySelectorAll('[role="tab"]')];
       const chosen = tabs.find(tab => tab.getAttribute('aria-selected') === 'true') || tabs[0];
       if (chosen) selectTab(chosen, false);
+    });
+    page.querySelectorAll('.sketch-strip').forEach(strip => {
+      if (strip.sketchReady) return;
+      strip.sketchReady = true;
+      stripSize.observe(strip);
+      stripChange.observe(strip, {childList: true, subtree: true, characterData: true, attributeFilter: ['data-on']});
     });
     applyTheme();
     showState();

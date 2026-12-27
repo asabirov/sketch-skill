@@ -59,10 +59,14 @@ class WorkPanelBrowserTest(unittest.TestCase):
         page = self.open(1280, 800, "many-tabs")
         page.locator('[data-state="many-tabs"] .work_line').focus()
         page.keyboard.press("End")
+        page.wait_for_function("""() => {
+            const strip = document.querySelector('[data-state="many-tabs"] .sketch-strip');
+            return strip.querySelector('[data-on]').getBoundingClientRect().right <= strip.getBoundingClientRect().right + 1;
+        }""")
         facts = page.evaluate("""() => {
-            const strip = document.querySelector('[data-state="many-tabs"] .work_tabs');
+            const strip = document.querySelector('[data-state="many-tabs"] .sketch-strip');
             const tab = strip.querySelector('[data-on]');
-            const close = tab.querySelector('.work_tab_close').getBoundingClientRect();
+            const close = tab.querySelector('.sketch-strip-close').getBoundingClientRect();
             const sr = strip.getBoundingClientRect();
             return { tabLeft: tab.getBoundingClientRect().left, tabRight: tab.getBoundingClientRect().right,
                 closeLeft: close.left, closeRight: close.right, stripLeft: sr.left, stripRight: sr.right };
@@ -80,7 +84,7 @@ class WorkPanelBrowserTest(unittest.TestCase):
             .filter(row => !row.hidden).map(row => row.querySelector('.work_name').textContent)""")
         self.assertEqual(visible, ["Notes"])
         field.press("Enter")
-        name = page.locator('[data-state="open"] .work_tab[data-on] .work_name').text_content()
+        name = page.locator('[data-state="open"] .sketch-strip-tab[data-on] .sketch-strip-label').text_content()
         self.assertEqual(name, "Notes")
 
     def test_search_with_no_match_opens_nothing(self):
@@ -91,7 +95,7 @@ class WorkPanelBrowserTest(unittest.TestCase):
             .filter(row => !row.hidden).length""")
         self.assertEqual(visible, 0)
         field.press("Enter")
-        name = page.locator('[data-state="open"] .work_tab[data-on] .work_name').text_content()
+        name = page.locator('[data-state="open"] .sketch-strip-tab[data-on] .sketch-strip-label').text_content()
         self.assertEqual(name, "New tab")
 
 

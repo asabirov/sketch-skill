@@ -5,15 +5,15 @@ Best for: a signed-in product with sections, where a person moves between the se
 Platforms: all
 Layer: page
 Row opens: no rows. The frame holds links to pages, and it holds no records.
-Patterns: communication/assistant; layouts/work-panel (the strip of tabs, for the slot page-tabs); navigation/account-menu; navigation/product-switcher; navigation/side-list; navigation/sidebar-shortcuts; navigation/top-bar
-Related: `layouts/focus-page` is the page of one task, which leaves this frame. `settings/settings` is the page that the frame opens for the settings.
+Patterns: communication/assistant; navigation/account-menu; navigation/product-switcher; navigation/side-list; navigation/sidebar-shortcuts; navigation/top-bar
+Related: `layouts/work-panel` is the panel with its own strip of tabs, the same kit part as the tab bar of the slot page-tabs. `layouts/focus-page` is the page of one task, which leaves this frame. `settings/settings` is the page that the frame opens for the settings.
 
 ## Slots
 
 - `main`: one region of the product. Each frame has it.
 - `side`: `navigation/side-list`. From 1000 px it is a column of 248 px at the left. Below 1000 px it is not on the page, and a menu button shows it over the page.
 - `top`: `navigation/top-bar`. One line above the page.
-- `page-tabs` (optional): a tab bar at the top of the page column, above the top bar, for the open pages. Each tab has a close button. A plus button after the tabs opens a new page. The strip of tabs is the one of `layouts/work-panel`, so both tab bars look and act the same. The strip scrolls sideways and does not wrap. The plus button stays in view. A link that opens a page with no tab shows that page in the open tab. In the states `panel-closed` and `panel-open`, the sketch draws a plain box with the name of the slot. In the states `section-selected`, `menu-open` and `frame-loading`, it draws the real strip. Use it when a person keeps more than one page open and moves between them, such as documents, records or projects. Do not use it when a person works on one page at a time, or when the side list already holds all the pages. On a phone, 5 or more open pages are slow to use in a strip. Give such a product the side list or the slot `tabs`.
+- `page-tabs` (optional): a tab bar at the top of the page column, above the top bar, for the open pages. Each tab has a close button. A plus button after the tabs opens a new page. The strip of tabs is the kit part `sketch-strip`, which `layouts/work-panel` uses too, so both tab bars look and act the same. Each close button is 44 px wide and 44 px high. The strip scrolls sideways and does not wrap. The plus button stays in view. A link that opens a page with no tab shows that page in the open tab. In the states `panel-closed` and `panel-open`, the sketch draws a plain box with the name of the slot. In the states `section-selected`, `menu-open` and `frame-loading`, it draws the real strip. Use it when a person keeps more than one page open and moves between them, such as documents, records or projects. Do not use it when a person works on one page at a time, or when the side list already holds all the pages. On a phone, 5 or more open pages are slow to use in a strip. Give such a product the side list or the slot `tabs`.
 - `panel` (optional): a panel at the right edge, such as an assistant or the details of a record. `communication/assistant` or one region fills it. From 1000 px it is a column of 320 px beside the page. Below 1000 px it lies over the page.
 - `foot` (optional): a line at the foot of the window, such as a status. The sketch draws a plain box. It scrolls with the page.
 - `tabs` (optional): a tab bar at the bottom edge of a phone screen, for 3 to 5 sections. It takes the place of the side list below 600 px. The menu button stays for a product with more than 5 sections.
@@ -50,7 +50,7 @@ From 1000 px, the head of the side list, the page tabs and the head of the panel
 - Many sections: `navigation/side-list` has groups, and a section with child pages opens in place. The tab bar shows only 3 to 5 sections, and the menu button shows the other sections.
 - Narrow screen: the page takes the full width. The side list and the panel lie over the page, one at a time.
 - Panel: the button of the page goes when the panel is open, so it does not lie on the panel.
-- Page tabs: below 1000 px the strip scrolls sideways and does not wrap. A strip with more tabs than it has room for fades at the end that hides tabs. A tab keeps the width of a name that fits, and a longer name ends with 3 dots at 152 px. The open tab is always in view.
+- Page tabs: below 1000 px the strip scrolls sideways and does not wrap. A strip with more tabs than it has room for fades at the end that hides tabs. A tab keeps the width of a name that fits, and a longer name ends with 3 dots at 168 px. The open tab is always in view.
 - Page tabs and the side list: a click on a link of the side list shows the page in its tab, or in the open tab when it has none. The mark of the side list and the open tab name the same page.
 - Keyboard, the strip: Arrow left and Arrow right move the focus along the tabs, Home and End go to the first and the last tab, Enter opens the tab, and Delete closes it, as in `layouts/work-panel`.
 - Foot and a short page: the foot stays at the bottom edge of the window, because the page takes the free height.
@@ -72,7 +72,7 @@ The 3 scenario sentences are for the owner to confirm.
 - The slot contract: a part in `main` and in `side` has the state `section-selected`. A part in `side` also has `narrow`. A part in `top` and in `panel` has `panel-open` and `panel-closed`.
 - The settings leave the frame. The frame opens `settings/settings`, which has its own side list.
 - The tab bar of a phone is a kit `sketch-nav` with the layout of the phone tab bar of the kit shell.
-- The page tabs are a local copy of the strip of `layouts/work-panel`: a tab is from 88 px to 152 px wide, the close button shows on the open tab and below the pointer, and the plus button is outside the strip. The sketch moves the strip code into this file, because a sketch file stands alone.
+- The page tabs are the kit part `sketch-strip`, as in `layouts/work-panel`: a tab is from 128 px to 168 px wide, the close button shows on the open tab and below the pointer, and the plus button is outside the strip. The kit script sizes the tabs and moves the focus with the keys. The sketch gives it only the selection of a page.
 - Drawn by the agent: the slot `page-tabs`, with the rule that a page with no tab opens in the open tab, and the line of 61 px that the heads share.
 - Drawn by the agent: the states `menu-open`, the state `side-list-frame-loading`, the panel with its title and close button, and the button "Open the panel".
 - The pale blocks of `side-list-frame-loading` are the kit `sketch-skeleton`. Only the variation `side-list` has this state.
