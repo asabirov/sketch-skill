@@ -1,0 +1,231 @@
+<!-- Best for: A product where a person works on one page, with a side list of projects at the left and a work panel of tools in tabs at the right. -->
+<!-- Patterns: layouts/app-frame#side-list; navigation/side-list; layouts/work-panel; navigation/account-menu (the workspace at the head and the member at the foot); notifications/whats-new-card; onboarding/first-steps-checklist -->
+<!-- Platforms: all -->
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>App: With work panel</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* The frame: the side list, the page and the work panel. */
+  [data-sketch] .app_frame { position: relative; display: grid; grid-template-columns: 248px minmax(0, 1fr) 360px; grid-template-rows: minmax(0, 1fr); height: 100dvh; overflow: hidden; }
+  [data-sketch] .app_page { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 16px; }
+  [data-sketch] .app_page > .sketch-placeholder { flex: 1; }
+  [data-sketch] .app_top { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+  [data-sketch] .app_top > h1 { flex: 1; min-width: 0; margin: 0; font-size: 20px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  [data-sketch] .app_scrim { display: none; }
+  /* The side list, as navigation/side-list draws it. A long name stays on one line and is cut at its end. */
+  [data-sketch] .side_list { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 12px; min-width: 0; padding: 8px 12px 16px; box-sizing: border-box; border-right: 1px solid var(--sketch-wash); background: color-mix(in srgb, var(--sketch-wash) 35%, var(--sketch-page)); }
+  [data-sketch] .side_top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  [data-sketch] .side_space { display: flex; align-items: center; flex: 1; gap: 8px; min-width: 0; min-height: 44px; padding: 0 8px; color: inherit; font: inherit; font-weight: 600; text-align: left; background: none; border: 0; border-radius: var(--sketch-wobble); cursor: pointer; }
+  [data-sketch] .side_space > .sketch-avatar { width: 28px; height: 28px; font-size: 12px; }
+  [data-sketch] .side_list .sketch-input { width: 100%; box-sizing: border-box; }
+  [data-sketch] .side_scroll { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 12px; min-height: 0; overflow: hidden auto; }
+  [data-sketch] .side_links { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  [data-sketch] .side_links a { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: var(--sketch-wobble); color: inherit; text-decoration: none; }
+  [data-sketch] .side_links a > .sketch-icon { flex: none; }
+  [data-sketch] .side_links a:hover, [data-sketch] .side_space:hover { background: var(--sketch-wash); }
+  [data-sketch] .side_links > a[aria-current] { font-weight: 600; background: var(--sketch-wash); }
+  [data-sketch] .side_name { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  [data-sketch] .side_chevron { display: inline-flex; flex: none; }
+  [data-sketch] .side_chevron .sketch-icon { width: 16px; height: 16px; }
+  [data-sketch] .side_rule { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--sketch-wash); }
+  [data-sketch] .side_group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  [data-sketch] .side_heading { margin: 0; padding: 0 12px; color: var(--sketch-muted); font-size: 13px; font-weight: 400; }
+  [data-sketch] .side_foot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  /* The 2 cards at the foot of the list. Each card shows only its head here. Its pattern draws the full card. */
+  [data-sketch] .app_card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 4px 4px 12px 12px; background: var(--sketch-page); }
+  [data-sketch] .app_card_head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  [data-sketch] .app_card_head > strong { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  [data-sketch] .app_card > :not(.app_card_head) { margin: 0 8px 0 0; }
+  [data-sketch] .app_card > .sketch-muted { font-size: 13px; }
+  [data-sketch] .app_card > .sketch-link { justify-self: start; min-height: 44px; }
+  /* The work panel, as layouts/work-panel draws it. */
+  [data-sketch] .work_panel { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); min-width: 0; box-sizing: border-box; border-left: 1px solid var(--sketch-wash); background: color-mix(in srgb, var(--sketch-wash) 35%, var(--sketch-page)); }
+  [data-sketch] .work_head { display: flex; align-items: center; gap: 4px; min-width: 0; padding: 8px 8px 8px 12px; border-bottom: 1px solid var(--sketch-wash); }
+  [data-sketch] .work_tabs { display: flex; flex: 1; gap: 4px; min-width: 0; overflow: auto hidden; scrollbar-width: none; }
+  [data-sketch] .work_tab { position: relative; display: flex; flex: 0 1 152px; min-width: 88px; border-radius: var(--sketch-wobble); }
+  [data-sketch] .work_tab[data-on] { flex: none; max-width: 152px; font-weight: 600; }
+  [data-sketch] .work_tab:is(:hover, [data-on]) { background: var(--sketch-wash); }
+  [data-sketch] .work_tab_name { display: flex; align-items: center; flex: 1; gap: 8px; min-width: 0; min-height: 44px; padding: 0 8px 0 12px; color: inherit; font: inherit; text-align: left; background: none; border: 0; border-radius: inherit; cursor: pointer; }
+  [data-sketch] .work_tab:is(:hover, :focus-within, [data-on]) > .work_tab_name { padding-right: 32px; }
+  [data-sketch] .work_tab_name > .sketch-icon { flex: none; }
+  [data-sketch] .work_name { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  [data-sketch] .work_tab_close { position: absolute; inset: 0 0 0 auto; display: grid; place-items: center; width: 32px; padding: 0; color: inherit; background: none; border: 0; border-radius: inherit; opacity: 0; cursor: pointer; }
+  [data-sketch] .work_tab:is(:hover, :focus-within, [data-on]) > .work_tab_close { opacity: 1; }
+  [data-sketch] .work_tab_close .sketch-icon { width: 16px; height: 16px; }
+  [data-sketch] .work_body { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 16px; min-height: 0; padding: 12px; overflow: hidden auto; }
+  [data-sketch] .work_body .sketch-input { width: 100%; box-sizing: border-box; }
+  [data-sketch] .side_list [hidden], [data-sketch] .work_body [hidden] { display: none; }
+  [data-sketch] .work_group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  [data-sketch] .work_heading { margin: 0; padding: 0 12px; color: var(--sketch-muted); font-size: 13px; font-weight: 400; }
+  [data-sketch] .work_row { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 44px; padding: 4px 12px; color: inherit; font: inherit; text-align: left; background: none; border: 0; border-radius: var(--sketch-wobble); cursor: pointer; }
+  [data-sketch] .work_row:hover { background: var(--sketch-wash); }
+  [data-sketch] .work_row > .sketch-icon { flex: none; }
+  [data-sketch] .work_words { display: grid; flex: 1; min-width: 0; }
+  [data-sketch] .work_words > .sketch-muted { font-size: 13px; }
+  [data-sketch] .work_row kbd { flex: none; padding: 2px 6px; border: 1px solid var(--sketch-muted); border-radius: 4px; color: var(--sketch-muted); font: inherit; font-size: 13px; }
+  /* Below 1000 px the page stands alone. Each side lies over the page after a tap on its button, and the page behind it is dim. */
+  @media (max-width: 999px) {
+    [data-sketch] .app_frame { grid-template-columns: minmax(0, 1fr); }
+    [data-sketch] .side_list { position: absolute; inset: 0 auto 0 0; z-index: 2; width: min(280px, calc(100% - 56px)); background: var(--sketch-page); border-right: var(--sketch-stroke) solid var(--sketch-ink); translate: -100% 0; visibility: hidden; }
+    [data-sketch] .work_panel { position: absolute; inset: 0 0 0 auto; z-index: 2; width: min(360px, calc(100% - 56px)); background: var(--sketch-page); border-left: var(--sketch-stroke) solid var(--sketch-ink); translate: 100% 0; visibility: hidden; }
+    [data-sketch] .side_open > .side_list, [data-sketch] .work_open > .work_panel { translate: 0 0; visibility: visible; }
+    [data-sketch] .app_scrim { position: absolute; inset: 0; z-index: 1; display: block; opacity: 0; pointer-events: none; }
+    [data-sketch] :is(.side_open, .work_open) > .app_scrim { opacity: 1; pointer-events: auto; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .side_links a, [data-sketch] .side_space, [data-sketch] .work_tab, [data-sketch] .work_row { transition: background-color var(--sketch-motion-control-duration) var(--sketch-motion-control-easing); }
+    [data-sketch] .work_tab_close { transition: opacity var(--sketch-motion-open-duration) var(--sketch-motion-open-easing); }
+  }
+  @media (max-width: 999px) and (prefers-reduced-motion: no-preference) {
+    [data-sketch] .side_list, [data-sketch] .work_panel { transition: translate var(--sketch-motion-move-out-duration) var(--sketch-motion-move-out-easing), visibility 0s var(--sketch-motion-move-out-duration); }
+    [data-sketch] .side_open > .side_list, [data-sketch] .work_open > .work_panel { transition: translate var(--sketch-motion-move-in-duration) var(--sketch-motion-move-in-easing); }
+    [data-sketch] .app_scrim { transition: opacity var(--sketch-motion-close-duration) var(--sketch-motion-close-easing); }
+    [data-sketch] :is(.side_open, .work_open) > .app_scrim { transition: opacity var(--sketch-motion-open-duration) var(--sketch-motion-open-easing); }
+  }
+</style>
+<body data-sketch>
+<!-- The frame of the app with both sides open. The workspace, one project and one tab have long names. From 1000 px, the fold buttons show a toast, because a folded side is a state of its pattern. -->
+<section data-state="page">
+  <div class="app_frame">
+    <aside class="side_list" aria-label="Side list">
+      <div class="side_top">
+        <button class="side_space" type="button" data-sketch-toast="The workspace menu opens (sample)"><span class="sketch-avatar square" aria-hidden="true">N</span><span class="side_name">North office of the design and research teams</span><span class="side_chevron"><i data-icon="chevron-down"></i></span></button>
+        <button class="sketch-icon-button sketch-from-desktop" type="button" aria-label="Fold the list" data-sketch-toast="The list folds to a rail (sample)"><i data-icon="chevron-left"></i></button>
+        <button class="sketch-icon-button sketch-until-desktop" type="button" aria-label="Close the list" data-shut="side_open"><i data-icon="close"></i></button>
+      </div>
+      <input class="sketch-input" type="search" aria-label="Search" placeholder="Search">
+      <div class="side_scroll">
+        <nav class="side_links" aria-label="Main">
+          <a href="#page" aria-current="page"><i data-icon="home"></i><span class="side_name">Home</span></a>
+          <a href="#page" data-sketch-toast="Folders opens (sample)"><i data-icon="archive"></i><span class="side_name">Folders</span></a>
+          <a href="#page" data-sketch-toast="Integrations opens (sample)"><i data-icon="link"></i><span class="side_name">Integrations</span></a>
+        </nav>
+        <hr class="side_rule">
+        <div class="side_group">
+          <h2 class="side_heading">Projects</h2>
+          <nav class="side_links" aria-label="Projects">
+            <a href="#page" data-sketch-toast="The project opens (sample)"><i data-icon="box"></i><span class="side_name">Spring campaign for the stores of the northern region</span></a>
+            <a href="#page" data-sketch-toast="The project opens (sample)"><i data-icon="box"></i><span class="side_name">Brand assets</span></a>
+            <a href="#page" data-sketch-toast="The project opens (sample)"><i data-icon="box"></i><span class="side_name">Phone app</span></a>
+            <a href="#page" data-sketch-toast="The project opens (sample)"><i data-icon="box"></i><span class="side_name">Research</span></a>
+          </nav>
+        </div>
+      </div>
+      <div class="side_foot">
+        <section class="sketch-frame app_card" aria-label="News">
+          <div class="app_card_head"><strong>New in [Product]</strong><button class="sketch-icon-button" type="button" aria-label="Close the news" data-sketch-toast="The card closes (sample)"><i data-icon="close"></i></button></div>
+          <a class="sketch-link" href="#page" data-sketch-toast="The news opens (sample)">See what is new</a>
+        </section>
+        <section class="sketch-frame app_card" aria-label="First steps">
+          <div class="app_card_head"><strong>First steps</strong><button class="sketch-icon-button" type="button" aria-label="Show the tasks" data-sketch-toast="The tasks show (sample)"><i data-icon="chevron-down"></i></button></div>
+          <div class="sketch-meter" role="img" aria-label="1 of 4 tasks is done"><i style="width:25%"></i></div>
+          <span class="sketch-muted">1 of 4 tasks is done</span>
+        </section>
+        <button class="side_space" type="button" data-sketch-toast="The account menu opens (sample)"><span class="sketch-avatar" aria-hidden="true">ML</span><span class="side_name">Mara Lindqvist</span></button>
+      </div>
+    </aside>
+    <main class="app_page">
+      <div class="app_top">
+        <button class="sketch-icon-button sketch-until-desktop" type="button" aria-label="Open the list" data-open="side_open"><i data-icon="menu"></i></button>
+        <h1>Home</h1>
+        <button class="sketch-icon-button sketch-until-desktop" type="button" aria-label="Open the work panel" data-open="work_open"><i data-icon="chevron-left"></i></button>
+      </div>
+      <div class="sketch-placeholder">The page of the product</div>
+    </main>
+    <div class="sketch-scrim app_scrim" data-shut></div>
+    <aside class="work_panel" aria-label="Work panel">
+      <div class="work_head">
+        <div class="work_tabs" role="tablist" aria-label="Tabs of the work panel">
+          <div class="work_tab" role="presentation"><button class="work_tab_name" type="button" role="tab" aria-selected="false" tabindex="-1" data-sketch-toast="The tab opens (sample)"><i data-icon="link"></i><span class="work_name">Search engines and generated answers: a study of 10 000 queries</span></button><button class="work_tab_close" type="button" aria-label="Close the tab of the study" tabindex="-1" data-sketch-toast="The tab closes (sample)"><i data-icon="close"></i></button></div>
+          <div class="work_tab" role="presentation" data-on><button class="work_tab_name" type="button" role="tab" aria-selected="true" aria-controls="work_body"><i data-icon="search"></i><span class="work_name">New tab</span></button><button class="work_tab_close" type="button" aria-label="Close New tab" tabindex="-1" data-sketch-toast="The tab closes (sample)"><i data-icon="close"></i></button></div>
+        </div>
+        <button class="sketch-icon-button" type="button" aria-label="New tab" data-sketch-toast="A new tab opens (sample)"><i data-icon="plus"></i></button>
+        <button class="sketch-icon-button sketch-from-desktop" type="button" aria-label="Fold the work panel" data-sketch-toast="The work panel folds (sample)"><i data-icon="chevron-right"></i></button>
+        <button class="sketch-icon-button sketch-until-desktop" type="button" aria-label="Close the work panel" data-shut="work_open"><i data-icon="close"></i></button>
+      </div>
+      <div class="work_body" role="tabpanel" id="work_body" aria-label="New tab">
+        <input class="sketch-input" type="text" aria-label="Search or enter an address" placeholder="Search or enter an address">
+        <div class="work_group">
+          <h2 class="work_heading">Tools</h2>
+          <button class="work_row" type="button" data-sketch-toast="Terminal opens in the tab (sample)"><i data-icon="chevron-right"></i><span class="work_name">Terminal</span><kbd>⌃ `</kbd></button>
+          <button class="work_row" type="button" data-sketch-toast="Browser opens in the tab (sample)"><i data-icon="link"></i><span class="work_name">Browser</span><kbd>⌘ ⇧ B</kbd></button>
+          <button class="work_row" type="button" data-sketch-toast="Notes opens in the tab (sample)"><i data-icon="edit"></i><span class="work_name">Notes</span><kbd>⌘ ⇧ N</kbd></button>
+        </div>
+        <div class="work_group">
+          <h2 class="work_heading">Suggested</h2>
+          <button class="work_row" type="button" data-sketch-toast="The page opens in the tab (sample)"><span class="sketch-avatar square" aria-hidden="true">N</span><span class="work_words"><span class="work_name">Naming guide for design values</span><span class="work_name sketch-muted">Design handbook</span></span></button>
+          <button class="work_row" type="button" data-sketch-toast="The page opens in the tab (sample)"><span class="sketch-avatar square" aria-hidden="true">L</span><span class="work_words"><span class="work_name">Launch checklist</span><span class="work_name sketch-muted">Team wiki</span></span></button>
+          <button class="work_row" type="button" data-sketch-toast="The page opens in the tab (sample)"><span class="sketch-avatar square" aria-hidden="true">B</span><span class="work_words"><span class="work_name">Launch budget</span><span class="work_name sketch-muted">Shared sheets</span></span></button>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+<script>
+document.querySelectorAll('.app_frame').forEach(frame => {
+  const page = frame.querySelector('.app_page');
+  const sides = ['side_open', 'work_open'];
+  const open_side = () => sides.find(side => frame.classList.contains(side));
+  function show(side, open) {
+    sides.forEach(name => frame.classList.toggle(name, open && name === side));
+    page.inert = open;
+    frame.querySelector(`button[data-${open ? 'shut' : 'open'}="${side}"]`).focus();
+  }
+  function search(field) {
+    const term = field.value.trim().toLowerCase();
+    const rows = field.closest('.side_list')
+      ? field.closest('.side_list').querySelectorAll('.side_group .side_links a')
+      : field.closest('.work_body').querySelectorAll('.work_group .work_row');
+    let first = null;
+    rows.forEach(row => {
+      const hit = !term || row.textContent.toLowerCase().includes(term);
+      row.hidden = !hit;
+      if (hit && !first) first = row;
+    });
+    const heading = field.closest('.side_list')?.querySelector('.side_heading');
+    if (heading) heading.hidden = !!term && !first;
+    field.closest('.work_body')?.querySelectorAll('.work_heading').forEach(work_heading => {
+      work_heading.hidden = ![...work_heading.closest('.work_group').querySelectorAll('.work_row')].some(row => !row.hidden);
+    });
+    return first;
+  }
+  frame.addEventListener('click', event => {
+    const button = event.target.closest('[data-open], [data-shut]');
+    if (button) show(button.dataset.open || open_side(), 'open' in button.dataset);
+  });
+  frame.addEventListener('input', event => {
+    if (event.target.matches('.sketch-input')) search(event.target);
+  });
+  frame.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && open_side()) { show(open_side(), false); return; }
+    if (event.key === 'Enter' && event.target.matches('.sketch-input')) {
+      const first = search(event.target);
+      if (first) first.click();
+      event.preventDefault();
+      return;
+    }
+    const tab = event.target.closest('[role="tab"]');
+    if (!tab) return;
+    const tabs = [...tab.closest('[role="tablist"]').querySelectorAll('[role="tab"]')];
+    const at = tabs.indexOf(tab), last = tabs.length - 1;
+    const to = { ArrowLeft: at ? at - 1 : last, ArrowRight: at < last ? at + 1 : 0, Home: 0, End: last }[event.key];
+    if (to !== undefined) {
+      tabs[to].focus();
+    } else if (event.key === 'Delete' || event.key === 'Backspace') {
+      tab.closest('.work_tab').querySelector('.work_tab_close').click();
+    } else return;
+    event.preventDefault();
+  });
+  /* From 1000 px, both sides stand beside the page, and no side is over it. */
+  matchMedia('(min-width: 1000px)').addEventListener('change', () => {
+    sides.forEach(side => frame.classList.remove(side));
+    page.inert = false;
+  });
+});
+</script>
+<script src="../../../assets/sketch.js"></script>
+</body>
+</html>
