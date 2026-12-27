@@ -150,7 +150,6 @@
   const rail_states = ['folded', 'rail-names'];
   const project_states = ['long-names', 'many-projects', 'no-project'];
   const state_width = { folded: rail_width, 'rail-names': rail_width, resized: 320, 'long-names': least_width };
-  const sample_projects = ['Spring campaign', 'Brand assets', 'Hiring', 'Research'];
   const long_projects = ['Spring campaign for the stores of the northern region', 'Brand assets', 'Hiring of 2 designers and one researcher for the mobile team', 'Research'];
   const many_projects = ['Spring campaign', 'Brand assets', 'Hiring', 'Research', 'Website', 'Mobile app', 'Price test', 'Help centre', 'Partner portal', 'Yearly report', 'Office move', 'Support tools', 'Onboarding', 'Billing', 'Data export', 'Access review', 'Style guide', 'Press kit', 'Customer survey', 'Roadmap', 'Team days', 'Security check', 'Translations', 'Archive'];
   const state_projects = { 'long-names': long_projects, 'many-projects': many_projects, 'no-project': [] };
@@ -171,12 +170,13 @@
     if (state !== 'section-selected') section.querySelector('[data-first]').setAttribute('aria-current', 'page');
     section.querySelectorAll('[data-space]').forEach(space => { space.textContent = state === 'long-names' ? 'North office of the design and research teams' : 'North office'; });
     section.querySelectorAll('[data-projects]').forEach(list => {
-      const projects = state_projects[state] || sample_projects;
+      const projects = state_projects[state];
       list.innerHTML = projects.map(name => `<a href="#${state}"><i data-icon="box"></i><span class="side_name">${name}</span></a>`).join('');
       list.hidden = !projects.length;
     });
     set_width(frame_of(section), state_width[state] || first_width);
     // The list of a rail state is closed on a narrow screen.
+    frame_of(section).dataset.folded = rail_states.includes(state) ? '1' : '0';
     frame_of(section).classList.toggle('side_shut', rail_states.includes(state));
   });
 
@@ -189,7 +189,7 @@
   // Gives the frame its form for the width of the window: the list beside the page, the rail, or the list over the page.
   function lay_frame(section) {
     const state = section.dataset.state, frame = frame_of(section);
-    const over = narrow_screen.matches || state === 'narrow', rail = rail_states.includes(state) && !over;
+    const over = narrow_screen.matches || state === 'narrow', rail = frame.dataset.folded === '1' && !over;
     const shut = over && frame.classList.contains('side_shut');
     frame.classList.toggle('side_over', over);
     frame.classList.toggle('side_folded', rail);
@@ -205,21 +205,11 @@
   }
 
   let state_before = null;
-  let width_before = first_width;
   function enter_state() {
     const section = shown_section(), state = section.dataset.state, frame = frame_of(section);
     lay_frame(section);
     frame.classList.remove('side_move');
     const over = frame.classList.contains('side_over'), rail = frame.classList.contains('side_folded');
-    const folds = state_before !== null && state_before !== 'narrow' && rail !== rail_states.includes(state_before);
-    if (!over && folds && !reduced_motion.matches) {
-      // The fold: the column starts at the width that it had, and goes to its new width.
-      const target = width_of(frame);
-      set_width(frame, width_before);
-      frame.getBoundingClientRect();
-      frame.classList.add('side_move');
-      set_width(frame, target);
-    }
     if (state === 'hover-focus') {
       // This state shows 3 marks in one picture: the focus outline on the fold button, the pale ground below the pointer on a link, and the line at the edge.
       section.querySelectorAll('.side_links a')[1].classList.add('side_hover');
@@ -230,9 +220,10 @@
       const link = section.querySelectorAll('.side_links a')[1];
       link.classList.add('side_hover');
       link.focus({ focusVisible: true });
-    } else if (folds && !over) frame.querySelector(rail ? '[data-unfold]' : '[data-fold]').focus();
+    } else if ((state === 'section-selected' && state_before === 'sections') || (state === 'sections' && state_before === 'section-selected')) {
+      frame.querySelector('[aria-expanded]')?.focus();
+    }
     state_before = state;
-    width_before = width_of(frame);
   }
 
   // On a narrow screen the list opens and closes over the page.
@@ -243,11 +234,29 @@
     frame.querySelector(shut ? '[data-unshut]' : 'button[data-shut]').focus();
   }
 
+  function set_folded(frame, folded) {
+    if ((frame.dataset.folded === '1') === folded) return;
+    if (folded) frame.dataset.expandedWidth = width_of(frame);
+    frame.dataset.folded = folded ? '1' : '0';
+    lay_frame(shown_section());
+    const from = folded ? Number(frame.dataset.expandedWidth) || first_width : rail_width;
+    const to = folded ? rail_width : Number(frame.dataset.expandedWidth) || first_width;
+    frame.classList.remove('side_move');
+    if (frame.classList.contains('side_over') || reduced_motion.matches) set_width(frame, to);
+    else {
+      set_width(frame, from);
+      frame.getBoundingClientRect();
+      frame.classList.add('side_move');
+      set_width(frame, to);
+    }
+    frame.querySelector(folded ? '[data-unfold]' : '[data-fold]').focus();
+  }
+
   document.addEventListener('click', event => {
     const target = event.target, frame = target.closest('.side_frame');
     if (!frame) return;
-    if (target.closest('[data-fold]')) location.hash = 'folded';
-    else if (target.closest('[data-unfold]')) location.hash = 'sections';
+    if (target.closest('[data-fold]')) set_folded(frame, true);
+    else if (target.closest('[data-unfold]')) set_folded(frame, false);
     else if (target.closest('[data-shut]')) shut_list(frame, true);
     else if (target.closest('[data-unshut]')) shut_list(frame, false);
     const says = target.closest('[data-says]');
@@ -272,7 +281,6 @@
   function drag_to(frame, width) {
     frame.classList.remove('side_move');
     set_width(frame, Math.round(Math.max(least_width, Math.min(width, most_width))));
-    width_before = width_of(frame);
   }
   let drag = null;
   document.addEventListener('pointerdown', event => {
