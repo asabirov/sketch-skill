@@ -111,7 +111,7 @@ Run `python3 docs/render.py` from the repository root to refresh these pictures 
 <table>
 <tr>
 <td width="460"><a href="templates/layouts/app-with-work-panel.png"><img src="templates/layouts/app-with-work-panel.png" width="440" alt="App: With work panel"></a></td>
-<td><b>With work panel</b><br>A product where a person works on one page, with a side list of projects at the left and a work panel of tools in tabs at the right.<br>Platforms: all<br><a href="../templates/layouts/app-with-work-panel/sketch.html"><code>templates/layouts/app-with-work-panel/sketch.html</code></a></td>
+<td><b>With work panel</b><br>A product where a person works on one page, with a side list of projects at the left and a work panel of tools in tabs at the right. Each optional part, such as the page tabs, the work panel, its tabs and the tab bar of a phone, can be off.<br>Platforms: all<br><a href="../templates/layouts/app-with-work-panel/sketch.html"><code>templates/layouts/app-with-work-panel/sketch.html</code></a></td>
 </tr>
 <tr>
 <td width="460"><a href="templates/layouts/home-composer-centred.png"><img src="templates/layouts/home-composer-centred.png" width="440" alt="Home: Composer-centred"></a></td>
