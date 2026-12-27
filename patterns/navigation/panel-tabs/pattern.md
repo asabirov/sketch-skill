@@ -20,9 +20,9 @@ Related: `data/filter-tabs` narrows one list to a status, and its menu adds and 
 
 ## Transitions
 
-- `selected` to `tab-changed`, and each change of the tab by the pointer. Trigger: a click on a tab that is not chosen. Moves: the line glides to the new tab and takes its width, translate and width 240 ms, cubic-bezier(0.22, 1, 0.36, 1). estimated. The new panel goes from clear to solid, opacity 180 ms, cubic-bezier(0.16, 1, 0.3, 1). measured. The new panel also moves 4 px from the side of its tab, translate 240 ms, cubic-bezier(0.22, 1, 0.36, 1). estimated.
+- `selected` to `tab-changed`, and each change of the tab by the pointer. Trigger: a click on a tab that is not chosen. Moves: the line settles below the new tab and takes its width with the kit motion `layout`, translate and width 300 ms, cubic-bezier(0, 0, 0.2, 1). estimated. The new panel fades in with the kit motion `open`, 120 ms, cubic-bezier(0.23, 1, 0.32, 1). estimated.
 - A change of the tab by an arrow key. Moves: nothing. The line and the panel change at once, 0 ms. measured.
-- `many-tabs`, a click on a row of the menu. Moves: the tab of the row takes the last place of the strip, and the line glides to it. The tab that had this place goes into the menu. The values are those of the first line.
+- `many-tabs`, a click on a row of the menu. Moves: the tab of the row takes the last place of the strip, and the line settles below it. The tab that had this place goes into the menu. The values are those of the first line.
 - Reduced motion: the line and the panel change at once.
 
 ## Hard cases
