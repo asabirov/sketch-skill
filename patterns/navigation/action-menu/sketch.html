@@ -1,209 +1,239 @@
 <!doctype html>
 <!--
-  Best for: a money product with a few ways to move money, where a person starts any of them from each page.
-  Row opens: no rows.
-  Related: navigation/action-row shows the same actions as a row of buttons on an overview page. navigation/account-menu is the menu of the person's account in the same top bar.
-  One button in the top bar opens a menu with one row for each way to move money. A bill upload sits below a line.
-  Transition values, from transitions.json: none. The menu shows at once.
+  Best for: a record with a few actions that a person uses less often, where one button holds them in a menu next to the record.
+  Row opens: no rows. A row of the menu starts its action, and the menu closes.
+  Related: navigation/action-row shows actions as a row of buttons. navigation/account-menu is the menu of the person's account. navigation/bottom-sheet is the sheet that holds the rows on a phone.
+  One button opens a short menu at its end. One mark shows the row that Enter starts. Below 600 px the rows open in a sheet from the bottom.
+  Transition values, from transitions.json. Each value is measured, unless the line says estimated.
+  - menu-open: the menu goes from clear to solid and from 97% to its full size, 5 px down, opacity and transform 140 ms, cubic-bezier(0.16, 1, 0.3, 1).
+    The chevron of the button turns, rotate 140 ms, cubic-bezier(0.22, 1, 0.36, 1).
+  - hover-focus: the mark glides to the row below the pointer, translate 160 ms, cubic-bezier(0.22, 1, 0.36, 1). Estimated.
+  - closed: the menu goes clear, opacity 80 ms, cubic-bezier(0.22, 1, 0.36, 1).
+  - phone-sheet: the sheet rises from the bottom, translate 240 ms, cubic-bezier(0.22, 1, 0.36, 1). Estimated.
   No value in this file is a design-system token.
 -->
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Move money menu</title>
+<title>Action menu</title>
 <link rel="stylesheet" href="../../../assets/sketch.css">
 <style>
-[data-sketch] .mm_line { height: 0; margin: 4px 0; border-top: 1px solid var(--sketch-muted); }
-[data-sketch] .mm_part { padding: 16px; border: 1px dashed var(--sketch-muted); border-radius: var(--sketch-wobble); color: var(--sketch-muted); }
-/* Variation in-list-head */
-  /* A box with the class pattern_part stands for a part that another pattern draws. It names the part and that pattern. */
-    [data-sketch] .pattern_part { display: grid; gap: 2px; place-content: center; justify-items: center; min-width: 200px; padding: 16px; text-align: center; }
-[data-sketch] .pattern_part > * { padding: 0 8px; background: var(--sketch-page); }
-[data-sketch] .pattern_part b { color: var(--sketch-ink); }
-/* A small box of the same kind, for a part in a line. */
-    [data-sketch] .pattern_part.small { display: inline-grid; min-width: 0; min-height: 32px; padding: 2px 4px; font-size: 13px; }
-[data-sketch] .nm_page { max-width: 1280px; gap: 16px; }
-[data-sketch] .nm_list { min-height: 320px; }
-[data-sketch] .nm_button .sketch-icon { width: 16px; height: 16px; }
-@media (max-width: 599px) {
-      [data-sketch] .nm_tools .sketch-spacer { display: none; }
-      [data-sketch] .nm_tools > :first-child { flex: 1 1 100%; }
-      [data-sketch] .nm_tools > .nm_button { margin-left: auto; }
-    }
-/* Variation in-action-row: a More button among the actions of a row. */
-    [data-sketch] .ar_page { max-width: 1040px; }
-[data-sketch] .ar_page :is(h1, p) { margin: 0; }
-[data-sketch] .ar_row { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; min-width: 0; }
-[data-sketch] .ar_more, [data-sketch] .ar_end { position: relative; flex: none; }
-[data-sketch] .ar_end { margin-left: auto; }
-[data-sketch] .ar_row > .sketch-button { flex: none; }
-/* Variation in-pane: a More button in the row of actions of a detail pane. */
-    [data-sketch] .pn_page { max-width: 720px; }
-[data-sketch] .pn_pane { min-height: 320px; }
-[data-sketch] .pn_actions { display: flex; align-items: center; gap: 8px; }
-[data-sketch] .pn_more { position: relative; }
+  [data-sketch] .am_head { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+  [data-sketch] .am_head h1 { flex: 1 1 200px; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+  /* The button: an icon, the name of the menu on one line, and a chevron that turns when the menu is open. */
+  [data-sketch] .am_button { min-width: 0; max-width: 280px; }
+  [data-sketch] .am_label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  [data-sketch] .am_chevron { display: grid; flex: none; }
+  [data-sketch] .am_button[aria-expanded="true"] .am_chevron { rotate: 180deg; }
+  /* The menu. One mark lies below the rows, on the row that Enter starts. A long name goes to more lines. */
+  [data-sketch] .am_menu { min-width: 176px; max-width: min(300px, calc(100vw - 16px)); }
+  [data-sketch] .am_row { position: relative; z-index: 1; overflow-wrap: anywhere; }
+  [data-sketch] .am_row:is(:hover, :focus-visible):not(:disabled) { background: none; }
+  [data-sketch] .am_row > .sketch-icon { flex: none; }
+  [data-sketch] .am_words { display: grid; min-width: 0; }
+  [data-sketch] .am_why { color: var(--sketch-muted); font-size: 13px; }
+  [data-sketch] .am_line { height: 0; margin: 4px 0; border-top: 1px solid var(--sketch-muted); }
+  [data-sketch] .am_mark { position: absolute; z-index: 0; left: 8px; right: 8px; top: 0; height: 44px; border-radius: var(--sketch-wobble); background: var(--sketch-wash); opacity: 0; pointer-events: none; }
+  [data-sketch] .am_mark.is_on { opacity: 1; }
+  /* The sheet of a phone: the same rows, at the bottom of the screen, on the full width. */
+  [data-sketch] .am_sheet[open] { gap: 0; }
+  [data-sketch] .am_sheet { width: min(480px, 100%); max-width: 100%; max-height: calc(100dvh - 48px); margin: auto auto 0; padding: 0 8px 16px; background: var(--sketch-page); border: var(--sketch-stroke) solid var(--sketch-ink); border-bottom: 0; border-radius: 24px 20px 0 0 / 20px 24px 0 0; overflow-y: auto; }
+  [data-sketch] .am_sheet > .sketch-outline { display: none; }
+  [data-sketch] .am_sheet_head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 0 0 4px 12px; }
+  [data-sketch] .am_sheet_head h2 { margin: 0; font-size: 18px; overflow-wrap: anywhere; }
+  [data-sketch] .am_grab { grid-column: 1 / -1; justify-self: center; width: 36px; height: 4px; margin: 8px 0 4px; border-radius: 2px; background: var(--sketch-ink); }
+  [data-sketch] .am_sheet_rows { position: relative; display: grid; }
+  [data-sketch] .am_sheet_rows .am_mark { left: 0; right: 0; }
+  /* The values of transitions.json. */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .am_chevron { transition: rotate 140ms cubic-bezier(0.22, 1, 0.36, 1); }
+    [data-sketch] .am_menu { transition: opacity 140ms cubic-bezier(0.16, 1, 0.3, 1), transform 140ms cubic-bezier(0.16, 1, 0.3, 1); }
+    @starting-style { [data-sketch] .am_menu { opacity: 0; transform: translateY(-5px) scale(0.97); } }
+    [data-sketch] .am_menu.am_leave { opacity: 0; transition: opacity 80ms cubic-bezier(0.22, 1, 0.36, 1); }
+    [data-sketch] .am_mark { transition: translate 160ms cubic-bezier(0.22, 1, 0.36, 1), height 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 80ms cubic-bezier(0.22, 1, 0.36, 1); }
+    [data-sketch] .am_mark.no_motion { transition: none; }
+    [data-sketch] .am_sheet.am_from { translate: 0 100%; }
+    [data-sketch] .am_sheet.am_rise { transition: translate 240ms cubic-bezier(0.22, 1, 0.36, 1); }
+  }
 </style>
 <body data-sketch>
+<!-- The page script copies the template into each state. A state with data-menu shows the menu. Below 600 px it shows the sheet. -->
 <section data-state="closed"></section>
-<section data-state="menu-open" data-open></section>
+<section data-state="menu-open" data-menu data-back="closed"></section>
+<section data-state="hover-focus" data-menu data-back="closed"></section>
+<section data-state="long-label" data-menu data-back="closed"></section>
+<section data-state="disabled-row" data-menu data-back="closed"></section>
+<section data-state="phone-sheet" data-menu data-back="closed"></section>
+
 <template id="page">
-  <header class="sketch-bar">
-    <strong>[Product]</strong>
-    <span class="sketch-spacer"></span>
-    <button class="sketch-button secondary" type="button" data-sketch-popover="move___s__"><i data-glyph="transfer"></i>Move money</button>
-    <div class="sketch-menu" id="move___s__" aria-label="Move money">
-      <button class="sketch-menu-item" type="button" data-sketch-toast="The steps to send a payment open (sample)"><i data-icon="send"></i>Send</button>
-      <button class="sketch-menu-item" type="button" data-sketch-toast="The form for a transfer between your accounts opens (sample)"><i data-glyph="swap"></i>Transfer</button>
-      <button class="sketch-menu-item" type="button" data-sketch-toast="The ways to add money open (sample)"><i data-icon="plus"></i>Deposit</button>
-      <button class="sketch-menu-item" type="button" data-sketch-toast="The form for a payment request opens (sample)"><i data-glyph="request"></i>Request</button>
-      <div class="mm_line" role="separator"></div>
-      <button class="sketch-menu-item" type="button" data-sketch-toast="A file choice for the bill opens (sample)"><i data-icon="upload"></i>Upload bill</button>
-    </div>
-    <button class="sketch-icon-button" type="button" aria-label="Notifications" data-sketch-toast="Notifications (sample)"><i data-icon="bell"></i></button>
-    <button class="sketch-icon-button" type="button" aria-label="Your account" data-sketch-toast="The account menu opens (sample)"><i data-icon="user"></i></button>
-  </header>
   <main class="sketch-main">
-    <h1>Home</h1>
-    <p class="mm_part">Any page of the product. The button stays in the top bar.</p>
-  </main>
-</template>
-<template id="part">
-<main class="sketch-main nm_page">
-  <h1 class="sketch-chart-data">Tickets</h1>
-  <div class="sketch-row nm_tools">
-    <span class="sketch-placeholder pattern_part small"><span>Filters. Pattern: data/filter-bar</span></span>
-    <span class="sketch-spacer"></span>
-    <button class="sketch-icon-button" type="button" aria-label="Search the tickets" data-sketch-toast="A search field opens (sample)"><i data-icon="search"></i></button>
-    <button class="sketch-button nm_button" type="button" data-sketch-popover="forms">New ticket<i data-icon="chevron-down"></i></button>
-    <div class="sketch-menu" id="forms" aria-label="New ticket" data-part="menu-open one-form">
-      <button class="sketch-menu-item" type="button" data-sketch-toast="The page of the form opens. Pattern: data/new-item (sample)">Report a problem</button>
-      <button class="sketch-menu-item" type="button" data-part="!one-form" data-sketch-toast="The page of the form opens. Pattern: data/new-item (sample)">Ask a question</button>
-      <button class="sketch-menu-item" type="button" data-part="!one-form" data-sketch-toast="The page of the form opens. Pattern: data/new-item (sample)">Ask for a feature</button>
+    <div class="am_head">
+      <h1>Spring campaign</h1>
+      <button class="sketch-button secondary am_button" type="button" data-sketch-popover="menu___state__"><i data-icon="more"></i><span class="am_label" data-name></span><span class="am_chevron"><i data-icon="chevron-down"></i></span></button>
+      <div class="sketch-menu am_menu" id="menu___state__"><span class="am_mark" aria-hidden="true"></span></div>
     </div>
-  </div>
-  <div class="sketch-placeholder pattern_part nm_list"><b>Ticket list</b><span>Pattern: data/filterable-list</span></div>
-</main>
+    <div class="sketch-placeholder" style="min-height:280px">Page of the project</div>
+  </main>
+  <dialog class="sketch-dialog am_sheet" aria-labelledby="sheet___state__">
+    <div class="am_sheet_head">
+      <span class="am_grab" aria-hidden="true"></span>
+      <h2 id="sheet___state__" data-name></h2>
+      <button class="sketch-icon-button" type="button" aria-label="Close" data-sketch-close><i data-icon="close"></i></button>
+    </div>
+    <div class="am_sheet_rows"><span class="am_mark" aria-hidden="true"></span></div>
+  </dialog>
 </template>
-<template id="part_action_row">
-<main class="sketch-main ar_page">
-  <h1>Overview</h1>
-  <div class="ar_row" role="toolbar" aria-label="Actions">
-    <button class="sketch-button" type="button" data-sketch-toast="Send money (sample)"><i data-icon="send"></i>Send money</button>
-    <button class="sketch-button secondary" type="button" data-sketch-toast="Transfer (sample)"><i data-icon="arrow-right"></i>Transfer</button>
-    <button class="sketch-button secondary" type="button" data-sketch-toast="Deposit (sample)"><i data-icon="plus"></i>Deposit</button>
-    <span class="ar_more">
-      <button class="sketch-button secondary" type="button" data-sketch-popover="more">More<i data-icon="chevron-down"></i></button>
-      <div class="sketch-menu" id="more" aria-label="More actions" data-part="menu-open">
-        <button class="sketch-menu-item" type="button" data-sketch-toast="Request (sample)"><i data-icon="download"></i>Request</button>
-        <button class="sketch-menu-item" type="button" data-sketch-toast="Upload bill (sample)"><i data-icon="upload"></i>Upload bill</button>
-      </div>
-    </span>
-    <span class="ar_end"><button class="sketch-icon-button" type="button" aria-label="Customize the page" data-sketch-toast="Customize (sample)"><i data-icon="sliders"></i></button></span>
-  </div>
-</main>
-</template>
-<template id="part_pane">
-<main class="sketch-main pn_page">
-  <h1>Card</h1>
-  <div class="sketch-placeholder pattern_part pn_pane"><b>Card detail pane</b><span>Pattern: data/list-with-pane</span></div>
-  <div class="pn_actions">
-    <button class="sketch-button quiet" type="button" data-sketch-toast="Freeze (sample)"><i data-glyph="snow"></i>Freeze</button>
-    <button class="sketch-button quiet" type="button" data-sketch-toast="The transactions open (sample)"><i data-glyph="list"></i>Transactions</button>
-    <span class="pn_more">
-      <button class="sketch-button quiet" type="button" data-sketch-popover="more">More<i data-icon="chevron-down"></i></button>
-      <div class="sketch-menu" id="more" aria-label="More actions" data-part="menu-open">
-        <button class="sketch-menu-item" type="button" data-sketch-toast="The nickname field opens (sample)"><i data-icon="edit"></i>Edit nickname</button>
-        <button class="sketch-menu-item" type="button" data-sketch-toast="The merchant search opens (sample)"><i data-glyph="store"></i>Restrict to merchant</button>
-        <button class="sketch-menu-item" type="button" data-sketch-toast="The list of merchant types opens (sample)"><i data-glyph="tag"></i>Restrict merchant types</button>
-        <button class="sketch-menu-item" type="button" data-sketch-toast="The limit dialog opens (sample)"><i data-icon="sliders"></i>Edit limit</button>
-        <button class="sketch-menu-item" type="button" data-sketch-toast="The PIN steps open (sample)"><i data-glyph="lock"></i>Reset PIN</button>
-      </div>
-    </span>
-  </div>
-</main>
-</template>
-<script>
-window.sketchGlyphs = {
-    transfer: 'M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4',
-    swap: 'M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4',
-    request: 'M5 5v14M20 12H9M13 8l-4 4 4 4',
-    snow: 'M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M10 4.5l2 2 2-2M10 19.5l2-2 2 2',
-    list: 'M9 6h11M9 12h11M9 18h11M4.500 6h.01M4.500 12h.01M4.500 18h.01',
-    store: 'M4 9l1.500-5h13L20 9M4 9v11h16V9M4 9h16M9 20v-6h6v6',
-    tag: 'M3 12V4h8l10 10-8 8zM7.500 8h.01',
-    lock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',
-  };
-</script>
-<script>
-[...document.querySelectorAll('[data-state]')].filter(section => ['closed','menu-open'].includes(section.dataset.state)).forEach(section => {
-    const id = section.dataset.state;
-    section.innerHTML = document.getElementById('page').innerHTML.replaceAll('__s__', id);
-    if ('open' in section.dataset) section.querySelector(`#move_${id}`).setAttribute('data-open', '');
-  });
-</script>
-<script>
-(() => {
-  const has_part = (shown, names) => {
-    const list = names.split(' '), wanted = list.filter(name => name[0] !== '!');
-    return list.every(name => name[0] !== '!' || !shown.includes(name.slice(1))) && (!wanted.length || wanted.some(name => shown.includes(name)));
-  };
-  document.querySelectorAll('[data-screen]').forEach((block, index) => {
-    const copy = document.getElementById(block.dataset.screen).content.cloneNode(true);
-    const shown = (block.dataset.show || '').split(' ');
-    ['id', 'name', 'aria-controls', 'aria-labelledby', 'data-sketch-popover', 'data-sketch-open'].forEach(name =>
-      copy.querySelectorAll(`[${name}]`).forEach(node => node.setAttribute(name, `s${index}_${node.getAttribute(name)}`)));
-    copy.querySelectorAll('[data-part]').forEach(part => {
-      const on = has_part(shown, part.dataset.part);
-      if (part.matches('.sketch-menu, .sketch-popover, dialog')) part.toggleAttribute('data-open', on);
-      else part.hidden = !on;
-    });
-    copy.querySelectorAll('[data-select-in]').forEach(node => {
-      if (!has_part(shown, node.dataset.selectIn)) return;
-      if (node.matches('option')) { node.setAttribute('selected', ''); return; }
-      node.parentElement.querySelectorAll('[aria-selected]').forEach(other => other.setAttribute('aria-selected', 'false'));
-      node.setAttribute('aria-selected', 'true');
-    });
-    copy.querySelectorAll('[data-current-in]').forEach(node => { if (has_part(shown, node.dataset.currentIn)) node.setAttribute('aria-current', 'true'); });
-    copy.querySelectorAll('[data-off-in]').forEach(box => { if (has_part(shown, box.dataset.offIn)) box.checked = false; });
-    copy.querySelectorAll('[data-check-in]').forEach(box => { if (has_part(shown, box.dataset.checkIn)) box.setAttribute('checked', ''); });
-    block.append(copy);
-  });
-  /* The kit selects a clicked tab in the state that the reader leaves. Each state gets its own tab and option back. */
-  const link_tabs = [...document.querySelectorAll('a[role="tab"]')].map(tab => [tab, tab.getAttribute('aria-selected') === 'true']);
-  addEventListener('hashchange', () => {
-    link_tabs.forEach(([tab, chosen]) => tab.setAttribute('aria-selected', String(chosen)));
-    const block = document.querySelector(`[data-state="${location.hash.slice(1)}"] [data-screen][data-toast]`);
-    const toast = document.querySelector('.sketch-toast');
-    if (block) sketchToast(block.dataset.toast); else if (toast) toast.hidden = true;
-  });
-  /* The capture phase keeps the kit from pressing a chip in the state that the reader leaves.
-     A sample link with the address "#" leads nowhere, so it keeps the state. Without this, it opens the first state. */
-  document.addEventListener('click', event => {
-    if (event.target.closest('a[href="#"]')) event.preventDefault();
-    const button = event.target.closest('button[data-go]');
-    if (!button) return;
-    event.stopPropagation();
-    location.hash = button.dataset.go;
-  }, true);
-  document.addEventListener('change', event => {
-    const to = event.target.selectedOptions?.[0].dataset.go;
-    if (!to) return;
-    event.target.selectedIndex = Math.max(0, [...event.target.options].findIndex(option => option.defaultSelected));
-    location.hash = to;
-  });
-})();
-</script>
-<script>
-(() => {
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  document.addEventListener('change', event => {
-    const radio = event.target.closest('[data-sort]');
-    if (!radio) return;
-    setTimeout(() => {
-      location.hash = radio.dataset.sort;
-      document.querySelectorAll('[data-sort]').forEach(other => { other.checked = other.defaultChecked; });
-    }, reduce.matches ? 0 : 120);
-  });
-})();
-</script>
+
 <script src="../../../assets/sketch.js"></script>
+<script>
+  // Sample actions of a project. A state with its own rows shows a hard case.
+  const sample_rows = [
+    { icon: 'edit', name: 'Edit project' },
+    { icon: 'download', name: 'Download brief' },
+    { line: true },
+    { icon: 'archive', name: 'Archive' }
+  ];
+  const state_rows = {
+    'long-label': [
+      { icon: 'edit', name: 'Edit the project details and the list of its members' },
+      { icon: 'download', name: 'Download the brief as a file with each comment' },
+      { line: true },
+      { icon: 'archive', name: 'Archive' }
+    ],
+    'disabled-row': [
+      { icon: 'edit', name: 'Edit project' },
+      { icon: 'download', name: 'Download brief', off: 'The project has no brief' },
+      { line: true },
+      { icon: 'archive', name: 'Archive' }
+    ]
+  };
+  const state_name = { 'long-label': 'Project actions of the spring campaign for the north office' };
+  const leave_ms = 80;
+
+  const reduced_motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const narrow_screen = matchMedia('(max-width: 599px)');
+  const state_sections = [...document.querySelectorAll('[data-state]')];
+  const shown_section = () => state_sections.find(section => !section.hidden);
+  const row_html = row => row.line ? '<div class="am_line" role="separator"></div>'
+    : `<button class="sketch-menu-item am_row" type="button" data-ran="${row.name}"${row.off ? ' disabled' : ''}><i data-icon="${row.icon}"></i><span class="am_words"><span>${row.name}</span>${row.off ? `<span class="am_why">${row.off}</span>` : ''}</span></button>`;
+
+  state_sections.forEach(section => {
+    const state = section.dataset.state, rows = (state_rows[state] || sample_rows).map(row_html).join('');
+    section.innerHTML = document.getElementById('page').innerHTML.replaceAll('__state__', state);
+    section.querySelectorAll('[data-name]').forEach(name => { name.textContent = state_name[state] || 'Project actions'; });
+    section.querySelector('.am_menu').setAttribute('aria-label', state_name[state] || 'Project actions');
+    section.querySelector('.am_menu').insertAdjacentHTML('beforeend', rows);
+    section.querySelector('.am_sheet_rows').insertAdjacentHTML('beforeend', rows);
+    // The kit opens the layer that has data-open when its state shows.
+    if (!('menu' in section.dataset)) return;
+    const as_sheet = state === 'phone-sheet' || narrow_screen.matches;
+    section.querySelector(as_sheet ? '.am_sheet' : '.am_menu').setAttribute('data-open', '');
+  });
+  // The form of the open layer depends on the width, so a change of the width draws the page again.
+  narrow_screen.addEventListener('change', () => location.reload());
+
+  // The mark shows the row that Enter starts. It glides for the pointer and jumps for the keys.
+  function mark_row(row, glide) {
+    const mark = row.parentElement.querySelector('.am_mark');
+    mark.classList.toggle('no_motion', !glide || !mark.classList.contains('is_on'));
+    mark.classList.add('is_on');
+    mark.style.translate = `0 ${row.offsetTop}px`;
+    mark.style.height = `${row.offsetHeight}px`;
+  }
+  const clear_marks = () => document.querySelectorAll('.am_mark.is_on').forEach(mark => mark.classList.remove('is_on'));
+  document.addEventListener('pointermove', event => {
+    const row = event.target.closest?.('.am_row:not(:disabled)');
+    if (row) mark_row(row, true); else if (!event.target.closest?.('.am_menu, .am_sheet_rows')) clear_marks();
+  });
+  document.addEventListener('focusin', event => {
+    if (event.target.matches?.('.am_row')) mark_row(event.target, false);
+  });
+
+  // The menu ends at the right edge of its button.
+  function place_menu(menu) {
+    const button = document.querySelector(`[data-sketch-popover="${menu.id}"]`).getBoundingClientRect();
+    menu.style.left = `${Math.max(8, Math.min(button.right - menu.offsetWidth, innerWidth - menu.offsetWidth - 8))}px`;
+  }
+  const open_menu = () => shown_section().querySelector('.am_menu:not([hidden])');
+
+  // After the state phone-sheet, the button opens the sheet again at each width. A reader on a wide screen can play the sheet.
+  let state_before = null;
+  let sheet_again = false;
+  function enter_state() {
+    const section = shown_section(), state = section.dataset.state;
+    sheet_again = state === 'phone-sheet' || (state === 'closed' && sheet_again);
+    const menu = open_menu(), sheet = section.querySelector('.am_sheet[open]');
+    clear_marks();
+    if (menu) {
+      place_menu(menu);
+      const rows = [...menu.querySelectorAll('.am_row:not(:disabled)')];
+      // The state hover-focus shows the row that Arrow down reaches, with the focus outline.
+      if (state === 'hover-focus') rows[1].focus({ focusVisible: true }); else mark_row(rows[0], false);
+    }
+    if (sheet) {
+      const rows = [...sheet.querySelectorAll('.am_row:not(:disabled)')];
+      if (state === 'hover-focus') rows[1].focus({ focusVisible: true });
+      // The sheet plays its entry only when the state before was closed.
+      sheet.classList.remove('am_rise');
+      if (state_before === 'closed' && !reduced_motion.matches) {
+        sheet.classList.add('am_from');
+        sheet.getBoundingClientRect();
+        sheet.classList.add('am_rise');
+        sheet.classList.remove('am_from');
+      }
+    }
+    state_before = state;
+  }
+
+  // A layer that the kit closes in place sends the sketch to the closed state.
+  function sync_address() {
+    const section = shown_section(), layer = section.querySelector('[data-open]');
+    if (layer && (layer.matches('dialog') ? !layer.open : layer.hidden)) location.hash = section.dataset.back;
+  }
+  // Below 600 px the button opens the sheet, and not the menu. The capture phase runs before the kit.
+  document.addEventListener('click', event => {
+    const button = event.target.closest('.am_button');
+    if (!button || !(narrow_screen.matches || sheet_again)) return;
+    event.stopPropagation();
+    location.hash = 'phone-sheet';
+  }, true);
+  // The menu goes clear before the kit hides it. The capture phase holds the press or the click for that time, then sends it again.
+  let leaving = false;
+  function leave_first(event) {
+    const menu = open_menu();
+    if (!menu || leaving || reduced_motion.matches) return;
+    const on_part = menu.contains(event.target) || event.target.closest('.am_button');
+    const closes = event.type === 'pointerdown' ? !on_part : event.target.closest('.am_button, .am_row:not(:disabled)');
+    if (!closes) return;
+    event.stopPropagation();
+    event.preventDefault();
+    const target = event.target, again = new event.constructor(event.type, event);
+    menu.classList.add('am_leave');
+    setTimeout(() => {
+      menu.classList.remove('am_leave');
+      leaving = true;
+      target.dispatchEvent(again);
+      leaving = false;
+      sync_address();
+    }, leave_ms);
+  }
+  document.addEventListener('pointerdown', leave_first, true);
+  document.addEventListener('click', leave_first, true);
+  document.addEventListener('click', event => {
+    const row = event.target.closest('.am_row');
+    if (row) {
+      shown_section().querySelector('dialog[open]')?.close();
+      sketchToast(`${row.dataset.ran} (sample)`);
+    }
+    const menu = open_menu();
+    if (menu) { place_menu(menu); mark_row(menu.querySelector('.am_row:not(:disabled)'), false); }
+    sync_address();
+  });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') setTimeout(sync_address); });
+  document.addEventListener('close', sync_address, true);
+  addEventListener('resize', () => { const menu = open_menu(); if (menu) place_menu(menu); });
+  addEventListener('hashchange', enter_state);
+
+  initSketch();
+  enter_state();
+</script>
