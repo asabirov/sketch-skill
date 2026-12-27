@@ -1,7 +1,7 @@
 # Pattern library
 
 
-The library has 173 patterns in 15 categories. A pattern is a part of a page. A whole page is a template, in [templates.md](templates.md). A whole recorded prototype is in [prototypes.md](prototypes.md). A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation. The `Patterns:` line of `pattern.md` names the patterns that the sketch uses, or says `none`. The `Platforms:` line of `pattern.md` names the platforms that the pattern fits: `mobile app`, `desktop app`, `web` or `all`.
+The library has 174 patterns in 15 categories. A pattern is a part of a page. A whole page is a template, in [templates.md](templates.md). A whole recorded prototype is in [prototypes.md](prototypes.md). A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation. The `Patterns:` line of `pattern.md` names the patterns that the sketch uses, or says `none`. The `Platforms:` line of `pattern.md` names the platforms that the pattern fits: `mobile app`, `desktop app`, `web` or `all`.
 
 
 Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits the screen. A pattern value is a proposal to the designer, not a design-system token.
@@ -122,6 +122,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`layouts/app-frame`](../patterns/layouts/app-frame/) | a signed-in product with sections, where a person moves between the sections all day and each page keeps the same frame. | all |
 | [`layouts/focus-page`](../patterns/layouts/focus-page/) | the full page of one task, where a person sees only the task and one way out: a top line, a body, and a foot with Back and Next. | all |
 | [`layouts/split-panel`](../patterns/layouts/split-panel/) | a product where a person reads one main column and opens a panel beside it for one record, and a drag on the line between them sets the width of the panel. | all |
+| [`layouts/work-panel`](../patterns/layouts/work-panel/) | a product where a person works on one page and opens tools beside it, such as a terminal, a browser and notes, each in its own tab. | all |
 
 ## marketing
 

@@ -3,8 +3,8 @@
 Captured: 2026-12-25, recorded by an agent
 Best for: a product where a person works on one page and opens tools beside it, such as a terminal, a browser and notes, each in its own tab.
 Platforms: all
-Layer: region
 Row opens: in place. A row of the start page opens its tool or its page in the tab.
+Layer: region
 Patterns: none
 Related: `layouts/split-panel` is a panel for one record, with no tabs. `navigation/side-list` is the list at the other side of the page. `navigation/panel-tabs` are the fixed parts of one area. `layouts/app-frame` has a slot for a panel.
 
