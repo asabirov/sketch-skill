@@ -3,6 +3,7 @@
 Captured: 2026-12-25, recorded by an agent
 Best for: a tool with many commands, where a person runs a command from the keyboard by its name, without the menus.
 Platforms: all
+Layer: region
 Row opens: no rows. A row runs its command, and the palette closes.
 Patterns: none
 Related: `navigation/global-search` finds the records and the pages of a product. This palette runs commands. `navigation/action-menu` holds the few actions of one record.
