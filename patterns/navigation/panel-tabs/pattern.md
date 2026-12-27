@@ -3,6 +3,7 @@
 Captured: 2026-12-25, recorded by an agent
 Best for: one record or one area with a few parts of equal weight, where a person changes the part and stays on the page.
 Platforms: all
+Layer: part
 Row opens: no rows. A tab shows its panel below the strip.
 Patterns: none
 Related: `data/filter-tabs` narrows one list to a status, and its menu adds and hides tabs. `navigation/action-menu` holds the actions of a record. `data/empty-state` shows the forms of an empty list.
