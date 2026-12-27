@@ -1,0 +1,376 @@
+<!doctype html>
+<!--
+  Best for: a product where a person works on one page and opens tools beside it, such as a terminal, a browser and notes, each in its own tab.
+  Row opens: in place. A row of the start page opens its tool or its page in the tab.
+  Related: layouts/split-panel is a panel for one record, with no tabs. navigation/side-list is the list at the other side of the page. navigation/panel-tabs are the fixed parts of one area.
+  A panel at the right of the page holds a strip of tabs. Each tab has its own close button. A plus button adds a tab, and a fold button folds the panel to one button in the top corner of the page.
+  A drag on the left edge of the panel sets its width. Below 1000 px the panel lies over the page.
+  Transition values, from transitions.json. Each value uses a named motion of the kit and its kit timing.
+  - closed and open: the column of the panel changes its width, grid-template-columns, on the layout motion. The panel moves on the same motion, translate. It goes clear on the close motion and solid on the open motion.
+  - closed and open: the button in the corner shows after 160 ms on the open motion, and goes on the close motion.
+  - narrow: the panel comes in from the right edge on the move-in motion, and leaves on the move-out motion. The scrim shows on the open motion and goes on the close motion.
+  - hover-focus: the ground of a tab changes below the pointer on the control motion. Its close button and the line at the edge show on the open motion.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Work panel</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* The frame: the page, and the column of the panel. The page script sets the width of the panel in --panel. */
+  [data-sketch] .work_frame { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--panel); grid-template-rows: minmax(0, 1fr); height: 100dvh; overflow: hidden; }
+  [data-sketch] .work_shut { grid-template-columns: minmax(0, 1fr) 0px; }
+  [data-sketch] .work_page { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 16px; }
+  [data-sketch] .work_page > .sketch-placeholder { flex: 1; }
+  [data-sketch] .work_top { display: flex; justify-content: flex-end; min-height: 44px; }
+  /* The button in the top corner of the page shows only while the panel is closed. */
+  [data-sketch] .work_frame:not(.work_shut) .work_open { opacity: 0; visibility: hidden; }
+  /* The panel keeps its width while its column closes, so its content does not wrap. */
+  [data-sketch] .work_panel { display: grid; grid-template-rows: auto minmax(0, 1fr); width: var(--panel); box-sizing: border-box; border-left: 1px solid var(--sketch-wash); background: color-mix(in srgb, var(--sketch-wash) 35%, var(--sketch-page)); }
+  [data-sketch] .work_shut .work_panel { translate: 24px 0; opacity: 0; visibility: hidden; }
+  [data-sketch] .work_head { display: flex; align-items: center; gap: 4px; min-width: 0; padding: 8px 8px 8px 12px; border-bottom: 1px solid var(--sketch-wash); }
+  /* The strip of tabs scrolls sideways. The plus button and the fold button are not in the strip, so they stay in view. */
+  [data-sketch] .work_tabs { position: relative; display: flex; flex: 1; gap: 4px; min-width: 0; overflow: auto hidden; scrollbar-width: none; }
+  /* A tab is from 88 px to 152 px wide. The page script keeps a tab as wide as a name that fits, so only a tab with a longer name gets narrower. */
+  [data-sketch] .work_tab { position: relative; display: flex; flex: 0 1 152px; min-width: 88px; max-width: 152px; border-radius: var(--sketch-wobble); }
+  [data-sketch] .work_tab[data-on] { flex-basis: auto; }
+  [data-sketch] .work_tab:is(:hover, .work_hover, [data-on]) { background: var(--sketch-wash); }
+  [data-sketch] .work_tab[data-on] { font-weight: 600; }
+  /* A strip with more tabs than it has room for fades at the end that hides tabs. The page script sets the 2 widths. */
+  [data-sketch] .work_tabs { mask-image: linear-gradient(to right, transparent, #000 var(--fade-start, 0px), #000 calc(100% - var(--fade-end, 0px)), transparent); }
+  [data-sketch] .work_tab_name { display: flex; align-items: center; flex: 1; gap: 8px; min-width: 0; min-height: 44px; padding: 0 8px 0 12px; color: inherit; font: inherit; text-align: left; background: none; border: 0; border-radius: inherit; cursor: pointer; }
+  /* The name gives its end to the close button. While the page script measures the names, only the open tab does so. */
+  [data-sketch] .work_tabs:not(.work_sizing) > .work_tab:is(:hover, :focus-within, .work_hover) > .work_tab_name, [data-sketch] .work_tab[data-on] > .work_tab_name { padding-right: 32px; }
+  [data-sketch] .work_tab_name > .sketch-icon { flex: none; }
+  [data-sketch] .work_name { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  /* The close button of a tab shows on the open tab, below the pointer and with the focus. It takes the end of the name. */
+  [data-sketch] .work_tab_close { position: absolute; inset: 0 0 0 auto; display: grid; place-items: center; width: 32px; padding: 0; color: inherit; background: none; border: 0; border-radius: inherit; opacity: 0; cursor: pointer; }
+  [data-sketch] .work_tab:is(:hover, :focus-within, .work_hover, [data-on]) > .work_tab_close { opacity: 1; }
+  [data-sketch] .work_tab_close .sketch-icon { width: 16px; height: 16px; }
+  [data-sketch] .work_body { display: grid; min-height: 0; padding: 12px; overflow: hidden auto; }
+  /* The start page of a new tab: one field and 2 short lists. */
+  [data-sketch] .work_start { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 16px; }
+  [data-sketch] .work_start .sketch-input { width: 100%; box-sizing: border-box; }
+  /* A row that the search hides keeps no space, even though .work_row sets its own display. */
+  [data-sketch] .work_start [hidden] { display: none; }
+  [data-sketch] .work_group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  [data-sketch] .work_heading { margin: 0; padding: 0 12px; color: var(--sketch-muted); font-size: 13px; font-weight: 400; }
+  [data-sketch] .work_row { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 44px; padding: 4px 12px; color: inherit; font: inherit; text-align: left; background: none; border: 0; border-radius: var(--sketch-wobble); cursor: pointer; }
+  [data-sketch] .work_row:hover { background: var(--sketch-wash); }
+  [data-sketch] .work_row > .sketch-icon { flex: none; }
+  [data-sketch] .work_words { display: grid; flex: 1; min-width: 0; }
+  [data-sketch] .work_words > .sketch-muted { font-size: 13px; }
+  [data-sketch] .work_row kbd { flex: none; padding: 2px 6px; border: 1px solid var(--sketch-muted); border-radius: 4px; color: var(--sketch-muted); font: inherit; font-size: 13px; }
+  /* The line at the left edge of the panel. A drag on it sets the width of the panel. It shows below the pointer and with the focus. */
+  [data-sketch] .work_line { position: absolute; top: 0; bottom: 0; right: calc(var(--panel) - 6px); z-index: 2; display: flex; justify-content: center; width: 12px; cursor: col-resize; touch-action: none; }
+  [data-sketch] .work_line_mark { width: 3px; background: var(--sketch-ink); opacity: 0; }
+  [data-sketch] .work_line:is(:hover, :focus-visible, .work_line_on) > .work_line_mark { opacity: 1; }
+  /* The narrow form: the panel lies over the page from the right edge. The page behind it is dim. */
+  [data-sketch] .work_over { grid-template-columns: minmax(0, 1fr); }
+  [data-sketch] .work_over .work_panel { position: absolute; inset: 0 0 0 auto; z-index: 2; width: min(360px, calc(100% - 56px)); background: var(--sketch-page); border-left: var(--sketch-stroke) solid var(--sketch-ink); }
+  [data-sketch] .work_over.work_shut .work_panel { translate: 100% 0; opacity: 1; }
+  /* The narrow head gives its gaps to the strip, so 2 tabs with short names fit at 390 px. */
+  [data-sketch] .work_over .work_head { gap: 0; padding-right: 4px; }
+  [data-sketch] .work_scrim { position: absolute; inset: 0; z-index: 1; }
+  [data-sketch] .work_frame:not(.work_over) > .work_scrim { display: none; }
+  [data-sketch] .work_shut > .work_scrim { opacity: 0; pointer-events: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .work_tab, [data-sketch] .work_row { transition: background-color var(--sketch-motion-control-duration) var(--sketch-motion-control-easing); }
+    [data-sketch] .work_tab_close { transition: opacity var(--sketch-motion-open-duration) var(--sketch-motion-open-easing); }
+    [data-sketch] .work_line_mark { transition: opacity var(--sketch-motion-open-duration) var(--sketch-motion-open-easing); }
+    [data-sketch] .work_move { transition: grid-template-columns var(--sketch-motion-layout-duration) var(--sketch-motion-layout-easing); }
+    [data-sketch] .work_panel { transition: translate var(--sketch-motion-layout-duration) var(--sketch-motion-layout-easing), opacity var(--sketch-motion-open-duration) var(--sketch-motion-open-easing); }
+    [data-sketch] .work_shut .work_panel { transition: translate var(--sketch-motion-layout-duration) var(--sketch-motion-layout-easing), opacity var(--sketch-motion-close-duration) var(--sketch-motion-close-easing), visibility 0s var(--sketch-motion-layout-duration); }
+    [data-sketch] .work_over:not(.work_shut) .work_panel { transition: translate var(--sketch-motion-move-in-duration) var(--sketch-motion-move-in-easing); }
+    [data-sketch] .work_over.work_shut .work_panel { transition: translate var(--sketch-motion-move-out-duration) var(--sketch-motion-move-out-easing), visibility 0s var(--sketch-motion-move-out-duration); }
+    [data-sketch] .work_open { transition: opacity var(--sketch-motion-open-duration) var(--sketch-motion-open-easing) 160ms; }
+    [data-sketch] .work_frame:not(.work_shut) .work_open { transition: opacity var(--sketch-motion-close-duration) var(--sketch-motion-close-easing), visibility 0s var(--sketch-motion-close-duration); }
+    [data-sketch] .work_scrim { transition: opacity var(--sketch-motion-open-duration) var(--sketch-motion-open-easing); }
+    [data-sketch] .work_shut > .work_scrim { transition: opacity var(--sketch-motion-close-duration) var(--sketch-motion-close-easing); }
+  }
+</style>
+<body data-sketch>
+<!-- The page script copies the template into each state, and draws the tabs of the state. -->
+<section data-state="open"></section>
+<section data-state="two-tabs"></section>
+<section data-state="resized"></section>
+<section data-state="closed"></section>
+<section data-state="narrow"></section>
+<section data-state="many-tabs"></section>
+<section data-state="no-tab"></section>
+<section data-state="long-tab-name"></section>
+<section data-state="hover-focus"></section>
+
+<!-- The page script copies each drawn icon from this box into the tabs and the rows. -->
+<div id="icons" hidden><span data-name="search"><i data-icon="search"></i></span><span data-name="close"><i data-icon="close"></i></span><span data-name="chevron-right"><i data-icon="chevron-right"></i></span><span data-name="link"><i data-icon="link"></i></span><span data-name="edit"><i data-icon="edit"></i></span></div>
+
+<template id="frame">
+  <div class="work_frame">
+    <main class="work_page">
+      <div class="work_top"><button class="sketch-icon-button work_open" type="button" aria-label="Open the work panel" data-open><i data-icon="chevron-left"></i></button></div>
+      <div class="sketch-placeholder">The page</div>
+    </main>
+    <div class="sketch-scrim work_scrim" data-shut></div>
+    <aside class="work_panel" aria-label="Work panel">
+      <div class="work_head">
+        <div class="work_tabs" role="tablist" aria-label="Tabs of the work panel"></div>
+        <button class="sketch-icon-button" type="button" aria-label="New tab" data-plus><i data-icon="plus"></i></button>
+        <button class="sketch-icon-button" type="button" aria-label="Fold the work panel" data-fold><i data-icon="chevron-right"></i></button>
+        <button class="sketch-icon-button" type="button" aria-label="Close the work panel" data-shut><i data-icon="close"></i></button>
+      </div>
+      <div class="work_body" role="tabpanel"></div>
+    </aside>
+    <div class="work_line" role="separator" aria-orientation="vertical" aria-label="Width of the work panel" tabindex="0"><span class="work_line_mark"></span></div>
+  </div>
+</template>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+  // The widths of the panel, in px: the first width and the limits of a drag.
+  const first_width = 360, least_width = 280, most_width = 560;
+  const tools = [
+    { name: 'Terminal', icon: 'chevron-right', keys: '⌃ `' },
+    { name: 'Browser', icon: 'link', keys: '⌘ ⇧ B' },
+    { name: 'Notes', icon: 'edit', keys: '⌘ ⇧ N' },
+  ];
+  const pages = [
+    { name: 'Search engines and generated answers: a study of 10 000 queries', place: 'Research library' },
+    { name: 'Naming guide for design tokens', place: 'Design handbook' },
+    { name: 'Launch checklist', place: 'Team wiki' },
+    { name: 'Launch budget', place: 'Shared sheets' },
+  ];
+  const new_tab = () => ({ name: 'New tab', icon: 'search', start: true });
+  const tool_tab = at => ({ name: tools[at].name, icon: tools[at].icon, tool: true });
+  const page_tab = at => ({ name: pages[at].name, icon: 'link' });
+  // The tabs of each state, and the place of the open tab.
+  const state_tabs = {
+    open: () => [[new_tab()], 0],
+    'two-tabs': () => [[tool_tab(0), new_tab()], 0],
+    resized: () => [[tool_tab(0), new_tab()], 0],
+    closed: () => [[new_tab()], 0],
+    narrow: () => [[new_tab()], 0],
+    'many-tabs': () => [[tool_tab(0), tool_tab(1), tool_tab(2), page_tab(2), page_tab(3), page_tab(1), new_tab()], 6],
+    'no-tab': () => [[], 0],
+    'long-tab-name': () => [[page_tab(0), new_tab()], 0],
+    'hover-focus': () => [[tool_tab(2), new_tab()], 0],
+  };
+  const state_width = { resized: 480 };
+
+  const narrow_screen = matchMedia('(max-width: 999px)');
+  const reduced_motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const state_sections = [...document.querySelectorAll('[data-state]')];
+  const shown_section = () => state_sections.find(section => !section.hidden);
+  const shown_frame = () => shown_section().querySelector('.work_frame');
+  state_sections.forEach(section => { section.innerHTML = document.getElementById('frame').innerHTML; });
+
+  // The tabs, the open tab and the width of the panel that shows now.
+  let model = null;
+  // A fold and an open keep the tabs. Each other change of the state starts from the tabs of the new state.
+  let keep_model = false;
+  const icon = name => document.querySelector(`#icons [data-name="${name}"]`).innerHTML;
+
+  function start_page() {
+    const tool_rows = tools.map((tool, at) => `<button class="work_row" type="button" data-tool="${at}">${icon(tool.icon)}<span class="work_name">${tool.name}</span><kbd>${tool.keys}</kbd></button>`).join('');
+    const page_rows = pages.map((page, at) => `<button class="work_row" type="button" data-page="${at}"><span class="sketch-avatar square" aria-hidden="true">${page.place[0]}</span><span class="work_words"><span class="work_name">${page.name}</span><span class="work_name sketch-muted">${page.place}</span></span></button>`).join('');
+    return `<div class="work_start"><input class="sketch-input" type="text" aria-label="Search or enter an address" placeholder="Search or enter an address">
+      <div class="work_group"><h2 class="work_heading">Tools</h2>${tool_rows}</div>
+      <div class="work_group"><h2 class="work_heading">Suggested</h2>${page_rows}</div></div>`;
+  }
+
+  // Draws the strip and the content of the open tab. With no tab, the panel shows the start page.
+  function draw() {
+    const frame = shown_frame(), state = shown_section().dataset.state;
+    const strip = frame.querySelector('.work_tabs'), body = frame.querySelector('.work_body');
+    strip.innerHTML = model.tabs.map((tab, at) => `<div class="work_tab" role="presentation"${at === model.on ? ' data-on' : ''}>
+      <button class="work_tab_name" type="button" role="tab" id="tab_${state}_${at}" aria-selected="${at === model.on}" tabindex="${at === model.on ? 0 : -1}" data-tab="${at}">${icon(tab.icon)}<span class="work_name">${tab.name}</span></button>
+      <button class="work_tab_close" type="button" aria-label="Close ${tab.name}" tabindex="-1" data-close="${at}">${icon('close')}</button></div>`).join('');
+    const open_tab = model.tabs[model.on];
+    body.innerHTML = !open_tab || open_tab.start ? start_page() : `<div class="sketch-placeholder">${open_tab.tool ? open_tab.name : 'The page of the tab'}</div>`;
+    body.setAttribute('aria-label', open_tab ? open_tab.name : 'New tab');
+    lay_strip();
+  }
+  function lay_strip() {
+    const strip = shown_frame().querySelector('.work_tabs');
+    // A tab keeps the width of a name that fits. A tab with a longer name gets narrower before the strip scrolls.
+    strip.classList.add('work_sizing');
+    strip.querySelectorAll('.work_tab').forEach(tab => {
+      const name = tab.querySelector('.work_name'), words = document.createRange();
+      words.selectNodeContents(name);
+      tab.style.minWidth = '';
+      const limits = getComputedStyle(tab), fit_width = Math.ceil(tab.offsetWidth - name.clientWidth + words.getBoundingClientRect().width);
+      if (fit_width <= parseFloat(limits.maxWidth)) tab.style.minWidth = `${Math.max(fit_width, parseFloat(limits.minWidth))}px`;
+    });
+    strip.classList.remove('work_sizing');
+    // The open tab stays in view in a strip that scrolls.
+    const mark = strip.querySelector('[data-on]');
+    if (mark) strip.scrollLeft = Math.max(0, mark.offsetLeft + mark.offsetWidth - strip.clientWidth);
+    fade_strip(strip);
+  }
+  function fade_strip(strip) {
+    strip.style.setProperty('--fade-start', strip.scrollLeft > 0 ? '16px' : '0px');
+    strip.style.setProperty('--fade-end', strip.scrollLeft + strip.clientWidth < strip.scrollWidth - 1 ? '16px' : '0px');
+  }
+  document.addEventListener('scroll', event => { if (event.target.matches?.('.work_tabs')) fade_strip(event.target); }, true);
+  const focus_tab = () => (shown_frame().querySelector('[role="tab"][aria-selected="true"]') || shown_frame().querySelector('.work_start input')).focus();
+
+  function set_width(frame, width) {
+    model.width = width;
+    frame.style.setProperty('--panel', `${width}px`);
+    const line = frame.querySelector('.work_line');
+    line.setAttribute('aria-valuenow', width);
+    line.setAttribute('aria-valuemin', least_width);
+    line.setAttribute('aria-valuemax', most_width);
+  }
+
+  // Gives the frame its form: the panel beside the page, the panel over the page, or the page alone.
+  function lay_frame(frame, shut) {
+    const over = narrow_screen.matches || shown_section().dataset.state === 'narrow';
+    frame.classList.toggle('work_over', over);
+    frame.classList.toggle('work_shut', shut);
+    frame.querySelector('[data-fold]').hidden = over;
+    frame.querySelector('button[data-shut]').hidden = !over;
+    frame.querySelector('.work_line').hidden = over || shut;
+    frame.querySelector('.work_page').inert = over && !shut;
+    frame.querySelector('.work_panel').inert = shut;
+  }
+
+  let state_before = null;
+  function enter_state() {
+    const state = shown_section().dataset.state, frame = shown_frame();
+    if (!keep_model) {
+      const [tabs, on] = state_tabs[state]();
+      model = { tabs, on, width: state_width[state] || first_width };
+    }
+    keep_model = false;
+    const shut = state === 'closed', was_shut = state_before === 'closed';
+    frame.classList.remove('work_move');
+    set_width(frame, model.width);
+    lay_frame(frame, shut);
+    draw();
+    const folds = state_before !== null && shut !== was_shut && !frame.classList.contains('work_over');
+    if (folds && !reduced_motion.matches) {
+      // The fold: the frame starts in the form that it had, and goes to its new form.
+      frame.classList.toggle('work_shut', was_shut);
+      frame.getBoundingClientRect();
+      frame.classList.add('work_move');
+      frame.classList.toggle('work_shut', shut);
+    }
+    if (state === 'hover-focus') {
+      // This state shows 3 marks in one picture: the pale ground and the close button of a tab below the pointer, the focus outline on the plus button, and the line at the edge.
+      frame.querySelectorAll('.work_tab')[1].classList.add('work_hover');
+      frame.querySelector('.work_line').classList.add('work_line_on');
+      frame.querySelector('[data-plus]').focus({ focusVisible: true });
+    } else if (folds) shut ? frame.querySelector('[data-open]').focus() : focus_tab();
+    state_before = state;
+  }
+
+  // On a wide screen, the fold and the open change the state. On a narrow screen, the panel opens and closes over the page.
+  function go(state) {
+    keep_model = true;
+    location.hash = state;
+  }
+  function shut_panel(shut) {
+    const frame = shown_frame();
+    if (!frame.classList.contains('work_over') || frame.classList.contains('work_shut') === shut) return;
+    lay_frame(frame, shut);
+    shut ? frame.querySelector('[data-open]').focus() : focus_tab();
+  }
+
+  function choose_tab(at) {
+    model.on = at;
+    draw();
+    focus_tab();
+  }
+  // After a tab closes, the tab at its right comes to the front. After the last tab closes, the panel shows the start page.
+  function close_tab(at) {
+    model.tabs.splice(at, 1);
+    if (at < model.on || model.on === model.tabs.length) model.on = Math.max(0, model.on - 1);
+    draw();
+    focus_tab();
+  }
+  // A row of the start page opens in the tab. With no tab, it makes a tab.
+  function fill_tab(tab) {
+    if (model.tabs.length) model.tabs[model.on] = tab;
+    else model.tabs.push(tab);
+    choose_tab(model.on);
+  }
+  // The field of the start page filters the 2 lists. Enter opens the first row that matches.
+  function search_start(input) {
+    const term = input.value.trim().toLowerCase();
+    input.closest('.work_start').querySelectorAll('.work_group').forEach(group => {
+      let any = false;
+      group.querySelectorAll('.work_row').forEach(row => {
+        const hit = !term || row.textContent.toLowerCase().includes(term);
+        row.hidden = !hit;
+        if (hit) any = true;
+      });
+      group.querySelector('.work_heading').hidden = !any;
+    });
+  }
+  document.addEventListener('input', event => {
+    if (event.target.matches('.work_start input')) search_start(event.target);
+  });
+
+  document.addEventListener('click', event => {
+    const target = event.target, over = shown_frame().classList.contains('work_over');
+    const part = name => target.closest(`[data-${name}]`);
+    if (part('fold')) go('closed');
+    else if (part('open')) over ? shut_panel(false) : go('open');
+    else if (part('shut')) shut_panel(true);
+    else if (part('plus')) { model.tabs.push(new_tab()); choose_tab(model.tabs.length - 1); }
+    else if (part('close')) close_tab(Number(part('close').dataset.close));
+    else if (part('tab')) choose_tab(Number(part('tab').dataset.tab));
+    else if (part('tool')) fill_tab(tool_tab(Number(part('tool').dataset.tool)));
+    else if (part('page')) fill_tab(page_tab(Number(part('page').dataset.page)));
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') shut_panel(true);
+    if (event.target.matches('.work_start input') && event.key === 'Enter') {
+      const first = shown_frame().querySelector('.work_row:not([hidden])');
+      if (first) first.click();
+      event.preventDefault();
+      return;
+    }
+    // In the strip, the arrow keys, Home and End go to a tab and open it. Delete and Backspace close the tab.
+    const tab = event.target.closest('[data-tab]'), last = model.tabs.length - 1;
+    if (tab) {
+      const at = Number(tab.dataset.tab);
+      const to = { ArrowLeft: at ? at - 1 : last, ArrowRight: at < last ? at + 1 : 0, Home: 0, End: last }[event.key];
+      if (to !== undefined) choose_tab(to);
+      else if (event.key === 'Delete' || event.key === 'Backspace') close_tab(at);
+      else return;
+      event.preventDefault();
+    }
+    // On the edge, the arrow keys move the line by 16 px, and by 48 px with Shift. Home and End give the largest and the smallest width. Enter gives the first width.
+    if (!event.target.closest('.work_line') || !['ArrowLeft', 'ArrowRight', 'Home', 'End', 'Enter'].includes(event.key)) return;
+    const step = event.shiftKey ? 48 : 16;
+    drag_to({ ArrowLeft: model.width + step, ArrowRight: model.width - step, Home: most_width, End: least_width, Enter: first_width }[event.key]);
+    event.preventDefault();
+  });
+
+  // The width follows the pointer, with no duration.
+  function drag_to(width) {
+    shown_frame().classList.remove('work_move');
+    set_width(shown_frame(), Math.round(Math.max(least_width, Math.min(width, most_width))));
+    lay_strip();
+  }
+  let drag = null;
+  document.addEventListener('pointerdown', event => {
+    const line = event.target.closest('.work_line');
+    if (!line || event.button) return;
+    drag = { from: model.width, x: event.clientX };
+    line.setPointerCapture(event.pointerId);
+  });
+  document.addEventListener('pointermove', event => { if (drag) drag_to(drag.from - event.clientX + drag.x); });
+  document.addEventListener('lostpointercapture', () => { drag = null; });
+  document.addEventListener('dblclick', event => { if (event.target.closest('.work_line')) drag_to(first_width); });
+  // A wide screen has no closed panel in a state that is not `closed`.
+  narrow_screen.addEventListener('change', () => lay_frame(shown_frame(), narrow_screen.matches ? shown_frame().classList.contains('work_shut') : shown_section().dataset.state === 'closed'));
+  addEventListener('hashchange', enter_state);
+
+  initSketch();
+  enter_state();
+  // The font of the kit changes the width of each name, so the strip is laid again when the font is in the page.
+  document.fonts.ready.then(lay_strip);
+</script>
