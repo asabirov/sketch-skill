@@ -37,7 +37,7 @@ An early mockup that looks finished gets feedback about colours and fonts. A ske
 
 ## How it works
 
-1. The agent chooses a category and starts from one of its 39 templates, or from a pattern or a prototype of the library.
+1. The agent chooses a category and starts from one of its 40 templates, or from a pattern or a prototype of the library.
 2. The kit in `assets/` gives the marks, controls, themes and focus states.
 3. The agent changes the template words and rows for the screen.
 
@@ -63,7 +63,7 @@ Each root holds `{category}/` folders, and each category holds one folder for ea
 | Analytics | 6 | Values over time and key metrics |
 | Communication | 3 | Chat screens |
 | Data | 10 | Lists, tables, forms, boards and workspaces |
-| Layouts | 4 | Starting a task and writing items |
+| Layouts | 5 | Starting a task and writing items |
 | Marketing | 1 | A public product page |
 | Navigation | 2 | Search, menus and phone navigation |
 | Onboarding | 4 | Setting up a product |
