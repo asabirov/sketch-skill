@@ -2,6 +2,7 @@
 
 Round 1 of PR 246: the keys of the strip, the parts that a fold keeps, the focus after an
 open, the size of each close button and the one shared strip.
+Round 2: the page column of an off or closed work panel below 1000 px, and the public face of the strip.
 
 Install: pip install -r requirements-dev.txt && python3 -m playwright install chromium
 Without Playwright or its browser, these tests skip. With REQUIRE_BROWSER_TESTS=1, they fail instead.
@@ -137,6 +138,38 @@ class PageTabsBrowserTest(unittest.TestCase):
                         self.assertGreaterEqual(box["width"], 44)
                         self.assertGreaterEqual(box["height"], 44)
                         self.assertTrue(box["clear"])
+
+    def test_the_page_column_fills_the_window_below_1000_px_with_the_work_panel_off_or_closed(self):
+        for state in ("page-only", "work-panel-closed"):
+            for theme in ("light", "dark"):
+                with self.subTest(state=state, theme=theme):
+                    page = self.open(f"{TEMPLATE}#{state}", 1280, 800, theme)
+                    frame = f'[data-state="{state}"] .app_frame'
+                    columns = lambda: page.evaluate(f"""() => {{
+                        const frame = document.querySelector('{frame}');
+                        const list = frame.querySelector('.side_list').getBoundingClientRect();
+                        const column = frame.querySelector('.app_page').getBoundingClientRect();
+                        return {{ list: list.right, left: column.left, right: column.right, width: innerWidth }};
+                    }}""")
+                    wide = columns()
+                    self.assertGreater(wide["left"], 200)
+                    self.assertAlmostEqual(wide["right"], wide["width"], delta=1)
+                    for width, height in ((820, 1180), (390, 844), (999, 800), (1280, 800)):
+                        page.set_viewport_size({"width": width, "height": height})
+                        now = columns()
+                        if width < 1000:
+                            self.assertEqual(now["left"], 0)
+                        self.assertAlmostEqual(now["right"], now["width"], delta=1)
+                    page.set_viewport_size({"width": 390, "height": 844})
+                    page.reload()
+                    page.wait_for_function("() => window.sketch && window.sketch.strip")
+                    narrow = columns()
+                    self.assertEqual(narrow["left"], 0)
+                    self.assertAlmostEqual(narrow["right"], narrow["width"], delta=1)
+
+    def test_the_strip_gives_out_only_its_selection(self):
+        page = self.open(f"{TEMPLATE}#page", 1280, 800)
+        self.assertEqual(page.evaluate("Object.keys(window.sketch.strip)"), ["select"])
 
 
 if __name__ == "__main__":

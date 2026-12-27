@@ -454,7 +454,6 @@
   const stripChange = new MutationObserver(stripsLay);
   window.sketch = window.sketch || {};
   window.sketch.strip = {
-    lay: stripsLay,
     select: tab => {
       tab.closest('[role="tablist"]').querySelectorAll('[role="tab"]').forEach(other => {
         other.setAttribute('aria-selected', String(other === tab));
