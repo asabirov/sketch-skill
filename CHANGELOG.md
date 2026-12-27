@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.45.0 — 2026-12-27
+
+### Added
+
+- **Panel tabs.** A new pattern for one record or one area with a few parts of equal weight. A person changes the part with a tab and stays on the page. A More menu holds the tabs that do not fit. ([issue](https://github.com/asabirov/sketch-skill/issues/235), [PR](https://github.com/asabirov/sketch-skill/pull/239))
+- **Work panel.** A new pattern for a product where a person works on one page and opens tools beside it, such as a terminal, a browser and notes, each in its own tab. A person changes the width of the panel with a drag or with the keyboard. ([issue](https://github.com/asabirov/sketch-skill/issues/232), [PR](https://github.com/asabirov/sketch-skill/pull/241))
+- **App with work panel.** A new template. A side list of projects stands at the left of the page, and a work panel of tools in tabs stands at the right. From 1000 px, both sides stand beside the page. Below 1000 px, a button opens each side over the page, one at a time. ([issue](https://github.com/asabirov/sketch-skill/issues/238), [PR](https://github.com/asabirov/sketch-skill/pull/243))
+
+### Changed
+
+- **App frame.** The side-list form of the frame now has a loading state. The side list is real, and pale blocks stand for the title and the content of the page until the page comes in. ([issue](https://github.com/asabirov/sketch-skill/issues/231), [PR](https://github.com/asabirov/sketch-skill/pull/240))
+- **Side list.** The side list now has 10 states in place of 3. A person folds the list to a rail of icons and changes its width with a drag. A folded rail scrolls, and it shows the name of the focused icon beside it. On a narrow screen, the list opens over the page. ([issue](https://github.com/asabirov/sketch-skill/issues/236), [PR](https://github.com/asabirov/sketch-skill/pull/242))
+
 ## 0.44.1 — 2026-12-27
 
 ### Fixed
