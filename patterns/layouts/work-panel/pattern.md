@@ -22,12 +22,12 @@ Related: `layouts/split-panel` is a panel for one record, with no tabs. `navigat
 
 ## Transitions
 
-- `open` to `closed`. Trigger: the fold button. Moves: the column of the panel closes, grid-template-columns 420 ms, cubic-bezier(0.22, 1, 0.36, 1). The panel moves 24 px to the right on the same curve, translate 420 ms, and goes clear, opacity 200 ms, ease. The button in the corner of the page shows after 160 ms, opacity 260 ms, ease. measured.
-- `closed` to `open`. Trigger: the button in the corner of the page. Moves: the column opens, grid-template-columns 420 ms, cubic-bezier(0.22, 1, 0.36, 1). The panel moves back, translate 420 ms, and goes solid, opacity 260 ms, ease. The button goes, opacity 200 ms, ease. measured.
-- `narrow`, the panel opens. Trigger: the button in the corner of the page. Moves: the panel comes in from the right edge, translate 420 ms, cubic-bezier(0.22, 1, 0.36, 1). The scrim shows, opacity 300 ms, ease. measured.
-- `narrow`, the panel closes. Trigger: the close button, Escape, or a press on the dim page. Moves: the panel leaves to the right edge, translate 380 ms, cubic-bezier(0.22, 1, 0.36, 1). The scrim goes, opacity 300 ms, ease. measured.
-- `hover-focus`. Trigger: the pointer on a tab. Moves: the ground of the tab changes, background-color 140 ms, ease. Its close button shows, opacity 120 ms, ease. measured.
-- `hover-focus`. Trigger: the pointer on the left edge of the panel. Moves: the line shows, opacity 180 ms, ease. measured.
+- `open` to `closed`. Trigger: the fold button. Moves: the column of the panel closes, grid-template-columns on the layout motion. The panel moves 24 px to the right on the same motion, translate, and goes clear, opacity on the close motion. The button in the corner of the page shows after 160 ms, opacity on the open motion. measured.
+- `closed` to `open`. Trigger: the button in the corner of the page. Moves: the column opens, grid-template-columns on the layout motion. The panel moves back, translate, and goes solid, opacity on the open motion. The button goes, opacity on the close motion. measured.
+- `narrow`, the panel opens. Trigger: the button in the corner of the page. Moves: the panel comes in from the right edge, translate on the move-in motion. The scrim shows, opacity on the open motion. measured.
+- `narrow`, the panel closes. Trigger: the close button, Escape, or a press on the dim page. Moves: the panel leaves to the right edge, translate on the move-out motion. The scrim goes, opacity on the close motion. measured.
+- `hover-focus`. Trigger: the pointer on a tab. Moves: the ground of the tab changes, background-color on the control motion. Its close button shows, opacity on the open motion. measured.
+- `hover-focus`. Trigger: the pointer on the left edge of the panel. Moves: the line shows, opacity on the open motion. measured.
 - `resized`. Trigger: a drag on the left edge. Moves: nothing. The width follows the pointer, 0 ms. measured.
 - A new tab, a closed tab and a change of the tab. Moves: nothing. The strip and the panel change at once, 0 ms. measured.
 - Reduced motion: each change is at once.

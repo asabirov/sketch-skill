@@ -5,11 +5,11 @@
   Related: layouts/split-panel is a panel for one record, with no tabs. navigation/side-list is the list at the other side of the page. navigation/panel-tabs are the fixed parts of one area.
   A panel at the right of the page holds a strip of tabs. Each tab has its own close button. A plus button adds a tab, and a fold button folds the panel to one button in the top corner of the page.
   A drag on the left edge of the panel sets its width. Below 1000 px the panel lies over the page.
-  Transition values, from transitions.json. Each value is measured.
-  - closed and open: the column of the panel changes its width, grid-template-columns 420 ms, cubic-bezier(0.22, 1, 0.36, 1). The panel moves on the same curve, translate 420 ms. It goes clear in 200 ms and solid in 260 ms, opacity, ease.
-  - closed and open: the button in the corner shows after 160 ms, opacity 260 ms, ease. It goes in 200 ms.
-  - narrow: the panel comes in from the right edge, translate 420 ms, cubic-bezier(0.22, 1, 0.36, 1). It leaves in 380 ms. The scrim shows and goes, opacity 300 ms, ease.
-  - hover-focus: the ground of a tab changes below the pointer, background-color 140 ms, ease. Its close button shows, opacity 120 ms, ease. The line at the edge shows, opacity 180 ms, ease.
+  Transition values, from transitions.json. Each value uses a named motion of the kit and its kit timing.
+  - closed and open: the column of the panel changes its width, grid-template-columns, on the layout motion. The panel moves on the same motion, translate. It goes clear on the close motion and solid on the open motion.
+  - closed and open: the button in the corner shows after 160 ms on the open motion, and goes on the close motion.
+  - narrow: the panel comes in from the right edge on the move-in motion, and leaves on the move-out motion. The scrim shows on the open motion and goes on the close motion.
+  - hover-focus: the ground of a tab changes below the pointer on the control motion. Its close button and the line at the edge show on the open motion.
   No value in this file is a design-system token.
 -->
 <html lang="en">
@@ -52,6 +52,8 @@
   /* The start page of a new tab: one field and 2 short lists. */
   [data-sketch] .work_start { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 16px; }
   [data-sketch] .work_start .sketch-input { width: 100%; box-sizing: border-box; }
+  /* A row that the search hides keeps no space, even though .work_row sets its own display. */
+  [data-sketch] .work_start [hidden] { display: none; }
   [data-sketch] .work_group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
   [data-sketch] .work_heading { margin: 0; padding: 0 12px; color: var(--sketch-muted); font-size: 13px; font-weight: 400; }
   [data-sketch] .work_row { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 44px; padding: 4px 12px; color: inherit; font: inherit; text-align: left; background: none; border: 0; border-radius: var(--sketch-wobble); cursor: pointer; }
@@ -74,16 +76,18 @@
   [data-sketch] .work_frame:not(.work_over) > .work_scrim { display: none; }
   [data-sketch] .work_shut > .work_scrim { opacity: 0; pointer-events: none; }
   @media (prefers-reduced-motion: no-preference) {
-    [data-sketch] .work_tab, [data-sketch] .work_row { transition: background-color 140ms ease; }
-    [data-sketch] .work_tab_close { transition: opacity 120ms ease; }
-    [data-sketch] .work_line_mark { transition: opacity 180ms ease; }
-    [data-sketch] .work_move { transition: grid-template-columns 420ms cubic-bezier(0.22, 1, 0.36, 1); }
-    [data-sketch] .work_panel { transition: translate 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease; }
-    [data-sketch] .work_shut .work_panel { transition: translate 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease, visibility 0s 420ms; }
-    [data-sketch] .work_over.work_shut .work_panel { transition: translate 380ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s 380ms; }
-    [data-sketch] .work_open { transition: opacity 260ms ease 160ms; }
-    [data-sketch] .work_frame:not(.work_shut) .work_open { transition: opacity 200ms ease, visibility 0s 200ms; }
-    [data-sketch] .work_scrim { transition: opacity 300ms ease; }
+    [data-sketch] .work_tab, [data-sketch] .work_row { transition: background-color var(--sketch-motion-control-duration) var(--sketch-motion-control-easing); }
+    [data-sketch] .work_tab_close { transition: opacity var(--sketch-motion-open-duration) var(--sketch-motion-open-easing); }
+    [data-sketch] .work_line_mark { transition: opacity var(--sketch-motion-open-duration) var(--sketch-motion-open-easing); }
+    [data-sketch] .work_move { transition: grid-template-columns var(--sketch-motion-layout-duration) var(--sketch-motion-layout-easing); }
+    [data-sketch] .work_panel { transition: translate var(--sketch-motion-layout-duration) var(--sketch-motion-layout-easing), opacity var(--sketch-motion-open-duration) var(--sketch-motion-open-easing); }
+    [data-sketch] .work_shut .work_panel { transition: translate var(--sketch-motion-layout-duration) var(--sketch-motion-layout-easing), opacity var(--sketch-motion-close-duration) var(--sketch-motion-close-easing), visibility 0s var(--sketch-motion-layout-duration); }
+    [data-sketch] .work_over:not(.work_shut) .work_panel { transition: translate var(--sketch-motion-move-in-duration) var(--sketch-motion-move-in-easing); }
+    [data-sketch] .work_over.work_shut .work_panel { transition: translate var(--sketch-motion-move-out-duration) var(--sketch-motion-move-out-easing), visibility 0s var(--sketch-motion-move-out-duration); }
+    [data-sketch] .work_open { transition: opacity var(--sketch-motion-open-duration) var(--sketch-motion-open-easing) 160ms; }
+    [data-sketch] .work_frame:not(.work_shut) .work_open { transition: opacity var(--sketch-motion-close-duration) var(--sketch-motion-close-easing), visibility 0s var(--sketch-motion-close-duration); }
+    [data-sketch] .work_scrim { transition: opacity var(--sketch-motion-open-duration) var(--sketch-motion-open-easing); }
+    [data-sketch] .work_shut > .work_scrim { transition: opacity var(--sketch-motion-close-duration) var(--sketch-motion-close-easing); }
   }
 </style>
 <body data-sketch>
@@ -291,6 +295,22 @@
     else model.tabs.push(tab);
     choose_tab(model.on);
   }
+  // The field of the start page filters the 2 lists. Enter opens the first row that matches.
+  function search_start(input) {
+    const term = input.value.trim().toLowerCase();
+    input.closest('.work_start').querySelectorAll('.work_group').forEach(group => {
+      let any = false;
+      group.querySelectorAll('.work_row').forEach(row => {
+        const hit = !term || row.textContent.toLowerCase().includes(term);
+        row.hidden = !hit;
+        if (hit) any = true;
+      });
+      group.querySelector('.work_heading').hidden = !any;
+    });
+  }
+  document.addEventListener('input', event => {
+    if (event.target.matches('.work_start input')) search_start(event.target);
+  });
 
   document.addEventListener('click', event => {
     const target = event.target, over = shown_frame().classList.contains('work_over');
@@ -306,6 +326,12 @@
   });
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape') shut_panel(true);
+    if (event.target.matches('.work_start input') && event.key === 'Enter') {
+      const first = shown_frame().querySelector('.work_row:not([hidden])');
+      if (first) first.click();
+      event.preventDefault();
+      return;
+    }
     // In the strip, the arrow keys, Home and End go to a tab and open it. Delete and Backspace close the tab.
     const tab = event.target.closest('[data-tab]'), last = model.tabs.length - 1;
     if (tab) {
@@ -327,6 +353,7 @@
   function drag_to(width) {
     shown_frame().classList.remove('work_move');
     set_width(shown_frame(), Math.round(Math.max(least_width, Math.min(width, most_width))));
+    lay_strip();
   }
   let drag = null;
   document.addEventListener('pointerdown', event => {
