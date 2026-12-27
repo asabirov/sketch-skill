@@ -57,6 +57,7 @@
   [data-sketch] .work_tab_close .sketch-icon { width: 16px; height: 16px; }
   [data-sketch] .work_body { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 16px; min-height: 0; padding: 12px; overflow: hidden auto; }
   [data-sketch] .work_body .sketch-input { width: 100%; box-sizing: border-box; }
+  [data-sketch] .side_list [hidden], [data-sketch] .work_body [hidden] { display: none; }
   [data-sketch] .work_group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
   [data-sketch] .work_heading { margin: 0; padding: 0 12px; color: var(--sketch-muted); font-size: 13px; font-weight: 400; }
   [data-sketch] .work_row { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 44px; padding: 4px 12px; color: inherit; font: inherit; text-align: left; background: none; border: 0; border-radius: var(--sketch-wobble); cursor: pointer; }
@@ -75,13 +76,14 @@
     [data-sketch] :is(.side_open, .work_open) > .app_scrim { opacity: 1; pointer-events: auto; }
   }
   @media (prefers-reduced-motion: no-preference) {
-    [data-sketch] .side_links a, [data-sketch] .side_space, [data-sketch] .work_tab, [data-sketch] .work_row { transition: background-color 140ms ease; }
-    [data-sketch] .work_tab_close { transition: opacity 120ms ease; }
+    [data-sketch] .side_links a, [data-sketch] .side_space, [data-sketch] .work_tab, [data-sketch] .work_row { transition: background-color var(--sketch-motion-control-duration) var(--sketch-motion-control-easing); }
+    [data-sketch] .work_tab_close { transition: opacity var(--sketch-motion-open-duration) var(--sketch-motion-open-easing); }
   }
   @media (max-width: 999px) and (prefers-reduced-motion: no-preference) {
-    [data-sketch] .side_list, [data-sketch] .work_panel { transition: translate 380ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s 380ms; }
-    [data-sketch] .side_open > .side_list, [data-sketch] .work_open > .work_panel { transition: translate 420ms cubic-bezier(0.22, 1, 0.36, 1); }
-    [data-sketch] .app_scrim { transition: opacity 300ms ease; }
+    [data-sketch] .side_list, [data-sketch] .work_panel { transition: translate var(--sketch-motion-move-out-duration) var(--sketch-motion-move-out-easing), visibility 0s var(--sketch-motion-move-out-duration); }
+    [data-sketch] .side_open > .side_list, [data-sketch] .work_open > .work_panel { transition: translate var(--sketch-motion-move-in-duration) var(--sketch-motion-move-in-easing); }
+    [data-sketch] .app_scrim { transition: opacity var(--sketch-motion-close-duration) var(--sketch-motion-close-easing); }
+    [data-sketch] :is(.side_open, .work_open) > .app_scrim { transition: opacity var(--sketch-motion-open-duration) var(--sketch-motion-open-easing); }
   }
 </style>
 <body data-sketch>
@@ -172,12 +174,50 @@ document.querySelectorAll('.app_frame').forEach(frame => {
     page.inert = open;
     frame.querySelector(`button[data-${open ? 'shut' : 'open'}="${side}"]`).focus();
   }
+  function search(field) {
+    const term = field.value.trim().toLowerCase();
+    const rows = field.closest('.side_list')
+      ? field.closest('.side_list').querySelectorAll('.side_group .side_links a')
+      : field.closest('.work_body').querySelectorAll('.work_group .work_row');
+    let first = null;
+    rows.forEach(row => {
+      const hit = !term || row.textContent.toLowerCase().includes(term);
+      row.hidden = !hit;
+      if (hit && !first) first = row;
+    });
+    const heading = field.closest('.side_list')?.querySelector('.side_heading');
+    if (heading) heading.hidden = !!term && !first;
+    field.closest('.work_body')?.querySelectorAll('.work_heading').forEach(work_heading => {
+      work_heading.hidden = ![...work_heading.closest('.work_group').querySelectorAll('.work_row')].some(row => !row.hidden);
+    });
+    return first;
+  }
   frame.addEventListener('click', event => {
     const button = event.target.closest('[data-open], [data-shut]');
     if (button) show(button.dataset.open || open_side(), 'open' in button.dataset);
   });
+  frame.addEventListener('input', event => {
+    if (event.target.matches('.sketch-input')) search(event.target);
+  });
   frame.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && open_side()) show(open_side(), false);
+    if (event.key === 'Escape' && open_side()) { show(open_side(), false); return; }
+    if (event.key === 'Enter' && event.target.matches('.sketch-input')) {
+      const first = search(event.target);
+      if (first) first.click();
+      event.preventDefault();
+      return;
+    }
+    const tab = event.target.closest('[role="tab"]');
+    if (!tab) return;
+    const tabs = [...tab.closest('[role="tablist"]').querySelectorAll('[role="tab"]')];
+    const at = tabs.indexOf(tab), last = tabs.length - 1;
+    const to = { ArrowLeft: at ? at - 1 : last, ArrowRight: at < last ? at + 1 : 0, Home: 0, End: last }[event.key];
+    if (to !== undefined) {
+      tabs[to].focus();
+    } else if (event.key === 'Delete' || event.key === 'Backspace') {
+      tab.closest('.work_tab').querySelector('.work_tab_close').click();
+    } else return;
+    event.preventDefault();
   });
   /* From 1000 px, both sides stand beside the page, and no side is over it. */
   matchMedia('(min-width: 1000px)').addEventListener('change', () => {
