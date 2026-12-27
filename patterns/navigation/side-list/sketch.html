@@ -4,8 +4,13 @@
   Row opens: on the record's own page. A link of the list opens its page in the main slot of the frame.
   Related: layouts/app-frame holds this list in its side slot. navigation/top-bar is the bar above the page.
   The list has the head, the product switcher, the links for each day, the sections and the bookmarks. A section with child pages opens in place.
+  The list folds to a rail of icons, and a drag on its right edge sets its width. Below 1000 px the list lies over the page.
   Slots: head is navigation/account-menu, switcher is navigation/product-switcher, bookmarks is navigation/sidebar-shortcuts. Each is a plain box.
-  Transition values, from transitions.json: the file has no record. The child links show at once, 0 ms. estimated.
+  Transition values, from transitions.json. Each value is measured.
+  - folded and sections: the column of the list changes its width, grid-template-columns 420 ms, cubic-bezier(0.22, 1, 0.36, 1).
+  - narrow: the list comes in from the left edge, translate 420 ms, cubic-bezier(0.22, 1, 0.36, 1). It leaves in 380 ms. The scrim shows and goes, opacity 300 ms, ease.
+  - hover-focus: the ground of a link changes below the pointer, background-color 140 ms, ease. The line at the edge shows, opacity 180 ms, ease.
+  - The child links of a section show at once, 0 ms. estimated.
   No value in this file is a design-system token.
 -->
 <html lang="en">
@@ -14,75 +19,277 @@
 <title>Side list</title>
 <link rel="stylesheet" href="../../../assets/sketch.css">
 <style>
-  /* The list is a column of 248 px on a pale ground, with a thin line at its right edge. */
-  [data-sketch] .side_list { display: grid; align-content: start; gap: 12px; width: min(248px, 100%); min-height: 100vh; padding: 8px 12px 16px; box-sizing: border-box; border-right: 1px solid var(--sketch-wash); background: color-mix(in srgb, var(--sketch-wash) 35%, var(--sketch-page)); }
-  [data-sketch] .side_list .sketch-placeholder { min-height: 44px; padding: 4px 8px; font-size: 13px; }
-  [data-sketch] .side_top { display: flex; align-items: center; gap: 8px; }
-  [data-sketch] .side_top > .sketch-placeholder { flex: 1; min-width: 0; }
-  [data-sketch] .side_links { display: grid; gap: 2px; }
+  /* The frame: the column of the list, and the page. The page script sets the width of the column in --side. */
+  [data-sketch] .side_frame { position: relative; display: grid; grid-template-columns: var(--side) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); height: 100dvh; overflow: hidden; }
+  /* The list is a column on a pale ground, with a thin line at its right edge. Its first width is 248 px. */
+  [data-sketch] .side_list { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 12px; min-width: 0; padding: 8px 12px 16px; box-sizing: border-box; border-right: 1px solid var(--sketch-wash); background: color-mix(in srgb, var(--sketch-wash) 35%, var(--sketch-page)); }
+  [data-sketch] .side_list .sketch-placeholder { position: relative; min-width: 0; min-height: 44px; padding: 4px 8px; font-size: 13px; }
+  [data-sketch] .side_top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  [data-sketch] .side_top > :first-child { flex: 1; min-width: 0; }
+  [data-sketch] .side_space { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 8px; color: inherit; font: inherit; font-weight: 600; text-align: left; background: none; border: 0; border-radius: var(--sketch-wobble); cursor: pointer; }
+  [data-sketch] .side_scroll { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 12px; min-height: 0; overflow: hidden auto; }
+  [data-sketch] .side_foot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  [data-sketch] .side_links { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
   [data-sketch] .side_links a { position: relative; display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: var(--sketch-wobble); color: inherit; text-decoration: none; }
-  [data-sketch] .side_links a:hover { background: var(--sketch-wash); }
+  [data-sketch] .side_links a > .sketch-icon { flex: none; }
+  [data-sketch] .side_links a:hover, [data-sketch] .side_space:hover, [data-sketch] .side_links a.side_hover { background: var(--sketch-wash); }
   [data-sketch] .side_links > a[aria-current] { font-weight: 600; background: var(--sketch-wash); }
-  [data-sketch] .side_chevron { display: inline-flex; margin-left: auto; }
+  [data-sketch] .side_name { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  [data-sketch] .side_chevron { display: inline-flex; flex: none; margin-left: auto; }
   [data-sketch] .side_chevron .sketch-icon { width: 16px; height: 16px; }
-  [data-sketch] .side_count { margin-left: auto; color: var(--sketch-muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  [data-sketch] .side_count { flex: none; margin-left: auto; color: var(--sketch-muted); font-size: 13px; font-variant-numeric: tabular-nums; }
   /* The child pages of a section hang on a vertical line. The open child page has a short mark on that line. */
   [data-sketch] .side_children { display: grid; gap: 2px; margin-left: 21px; padding-left: 4px; border-left: 1px solid var(--sketch-muted); }
   [data-sketch] .side_children a { color: var(--sketch-muted); }
   [data-sketch] .side_children a[aria-current] { color: var(--sketch-ink); font-weight: 600; }
   [data-sketch] .side_children a[aria-current]::before { content: ""; position: absolute; left: -6px; top: 8px; bottom: 8px; width: 3px; background: var(--sketch-ink); }
   [data-sketch] .side_rule { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--sketch-wash); }
-  /* The narrow form: the list lies over the page, takes the full width and has a close button. */
-  [data-sketch] [data-state="narrow"] .side_list { width: min(390px, 100%); margin-inline: auto; border-right: 0; background: var(--sketch-page); }
-  [data-sketch] section:not([data-state="narrow"]) .side_close { display: none; }
+  /* A group of records that the person makes, such as projects. It has a small heading. */
+  [data-sketch] .side_group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  [data-sketch] .side_heading { margin: 0; padding: 0 12px; color: var(--sketch-muted); font-size: 13px; font-weight: 400; }
+  [data-sketch] .side_none { display: grid; justify-items: start; gap: 8px; padding: 4px 12px; }
+  [data-sketch] .side_none p { margin: 0; }
+  /* The line at the right edge of the list. A drag on it sets the width of the list. It shows below the pointer and with the focus. */
+  [data-sketch] .side_line { position: absolute; top: 0; bottom: 0; left: calc(var(--side) - 6px); z-index: 2; display: flex; justify-content: center; width: 12px; cursor: col-resize; touch-action: none; }
+  [data-sketch] .side_line_mark { width: 3px; background: var(--sketch-ink); opacity: 0; }
+  [data-sketch] .side_line:is(:hover, :focus-visible, .side_line_on) > .side_line_mark { opacity: 1; }
+  [data-sketch] .side_page { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 16px; }
+  [data-sketch] .side_page > .sketch-placeholder { flex: 1; }
+  /* The rail: the list shows only its icons. The name of a link shows beside its icon, below the pointer and with the focus.
+     A name that does not show is clear and stays in the page, so each icon keeps its accessible name. */
+  [data-sketch] .side_folded .side_list { padding-inline: 8px; }
+  [data-sketch] .side_folded .side_top { flex-direction: column-reverse; }
+  [data-sketch] .side_folded .side_top > :first-child { flex: none; align-self: stretch; }
+  [data-sketch] .side_folded .side_scroll { overflow: visible; }
+  [data-sketch] .side_folded .side_links a { justify-content: center; padding: 0; }
+  [data-sketch] .side_folded :is(.side_count, .side_chevron) { display: none; }
+  [data-sketch] .side_folded .side_name { position: absolute; top: 50%; left: calc(100% + 12px); z-index: 3; flex: none; padding: 6px 12px; translate: 0 -50%; color: var(--sketch-page); font-size: 13px; font-weight: 400; background: var(--sketch-ink); border-radius: var(--sketch-wobble); opacity: 0; pointer-events: none; }
+  [data-sketch] .side_folded :is(a, .sketch-placeholder):is(:hover, :focus-visible, .side_hover) > .side_name { opacity: 1; }
+  /* The narrow form: the list lies over the page from the left edge. The page behind it is dim. */
+  [data-sketch] .side_over { grid-template-columns: minmax(0, 1fr); }
+  [data-sketch] .side_over .side_list { position: absolute; inset: 0 auto 0 0; z-index: 2; width: min(280px, calc(100% - 56px)); background: var(--sketch-page); border-right: var(--sketch-stroke) solid var(--sketch-ink); }
+  [data-sketch] .side_scrim { position: absolute; inset: 0; z-index: 1; }
+  [data-sketch] .side_frame:not(.side_over) > .side_scrim { display: none; }
+  [data-sketch] .side_over.side_shut .side_list { translate: -100% 0; visibility: hidden; }
+  [data-sketch] .side_over.side_shut .side_scrim { opacity: 0; pointer-events: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .side_links a, [data-sketch] .side_space { transition: background-color 140ms ease; }
+    [data-sketch] .side_line_mark { transition: opacity 180ms ease; }
+    [data-sketch] .side_move { transition: grid-template-columns 420ms cubic-bezier(0.22, 1, 0.36, 1); }
+    [data-sketch] .side_over .side_list { transition: translate 420ms cubic-bezier(0.22, 1, 0.36, 1); }
+    [data-sketch] .side_over.side_shut .side_list { transition: translate 380ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s 380ms; }
+    [data-sketch] .side_scrim { transition: opacity 300ms ease; }
+  }
 </style>
 <body data-sketch>
-<!-- The page script copies the template into each state. A part with data-only stays only in the states that it names. -->
-<section data-state="sections" data-template="list"></section>
-<section data-state="section-selected" data-template="list"></section>
-<section data-state="narrow" data-template="list"></section>
+<!-- The page script copies the template into each state. A part with data-only stays only in the states that it names. A part with data-form stays only in the states of that form. -->
+<section data-state="sections"></section>
+<section data-state="section-selected"></section>
+<section data-state="folded"></section>
+<section data-state="rail-names"></section>
+<section data-state="resized"></section>
+<section data-state="narrow"></section>
+<section data-state="hover-focus"></section>
+<section data-state="long-names"></section>
+<section data-state="many-projects"></section>
+<section data-state="no-project"></section>
 
-<template id="list">
-  <aside class="side_list" aria-label="Side list">
-    <div class="side_top">
-      <div class="sketch-placeholder">navigation/account-menu</div>
-      <a class="sketch-icon-button side_close" href="#sections" aria-label="Close the list"><i data-icon="close"></i></a>
-    </div>
-    <div class="sketch-placeholder">navigation/product-switcher</div>
-    <nav class="side_links" aria-label="Each day">
-      <a href="#__state__" data-current="sections narrow"><i data-icon="home"></i>Home</a>
-      <a href="#__state__"><i data-icon="check"></i>Tasks<span class="side_count" aria-label="3 open">3</span></a>
-      <a href="#__state__"><i data-icon="comment"></i>Assistant</a>
-    </nav>
-    <hr class="side_rule">
-    <nav class="side_links" aria-label="Sections">
-      <a href="#__state__"><i data-icon="box"></i>Orders</a>
-      <a href="#section-selected" aria-expanded="false" data-only="sections narrow"><i data-icon="user"></i>Customers<span class="side_chevron"><i data-icon="chevron-down"></i></span></a>
-      <a href="#sections" aria-expanded="true" data-only="section-selected"><i data-icon="user"></i>Customers<span class="side_chevron"><i data-icon="chevron-up"></i></span></a>
-      <div class="side_children" data-only="section-selected"><a href="#section-selected" aria-current="page">All customers</a><a href="#section-selected">Groups</a></div>
-      <a href="#__state__"><i data-icon="copy"></i>Invoices</a>
-      <a href="#__state__"><i data-icon="calendar"></i>Reports</a>
-      <a href="#__state__"><i data-icon="smile"></i>Team</a>
-    </nav>
-    <hr class="side_rule">
-    <div class="sketch-placeholder">navigation/sidebar-shortcuts</div>
-  </aside>
+<template id="frame">
+  <div class="side_frame">
+    <aside class="side_list" aria-label="Side list">
+      <div class="side_top">
+        <div class="sketch-placeholder" data-form="sections"><span class="side_name">navigation/account-menu</span></div>
+        <button class="side_space" type="button" data-form="projects" data-says="The menu of the workspace opens here (sample)"><span class="sketch-avatar square">N</span><span class="side_name" data-space></span><span class="side_chevron"><i data-icon="chevron-down"></i></span></button>
+        <button class="sketch-icon-button" type="button" aria-label="Fold the list" data-fold><i data-icon="chevron-left"></i></button>
+        <button class="sketch-icon-button" type="button" aria-label="Open the list" data-unfold><i data-icon="chevron-right"></i></button>
+        <button class="sketch-icon-button" type="button" aria-label="Close the list" data-shut><i data-icon="close"></i></button>
+      </div>
+      <div class="side_scroll">
+        <div class="sketch-placeholder" data-form="sections"><span class="side_name">navigation/product-switcher</span></div>
+        <nav class="side_links" aria-label="Each day">
+          <a href="#__state__" data-first><i data-icon="home"></i><span class="side_name">Home</span></a>
+          <a href="#__state__"><i data-icon="check"></i><span class="side_name">Tasks</span><span class="side_count" aria-label="3 open">3</span></a>
+          <a href="#__state__"><i data-icon="comment"></i><span class="side_name">Assistant</span></a>
+        </nav>
+        <hr class="side_rule">
+        <nav class="side_links" aria-label="Sections" data-form="sections">
+          <a href="#__state__"><i data-icon="box"></i><span class="side_name">Orders</span></a>
+          <a href="#section-selected" aria-expanded="false" data-skip="section-selected"><i data-icon="user"></i><span class="side_name">Customers</span><span class="side_chevron"><i data-icon="chevron-down"></i></span></a>
+          <a href="#sections" aria-expanded="true" data-only="section-selected"><i data-icon="user"></i><span class="side_name">Customers</span><span class="side_chevron"><i data-icon="chevron-up"></i></span></a>
+          <div class="side_children" data-only="section-selected"><a href="#section-selected" aria-current="page">All customers</a><a href="#section-selected">Groups</a></div>
+          <a href="#__state__"><i data-icon="copy"></i><span class="side_name">Invoices</span></a>
+          <a href="#__state__"><i data-icon="calendar"></i><span class="side_name">Reports</span></a>
+          <a href="#__state__"><i data-icon="smile"></i><span class="side_name">Team</span></a>
+        </nav>
+        <hr class="side_rule" data-form="sections">
+        <div class="sketch-placeholder" data-form="sections"><span class="side_name">navigation/sidebar-shortcuts</span></div>
+        <div class="side_group" data-form="projects">
+          <h2 class="side_heading">Projects</h2>
+          <nav class="side_links" aria-label="Projects" data-projects></nav>
+          <div class="side_none" data-only="no-project"><p class="sketch-muted">No project yet.</p><button class="sketch-button secondary" type="button" data-says="A new project starts here (sample)"><i data-icon="plus"></i>New project</button></div>
+        </div>
+      </div>
+      <div class="side_foot" data-form="projects">
+        <div class="sketch-placeholder"><span class="side_name">Cards of the product</span></div>
+        <div class="sketch-placeholder"><span class="side_name">navigation/account-menu</span></div>
+      </div>
+    </aside>
+    <div class="side_line" role="separator" aria-orientation="vertical" aria-label="Width of the list" tabindex="0"><span class="side_line_mark"></span></div>
+    <div class="sketch-scrim side_scrim" data-shut></div>
+    <main class="side_page">
+      <button class="sketch-icon-button" type="button" aria-label="Open the list" data-unshut><i data-icon="menu"></i></button>
+      <div class="sketch-placeholder">The page</div>
+    </main>
+  </div>
 </template>
 
 <script src="../../../assets/sketch.js"></script>
 <script>
-  document.querySelectorAll('[data-state][data-template]').forEach(section => {
-    const state = section.dataset.state;
-    section.innerHTML = document.getElementById(section.dataset.template).innerHTML.replaceAll('__state__', state);
-    section.querySelectorAll('[data-only]').forEach(part => { if (!part.dataset.only.split(' ').includes(state)) part.remove(); });
-    section.querySelectorAll('[data-current]').forEach(link => { if (link.dataset.current.split(' ').includes(state)) link.setAttribute('aria-current', 'page'); });
+  // The widths of the list, in px: the first width, the limits of a drag, and the rail.
+  const first_width = 248, least_width = 220, most_width = 380, rail_width = 60;
+  const rail_states = ['folded', 'rail-names'];
+  const project_states = ['long-names', 'many-projects', 'no-project'];
+  const state_width = { folded: rail_width, 'rail-names': rail_width, resized: 320, 'long-names': least_width };
+  const sample_projects = ['Spring campaign', 'Brand assets', 'Hiring', 'Research'];
+  const long_projects = ['Spring campaign for the stores of the northern region', 'Brand assets', 'Hiring of 2 designers and one researcher for the mobile team', 'Research'];
+  const many_projects = ['Spring campaign', 'Brand assets', 'Hiring', 'Research', 'Website', 'Mobile app', 'Price test', 'Help centre', 'Partner portal', 'Yearly report', 'Office move', 'Support tools', 'Onboarding', 'Billing', 'Data export', 'Access review', 'Style guide', 'Press kit', 'Customer survey', 'Roadmap', 'Team days', 'Security check', 'Translations', 'Archive'];
+  const state_projects = { 'long-names': long_projects, 'many-projects': many_projects, 'no-project': [] };
+
+  const narrow_screen = matchMedia('(max-width: 999px)');
+  const reduced_motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const state_sections = [...document.querySelectorAll('[data-state]')];
+  const shown_section = () => state_sections.find(section => !section.hidden);
+  const frame_of = section => section.querySelector('.side_frame');
+  const names = text => text.split(' ');
+
+  state_sections.forEach(section => {
+    const state = section.dataset.state, form = project_states.includes(state) ? 'projects' : 'sections';
+    section.innerHTML = document.getElementById('frame').innerHTML.replaceAll('__state__', state);
+    section.querySelectorAll('[data-form]').forEach(part => { if (part.dataset.form !== form) part.remove(); });
+    section.querySelectorAll('[data-only]').forEach(part => { if (!names(part.dataset.only).includes(state)) part.remove(); });
+    section.querySelectorAll('[data-skip]').forEach(part => { if (names(part.dataset.skip).includes(state)) part.remove(); });
+    if (state !== 'section-selected') section.querySelector('[data-first]').setAttribute('aria-current', 'page');
+    section.querySelectorAll('[data-space]').forEach(space => { space.textContent = state === 'long-names' ? 'North office of the design and research teams' : 'North office'; });
+    section.querySelectorAll('[data-projects]').forEach(list => {
+      const projects = state_projects[state] || sample_projects;
+      list.innerHTML = projects.map(name => `<a href="#${state}"><i data-icon="box"></i><span class="side_name">${name}</span></a>`).join('');
+      list.hidden = !projects.length;
+    });
+    set_width(frame_of(section), state_width[state] || first_width);
+    // The list of a rail state is closed on a narrow screen.
+    frame_of(section).classList.toggle('side_shut', rail_states.includes(state));
   });
-  // A click on a link moves the mark to that link at once. A section with child pages opens its own state.
+
+  function set_width(frame, width) {
+    frame.style.setProperty('--side', `${width}px`);
+    frame.querySelector('.side_line').setAttribute('aria-valuenow', width);
+  }
+  const width_of = frame => parseFloat(frame.style.getPropertyValue('--side'));
+
+  // Gives the frame its form for the width of the window: the list beside the page, the rail, or the list over the page.
+  function lay_frame(section) {
+    const state = section.dataset.state, frame = frame_of(section);
+    const over = narrow_screen.matches || state === 'narrow', rail = rail_states.includes(state) && !over;
+    const shut = over && frame.classList.contains('side_shut');
+    frame.classList.toggle('side_over', over);
+    frame.classList.toggle('side_folded', rail);
+    frame.querySelector('[data-fold]').hidden = over || rail;
+    frame.querySelector('[data-unfold]').hidden = !rail;
+    frame.querySelector('button[data-shut]').hidden = !over;
+    frame.querySelector('[data-unshut]').hidden = !over;
+    frame.querySelector('.side_line').hidden = over || rail;
+    frame.querySelector('.side_page').inert = over && !shut;
+    const line = frame.querySelector('.side_line');
+    line.setAttribute('aria-valuemin', least_width);
+    line.setAttribute('aria-valuemax', most_width);
+  }
+
+  let state_before = null;
+  let width_before = first_width;
+  function enter_state() {
+    const section = shown_section(), state = section.dataset.state, frame = frame_of(section);
+    lay_frame(section);
+    frame.classList.remove('side_move');
+    const over = frame.classList.contains('side_over'), rail = frame.classList.contains('side_folded');
+    const folds = state_before !== null && state_before !== 'narrow' && rail !== rail_states.includes(state_before);
+    if (!over && folds && !reduced_motion.matches) {
+      // The fold: the column starts at the width that it had, and goes to its new width.
+      const target = width_of(frame);
+      set_width(frame, width_before);
+      frame.getBoundingClientRect();
+      frame.classList.add('side_move');
+      set_width(frame, target);
+    }
+    if (state === 'hover-focus') {
+      // This state shows 3 marks in one picture: the focus outline on the fold button, the pale ground below the pointer on a link, and the line at the edge.
+      section.querySelectorAll('.side_links a')[1].classList.add('side_hover');
+      frame.querySelector('.side_line').classList.add('side_line_on');
+      (over ? frame.querySelector('button[data-shut]') : frame.querySelector('[data-fold]')).focus({ focusVisible: true });
+    } else if (state === 'rail-names' && rail) {
+      // The name shows beside the icon that has the focus.
+      const link = section.querySelectorAll('.side_links a')[1];
+      link.classList.add('side_hover');
+      link.focus({ focusVisible: true });
+    } else if (folds && !over) frame.querySelector(rail ? '[data-unfold]' : '[data-fold]').focus();
+    state_before = state;
+    width_before = width_of(frame);
+  }
+
+  // On a narrow screen the list opens and closes over the page.
+  function shut_list(frame, shut) {
+    if (!frame.classList.contains('side_over') || frame.classList.contains('side_shut') === shut) return;
+    frame.classList.toggle('side_shut', shut);
+    frame.querySelector('.side_page').inert = !shut;
+    frame.querySelector(shut ? '[data-unshut]' : 'button[data-shut]').focus();
+  }
+
   document.addEventListener('click', event => {
-    const link = event.target.closest('.side_links a:not([aria-expanded])');
+    const target = event.target, frame = target.closest('.side_frame');
+    if (!frame) return;
+    if (target.closest('[data-fold]')) location.hash = 'folded';
+    else if (target.closest('[data-unfold]')) location.hash = 'sections';
+    else if (target.closest('[data-shut]')) shut_list(frame, true);
+    else if (target.closest('[data-unshut]')) shut_list(frame, false);
+    const says = target.closest('[data-says]');
+    if (says) sketchToast(says.dataset.says);
+    // A click on a link moves the mark to that link at once. A section with child pages opens its own state.
+    const link = target.closest('.side_links a:not([aria-expanded])');
     if (!link) return;
-    link.closest('.side_list').querySelectorAll('[aria-current]').forEach(marked => marked.removeAttribute('aria-current'));
+    frame.querySelectorAll('[aria-current]').forEach(marked => marked.removeAttribute('aria-current'));
     link.setAttribute('aria-current', 'page');
   });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') shut_list(frame_of(shown_section()), true);
+    // The arrow keys move the line by 16 px, and by 48 px with Shift. Home and End give the smallest and the largest width. Enter gives the first width.
+    const line = event.target.closest('.side_line');
+    if (!line || !['ArrowLeft', 'ArrowRight', 'Home', 'End', 'Enter'].includes(event.key)) return;
+    const frame = line.closest('.side_frame'), step = event.shiftKey ? 48 : 16, now = width_of(frame);
+    drag_to(frame, { ArrowLeft: now - step, ArrowRight: now + step, Home: least_width, End: most_width, Enter: first_width }[event.key]);
+    event.preventDefault();
+  });
+
+  // The width follows the pointer, with no duration.
+  function drag_to(frame, width) {
+    frame.classList.remove('side_move');
+    set_width(frame, Math.round(Math.max(least_width, Math.min(width, most_width))));
+    width_before = width_of(frame);
+  }
+  let drag = null;
+  document.addEventListener('pointerdown', event => {
+    const line = event.target.closest('.side_line');
+    if (!line || event.button) return;
+    drag = { frame: line.closest('.side_frame'), from: width_of(line.closest('.side_frame')), x: event.clientX };
+    line.setPointerCapture(event.pointerId);
+  });
+  document.addEventListener('pointermove', event => { if (drag) drag_to(drag.frame, drag.from + event.clientX - drag.x); });
+  document.addEventListener('lostpointercapture', () => { drag = null; });
+  document.addEventListener('dblclick', event => {
+    const line = event.target.closest('.side_line');
+    if (line) drag_to(line.closest('.side_frame'), first_width);
+  });
+  narrow_screen.addEventListener('change', () => lay_frame(shown_section()));
+  addEventListener('hashchange', enter_state);
+
   initSketch();
+  enter_state();
 </script>
