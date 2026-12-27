@@ -4,14 +4,14 @@
   Row opens: no rows. The frame holds links to pages, and it holds no records.
   Related: navigation/side-list fills the side slot, and navigation/top-bar fills the top slot. communication/assistant can fill the panel slot. layouts/focus-page is the page of one task, which leaves this frame. settings/settings is the page that the frame opens for the settings.
   Variations: side-list-and-top-bar has a list beside the page and a bar above it. side-list has only the list. top-bar has only the bar, with the sections in it.
-  Slots: main is one region. side is navigation/side-list. top is navigation/top-bar. The 3 optional slots are panel, foot and tabs.
-  set_slots(names) turns each optional slot on or off. The address can also name the slots, such as ?slots=foot,tabs. With no such value, the 3 slots are on.
+  Slots: main is one region. side is navigation/side-list. top is navigation/top-bar. The 4 optional slots are page-tabs, panel, foot and tabs. The slot page-tabs is a tab bar of the open pages at the top of the page column. The slot tabs is the tab bar of a phone.
+  set_slots(names) turns each optional slot on or off. The address can also name the slots, such as ?slots=page-tabs,foot. With no such value, the 4 slots are on.
   A slot is a plain box with its name. In a state that goes across 2 slots, the sketch draws the real parts.
   The state side-list-frame-loading shows the frame at once, with pale blocks in the place of the page.
   Transition values, from transitions.json: the file has no record. The panel, the side list, the section and the loaded page change at once, 0 ms. estimated.
   No value in this file is a design-system token.
 -->
-<html lang="en" data-slots="panel foot tabs">
+<html lang="en" data-slots="page-tabs panel foot tabs">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>App frame</title>
@@ -20,24 +20,25 @@
 /* The frame is a row: the side list, the column of the page, and the panel. The column has the top bar, the page, the foot and the tab bar. */
   [data-sketch] .frame { display: flex; min-height: 100vh; }
 [data-sketch] .frame[hidden] { display: none; }
-[data-sketch] .frame_column { flex: 1; min-width: 0; display: grid; grid-template-rows: auto 1fr auto auto; container-type: inline-size; }
-[data-sketch] .frame_column > header { grid-row: 1; }
-[data-sketch] .frame_column > .sketch-main { grid-row: 2; }
-[data-sketch] .frame_foot { grid-row: 3; }
-[data-sketch] .frame_tabs { grid-row: 4; }
+[data-sketch] .frame_column { flex: 1; min-width: 0; display: grid; grid-template-rows: auto auto 1fr auto auto; container-type: inline-size; --frame-gutter: 16px; }
+[data-sketch] .frame_pages { grid-row: 1; }
+[data-sketch] .frame_column > header { grid-row: 2; }
+[data-sketch] .frame_column > .sketch-main { grid-row: 3; max-width: none; }
+[data-sketch] .frame_foot { grid-row: 4; }
+[data-sketch] .frame_tabs { grid-row: 5; }
+@media (min-width: 600px) { [data-sketch] .frame_column { --frame-gutter: 32px; } }
 [data-sketch] .frame .sketch-placeholder { padding: 8px; text-align: center; overflow-wrap: anywhere; }
 [data-sketch] .frame_main_box { min-height: 320px; }
-[data-sketch] [data-variation="top-bar"] .frame_column > .sketch-main { max-width: none; }
 /* frame-loading: the frame is whole, and pale blocks stand in the place of the title and the content of the page. */
   [data-sketch] .frame_loading { display: grid; justify-items: start; gap: 16px; }
 [data-sketch] .frame_loading_title { width: 220px; height: 28px; margin-bottom: 8px; }
 [data-sketch] .frame_loading_short { width: 60%; }
 [data-sketch] .frame_loading_block { height: 160px; margin: 8px 0; }
 /* side: a column of 248 px from 1000 px. Below 1000 px it is not on the page, and the state menu-open shows it over the page. It takes the full width of a phone. */
-  [data-sketch] .frame_side { display: none; flex: 0 0 248px; box-sizing: border-box; align-content: start; gap: 12px; padding: 8px 12px 16px; border-right: 1px solid var(--sketch-wash); background: color-mix(in srgb, var(--sketch-wash) 35%, var(--sketch-page)); }
-[data-sketch] .frame_side > .frame_side_box { min-height: calc(100vh - 24px); }
+  [data-sketch] .frame_side { display: none; flex: 0 0 248px; box-sizing: border-box; align-content: start; gap: 12px; padding: 0 12px 16px; border-right: 1px solid var(--sketch-wash); background: color-mix(in srgb, var(--sketch-wash) 35%, var(--sketch-page)); }
+[data-sketch] .frame_side > .frame_side_box { min-height: calc(100vh - 24px); margin-top: 8px; }
 [data-sketch] .frame_side .sketch-placeholder:not(.frame_side_box) { min-height: 44px; font-size: 13px; }
-[data-sketch] .frame_side_head { display: flex; align-items: center; gap: 8px; }
+[data-sketch] .frame_side_head { display: flex; align-items: center; gap: 8px; box-sizing: border-box; height: 61px; margin: 0 -12px; padding: 8px 12px; border-bottom: 1px solid var(--sketch-wash); }
 [data-sketch] .frame_side_head > .sketch-placeholder { flex: 1; min-width: 0; }
 [data-sketch] .frame_links { display: grid; gap: 2px; }
 [data-sketch] .frame_links a { position: relative; display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: var(--sketch-wobble); color: inherit; text-decoration: none; }
@@ -59,7 +60,7 @@
   }
 @media (min-width: 600px) and (max-width: 999px) { [data-sketch] [data-state$="-menu-open"] .frame_side { width: 360px; } }
 /* top: one line. The menu button shows below 1000 px. */
-  [data-sketch] .frame_top { display: flex; align-items: center; gap: 8px; padding: 8px 16px; }
+  [data-sketch] .frame_top { display: flex; align-items: center; gap: 8px; box-sizing: border-box; min-height: 61px; padding: 8px var(--frame-gutter); border-bottom: 1px solid var(--sketch-wash); }
 [data-sketch] .frame_top > .sketch-placeholder { flex: 1; min-width: 0; min-height: 44px; }
 [data-sketch] .frame_bar > .sketch-placeholder { flex: 1 1 160px; min-width: 0; min-height: 44px; }
 [data-sketch] .frame_sections { column-gap: 4px; }
@@ -68,19 +69,36 @@
 [data-sketch] .frame_sections a[aria-current] { font-weight: 600; }
 @media (max-width: 999px) { [data-sketch] .frame_sections a { justify-content: start; } }
 /* panel: a column of 320 px beside the page from 1000 px. Below 1000 px it lies over the page, and it takes the full width of a phone. */
-  [data-sketch] .frame_panel { display: none; box-sizing: border-box; grid-template-rows: auto 1fr; gap: 8px; padding: 8px 12px 16px; border-left: 1px solid var(--sketch-muted); background: var(--sketch-page); }
+  [data-sketch] .frame_panel { display: none; box-sizing: border-box; grid-template-rows: auto 1fr; gap: 12px; padding: 0 12px 16px; border-left: 1px solid var(--sketch-muted); background: var(--sketch-page); }
 [data-sketch] [data-state$="-panel-open"] .frame_panel { display: grid; position: fixed; z-index: 3; inset: 0 0 0 auto; width: 100%; }
-[data-sketch] .frame_panel_head { display: flex; align-items: center; min-height: 44px; }
+[data-sketch] .frame_panel_head { display: flex; align-items: center; box-sizing: border-box; height: 61px; margin: 0 -12px; padding: 8px 8px 8px 12px; border-bottom: 1px solid var(--sketch-wash); }
 @media (min-width: 600px) { [data-sketch] [data-state$="-panel-open"] .frame_panel { width: 360px; } }
 @media (min-width: 1000px) {
     [data-sketch] [data-state$="-panel-open"] .frame_panel { position: sticky; top: 0; flex: 0 0 320px; width: auto; height: 100vh; }
   }
+/* page-tabs: a tab bar at the top of the page column, for the open pages. The strip is the one of layouts/work-panel. It scrolls sideways and does not wrap, and the plus button stays in view. */
+  [data-sketch] .frame_pages { display: flex; align-items: center; gap: 4px; box-sizing: border-box; min-height: 61px; min-width: 0; padding: 8px 8px 8px 12px; border-bottom: 1px solid var(--sketch-wash); }
+[data-sketch] .frame_pages_box { padding: 8px var(--frame-gutter); }
+[data-sketch] .frame_pages_box > .sketch-placeholder { flex: 1; min-height: 44px; }
+[data-sketch] .frame_strip { position: relative; display: flex; flex: 1; gap: 4px; min-width: 0; overflow: auto hidden; scrollbar-width: none; mask-image: linear-gradient(to right, transparent, #000 var(--fade-start, 0px), #000 calc(100% - var(--fade-end, 0px)), transparent); }
+[data-sketch] .frame_tab { position: relative; display: flex; flex: 0 1 152px; min-width: 88px; max-width: 152px; border-radius: var(--sketch-wobble); }
+[data-sketch] .frame_tab[data-on] { flex-basis: auto; font-weight: 600; }
+[data-sketch] .frame_tab:is(:hover, [data-on]) { background: var(--sketch-wash); }
+[data-sketch] .frame_tab_name { display: flex; align-items: center; flex: 1; gap: 8px; min-width: 0; min-height: 44px; padding: 0 8px 0 12px; color: inherit; font: inherit; text-align: left; background: none; border: 0; border-radius: inherit; cursor: pointer; }
+[data-sketch] .frame_strip:not(.frame_sizing) > .frame_tab:is(:hover, :focus-within) > .frame_tab_name, [data-sketch] .frame_tab[data-on] > .frame_tab_name { padding-right: 32px; }
+[data-sketch] .frame_tab_name > .sketch-icon { flex: none; }
+[data-sketch] .frame_name { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+[data-sketch] .frame_tab_close { position: absolute; inset: 0 0 0 auto; display: grid; place-items: center; width: 32px; padding: 0; color: inherit; background: none; border: 0; border-radius: inherit; opacity: 0; cursor: pointer; }
+[data-sketch] .frame_tab:is(:hover, :focus-within, [data-on]) > .frame_tab_close { opacity: 1; }
+[data-sketch] .frame_tab_close .sketch-icon { width: 16px; height: 16px; }
 /* foot: a line at the foot of the window, such as a status. The sketch draws a plain box. */
-  [data-sketch] .frame_foot { padding: 24px 16px; }
+  [data-sketch] .frame_foot { padding: 24px var(--frame-gutter); }
 /* tabs: a tab bar at the bottom edge of a phone screen. The float button stands above it. */
   [data-sketch] .frame_tabs { position: sticky; bottom: 0; z-index: 1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 4px; background: var(--sketch-page); border-top: var(--sketch-stroke) solid var(--sketch-ink); }
-[data-sketch] .frame_tabs a { flex-direction: column; gap: 2px; padding: 4px; font-size: 12px; }
+[data-sketch] .frame_tabs a:not(.sketch-button) { flex-direction: column; gap: 2px; padding: 4px; font-size: 12px; }
+[data-sketch] .frame_tabs a .sketch-icon { width: 20px; height: 20px; }
 /* A slot that is off is not on the page. A button of the page opens the panel. */
+  html:not([data-slots~="page-tabs"]) [data-sketch] .frame_pages,
   html:not([data-slots~="panel"]) [data-sketch] :is(.frame_panel, .frame_open_panel),
   html:not([data-slots~="foot"]) [data-sketch] .frame_foot,
   html:not([data-slots~="tabs"]) [data-sketch] .frame_tabs { display: none; }
@@ -118,6 +136,18 @@
   </aside>
 
   <div class="frame_column">
+    <div class="frame_pages frame_pages_box" data-only="panel-closed panel-open">
+      <div class="sketch-placeholder">page-tabs: a tab bar of the open pages</div>
+    </div>
+    <div class="frame_pages" data-only="section-selected menu-open frame-loading">
+      <div class="frame_strip" role="tablist" aria-label="Open pages" data-pages>
+        <div class="frame_tab" role="presentation" data-in="side-list-and-top-bar side-list"><button class="frame_tab_name" type="button" role="tab" aria-selected="false" tabindex="-1" data-page="All customers"><i data-icon="user"></i><span class="frame_name">All customers</span></button><button class="frame_tab_close" type="button" aria-label="Close All customers" tabindex="-1" data-sketch-toast="The page closes (sample)"><i data-icon="close"></i></button></div>
+        <div class="frame_tab" role="presentation" data-in="top-bar"><button class="frame_tab_name" type="button" role="tab" aria-selected="false" tabindex="-1" data-page="Customers"><i data-icon="user"></i><span class="frame_name">Customers</span></button><button class="frame_tab_close" type="button" aria-label="Close Customers" tabindex="-1" data-sketch-toast="The page closes (sample)"><i data-icon="close"></i></button></div>
+        <div class="frame_tab" role="presentation"><button class="frame_tab_name" type="button" role="tab" aria-selected="false" tabindex="-1" data-page="Orders"><i data-icon="box"></i><span class="frame_name">Orders</span></button><button class="frame_tab_close" type="button" aria-label="Close Orders" tabindex="-1" data-sketch-toast="The page closes (sample)"><i data-icon="close"></i></button></div>
+        <div class="frame_tab" role="presentation"><button class="frame_tab_name" type="button" role="tab" aria-selected="false" tabindex="-1" data-page="Reports"><i data-icon="calendar"></i><span class="frame_name">Reports</span></button><button class="frame_tab_close" type="button" aria-label="Close Reports" tabindex="-1" data-sketch-toast="The page closes (sample)"><i data-icon="close"></i></button></div>
+      </div>
+      <button class="sketch-icon-button" type="button" aria-label="New page" data-sketch-toast="A new page opens (sample)"><i data-icon="plus"></i></button>
+    </div>
     <header class="frame_top" data-in="side-list-and-top-bar">
       <a class="sketch-icon-button sketch-until-desktop" href="#__v__-menu-open" aria-label="Open the side list" data-first="section-selected"><i data-icon="menu"></i></a>
       <div class="sketch-placeholder">top: navigation/top-bar</div>
@@ -172,7 +202,7 @@
   </aside>
 </template>
 <script>
-const slot_names = ['panel', 'foot', 'tabs'];
+const slot_names = ['page-tabs', 'panel', 'foot', 'tabs'];
 </script>
 <script>
 function set_slots(names) {
@@ -199,12 +229,55 @@ frames.forEach(frame => {
   });
 </script>
 <script>
+const strips = () => [...document.querySelectorAll('.frame_strip')].filter(strip => strip.getClientRects().length);
+function fade_strip(strip) {
+    strip.style.setProperty('--fade-start', strip.scrollLeft > 0 ? '24px' : '0px');
+    strip.style.setProperty('--fade-end', strip.scrollLeft + strip.clientWidth < strip.scrollWidth - 1 ? '24px' : '0px');
+  }
+function lay_strip(strip) {
+    // A tab keeps the width of a name that fits. A tab with a longer name gets narrower before the strip scrolls.
+    strip.classList.add('frame_sizing');
+    strip.querySelectorAll('.frame_tab').forEach(tab => {
+      const name = tab.querySelector('.frame_name'), words = document.createRange();
+      words.selectNodeContents(name);
+      tab.style.minWidth = '';
+      const limits = getComputedStyle(tab), fit_width = Math.ceil(tab.offsetWidth - name.clientWidth + words.getBoundingClientRect().width);
+      if (fit_width <= parseFloat(limits.maxWidth)) tab.style.minWidth = `${Math.max(fit_width, parseFloat(limits.minWidth))}px`;
+    });
+    strip.classList.remove('frame_sizing');
+    // The open tab stays in view in a strip that scrolls.
+    const mark = strip.querySelector('[data-on]');
+    if (mark) strip.scrollLeft = Math.max(0, mark.offsetLeft + mark.offsetWidth - strip.clientWidth);
+    fade_strip(strip);
+  }
+const lay_strips = () => strips().forEach(lay_strip);
+</script>
+<script>
+document.addEventListener('scroll', event => { if (event.target.matches?.('.frame_strip')) fade_strip(event.target); }, true);
+  addEventListener('resize', lay_strips);
+  addEventListener('hashchange', () => requestAnimationFrame(() => requestAnimationFrame(lay_strips)));
+  document.fonts.ready.then(() => requestAnimationFrame(lay_strips));
+</script>
+<script>
 function show_page(variation, page) {
     frames.filter(frame => frame.dataset.variation === variation).forEach(frame => {
+      // A page that has no tab opens in the open tab.
+      const open_tab = frame.querySelector('.frame_tab[data-on]') || frame.querySelector('.frame_tab');
+      if (open_tab && !frame.querySelector(`.frame_tab [data-page="${CSS.escape(page)}"]`)) {
+        open_tab.querySelector('[role="tab"]').dataset.page = page;
+        open_tab.querySelector('.frame_name').textContent = page;
+        open_tab.querySelector('.frame_tab_close').setAttribute('aria-label', `Close ${page}`);
+      }
       frame.querySelectorAll('[data-page]').forEach(link => {
-        // A tab also has the mark when a child page of its section is open.
-        if (link.dataset.page === page || (link.dataset.also || '').split(',').includes(page)) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
+        // A tab of the bottom bar also has the mark when a child page of its section is open.
+        const here = link.dataset.page === page || (link.dataset.also || '').split(',').includes(page);
+        if (link.matches('[role="tab"]')) {
+          link.setAttribute('aria-selected', String(here));
+          link.tabIndex = here ? 0 : -1;
+          link.closest('.frame_tab').toggleAttribute('data-on', here);
+        } else if (here) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
       });
+      lay_strips();
       const title = frame.querySelector('[data-title]');
       if (title) title.textContent = page;
     });
