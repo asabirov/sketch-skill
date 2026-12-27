@@ -60,11 +60,11 @@
   [data-sketch] .side_folded .side_list { padding-inline: 8px; border-right: 0; }
   [data-sketch] .side_folded .side_top { flex-direction: column-reverse; }
   [data-sketch] .side_folded .side_top > :first-child { flex: none; align-self: stretch; }
-  [data-sketch] .side_folded .side_scroll { overflow: visible; }
+  [data-sketch] .side_folded .side_scroll { overflow: hidden auto; }
   [data-sketch] .side_folded .side_links a { justify-content: center; padding: 0; }
   [data-sketch] .side_folded :is(.side_count, .side_chevron) { display: none; }
-  [data-sketch] .side_folded .side_name { position: absolute; top: 50%; left: calc(100% + 12px); z-index: 3; flex: none; padding: 6px 12px; translate: 0 -50%; color: var(--sketch-page); font-size: 13px; font-weight: 400; background: var(--sketch-ink); border-radius: var(--sketch-wobble); opacity: 0; pointer-events: none; }
-  [data-sketch] .side_folded :is(a, .sketch-placeholder):is(:hover, :focus-visible, .side_hover) > .side_name { opacity: 1; }
+  [data-sketch] .side_folded .side_name { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  [data-sketch] .side_tip { position: absolute; z-index: 4; padding: 6px 12px; translate: 0 -50%; color: var(--sketch-page); font-size: 13px; font-weight: 400; white-space: nowrap; background: var(--sketch-ink); border-radius: var(--sketch-wobble); pointer-events: none; }
   /* The narrow form: the list lies over the page from the left edge. The page behind it is dim. */
   [data-sketch] .side_over { grid-template-columns: minmax(0, 1fr); }
   [data-sketch] .side_over .side_list { position: absolute; inset: 0 auto 0 0; z-index: 2; width: min(280px, calc(100% - 56px)); background: var(--sketch-page); border-right: var(--sketch-stroke) solid var(--sketch-ink); }
@@ -136,6 +136,7 @@
     </aside>
     <div class="side_line" role="separator" aria-orientation="vertical" aria-label="Width of the list" tabindex="0"><span class="side_line_mark"></span></div>
     <div class="sketch-scrim side_scrim" data-shut></div>
+    <div class="side_tip" hidden></div>
     <main class="side_page">
       <button class="sketch-icon-button" type="button" aria-label="Open the list" data-unshut><i data-icon="menu"></i></button>
       <div class="sketch-placeholder">The page</div>
@@ -220,6 +221,7 @@
       const link = section.querySelectorAll('.side_links a')[1];
       link.classList.add('side_hover');
       link.focus({ focusVisible: true });
+      show_tip(link);
     } else if ((state === 'section-selected' && state_before === 'sections') || (state === 'sections' && state_before === 'section-selected')) {
       frame.querySelector('[aria-expanded]')?.focus();
     }
@@ -251,6 +253,32 @@
     }
     frame.querySelector(folded ? '[data-unfold]' : '[data-fold]').focus();
   }
+
+  const tip_anchor = target => target.closest('.side_links a, .side_space, .sketch-placeholder');
+  function show_tip(anchor) {
+    const frame = anchor?.closest('.side_frame');
+    if (!frame || !frame.classList.contains('side_folded')) return;
+    const name = anchor.querySelector('.side_name')?.textContent.trim();
+    if (!name) return;
+    const tip = frame.querySelector('.side_tip');
+    tip.textContent = name;
+    const link_box = anchor.getBoundingClientRect(), frame_box = frame.getBoundingClientRect();
+    tip.style.left = `${link_box.right - frame_box.left + 12}px`;
+    tip.style.top = `${link_box.top - frame_box.top + link_box.height / 2}px`;
+    tip.hidden = false;
+  }
+  function hide_tip(frame) {
+    const tip = frame?.querySelector('.side_tip');
+    if (tip) tip.hidden = true;
+  }
+  document.addEventListener('focusin', event => {
+    const anchor = tip_anchor(event.target);
+    if (anchor?.matches(':focus-visible')) show_tip(anchor);
+  });
+  document.addEventListener('focusout', event => hide_tip(event.target.closest('.side_frame')));
+  document.addEventListener('pointerover', event => show_tip(tip_anchor(event.target)));
+  document.addEventListener('pointerout', event => hide_tip(event.target.closest('.side_frame')));
+  document.addEventListener('scroll', event => hide_tip(event.target.closest?.('.side_frame')), true);
 
   document.addEventListener('click', event => {
     const target = event.target, frame = target.closest('.side_frame');
