@@ -3,6 +3,7 @@
 Captured: 2026-12-25, recorded by an agent
 Best for: a record with a few actions that a person uses less often, where one button holds them in a menu next to the record.
 Platforms: all
+Layer: part
 Row opens: no rows. A row of the menu starts its action, and the menu closes.
 Patterns: data/filter-bar; data/filterable-list; data/list-with-pane
 Related: `navigation/action-row` shows actions as a row of buttons on an overview page. `navigation/account-menu` is the menu of the person's account. `navigation/bottom-sheet` is the sheet that holds the rows on a phone. `navigation/command-palette` runs each command of a tool by its name.
