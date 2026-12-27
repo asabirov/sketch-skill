@@ -39,7 +39,7 @@ The sketch draws a slot as a plain box with its name. In a state that goes acros
 
 - `panel-closed` to `panel-open` of each variation, and back. Trigger: the button of the page, or the close button of the panel. Moves: the panel shows at once, and the page gets narrower at once. The focus goes to the close button, and back to the button of the page. 0 ms, none. estimated. A motion for it needs a round of its own.
 - `section-selected` of each variation. Trigger: a click on a link of the side list, of the top bar or of the tab bar. Moves: the mark and the title of the page change at once. 0 ms, none. estimated.
-- `side-list-frame-loading` to `side-list-section-selected`. Trigger: the content of the page comes. Moves: the title and the page take the place of the pale blocks at once. 0 ms, none. estimated.
+- `side-list-frame-loading` to `side-list-section-selected`. Trigger: a click on a link of the side list, which brings the content of the page. Moves: the title and the page take the place of the pale blocks at once. 0 ms, none. estimated.
 - `section-selected` to `menu-open` of each variation, and back. Trigger: the menu button, the close button, or a click on a link of the open list. Moves: the side list shows at once. 0 ms, none. estimated.
 
 ## Hard cases
