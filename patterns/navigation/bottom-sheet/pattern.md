@@ -16,13 +16,13 @@ Related: `navigation/bottom-sheet` opens at half of the screen height and can be
 
 ## Transitions
 
-- `closed` to `open`. Trigger: tap on the avatar. Moves: the sheet rises from below the screen, with the animation `directory-enter`. 520 ms, linear(0 0%, 0.009 1.05%, 0.035 2.1%, 0.141 4.4%, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017 18.6%, 1.077 20.5%, 1.121 22.4%, 1.149 24.3%, 1.159 25.7%, 1.163 27.1%, 1.161 28.5%, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991 47.05%, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1 100%). measured.
-- `closed` to `open`. Trigger: the same tap. Moves: the scrim shows, with the animation `scrim-enter`. 120 ms, cubic-bezier(0.23, 1, 0.32, 1). measured.
-- `closed` to `open`, from 600 px. Trigger: a click on the avatar at the foot of the rail. Moves: the menu shows (opacity). 120 ms, cubic-bezier(0.23, 1, 0.32, 1). estimated. The duration and the curve are the values of the scrim.
-- `open` to `closed`. Trigger: tap on Close, a press outside the sheet, or Escape. Moves: the sheet leaves at once, and the scrim fades out with the animation `scrim-exit`. 120 ms, cubic-bezier(0.23, 1, 0.32, 1). measured. From 600 px the menu goes at once.
+- `closed` to `open`. Trigger: tap on the avatar. Moves: the sheet shows, on the open motion. 120 ms, cubic-bezier(0.23, 1, 0.32, 1). estimated.
+- `closed` to `open`. Trigger: the same tap. Moves: the scrim shows, on the open motion. 120 ms, cubic-bezier(0.23, 1, 0.32, 1). measured.
+- `closed` to `open`, from 600 px. Trigger: a click on the avatar at the foot of the rail. Moves: the menu shows, on the open motion. 120 ms, cubic-bezier(0.23, 1, 0.32, 1). estimated.
+- `open` to `closed`. Trigger: tap on Close, a press outside the sheet, or Escape. Moves: the sheet leaves at once, and the scrim fades out, on the close motion. 100 ms, cubic-bezier(0.4, 0, 1, 1). estimated. From 600 px the menu goes at once.
 - `open` to `dragging`. Trigger: a drag down on the head of the sheet. Moves: the sheet, by the distance of the finger. This move has no duration.
-- `dragging` to `open`. Trigger: a release before one third of the sheet height. Moves: the `transform` of the sheet, back to the open position. 520 ms, the same `linear()` spring. measured.
-- `dragging` to `closed`. Trigger: a release after one third of the sheet height. A flick also closes the sheet, if it is longer than 24 px and faster than 0.5 px in a millisecond. Moves: the `transform` of the sheet, to below the screen. 520 ms, the same `linear()` spring. Then the scrim fades out in 120 ms. measured.
+- `dragging` to `open`. Trigger: a release before one third of the sheet height. Moves: the `transform` of the sheet, back to the open position, on the move-in motion. 500 ms, cubic-bezier(0.2, 0, 0, 1). estimated.
+- `dragging` to `closed`. Trigger: a release after one third of the sheet height. A flick also closes the sheet, if it is longer than 24 px and faster than 0.5 px in a millisecond. Moves: the `transform` of the sheet, to below the screen, on the move-out motion. 500 ms, cubic-bezier(0.2, 0, 0, 1). Then the scrim fades out in 100 ms. estimated.
 
 ## Hard cases
 
@@ -39,7 +39,7 @@ Related: `navigation/bottom-sheet` opens at half of the screen height and can be
 - The sheet is a holder. Put a menu, a list or a form in it. `pickers/record-picker` and `agents/new-agent` use it.
 - Keep the three ways to close: the Close button, the press outside and the drag. Each one fits a different grip of the phone.
 - Keep the drag under the finger with no delay. The person can then stop and let the sheet go back.
-- The spring moves the sheet 16% past its end position and then back. Keep one such curve for the sheet and for each screen change.
+- The sheet and the scrim move on the kit motions that the Transitions section names. Keep them, and no local curve.
 - In round r10 the owner asked for a menu in the sheet, and for the form of a tablet and a large screen. So the sample content is the menu of an account, and the avatar of the person opens it. The rows, the count and the names are sample content. The rail and its buttons are not part of this pattern. `layouts/app-frame` draws the frame of an app.
 - A bottom sheet is for a thumb. On a wide screen the pointer is near the rail, so the menu opens there and covers only a small part of the screen. Thus it needs no scrim.
 - The content of the sheet is not part of this pattern. The sketch draws a menu as example content, and the screen behind as a plain box. The owner asked in round `rev_0461b7890abe` that the sheet open on the whole screen and show example content.
@@ -63,11 +63,11 @@ Related: `navigation/bottom-sheet` blurs the screen behind it, and its closed sh
 
 #### Transitions
 
-- `peek-closed` to `peek-open`. Trigger: tap on the handle and the title of the small sheet. Moves: the sheet rises from below the screen, with the animation `directory-enter`. 520 ms, linear(0 0%, 0.009 1.05%, 0.035 2.1%, 0.141 4.4%, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017 18.6%, 1.077 20.5%, 1.121 22.4%, 1.149 24.3%, 1.159 25.7%, 1.163 27.1%, 1.161 28.5%, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991 47.05%, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1 100%). measured.
+- `peek-closed` to `peek-open`. Trigger: tap on the handle and the title of the small sheet. Moves: the sheet shows, on the open motion. 120 ms, cubic-bezier(0.23, 1, 0.32, 1). estimated.
 - `peek-open` to `peek-closed`. Trigger: tap on the button that makes the sheet small, or Escape. Moves: the sheet becomes small at once. This move has no duration.
 - `peek-open` to `peek-dragging`. Trigger: a drag down on the head of the sheet. Moves: the sheet, by the distance of the finger. This move has no duration.
-- `peek-dragging` to `peek-open`. Trigger: a release before one third of the sheet height. Moves: the `transform` of the sheet, back to the open position. 520 ms, the same `linear()` spring. measured.
-- `peek-dragging` to `peek-closed`. Trigger: a release after one third of the sheet height. A flick also closes the sheet, if it is longer than 24 px and faster than 0.5 px in a millisecond. Moves: the `transform` of the sheet, to below the screen. 520 ms, the same `linear()` spring. measured.
+- `peek-dragging` to `peek-open`. Trigger: a release before one third of the sheet height. Moves: the `transform` of the sheet, back to the open position, on the move-in motion. 500 ms, cubic-bezier(0.2, 0, 0, 1). estimated.
+- `peek-dragging` to `peek-closed`. Trigger: a release after one third of the sheet height. A flick also closes the sheet, if it is longer than 24 px and faster than 0.5 px in a millisecond. Moves: the `transform` of the sheet, to below the screen, on the move-out motion. 500 ms, cubic-bezier(0.2, 0, 0, 1). estimated.
 
 #### Hard Cases
 
@@ -83,7 +83,7 @@ Related: `navigation/bottom-sheet` blurs the screen behind it, and its closed sh
 - The small sheet tells the person that more content is below. Keep its handle and its title in view.
 - No scrim shows, because the person uses the screen and the sheet together.
 - Keep the drag under the finger with no delay. The person can then stop and let the sheet go back.
-- The spring moves the sheet 16% past its end position and then back. Keep one such curve for the sheet and for each screen change.
+- The sheet moves on the kit motions that the Transitions section names. Keep them, and no local curve.
 - The content of the sheet and the screen behind are not part of this pattern. The sketch draws each as a plain box.
 - The designer drew this pattern from `navigation/bottom-sheet`.
 
@@ -104,14 +104,14 @@ Related: `navigation/bottom-sheet` has one height. `navigation/bottom-sheet` has
 
 #### Transitions
 
-- `two-heights-closed` to `two-heights-open`. Trigger: tap on the People button. Moves: the sheet rises from below the screen to half of the screen height, with the animation `directory-enter`. 520 ms, linear(0 0%, 0.009 1.05%, 0.035 2.1%, 0.141 4.4%, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017 18.6%, 1.077 20.5%, 1.121 22.4%, 1.149 24.3%, 1.159 25.7%, 1.163 27.1%, 1.161 28.5%, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991 47.05%, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1 100%). measured.
-- `two-heights-closed` to `two-heights-open`. Trigger: the same tap. Moves: the scrim shows, with the animation `scrim-enter`. 120 ms, cubic-bezier(0.23, 1, 0.32, 1). measured.
-- `two-heights-open` to `two-heights-closed`. Trigger: tap on Close, a press outside the sheet, or Escape. Moves: the sheet leaves at once, and the scrim fades out with the animation `scrim-exit`. 120 ms, cubic-bezier(0.23, 1, 0.32, 1). measured.
+- `two-heights-closed` to `two-heights-open`. Trigger: tap on the People button. Moves: the sheet shows, on the open motion. 120 ms, cubic-bezier(0.23, 1, 0.32, 1). estimated.
+- `two-heights-closed` to `two-heights-open`. Trigger: the same tap. Moves: the scrim shows, on the open motion. 120 ms, cubic-bezier(0.23, 1, 0.32, 1). measured.
+- `two-heights-open` to `two-heights-closed`. Trigger: tap on Close, a press outside the sheet, or Escape. Moves: the sheet leaves at once, and the scrim fades out, on the close motion. 100 ms, cubic-bezier(0.4, 0, 1, 1). estimated.
 - `two-heights-open` to `two-heights-dragging`. Trigger: a drag down on the head of the sheet. Moves: the sheet, by the distance of the finger. This move has no duration.
-- `two-heights-dragging` to `two-heights-open`. Trigger: a release before one third of the sheet height. Moves: the `transform` of the sheet, back to the open position. 520 ms, the same `linear()` spring. measured.
-- `two-heights-dragging` to `two-heights-closed`. Trigger: a release after one third of the sheet height. A flick also closes the sheet, if it is longer than 24 px and faster than 0.5 px in a millisecond. Moves: the `transform` of the sheet, to below the screen. 520 ms, the same `linear()` spring. Then the scrim fades out in 120 ms. measured.
-- `two-heights-open` at half height to `two-heights-open` at the tall height. Trigger: tap on the height button, or a drag up of more than 24 px on the head. Moves: the `height` of the sheet. 520 ms, the same `linear()` spring. estimated.
-- `two-heights-open` at the tall height to `two-heights-open` at half height. Trigger: tap on the height button. Moves: the `height` of the sheet. 520 ms, the same `linear()` spring. estimated.
+- `two-heights-dragging` to `two-heights-open`. Trigger: a release before one third of the sheet height. Moves: the `transform` of the sheet, back to the open position, on the move-in motion. 500 ms, cubic-bezier(0.2, 0, 0, 1). estimated.
+- `two-heights-dragging` to `two-heights-closed`. Trigger: a release after one third of the sheet height. A flick also closes the sheet, if it is longer than 24 px and faster than 0.5 px in a millisecond. Moves: the `transform` of the sheet, to below the screen, on the move-out motion. 500 ms, cubic-bezier(0.2, 0, 0, 1). Then the scrim fades out in 100 ms. estimated.
+- `two-heights-open` at half height to `two-heights-open` at the tall height. Trigger: tap on the height button, or a drag up of more than 24 px on the head. Moves: the `height` of the sheet, on the layout motion. 300 ms, cubic-bezier(0, 0, 0.2, 1). estimated.
+- `two-heights-open` at the tall height to `two-heights-open` at half height. Trigger: tap on the height button. Moves: the `height` of the sheet, on the layout motion. 300 ms, cubic-bezier(0, 0, 0.2, 1). estimated.
 
 #### Hard Cases
 
@@ -128,7 +128,7 @@ Related: `navigation/bottom-sheet` has one height. `navigation/bottom-sheet` has
 - The half height keeps the screen behind in view. The tall height shows more of the list.
 - Keep the three ways to close: the Close button, the press outside and the drag. Each one fits a different grip of the phone.
 - Keep the drag under the finger with no delay. The person can then stop and let the sheet go back.
-- The spring moves the sheet 16% past its end position and then back. Keep one such curve for the sheet and for each screen change.
+- The sheet and the scrim move on the kit motions that the Transitions section names. Keep them, and no local curve.
 - The content of the sheet and the screen behind are not part of this pattern. The sketch draws each as a plain box.
 - The designer drew this pattern from `navigation/bottom-sheet`.
 
@@ -161,13 +161,13 @@ The 5 states below are the same sheet with the search field below the title. Use
 
 #### Transitions
 
-- `browse-closed` to `browse-catalogue`. Trigger: tap on the button of the screen. Moves: the sheet rises from below the screen, with the animation `directory-enter`. 520 ms, linear(0 0%, 0.009 1.05%, 0.035 2.1%, 0.141 4.4%, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017 18.6%, 1.077 20.5%, 1.121 22.4%, 1.149 24.3%, 1.159 25.7%, 1.163 27.1%, 1.161 28.5%, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991 47.05%, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1 100%). measured.
-- `browse-closed` to `browse-catalogue`. Trigger: the same tap. Moves: the scrim shows, with the animation `scrim-enter`. 120 ms, cubic-bezier(0.23, 1, 0.32, 1). measured.
-- `browse-catalogue` to `browse-filtered`. Trigger: tap on a chip. Moves: while the finger is down, the chip shrinks to `scale(0.96)` and its `background-color` changes. 120 ms, cubic-bezier(0.23, 1, 0.32, 1). measured. The rows change at once.
+- `browse-closed` to `browse-catalogue`. Trigger: tap on the button of the screen. Moves: the sheet shows, on the open motion. 120 ms, cubic-bezier(0.23, 1, 0.32, 1). estimated.
+- `browse-closed` to `browse-catalogue`. Trigger: the same tap. Moves: the scrim shows, on the open motion. 120 ms, cubic-bezier(0.23, 1, 0.32, 1). measured.
+- `browse-catalogue` to `browse-filtered`. Trigger: tap on a chip. Moves: while the finger is down, the chip shrinks to `scale(0.96)` and its `background-color` changes, on the push motion. 120 ms, cubic-bezier(0.23, 1, 0.32, 1). measured. The rows change at once.
 - `browse-catalogue` to `browse-search`, and `browse-search` to `browse-no-match`. Trigger: a key. Moves: the rows change at once. This move has no duration.
 - `browse-no-match` to `browse-catalogue`. Trigger: tap on Clear filters. Moves: the rows show at once. The button has the same 120 ms press as a chip.
-- An open sheet to `browse-closed`. Trigger: tap on Close, a press outside the sheet, Escape, or the action of a row. Moves: the sheet leaves at once, and the scrim fades out with the animation `scrim-exit`. 120 ms, cubic-bezier(0.23, 1, 0.32, 1). measured.
-- An open sheet to `browse-closed`. Trigger: the release of a drag down on the head, after one third of the sheet height. Moves: the `transform` of the sheet, to below the screen. 520 ms, the same `linear()` spring. measured.
+- An open sheet to `browse-closed`. Trigger: tap on Close, a press outside the sheet, Escape, or the action of a row. Moves: the sheet leaves at once, and the scrim fades out, on the close motion. 100 ms, cubic-bezier(0.4, 0, 1, 1). estimated.
+- An open sheet to `browse-closed`. Trigger: the release of a drag down on the head, after one third of the sheet height. Moves: the `transform` of the sheet, to below the screen, on the move-out motion. 500 ms, cubic-bezier(0.2, 0, 0, 1). estimated.
 - The 5 states with the search field below the title have the same transitions, with the same values. Their records in `transitions.json` have the labels `browse-search-first-catalogue`, `browse-search-first-filtered` and `browse-search-first-closed`.
 
 #### Hard Cases
@@ -215,11 +215,11 @@ Related: `navigation/bottom-sheet` is one sheet with one level. `navigation/acti
 
 #### Transitions
 
-- `stack-closed` to `stack-one`. Trigger: tap on the Settings button. Moves: the sheet rises from below the screen, translate 240 ms, cubic-bezier(0.22, 1, 0.36, 1). estimated. The scrim shows, opacity 140 ms, cubic-bezier(0.22, 1, 0.36, 1). estimated.
-- `stack-one` to `stack-two`, and `stack-two` to `stack-three`. Trigger: tap on the control that opens the next level. Moves: the new sheet rises, translate 240 ms. At the same time each sheet below it becomes 5% smaller and moves up to show its edge, scale 240 ms. The same curve. estimated.
-- A step back: `stack-three` to `stack-two`, and `stack-two` to `stack-one`. Trigger: tap on the back button, Escape, a press outside the sheets, Apply or Remove, or Save. Moves: the top sheet falls below the screen, translate 240 ms. The sheets below it come forward, scale 240 ms. The same curve. estimated.
-- Each open state to `stack-closed`. Trigger: tap on Close all, or on Close in the first sheet. Moves: each sheet falls, translate 240 ms. The scrim goes, opacity 140 ms. estimated.
-- A row in each sheet. Trigger: the pointer on the row. Moves: the ground of the row, background-color 140 ms, cubic-bezier(0.22, 1, 0.36, 1). measured.
+- `stack-closed` to `stack-one`. Trigger: tap on the Settings button. Moves: the sheet settles, on the layout motion, translate. The scrim shows, on the open motion, opacity. estimated.
+- `stack-one` to `stack-two`, and `stack-two` to `stack-three`. Trigger: tap on the control that opens the next level. Moves: the new sheet settles on the layout motion, translate. At the same time each sheet below it becomes 5% smaller and moves up to show its edge, on the same motion, scale. estimated.
+- A step back: `stack-three` to `stack-two`, and `stack-two` to `stack-one`. Trigger: tap on the back button, Escape, a press outside the sheets, Apply or Remove, or Save. Moves: the top sheet falls on the layout motion, translate. The sheets below it come forward on the same motion, scale. estimated.
+- Each open state to `stack-closed`. Trigger: tap on Close all, or on Close in the first sheet. Moves: each sheet falls on the layout motion, translate. The scrim goes on the close motion, opacity. estimated.
+- A row in each sheet. Trigger: the pointer on the row. Moves: the ground of the row, on the control motion, background-color. estimated.
 - Drag: the top sheet follows the finger down, with no duration. A drag up moves the sheet less than the finger. A release after 35% of the sheet height, or faster than 450 px in a second, closes the top sheet only. The sketch does not draw the drag.
 - Reduced motion: each sheet shows and closes at once.
 

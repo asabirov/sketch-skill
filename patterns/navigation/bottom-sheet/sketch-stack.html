@@ -4,12 +4,12 @@
   Row opens: the next level, in a new sheet above the open one.
   Related: navigation/bottom-sheet is one sheet. navigation/action-menu puts a short menu in a sheet on a phone.
   Each level is one sheet. A new sheet rises above the open one, and the open one moves back and shows only its top edge. From 600 px each level is a dialog in the centre.
-  Transition values, from transitions.json. Each value is estimated, unless the line says measured.
-  - stack-one: the sheet rises, translate 240 ms, cubic-bezier(0.22, 1, 0.36, 1). The scrim shows, opacity 140 ms, cubic-bezier(0.22, 1, 0.36, 1).
-  - stack-two and stack-three: the new sheet rises, translate 240 ms. The sheets below it move back, scale 240 ms. The same curve.
-  - A step back: the top sheet falls, translate 240 ms. The sheets below it come forward, scale 240 ms. The same curve.
-  - stack-closed: each sheet falls, translate 240 ms. The scrim goes, opacity 140 ms.
-  - stack-hover-focus: the ground of a row changes below the pointer, background-color 140 ms, cubic-bezier(0.22, 1, 0.36, 1). Measured.
+  Transition values, from transitions.json. Each value uses a named motion of the kit and its kit timing.
+  - stack-one: the sheet settles on the layout motion, translate. The scrim shows on the open motion, opacity.
+  - stack-two and stack-three: the new sheet settles on the layout motion, translate. The sheets below it move back on the same motion, scale.
+  - A step back: the top sheet falls on the layout motion, translate. The sheets below it come forward on the same motion, scale.
+  - stack-closed: each sheet falls on the layout motion, translate. The scrim goes on the close motion, opacity.
+  - stack-hover-focus: the ground of a row changes below the pointer on the control motion, background-color.
   No value in this file is a design-system token.
 -->
 <html lang="en">
@@ -58,9 +58,10 @@
     [data-sketch] .stk_foot > * { flex: none; }
   }
   @media (prefers-reduced-motion: no-preference) {
-    [data-sketch] .stk_row { transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1); }
-    [data-sketch] .stk_move .stk_sheet { transition: translate 240ms cubic-bezier(0.22, 1, 0.36, 1), scale 240ms cubic-bezier(0.22, 1, 0.36, 1), top 240ms cubic-bezier(0.22, 1, 0.36, 1), height 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms cubic-bezier(0.22, 1, 0.36, 1); }
-    [data-sketch] .stk_move .stk_scrim { transition: opacity 140ms cubic-bezier(0.22, 1, 0.36, 1); }
+    [data-sketch] .stk_row { transition: background-color var(--sketch-motion-control-duration) var(--sketch-motion-control-easing); }
+    [data-sketch] .stk_move .stk_sheet { transition: translate var(--sketch-motion-layout-duration) var(--sketch-motion-layout-easing), scale var(--sketch-motion-layout-duration) var(--sketch-motion-layout-easing), top var(--sketch-motion-layout-duration) var(--sketch-motion-layout-easing), height var(--sketch-motion-layout-duration) var(--sketch-motion-layout-easing), opacity var(--sketch-motion-open-duration) var(--sketch-motion-open-easing); }
+    [data-sketch] .stk_move .stk_scrim { transition: opacity var(--sketch-motion-open-duration) var(--sketch-motion-open-easing); }
+    [data-sketch] .stk_move.stk_leaving .stk_scrim { transition: opacity var(--sketch-motion-close-duration) var(--sketch-motion-close-easing); }
   }
 </style>
 <body data-sketch>
@@ -117,7 +118,7 @@
   const long_title = 'Edit the profile of Emma Collins in the North office workspace';
   const sample_switches = ['Mentions', 'Weekly summary'];
   const many_switches = ['Mentions', 'Weekly summary', 'Comments on my tasks', 'New members', 'Due dates', 'Files added', 'Invoices', 'Releases', 'Reviews', 'Sign-in from a new device', 'Product news', 'Surveys', 'Tips'];
-  const move_ms = 240;
+  const move_ms = 300;
 
   const reduced_motion = matchMedia('(prefers-reduced-motion: reduce)');
   const wide_screen = matchMedia('(min-width: 600px)');
@@ -176,7 +177,7 @@
     section.querySelector('main').inert = Boolean(layer);
     if (!layer) return [];
     const sheets = [...layer.querySelectorAll('.stk_sheet')];
-    layer.classList.remove('stk_move');
+    layer.classList.remove('stk_move', 'stk_leaving');
     layer.querySelector('.stk_scrim').classList.remove('stk_clear');
     sheets.forEach(sheet => {
       sheet.classList.remove('stk_below', 'stk_lower');
@@ -227,7 +228,7 @@
     const go = () => { delete layer.dataset.leaves; skip_motion = true; location.hash = state_of_depth[depth]; };
     if (reduced_motion.matches) { go(); return; }
     layer.dataset.leaves = '';
-    layer.classList.add('stk_move');
+    layer.classList.add('stk_move', 'stk_leaving');
     sheets.slice(depth).forEach(sheet => sheet.classList.add('stk_below'));
     if (depth) stack_places(sheets, depth).forEach((place, at) => put_sheet(sheets[at], place));
     else layer.querySelector('.stk_scrim').classList.add('stk_clear');
@@ -248,8 +249,21 @@
     const save = event.target.closest('.stk_sheet')?.querySelector('[data-save]');
     if (save) check_save(save);
   });
-  // Escape closes only the top sheet.
-  document.addEventListener('keydown', event => { if (event.key === 'Escape') leave(false); });
+  // Escape closes only the top sheet, and Tab stays inside it.
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') { leave(false); return; }
+    if (event.key !== 'Tab') return;
+    const layer = shown_section().querySelector('.stk_layer');
+    const sheet = layer && layer.querySelector('.stk_sheet:not([inert])');
+    if (!sheet) return;
+    const controls = [...sheet.querySelectorAll('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])')].filter(control => !control.disabled && control.checkVisibility());
+    if (!controls.length) return;
+    const first = controls[0];
+    const last = controls[controls.length - 1];
+    const inside = sheet.contains(document.activeElement);
+    if (event.shiftKey && (!inside || document.activeElement === first)) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && (!inside || document.activeElement === last)) { event.preventDefault(); first.focus(); }
+  });
   addEventListener('resize', () => lay_stack(shown_section()));
   addEventListener('hashchange', enter_state);
 
