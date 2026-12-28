@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.46.0 — 2026-12-28
+
+### Added
+
+- **Command palette.** A new pattern. A person opens the palette with Command K or Control K, types a part of a name, and runs the command with Enter. It has 6 states, with a state for no result and a state for a long name. ([issue](https://github.com/asabirov/sketch-skill/issues/234), [PR](https://github.com/asabirov/sketch-skill/pull/248))
+
+### Changed
+
+- **Bottom sheet.** The bottom sheet has a new form, `stack`, with 8 states. A person opens settings in levels, and each row opens a deeper sheet above the open one. In a wide window, the `two-heights` and `browse` forms keep the width of a phone. ([issue](https://github.com/asabirov/sketch-skill/issues/233), [PR](https://github.com/asabirov/sketch-skill/pull/247))
+- **Action menu.** The pattern that was titled "Move money menu" is now "Action menu". Its main form now stands in the page head and has 6 states in place of 2, with hover and focus, a long label, a disabled row and a sheet on a phone. The menu now opens, moves its mark between rows and closes with the named motions of the kit. ([issue](https://github.com/asabirov/sketch-skill/issues/237), [PR](https://github.com/asabirov/sketch-skill/pull/249))
+
 ## 0.45.0 — 2026-12-27
 
 ### Added
