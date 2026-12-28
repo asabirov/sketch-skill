@@ -1,6 +1,6 @@
 # Templates
 
-The skill has 39 page templates in 9 categories. Copy the file at the path of an entry to start a sketch. A click on a picture opens it at its full size. The patterns are in [library.md](library.md) and the prototypes are in [prototypes.md](prototypes.md).
+The skill has 40 page templates in 9 categories. Copy the file at the path of an entry to start a sketch. A click on a picture opens it at its full size. The patterns are in [library.md](library.md) and the prototypes are in [prototypes.md](prototypes.md).
 
 Run `python3 docs/render.py` from the repository root to refresh these pictures after a template changes. It needs Python 3 with Pillow and the `agent-browser` CLI.
 
@@ -109,6 +109,10 @@ Run `python3 docs/render.py` from the repository root to refresh these pictures 
 ## Layouts
 
 <table>
+<tr>
+<td width="460"><a href="templates/layouts/app-with-work-panel.png"><img src="templates/layouts/app-with-work-panel.png" width="440" alt="App: With work panel"></a></td>
+<td><b>With work panel</b><br>A product where a person works on one page, with a side list of projects at the left and a work panel of tools in tabs at the right. Each optional part, such as the page tabs, the work panel, its tabs and the tab bar of a phone, can be off.<br>Platforms: all<br><a href="../templates/layouts/app-with-work-panel/sketch.html"><code>templates/layouts/app-with-work-panel/sketch.html</code></a></td>
+</tr>
 <tr>
 <td width="460"><a href="templates/layouts/home-composer-centred.png"><img src="templates/layouts/home-composer-centred.png" width="440" alt="Home: Composer-centred"></a></td>
 <td><b>Composer-centred</b><br>The first page of an assistant or a search tool, where people start by typing one request.<br>Platforms: all<br><a href="../templates/layouts/home-composer-centred/sketch.html"><code>templates/layouts/home-composer-centred/sketch.html</code></a></td>

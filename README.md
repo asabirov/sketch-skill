@@ -37,7 +37,7 @@ An early mockup that looks finished gets feedback about colours and fonts. A ske
 
 ## How it works
 
-1. The agent chooses a category and starts from one of its 39 templates, or from a pattern or a prototype of the library.
+1. The agent chooses a category and starts from one of its 40 templates, or from a pattern or a prototype of the library.
 2. The kit in `assets/` gives the marks, controls, themes and focus states.
 3. The agent changes the template words and rows for the screen.
 
@@ -63,7 +63,7 @@ Each root holds `{category}/` folders, and each category holds one folder for ea
 | Analytics | 6 | Values over time and key metrics |
 | Communication | 3 | Chat screens |
 | Data | 10 | Lists, tables, forms, boards and workspaces |
-| Layouts | 4 | Starting a task and writing items |
+| Layouts | 5 | Starting a task and writing items |
 | Marketing | 1 | A public product page |
 | Navigation | 2 | Search, menus and phone navigation |
 | Onboarding | 4 | Setting up a product |
@@ -71,7 +71,7 @@ Each root holds `{category}/` folders, and each category holds one folder for ea
 
 ## Pattern library
 
-The library has 172 patterns in 15 categories. Each pattern holds a record, its transitions and a sketch. See each pattern and its "Best for" line in [`docs/library.md`](docs/library.md).
+The library has 174 patterns in 15 categories. Each pattern holds a record, its transitions and a sketch. See each pattern and its "Best for" line in [`docs/library.md`](docs/library.md).
 
 | Category | Patterns | Holds |
 | --- | ---: | --- |
@@ -81,9 +81,9 @@ The library has 172 patterns in 15 categories. Each pattern holds a record, its 
 | Communication | 12 | Chats, an assistant, a thread panel, replies, reactions and a post editor |
 | Data | 33 | Lists, catalogs, tables, panes, forms, file uploads, an image upload modal, loading states, a pull-to-refresh, row swipe actions and their parts |
 | Docs | 5 | Help centre and API references |
-| Layouts | 3 | App frame, focus page and split panel |
+| Layouts | 4 | App frame, focus page, split panel and work panel |
 | Marketing | 23 | Public pages, previews and price tables |
-| Navigation | 15 | Menus, search, the side list, the large title bar and the top bar |
+| Navigation | 16 | Menus, search, the side list, the large title bar, panel tabs and the top bar |
 | Notices | 4 | Full-page notice, inline notice, toast and cookie bar |
 | Notifications | 7 | Follow menu, subscribe popover, updates panel, inbox, notification panel, a what's new card and an update available card |
 | Onboarding | 16 | Feature intro, tours, referrals, setup and first-run questions |
