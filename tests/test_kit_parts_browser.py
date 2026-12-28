@@ -188,7 +188,7 @@ class KitMotionTest(unittest.TestCase):
             ("communication/assistant", ".assistant_field > .sketch-input", "paddingLeft", "12px"),
             ("docs/api-code-examples", ".sketch-dot", "backgroundColor", "rgb(27, 27, 25)"),
             ("docs/api-endpoint-reference", ".sketch-dot", "backgroundColor", "rgb(27, 27, 25)"),
-            ("navigation/action-menu", '[data-sketch-toast="Freeze (sample)"]', "backgroundColor", "rgb(27, 27, 25)"),
+            ("navigation/action-menu", ".pn_actions .sketch-button.quiet", "paddingLeft", "8px"),
             ("onboarding/team-setup-steps", ".sketch-input-group", "color", "color(srgb 0.105882 0.105882 0.0980392 / 0.68)"),
         )
         with sync_playwright() as playwright:
