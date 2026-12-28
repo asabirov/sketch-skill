@@ -54,6 +54,7 @@ Use these names:
 - Steps: `sketch-dots` is a row of step dots, with `on` for the current one. `sketch-steps` is a numbered list of steps, with `aria-current` on the current one.
 - Bars: `sketch-bars` is a small bar chart; each `i` gets its value as `--v`.
 - Tabs: `sketch-tabs` holds buttons with `role="tab"` and `aria-controls`. The script shows the selected panel and moves with the arrow keys.
+- Strip of tabs: `sketch-strip` is a tab bar for open pages or tools, in a `role="tablist"`. Each `sketch-strip-tab` holds a `sketch-strip-name` button with `role="tab"`, an icon and a `sketch-strip-label`, and a `sketch-strip-close` button of 44px. The strip scrolls sideways and does not wrap, so put the plus button and the end buttons outside it. A tab is from 128px to 168px wide, and it keeps 44px at its end for its close button. The script sizes the tabs, fades each end that hides tabs and keeps the open tab (`data-on`) in view. `sketch.strip.select(tab)` gives the open mark to one tab. The arrow keys and Home and End click the tab that they reach, and Delete and Backspace click its close button, so the page handles the click.
 - Table: `<div class="sketch-table-box"><table class="sketch-table">`. The box scrolls the table sideways on a narrow screen. Add `num` to a `th` or a `td` to right-align a number.
   Cells share their first text baseline, including phone rows, so links and buttons align by their text.
   Name groups with a direct avatar or icon share that baseline. Controls keep their contents centred.
