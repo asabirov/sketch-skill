@@ -45,15 +45,21 @@
   [data-sketch] .am_sheet_rows { position: relative; display: grid; }
   [data-sketch] .am_sheet_rows .am_mark { left: 0; right: 0; }
   /* The values of transitions.json. */
+  [data-sketch] [data-state] {
+    --sketch-motion-open-duration: 140ms; --sketch-motion-open-easing: cubic-bezier(0.16, 1, 0.3, 1);
+    --sketch-motion-close-duration: 80ms; --sketch-motion-close-easing: cubic-bezier(0.22, 1, 0.36, 1);
+    --sketch-motion-control-duration: 140ms; --sketch-motion-control-easing: cubic-bezier(0.22, 1, 0.36, 1);
+    --sketch-motion-layout-duration: 160ms; --sketch-motion-layout-easing: cubic-bezier(0.22, 1, 0.36, 1);
+    --sketch-motion-move-in-duration: 240ms; --sketch-motion-move-in-easing: cubic-bezier(0.22, 1, 0.36, 1);
+  }
   @media (prefers-reduced-motion: no-preference) {
-    [data-sketch] .am_chevron { transition: rotate 140ms cubic-bezier(0.22, 1, 0.36, 1); }
-    [data-sketch] .am_menu { transition: opacity 140ms cubic-bezier(0.16, 1, 0.3, 1), transform 140ms cubic-bezier(0.16, 1, 0.3, 1); }
-    @starting-style { [data-sketch] .am_menu { opacity: 0; transform: translateY(-5px) scale(0.97); } }
-    [data-sketch] .am_menu.am_leave { opacity: 0; transition: opacity 80ms cubic-bezier(0.22, 1, 0.36, 1); }
-    [data-sketch] .am_mark { transition: translate 160ms cubic-bezier(0.22, 1, 0.36, 1), height 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 80ms cubic-bezier(0.22, 1, 0.36, 1); }
+    [data-sketch] .am_chevron { transition: rotate var(--sketch-motion-control-duration) var(--sketch-motion-control-easing); }
+    [data-sketch] .am_menu { transition: transform var(--sketch-motion-open-duration) var(--sketch-motion-open-easing), display var(--sketch-motion-open-duration) allow-discrete; }
+    @starting-style { [data-sketch] .am_menu { transform: translateY(-5px) scale(0.97); } }
+    [data-sketch] .am_mark { transition: translate var(--sketch-motion-layout-duration) var(--sketch-motion-layout-easing), height var(--sketch-motion-layout-duration) var(--sketch-motion-layout-easing), opacity var(--sketch-motion-close-duration) var(--sketch-motion-close-easing); }
     [data-sketch] .am_mark.no_motion { transition: none; }
     [data-sketch] .am_sheet.am_from { translate: 0 100%; }
-    [data-sketch] .am_sheet.am_rise { transition: translate 240ms cubic-bezier(0.22, 1, 0.36, 1); }
+    [data-sketch] .am_sheet.am_rise { transition: translate var(--sketch-motion-move-in-duration) var(--sketch-motion-move-in-easing); }
   }
 </style>
 <body data-sketch>
@@ -70,7 +76,7 @@
     <div class="am_head">
       <h1>Spring campaign</h1>
       <button class="sketch-button secondary am_button" type="button" data-sketch-popover="menu___state__"><i data-icon="more"></i><span class="am_label" data-name></span><span class="am_chevron"><i data-icon="chevron-down"></i></span></button>
-      <div class="sketch-menu am_menu" id="menu___state__"><span class="am_mark" aria-hidden="true"></span></div>
+      <div class="sketch-menu am_menu sketch-motion-open" id="menu___state__"><span class="am_mark" aria-hidden="true"></span></div>
     </div>
     <div class="sketch-placeholder" style="min-height:280px">Page of the project</div>
   </main>
@@ -108,7 +114,6 @@
     ]
   };
   const state_name = { 'long-label': 'Project actions of the spring campaign for the north office' };
-  const leave_ms = 80;
 
   const reduced_motion = matchMedia('(prefers-reduced-motion: reduce)');
   const narrow_screen = matchMedia('(max-width: 599px)');
@@ -141,12 +146,18 @@
     mark.style.height = `${row.offsetHeight}px`;
   }
   const clear_marks = () => document.querySelectorAll('.am_mark.is_on').forEach(mark => mark.classList.remove('is_on'));
+  let pointer_focus = false;
   document.addEventListener('pointermove', event => {
     const row = event.target.closest?.('.am_row:not(:disabled)');
-    if (row) mark_row(row, true); else if (!event.target.closest?.('.am_menu, .am_sheet_rows')) clear_marks();
+    if (!row) return;
+    mark_row(row, true);
+    if (document.activeElement === row) return;
+    pointer_focus = true;
+    row.focus({ preventScroll: true });
+    pointer_focus = false;
   });
   document.addEventListener('focusin', event => {
-    if (event.target.matches?.('.am_row')) mark_row(event.target, false);
+    if (event.target.matches?.('.am_row') && !pointer_focus) mark_row(event.target, false);
   });
 
   // The menu ends at the right edge of its button.
@@ -182,6 +193,7 @@
         sheet.classList.remove('am_from');
       }
     }
+    if (state_before !== null && !section.contains(document.activeElement)) section.querySelector('.am_button').focus();
     state_before = state;
   }
 
@@ -208,14 +220,13 @@
     event.stopPropagation();
     event.preventDefault();
     const target = event.target, again = new event.constructor(event.type, event);
-    menu.classList.add('am_leave');
-    setTimeout(() => {
-      menu.classList.remove('am_leave');
+    sketch.motion(menu, 'close').then(() => {
       leaving = true;
       target.dispatchEvent(again);
       leaving = false;
+      menu.sketchMotion.cancel();
       sync_address();
-    }, leave_ms);
+    });
   }
   document.addEventListener('pointerdown', leave_first, true);
   document.addEventListener('click', leave_first, true);

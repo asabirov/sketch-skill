@@ -363,6 +363,12 @@
     if (event.key === 'Escape' && open) { event.preventDefault(); closeLayer(); return; }
     if (event.key === 'Escape' && !event.target.closest('dialog') && hideToast()) { event.preventDefault(); return; }
     if (ownsList(event.target) && [' ', 'Enter', 'ArrowDown', 'ArrowUp'].includes(event.key)) { event.preventDefault(); openList(event.target); return; }
+    const menuTrigger = event.target.closest?.('[data-sketch-popover]');
+    if (event.key === 'ArrowDown' && menuTrigger && open?.trigger !== menuTrigger && document.getElementById(menuTrigger.dataset.sketchPopover)?.matches('.sketch-menu')) {
+      event.preventDefault();
+      menuTrigger.click();
+      return;
+    }
     const menu = event.target.closest('.sketch-menu');
     if (menu && ['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
       const items = menuItems(menu), at = items.indexOf(event.target);

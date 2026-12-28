@@ -11,6 +11,7 @@ except ImportError:
     sync_playwright = None
 
 from browser_fonts import GEIST_FONT_FACE, wait_for_geist
+from test_image_upload_modal_browser import CLS_OBSERVER, screens
 
 ROOT = pathlib.Path(__file__).parents[1]
 TABLE_VIEWPORTS = ((390, 844), (844, 390))
@@ -514,43 +515,30 @@ class KitPressedAndGuardTest(unittest.TestCase):
 
 
 class KitMenuHiddenRowTest(unittest.TestCase):
-    SIZES = (
-        (390, 844), (844, 390), (820, 1180), (1280, 800), (1920, 1080),
-        (360, 800), (466, 678), (984, 1016), (1536, 864), (2560, 1440),
-    )
-    DEVICES = ("Galaxy Z Fold 7", "Galaxy Z Fold 7 Cover", "Galaxy Z Flip 7", "Galaxy Z Flip 7 Cover")
-    DUO = ((466, 678), (890, 626))
-
-    def test_keys_move_only_between_shown_rows_of_a_menu(self):
+    def test_arrow_down_opens_a_menu_and_keys_move_only_between_shown_rows(self):
         if sync_playwright is None:
             if os.environ.get("REQUIRE_BROWSER_TESTS") == "1":
                 self.fail("Playwright is required")
             self.skipTest("Playwright is not installed")
         url = (ROOT / "patterns/navigation/action-menu/sketch-in-action-row.html").as_uri() + "#in-action-row-closed"
-        layout_shift = '''window.layoutShift = 0;
-            new PerformanceObserver(list => list.getEntries().forEach(entry => { window.layoutShift += entry.value; }))
-                .observe({type: 'layout-shift', buffered: true});'''
         with sync_playwright() as playwright:
-            screens = [(f"{w}x{h}", {"viewport": {"width": w, "height": h}}) for w, h in self.SIZES]
-            screens += [(name, playwright.devices[name]) for name in self.DEVICES]
-            screens += [(f"iPhone Duo {w}x{h}", {"viewport": {"width": w, "height": h}, "device_scale_factor": 3,
-                                                 "is_mobile": True, "has_touch": True}) for w, h in self.DUO]
             browser = playwright.chromium.launch()
             try:
-                for name, screen in screens:
+                for name, screen in screens(playwright.devices):
                     with self.subTest(screen=name):
                         context = browser.new_context(**screen, reduced_motion="reduce", timezone_id="UTC")
                         page = context.new_page()
                         page.add_init_script(GEIST_FONT_FACE)
-                        page.add_init_script(layout_shift)
+                        page.add_init_script(CLS_OBSERVER)
                         page.goto(url)
                         wait_for_geist(page)
                         page.wait_for_function('''() => [...document.querySelectorAll('[data-state="in-action-row-closed"] .ar_row > [data-action]')]
                             .every(action => document.querySelector(`[data-state="in-action-row-closed"] .sketch-menu-item[data-action="${action.dataset.action}"]`).hidden !== action.hidden)''')
-                        page.evaluate("window.layoutShift = 0")
+                        page.evaluate("window.um_cls = 0")
                         more = page.get_by_role("button", name="More")
                         menu = page.locator('[data-state="in-action-row-closed"] .sketch-menu')
-                        more.click()
+                        more.focus()
+                        page.keyboard.press("ArrowDown")
                         place = menu.bounding_box()
                         shown_rows = menu.evaluate("m => [...m.querySelectorAll('.sketch-menu-item')].filter(row => !row.hidden).map(row => row.textContent.trim())")
                         expected = [shown_rows[0], shown_rows[1 % len(shown_rows)], shown_rows[-1], shown_rows[0], shown_rows[0]]
@@ -562,7 +550,7 @@ class KitMenuHiddenRowTest(unittest.TestCase):
                             self.assertEqual(focus, {"in_menu": True, "shown": True, "name": row}, key)
                             now = menu.bounding_box()
                             self.assertLessEqual(max(abs(now[k] - place[k]) for k in ("x", "y")), 1, key)
-                            self.assertLess(page.evaluate("window.layoutShift"), 0.1, key)
+                            self.assertLess(page.evaluate("window.um_cls"), 0.1, key)
                             self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"), key)
                         page.keyboard.press("Escape")
                         self.assertTrue(menu.evaluate("m => m.hidden"))

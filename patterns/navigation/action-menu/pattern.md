@@ -19,9 +19,9 @@ Related: `navigation/action-row` shows actions as a row of buttons on an overvie
 
 ## Transitions
 
-- `closed` to `menu-open`. Trigger: a click on the button. Moves: the menu goes from clear to solid, and from 97% of its size and 5 px above its place to its full size and place. opacity and transform 140 ms, cubic-bezier(0.16, 1, 0.3, 1). measured. The chevron of the button turns to point up, rotate 140 ms, cubic-bezier(0.22, 1, 0.36, 1). measured.
-- The mark in `menu-open` and `hover-focus`. Trigger: the pointer moves to a different row. Moves: the mark glides to that row, translate 160 ms, cubic-bezier(0.22, 1, 0.36, 1). estimated. The mark shows and goes in 80 ms. For an arrow key the mark jumps, 0 ms.
-- Each open state to `closed`. Trigger: a click on a row, on the button, or outside the menu. Moves: the menu goes clear, opacity 80 ms, cubic-bezier(0.22, 1, 0.36, 1). measured. The chevron turns back, rotate 140 ms. Escape closes the menu of the sketch at once.
+- `closed` to `menu-open`. Trigger: a click on the button. Moves: the menu goes from clear to solid on the `open` motion of the kit, and from 97% of its size and 5 px above its place to its full size and place. opacity and transform 140 ms, cubic-bezier(0.16, 1, 0.3, 1). measured. The chevron of the button turns to point up, rotate 140 ms, cubic-bezier(0.22, 1, 0.36, 1). measured.
+- The mark in `menu-open` and `hover-focus`. Trigger: the pointer moves to a different row. Moves: the mark and the focus go to that row. The mark glides, translate 160 ms, cubic-bezier(0.22, 1, 0.36, 1). estimated. The mark shows and goes in 80 ms. For an arrow key the mark jumps, 0 ms.
+- Each open state to `closed`. Trigger: a click on a row, on the button, or outside the menu. Moves: the menu goes clear on the `close` motion of the kit, opacity 80 ms, cubic-bezier(0.22, 1, 0.36, 1). measured. The chevron turns back, rotate 140 ms. Escape closes the menu of the sketch at once.
 - `closed` to `phone-sheet`. Trigger: a tap on the button, below 600 px. Moves: the sheet rises from the bottom edge, translate 240 ms, cubic-bezier(0.22, 1, 0.36, 1). estimated. The agent chose the value. The sheet closes at once.
 - Reduced motion: the menu and the sheet show and close at once, and the mark jumps.
 
