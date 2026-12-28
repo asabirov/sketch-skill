@@ -19,12 +19,12 @@ Related: `navigation/global-search` finds the records and the pages of a product
 
 ## Transitions
 
-- `closed` to `open`. Trigger: a click on the button of the page, or Command K or Control K. Moves: the palette goes from clear to solid, opacity 140 ms, cubic-bezier(0.16, 1, 0.3, 1). measured. It also moves 4 px up, translate 160 ms, cubic-bezier(0.22, 1, 0.36, 1). estimated.
+- `closed` to `open`. Trigger: a click on the button of the page, or Command K or Control K. Moves: the palette fades in with the kit motion `open`, 120 ms, cubic-bezier(0.23, 1, 0.32, 1). estimated.
 - The search row in `open`. Trigger: the field gets the focus. Moves: the ground of the row goes from clear to pale, background-color 140 ms, cubic-bezier(0.22, 1, 0.36, 1). measured.
-- `open` to `results`, and each change of the typed words. Trigger: typing. Moves: the rows change at once. The frame of the list follows the new height of the list, height 160 ms, cubic-bezier(0.22, 1, 0.36, 1). estimated.
+- `open` to `results`, and each change of the typed words. Trigger: typing. Moves: the rows change at once. The frame of the list follows the new height of the list with the kit motion `layout`, height 300 ms, cubic-bezier(0, 0, 0.2, 1). estimated.
 - `results` to `no-result`. Trigger: typing words that fit no command. Moves: the message goes from clear to solid, opacity 180 ms, cubic-bezier(0.16, 1, 0.3, 1). measured. Back to `results`, the rows show at once.
-- The mark in each open state. Trigger: the pointer moves to a different row. Moves: the mark glides to that row, transform 160 ms, cubic-bezier(0.22, 1, 0.36, 1). estimated. For an arrow key the mark jumps, 0 ms.
-- Each open state to `closed`. Trigger: Escape with an empty field, the close button, or a command that ran. Moves: the palette goes clear, opacity 100 ms, cubic-bezier(0.7, 0, 0.84, 0). measured. A click outside the palette closes it at once.
+- The mark in each open state. Trigger: the pointer moves to a different row. Moves: the mark glides to that row with the kit motion `layout`, transform 300 ms, cubic-bezier(0, 0, 0.2, 1). estimated. Its fade uses the kit motion `open`, 120 ms. For an arrow key the mark jumps, 0 ms.
+- Each open state to `closed`. Trigger: Escape with an empty field, the close button, or a command that ran. Moves: the palette fades out with the kit motion `close`, 100 ms, cubic-bezier(0.4, 0, 1, 1). estimated. A click outside the palette closes it at once.
 - Reduced motion: the palette shows and closes at once, the frame of the list takes its new height at once, and the mark jumps.
 
 ## Hard cases
