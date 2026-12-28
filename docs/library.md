@@ -1,7 +1,7 @@
 # Pattern library
 
 
-The library has 174 patterns in 15 categories. A pattern is a part of a page. A whole page is a template, in [templates.md](templates.md). A whole recorded prototype is in [prototypes.md](prototypes.md). A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation. The `Patterns:` line of `pattern.md` names the patterns that the sketch uses, or says `none`. The `Platforms:` line of `pattern.md` names the platforms that the pattern fits: `mobile app`, `desktop app`, `web` or `all`.
+The library has 175 patterns in 15 categories. A pattern is a part of a page. A whole page is a template, in [templates.md](templates.md). A whole recorded prototype is in [prototypes.md](prototypes.md). A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation. The `Patterns:` line of `pattern.md` names the patterns that the sketch uses, or says `none`. The `Platforms:` line of `pattern.md` names the platforms that the pattern fits: `mobile app`, `desktop app`, `web` or `all`.
 
 
 Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits the screen. A pattern value is a proposal to the designer, not a design-system token.
@@ -157,9 +157,10 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | Pattern | Best for | Platforms |
 | --- | --- | --- |
 | [`navigation/account-menu`](../patterns/navigation/account-menu/) | a team product where a signed-in member reaches their own account: who is signed in, their settings and the way out. | all |
-| [`navigation/action-menu`](../patterns/navigation/action-menu/) | a money product with a few ways to move money, where a person starts any of them from each page. | all |
+| [`navigation/action-menu`](../patterns/navigation/action-menu/) | a record with a few actions that a person uses less often, where one button holds them in a menu next to the record. | all |
 | [`navigation/action-row`](../patterns/navigation/action-row/) | the top of an overview page, where a person starts the most common jobs of the product without a menu. | all |
 | [`navigation/bottom-sheet`](../patterns/navigation/bottom-sheet/) | a phone app shows a short set of choices over the screen, such as the menu of the account, and the person goes back to the screen with one move. On a tablet and a large screen, the same menu opens beside the foot of a narrow side rail. | all |
+| [`navigation/command-palette`](../patterns/navigation/command-palette/) | a tool with many commands, where a person runs a command from the keyboard by its name, without the menus. | all |
 | [`navigation/context-menu-preview`](../patterns/navigation/context-menu-preview/) | a phone app with a list of records, where each record has many actions, and a person does one of them from the list and keeps the place in the list. | mobile app |
 | [`navigation/editorial-header`](../patterns/navigation/editorial-header/) | a reader of a publication with 10 to 15 topics goes to one topic from each page. | web |
 | [`navigation/global-search`](../patterns/navigation/global-search/) | a business tool with many kinds of record, where a person goes from any screen to a page or a record by its name, without the menus. | all |

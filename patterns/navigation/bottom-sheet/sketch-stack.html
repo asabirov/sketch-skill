@@ -1,0 +1,272 @@
+<!doctype html>
+<!--
+  Best for: a phone app with settings in levels, where each row opens a deeper sheet and the person sees how many levels are open.
+  Row opens: the next level, in a new sheet above the open one.
+  Related: navigation/bottom-sheet is one sheet. navigation/action-menu puts a short menu in a sheet on a phone.
+  Each level is one sheet. A new sheet rises above the open one, and the open one moves back and shows only its top edge. From 600 px each level is a dialog in the centre.
+  Transition values, from transitions.json. Each value uses a named motion of the kit and its kit timing.
+  - stack-one: the sheet settles on the layout motion, translate. The scrim shows on the open motion, opacity.
+  - stack-two and stack-three: the new sheet settles on the layout motion, translate. The sheets below it move back on the same motion, scale.
+  - A step back: the top sheet falls on the layout motion, translate. The sheets below it come forward on the same motion, scale.
+  - stack-closed: each sheet falls on the layout motion, translate. The scrim goes on the close motion, opacity.
+  - stack-hover-focus: the ground of a row changes below the pointer on the control motion, background-color.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stack of sheets</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  [data-sketch] .stk_card { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; width: min(100%, 480px); }
+  [data-sketch] .stk_words { display: grid; flex: 1 1 140px; min-width: 0; text-align: left; overflow-wrap: anywhere; }
+  /* The layer holds the scrim and one sheet for each open level. */
+  [data-sketch] .stk_layer { position: fixed; inset: 0; z-index: 5; overflow: hidden; }
+  [data-sketch] .stk_scrim { position: absolute; inset: 0; }
+  [data-sketch] .stk_sheet { position: absolute; inset: auto 0 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; max-height: calc(100% - 68px); overflow: hidden; background: var(--sketch-page); border: var(--sketch-stroke) solid var(--sketch-ink); border-bottom: 0; border-radius: 24px 20px 0 0 / 20px 24px 0 0; transform-origin: top center; }
+  /* A sheet below the top one. The page script gives it its top edge and its height, so only its edge shows. */
+  [data-sketch] .stk_sheet.stk_lower { bottom: auto; max-height: none; margin-block: 0; }
+  [data-sketch] .stk_sheet[inert] { color: var(--sketch-muted); border-color: var(--sketch-muted); }
+  [data-sketch] .stk_sheet[data-back="1"] { scale: 0.95; }
+  [data-sketch] .stk_sheet[data-back="2"] { scale: 0.9; }
+  [data-sketch] .stk_sheet.stk_below { translate: 0 100%; }
+  [data-sketch] .stk_scrim.stk_clear { opacity: 0; }
+  [data-sketch] .stk_head { position: relative; display: flex; align-items: center; gap: 4px; min-width: 0; padding: 16px 8px 4px 8px; }
+  [data-sketch] .stk_head h2 { flex: 1; min-width: 0; margin: 0; padding: 0 8px; font-size: 18px; overflow-wrap: anywhere; }
+  [data-sketch] .stk_grab { position: absolute; top: 6px; left: 50%; width: 36px; height: 4px; translate: -50% 0; background: var(--sketch-ink); border-radius: 2px; }
+  [data-sketch] .stk_body { display: grid; align-content: start; gap: 4px; min-width: 0; padding: 8px 16px 16px; overflow-y: auto; }
+  [data-sketch] .stk_body.stk_form { gap: 16px; }
+  [data-sketch] .stk_row { display: flex; align-items: center; gap: 12px; min-height: 56px; margin: 0 -8px; padding: 8px; color: inherit; font: inherit; background: none; border: 0; border-radius: var(--sketch-wobble); cursor: pointer; }
+  [data-sketch] .stk_row:hover, [data-sketch] .stk_row.stk_hover { background: var(--sketch-wash); }
+  [data-sketch] .stk_switch { display: flex; justify-content: space-between; gap: 16px; }
+  [data-sketch] .stk_photo_row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+  [data-sketch] .stk_big { width: 64px; height: 64px; font-size: 20px; }
+  [data-sketch] .stk_photos { display: grid; grid-template-columns: repeat(3, 1fr); justify-items: center; gap: 16px; padding: 8px 0; }
+  [data-sketch] .stk_photo { display: grid; place-items: center; width: 64px; height: 64px; color: inherit; background: var(--sketch-wash); border: 0; border-radius: 50%; cursor: pointer; }
+  [data-sketch] .stk_photo[aria-pressed="true"] { outline: 3px solid var(--sketch-ink); outline-offset: 3px; }
+  [data-sketch] .stk_foot { display: flex; gap: 8px; padding: 12px 16px 16px; border-top: 1px solid var(--sketch-wash); }
+  [data-sketch] .stk_foot > * { flex: 1; }
+  @media (min-width: 600px) {
+    /* A wide screen: each level is a dialog in the centre. */
+    [data-sketch] .stk_sheet { inset: 0; width: min(480px, calc(100% - 32px)); height: fit-content; max-height: calc(100% - 96px); margin: auto; border-bottom: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 24px 20px 22px 18px / 20px 24px 18px 22px; }
+    [data-sketch] .stk_sheet[inert] { border-color: var(--sketch-muted); }
+    [data-sketch] .stk_sheet.stk_below { translate: 0 24px; opacity: 0; }
+    [data-sketch] .stk_grab { display: none; }
+    [data-sketch] .stk_head { padding-top: 12px; }
+    [data-sketch] .stk_photos { grid-template-columns: repeat(6, 1fr); gap: 8px; }
+    [data-sketch] .stk_foot { justify-content: flex-end; }
+    [data-sketch] .stk_foot > * { flex: none; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .stk_row { transition: background-color var(--sketch-motion-control-duration) var(--sketch-motion-control-easing); }
+    [data-sketch] .stk_move .stk_sheet { transition: translate var(--sketch-motion-layout-duration) var(--sketch-motion-layout-easing), scale var(--sketch-motion-layout-duration) var(--sketch-motion-layout-easing), top var(--sketch-motion-layout-duration) var(--sketch-motion-layout-easing), height var(--sketch-motion-layout-duration) var(--sketch-motion-layout-easing), opacity var(--sketch-motion-open-duration) var(--sketch-motion-open-easing); }
+    [data-sketch] .stk_move .stk_scrim { transition: opacity var(--sketch-motion-open-duration) var(--sketch-motion-open-easing); }
+    [data-sketch] .stk_move.stk_leaving .stk_scrim { transition: opacity var(--sketch-motion-close-duration) var(--sketch-motion-close-easing); }
+  }
+</style>
+<body data-sketch>
+<!-- The page script builds each state: the page, and one sheet for each open level. -->
+<section data-state="stack-closed"></section>
+<section data-state="stack-one"></section>
+<section data-state="stack-two"></section>
+<section data-state="stack-three"></section>
+<section data-state="stack-long-title"></section>
+<section data-state="stack-tall-content"></section>
+<section data-state="stack-hover-focus"></section>
+<section data-state="stack-unsaved-change"></section>
+
+<template id="page">
+  <main class="sketch-main">
+    <h1>Account</h1>
+    <div class="stk_card">
+      <span class="sketch-avatar">EC</span>
+      <span class="stk_words"><b>Emma Collins</b><span class="sketch-muted">Product designer</span></span>
+      <button class="sketch-button secondary" type="button" data-forward><i data-icon="settings"></i>Settings</button>
+    </div>
+  </main>
+</template>
+
+<template id="settings">
+  <div class="stk_body">
+    <button class="stk_row" type="button" data-forward><span class="sketch-avatar">EC</span><span class="stk_words"><b>Emma Collins</b><span class="sketch-muted">Product designer</span></span><i data-icon="chevron-right"></i></button>
+  </div>
+</template>
+
+<template id="profile">
+  <div class="stk_body stk_form">
+    <div class="stk_photo_row"><span class="sketch-avatar stk_big">EC</span><button class="sketch-button secondary" type="button" data-forward>Change photo</button></div>
+    <label class="sketch-field">Name<input class="sketch-input" type="text" value="Emma Collins" autocomplete="off"></label>
+    <label class="sketch-field">Role<input class="sketch-input" type="text" value="Product designer" autocomplete="off"></label>
+  </div>
+  <div class="stk_foot"><button class="sketch-button" type="button" data-done="Changes saved" data-save disabled>Save</button></div>
+</template>
+
+<template id="photo">
+  <div class="stk_body"><div class="stk_photos" role="group" aria-label="Photo"></div></div>
+  <div class="stk_foot"><button class="sketch-button secondary" type="button" data-done="Photo removed">Remove</button><button class="sketch-button" type="button" data-done="Photo changed">Apply</button></div>
+</template>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+  // The levels of each state, from the lowest sheet to the top sheet.
+  const state_levels = {
+    'stack-closed': [], 'stack-one': ['settings'], 'stack-two': ['settings', 'profile'], 'stack-three': ['settings', 'profile', 'photo'],
+    'stack-long-title': ['settings', 'profile'], 'stack-tall-content': ['settings'], 'stack-hover-focus': ['settings'], 'stack-unsaved-change': ['settings', 'profile']
+  };
+  const state_of_depth = ['stack-closed', 'stack-one', 'stack-two', 'stack-three'];
+  const level_title = { settings: 'Settings', profile: 'Edit profile', photo: 'Change photo' };
+  const long_title = 'Edit the profile of Emma Collins in the North office workspace';
+  const sample_switches = ['Mentions', 'Weekly summary'];
+  const many_switches = ['Mentions', 'Weekly summary', 'Comments on my tasks', 'New members', 'Due dates', 'Files added', 'Invoices', 'Releases', 'Reviews', 'Sign-in from a new device', 'Product news', 'Surveys', 'Tips'];
+  const move_ms = 300;
+
+  const reduced_motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const wide_screen = matchMedia('(min-width: 600px)');
+  const state_sections = [...document.querySelectorAll('[data-state]')];
+  const shown_section = () => state_sections.find(section => !section.hidden);
+
+  function sheet_html(level, at, levels, state) {
+    const id = `${state}_${level}`, title = level === 'profile' && state === 'stack-long-title' ? long_title : level_title[level];
+    const back = at ? `<button class="sketch-icon-button" type="button" aria-label="Back to ${level_title[levels[at - 1]]}" data-back-one><i data-icon="chevron-left"></i></button>` : '';
+    return `<div class="stk_sheet" role="dialog" aria-modal="true" aria-labelledby="title_${id}">
+      <div class="stk_head"><span class="stk_grab" aria-hidden="true"></span>${back}<h2 id="title_${id}">${title}</h2>
+        <button class="sketch-icon-button" type="button" aria-label="${at ? 'Close all' : 'Close'}" data-close-all><i data-icon="close"></i></button></div>
+      ${document.getElementById(level).innerHTML}</div>`;
+  }
+
+  state_sections.forEach(section => {
+    const state = section.dataset.state, levels = state_levels[state];
+    section.innerHTML = document.getElementById('page').innerHTML;
+    if (!levels.length) return;
+    section.insertAdjacentHTML('beforeend', `<div class="stk_layer"><div class="sketch-scrim stk_scrim" data-back-one></div>${levels.map((level, at) => sheet_html(level, at, levels, state)).join('')}</div>`);
+    const switches = state === 'stack-tall-content' ? many_switches : sample_switches;
+    section.querySelector('.stk_sheet .stk_body').insertAdjacentHTML('beforeend', switches.map((name, at) =>
+      `<label class="sketch-switch stk_switch"><span>${name}</span><input type="checkbox" role="switch"${at % 3 ? '' : ' checked'}></label>`).join(''));
+    section.querySelectorAll('.stk_photos').forEach(photos => {
+      photos.innerHTML = [1, 2, 3, 4, 5, 6].map(number =>
+        `<button class="stk_photo" type="button" aria-label="Photo ${number}" aria-pressed="${number === 2}"><i data-icon="${number % 2 ? 'user' : 'image'}"></i></button>`).join('');
+    });
+    // This state shows a field after a change, so the Save button is on.
+    if (state === 'stack-unsaved-change') section.querySelector('.stk_form input').value = 'Emma Collins-Reyes';
+    section.querySelectorAll('[data-save]').forEach(check_save);
+  });
+
+  function check_save(button) {
+    const fields = [...button.closest('.stk_sheet').querySelectorAll('input[type="text"]')];
+    button.disabled = fields.every(field => field.value === field.defaultValue);
+  }
+
+  // The places of the first sheets of a stack, when the sheet at the given depth is the top one.
+  // A sheet below the top shows only its edge: 10 px for each level in a sheet, 14 px in a dialog.
+  function stack_places(sheets, depth) {
+    const top = sheets[depth - 1].own, edge = wide_screen.matches ? 14 : 10;
+    return sheets.slice(0, depth).map((sheet, at) => {
+      const back = depth - 1 - at;
+      return back ? { top: top.top - edge * back, height: top.height + edge * back, back } : { ...sheet.own, back: 0 };
+    });
+  }
+  function put_sheet(sheet, place) {
+    sheet.classList.add('stk_lower');
+    sheet.style.top = `${place.top}px`;
+    sheet.style.height = `${place.height}px`;
+    sheet.dataset.back = place.back;
+  }
+  // Puts each sheet of the state in its place, with no motion.
+  function lay_stack(section) {
+    const layer = section.querySelector('.stk_layer');
+    section.querySelector('main').inert = Boolean(layer);
+    if (!layer) return [];
+    const sheets = [...layer.querySelectorAll('.stk_sheet')];
+    layer.classList.remove('stk_move', 'stk_leaving');
+    layer.querySelector('.stk_scrim').classList.remove('stk_clear');
+    sheets.forEach(sheet => {
+      sheet.classList.remove('stk_below', 'stk_lower');
+      sheet.style.top = sheet.style.height = '';
+      sheet.dataset.back = 0;
+      sheet.inert = sheet !== sheets.at(-1);
+    });
+    sheets.forEach(sheet => { sheet.own = { top: sheet.offsetTop, height: sheet.offsetHeight }; });
+    stack_places(sheets, sheets.length).slice(0, -1).forEach((place, at) => put_sheet(sheets[at], place));
+    return sheets;
+  }
+
+  let state_before = null;
+  let skip_motion = false;
+  function enter_state() {
+    const section = shown_section(), state = section.dataset.state, sheets = lay_stack(section);
+    const depth = sheets.length, depth_before = state_before === null ? null : state_levels[state_before].length;
+    if (depth && depth_before !== null && depth_before < depth && !skip_motion && !reduced_motion.matches) {
+      // The new sheet starts below its place. The sheets below it start in the places that they had before.
+      const layer = section.querySelector('.stk_layer');
+      sheets.at(-1).classList.add('stk_below');
+      if (depth > 1) stack_places(sheets, depth - 1).forEach((place, at) => put_sheet(sheets[at], place));
+      if (!depth_before) layer.querySelector('.stk_scrim').classList.add('stk_clear');
+      layer.getBoundingClientRect();
+      layer.classList.add('stk_move');
+      sheets.at(-1).classList.remove('stk_below');
+      layer.querySelector('.stk_scrim').classList.remove('stk_clear');
+      stack_places(sheets, depth).slice(0, -1).forEach((place, at) => put_sheet(sheets[at], place));
+    }
+    // After a step back, the focus returns to the control that opened the closed level.
+    const top = sheets.at(-1) || section.querySelector('main');
+    const went_back = depth_before !== null && depth_before > depth;
+    if (state === 'stack-hover-focus') {
+      // This state shows 2 marks in one picture: the focus outline on the Close button, and the pale ground below the pointer on the row.
+      top.querySelector('[data-close-all]').focus({ focusVisible: true });
+      top.querySelector('.stk_row').classList.add('stk_hover');
+    } else if (went_back) top.querySelector('[data-forward]').focus();
+    else if (depth && state_before !== null) top.querySelector('button').focus();
+    state_before = state;
+    skip_motion = false;
+  }
+
+  // The top sheet falls, and the sheets below it come forward. Then the state changes.
+  function leave(all) {
+    const section = shown_section(), layer = section.querySelector('.stk_layer');
+    if (!layer || layer.dataset.leaves) return;
+    const sheets = [...layer.querySelectorAll('.stk_sheet')], depth = all ? 0 : sheets.length - 1;
+    const go = () => { delete layer.dataset.leaves; skip_motion = true; location.hash = state_of_depth[depth]; };
+    if (reduced_motion.matches) { go(); return; }
+    layer.dataset.leaves = '';
+    layer.classList.add('stk_move', 'stk_leaving');
+    sheets.slice(depth).forEach(sheet => sheet.classList.add('stk_below'));
+    if (depth) stack_places(sheets, depth).forEach((place, at) => put_sheet(sheets[at], place));
+    else layer.querySelector('.stk_scrim').classList.add('stk_clear');
+    setTimeout(go, move_ms);
+  }
+
+  document.addEventListener('click', event => {
+    const section = shown_section(), target = event.target;
+    if (target.closest('[data-forward]')) location.hash = state_of_depth[state_levels[section.dataset.state].length + 1];
+    else if (target.closest('[data-back-one]')) leave(false);
+    else if (target.closest('[data-close-all]')) leave(true);
+    const photo = target.closest('.stk_photo');
+    if (photo) photo.parentElement.querySelectorAll('.stk_photo').forEach(other => other.setAttribute('aria-pressed', String(other === photo)));
+    const done = target.closest('[data-done]');
+    if (done) { sketchToast(`${done.dataset.done} (sample)`); leave(false); }
+  });
+  document.addEventListener('input', event => {
+    const save = event.target.closest('.stk_sheet')?.querySelector('[data-save]');
+    if (save) check_save(save);
+  });
+  // Escape closes only the top sheet, and Tab stays inside it.
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') { leave(false); return; }
+    if (event.key !== 'Tab') return;
+    const layer = shown_section().querySelector('.stk_layer');
+    const sheet = layer && layer.querySelector('.stk_sheet:not([inert])');
+    if (!sheet) return;
+    const controls = [...sheet.querySelectorAll('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])')].filter(control => !control.disabled && control.checkVisibility());
+    if (!controls.length) return;
+    const first = controls[0];
+    const last = controls[controls.length - 1];
+    const inside = sheet.contains(document.activeElement);
+    if (event.shiftKey && (!inside || document.activeElement === first)) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && (!inside || document.activeElement === last)) { event.preventDefault(); first.focus(); }
+  });
+  addEventListener('resize', () => lay_stack(shown_section()));
+  addEventListener('hashchange', enter_state);
+
+  initSketch();
+  enter_state();
+</script>
