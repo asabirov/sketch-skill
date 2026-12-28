@@ -133,7 +133,8 @@
 
   /* Popover and menu: a trigger with data-sketch-popover="id" opens the element with that id. */
   let open = null;
-  const focusables = root => [...root.querySelectorAll('a[href], button:not(:disabled), input:not(:disabled), select, textarea, [tabindex="0"]')];
+  const shown = element => element.getClientRects().length > 0;
+  const focusables = root => [...root.querySelectorAll('a[href], button:not(:disabled), input:not(:disabled), select, textarea, [tabindex="0"]')].filter(shown);
   const place = (layer, trigger) => {
     layer.style.maxHeight = `${innerHeight - 16}px`;
     layer.style.overflowY = '';
@@ -161,7 +162,7 @@
     place(layer, trigger);
     if (moveFocus) focusables(layer)[0]?.focus();
   };
-  const menuItems = menu => [...menu.querySelectorAll('.sketch-menu-item:not(:disabled)')];
+  const menuItems = menu => [...menu.querySelectorAll('.sketch-menu-item:not(:disabled)')].filter(shown);
 
   /* An open select: sketch.css draws the list where the browser has appearance: base-select.
      Every other browser paints its own list, so a sketch-menu of the options takes its place (#154). */
@@ -362,6 +363,12 @@
     if (event.key === 'Escape' && open) { event.preventDefault(); closeLayer(); return; }
     if (event.key === 'Escape' && !event.target.closest('dialog') && hideToast()) { event.preventDefault(); return; }
     if (ownsList(event.target) && [' ', 'Enter', 'ArrowDown', 'ArrowUp'].includes(event.key)) { event.preventDefault(); openList(event.target); return; }
+    const menuTrigger = event.target.closest?.('[data-sketch-popover]');
+    if (event.key === 'ArrowDown' && menuTrigger && open?.trigger !== menuTrigger && document.getElementById(menuTrigger.dataset.sketchPopover)?.matches('.sketch-menu')) {
+      event.preventDefault();
+      menuTrigger.click();
+      return;
+    }
     const menu = event.target.closest('.sketch-menu');
     if (menu && ['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
       const items = menuItems(menu), at = items.indexOf(event.target);

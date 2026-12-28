@@ -11,6 +11,7 @@ except ImportError:
     sync_playwright = None
 
 from browser_fonts import GEIST_FONT_FACE, wait_for_geist
+from test_image_upload_modal_browser import CLS_OBSERVER, screens
 
 ROOT = pathlib.Path(__file__).parents[1]
 TABLE_VIEWPORTS = ((390, 844), (844, 390))
@@ -188,7 +189,7 @@ class KitMotionTest(unittest.TestCase):
             ("communication/assistant", ".assistant_field > .sketch-input", "paddingLeft", "12px"),
             ("docs/api-code-examples", ".sketch-dot", "backgroundColor", "rgb(27, 27, 25)"),
             ("docs/api-endpoint-reference", ".sketch-dot", "backgroundColor", "rgb(27, 27, 25)"),
-            ("navigation/action-menu", '[data-sketch-toast="Freeze (sample)"]', "backgroundColor", "rgb(27, 27, 25)"),
+            ("navigation/action-menu", ".pn_actions .sketch-button.quiet", "paddingLeft", "8px"),
             ("onboarding/team-setup-steps", ".sketch-input-group", "color", "color(srgb 0.105882 0.105882 0.0980392 / 0.68)"),
         )
         with sync_playwright() as playwright:
@@ -509,6 +510,52 @@ class KitPressedAndGuardTest(unittest.TestCase):
                 self.assertTrue(removed)
                 self.assertEqual(errors, [])
                 page.close()
+            finally:
+                browser.close()
+
+
+class KitMenuHiddenRowTest(unittest.TestCase):
+    def test_arrow_down_opens_a_menu_and_keys_move_only_between_shown_rows(self):
+        if sync_playwright is None:
+            if os.environ.get("REQUIRE_BROWSER_TESTS") == "1":
+                self.fail("Playwright is required")
+            self.skipTest("Playwright is not installed")
+        url = (ROOT / "patterns/navigation/action-menu/sketch-in-action-row.html").as_uri() + "#in-action-row-closed"
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch()
+            try:
+                for name, screen in screens(playwright.devices):
+                    with self.subTest(screen=name):
+                        context = browser.new_context(**screen, reduced_motion="reduce", timezone_id="UTC")
+                        page = context.new_page()
+                        page.add_init_script(GEIST_FONT_FACE)
+                        page.add_init_script(CLS_OBSERVER)
+                        page.goto(url)
+                        wait_for_geist(page)
+                        page.wait_for_function('''() => [...document.querySelectorAll('[data-state="in-action-row-closed"] .ar_row > [data-action]')]
+                            .every(action => document.querySelector(`[data-state="in-action-row-closed"] .sketch-menu-item[data-action="${action.dataset.action}"]`).hidden !== action.hidden)''')
+                        page.evaluate("window.um_cls = 0")
+                        more = page.get_by_role("button", name="More")
+                        menu = page.locator('[data-state="in-action-row-closed"] .sketch-menu')
+                        more.focus()
+                        page.keyboard.press("ArrowDown")
+                        place = menu.bounding_box()
+                        shown_rows = menu.evaluate("m => [...m.querySelectorAll('.sketch-menu-item')].filter(row => !row.hidden).map(row => row.textContent.trim())")
+                        expected = [shown_rows[0], shown_rows[1 % len(shown_rows)], shown_rows[-1], shown_rows[0], shown_rows[0]]
+                        for key, row in zip((None, "ArrowDown", "End", "ArrowDown", "Home"), expected):
+                            if key:
+                                page.keyboard.press(key)
+                            focus = page.evaluate('''() => { const row = document.activeElement;
+                                return {in_menu: !!row.closest('.sketch-menu:not([hidden])'), shown: row.getClientRects().length > 0, name: row.textContent.trim()}; }''')
+                            self.assertEqual(focus, {"in_menu": True, "shown": True, "name": row}, key)
+                            now = menu.bounding_box()
+                            self.assertLessEqual(max(abs(now[k] - place[k]) for k in ("x", "y")), 1, key)
+                            self.assertLess(page.evaluate("window.um_cls"), 0.1, key)
+                            self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"), key)
+                        page.keyboard.press("Escape")
+                        self.assertTrue(menu.evaluate("m => m.hidden"))
+                        self.assertEqual(page.evaluate("document.activeElement.textContent.trim()"), "More")
+                        context.close()
             finally:
                 browser.close()
 

@@ -157,7 +157,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | Pattern | Best for | Platforms |
 | --- | --- | --- |
 | [`navigation/account-menu`](../patterns/navigation/account-menu/) | a team product where a signed-in member reaches their own account: who is signed in, their settings and the way out. | all |
-| [`navigation/action-menu`](../patterns/navigation/action-menu/) | a money product with a few ways to move money, where a person starts any of them from each page. | all |
+| [`navigation/action-menu`](../patterns/navigation/action-menu/) | a record with a few actions that a person uses less often, where one button holds them in a menu next to the record. | all |
 | [`navigation/action-row`](../patterns/navigation/action-row/) | the top of an overview page, where a person starts the most common jobs of the product without a menu. | all |
 | [`navigation/bottom-sheet`](../patterns/navigation/bottom-sheet/) | a phone app shows a short set of choices over the screen, such as the menu of the account, and the person goes back to the screen with one move. On a tablet and a large screen, the same menu opens beside the foot of a narrow side rail. | all |
 | [`navigation/command-palette`](../patterns/navigation/command-palette/) | a tool with many commands, where a person runs a command from the keyboard by its name, without the menus. | all |
