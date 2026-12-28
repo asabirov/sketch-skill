@@ -47,8 +47,11 @@ class CommandPaletteBrowserTest(unittest.TestCase):
         cls.browser.close()
         cls.playwright.stop()
 
-    def open(self, state=None):
-        context = self.browser.new_context(viewport={"width": 390, "height": 844})
+    def open(self, state=None, reduced_motion=None):
+        options = {"viewport": {"width": 390, "height": 844}}
+        if reduced_motion:
+            options["reduced_motion"] = reduced_motion
+        context = self.browser.new_context(**options)
         self.addCleanup(context.close)
         context.add_init_script(GEIST_FONT_FACE)
         page = context.new_page()
@@ -74,6 +77,24 @@ class CommandPaletteBrowserTest(unittest.TestCase):
         expect(results).to_be_visible()
         rows = results.locator(".cmd_row:not([hidden])")
         expect(rows).to_have_count(2)
+
+    def test_second_search_after_a_run_shows_the_results_dialog(self):
+        for reduced_motion in ("no-preference", "reduce"):
+            with self.subTest(reduced_motion=reduced_motion):
+                page = self.open("open", reduced_motion=reduced_motion)
+                page.locator('section[data-state="open"] .cmd_input').fill("Move")
+                results = page.locator('section[data-state="results"]')
+                expect(results).to_be_visible()
+                rows = results.locator(".cmd_row:not([hidden])")
+                expect(rows).to_have_count(2)
+                rows.first.click()
+                opener = page.locator('section[data-state="closed"] [data-opens="open"]')
+                expect(opener).to_be_visible()
+                opener.click()
+                page.locator('section[data-state="open"] .cmd_input').fill("Move")
+                expect(results).to_be_visible()
+                opacity = results.locator(".cmd_window").evaluate("el => getComputedStyle(el).opacity")
+                self.assertEqual(opacity, "1")
 
 
 if __name__ == "__main__":
