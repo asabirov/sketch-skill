@@ -26,6 +26,15 @@ SIZES = ((390, 844), (844, 390), (820, 1180), (1280, 800), (1920, 1080),
 # The Playwright devices of the keyboard checks, and the two screens of an iPhone Duo.
 DEVICES = ("Galaxy Z Fold 7", "Galaxy Z Fold 7 Cover", "Galaxy Z Flip 7", "Galaxy Z Flip 7 Cover")
 DUO = {"device_scale_factor": 3, "is_mobile": True, "has_touch": True}
+# A layout shift counts as the onCLS score of web-vitals counts it, without the input exclusion window.
+WATCH_SHIFT = "() => { window.shift = 0; new PerformanceObserver(list => list.getEntries().forEach(e => { if (!e.hadRecentInput) window.shift += e.value; })).observe({ type: 'layout-shift', buffered: true }); }"
+MEASURE = """day => {
+    const rect = node => { const r = node.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; };
+    const tip = day.closest('[data-state]').querySelector('.day_tip');
+    const fixed = [...document.querySelectorAll('*')].filter(node => getComputedStyle(node).position === 'fixed').map(rect);
+    return { day: rect(day), tip: tip.hidden ? null : rect(tip), fixed, shift: window.shift,
+             width: innerWidth, height: innerHeight, page: document.documentElement.scrollWidth };
+}"""
 # The time a condition can take before the check fails. It is a limit, not a sleep.
 WAIT_MS = 3000
 
@@ -82,6 +91,36 @@ class DayGridScrollerBrowserTest(unittest.TestCase):
 
     def focused_hint(self, page):
         return page.evaluate("() => document.activeElement.getAttribute('aria-label').replace(', ', ': ')")
+
+    def screens(self):
+        screens = [{"viewport": {"width": w, "height": h}} for w, h in SIZES]
+        screens += [{k: v for k, v in self.playwright.devices[name].items() if k != "default_browser_type"} for name in DEVICES]
+        return screens + [{"viewport": {"width": w, "height": h}, **DUO} for w, h in ((466, 678), (890, 626))]
+
+    def check_screen(self, seen, fixed, action):
+        for name in ("day", "tip"):
+            self.assertIsNotNone(seen[name], f"No {name} shows after {action}.")
+            left, top, right, bottom = seen[name]
+            self.assertTrue(left >= 0 and top >= 0 and right <= seen["width"] and bottom <= seen["height"],
+                            f"After {action}, the {name} is outside the screen: {seen[name]}")
+        for before, after in zip(fixed or [], seen["fixed"]):
+            self.assertLessEqual(max(abs(a - b) for a, b in zip(before, after)), 1, f"A fixed element moved after {action}.")
+        self.assertLess(seen["shift"], 0.1, f"The layout shift after {action} is {seen['shift']}.")
+        self.assertLessEqual(seen["page"], seen["width"], f"The page scrolls sideways after {action}.")
+
+    def swipe(self, page, start, *legs):
+        touch = page.context.new_cdp_session(page)
+        x, y = start
+        touch.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x, "y": y}]})
+        for dx, dy in legs:
+            for step in range(1, 11):
+                touch.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": x + dx * step / 10, "y": y + dy * step / 10}]})
+            x, y = x + dx, y + dy
+        touch.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+
+    def middle(self, locator):
+        box = locator.bounding_box()
+        return box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
 
     def test_the_grid_opens_at_the_newest_end(self):
         page, section = self.open("newest")
@@ -230,40 +269,127 @@ class DayGridScrollerBrowserTest(unittest.TestCase):
 
     def test_keyboard_focus_and_its_hint_stay_on_the_screen(self):
         # Finding 1 of the review of fc99d2d: at 844x390, ArrowDown took the focus below the screen.
-        screens = [{"viewport": {"width": w, "height": h}} for w, h in SIZES]
-        screens += [{k: v for k, v in self.playwright.devices[name].items() if k != "default_browser_type"} for name in DEVICES]
-        screens += [{"viewport": {"width": w, "height": h}, **DUO} for w, h in ((466, 678), (890, 626))]
-        # A layout shift counts as the onCLS score of web-vitals counts it, without the input exclusion window.
-        watch = "() => { window.shift = 0; new PerformanceObserver(list => list.getEntries().forEach(e => { if (!e.hadRecentInput) window.shift += e.value; })).observe({ type: 'layout-shift', buffered: true }); }"
-        measure = """() => {
-            const rect = node => { const r = node.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; };
-            const tip = document.activeElement.closest('[data-state]').querySelector('.day_tip');
-            const fixed = [...document.querySelectorAll('*')].filter(node => getComputedStyle(node).position === 'fixed').map(rect);
-            return { day: rect(document.activeElement), tip: tip.hidden ? null : rect(tip), fixed, shift: window.shift,
-                     width: innerWidth, height: innerHeight, page: document.documentElement.scrollWidth };
-        }"""
-        for options in screens:
+        for options in self.screens():
             with self.subTest(screen=f"{options['viewport']['width']}x{options['viewport']['height']}"):
                 page, section = self.open("newest", **options)
-                page.evaluate(watch)
+                page.evaluate(WATCH_SHIFT)
                 fixed = None
                 for key in ("Tab", "ArrowLeft", "ArrowDown", "ArrowDown", "ArrowDown", "ArrowDown"):
                     page.keyboard.press(key)
-                    seen = page.evaluate(measure)
-                    for name in ("day", "tip"):
-                        left, top, right, bottom = seen[name]
-                        self.assertTrue(left >= 0 and top >= 0 and right <= seen["width"] and bottom <= seen["height"],
-                                        f"After {key}, the focused {name} is outside the screen: {seen[name]}")
-                    if fixed is not None:
-                        for before, after in zip(fixed, seen["fixed"]):
-                            self.assertLessEqual(max(abs(a - b) for a, b in zip(before, after)), 1, f"A fixed element moved after {key}.")
+                    seen = page.evaluate(MEASURE, page.evaluate_handle("document.activeElement"))
+                    self.check_screen(seen, fixed, key)
                     fixed = seen["fixed"]
-                    self.assertLess(seen["shift"], 0.1, f"The layout shift after {key} is {seen['shift']}.")
-                    self.assertLessEqual(seen["page"], seen["width"], f"The page scrolls sideways after {key}.")
                 expect(section.get_by_role("img", name=re.compile("^Sun 29 Nov 2026, "))).to_be_focused()
                 page.keyboard.press("Escape")
                 expect(section.locator(".day_tip")).to_be_hidden()
                 expect(section.get_by_role("img", name=re.compile("^Sun 29 Nov 2026, "))).to_be_focused()
+
+    def test_no_state_has_a_legend(self):
+        for state in STATES:
+            with self.subTest(state=state):
+                _, section = self.open(state)
+                self.assertGreater(section.locator('.day_grid [style*="--level"]').count(), 0)
+                self.assertEqual(section.locator('[style*="--level"]:not(.day_grid *)').count(), 0)
+                self.assertNotRegex(section.inner_text(), r"\b(Less|More)\b")
+
+    def test_a_tap_shows_the_hint_and_a_tap_outside_or_a_scroll_hides_it(self):
+        page, section = self.open("newest", has_touch=True, is_mobile=True)
+        tip = section.locator(".day_tip")
+        first = self.day(section, "Tue 1 Dec 2026")
+        first.tap()
+        expect(tip).to_be_visible()
+        expect(tip).to_have_text(self.hint_of(first))
+        self.assertEqual(page.evaluate("document.activeElement.tagName"), "BODY")
+        for name, outside in (("title", section.get_by_role("heading")), ("weekday label", section.locator(".day_label", has_text="Wed")),
+                              ("bar", section.locator(".day_thumb"))):
+            with self.subTest(outside=name):
+                first.tap()
+                expect(tip).to_be_visible()
+                outside.tap()
+                expect(tip).to_be_hidden()
+        first.tap()
+        expect(tip).to_be_visible()
+        start = self.scroll_left(section)
+        self.swipe(page, self.middle(self.day(section, "Fri 13 Nov 2026")), (150, 0))
+        self.wait_until(page, "([box, start]) => box.scrollLeft < start", "A swipe did not scroll the grid.",
+                        [section.locator(".day_scroll").element_handle(), start])
+        expect(tip).to_be_hidden()
+
+    def test_a_drag_of_the_thumb_keeps_the_hint_of_a_tapped_day_in_view(self):
+        page, section = self.open("newest", has_touch=True, is_mobile=True)
+        day = self.day(section, "Tue 17 Nov 2026")
+        day.tap()
+        start = self.scroll_left(section)
+        self.swipe(page, self.middle(section.locator(".day_thumb")), (-12, 0))
+        self.wait_until(page, "([box, start]) => box.scrollLeft < start && !box.parentElement.querySelector('.dragging')", "The drag did not scroll the grid and end.",
+                        [section.locator(".day_scroll").element_handle(), start])
+        tip = section.locator(".day_tip")
+        expect(tip).to_be_visible()
+        expect(tip).to_have_text(self.hint_of(day))
+
+    def test_a_drag_of_the_thumb_that_turns_back_keeps_the_hint_of_a_tapped_day(self):
+        page, section = self.open("newest", has_touch=True, is_mobile=True)
+        day = self.day(section, "Tue 27 Oct 2026")
+        day.tap()
+        tip = section.locator(".day_tip")
+        expect(tip).to_be_visible()
+        page.evaluate("() => { window.ends = 0; document.addEventListener('touchend', () => { window.ends += 1; }); }")
+        self.swipe(page, self.middle(section.locator(".day_thumb")), (-20, 0), (18, 0))
+        self.wait_until(page, "() => window.ends === 1", "The drag did not end.")
+        expect(tip).to_be_visible()
+        expect(tip).to_have_text(self.hint_of(day))
+
+    def test_a_page_scroll_that_takes_the_tapped_day_out_of_view_hides_the_hint(self):
+        page, section = self.open("newest", 390, 300, has_touch=True, is_mobile=True)
+        tip = section.locator(".day_tip")
+        day = self.day(section, "Mon 30 Nov 2026")
+        day.tap()
+        expect(tip).to_be_visible()
+        page.evaluate("() => scrollTo(0, document.documentElement.scrollHeight)")
+        self.wait_until(page, "day => day.getBoundingClientRect().bottom <= 0", "The day did not leave the screen.", day.element_handle())
+        expect(tip).to_be_hidden()
+
+    def test_a_swipe_shows_no_hint(self):
+        page, section = self.open("newest", has_touch=True, is_mobile=True)
+        page.evaluate("""() => {
+            window.hints = 0;
+            const tip = document.querySelector('[data-state="newest"] .day_tip');
+            new MutationObserver(() => { if (!tip.hidden) window.hints += 1; }).observe(tip, { attributes: true });
+            window.ends = 0;
+            for (const name of ['touchend', 'touchcancel']) document.addEventListener(name, () => { window.ends += 1; });
+        }""")
+        day = self.middle(self.day(section, "Fri 13 Nov 2026"))
+        for ends, (name, by) in enumerate((("no room at the newest end", (-100, 0)), ("room", (150, 0))), 1):
+            with self.subTest(swipe=name):
+                start = self.scroll_left(section)
+                self.swipe(page, day, by)
+                self.wait_until(page, "ends => window.ends === ends", "The swipe did not end.", ends)
+                if name == "room":
+                    self.wait_until(page, "([box, start]) => box.scrollLeft < start", "A swipe did not scroll the grid.",
+                                    [section.locator(".day_scroll").element_handle(), start])
+                self.assertEqual(page.evaluate("hints"), 0)
+                expect(section.locator(".day_tip")).to_be_hidden()
+        self.day(section, "Fri 13 Nov 2026").tap()
+        self.wait_until(page, "() => window.hints > 0", "A tap after the swipes did not show the hint.")
+
+    def test_a_tapped_day_and_its_hint_stay_on_the_screen(self):
+        for options in self.screens():
+            with self.subTest(screen=f"{options['viewport']['width']}x{options['viewport']['height']}"):
+                page, section = self.open("newest", **{**options, "has_touch": True})
+                tip = section.locator(".day_tip")
+                page.evaluate(WATCH_SHIFT)
+                fixed = None
+                before = page.evaluate("() => [location.href, document.activeElement.tagName]")
+                for date in ("Wed 2 Dec 2026", "Mon 23 Nov 2026"):
+                    day = self.day(section, date)
+                    day.tap()
+                    expect(tip).to_have_text(self.hint_of(day))
+                    seen = page.evaluate(MEASURE, day.element_handle())
+                    self.check_screen(seen, fixed, f"a tap on {date}")
+                    fixed = seen["fixed"]
+                    self.assertEqual(page.evaluate("() => [location.href, document.activeElement.tagName]"), before)
+                page.keyboard.press("Escape")
+                expect(tip).to_be_hidden()
 
     def test_the_page_never_scrolls_sideways(self):
         for width, height in ((390, 844), (820, 1180), (1280, 800), (1920, 1080)):

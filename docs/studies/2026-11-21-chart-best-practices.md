@@ -16,7 +16,7 @@ The agent read each source on 21 November 2026. Each quote below is from that so
 | 6 | Combine a bar and a line only when this makes the chart clearer. | Apple, [Human Interface Guidelines: Charts](https://developer.apple.com/design/human-interface-guidelines/charts): "Consider combining mark types when it adds clarity to your chart." |
 | 7 | Do not give a chart a second value axis. Show the bar and the line in one unit. | Datawrapper, [Why not to use two axes](https://www.datawrapper.de/blog/dualaxis/): "A general audience is indeed likely to misread dual-axis charts". |
 | 8 | Draw a sparkline at the size of a word, next to the numbers that it explains. | Edward Tufte, [Sparkline theory and practice](https://www.edwardtufte.com/notebook/sparkline-theory-and-practice-edward-tufte/): "A sparkline is a small intense, simple, word-sized graphic with typographic resolution." |
-| 9 | Never show a difference with colour alone. Name each mark in words, in a key or in a label. | W3C, [Understanding WCAG 2.2: Use of Color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html): "Color is not used as the only visual means of conveying information". |
+| 9 | Never show a difference with colour alone. Name each mark in words, in a key or in a label. A day grid of counts is the one exception, by the owner decision below. | W3C, [Understanding WCAG 2.2: Use of Color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html): "Color is not used as the only visual means of conveying information". |
 | 10 | Give each chart a short text summary and the data in text. | W3C, [Complex images tutorial](https://www.w3.org/WAI/tutorials/images/complex/): "The second part is the long description – a textual representation of the essential information conveyed by the image." |
 | 11 | Do not scroll inside a chart. Fit the periods to the width. | The owner, in the result round of [apliteni/apliteni-ui#841](https://github.com/apliteni/apliteni-ui/issues/841), as quoted in issue #8: "scroll loooks ugly and should be avoided in charts". Datawrapper, [Chart types guide](https://www.datawrapper.de/blog/chart-types-guide), gives a related point: "A bar chart is often a safer pick for small screens than a column chart, since it grows vertically rather than horizontally." |
 
@@ -29,7 +29,11 @@ The agent found no source for these points. They are decisions of this kit.
 - A change in the current period compares the value to date with the earlier period at the same day. A full earlier month against a part of this month always looks like a fall.
 - To fit many periods, the bars get narrower. Below 600 px, only the first period and the current period keep a label, as status pages label only the ends of a long row of bars. Each other label has the class `minor`, and `assets/sketch.css:418` hides it below 600 px. See `templates/analytics/chart-monthly-bars/sketch.html:42`. The number of periods that fit is in the rule page of each template.
 
+## Owner decision without an outside source
+
+On 31 December 2026, the owner decided in [issue #251](https://github.com/asabirov/sketch-skill/issues/251) that a day grid of counts has no legend. The exception applies only to a grid where a stronger fill means a higher count. Each day shows its date and exact count by hover, tap and keyboard focus. Every other chart keeps practice 9, so a chart with several lines keeps its key in words.
+
 ## What the agent could not check
 
 - The IBCS standard itself (ISO 24896). Its pages on ibcs.com do not show the rule text without a sign-in or a download. Practices 2 and 3 cite Zebra BI, a vendor that explains the standard.
-- A source that says to label lines directly in place of a legend. The templates use a key in words, which practice 9 requires.
+- A source that says to label lines directly in place of a legend. The templates use a key in words, which practice 9 requires. A day grid of counts has no key, as the owner decision above says.
