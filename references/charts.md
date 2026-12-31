@@ -24,6 +24,7 @@ A level over time, such as a balance, has no template. Start from the pattern sk
 - Never use a second value axis. If two series have different units, draw two charts.
 - Never scroll inside a chart. Each rule page says how many periods fit and what to do with more.
 - Name each mark in words in a `sketch-key`. Never use a hue.
+- One exception applies to the `sketch-key` rule: a day grid of counts, where a stronger fill means a higher count. Give it no legend and no key. Show the date and the exact count of a day in a hint on hover, tap and keyboard focus. See `patterns/analytics/day-grid-scroller/sketch.html`. Every other chart keeps its key.
 - Give the chart `role="img"` and an `aria-label` with a summary and the values. Put the data in a table with the class `sketch-chart-data` below the chart. The kit shows it to screen readers only, so the page has no visible data control. A sparkline in a table row gives every value in its `aria-label` in place of a table.
 - Put the main numbers above the chart in a `sketch-summary`, such as "November 1 to 21: €39k" and "November, projected: ~€57k". Give each value its change against the same days of the earlier period.
 - Split a bar into at most 2 parts. Draw the lower part solid and the upper part in the thinned ink of `second`. A projected bar is not split, because the split of a projection is not known.

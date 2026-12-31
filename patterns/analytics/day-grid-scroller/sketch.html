@@ -1,15 +1,15 @@
 <!doctype html>
 <!--
   Best for: a daily count over many weeks, such as activity, contributions or sales, in a grid that is wider than the screen. The reader cares most about the newest days, and goes back in time by scrolling sideways.
-  Row opens: nowhere. A click, a tap, Enter or Space on a day does nothing. The cells of the sketch open no page.
+  Row opens: nowhere. A click, Enter or Space on a day does nothing new. The cells of the sketch open no page.
   The grid opens scrolled to the newest end, at the right. It stays at that end when the width changes, until the reader scrolls away.
   The weekday labels stay at the left while the grid scrolls under them.
   The grid has its own scrollbar under it, which always shows: a track and a thumb. A drag of the thumb scrolls the grid. A press on the track moves the grid by one width of the box, toward the pointer.
   A vertical wheel over the grid or over the bar scrolls the grid sideways while the grid has room. At an end, the wheel scrolls the page. Ctrl + wheel stays a zoom.
   A grid that fits the box shows no bar.
-  A hint with the date and the count shows while the pointer is on a day, or while a day has keyboard focus. Escape hides it. On a touch screen, no hint shows.
+  A hint with the date and the count shows while the pointer is on a day, or while a day has keyboard focus. Escape hides it.
+  On a touch screen, a tap on a day shows the same hint. A tap on another day moves it. A tap outside the days, Escape, or a scroll that takes the day out of view hides it. A swipe scrolls the grid and shows no hint.
   The hint points at its day and stays inside the grid area and on the screen.
-  A legend under the grid, at the right, shows the fill of each step from Less to More. It is not interactive.
   Transition values: none. Each scroll is at once, the thumb changes its fill at once, and the hint shows and moves at once.
   Each value in this file is a sketch value, not a value of a design system.
 -->
@@ -31,9 +31,8 @@
   [data-sketch] .day_label { position: sticky; left: 0; z-index: 1; padding-right: 6px; background: var(--sketch-page); font-size: 12px; line-height: var(--cell); color: var(--sketch-muted); }
   [data-sketch] .day_cell { position: relative; display: block; min-width: 0; }
   [data-sketch] .day_cell::before { content: ""; position: absolute; inset: 4px; }
-  /* A legend square has the shape and the fill of a day square, at a smaller size. */
-  [data-sketch] .day_cell::before, [data-sketch] .day_key { box-sizing: border-box; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 5px 3px 6px 4px; background: color-mix(in srgb, var(--sketch-ink) var(--level), transparent); }
-  [data-sketch] .day_cell[data-level="0"]::before, [data-sketch] .day_key[data-level="0"] { border-color: var(--sketch-wash); border-style: dashed; }
+  [data-sketch] .day_cell::before { box-sizing: border-box; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 5px 3px 6px 4px; background: color-mix(in srgb, var(--sketch-ink) var(--level), transparent); }
+  [data-sketch] .day_cell[data-level="0"]::before { border-color: var(--sketch-wash); border-style: dashed; }
   [data-sketch] .day_cell:focus-visible { outline-width: 3px; outline-offset: -1px; }
 
   /* The bar: a track and a thumb under the grid. The drawn line is 10 px. The hit area is 44 px high. */
@@ -45,12 +44,7 @@
   [data-sketch] .day_thumb:is(:hover, .dragging)::before { background: var(--sketch-ink); }
   [data-sketch] .day_thumb.dragging { cursor: grabbing; }
 
-  /* The block is as wide as the grid, up to the column, so the legend ends at the right edge of a short grid.
-     The block is the grid area of the hint. */
   [data-sketch] .day_frame { position: relative; width: fit-content; max-width: 100%; }
-  /* The legend takes the width of the block and does not widen it. */
-  [data-sketch] .day_legend { display: flex; justify-content: flex-end; align-items: center; gap: 4px; width: 0; min-width: 100%; font-size: 12px; color: var(--sketch-muted); }
-  [data-sketch] .day_key { width: 14px; height: 14px; }
 
   /* The hint is above its day, or below it when the room above, in the block and on the screen, is less than the hint.
      The script sets its place inside the block and the place of the arrow under the day. */
@@ -73,6 +67,7 @@
   const day_ms = 86400000;
   const line_px = 16;
   const min_thumb = 24;
+  const max_tap_travel = 10;
   const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const newest_row = (new Date(newest).getUTCDay() + 6) % 7;
@@ -137,7 +132,6 @@
       <div class="sketch-stack day_frame" style="gap:4px">
         <div class="day_scroll"><div class="day_grid" role="group" aria-label="Events each day, oldest week first" style="--cols:${weeks}">${heads}${cells}</div></div>
         <div class="day_bar" aria-hidden="true" hidden><div class="day_thumb"></div></div>
-        <div class="day_legend" aria-hidden="true">Less${level_ink.map((ink, level) => `<span class="day_key" data-level="${level}" style="--level:${ink}"></span>`).join('')}More</div>
         <div class="day_tip" aria-hidden="true" hidden></div>
       </div>`;
     wire(section);
@@ -157,8 +151,9 @@
     // The grid keeps the newest end in view while it is there, also when the width changes.
     let pinned = section.dataset.opens === 'newest';
     let shown = false;
-    // The day under the pointer and the day with keyboard focus. The hint shows on the first that is set.
     let hovered = null;
+    let tapped = null;
+    let touch_start = null;
     let focused = null;
     // The day of the hint, or null when the hint is hidden.
     let tip_cell = null;
@@ -182,7 +177,7 @@
       tip.style.setProperty('--arrow', `${Math.min(tip.offsetWidth - arrow, Math.max(arrow, middle - area.left - left))}px`);
     };
     const show_tip = () => {
-      tip_cell = hovered || focused;
+      tip_cell = hovered || tapped || focused;
       tip.hidden = !tip_cell;
       if (!tip_cell) return;
       tip.textContent = tip_cell.getAttribute('aria-label').replace(', ', ': ');
@@ -190,11 +185,16 @@
     };
     const close_tip = () => {
       hovered = null;
+      tapped = null;
       focused = null;
       show_tip();
     };
     // A page scroll moves the day on the screen, so the hint finds its place again.
-    window.addEventListener('scroll', place_tip, { passive: true });
+    window.addEventListener('scroll', () => {
+      const day = tapped?.getBoundingClientRect();
+      if (day && (day.bottom <= 0 || day.top >= innerHeight)) close_tip();
+      else place_tip();
+    }, { passive: true });
     const update = () => {
       bar = measure(box, track);
       track.hidden = !bar;
@@ -293,19 +293,29 @@
     // A mouse or a pen on a day shows its hint, and the hint hides when the pointer leaves the day.
     // Only a real move changes the day. A scroll under a still pointer fires a pointerover but no
     // pointermove, so a key that scrolls the grid keeps the hint on the focused day.
-    // A touch has no hover, so a tap shows no hint. A press does not take focus, so a click does nothing.
     grid.addEventListener('pointermove', event => {
       if (event.pointerType === 'touch') return;
       const cell = event.target.closest('.day_cell');
       if (cell === hovered) return;
       hovered = cell;
+      tapped = null;
       show_tip();
     });
     grid.addEventListener('pointerleave', () => { hovered = null; show_tip(); });
     grid.addEventListener('mousedown', event => { if (event.target.closest('.day_cell')) event.preventDefault(); });
+    document.addEventListener('pointerdown', event => {
+      touch_start = event.pointerType === 'touch' && event.isPrimary ? { x: event.clientX, y: event.clientY } : null;
+    }, { capture: true });
+    document.addEventListener('pointerup', event => {
+      if (!touch_start || Math.hypot(event.clientX - touch_start.x, event.clientY - touch_start.y) > max_tap_travel) return;
+      const cell = grid.contains(event.target) ? event.target.closest('.day_cell') : null;
+      close_tip();
+      tapped = cell;
+      show_tip();
+    });
     // A day with keyboard focus shows the same hint, so a reader without a mouse also gets it.
     // A new focus takes the hint from the day under the pointer, until the pointer moves again.
-    grid.addEventListener('focusin', event => { focused = event.target.closest('.day_cell'); hovered = null; show_tip(); });
+    grid.addEventListener('focusin', event => { focused = event.target.closest('.day_cell'); hovered = null; tapped = null; show_tip(); });
     grid.addEventListener('focusout', () => { focused = null; show_tip(); });
     // Escape hides the hint until the pointer or the focus goes to another day.
     document.addEventListener('keydown', event => {
