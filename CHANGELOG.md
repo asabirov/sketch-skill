@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.47.0 — 2026-12-31
+
+### Changed
+
+- **Day grid of counts.** The grid has no legend now. You see the date and the exact count of a day when you point at the day, tap it or move to it with the keyboard. Before, a tap on a touch screen showed nothing. New sketches of a day grid follow the same rule. Every other chart keeps its key. ([issue](https://github.com/asabirov/sketch-skill/issues/251), [PR](https://github.com/asabirov/sketch-skill/pull/252))
+
 ## 0.46.0 — 2026-12-28
 
 ### Added
