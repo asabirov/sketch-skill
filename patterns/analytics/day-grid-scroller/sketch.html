@@ -306,8 +306,13 @@
     document.addEventListener('pointerdown', event => {
       touch_start = event.pointerType === 'touch' && event.isPrimary ? { x: event.clientX, y: event.clientY } : null;
     }, { capture: true });
+    const reject_drag = event => {
+      if (touch_start && Math.hypot(event.clientX - touch_start.x, event.clientY - touch_start.y) > max_tap_travel) touch_start = null;
+    };
+    document.addEventListener('pointermove', reject_drag, { capture: true });
     document.addEventListener('pointerup', event => {
-      if (!touch_start || Math.hypot(event.clientX - touch_start.x, event.clientY - touch_start.y) > max_tap_travel) return;
+      reject_drag(event);
+      if (!touch_start) return;
       const cell = grid.contains(event.target) ? event.target.closest('.day_cell') : null;
       close_tip();
       tapped = cell;

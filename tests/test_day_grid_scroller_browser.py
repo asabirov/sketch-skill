@@ -108,12 +108,14 @@ class DayGridScrollerBrowserTest(unittest.TestCase):
         self.assertLess(seen["shift"], 0.1, f"The layout shift after {action} is {seen['shift']}.")
         self.assertLessEqual(seen["page"], seen["width"], f"The page scrolls sideways after {action}.")
 
-    def swipe(self, page, start, by):
+    def swipe(self, page, start, *legs):
         touch = page.context.new_cdp_session(page)
         x, y = start
         touch.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x, "y": y}]})
-        for step in range(1, 11):
-            touch.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": x + by[0] * step / 10, "y": y + by[1] * step / 10}]})
+        for dx, dy in legs:
+            for step in range(1, 11):
+                touch.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": x + dx * step / 10, "y": y + dy * step / 10}]})
+            x, y = x + dx, y + dy
         touch.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
 
     def middle(self, locator):
@@ -322,6 +324,18 @@ class DayGridScrollerBrowserTest(unittest.TestCase):
         self.wait_until(page, "([box, start]) => box.scrollLeft < start && !box.parentElement.querySelector('.dragging')", "The drag did not scroll the grid and end.",
                         [section.locator(".day_scroll").element_handle(), start])
         tip = section.locator(".day_tip")
+        expect(tip).to_be_visible()
+        expect(tip).to_have_text(self.hint_of(day))
+
+    def test_a_drag_of_the_thumb_that_turns_back_keeps_the_hint_of_a_tapped_day(self):
+        page, section = self.open("newest", has_touch=True, is_mobile=True)
+        day = self.day(section, "Tue 27 Oct 2026")
+        day.tap()
+        tip = section.locator(".day_tip")
+        expect(tip).to_be_visible()
+        page.evaluate("() => { window.ends = 0; document.addEventListener('touchend', () => { window.ends += 1; }); }")
+        self.swipe(page, self.middle(section.locator(".day_thumb")), (-20, 0), (18, 0))
+        self.wait_until(page, "() => window.ends === 1", "The drag did not end.")
         expect(tip).to_be_visible()
         expect(tip).to_have_text(self.hint_of(day))
 
