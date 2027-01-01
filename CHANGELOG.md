@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.52.0 — 2027-01-01
+
+### Changed
+
+- **What's new card.** Two new quiet forms with 36 states in total. In the first, the news of a big release waits at the foot of the side list as a small card with no buttons, and a click opens a window with all the news. In the second, for a product with no side list, the same card floats at the bottom left corner of the window. The old states are the same. ([issue](https://github.com/asabirov/sketch-skill/issues/302), [PR](https://github.com/asabirov/sketch-skill/pull/315))
+- **Per-section save page.** A new drawing replaces the old page. Each row shows its value as text, and an Edit link opens a small window for that one value. A short message names each saved change. On a phone, you tap a row and its editor opens as a sheet from the bottom edge. ([issue](https://github.com/asabirov/sketch-skill/issues/301), [PR](https://github.com/asabirov/sketch-skill/pull/319))
+
 ## 0.49.0 — 2027-01-01
 
 ### Added
