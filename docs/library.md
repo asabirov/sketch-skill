@@ -231,7 +231,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | Pattern | Best for | Platforms |
 | --- | --- | --- |
 | [`profile/character-builder`](../patterns/profile/character-builder/) | a mobile character or avatar builder where the user picks parts and sees the result at once, then saves to a profile. Use it for a profile avatar maker or a game character maker. | mobile app |
-| [`profile/member-profile`](../patterns/profile/member-profile/) | a product where each member has a public page. A visitor decides who a member is, reads what the member posted and goes to the pages of the member on other sites. | all |
+| [`profile/member-profile`](../patterns/profile/member-profile/) | a product where each member has a page that the team reads. A person decides who the member is from the banner, the picture, the role and a short text, and then reads what the member did this week or opens the projects of the member. | all |
 | [`profile/profile-card`](../patterns/profile/profile-card/) | a product where members meet in a conversation. A visitor needs a short answer to "who is this" and then continues the conversation. | all |
 
 ## settings
