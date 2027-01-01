@@ -1,6 +1,6 @@
 # Large title bar
 
-Captured: 2026-12-18, from public pictures. An agent added the state `long-title` on 2026-12-31, from an owner picture.
+Captured: 2026-12-18, from public pictures. An agent fixed the large title and the bar on 2027-01-01, after an owner note. An agent added the state `long-title` on 2026-12-31, from an owner picture.
 Best for: a phone app where each main page shows its name in large letters at the top, the name stays in view while the person scrolls, and the search is one pull away.
 Platforms: mobile app
 Row opens: on the record's own page. A result of the search closes the search and opens its page. The source shows neither. This is the designer's choice, and the sketch opens nothing.
@@ -10,9 +10,10 @@ Related: `navigation/top-bar` is the bar of a signed-in product on each platform
 
 ## States
 
-- `large`: the top of the page. A large title with an icon starts the content, at the left. The bar above holds only Back and More. The bar has no line. Opens on: the page.
+- `large`: the top of the page. The page icon, 36 px, sits above the large title, at the left line. The large title is 30 px and starts at the same left line as the list. The bar above holds only Back and More. The bar has no line. Opens on: the page. The capture shows the icon beside the title. The designer moved it above the title, after an owner note.
 - `collapsed`: the page is scrolled, and the large title is under the bar. A small title shows at the centre of the bar. The content fades at the lower edge of the bar. Opens on: a scroll past the large title.
-- `long-title`: the page has a long name, and it is scrolled. The small title in the bar keeps one line and ends with 3 dots. Its icon and its small arrow keep their place, and Back and More keep their 44 px. The source shows no long name, and the owner chose this cut. Opens on: a scroll past the large title of a page with a long name.
+- `long-title`: the top of a page with a long name. The large title wraps to 3 lines at 320, 390 and 430 px, and it ends with 3 dots after 4 lines. The page icon stays above the first line, and the words start at the left line of the list. Opens on: a page with a long name. The capture shows no long name. The owner chose the cut with 3 dots.
+- `long-title-collapsed`: the page with the long name is scrolled, and the large title is under the bar. The small title in the bar keeps one line and ends with 3 dots. Its icon and its small arrow keep their size and their place, and Back and More keep their 44 px. Opens on: a scroll past the large title of a page with a long name. The capture shows no long name, and the owner chose this cut.
 - `pull-short`: the content is 50 px down. A circle with a small arrow shows at the top centre. A ring around the circle is half full. Opens on: a pull down of 20 px or more at the top of the page.
 - `pull-ready`: the content is 110 px down. The circle is dark and shows the search icon. A release here opens the search. Opens on: a pull down of 100 px or more.
 - `search`: a card at the top of the screen, over a dim page. The card holds the search field, a Close button and a "Recent" list of 4 places. The current page has a check at the right. A quiet hint line closes the card under the list. The field takes the focus after the card opens. Opens on: the release of a pull of 100 px or more.
@@ -41,7 +42,9 @@ Related: `navigation/top-bar` is the bar of a signed-in product on each platform
 - Keyboard: a pull has no keyboard form. The search opens by its address. The field takes the focus after the card opens, and the keyboard opens. Enter opens the first result. Escape closes the card, and the page takes the focus. The clear mark is in the tab order, and it empties the field and keeps the focus.
 - Mouse: a mouse does not pull and selects text, and each state opens by its address. A mouse tap on the clear mark empties the field and keeps the focus.
 - Screen reader: the large title is the heading of the page. The small title is a copy for the eye, and a screen reader does not read it. A status line says the number of results, or "No result". The page behind the open card is inert.
-- Long title: the `long-title` state. The large title wraps to more lines. The small title stays on one line and ends with 3 dots.
+- Long title: the states `long-title` and `long-title-collapsed`. The large title wraps to more lines and keeps its size, so each page title has the same weight. The lines are balanced, so the last line is not one short word. After 4 lines, the title ends with 3 dots, and a screen reader reads the full name. The page icon sits above the title, so the title never moves off the left line of the list. The small title stays on one line and ends with 3 dots.
+- Header spacing: 16 px from the bar to the icon, 8 px from the icon to the title, and 20 px from the title to the list. The icon and the title are one group, and the list is apart from it.
+- Widths: the large title, the icon and the list share one left line at 320, 390 and 430 px, with a short name and with a long name.
 - Many results: the card is at most as high as the page, and it scrolls in its own box.
 - Narrow screen: one phone frame. The bar keeps Back and More at 44 px each, and the small title gets the space between them.
 - Wide screen: one phone frame of the same size in the centre. A border draws its sides from 600 px.
@@ -51,7 +54,7 @@ Related: `navigation/top-bar` is the bar of a signed-in product on each platform
 
 ## Notes
 
-- The large title is content. It moves away with the page and does not get smaller. The small title comes only when the large title is fully under the bar, so the name shows one time.
+- The large title is content. It moves away with the page and does not get smaller. The page icon is a part of the title block and moves away with it. The small title comes only when the large title is fully under the bar, so the name shows one time.
 - The bar has no line. The content fades under it, so the bar and the page look like one surface.
 - A pull is hidden: nothing on the page says that a pull opens the search. The circle with its ring teaches it during the first pull.
 - The circle changes at the point where a release starts the search. The person sees the result of a release before the finger goes up.
