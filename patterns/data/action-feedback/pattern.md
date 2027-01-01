@@ -48,5 +48,5 @@ Related: `communication/reaction-bar` counts the marks of many people, and this 
 - One width for each button keeps the list still. Measure the longest word of a button and give the button that width.
 - The result line is above the rows, not under a button. This is the owner's rule for these sketches.
 - The sketch has no switch that makes each request fail. The `error` state shows the result of a failed request.
-- The source shows a picture for each person. The sketch shows the first letters of the name.
+- The sketch shows the first letters of the name.
 - Local components: the action button with its 4 phases.
