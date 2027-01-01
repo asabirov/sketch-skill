@@ -1,7 +1,7 @@
 # Pattern library
 
 
-The library has 176 patterns in 15 categories. A pattern is a part of a page. A whole page is a template, in [templates.md](templates.md). A whole recorded prototype is in [prototypes.md](prototypes.md). A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation. The `Patterns:` line of `pattern.md` names the patterns that the sketch uses, or says `none`. The `Platforms:` line of `pattern.md` names the platforms that the pattern fits: `mobile app`, `desktop app`, `web` or `all`.
+The library has 176 patterns in 16 categories. A pattern is a part of a page. A whole page is a template, in [templates.md](templates.md). A whole recorded prototype is in [prototypes.md](prototypes.md). A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation. The `Patterns:` line of `pattern.md` names the patterns that the sketch uses, or says `none`. The `Platforms:` line of `pattern.md` names the platforms that the pattern fits: `mobile app`, `desktop app`, `web` or `all`.
 
 
 Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits the screen. A pattern value is a proposal to the designer, not a design-system token.
@@ -139,7 +139,6 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`marketing/editorial-index`](../patterns/marketing/editorial-index/) | a reader of the home of a publication sees the newest story first and finds the other stories by section and by topic. | web |
 | [`marketing/feature-card-grid`](../patterns/marketing/feature-card-grid/) | a visitor of a public product page compares 4 to 6 areas of a product that have the same weight. | web |
 | [`marketing/feature-preview`](../patterns/marketing/feature-preview/) | a visitor of a public product page reads 3 to 5 areas of a product one at a time, each with its own preview. | web |
-| [`marketing/inline-film-controls`](../patterns/marketing/inline-film-controls/) | a visitor of a public page watches a short film that starts alone with no sound, and controls it with 2 buttons. | web |
 | [`marketing/paired-service-offer`](../patterns/marketing/paired-service-offer/) | a visitor of the page of an add-on product reads the offer of the add-on beside the base product that it needs. | web |
 | [`marketing/press-card-grid`](../patterns/marketing/press-card-grid/) | a visitor of a public page reads what the press says about a company and opens an article. | web |
 | [`marketing/pricing-feature-matrix`](../patterns/marketing/pricing-feature-matrix/) | a visitor of a public pricing page checks each feature of 3 plans, group by group. | web |
@@ -152,6 +151,12 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`marketing/trust-evidence-strip`](../patterns/marketing/trust-evidence-strip/) | a visitor of a public page reads 3 or 4 numbers that show how many people trust the product. | web |
 | [`marketing/vertical-feature-story`](../patterns/marketing/vertical-feature-story/) | a visitor of a public product page follows a short story of 3 or 4 product scenes while the visitor scrolls. | web |
 | [`marketing/volume-rate-table`](../patterns/marketing/volume-rate-table/) | a visitor of a public product page finds the rate for the size of the company and for one of 3 options. | web |
+
+## media
+
+| Pattern | Best for | Platforms |
+| --- | --- | --- |
+| [`media/video-player`](../patterns/media/video-player/) | a person watches one video on a page, and controls the play, the sound, the place in the video and the captions with the pointer or the keyboard. | web |
 
 ## navigation
 
