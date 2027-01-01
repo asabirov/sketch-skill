@@ -1,7 +1,7 @@
 # Pattern library
 
 
-The library has 175 patterns in 15 categories. A pattern is a part of a page. A whole page is a template, in [templates.md](templates.md). A whole recorded prototype is in [prototypes.md](prototypes.md). A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation. The `Patterns:` line of `pattern.md` names the patterns that the sketch uses, or says `none`. The `Platforms:` line of `pattern.md` names the platforms that the pattern fits: `mobile app`, `desktop app`, `web` or `all`.
+The library has 177 patterns in 16 categories. A pattern is a part of a page. A whole page is a template, in [templates.md](templates.md). A whole recorded prototype is in [prototypes.md](prototypes.md). A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation. The `Patterns:` line of `pattern.md` names the patterns that the sketch uses, or says `none`. The `Platforms:` line of `pattern.md` names the platforms that the pattern fits: `mobile app`, `desktop app`, `web` or `all`.
 
 
 Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits the screen. A pattern value is a proposal to the designer, not a design-system token.
@@ -74,6 +74,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`data/activity-timeline`](../patterns/data/activity-timeline/) | an operator checks the order of changes to one record and adds context. | web |
 | [`data/bulk-action-bar`](../patterns/data/bulk-action-bar/) | a work tool where a person gives many records of a list the same change, such as a status, an owner or a date, in one step, and then goes on with the same records. | all |
 | [`data/catalog`](../patterns/data/catalog/) | a product with one set of records that people scan by picture, compare by field and follow by status. | all |
+| [`data/checkout-one-page`](../patterns/data/checkout-one-page/) | a person buys a plan with seats and add-ons and pays by card on one page. The person sees the total from the first line to the button "Pay", and each change of the order changes the total in place. | all |
 | [`data/date-range-picker`](../patterns/data/date-range-picker/) | a popover or a strip that sets a start date and an end date, in months or in days. | all |
 | [`data/document-library`](../patterns/data/document-library/) | a business product that makes many documents for a customer over the years, such as statements, tax forms, agreements and letters. The customer comes a few times a year to get one file fast. | all |
 | [`data/document-match`](../patterns/data/document-match/) | a finance product where a person matches a bank transaction with an invoice, and checks the data read from the invoice against the document, one decision at a time. | all |
@@ -112,6 +113,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`docs/api-code-examples`](../patterns/docs/api-code-examples/) | a developer copies a request for one API operation in the language of the developer, and sees an example of the response. | web |
 | [`docs/api-endpoint-reference`](../patterns/docs/api-endpoint-reference/) | a developer reads what one API operation needs and what it returns, before the developer writes the call. | web |
 | [`docs/api-navigation`](../patterns/docs/api-navigation/) | a developer finds one endpoint in an API reference with 100 endpoints or more, by group or by name. | web |
+| [`docs/code-block`](../patterns/docs/code-block/) | a reader of docs or of a review sees the code of one file, sees which lines changed, and copies or downloads the file. | web |
 | [`docs/docs-header`](../patterns/docs/docs-header/) | a developer reads the docs of an API and moves between the kinds of docs and between the versions of the API. | web |
 | [`docs/help-center-home`](../patterns/docs/help-center-home/) | a customer looks for the help article of one task, by search or by the section of the product. | web |
 
@@ -138,7 +140,6 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`marketing/editorial-index`](../patterns/marketing/editorial-index/) | a reader of the home of a publication sees the newest story first and finds the other stories by section and by topic. | web |
 | [`marketing/feature-card-grid`](../patterns/marketing/feature-card-grid/) | a visitor of a public product page compares 4 to 6 areas of a product that have the same weight. | web |
 | [`marketing/feature-preview`](../patterns/marketing/feature-preview/) | a visitor of a public product page reads 3 to 5 areas of a product one at a time, each with its own preview. | web |
-| [`marketing/inline-film-controls`](../patterns/marketing/inline-film-controls/) | a visitor of a public page watches a short film that starts alone with no sound, and controls it with 2 buttons. | web |
 | [`marketing/paired-service-offer`](../patterns/marketing/paired-service-offer/) | a visitor of the page of an add-on product reads the offer of the add-on beside the base product that it needs. | web |
 | [`marketing/press-card-grid`](../patterns/marketing/press-card-grid/) | a visitor of a public page reads what the press says about a company and opens an article. | web |
 | [`marketing/pricing-feature-matrix`](../patterns/marketing/pricing-feature-matrix/) | a visitor of a public pricing page checks each feature of 3 plans, group by group. | web |
@@ -151,6 +152,12 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`marketing/trust-evidence-strip`](../patterns/marketing/trust-evidence-strip/) | a visitor of a public page reads 3 or 4 numbers that show how many people trust the product. | web |
 | [`marketing/vertical-feature-story`](../patterns/marketing/vertical-feature-story/) | a visitor of a public product page follows a short story of 3 or 4 product scenes while the visitor scrolls. | web |
 | [`marketing/volume-rate-table`](../patterns/marketing/volume-rate-table/) | a visitor of a public product page finds the rate for the size of the company and for one of 3 options. | web |
+
+## media
+
+| Pattern | Best for | Platforms |
+| --- | --- | --- |
+| [`media/video-player`](../patterns/media/video-player/) | a person watches one video on a page, and controls the play, the sound, the place in the video and the captions with the pointer or the keyboard. | web |
 
 ## navigation
 
@@ -206,7 +213,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`onboarding/feature-intro-steps`](../patterns/onboarding/feature-intro-steps/) | a product with a feature that a customer did not start yet, where the first visit must say in a few seconds what the feature does and how it works, and give one action to start. | all |
 | [`onboarding/feature-tour`](../patterns/onboarding/feature-tour/) | a product with a feature that has several sub pages, where a new customer must see what each sub page is for and start the first record from the page itself. | all |
 | [`onboarding/first-run-questions`](../patterns/onboarding/first-run-questions/) | an app on a phone, a tablet or a wide screen that needs a few answers from a new person before its first screen can show that person's own content. | all |
-| [`onboarding/first-steps-checklist`](../patterns/onboarding/first-steps-checklist/) | the first tasks a new workspace does inside the app, where a card in the sidebar lists a few steps that each open in their own dialog, and the card counts what is done until the workspace is set up. | all |
+| [`onboarding/first-steps-checklist`](../patterns/onboarding/first-steps-checklist/) | the first tasks of a new workspace, in one card inside the app. The card lists a few steps. One step is open, with a note and its main button. A tick moves a step to a folded list of completed steps, and a ring with a count shows the progress until the workspace is ready. | all |
 | [`onboarding/path-choice-cards`](../patterns/onboarding/path-choice-cards/) | a product that can do one job in 2 different ways, where a customer must choose one way before the feature starts, such as a built-in tool or a connection to a tool that they already use. | all |
 | [`onboarding/referral-page`](../patterns/onboarding/referral-page/) | a product that grows through its customers, where a customer shares one link, sees the reward for each side, and follows each invited company until the reward is paid. | all |
 | [`onboarding/setup-steps-card`](../patterns/onboarding/setup-steps-card/) | a business account that needs several steps over days or weeks before a change is complete, where some steps wait for the provider and not for the person. A card on the home page says what is done, what happens now and what comes next. | all |
@@ -230,7 +237,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | Pattern | Best for | Platforms |
 | --- | --- | --- |
 | [`profile/character-builder`](../patterns/profile/character-builder/) | a mobile character or avatar builder where the user picks parts and sees the result at once, then saves to a profile. Use it for a profile avatar maker or a game character maker. | mobile app |
-| [`profile/member-profile`](../patterns/profile/member-profile/) | a product where each member has a public page. A visitor decides who a member is, reads what the member posted and goes to the pages of the member on other sites. | all |
+| [`profile/member-profile`](../patterns/profile/member-profile/) | a product where each member has a page that the team reads. A person decides who the member is from the banner, the picture, the role and a short text, and then reads what the member did this week or opens the projects of the member. | all |
 | [`profile/profile-card`](../patterns/profile/profile-card/) | a product where members meet in a conversation. A visitor needs a short answer to "who is this" and then continues the conversation. | all |
 
 ## settings

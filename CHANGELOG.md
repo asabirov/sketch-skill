@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.49.0 — 2027-01-01
+
+### Added
+
+- **Checkout on one page.** A new pattern. A person buys a plan with seats and add-ons and pays by card on one page. Each change of the order changes the total in place. It has 9 states, and a second form with the summary of the order at the side has 9 states too. ([issue](https://github.com/asabirov/sketch-skill/issues/261), [PR](https://github.com/asabirov/sketch-skill/pull/287))
+
+### Changed
+
+- **Email code sign-up.** The pattern has a new form, `centered`, with 7 states. A person signs in with an emailed code in one centered card. The old states are the same. ([issue](https://github.com/asabirov/sketch-skill/issues/259), [PR](https://github.com/asabirov/sketch-skill/pull/285))
+- **Passkey sign-in.** The pattern has a new form, `centered`, with 3 states. The sign-in is one centered card. The old states are the same. ([issue](https://github.com/asabirov/sketch-skill/issues/260), [PR](https://github.com/asabirov/sketch-skill/pull/288))
+- **First steps checklist.** A new version replaces the old one. The first tasks of a workspace are in one card. One step is open at a time, a tick moves a step to a folded list, and a ring shows the progress. It has 11 states. ([issue](https://github.com/asabirov/sketch-skill/issues/262), [PR](https://github.com/asabirov/sketch-skill/pull/286))
+- **Member profile.** A new version replaces the old one. The page shows a member to the team, with the activity of the week and the projects. It has 10 states. The old public page with the sign-in wall for guests is gone. ([issue](https://github.com/asabirov/sketch-skill/issues/263), [PR](https://github.com/asabirov/sketch-skill/pull/289))
+
+## 0.48.0 — 2027-01-01
+
+### Added
+
+- **Code block.** A new pattern that shows the code of one file, with the changed lines marked or as plain code. You copy or download the file from the head of the block. A long line scrolls inside the block. ([issue](https://github.com/asabirov/sketch-skill/issues/267), [PR](https://github.com/asabirov/sketch-skill/pull/283))
+
+### Changed
+
+- **Per-section save settings.** A new form, fields in the row, with 11 states. You change a value in its row, each change saves by itself, and a short message names it. ([issue](https://github.com/asabirov/sketch-skill/issues/264), [PR](https://github.com/asabirov/sketch-skill/pull/281))
+- **Loading state.** Two new states for a phone: a page that loads, and a page that could not load, with a Retry button. ([issue](https://github.com/asabirov/sketch-skill/issues/266), [PR](https://github.com/asabirov/sketch-skill/pull/282))
+- **Closing call to action.** Three new forms. Centered has one offer with 2 buttons and a line of proof. Split has the offer beside a small example of the product. Banner is a band at the top of a page that a person can dismiss. ([issue](https://github.com/asabirov/sketch-skill/issues/268), [PR](https://github.com/asabirov/sketch-skill/pull/284))
+
+### Fixed
+
+- **Day strip.** On the first day of a month, a strip of days now stands at its last day when the page opens. Before, it could stop a little before its end. ([issue](https://github.com/asabirov/sketch-skill/issues/274), [PR](https://github.com/asabirov/sketch-skill/pull/290))
+
 ## 0.47.0 — 2026-12-31
 
 ### Changed

@@ -1,0 +1,154 @@
+<!doctype html>
+<!--
+  Best for: a reader sees the code of one file, with the changed lines marked or as plain code, and copies or downloads the file.
+  Row opens: no rows.
+  Related: docs/api-code-examples is the code column of an API reference, with a choice of the language and an example of the response.
+  One box. Its head has a code mark and the name of the file at the left. At the right it has the counts of the added and the removed lines, a download button and a copy button.
+  The body is the code with line numbers. The diff form has 2 number columns, a sign column and a bar at the left edge. An added line has a full bar, and a removed line has a hatched bar. Each changed line has a wash.
+  A long line does not wrap. The code scrolls sideways in its own box.
+  Transition values, from transitions.json: the check of the copy button fades in (cb_copied 100 ms, cubic-bezier(0.35, 0, 0.5, 1)). estimated.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code block</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  [data-sketch] [data-state] { padding: 0 16px 32px; }
+  [data-sketch] .cb_wrap { width: min(640px, 100%); margin: 56px auto 0; }
+  [data-sketch] .cb_wrap[data-narrow] { width: min(320px, 100%); }
+  [data-sketch] .cb { display: grid; padding: 3px; }
+  [data-sketch] .cb_head { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 4px 8px 4px 16px; border-radius: var(--sketch-wobble); background: color-mix(in srgb, var(--sketch-ink) 6%, var(--sketch-page)); }
+  [data-sketch] .cb_file { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; font-size: 14px; overflow-wrap: anywhere; }
+  [data-sketch] .cb_file .sketch-icon { flex: none; width: 16px; height: 16px; }
+  [data-sketch] .cb_count { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  [data-sketch] .cb_count span + span { margin-left: 8px; }
+  [data-sketch] .cb_status { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; color: var(--sketch-muted); white-space: nowrap; }
+  [data-sketch] .cb_status .sketch-icon { width: 14px; height: 14px; }
+  [data-sketch] .cb_tools { display: flex; align-items: center; }
+  [data-sketch] .cb_scroll { overflow-x: auto; padding: 8px 0; }
+  [data-sketch] .cb_scroll:focus-visible { outline-offset: -3px; }
+  [data-sketch] .cb_code { border-collapse: collapse; width: 100%; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 14px; line-height: 24px; }
+  [data-sketch] .cb_code td { padding: 0; white-space: pre; }
+  [data-sketch] .cb_code .n { width: 1%; min-width: 32px; padding: 0 6px; text-align: right; color: var(--sketch-muted); font-variant-numeric: tabular-nums; }
+  [data-sketch] .cb_code .m { width: 1%; padding: 0 8px; text-align: center; }
+  [data-sketch] .cb_code .c { padding-right: 16px; }
+  [data-sketch] .cb_code .k { font-weight: 700; }
+  [data-sketch] .cb_code .s { font-style: italic; }
+  [data-sketch] .cb_code .bar { width: 6px; }
+  [data-sketch] .cb_code :is(tr.add, tr.del) { background: var(--sketch-wash); }
+  [data-sketch] .cb_code tr.add .bar { background: var(--sketch-ink); }
+  [data-sketch] .cb_code tr.del .bar { background: repeating-linear-gradient(135deg, var(--sketch-ink) 0 2px, transparent 2px 5px); }
+  [data-sketch] .cb_centre { display: grid; justify-items: center; gap: 12px; padding: 48px 16px; text-align: center; }
+  [data-sketch] .cb_centre p { margin: 0; }
+  [data-sketch] .cb_wait { display: grid; gap: 14px; padding: 20px 16px; }
+  [data-sketch] .cb_wait p { margin: 0; font-size: 13px; }
+  [data-sketch] .cb_wait .sketch-skeleton { display: block; height: 14px; border-radius: var(--sketch-wobble); background: var(--sketch-wash); }
+  [data-sketch] .cb_hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  /* The states hover, focus and pressed draw the copy button as it is under the pointer, with the focus and under a press. */
+  [data-sketch] [data-show="hover"] .cb_copy { background: var(--sketch-wash); }
+  [data-sketch] [data-show="focus"] .cb_copy { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
+  [data-sketch] [data-show="pressed"] .cb_copy { background: var(--sketch-fill-pressed); transform: translateY(1px); }
+  /* The value below comes from transitions.json. */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .cb_copy[data-copied] .sketch-icon { animation: cb_copied 100ms cubic-bezier(0.35, 0, 0.5, 1) both; }
+  }
+  @keyframes cb_copied { from { opacity: 0; } }
+</style>
+<body data-sketch>
+<!-- The page script draws the block of each state. -->
+<section data-state="default"></section>
+<section data-state="plain"></section>
+<section data-state="copied"></section>
+<section data-state="empty"></section>
+<section data-state="error"></section>
+<section data-state="loading"></section>
+<section data-state="long-text"></section>
+<section data-state="narrow"></section>
+<section data-state="slow-network"></section>
+<section data-state="hover" data-show="hover"></section>
+<section data-state="focus" data-show="focus"></section>
+<section data-state="pressed" data-show="pressed"></section>
+
+<script>
+  // More icons than the kit has. The kit draws <i data-glyph="name"></i> from this list.
+  window.sketchGlyphs = { 'code': 'M8 8l-4 4 4 4M16 8l4 4-4 4', 'spinner': 'M12 3a9 9 0 109 9' };
+</script>
+<script>
+  const diff_rows = `
+<tr><td class="bar"></td><td class="n">12</td><td class="n">12</td><td class="m"></td><td class="c">  <span class="k">export function</span> getToken() {</td></tr>
+<tr class="del"><td class="bar"></td><td class="n">13</td><td class="n"></td><td class="m">−</td><td class="c">    <span class="k">return</span> localStorage.token;</td></tr>
+<tr class="add"><td class="bar"></td><td class="n"></td><td class="n">13</td><td class="m">+</td><td class="c">    <span class="k">const</span> t = cookies.get(<span class="s">"session"</span>);</td></tr>
+<tr class="add"><td class="bar"></td><td class="n"></td><td class="n">14</td><td class="m">+</td><td class="c">    <span class="k">if</span> (!t) <span class="k">throw new</span> Error(<span class="s">"no session"</span>);</td></tr>
+<tr class="add"><td class="bar"></td><td class="n"></td><td class="n">15</td><td class="m">+</td><td class="c">    <span class="k">return</span> t;</td></tr>
+<tr><td class="bar"></td><td class="n">14</td><td class="n">16</td><td class="m"></td><td class="c">  }</td></tr>`;
+  const plain_rows = `
+<tr><td class="n">12</td><td class="c">  <span class="k">export function</span> getToken() {</td></tr>
+<tr><td class="n">13</td><td class="c">    <span class="k">const</span> t = cookies.get(<span class="s">"session"</span>);</td></tr>
+<tr><td class="n">14</td><td class="c">    <span class="k">if</span> (!t) <span class="k">throw new</span> Error(<span class="s">"no session"</span>);</td></tr>
+<tr><td class="n">15</td><td class="c">    <span class="k">return</span> t;</td></tr>
+<tr><td class="n">16</td><td class="c">  }</td></tr>`;
+  const no_code = ['empty', 'error', 'loading'];
+
+  function code_table(rows, name) {
+    return `<div class="cb_scroll" tabindex="0" role="region" aria-label="Code of ${name}"><table class="cb_code"><tbody>${rows}</tbody></table></div>`;
+  }
+
+  function block_body(state, name) {
+    if (state === 'empty') return `<div class="cb_centre"><b>No changes in this file</b><p class="sketch-muted">The file is the same as before.</p></div>`;
+    if (state === 'error') return `<div class="cb_centre" role="alert"><b>The file could not load</b><p class="sketch-muted">Check the connection and try again.</p><button type="button" class="sketch-button" data-go="loading">Retry</button></div>`;
+    if (state === 'loading') return `<div class="cb_wait" role="status"><p class="sketch-muted">Loading file</p>${[70, 52, 88, 64, 40].map(width => `<span class="sketch-skeleton" style="width:${width}%"></span>`).join('')}</div>`;
+    return code_table(state === 'plain' ? plain_rows : diff_rows, name);
+  }
+
+  function draw_block(section) {
+    const state = section.dataset.state, off = no_code.includes(state) ? ' disabled' : '';
+    const name = state === 'long-text' ? 'src/features/authentication/session/refresh/auth-token-refresh.ts' : 'src/auth.ts';
+    const counts = state === 'plain' || off ? '' : `<span class="cb_count" aria-label="3 lines added, 1 line removed"><span>+3</span><span>−1</span></span>`;
+    const status = state === 'slow-network' ? `<p class="cb_status" role="status"><i data-glyph="spinner" class="sketch-spin"></i>Updating</p>` : '';
+    section.innerHTML = `<div class="cb_wrap"${state === 'narrow' ? ' data-narrow' : ''}><div class="cb sketch-panel sketch-frame" role="group" aria-label="Code block">
+      <div class="cb_head"><span class="cb_file"><i data-glyph="code"></i><span>${name}</span></span>${status}${counts}
+        <div class="cb_tools">
+          <button type="button" class="sketch-icon-button"${off} aria-label="Download file" data-sketch-toast="Downloads the file (sample)"><i data-icon="download"></i></button>
+          <span class="sketch-tooltip-anchor controlled"><button type="button" class="sketch-icon-button cb_copy"${off} aria-label="Copy file" data-copy><i data-icon="copy"></i></button><span class="sketch-tooltip" role="tooltip">Copy</span></span>
+        </div>
+      </div>
+      ${block_body(state, name)}
+      <p class="cb_hidden" role="status" data-news></p>
+    </div></div>`;
+    if (!off) set_copied(section, state === 'copied');
+  }
+
+  // The copy button changes in its place: its icon is a check, and its tooltip says "Copied".
+  function set_copied(section, copied) {
+    const button = section.querySelector('[data-copy]'), tip = button.nextElementSibling;
+    button.toggleAttribute('data-copied', copied);
+    button.setAttribute('aria-label', copied ? 'Copied' : 'Copy file');
+    button.innerHTML = `<i data-icon="${copied ? 'check' : 'copy'}"></i>`;
+    tip.textContent = copied ? 'Copied' : 'Copy';
+    tip.toggleAttribute('data-open', copied || 'show' in section.dataset);
+    if (window.initSketch) initSketch();
+  }
+
+  const sections = [...document.querySelectorAll('[data-state]')];
+  sections.forEach(draw_block);
+
+  let copy_timer = 0;
+  document.addEventListener('click', event => {
+    const opener = event.target.closest('[data-go]');
+    if (opener) { location.hash = opener.dataset.go; return; }
+    const button = event.target.closest('[data-copy]');
+    if (!button) return;
+    const section = button.closest('[data-state]'), news = section.querySelector('[data-news]');
+    set_copied(section, true);
+    // A screen reader says the same words again only when the text changes.
+    news.textContent = news.textContent === 'Copied' ? 'Copied again' : 'Copied';
+    clearTimeout(copy_timer);
+    // The state copied keeps the check. In each other state the button comes back after 1600 ms.
+    if (section.dataset.state !== 'copied') copy_timer = setTimeout(() => { set_copied(section, false); news.textContent = ''; }, 1600);
+  });
+  // Each state starts in its own form.
+  addEventListener('hashchange', () => { clearTimeout(copy_timer); sections.forEach(draw_block); });
+</script>
+<script src="../../../assets/sketch.js"></script>

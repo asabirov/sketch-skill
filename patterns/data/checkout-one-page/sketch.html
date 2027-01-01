@@ -1,0 +1,269 @@
+<!doctype html>
+<!--
+  Best for: a person buys a plan with seats and add-ons and pays by card on one page. The person sees the total from the first line to the button "Pay", and each change of the order changes the total in place.
+  Row opens: no rows. The summary bar at the top opens the lines of the order in place.
+  Related: marketing/pricing-plan-columns compares the plans before this page. settings/plans-and-billing shows the plans that an account pays for, after this page. data/new-item is a form that makes one record.
+  The page is one column. A soft bar at the top shows "Show summary" and the total, and a press opens the lines of the order. Below it are 3 wallet buttons, the line "Or pay with card", the plan with the billing period and the seats, the add-ons, the billing details and the card. The filled button "Pay" with the total ends the page.
+  This file holds the base states. The file sketch-summary-sidebar.html holds the variation summary-sidebar.
+  Transition values, from transitions.json. Each value is estimated.
+  - default, each amount that changes: animation cop_fresh, 200 ms, ease-out.
+  Each field, each plan and each add-on changes at once. The summary opens at once.
+  With reduced motion, a new amount shows at once.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout: one page</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<script>window.sketchGlyphs = { circ: 'M12 7a5 5 0 1 0 0 10a5 5 0 0 0 0-10z', sq: 'M7 7h10v10H7z', tri: 'M12 6l6 11H6z' };</script>
+<style>
+  [data-sketch] .cop_page { container-type: inline-size; max-width: 950px; margin: 0 auto; }
+  [data-sketch] .cop_body { display: grid; gap: 20px; padding: 24px 70px 32px; }
+  [data-sketch] .cop_body h2 { margin: 0; font-size: 16px; font-weight: 600; }
+  [data-sketch] .cop_cols, [data-sketch] .cop_form, [data-sketch] .cop_end { display: grid; gap: 20px; min-width: 0; }
+  /* The summary bar: one soft surface with the total. A press opens the lines of the order. */
+  [data-sketch] .cop_bar { border-radius: var(--sketch-wobble); background: color-mix(in srgb, var(--sketch-ink) 4%, transparent); }
+  [data-sketch] .cop_bar > button { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; padding: 0 16px; border: 0; border-radius: var(--sketch-wobble); background: none; color: var(--sketch-ink); font: inherit; font-size: 17px; cursor: pointer; }
+  [data-sketch] .cop_bar > button:hover { background: var(--sketch-wash); }
+  [data-sketch] .cop_bar > button:focus-visible { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: -4px; }
+  [data-sketch] .cop_bar > button b { font-weight: 500; }
+  [data-sketch] .cop_lines { display: grid; gap: 6px; margin: 0; font-size: 16px; }
+  [data-sketch] .cop_bar .cop_lines { padding: 4px 20px 16px; }
+  [data-sketch] .cop_lines div { display: flex; justify-content: space-between; gap: 12px; }
+  [data-sketch] .cop_lines dt { min-width: 0; overflow-wrap: anywhere; }
+  [data-sketch] .cop_lines dd { margin: 0; white-space: nowrap; }
+  [data-sketch] .cop_lines .cop_total { padding-top: 8px; border-top: 1px solid var(--sketch-muted); font-weight: 600; }
+  [data-sketch] .cop_wallets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  [data-sketch] .cop_wallets .sketch-button { padding-inline: 8px; font-size: 16px; }
+  [data-sketch] .cop_or { display: flex; align-items: center; gap: 12px; margin-top: -8px; font-size: 15px; color: var(--sketch-muted); }
+  [data-sketch] .cop_or::before, [data-sketch] .cop_or::after { content: ""; flex: 1; border-top: 1px solid var(--sketch-muted); }
+  [data-sketch] .cop_group { display: grid; gap: 10px; }
+  [data-sketch] .cop_group.fields { gap: 14px; }
+  [data-sketch] .cop_head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  /* A plan is a card with a thin frame. The chosen plan has a thick frame and a light fill. */
+  [data-sketch] .cop_plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  [data-sketch] .cop_plan { position: relative; display: grid; gap: 4px; align-content: center; min-height: 64px; padding: 12px 14px; border: 1px solid var(--sketch-muted); border-radius: var(--sketch-wobble); cursor: pointer; }
+  [data-sketch] .cop_plan input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  [data-sketch] .cop_plan b { font-size: 16px; font-weight: 500; }
+  [data-sketch] .cop_price { font-size: 17px; font-weight: 600; }
+  [data-sketch] .cop_price small { font-size: 14px; font-weight: 400; color: var(--sketch-muted); }
+  [data-sketch] .cop_plan:hover { background: var(--sketch-wash); }
+  [data-sketch] .cop_plan:has(input:checked) { padding: 10.5px 12.5px; border: 2.5px solid var(--sketch-ink); background: var(--sketch-wash); }
+  [data-sketch] .cop_plan:has(input:focus-visible) { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
+  [data-sketch] .cop_plan:has(input:disabled) { opacity: .4; cursor: not-allowed; }
+  [data-sketch] .cop_seats { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 17px; }
+  [data-sketch] .cop_stepper { display: flex; align-items: center; gap: 4px; margin-right: -12px; }
+  [data-sketch] .cop_stepper output { min-width: 36px; text-align: center; font-weight: 600; }
+  /* An add-on is one row: the name, the price and a check box at the right. */
+  [data-sketch] .cop_adds { display: grid; }
+  [data-sketch] .cop_add { display: flex; align-items: center; gap: 16px; min-height: 48px; margin-inline: -8px; padding: 4px 8px; border-radius: var(--sketch-wobble); cursor: pointer; }
+  [data-sketch] .cop_add:hover, [data-sketch] .cop_add:has(input:checked) { background: var(--sketch-wash); }
+  [data-sketch] .cop_add > span:first-child { flex: 1 1 auto; min-width: 0; font-size: 17px; overflow-wrap: anywhere; }
+  [data-sketch] .cop_add > span + span { font-size: 16px; white-space: nowrap; }
+  [data-sketch] .cop_add small { font-size: inherit; color: var(--sketch-muted); }
+  [data-sketch] .cop_add input { display: inline-grid; place-items: center; flex: none; }
+  [data-sketch] .cop_add input:checked::after { content: ""; width: 5px; height: 10px; border: solid var(--sketch-page); border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
+  [data-sketch] .cop_two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  [data-sketch] .cop_body .sketch-field { font-size: 14px; color: var(--sketch-muted); }
+  [data-sketch] .cop_body :is(.sketch-input, select) { font-size: 16px; color: var(--sketch-ink); }
+  /* The end of the page: the messages for the payment and the button "Pay". */
+  [data-sketch] .cop_message { display: grid; gap: 4px; justify-items: start; margin: 0; font-size: 15px; }
+  [data-sketch] .cop_pay { width: 100%; font-size: 16px; }
+  [data-sketch] .cop_wait { display: inline-block; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; }
+  [data-sketch] .cop_done { display: grid; gap: 14px; justify-items: start; padding: 28px 24px; }
+  [data-sketch] .cop_done h1 { margin: 0; font-size: 25px; }
+  [data-sketch] .cop_done p { margin: 0; font-size: 16px; overflow-wrap: anywhere; }
+  [data-sketch] .cop_done .sketch-facts { width: 100%; }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .cop_fresh .cop_amount { animation: cop_fresh 200ms ease-out; }
+  }
+  @keyframes cop_fresh { from { opacity: 0; } }
+
+  @container (max-width: 520px) {
+    [data-sketch] .cop_body { padding: 16px 16px 24px; }
+    [data-sketch] .cop_plans, [data-sketch] .cop_two { grid-template-columns: 1fr; }
+    [data-sketch] .cop_wallets .sketch-button { gap: 4px; font-size: 14px; }
+  }
+  /* The state focus: the outline of the Tab key, drawn without a keyboard. */
+  [data-sketch] .cop_focus :is(.sketch-button, .sketch-input, .sketch-link, .sketch-icon-button, .cop_plan, .cop_add input, .sketch-segmented label) { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
+  [data-sketch] .cop_focus :is(.cop_plan, .cop_wallets .sketch-button, .sketch-segmented label) { outline-offset: 1px; }
+  [data-sketch] .cop_focus .cop_stepper .sketch-icon-button { outline-offset: -2px; }
+  [data-sketch] .cop_focus .cop_bar > button { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: -4px; }
+  /* The state narrow in a wide window: a frame keeps the width of a phone. */
+  @media (min-width: 600px) {
+    [data-sketch] .cop_phone .cop_page { width: 390px; margin: 24px auto; border: var(--sketch-stroke) solid var(--sketch-muted); border-radius: 28px; }
+  }
+</style>
+<body data-sketch>
+<!-- The page script draws the page of each state. -->
+<section data-state="default"></section>
+<section data-state="empty"></section>
+<section data-state="error"></section>
+<section data-state="loading"></section>
+<section data-state="slow-network"></section>
+<section data-state="long-text"></section>
+<section data-state="narrow" class="cop_phone"></section>
+<section data-state="focus" class="cop_focus"></section>
+<section data-state="success"></section>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+  const state_sections = [...document.querySelectorAll('[data-state]')];
+  const prefix = '';
+  const plans = [['starter', 'Starter', 9.6], ['team', 'Team', 19.2], ['business', 'Business', 33.6]];
+  const add_ons = [['support', 'Priority support', 49], ['sso', 'SSO and SCIM', 99], ['audit', 'Extended audit log', 29]];
+  const sample_card = { card: '4242 4242 4242 4242', expiry: '08/29', code: '314' };
+  const pay_ms = 1500;
+  const card_error = 'The card was declined. Check the card number, or use another card. Nothing was charged.';
+  const money = amount => '$' + amount.toLocaleString('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const safe = text => String(text).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let view, root, last_total, from_pay = false, carry = false, run = 0;
+
+  // The order of a state. Each state starts from the same order.
+  function view_of(state) {
+    const next = { plan: 'team', yearly: true, seats: 8, add: { support: true, sso: false, audit: false }, open: false, busy: false, slow: false, error: '', done: false, long: false,
+      fields: { email: 'mara@example.com', name: 'Mara Lind', country: 'Germany', address: '12 Sample Street', city: 'Berlin', post: '10119', card: '', expiry: '', code: '' } };
+    if (state === 'empty') { next.plan = ''; next.seats = 1; next.add.support = false; Object.assign(next.fields, { email: '', name: '', address: '', city: '', post: '' }); }
+    if (['error', 'loading', 'slow-network', 'success'].includes(state)) Object.assign(next.fields, sample_card);
+    if (state === 'error') next.error = card_error;
+    if (state === 'loading' || state === 'slow-network') next.busy = true;
+    if (state === 'slow-network') next.slow = true;
+    if (state === 'success') next.done = true;
+    if (state === 'long-text') {
+      next.long = true; next.add.sso = true;
+      next.fields.name = 'Mara Charlotte Lind-Winterbottom for the finance department of the studio';
+      next.fields.email = 'mara.lind.finance.department@subdomain.example-organisation.test';
+      next.fields.address = '12 Sample Street, rear building, floor 3, office 12, c/o Northern Studio for Design Systems';
+    }
+    return next;
+  }
+
+  const add_name = add_on => view.long && add_on[0] === 'sso' ? 'SSO and SCIM provisioning for every connected directory and every regional team' : add_on[1];
+
+  // The amounts: a yearly order has 12 months with 20% off, and the tax is 19%.
+  function amounts() {
+    const plan = plans.find(item => item[0] === view.plan);
+    if (!plan) return { lines: [], total: 0 };
+    const months = view.yearly ? 12 : 1;
+    const lines = [[`${plan[1]} plan, ${view.seats} ${view.seats === 1 ? 'seat' : 'seats'}, ${view.yearly ? 'yearly' : 'monthly'}`, plan[2] * (view.yearly ? 1 : 1.25) * view.seats * months]];
+    add_ons.filter(item => view.add[item[0]]).forEach(item => lines.push([add_name(item), item[2] * (view.yearly ? .8 : 1) * months]));
+    const subtotal = lines.reduce((sum, line) => sum + line[1], 0), total = Math.round(subtotal * 119) / 100;
+    lines.push(['Tax, 19%', total - subtotal]);
+    return { lines, total };
+  }
+
+  function lines_html() {
+    const order = amounts();
+    const rows = order.lines.length ? order.lines.map(([name, amount]) => `<div><dt>${name}</dt><dd>${money(amount)}</dd></div>`).join('') : '<div><dt>No plan chosen</dt><dd></dd></div>';
+    return `<dl class="cop_lines">${rows}<div class="cop_total"><dt>Total</dt><dd class="cop_amount">${money(order.total)}</dd></div></dl>`;
+  }
+
+  function field_html(key, label, options = {}) {
+    const value = view.fields[key];
+    const input = `<input class="sketch-input" name="${key}" value="${safe(value)}" data-field="${key}" data-key="${key}"${options.hint ? ` placeholder="${options.hint}"` : ''}${options.mode ? ` inputmode="${options.mode}"` : ''}${options.fill ? ` autocomplete="${options.fill}"` : ''}${view.busy ? ' readonly' : ''}${options.wrong ? ' aria-invalid="true"' : ''}>`;
+    return `<label class="sketch-field">${label}${input}</label>`;
+  }
+
+  function form_html() {
+    const order = amounts(), off = view.busy ? ' disabled' : '';
+    const wallet = (glyph, name) => `<button class="sketch-button secondary" type="button" data-sketch-toast="Opens the wallet of the device (sample)"${off}><i data-glyph="${glyph}"></i>${name}</button>`;
+    const messages = `${view.error ? `<p class="cop_message sketch-error" role="alert">Error: ${view.error}</p>` : ''}
+      ${view.plan ? '' : '<p class="cop_message" role="status">Choose a plan to pay.</p>'}
+      ${view.slow ? `<div class="cop_message" role="status"><span>Still processing. Do not pay again: your card is charged once.</span><button class="sketch-link" type="button" data-go="success">Check status</button></div>` : ''}
+      ${view.busy && !view.slow ? '<p class="cop_message" role="status">Do not close this page.</p>' : ''}`;
+    return `<section class="cop_bar" aria-label="Order summary"><button type="button" aria-expanded="${view.open}" data-summary data-key="summary">${view.open ? 'Hide' : 'Show'} summary<i data-icon="chevron-${view.open ? 'up' : 'down'}"></i><b class="cop_amount">${money(order.total)}</b></button>${view.open ? lines_html() : ''}</section>
+      <div class="cop_cols"><div class="cop_form">
+      <div class="cop_wallets" role="group" aria-label="Pay with a wallet">${wallet('circ', 'Wallet A')}${wallet('sq', 'Wallet B')}${wallet('tri', 'Wallet C')}</div>
+      <div class="cop_or">Or pay with card</div>
+      <section class="cop_group" aria-label="Plan"><div class="cop_head"><h2>Plan</h2>
+        <div class="sketch-segmented light" role="radiogroup" aria-label="Billing period"><label><input type="radio" name="${prefix}period" value="monthly" data-key="monthly"${view.yearly ? '' : ' checked'}${off}>Monthly</label><label><input type="radio" name="${prefix}period" value="yearly" data-key="yearly"${view.yearly ? ' checked' : ''}${off}>Yearly <span class="sketch-badge soft">−20%</span></label></div></div>
+        <div class="cop_plans" role="radiogroup" aria-label="Plan">${plans.map(([id, name, price]) => `<label class="cop_plan"><input type="radio" name="${prefix}plan" value="${id}" data-key="plan-${id}"${view.plan === id ? ' checked' : ''}${off}><b>${name}</b><span class="cop_price">${money(view.yearly ? price : price * 1.25)} <small>per seat / mo</small></span></label>`).join('')}</div>
+        <div class="cop_seats"><span>Seats</span><div class="cop_stepper"><button class="sketch-icon-button quiet" type="button" aria-label="Remove a seat" data-seats="-1" data-key="less"${view.seats <= 1 || view.busy ? ' disabled' : ''}><i data-icon="minus"></i></button><output aria-live="polite">${view.seats}</output><button class="sketch-icon-button quiet" type="button" aria-label="Add a seat" data-seats="1" data-key="more"${off}><i data-icon="plus"></i></button></div></div></section>
+      <section class="cop_group" aria-label="Add-ons"><h2>Add-ons</h2><div class="cop_adds">${add_ons.map(item => `<label class="cop_add"><span>${add_name(item)}</span><span>${money(item[2])} <small>/ mo</small></span><input type="checkbox" data-add="${item[0]}" data-key="add-${item[0]}" aria-label="${add_name(item)}"${view.add[item[0]] ? ' checked' : ''}${off}></label>`).join('')}</div></section>
+      <section class="cop_group fields" aria-label="Billing details"><h2>Billing details</h2>
+        ${field_html('email', 'Email', { fill: 'email' })}${field_html('name', 'Name on card', { fill: 'cc-name' })}
+        <label class="sketch-field">Country<select class="sketch-input" data-field="country" data-key="country"${off}>${['Germany', 'France', 'Spain', 'Portugal'].map(country => `<option${view.fields.country === country ? ' selected' : ''}>${country}</option>`).join('')}</select></label>
+        ${field_html('address', 'Address', { fill: 'street-address' })}
+        <div class="cop_two">${field_html('city', 'City')}${field_html('post', 'Postal code', { fill: 'postal-code' })}</div></section>
+      <section class="cop_group fields" aria-label="Card"><h2>Card</h2>
+        ${field_html('card', 'Card number', { hint: '1234 1234 1234 1234', mode: 'numeric', fill: 'cc-number', wrong: !!view.error })}
+        <div class="cop_two">${field_html('expiry', 'Expiry', { hint: 'MM/YY', fill: 'cc-exp' })}${field_html('code', 'CVC', { hint: '123', mode: 'numeric', fill: 'cc-csc' })}</div></section>
+      </div><div class="cop_end">
+      ${messages}
+      <button class="sketch-button cop_pay" type="button" data-pay data-key="pay"${view.busy || !view.plan ? ' disabled' : ''}>${view.busy ? '<span class="cop_wait sketch-spin" aria-hidden="true"></span>Processing…' : `Pay <span class="cop_amount">${money(order.total)}</span>`}</button></div></div>`;
+  }
+
+  function done_html() {
+    const plan = plans.find(item => item[0] === view.plan), chosen = add_ons.filter(item => view.add[item[0]]);
+    return `<section class="cop_done" aria-label="Payment confirmed"><h1>Payment confirmed</h1><p>A receipt goes to ${safe(view.fields.email)}.</p>
+      <dl class="sketch-facts"><dt>Plan</dt><dd>${plan[1]}, ${view.seats} seats, ${view.yearly ? 'yearly' : 'monthly'}</dd>${chosen.length ? `<dt>Add-ons</dt><dd>${chosen.map(add_name).join(', ')}</dd>` : ''}<dt>Total</dt><dd><b>${money(amounts().total)}</b></dd></dl>
+      <button class="sketch-button" type="button" data-sketch-toast="Goes back to the product (sample)">Back to [Product]</button></section>`;
+  }
+
+  // Draws the page again and keeps the focus. A new total fades in.
+  function draw() {
+    const key = root.contains(document.activeElement) ? document.activeElement.dataset.key : '';
+    const total = amounts().total;
+    root.classList.toggle('cop_fresh', last_total !== undefined && total !== last_total);
+    last_total = total;
+    root.innerHTML = `<main class="cop_page"><div class="cop_body">${view.done ? done_html() : form_html()}</div></main>`;
+    initSketch();
+    if (key) root.querySelector(`[data-key="${key}"]:not(:disabled)`)?.focus();
+  }
+
+  function go(state) {
+    if (location.hash === '#' + prefix + state) return;
+    carry = true;
+    location.hash = prefix + state;
+  }
+  document.addEventListener('click', event => {
+    const target = event.target;
+    const opener = target.closest('[data-go]');
+    if (opener) go(opener.dataset.go);
+    else if (target.closest('[data-summary]')) { view.open = !view.open; draw(); }
+    else if (target.closest('[data-seats]')) { view.seats = Math.max(1, view.seats + Number(target.closest('[data-seats]').dataset.seats)); draw(); }
+    else if (target.closest('[data-pay]')) {
+      // A card number of 16 digits pays, unless it starts with 4000. Each other card is declined.
+      const digits = view.fields.card.replace(/\D/g, '');
+      from_pay = digits.length === 16 && !digits.startsWith('4000');
+      go(from_pay ? 'loading' : 'error');
+    }
+  });
+  document.addEventListener('input', event => {
+    const field = event.target.dataset.field;
+    if (field) view.fields[field] = event.target.value;
+  });
+  document.addEventListener('change', event => {
+    const target = event.target;
+    if (target.name === prefix + 'period') view.yearly = target.value === 'yearly';
+    else if (target.name === prefix + 'plan') view.plan = target.value;
+    else if (target.dataset.add) view.add[target.dataset.add] = target.checked;
+    else if (!['card', 'expiry', 'code'].includes(target.dataset.field)) return;
+    draw();
+  });
+
+  // The address names the state. Each state opens from its own start.
+  function show() {
+    run += 1;
+    root = state_sections.find(section => !section.hidden);
+    state_sections.forEach(section => { section.classList.remove('cop_fresh'); if (section !== root) section.innerHTML = ''; });
+    const state = root.dataset.state.slice(prefix.length);
+    if (carry) {
+      carry = false;
+      view.busy = state === 'loading' || state === 'slow-network';
+      view.slow = state === 'slow-network';
+      view.error = state === 'error' ? card_error : '';
+      view.done = state === 'success';
+    } else {
+      view = view_of(state);
+    }
+    last_total = undefined;
+    draw();
+    // After a press on "Pay", the payment ends by itself. The state loading that opens from its address stays.
+    if (state === 'loading' && from_pay) { const mine = run; setTimeout(() => { if (mine === run) { go('success'); sketchToast('Payment simulated (sample)'); } }, pay_ms); }
+    from_pay = false;
+  }
+  addEventListener('hashchange', show);
+  show();
+</script>

@@ -1,0 +1,689 @@
+<!doctype html>
+<!--
+  Best for: a person watches one video on a page, and controls the play, the sound, the place in the video and the captions with the pointer or the keyboard.
+  Row opens: no rows.
+  Related: marketing/alternating-feature-bands has a play button on a moving picture, and no other control.
+  One frame in the shape of the picture, with a drawn coast in it. The title is at the top left, and a link to the site of the video is at the top right.
+  The controls lie over the picture at the lower edge: play, sound with its volume slider, the time, then the speed, the captions, the small player and the full screen at the right end. A seek bar of 6 chapter parts is below them.
+  While the video plays, the controls go after 3 s with no pointer move, and come back on a pointer move, a tap or the focus.
+  The player has one tooltip for the whole frame. The pointer, the keyboard focus and a drag each name a control, and the latest one shows. A control that opens a panel shows no tooltip.
+  Below 520 px of its own width, the frame drops the sound and the small player. It keeps play, the time, the speed, the captions and the full screen.
+  The small player is a 16:9 picture in the lower right corner with its controls over it. Its place on the page keeps the title, the link and the button Back to page.
+  When the controls are hidden, the first tap by touch only shows them, in the frame and in the small player. The second tap presses.
+  The small player takes the focus on its play button, and the keys I, K, Space and the arrows work there. The key I puts the frame back and the focus on a control of the frame. A frame under 520 px wide has no small player button, so the key I does nothing there.
+  Each control gives its real result. Only the link to the site of the video ends in a toast, because it leaves the page.
+  Transition values, from transitions.json: the icon of the play button changes (vp_swap 100 ms, cubic-bezier(0.35, 0, 0.5, 1)). The controls fade (opacity 300 ms, ease). estimated.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video player</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  [data-sketch] [data-state] { padding: 0 16px 32px; }
+  [data-sketch] .vp_heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  [data-sketch] .vp_wrap { width: min(720px, 100%); margin: 24px auto 0; }
+  [data-sketch] .vp_wrap[data-narrow] { width: min(360px, 100%); }
+  [data-sketch] .vp { position: relative; display: grid; grid-template-rows: auto 1fr auto auto; width: 100%; aspect-ratio: 16 / 9; padding: 16px 16px 0; box-sizing: border-box; container-type: inline-size; }
+  [data-sketch] .vp { --vp-tile: color-mix(in srgb, var(--sketch-ink) 10%, var(--sketch-page)); --vp-hover: color-mix(in srgb, var(--sketch-ink) 20%, var(--sketch-page)); }
+  [data-sketch] .vp:focus { outline: 0; }
+  [data-sketch] .vp_picture { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--sketch-muted); pointer-events: none; z-index: -1; }
+  [data-sketch] .vp_picture * { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  [data-sketch] .vp_picture .vp_sun { fill: var(--sketch-wash); }
+  [data-sketch] .vp_picture .vp_edge { display: none; fill: color-mix(in srgb, var(--sketch-ink) 5%, transparent); stroke: none; }
+  [data-sketch] .vp_wrap[data-mode="full"] .vp_picture .vp_edge { display: block; }
+  [data-sketch] .vp_top { display: flex; align-items: start; justify-content: space-between; gap: 12px; min-height: 44px; }
+  [data-sketch] .vp_title { flex: 1; min-width: 0; margin: 0; padding: 8px 0 0; font-size: 18px; font-weight: 500; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  [data-sketch] .vp_site { flex: none; margin-left: auto; }
+  [data-sketch] .sketch-button.vp_site { min-width: 44px; min-height: 44px; box-sizing: border-box; }
+  [data-sketch] .vp_mid { display: grid; place-items: center; align-content: center; gap: 10px; min-height: 0; text-align: center; }
+  [data-sketch] .vp_mid[data-picture] { cursor: pointer; }
+  [data-sketch] .vp_mid :is(b, p) { margin: 0; }
+  [data-sketch] .vp_mid .sketch-icon { width: 28px; height: 28px; }
+  [data-sketch] .vp_note { display: grid; justify-items: center; gap: 8px; padding: 12px 20px; border-radius: var(--sketch-wobble); background: var(--sketch-page); }
+  [data-sketch] .vp_wait { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: var(--sketch-wobble); background: var(--vp-tile); }
+  [data-sketch] .vp_ui { display: grid; }
+  [data-sketch] .vp[data-off] .vp_mid { grid-row: 1 / 3; grid-column: 1; }
+  [data-sketch] .vp[data-off] .vp_top { grid-row: 1; grid-column: 1; position: relative; z-index: 1; pointer-events: none; }
+  [data-sketch] .vp[data-off] .vp_top > * { pointer-events: auto; }
+  [data-sketch] .vp[data-off] .vp_note { max-width: calc(100% - 120px); padding: 0; }
+  [data-sketch] .vp_mid .sketch-button { min-height: 44px; }
+  [data-sketch] .vp_caption { justify-self: center; max-width: 90%; margin: 0 0 8px; padding: 6px 14px; border-radius: var(--sketch-wobble); background: var(--sketch-ink); color: var(--sketch-page); font-size: 16px; text-align: center; }
+  [data-sketch] .vp_caption:not([hidden]) + .vp_ui { padding-top: 8px; }
+  [data-sketch] .vp_row { display: flex; align-items: center; gap: 8px; }
+  [data-sketch] .vp_gap { flex: 1; min-width: 0; }
+  [data-sketch] .vp_button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 10px; box-sizing: border-box; border: 0; border-radius: var(--sketch-wobble); background: var(--vp-tile); color: var(--sketch-ink); font: inherit; font-size: 14px; cursor: pointer; }
+  [data-sketch] .vp_button:hover:not(:disabled) { background: var(--vp-hover); }
+  [data-sketch] .vp_button:active:not(:disabled) { transform: translateY(1px); }
+  [data-sketch] .vp_button:disabled { opacity: .4; cursor: not-allowed; }
+  [data-sketch] .vp_button[data-on] { background: var(--sketch-ink); color: var(--sketch-page); }
+  [data-sketch] .vp_button .sketch-icon { width: 20px; height: 20px; }
+  [data-sketch] .vp_time { flex: none; padding: 2px 8px; border-radius: var(--sketch-wobble); background: var(--vp-tile); font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  [data-sketch] .vp_seek { position: relative; display: flex; align-items: center; min-height: 44px; cursor: pointer; touch-action: none; }
+  [data-sketch] .vp[data-off] .vp_seek { display: none; }
+  [data-sketch] .vp_parts { display: flex; align-items: center; gap: 3px; width: 100%; }
+  [data-sketch] .vp_part { position: relative; height: 6px; border-radius: 3px; background: var(--sketch-fill-pressed); overflow: hidden; }
+  [data-sketch] .vp_part i { position: absolute; inset: 0 auto 0 0; width: var(--fill, 0%); background: var(--sketch-ink); }
+  [data-sketch] .vp_thumb { position: absolute; top: 50%; left: var(--at, 0); display: none; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--sketch-ink); pointer-events: none; }
+  [data-sketch] .vp_seek:is(:hover, [data-over], [data-dragging], :focus-visible):not([aria-disabled="true"]) .vp_thumb { display: block; }
+  [data-sketch] .vp_seek:is(:hover, [data-over], [data-dragging], :focus-visible):not([aria-disabled="true"]) .vp_part { height: 10px; }
+  [data-sketch] .vp_volume { display: inline-flex; align-items: center; }
+  [data-sketch] .vp_vol { position: relative; display: flex; align-items: center; width: 0; min-height: 44px; overflow: hidden; visibility: hidden; cursor: pointer; touch-action: none; }
+  [data-sketch] .vp_vol_bar { position: relative; flex: 1; height: 6px; margin: 0 8px; border-radius: 3px; background: var(--sketch-fill-pressed); }
+  [data-sketch] .vp_vol_bar i { position: absolute; inset: 0 auto 0 0; width: var(--level, 0%); border-radius: 3px; background: var(--sketch-ink); }
+  [data-sketch] .vp_vol_bar b { position: absolute; top: 50%; left: var(--level, 0%); width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--sketch-ink); }
+  [data-sketch] .vp_volume:is(:hover, :focus-within, [data-over]) .vp_vol, [data-sketch] .vp_vol[data-dragging] { width: 88px; visibility: visible; }
+  /* The one tooltip of the player. Its owner is set by the script, so the kit rule that shows every anchor on hover or focus-within never applies. */
+  [data-sketch] .vp_tooltip { position: fixed; z-index: 40; top: 0; left: 0; bottom: auto; translate: none; pointer-events: none; }
+  [data-sketch] .vp_tooltip::after { left: var(--arrow, 50%); }
+  [data-sketch] .vp_tooltip:not([data-open]) { display: none; }
+  [data-sketch] .vp_tooltip.aside::after { display: none; }
+  [data-sketch] .vp_tooltip b { display: block; font-weight: 600; }
+  [data-sketch] .vp_tooltip[data-two] { text-align: center; }
+  [data-sketch] .vp_line, [data-sketch] .vp_dock, [data-sketch] .vp_mini_only { display: none; }
+  [data-sketch] .vp_wrap .sketch-menu { grid-template-columns: repeat(4, 64px); min-width: 0; gap: 4px; }
+  [data-sketch] .vp_wrap .sketch-menu-item { justify-content: center; padding: 0; min-height: 44px; text-align: center; }
+  /* Why: a controls row that is hidden must not take a tap or a click, so that the first touch only shows the controls. */
+  [data-sketch] .vp[data-run]:not([data-buffering], [data-awake]) .vp_ui:not(:hover, :has(:focus-visible, [aria-expanded="true"], [data-over], [data-dragging])) { opacity: 0; pointer-events: none; }
+  [data-sketch] .vp_wrap[data-mode="full"] .vp { position: fixed; inset: 0; z-index: 30; width: auto; aspect-ratio: auto; padding: 24px 24px 0; background: var(--sketch-page); }
+  /* The small player: the picture is the frame, and its controls lie over the picture. */
+  [data-sketch] .vp_wrap[data-mode="mini"] .vp { position: fixed; right: 16px; bottom: 16px; z-index: 30; width: clamp(240px, 64vw, 320px); padding: 0; background: var(--sketch-page); }
+  [data-sketch] .vp_wrap[data-mode="mini"] .vp :is(.vp_top, .vp_mid, .vp_caption, .vp_seek, .vp_volume, .vp_gap, .vp_page_only, .vp_wide, .vp_full) { display: none; }
+  [data-sketch] .vp_wrap[data-mode="mini"] .vp_ui, [data-sketch] .vp_wrap[data-mode="mini"] .vp_row { display: block; position: static; }
+  [data-sketch] .vp_wrap[data-mode="mini"] .vp_row > * { position: absolute; }
+  [data-sketch] .vp_wrap[data-mode="mini"] .vp_play { top: calc(50% + 4px); left: 50%; translate: -50% -50%; }
+  [data-sketch] .vp_wrap[data-mode="mini"] .vp_expand { top: 8px; left: 8px; }
+  [data-sketch] .vp_wrap[data-mode="mini"] .vp_close { top: 8px; right: 8px; }
+  [data-sketch] .vp_wrap[data-mode="mini"] .vp_time { left: 8px; bottom: 12px; }
+  [data-sketch] .vp_wrap[data-mode="mini"] .vp_mini_only { display: inline-flex; }
+  [data-sketch] .vp_wrap[data-mode="mini"] .vp_line { position: absolute; right: 0; bottom: 0; left: 0; display: flex; gap: 2px; padding: 0 2px 2px; pointer-events: none; }
+  [data-sketch] .vp_wrap[data-mode="mini"] .vp_line .vp_part { height: 4px; background: var(--sketch-fill-pressed); box-shadow: 0 0 0 1px var(--sketch-page); }
+  [data-sketch] .vp_wrap[data-mode="mini"] .vp_dock { position: relative; display: grid; grid-template-rows: auto 1fr; width: 100%; aspect-ratio: 16 / 9; padding: 16px; background: none; container-type: inline-size; }
+  [data-sketch] .vp_dock > .sketch-outline path { stroke-dasharray: 7 6; }
+  [data-sketch] .vp_dock .vp_note { align-self: center; justify-self: center; }
+  [data-sketch] .vp_wrap[data-mode="mini"] .vp[data-run]:not([data-buffering], [data-awake]) .vp_row:not(:has(:focus-visible)) { opacity: 0; pointer-events: none; }
+  [data-sketch] .vp_wrap[data-mode="mini"] .vp[data-run]:not([data-buffering], [data-awake]) .vp_ui { opacity: 1; pointer-events: auto; }
+  @container (max-width: 599px) {
+    [data-sketch] .vp_word { display: none; }
+  }
+  @container (max-width: 519px) {
+    [data-sketch] .vp_wide, [data-sketch] .vp_site_words { display: none; }
+    [data-sketch] .vp_title { font-size: 16px; }
+    [data-sketch] .vp_row { gap: 4px; }
+  }
+  /* The states hover, focus and pressed draw the play button as it is under the pointer, with the focus and under a press. */
+  [data-sketch] [data-show="hover"] .vp_play { background: var(--vp-hover); }
+  [data-sketch] [data-show="focus"] .vp_play { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
+  [data-sketch] [data-show="pressed"] .vp_play { background: var(--vp-hover); transform: translateY(1px); }
+  [data-sketch] :is(.vp_wrap[data-mode] .vp, .vp_dock) > .sketch-outline path { fill: var(--sketch-page); }
+  [data-sketch] .vp_wrap:not([data-mode="mini"]) .vp > .sketch-outline path { fill: none; }
+  /* Each value below comes from transitions.json. */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .vp_ui { transition: opacity 300ms ease; }
+    [data-sketch] .vp_row { transition: opacity 300ms ease; }
+    [data-sketch] .vp_vol { transition: width 100ms cubic-bezier(0.35, 0, 0.5, 1), visibility 0s 100ms; }
+    [data-sketch] .vp_volume:is(:hover, :focus-within, [data-over]) .vp_vol, [data-sketch] .vp_vol[data-dragging] { transition-delay: 0s; }
+    [data-sketch] .vp_part { transition: height 100ms cubic-bezier(0.35, 0, 0.5, 1); }
+    [data-sketch] .vp_play[data-changed] .sketch-icon { animation: vp_swap 100ms cubic-bezier(0.35, 0, 0.5, 1) both; }
+  }
+  @keyframes vp_swap { from { opacity: 0; } }
+  @media (max-width: 480px) { [data-sketch] .vp { padding: 12px 12px 0; } [data-sketch] .vp_wrap { margin-top: 8px; } [data-sketch] .vp_wrap[data-mode="mini"] .vp { padding: 0; } }
+  @media (max-width: 340px) { [data-sketch] .vp { padding: 12px 8px 0; } [data-sketch] .vp_row { gap: 2px; } [data-sketch] .vp_time { padding: 2px; } }
+</style>
+<body data-sketch>
+<main>
+<h1 class="vp_heading">Video player</h1>
+<!-- The page script draws the player of the open state. -->
+<section data-state="paused"></section>
+<section data-state="playing"></section>
+<section data-state="controls-hidden"></section>
+<section data-state="hover" data-show="hover"></section>
+<section data-state="empty"></section>
+<section data-state="error"></section>
+<section data-state="loading"></section>
+<section data-state="long-text"></section>
+<section data-state="narrow"></section>
+<section data-state="slow-network"></section>
+<section data-state="focus" data-show="focus"></section>
+<section data-state="pressed" data-show="pressed"></section>
+<section data-state="captions"></section>
+<section data-state="ended"></section>
+<section data-state="volume"></section>
+<section data-state="seek"></section>
+<section data-state="speed-list"></section>
+<section data-state="miniplayer"></section>
+<section data-state="fullscreen"></section>
+</main>
+
+<script>
+  const glyphs = {
+    'play': 'M8 5l11 7-11 7z', 'pause': 'M9 5v14M15 5v14', 'replay': 'M20 12a8 8 0 11-2.6-5.9M20 4v4h-4',
+    'volume': 'M4 9h4l5-4v14l-5-4H4zM16.5 9a4 4 0 010 6M19 7a7 7 0 010 10', 'muted': 'M4 9h4l5-4v14l-5-4H4zM17 9l4 6M21 9l-4 6',
+    'cc': 'M4 6h16v12H4zM10.5 10a2 2 0 100 4M16.5 10a2 2 0 100 4', 'pip': 'M4 6h16v12H4zM12 12h6v4h-6z',
+    'fullscreen': 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', 'exit-fullscreen': 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5',
+    'expand': 'M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7', 'spinner': 'M12 3a9 9 0 109 9', 'close': 'M6 6l12 12M18 6L6 18'
+  };
+  const icon = name => `<svg class="sketch-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${glyphs[name]}"></path></svg>`;
+  const scene = '<svg class="vp_picture" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect class="vp_edge" x="0" y="0" width="160" height="90" stroke="none"></rect><circle class="vp_sun" cx="112" cy="37" r="6"></circle><path d="M0 44H160"></path><path d="M0 44Q16 36 34 40T62 44"></path><path d="M122 44Q132 40 146 42T160 42"></path><path d="M22 51q6-3 12 0t12 0t12 0M96 52q6-3 12 0t12 0t12 0"></path></svg>';
+
+  const video_seconds = 165, speeds = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2], normal_speed = 2;
+  const chapter_list = [['Arrival', 1], ['The reef', 2], ['Old town', 2], ['Salt flats', 3], ['Cliffs at noon', 4], ['Sunset walk', 4]];
+  const weight_total = chapter_list.reduce((sum, [, weight]) => sum + weight, 0);
+  let before = 0;
+  const chapters = chapter_list.map(([name, weight]) => {
+    const start = before / weight_total * video_seconds;
+    before += weight;
+    return { name, weight, start, end: before / weight_total * video_seconds };
+  });
+  const no_video = ['empty', 'error', 'loading'];
+  const presets = {
+    playing: { run: true, awake: true }, 'controls-hidden': { run: true },
+    'slow-network': { seconds: 41, run: true, buffering: true }, captions: { captions: true },
+    ended: { seconds: video_seconds, ended: true }, volume: { over: 'volume' }, seek: { seconds: 42, run: true, awake: true, over: 'seek' },
+    'speed-list': { seconds: 42, run: true, awake: true, menu: true }, miniplayer: { seconds: 42, run: true, awake: true, mode: 'mini' }, fullscreen: { seconds: 42, run: true, awake: true, mode: 'full' },
+    hover: { tip: 'pointer' }, focus: { tip: 'focus' }, pressed: { tip: 'pointer' }
+  };
+  const clock = seconds => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+  const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+  const chapter_at = seconds => chapters.find(chapter => seconds < chapter.end) || chapters[chapters.length - 1];
+
+  function button(act, name, inner, { cls = '', attrs = '' } = {}) {
+    return `<button type="button" class="vp_button ${cls}" data-act="${act}" data-tip="${name}" aria-label="${name}"${attrs}>${inner}</button>`;
+  }
+
+  function middle(state) {
+    if (state === 'empty') return `<div class="vp_note"><b>No video available</b><p>This video has not been added yet.</p></div>`;
+    if (state === 'error') return `<div class="vp_note"><b role="alert">The video could not load</b><button type="button" class="sketch-button" data-go="loading">Retry</button></div>`;
+    if (state === 'loading') return `<p class="vp_wait" role="status"><span class="sketch-spin">${icon('spinner')}</span>Loading video</p>`;
+    return '';
+  }
+
+  const waiting = `<p class="vp_wait" role="status"><span class="sketch-spin">${icon('spinner')}</span>Buffering</p>`;
+
+  function site_link(state, title) {
+    return state === 'empty' ? '' : `<a class="sketch-button soft small vp_site" href="#${state}" aria-label="Watch on the video site" data-tip="Watch on the video site" data-sketch-toast="Opens the video on its site (sample)"><span class="vp_site_words">Watch on the video site</span><i data-icon="external"></i></a>`;
+  }
+
+  function draw_player(section) {
+    const state = section.dataset.state, off = no_video.includes(state), dead = off ? ' disabled' : '';
+    const o = { seconds: 0, volume: 60, ...presets[state] };
+    const title = state === 'long-text' ? 'Turks and Caicos from above: a slow flight along the coast at sunrise' : 'Turks and Caicos';
+    const time = off ? `0:00 / ${state === 'empty' ? '0:00' : '–:––'}` : `${clock(o.seconds)} / ${clock(video_seconds)}`;
+    const running = Boolean(o.run);
+    const play_name = o.ended ? 'Replay' : running ? 'Pause' : 'Play';
+    const menu = speeds.map((speed, at) => `<button type="button" class="sketch-menu-item" role="option" data-speed-value="${at}" aria-selected="${at === normal_speed}">${speed}×</button>`).join('');
+    const parts = chapters.map(chapter => `<span class="vp_part" style="flex:${chapter.weight}"><i></i></span>`).join('');
+    const top = `<div class="vp_top">${off ? '' : `<h2 class="vp_title">${title}</h2>`}${site_link(state)}</div>`;
+    section.innerHTML = `<div class="vp_wrap"${state === 'narrow' ? ' data-narrow' : ''} data-mode="${o.mode || 'page'}"><div class="vp sketch-panel sketch-frame" role="group" aria-label="Video player" tabindex="-1" data-seconds="${o.seconds}" data-volume="${o.volume}" data-last="${o.volume}" data-speed="${normal_speed}"${off ? ' data-off' : ''}${running ? ' data-run' : ''}${o.buffering ? ' data-buffering' : ''}${o.ended ? ' data-ended' : ''}${o.captions ? ' data-captions' : ''}>
+      ${off ? '' : scene}
+      ${top}
+      <div class="vp_mid"${off ? '' : ' data-picture'}>${o.buffering ? waiting : middle(state)}</div>
+      <p class="vp_caption" data-caption${o.captions ? '' : ' hidden'}>Welcome to the island.</p>
+      <div class="vp_ui">
+        <div class="vp_row">
+          ${button('play', play_name, icon(o.ended ? 'replay' : running ? 'pause' : 'play'), { cls: 'vp_play', attrs: dead })}
+          <span class="vp_volume vp_wide"${o.over === 'volume' ? ' data-over' : ''}>${button('mute', 'Mute', icon('volume'), { attrs: dead })}<span class="vp_vol" role="slider" ${off ? 'aria-disabled="true"' : 'tabindex="0"'} aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${o.volume}" aria-valuetext="${o.volume}%"><span class="vp_vol_bar" style="--level:${o.volume}%"><i></i><b></b></span></span></span>
+          <span class="vp_time" data-time>${time}</span>
+          <span class="vp_gap"></span>
+          <button type="button" class="vp_button vp_page_only" data-act="speed" data-sketch-popover="vp_speed" data-tip="Playback speed" aria-label="Playback speed, 1×"${dead}>1×</button>
+          ${button('captions', o.captions ? 'Hide captions' : 'Show captions', icon('cc'), { cls: 'vp_page_only', attrs: (o.captions ? ' data-on' : '') + dead })}
+          ${button('mini', 'Small player', icon('pip'), { cls: 'vp_wide', attrs: dead })}
+          ${button('full', 'Fullscreen', `${icon('fullscreen')}<span class="vp_word">Fullscreen</span>`, { cls: 'vp_full', attrs: dead })}
+          ${button('expand', 'Back to page', icon('expand'), { cls: 'vp_mini_only vp_expand' })}
+          ${button('close-mini', 'Close small player', icon('close'), { cls: 'vp_mini_only vp_close' })}
+        </div>
+        <div class="vp_seek" role="slider" ${off ? 'aria-disabled="true"' : 'tabindex="0"'} aria-label="Seek" aria-valuemin="0" aria-valuemax="${video_seconds}" aria-valuenow="${o.seconds}">
+          <div class="vp_parts">${parts}</div>
+          <span class="vp_thumb"></span>
+        </div>
+      </div>
+      <div class="vp_line" aria-hidden="true">${parts}</div>
+    </div>
+    <div class="vp_dock sketch-panel sketch-frame">${top}<div class="vp_note"><b data-dock>Playing in the small player</b><button type="button" class="sketch-button" data-act="expand">Back to page</button></div></div>
+    <span class="sketch-tooltip vp_tooltip" role="tooltip"></span>
+    <div class="sketch-menu" id="vp_speed" role="listbox" aria-label="Playback speed" hidden${o.menu ? ' data-open' : ''}>${menu}</div></div>`;
+    const player = section.querySelector('.vp');
+    Object.assign(tips, { pointer: null, focus: null, last: '', dismissed: null });
+    if (o.over === 'seek') player.querySelector('.vp_seek').dataset.preview = 72;
+    if (o.over === 'seek') player.querySelector('.vp_seek').setAttribute('data-over', '');
+    if (o.over === 'seek') Object.assign(tips, { pointer: player.querySelector('.vp_seek'), last: 'pointer' });
+    if (o.tip) Object.assign(tips, { [o.tip]: player.querySelector('[data-act="play"]'), last: o.tip });
+    sizes.observe(player.querySelector('.vp_seek'));
+    refresh(player);
+    if (o.awake) wake(player);
+    if (state === 'loading' && retrying) {
+      retrying = false;
+      setTimeout(() => { if (location.hash === '#loading') location.hash = 'paused'; }, 1400);
+    }
+  }
+
+  function refresh(player) {
+    const seconds = Number(player.dataset.seconds), off = player.hasAttribute('data-off'), bar = player.querySelector('.vp_seek');
+    if (!off) player.querySelector('[data-time]').textContent = `${clock(seconds)} / ${clock(video_seconds)}`;
+    player.querySelectorAll('.vp_part i').forEach((fill, at) => {
+      const { start, end } = chapters[at % chapters.length];
+      fill.style.setProperty('--fill', `${clamp((seconds - start) / (end - start), 0, 1) * 100}%`);
+    });
+    bar.setAttribute('aria-valuenow', Math.floor(seconds));
+    bar.setAttribute('aria-valuetext', `${clock(seconds)} of ${clock(video_seconds)}, ${chapter_at(seconds).name}`);
+    if (!bar.hasAttribute('data-over') || bar.dataset.dragging !== undefined) show_at(bar, seconds);
+    else if (bar.dataset.preview) show_at(bar, Number(bar.dataset.preview));
+    const level = Number(player.dataset.volume);
+    const slider = player.querySelector('.vp_vol');
+    slider.querySelector('.vp_vol_bar').style.setProperty('--level', `${level}%`);
+    slider.setAttribute('aria-valuenow', level);
+    slider.setAttribute('aria-valuetext', level ? `${level}%` : 'Muted');
+    const mute = player.querySelector('[data-act="mute"]');
+    set_icon(mute, level ? 'volume' : 'muted');
+    name_of(mute, level ? 'Mute' : 'Unmute');
+    const play = player.querySelector('[data-act="play"]');
+    const ended = player.hasAttribute('data-ended'), running = player.hasAttribute('data-run');
+    set_icon(play, ended ? 'replay' : running ? 'pause' : 'play');
+    name_of(play, ended ? 'Replay' : running ? 'Pause' : 'Play');
+    const captions = player.hasAttribute('data-captions'), button = player.querySelector('[data-act="captions"]');
+    button.toggleAttribute('data-on', captions);
+    name_of(button, captions ? 'Hide captions' : 'Show captions');
+    player.querySelector('[data-caption]').hidden = !captions;
+    const full = player.closest('.vp_wrap').dataset.mode === 'full', fullscreen = player.querySelector('[data-act="full"]');
+    set_icon(fullscreen, full ? 'exit-fullscreen' : 'fullscreen', full ? 'Exit fullscreen' : 'Fullscreen');
+    name_of(fullscreen, full ? 'Exit fullscreen' : 'Fullscreen');
+    const speed = player.querySelector('[data-act="speed"]'), at = Number(player.dataset.speed);
+    speed.textContent = `${speeds[at]}×`;
+    speed.setAttribute('aria-label', `Playback speed, ${speeds[at]}×`);
+    const wrap = player.closest('.vp_wrap');
+    wrap.querySelectorAll('[data-speed-value]').forEach(item => item.setAttribute('aria-selected', String(Number(item.dataset.speedValue) === at)));
+    wrap.querySelector('[data-dock]').textContent = running ? 'Playing in the small player' : 'Paused in the small player';
+    update_tip(player);
+  }
+
+  function set_icon(button, name, word) {
+    const key = `${name}|${word || ''}`;
+    if (button.dataset.drawn === key) return;
+    button.dataset.drawn = key;
+    button.innerHTML = word ? `${icon(name)}<span class="vp_word">${word}</span>` : icon(name);
+  }
+
+  function name_of(button, name) {
+    button.setAttribute('aria-label', name);
+    button.dataset.tip = name;
+  }
+
+  function position_of(bar, seconds) {
+    const { start, end } = chapter_at(seconds), part = bar.querySelectorAll('.vp_part')[chapters.findIndex(chapter => chapter.start === start)];
+    return part.offsetLeft + clamp((seconds - start) / (end - start), 0, 1) * part.offsetWidth;
+  }
+
+  function seconds_at(bar, clientX) {
+    const parts = [...bar.querySelectorAll('.vp_part')];
+    const at = parts.findIndex(part => clientX < part.getBoundingClientRect().right + 1.5);
+    const box = parts[at < 0 ? parts.length - 1 : at].getBoundingClientRect(), { start, end } = chapters[at < 0 ? parts.length - 1 : at];
+    return start + clamp((clientX - box.left) / box.width, 0, 1) * (end - start);
+  }
+
+  function show_at(bar, seconds) {
+    if (!bar.getClientRects().length) return;
+    bar.style.setProperty('--at', `${position_of(bar, seconds)}px`);
+    bar.seen = seconds;
+    update_tip(bar.closest('.vp'));
+  }
+
+  /* One tooltip element serves the whole player, so two tooltips cannot be open. The pointer, the keyboard focus and a drag each name a candidate, and the latest one wins. */
+  const tips = { pointer: null, focus: null, last: '', dismissed: null };
+  const tip_target = node => node.closest && node.closest('.vp_wrap [data-tip], .vp_wrap .vp_seek[tabindex]');
+  const shown = node => node.getClientRects().length > 0 && getComputedStyle(node).visibility !== 'hidden';
+
+  function tip_owner(player) {
+    const wrap = player.closest('.vp_wrap');
+    if (wrap.querySelector('[aria-expanded="true"]')) return null;
+    const drag = player.querySelector('.vp_seek[data-dragging]');
+    if (drag) return drag;
+    const usable = node => node && wrap.contains(node) && shown(node) && !node.disabled;
+    const pointer = usable(tips.pointer) ? tips.pointer : null, focus = usable(tips.focus) ? tips.focus : null;
+    const owner = tips.last === 'pointer' ? pointer || focus : focus || pointer;
+    if (owner === tips.dismissed) return null;
+    if (owner && owner.matches('.vp_site') && shown(owner.querySelector('.vp_site_words'))) return null;
+    return owner;
+  }
+
+  function update_tip(player) {
+    const tip = player.closest('.vp_wrap').querySelector('.vp_tooltip');
+    const owner = tip_owner(player);
+    if (!owner) { tip.removeAttribute('data-open'); return; }
+    const seek = owner.matches('.vp_seek');
+    const words = seek ? `<b>${chapter_at(owner.seen || 0).name}</b><span>${clock(owner.seen || 0)}</span>` : owner.dataset.tip;
+    if (tip.dataset.words !== words) { tip.dataset.words = words; tip.innerHTML = words; }
+    tip.toggleAttribute('data-two', seek);
+    tip.setAttribute('data-open', '');
+    place_tip(player, tip, owner, seek);
+  }
+
+  function place_tip(player, tip, owner, seek) {
+    const wrap = player.closest('.vp_wrap'), frame = owner.closest('.vp, .vp_dock').getBoundingClientRect(), own = owner.getBoundingClientRect();
+    let anchor = own;
+    if (seek) {
+      const thumb = owner.querySelector('.vp_thumb').getBoundingClientRect(), row = player.querySelector('.vp_row').getBoundingClientRect();
+      anchor = { left: thumb.left + thumb.width / 2, right: thumb.left + thumb.width / 2, top: row.top, bottom: own.bottom, width: 0, height: own.bottom - row.top };
+    }
+    const width = tip.offsetWidth, height = tip.offsetHeight, gap = 8, margin = 6;
+    const others = [...wrap.querySelectorAll('button, a, .vp_seek, .vp_vol')].filter(node => !node.closest('.sketch-menu') && node !== owner && !node.contains(owner) && !owner.contains(node) && shown(node)).map(node => node.getBoundingClientRect());
+    const left = clamp(anchor.left + anchor.width / 2 - width / 2, frame.left + margin, frame.right - margin - width);
+    const middle = clamp(anchor.top + anchor.height / 2 - height / 2, frame.top + margin, frame.bottom - margin - height);
+    const spots = [
+      { left, top: anchor.top - gap - height, side: '' },
+      { left, top: anchor.bottom + gap, side: 'below' },
+      { left: anchor.right + gap, top: middle, side: 'aside' },
+      { left: anchor.left - gap - width, top: middle, side: 'aside' }
+    ];
+    const choices = spots.map(spot => {
+      const box = { left: spot.left, top: spot.top, right: spot.left + width, bottom: spot.top + height };
+      const outside = box.top < frame.top + margin || box.bottom > frame.bottom - margin || box.left < frame.left + margin || box.right > frame.right - margin;
+      const covered = others.reduce((sum, other) => sum + Math.max(0, Math.min(box.right, other.right) - Math.max(box.left, other.left)) * Math.max(0, Math.min(box.bottom, other.bottom) - Math.max(box.top, other.top)), 0);
+      return { ...spot, cost: covered + (outside ? 1e6 : 0) };
+    });
+    const best = choices.reduce((a, b) => (b.cost < a.cost ? b : a));
+    tip.style.left = `${best.left}px`;
+    tip.style.top = `${best.top}px`;
+    tip.style.setProperty('--arrow', `${clamp(anchor.left + anchor.width / 2 - best.left, 14, width - 14)}px`);
+    tip.classList.toggle('below', best.side === 'below');
+    tip.classList.toggle('aside', best.side === 'aside');
+  }
+
+  const sizes = new ResizeObserver(entries => entries.forEach(({ target }) => {
+    const player = target.closest('.vp');
+    if (player && target.getClientRects().length) refresh(player);
+  }));
+
+  function set_seconds(player, value) {
+    const seconds = clamp(value, 0, video_seconds);
+    player.dataset.seconds = seconds;
+    if (player.hasAttribute('data-ended') && seconds < video_seconds) player.removeAttribute('data-ended');
+    if (seconds >= video_seconds && !player.hasAttribute('data-dragging')) finish(player);
+    refresh(player);
+  }
+
+  function finish(player) {
+    player.dataset.seconds = video_seconds;
+    player.removeAttribute('data-run');
+    player.removeAttribute('data-buffering');
+    player.setAttribute('data-ended', '');
+    clear_wait(player);
+  }
+
+  function clear_wait(player) {
+    if (player.querySelector('.vp_wait')) player.querySelector('.vp_mid').innerHTML = '';
+  }
+
+  function set_run(player, on) {
+    player.toggleAttribute('data-run', on);
+    if (!on) { player.removeAttribute('data-buffering'); clear_wait(player); }
+    else wake(player);
+    const play = player.querySelector('[data-act="play"]');
+    play.toggleAttribute('data-changed', true);
+    refresh(player);
+  }
+
+  function toggle_play(player) {
+    if (player.hasAttribute('data-off')) return;
+    if (player.hasAttribute('data-ended')) {
+      player.removeAttribute('data-ended');
+      player.dataset.seconds = 0;
+      set_run(player, true);
+    } else set_run(player, !player.hasAttribute('data-run'));
+  }
+
+  function set_volume(player, level) {
+    const value = Math.round(clamp(level, 0, 100));
+    if (value) player.dataset.last = value;
+    player.dataset.volume = value;
+    refresh(player);
+  }
+
+  function toggle_mute(player) {
+    if (player.hasAttribute('data-off')) return;
+    set_volume(player, Number(player.dataset.volume) ? 0 : Number(player.dataset.last) || 60);
+  }
+
+  function toggle_captions(player) {
+    if (player.hasAttribute('data-off')) return;
+    player.toggleAttribute('data-captions');
+    refresh(player);
+  }
+
+  function set_mode(player, mode) {
+    const wrap = player.closest('.vp_wrap');
+    wrap.dataset.mode = mode;
+    refresh(player);
+    wake(player);
+  }
+
+  function toggle_full(player) {
+    if (player.hasAttribute('data-off')) return;
+    const wrap = player.closest('.vp_wrap');
+    set_mode(player, wrap.dataset.mode === 'full' ? 'page' : 'full');
+  }
+
+  function frame_focus(player) {
+    const mini = player.querySelector('[data-act="mini"]');
+    (shown(mini) ? mini : player.querySelector('[data-act="play"]')).focus();
+  }
+
+  function toggle_mini(player) {
+    if (player.hasAttribute('data-off')) return;
+    const wrap = player.closest('.vp_wrap'), back = wrap.dataset.mode === 'mini';
+    if (!back && !shown(player.querySelector('[data-act="mini"]'))) return;
+    set_mode(player, back ? 'page' : 'mini');
+    if (back) frame_focus(player);
+    else player.querySelector('[data-act="play"]').focus();
+  }
+
+  function wake(player) {
+    player.setAttribute('data-awake', '');
+    clearTimeout(player.idle_timer);
+    player.idle_timer = setTimeout(() => {
+      if (player.closest('.vp_wrap').dataset.mode === 'mini' && player.matches(':hover')) wake(player);
+      else player.removeAttribute('data-awake');
+    }, 3000);
+  }
+
+  function sleep(player) {
+    clearTimeout(player.idle_timer);
+    player.removeAttribute('data-awake');
+  }
+
+  let retrying = false;
+  const sections = [...document.querySelectorAll('[data-state]')];
+  const panels = new MutationObserver(() => {
+    const open = document.querySelector('.vp');
+    if (!open) return;
+    lift_menu(open);
+    update_tip(open);
+  });
+  /* A list at the lower edge of the player opens upward over the picture, when it fits in the window. */
+  function lift_menu(player) {
+    const menu = player.closest('.vp_wrap').querySelector('.sketch-menu'), trigger = player.querySelector('[data-act="speed"]');
+    if (menu.hidden || trigger.getAttribute('aria-expanded') !== 'true') return;
+    const above = trigger.getBoundingClientRect().top - menu.offsetHeight - 8;
+    if (above >= player.getBoundingClientRect().top + 8) menu.style.top = `${above}px`;
+    const current = menu.querySelector('[aria-selected="true"]');
+    if (current && menu.contains(document.activeElement)) current.focus();
+  }
+  function draw_open() {
+    const open = sections.find(section => section.dataset.state === location.hash.slice(1)) || sections[0];
+    sections.forEach(section => { if (section !== open) section.replaceChildren(); });
+    panels.disconnect();
+    draw_player(open);
+    panels.observe(open, { attributes: true, attributeFilter: ['aria-expanded'], subtree: true });
+  }
+  draw_open();
+  /* The kit draws the frame, the panels and the icons of the new state. */
+  addEventListener('hashchange', () => { draw_open(); window.initSketch(); });
+
+  setInterval(() => {
+    const open = sections.find(section => !section.hidden && section.firstElementChild);
+    const player = open && open.querySelector('.vp[data-run]:not([data-buffering], [data-dragging])');
+    if (player) set_seconds(player, Number(player.dataset.seconds) + speeds[Number(player.dataset.speed)]);
+  }, 1000);
+
+  document.addEventListener('pointerover', event => {
+    const target = tip_target(event.target), wrap = event.target.closest('.vp_wrap');
+    if (!target || event.pointerType === 'touch') return;
+    Object.assign(tips, { pointer: target, last: 'pointer', dismissed: null });
+    update_tip(wrap.querySelector('.vp'));
+  });
+  document.addEventListener('focusin', event => {
+    const target = tip_target(event.target), wrap = event.target.closest('.vp_wrap');
+    if (!wrap) return;
+    tips.focus = target && event.target.matches(':focus-visible') ? target : null;
+    if (tips.focus) Object.assign(tips, { last: 'focus', dismissed: null });
+    update_tip(wrap.querySelector('.vp'));
+  });
+  document.addEventListener('focusout', event => {
+    const wrap = event.target.closest && event.target.closest('.vp_wrap');
+    if (!wrap || event.target !== tips.focus) return;
+    tips.focus = null;
+    update_tip(wrap.querySelector('.vp'));
+  });
+
+  function controls_hidden(player) {
+    const mini = player.closest('.vp_wrap').dataset.mode === 'mini';
+    return getComputedStyle(player.querySelector(mini ? '.vp_row' : '.vp_ui')).pointerEvents === 'none';
+  }
+
+  let drag = null;
+  /* Why: the first tap wakes the controls, and the click of that tap lands on the control that the wake brought back. The capture listener drops that click. */
+  document.addEventListener('click', event => {
+    const player = event.target.closest('.vp');
+    if (!player || !player.touch_hidden || !event.target.closest('button, a, .vp_seek, .vp_vol')) return;
+    player.touch_hidden = false;
+    event.preventDefault();
+    event.stopPropagation();
+  }, true);
+  document.addEventListener('click', event => {
+    const go = event.target.closest('[data-go]');
+    if (go) { retrying = go.dataset.go === 'loading'; location.hash = go.dataset.go; return; }
+    const wrap = event.target.closest('.vp_wrap');
+    if (!wrap) return;
+    const player = wrap.querySelector('.vp');
+    const speed = event.target.closest('[data-speed-value]');
+    if (speed) { player.dataset.speed = speed.dataset.speedValue; refresh(player); return; }
+    const button = event.target.closest('[data-act]');
+    if (button) {
+      const act = button.dataset.act;
+      if (act === 'play') toggle_play(player);
+      if (act === 'mute') toggle_mute(player);
+      if (act === 'captions') toggle_captions(player);
+      if (act === 'full') toggle_full(player);
+      if (act === 'mini') toggle_mini(player);
+      if (act === 'expand') { set_mode(player, 'page'); frame_focus(player); }
+      if (act === 'close-mini') { set_run(player, false); set_mode(player, 'page'); frame_focus(player); }
+      update_tip(player);
+      return;
+    }
+    const small = wrap.dataset.mode === 'mini' && event.target.closest('.vp');
+    if ((event.target.closest('.vp_mid[data-picture]') || small) && !event.target.closest('button, a') && !(player.touch_hidden)) toggle_play(player);
+    player.touch_hidden = false;
+  });
+  document.addEventListener('dblclick', event => {
+    const player = event.target.closest('.vp_mid[data-picture], .vp_wrap[data-mode="mini"] .vp') && event.target.closest('.vp');
+    if (!player || event.target.closest('button, a')) return;
+    if (player.closest('.vp_wrap').dataset.mode === 'mini') { set_mode(player, 'page'); frame_focus(player); }
+    else toggle_full(player);
+  });
+
+  document.addEventListener('pointerdown', event => {
+    const player = event.target.closest('.vp');
+    if (player) {
+      player.touch_hidden = event.pointerType === 'touch' && controls_hidden(player);
+      wake(player);
+    }
+    const bar = event.target.closest('.vp_seek[tabindex]'), vol = event.target.closest('.vp_vol[tabindex]');
+    if (event.button || (!bar && !vol)) return;
+    drag = { bar, vol, player, id: event.pointerId };
+    (bar || vol).setPointerCapture(event.pointerId);
+    (bar || vol).setAttribute('data-dragging', '');
+    if (bar) { player.setAttribute('data-dragging', ''); delete bar.dataset.preview; set_seconds(player, seconds_at(bar, event.clientX)); }
+    else { const box = vol.querySelector('.vp_vol_bar').getBoundingClientRect(); set_volume(player, (event.clientX - box.left) / box.width * 100); }
+  });
+  document.addEventListener('pointermove', event => {
+    const player = event.target.closest('.vp');
+    if (player) { if (event.pointerType !== 'touch') wake(player); }
+    if (drag && drag.id === event.pointerId) {
+      if (drag.bar) set_seconds(drag.player, seconds_at(drag.bar, event.clientX));
+      else { const box = drag.vol.querySelector('.vp_vol_bar').getBoundingClientRect(); set_volume(drag.player, (event.clientX - box.left) / box.width * 100); }
+      return;
+    }
+    const bar = event.target.closest('.vp_seek[tabindex]');
+    if (bar && event.pointerType !== 'touch') {
+      bar.setAttribute('data-over', '');
+      delete bar.dataset.preview;
+      show_at(bar, seconds_at(bar, event.clientX));
+    }
+  });
+  function release(event) {
+    if (!drag || drag.id !== event.pointerId) return;
+    const { bar, vol, player } = drag;
+    drag = null;
+    (bar || vol).removeAttribute('data-dragging');
+    player.removeAttribute('data-dragging');
+    if (bar) {
+      bar.removeAttribute('data-over');
+      if (Number(player.dataset.seconds) >= video_seconds) finish(player);
+      refresh(player);
+    }
+    update_tip(player);
+  }
+  document.addEventListener('pointerup', release);
+  document.addEventListener('pointercancel', release);
+  document.addEventListener('pointerout', event => {
+    const bar = event.target.closest && event.target.closest('.vp_seek[tabindex]');
+    if (bar && !bar.contains(event.relatedTarget) && !drag) { bar.removeAttribute('data-over'); delete bar.dataset.preview; refresh(bar.closest('.vp')); }
+    const group = event.target.closest && event.target.closest('.vp_volume');
+    if (group && !group.contains(event.relatedTarget)) group.removeAttribute('data-over');
+    const player = event.target.closest && event.target.closest('.vp');
+    const target = tip_target(event.target);
+    if (target && target === tips.pointer && !target.contains(event.relatedTarget)) {
+      tips.pointer = null;
+      update_tip(target.closest('.vp_wrap').querySelector('.vp'));
+    }
+    if (player && event.pointerType !== 'touch' && !player.contains(event.relatedTarget)) sleep(player);
+  });
+
+  const seek_keys = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5 };
+  document.addEventListener('keydown', event => {
+    const open = event.target.closest && event.target.closest('.vp_wrap');
+    const lit = document.querySelector('.vp_tooltip[data-open]');
+    if (event.key === 'Escape' && lit) {
+      const owner = lit.closest('.vp_wrap').querySelector('.vp');
+      tips.dismissed = tip_owner(owner);
+      update_tip(owner);
+      event.preventDefault();
+      return;
+    }
+    if (event.key === 'Escape' && !event.defaultPrevented) {
+      const full = document.querySelector('.vp_wrap[data-mode="full"] .vp');
+      if (full) { set_mode(full, 'page'); return; }
+    }
+    const player = open && open.querySelector('.vp');
+    if (!player || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || player.hasAttribute('data-off')) return;
+    wake(player);
+    const bar = event.target.closest('.vp_seek[tabindex]'), vol = event.target.closest('.vp_vol[tabindex]'), control = event.target.closest('button, a');
+    const seconds = Number(player.dataset.seconds), key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+    let done = true;
+    if (bar && key in seek_keys) set_seconds(player, seconds + seek_keys[key]);
+    else if (bar && key === 'Home') set_seconds(player, 0);
+    else if (bar && key === 'End') set_seconds(player, video_seconds);
+    else if (vol && key in seek_keys) set_volume(player, Number(player.dataset.volume) + seek_keys[key]);
+    else if (vol && key === 'Home') set_volume(player, 0);
+    else if (vol && key === 'End') set_volume(player, 100);
+    else if (key === 'k' || (key === ' ' && !control)) toggle_play(player);
+    else if (key === 'm') toggle_mute(player);
+    else if (key === 'c') toggle_captions(player);
+    else if (key === 'f') toggle_full(player);
+    else if (key === 'i') toggle_mini(player);
+    else if (key === 'ArrowLeft' || key === 'ArrowRight') set_seconds(player, seconds + seek_keys[key]);
+    else done = false;
+    if (done) event.preventDefault();
+  });
+</script>
+<script src="../../../assets/sketch.js"></script>
