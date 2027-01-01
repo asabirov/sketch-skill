@@ -26,13 +26,13 @@
   [data-sketch] .fb_top span { font-size: 14px; color: var(--sketch-muted); }
   [data-sketch] .fb_sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   [data-sketch] .fb_wrap { position: relative; min-width: 0; }
-  /* The svg has a fixed width until the next draw. The plot does not take its width from the svg, so it gets narrower with the window, and the observer draws again. */
+  /* Why: the svg keeps an old width until the next draw, so the plot takes its width from its container and the observer draws again. */
   [data-sketch] .fb_plot { display: block; contain: inline-size; }
   [data-sketch] .fb_plot svg { display: block; overflow: visible; }
   [data-sketch] .fb_plot text { fill: var(--sketch-ink); font-size: 12px; pointer-events: none; }
   [data-sketch] .fb_plot text.val { fill: var(--sketch-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
   [data-sketch] .fb_plot .band { fill: var(--sketch-ink); fill-opacity: .07; stroke: var(--sketch-muted); stroke-width: 1; cursor: pointer; }
-  /* A browser draws its own outline as the box around the curve, also after a click. The ring below shows the keyboard focus. */
+  /* Why: a browser draws its outline as a box around the curve, so the ring below shows the keyboard focus. */
   [data-sketch] .fb_plot .band:focus, [data-sketch] .fb_plot .band:focus-visible { outline: 0; }
   [data-sketch] .fb_plot .ring_out { fill: var(--sketch-ink); stroke: var(--sketch-ink); stroke-width: calc(2 * (3px + var(--sketch-stroke))); stroke-linejoin: round; }
   [data-sketch] .fb_plot .ring_gap { fill: var(--sketch-page); stroke: var(--sketch-page); stroke-width: 6px; stroke-linejoin: round; }
@@ -98,7 +98,7 @@
   function fill(section) {
     const ds = section.dataset, id = ds.state;
     const s = {mode: ds.mode || 'data', pin: 'pin' in ds ? Number(ds.pin) : null, ring: 'focus' in ds ? 0 : null, held: null, many: 'many' in ds, expand: false, period: 'Quarter to date', at: 0};
-    const screen_class = `fb_screen${'narrow' in ds ? ' narrow' : ''}${'focus' in ds ? ' show_focus' : ''}`;
+    const screen_class = `fb_screen${'narrow' in ds ? ' narrow' : ''}`;
     section.innerHTML = `<main class="sketch-main ${screen_class}"><div class="fb_card" data-card></div></main>`;
     const card = section.querySelector('[data-card]');
     const q = sel => section.querySelector(sel);
@@ -159,7 +159,7 @@
       items.map((it, k) => [it, k]).sort((x, y) => y[0].th - x[0].th).forEach(([it, k]) => {
         const x1 = it.A.x + nw, x2 = it.B.x, xm = (x1 + x2) / 2;
         const d = `M${x1},${it.ya} C${xm},${it.ya} ${xm},${it.yb} ${x2},${it.yb} L${x2},${it.yb + it.th} C${xm},${it.yb + it.th} ${xm},${it.ya + it.th} ${x1},${it.ya + it.th} Z`;
-        it.mid = [xm, (it.ya + it.yb + it.th) / 2];
+        it.mid = xm;
         it.d = d;
         it.name = `${it.A.n.name} \u2192 ${it.B.n.name}`;
         svg += `<path class="band" data-k="${k}" tabindex="${k === s.at ? 0 : -1}" role="img" aria-label="${it.A.n.name} to ${it.B.n.name}, ${money(it.v)}" d="${d}"/>`;
@@ -175,7 +175,7 @@
       // Why: a redraw replaces the bands, so the focused band gets the focus and its highlight back.
       const was = plot.contains(document.activeElement) ? {held: s.held, ring: s.ring} : null;
       plot.innerHTML = `<svg width="${w}" height="${plot_h + head}" viewBox="0 -${head} ${w} ${plot_h + head}" role="group" aria-label="Flows of money from the inflow, through 3 holdings, to the destinations. The arrow keys move from band to band."><g data-ring></g>${svg}</svg>`;
-      geo = {items, w, plot_h};
+      geo = {items, w};
       draw_ring();
       if (s.pin !== null && items[s.pin]) show_tip(items[s.pin]);
       if (was) {
@@ -207,7 +207,7 @@
       tip.innerHTML = `<span>${it.name}</span><b>${money(it.v)}</b>`;
       tip.hidden = false;
       const tw = tip.offsetWidth;
-      tip.style.left = Math.max(4, Math.min(geo.w - tw - 4, it.mid[0] - tw / 2)) + 'px';
+      tip.style.left = Math.max(4, Math.min(geo.w - tw - 4, it.mid - tw / 2)) + 'px';
       tip.style.top = '4px';
       q('[data-live]').textContent = `${it.A.n.name} to ${it.B.n.name}, ${money(it.v)}`;
     }
@@ -219,9 +219,12 @@
       plot.querySelectorAll('.band.on').forEach(band => band.classList.remove('on'));
     }
 
-    function table_html() {
+    function table_body_html() {
       const D = data();
-      return `<table class="sketch-chart-data"><caption>Flows of the period</caption><thead><tr><th scope="col">From</th><th scope="col">To</th><th scope="col">Amount</th></tr></thead><tbody>${[...D.f1, ...D.f2].map(([a, b, v]) => `<tr><td>${name_of(D, a)}</td><td>${name_of(D, b)}</td><td>${money(v)}</td></tr>`).join('')}</tbody></table>`;
+      return [...D.f1, ...D.f2].map(([a, b, v]) => `<tr><td>${name_of(D, a)}</td><td>${name_of(D, b)}</td><td>${money(v)}</td></tr>`).join('');
+    }
+    function table_html() {
+      return `<table class="sketch-chart-data"><caption>Flows of the period</caption><thead><tr><th scope="col">From</th><th scope="col">To</th><th scope="col">Amount</th></tr></thead><tbody>${table_body_html()}</tbody></table>`;
     }
     function body_html() {
       if (s.mode === 'empty') return '<div class="fb_panel"><b>No flows in this quarter</b><p>No money moved between these holdings from 1 July to today.</p><button type="button" class="sketch-button" data-reset>Reset period</button></div>';
@@ -292,7 +295,15 @@
       if (event.target.closest('[data-retry]')) load(s.period);
       if (event.target.closest('[data-reset]')) load('Last 12 months');
       const more = event.target.closest('[data-more]');
-      if (more) { s.expand = !s.expand; s.at = 0; s.held = s.ring = null; more.textContent = more_text(); hide_tip(); draw_plot(); }
+      if (more) {
+        s.expand = !s.expand;
+        s.at = 0;
+        s.held = s.ring = null;
+        more.textContent = more_text();
+        hide_tip();
+        draw_plot();
+        q('.sketch-chart-data tbody').innerHTML = table_body_html();
+      }
     });
     paint();
   }

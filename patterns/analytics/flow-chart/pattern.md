@@ -74,7 +74,7 @@ Each duration is estimated.
 - Bands that cross: a thinner band draws above a wider band, so the pointer can reach each band.
 - Keyboard: the chart is one Tab stop. The arrow keys move from band to band in the order of the data, and Home and End go to the first band and the last band. After a click on a band, the arrow keys go on from that band. The label of a band says its 2 boxes and its amount.
 - Touch screen: a tap on a band shows its hint. A tap outside the band hides it.
-- Hint near an edge: the hint stays inside the chart. It moves down when the band is at the top of the chart.
+- Hint near an edge: the hint stays inside the width of the chart. It stands in the fixed row above the boxes, so it covers no box.
 - A small destination: a box is never lower than its 2 lines of text. The scale of the bands comes from the boxes that are higher than that.
 - Many destinations: the destinations that are too small for a box of their own go into Other. The button below the chart shows them, and the chart gets higher.
 - Narrow screen: a long figure label wraps to 3 lines, and the numbers stay on one line at the bottom of the row.
