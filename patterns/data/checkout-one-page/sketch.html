@@ -110,13 +110,15 @@
 <script src="../../../assets/sketch.js"></script>
 <script>
   const state_sections = [...document.querySelectorAll('[data-state]')];
-  const prefix = '', with_sidebar = false;
+  const prefix = '';
   const plans = [['starter', 'Starter', 9.6], ['team', 'Team', 19.2], ['business', 'Business', 33.6]];
   const add_ons = [['support', 'Priority support', 49], ['sso', 'SSO and SCIM', 99], ['audit', 'Extended audit log', 29]];
   const sample_card = { card: '4242 4242 4242 4242', expiry: '08/29', code: '314' };
   const pay_ms = 1500;
+  const card_error = 'The card was declined. Check the card number, or use another card. Nothing was charged.';
   const money = amount => '$' + amount.toLocaleString('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  let view, root, last_total, from_pay = false, run = 0;
+  const safe = text => String(text).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let view, root, last_total, from_pay = false, carry = false, run = 0;
 
   // The order of a state. Each state starts from the same order.
   function view_of(state) {
@@ -124,7 +126,7 @@
       fields: { email: 'mara@example.com', name: 'Mara Lind', country: 'Germany', address: '12 Sample Street', city: 'Berlin', post: '10119', card: '', expiry: '', code: '' } };
     if (state === 'empty') { next.plan = ''; next.seats = 1; next.add.support = false; Object.assign(next.fields, { email: '', name: '', address: '', city: '', post: '' }); }
     if (['error', 'loading', 'slow-network', 'success'].includes(state)) Object.assign(next.fields, sample_card);
-    if (state === 'error') next.error = 'The card was declined. Check the card number, or use another card. Nothing was charged.';
+    if (state === 'error') next.error = card_error;
     if (state === 'loading' || state === 'slow-network') next.busy = true;
     if (state === 'slow-network') next.slow = true;
     if (state === 'success') next.done = true;
@@ -159,7 +161,7 @@
 
   function field_html(key, label, options = {}) {
     const value = view.fields[key];
-    const input = `<input class="sketch-input" name="${key}" value="${value}" data-field="${key}" data-key="${key}"${options.hint ? ` placeholder="${options.hint}"` : ''}${options.mode ? ` inputmode="${options.mode}"` : ''}${options.fill ? ` autocomplete="${options.fill}"` : ''}${view.busy ? ' readonly' : ''}${options.wrong ? ' aria-invalid="true"' : ''}>`;
+    const input = `<input class="sketch-input" name="${key}" value="${safe(value)}" data-field="${key}" data-key="${key}"${options.hint ? ` placeholder="${options.hint}"` : ''}${options.mode ? ` inputmode="${options.mode}"` : ''}${options.fill ? ` autocomplete="${options.fill}"` : ''}${view.busy ? ' readonly' : ''}${options.wrong ? ' aria-invalid="true"' : ''}>`;
     return `<label class="sketch-field">${label}${input}</label>`;
   }
 
@@ -187,14 +189,14 @@
       <section class="cop_group fields" aria-label="Card"><h2>Card</h2>
         ${field_html('card', 'Card number', { hint: '1234 1234 1234 1234', mode: 'numeric', fill: 'cc-number', wrong: !!view.error })}
         <div class="cop_two">${field_html('expiry', 'Expiry', { hint: 'MM/YY', fill: 'cc-exp' })}${field_html('code', 'CVC', { hint: '123', mode: 'numeric', fill: 'cc-csc' })}</div></section>
-      </div><div class="cop_end">${with_sidebar ? `<section class="cop_summary" aria-label="Order summary"><h2>Order summary</h2>${lines_html()}</section>` : ''}
+      </div><div class="cop_end">
       ${messages}
       <button class="sketch-button cop_pay" type="button" data-pay data-key="pay"${view.busy || !view.plan ? ' disabled' : ''}>${view.busy ? '<span class="cop_wait sketch-spin" aria-hidden="true"></span>Processing…' : `Pay <span class="cop_amount">${money(order.total)}</span>`}</button></div></div>`;
   }
 
   function done_html() {
     const plan = plans.find(item => item[0] === view.plan), chosen = add_ons.filter(item => view.add[item[0]]);
-    return `<section class="cop_done" aria-label="Payment confirmed"><h1>Payment confirmed</h1><p>A receipt goes to ${view.fields.email}.</p>
+    return `<section class="cop_done" aria-label="Payment confirmed"><h1>Payment confirmed</h1><p>A receipt goes to ${safe(view.fields.email)}.</p>
       <dl class="sketch-facts"><dt>Plan</dt><dd>${plan[1]}, ${view.seats} seats, ${view.yearly ? 'yearly' : 'monthly'}</dd>${chosen.length ? `<dt>Add-ons</dt><dd>${chosen.map(add_name).join(', ')}</dd>` : ''}<dt>Total</dt><dd><b>${money(amounts().total)}</b></dd></dl>
       <button class="sketch-button" type="button" data-sketch-toast="Goes back to the product (sample)">Back to [Product]</button></section>`;
   }
@@ -210,17 +212,22 @@
     if (key) root.querySelector(`[data-key="${key}"]:not(:disabled)`)?.focus();
   }
 
+  function go(state) {
+    if (location.hash === '#' + prefix + state) return;
+    carry = true;
+    location.hash = prefix + state;
+  }
   document.addEventListener('click', event => {
     const target = event.target;
     const opener = target.closest('[data-go]');
-    if (opener) location.hash = prefix + opener.dataset.go;
+    if (opener) go(opener.dataset.go);
     else if (target.closest('[data-summary]')) { view.open = !view.open; draw(); }
     else if (target.closest('[data-seats]')) { view.seats = Math.max(1, view.seats + Number(target.closest('[data-seats]').dataset.seats)); draw(); }
     else if (target.closest('[data-pay]')) {
       // A card number of 16 digits pays, unless it starts with 4000. Each other card is declined.
       const digits = view.fields.card.replace(/\D/g, '');
       from_pay = digits.length === 16 && !digits.startsWith('4000');
-      location.hash = prefix + (from_pay ? 'loading' : 'error');
+      go(from_pay ? 'loading' : 'error');
     }
   });
   document.addEventListener('input', event => {
@@ -242,11 +249,19 @@
     root = state_sections.find(section => !section.hidden);
     state_sections.forEach(section => { section.classList.remove('cop_fresh'); if (section !== root) section.innerHTML = ''; });
     const state = root.dataset.state.slice(prefix.length);
-    view = view_of(state);
+    if (carry) {
+      carry = false;
+      view.busy = state === 'loading' || state === 'slow-network';
+      view.slow = state === 'slow-network';
+      view.error = state === 'error' ? card_error : '';
+      view.done = state === 'success';
+    } else {
+      view = view_of(state);
+    }
     last_total = undefined;
     draw();
     // After a press on "Pay", the payment ends by itself. The state loading that opens from its address stays.
-    if (state === 'loading' && from_pay) { const mine = run; setTimeout(() => { if (mine === run) { location.hash = prefix + 'success'; sketchToast('Payment simulated (sample)'); } }, pay_ms); }
+    if (state === 'loading' && from_pay) { const mine = run; setTimeout(() => { if (mine === run) { go('success'); sketchToast('Payment simulated (sample)'); } }, pay_ms); }
     from_pay = false;
   }
   addEventListener('hashchange', show);
