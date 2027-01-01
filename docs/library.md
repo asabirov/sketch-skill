@@ -157,7 +157,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 
 | Pattern | Best for | Platforms |
 | --- | --- | --- |
-| [`media/video-player`](../patterns/media/video-player/) | a person watches one video on a page, and controls the play, the sound, the place in the video and the captions with the pointer or the keyboard. | web |
+| [`media/video-player`](../patterns/media/video-player/) | a person watches one video on a page or on a phone, and controls the play, the place in the video, the speed and the captions with the pointer, the keyboard or a finger. | all |
 
 ## navigation
 
