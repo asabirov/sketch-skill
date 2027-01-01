@@ -1,0 +1,605 @@
+<!doctype html>
+<!--
+  Best for: a product that people open each day and that has no side list, where the news of a big release waits quietly at the bottom left corner of the window. The card has a picture, a title and one short text, and no buttons. A click opens a window with all the news.
+  Row opens: no rows. The card opens the news window. A feature card of the window opens its feature.
+  Related: notifications/whats-new-card has the base card with buttons, and its variation sidebar-teaser has the same quiet card at the foot of a side list, with each inner state of the news window. navigation/top-bar draws the bar at the top. notices/toast draws the toast. navigation/bottom-sheet draws the sheet of a phone.
+  The page has one bar at the top and one centred column. It has no side list and no bar at the bottom. The quiet card floats at the bottom left corner of the window, 200 px wide, and the page scrolls under it. Toasts stand at the bottom right.
+  From the top, the card has a line picture on a grid, a bold title and a grey text of 2 lines. The whole card is one button. Its outline has the fill of the page, and a band of the page lies around the outline, so the lines of the content stop before the card.
+  While the card lies over the column, the page has free space at its end that is as tall as the card and the tooltip above it. So the last row scrolls above the card and its tooltip, and a row that takes the focus stays above them.
+  A small round button with a minus shows on the top right corner with the pointer, with keyboard focus and on a touch screen. It makes the card small: the card goes into a round button in the same corner, and that button brings it back.
+  The menu of the account picture has the row "What's new". It opens the news window too, also while the card is small.
+  The news window is the window of the variation sidebar-teaser: one dialog with one scrolling grid of 6 feature cards. On a phone, it is a sheet from the bottom edge. This file draws it open and as a sheet. The file of sidebar-teaser draws each inner state of the window.
+  Transition values, from transitions.json.
+  - corner-teaser-hover, the minus button: animation wt_show, opacity 0 to 1, 0 ms, linear. measured.
+  - corner-teaser-news, the window: width, height and translate, 270 ms, cubic-bezier(0.4, 0, 0.1, 1). Opacity and scale from 0.98, 200 ms, cubic-bezier(0.25, 0.1, 0.25, 1). The scrim: opacity, 200 ms. measured. The window ignores a click outside in its first 150 ms (outside_click_ignore_duration). measured.
+  - corner-teaser-rest, the window that closes: width, height and translate, 180 ms, cubic-bezier(0.4, 0, 0.1, 1). Its content: opacity, 90 ms after 90 ms. The content of the card: opacity, 90 ms after 90 ms. measured. The scrim: opacity, 180 ms. estimated.
+  - corner-teaser-return, the card that returns from the round button: opacity and translate from 0 5px, 200 ms, a spring with no bounce. measured.
+  - corner-teaser-minimized, the card: transform to translate(6px, -6px) scale(0) from the bottom left corner and opacity, 200 ms, a spring with no bounce. The round button: animation wt_pulse, scale 1, 1.2, 1, 1, 200 ms after 200 ms. measured.
+  - corner-teaser-minimized, the window that closes into the round button: width, height and translate, 180 ms. Its content: opacity, 90 ms after 90 ms. measured. The scrim: opacity, 180 ms. estimated.
+  - corner-teaser-news-sheet, the sheet: translate from 0 100%, 200 ms. The scrim: opacity, 200 ms. measured. A pull down of more than 100 px (drag_close_distance_px), or faster than 400 px in a second (drag_close_speed_px_per_s), closes the sheet. measured. corner-teaser-narrow, the sheet that closes: translate, 200 ms. estimated.
+  The tooltip, each outline of the focus and the toast show at once, 0 ms. estimated.
+  With reduced motion, each change is at once and the round button does not pulse. The state corner-teaser-reduced-motion shows this for each person.
+  The place of the card, its distance from the edges, the band around it, the round button and the place of the toast on a phone are the agent's choice. estimated.
+  No value in this file is a design-system value.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What's new card: corner teaser</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<script>
+  /* news: a star with 4 points and 2 small sparks. up_right: the arrow of a link that leaves the app. mark: the sign of the sample product. */
+  window.sketchGlyphs = {
+    news: 'M11 4l1.9 5.1L18 11l-5.1 1.9L11 18l-1.9-5.1L4 11l5.1-1.9zM18.5 3v4M16.5 5h4M18.5 16v4M16.5 18h4',
+    up_right: 'M7 17L17 7M9 7h8v8',
+    mark: 'M4 9l8-5 8 5v10H4zM4 9l8 5 8-5M12 14v5'
+  };
+</script>
+<style>
+  [data-sketch] .wt_stage { position: relative; height: 100dvh; overflow: hidden; container: wt_stage / size; --wt_edge: 16px; }
+  [data-sketch] .wt_app { display: grid; grid-template: 52px minmax(0, 1fr) / minmax(0, 1fr); height: 100%; }
+
+  /* The bar at the top. The page has no side list. */
+  [data-sketch] .wt_bar { position: relative; z-index: 2; display: flex; align-items: center; gap: 4px; min-width: 0; padding: 0 clamp(8px, 2cqw, 24px); background: var(--sketch-page); border-bottom: var(--sketch-stroke) solid var(--sketch-ink); }
+  [data-sketch] .wt_brand { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 8px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+  [data-sketch] .wt_tabs { display: flex; min-width: 0; }
+  [data-sketch] .wt_tab { position: relative; display: grid; place-items: center; min-height: 44px; padding: 0 12px; border-radius: var(--sketch-wobble); text-decoration: none; white-space: nowrap; }
+  [data-sketch] .wt_tab:hover { background: var(--sketch-wash); }
+  [data-sketch] .wt_tab[aria-current] { font-weight: 600; }
+  [data-sketch] .wt_tab[aria-current]::after { content: ""; position: absolute; inset: auto 12px -4px; height: 3px; background: var(--sketch-ink); }
+  [data-sketch] .wt_search { flex: 0 1 280px; justify-content: flex-start; min-width: 44px; margin: 0 auto 0 12px; font-weight: 400; color: var(--sketch-muted); }
+  [data-sketch] .wt_bar .sketch-avatar { width: 32px; height: 32px; font-size: 11px; }
+
+  /* The page: one centred column. Its end keeps the height of the card free while the card lies over the column. */
+  [data-sketch] .wt_main { display: grid; grid-template-columns: minmax(0, 1280px); justify-content: center; align-content: start; min-height: 0; overflow-y: auto; scroll-padding-bottom: var(--wt_end, 32px); }
+  [data-sketch] .wt_column { display: grid; align-content: start; gap: 16px; min-width: 0; padding: 32px clamp(24px, 4cqw, 56px) var(--wt_end, 32px); }
+  [data-sketch] .wt_column h1 { margin: 0; }
+  [data-sketch] .wt_orders a { display: inline-flex; align-items: center; min-height: 44px; margin: -12px 0; }
+
+  /* The corner: the quiet card, or the round button of the card that is small. */
+  [data-sketch] .wt_corner { position: absolute; z-index: 5; left: var(--wt_edge); bottom: var(--wt_edge); display: grid; }
+  [data-sketch] .wt_card { isolation: isolate; width: min(200px, calc(100cqw - var(--wt_edge) - 72px)); transform-origin: 0 100%; }
+  [data-sketch] .wt_card::before, [data-sketch] .wt_icon::before { content: ""; position: absolute; z-index: -1; inset: -6px; border-radius: 20px; background: var(--sketch-page); }
+  [data-sketch] .wt_card > .sketch-outline path { fill: var(--sketch-page); }
+  [data-sketch] .wt_card_body { display: grid; gap: 2px; padding: 0 0 12px; }
+  [data-sketch] .wt_art { display: block; width: 100%; height: auto; margin-bottom: 6px; fill: none; stroke: var(--sketch-ink); stroke-width: 1.2; }
+  [data-sketch] .wt_art_grid { stroke-opacity: .18; }
+  [data-sketch] .wt_art_soft { stroke-opacity: .42; }
+  [data-sketch] .wt_title { padding: 0 12px; font-size: 14px; font-weight: 600; line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  [data-sketch] .wt_text { margin: 0 12px; font-size: 13px; line-height: 1.4; color: var(--sketch-muted); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  [data-sketch] .wt_cover { position: absolute; inset: 0; z-index: 1; padding: 0; border: 0; background: none; border-radius: var(--sketch-wobble); cursor: pointer; }
+  [data-sketch] .wt_cover.is-focus { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
+  [data-sketch] .wt_minus_anchor { position: absolute; z-index: 2; top: -3px; right: -3px; }
+  [data-sketch] .wt_minus_anchor .sketch-tooltip { pointer-events: none; }
+  [data-sketch] .wt_minus { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; opacity: 0; }
+  [data-sketch] .wt_card:is(:hover, :focus-within, .is-hover) .wt_minus, [data-sketch] .wt_card:has(.is-focus) .wt_minus { opacity: 1; }
+  [data-sketch] .wt_disc { display: grid; place-items: center; width: 28px; height: 28px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 50%; background: var(--sketch-page); }
+  [data-sketch] .wt_disc .sketch-icon { width: 16px; height: 16px; }
+  [data-sketch] .wt_minus:is(:hover, .is-hover) .wt_disc { background: color-mix(in srgb, var(--sketch-ink) 10%, var(--sketch-page)); }
+  [data-sketch] .wt_minus:focus-visible { outline: 0; }
+  [data-sketch] .wt_minus:is(:focus-visible, .is-focus) .wt_disc { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
+  @media (hover: none), (pointer: coarse) {
+    [data-sketch] .wt_minus { opacity: 1; }
+  }
+  [data-sketch] .wt_phone .wt_minus { opacity: 1; }
+  [data-sketch] .wt_icon_anchor { position: absolute; left: 0; bottom: 0; }
+  [data-sketch] .wt_icon_anchor .sketch-tooltip { left: 0; }
+  [data-sketch] .wt_icon { position: relative; isolation: isolate; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 50%; background: var(--sketch-page); cursor: pointer; }
+  [data-sketch] .wt_icon::before { border-radius: 50%; }
+  [data-sketch] .wt_icon .sketch-icon { width: 24px; height: 24px; stroke-width: 1.5; }
+  [data-sketch] .wt_icon:is(:hover, .is-hover) { background: color-mix(in srgb, var(--sketch-ink) 10%, var(--sketch-page)); }
+  [data-sketch] .wt_icon.is-focus { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
+  [data-sketch] .wt_stage[data-window] :is(.wt_card, .wt_icon_anchor) { visibility: hidden; }
+
+  /* The toast of the page stands at the bottom right, so the card and the toast do not meet. */
+  [data-sketch] .wt_toasts { position: absolute; z-index: 6; right: var(--wt_edge); bottom: var(--wt_edge); display: grid; gap: 8px; width: min(340px, calc(100cqw - 264px)); }
+  [data-sketch] .wt_toast { display: flex; align-items: center; gap: 8px; padding: 2px 4px 2px 16px; }
+  [data-sketch] .wt_toast > .sketch-outline path { fill: var(--sketch-page); }
+  [data-sketch] .wt_toast span { flex: 1; min-width: 0; }
+
+  /* A narrow screen: the card keeps its width, so the toast stands above the card. The bar has no logo and no support button. */
+  @container wt_stage (max-width: 599px) {
+    [data-sketch] .wt_stage > * { --wt_edge: 12px; }
+    [data-sketch] .wt_toasts { left: var(--wt_edge); bottom: var(--wt_over, 220px); width: auto; }
+    [data-sketch] .wt_stage[data-window] :is(.wt_card, .wt_icon_anchor) { visibility: visible; }
+  }
+  @container wt_stage (max-width: 560px) {
+    [data-sketch] :is(.wt_brand, .wt_support, .wt_search span) { display: none; }
+    [data-sketch] .wt_tab { padding: 0 10px; }
+    [data-sketch] .wt_search { flex: none; margin-left: auto; margin-right: 0; padding: 0; border-color: transparent; justify-content: center; }
+  }
+
+  /* The news window. */
+  [data-sketch] .wt_layer { position: absolute; inset: 0; z-index: 30; display: grid; grid-template: 1fr auto 2fr / minmax(0, 1fr); justify-items: center; padding: 0 16px; }
+  [data-sketch] .wt_scrim { position: absolute; inset: 0; }
+  [data-sketch] .wt_news { position: relative; grid-row: 2; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); width: min(1080px, 100%); max-height: calc(100cqh - 80px); padding: 6px 3px; }
+  [data-sketch] .wt_news:focus-visible { outline: 0; }
+  [data-sketch] .wt_news > .sketch-outline path { fill: var(--sketch-page); }
+  [data-sketch] .wt_news_clip { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); min-height: 0; overflow: hidden; border-radius: 12px; }
+  [data-sketch] .wt_news_body { position: relative; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); min-height: 0; }
+  [data-sketch] .wt_pull { display: none; }
+  [data-sketch] .wt_close_anchor { position: absolute; z-index: 3; top: 12px; right: 12px; }
+  [data-sketch] .wt_scroll { grid-row: 2; min-height: 0; padding: 0 24px 24px; overflow-y: auto; overscroll-behavior: contain; }
+  [data-sketch] .wt_head { position: sticky; z-index: 2; top: calc(-1 * var(--wt_cut, 26px)); display: grid; align-content: start; min-height: 82px; margin: 0 -24px; padding: 16px 80px 4px 24px; background: var(--sketch-page); }
+  [data-sketch] .wt_head h2 { margin: 0; font-size: 24px; line-height: 30px; letter-spacing: -.5px; transform-origin: 0 0; translate: 0 calc(var(--wt_p, 0) * (var(--wt_cut, 26px) - 1px)); scale: calc(1 - var(--wt_p, 0) * .1667); }
+  [data-sketch] .wt_sub { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; margin: 0; font-size: 14px; color: var(--sketch-muted); opacity: calc(1 - var(--wt_q, 0)); translate: 0 calc(var(--wt_q, 0) * -8px); }
+  [data-sketch] .wt_scroll[data-gone] .wt_sub { visibility: hidden; }
+  [data-sketch] .wt_sub .sketch-link { position: relative; min-height: 32px; color: var(--sketch-ink); }
+  [data-sketch] .wt_sub .sketch-link::after { content: ""; position: absolute; inset: -6px 0; }
+  [data-sketch] .wt_news[data-still] .wt_head { top: 0; }
+  @media (prefers-reduced-motion: reduce) {
+    [data-sketch] .wt_head { top: 0; }
+  }
+  [data-sketch] .wt_fade { position: absolute; z-index: 2; inset: auto 0 0; height: 64px; background: linear-gradient(transparent, var(--sketch-page)); opacity: var(--wt_end_fade, 0); pointer-events: none; }
+
+  [data-sketch] .wt_grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; padding-top: 8px; }
+  [data-sketch] .wt_feature { grid-column: span 3; display: grid; grid-template-rows: auto auto 1fr auto; padding: 0 0 8px; }
+  [data-sketch] .wt_feature.wide { grid-column: span 6; }
+  [data-sketch] .wt_feature[data-clicks] { cursor: pointer; }
+  @media (hover: hover) {
+    [data-sketch] .wt_feature[data-clicks]:hover > .sketch-outline path { fill: var(--sketch-wash); }
+  }
+  [data-sketch] .wt_pic { display: grid; place-items: center; height: 168px; margin: 6px 6px 12px; border-radius: 8px; background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--sketch-ink) 14%, transparent) 0 1px, transparent 1px 29px) center / 100% 100%; }
+  [data-sketch] .wt_pic svg { width: min(240px, 100%); height: auto; fill: none; stroke: var(--sketch-ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  [data-sketch] .wt_feature h3 { margin: 0; padding: 0 16px 2px; font-size: 15px; }
+  [data-sketch] .wt_feature p { margin: 0; padding: 0 16px; font-size: 14px; color: var(--sketch-muted); }
+  [data-sketch] .wt_actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; min-height: 44px; padding: 8px 16px 0; }
+
+  @container wt_stage (max-width: 1024px) {
+    [data-sketch] .wt_feature { grid-column: span 6; }
+    [data-sketch] .wt_feature.wide { grid-column: span 12; }
+    [data-sketch] .wt_pic { height: 282px; }
+  }
+  @container wt_stage (max-width: 640px) {
+    [data-sketch] .wt_feature, [data-sketch] .wt_feature.wide { grid-column: 1 / -1; }
+    [data-sketch] .wt_pic { height: 160px; }
+  }
+  @container wt_stage (min-width: 600px) and (max-height: 560px) {
+    [data-sketch] .wt_news { max-height: calc(100cqh - 32px); }
+    [data-sketch] .wt_pic { height: 120px; }
+  }
+  /* A phone: the window is a sheet on the bottom edge. Its bottom corners lie under the edge, so they look square. */
+  @container wt_stage (max-width: 599px) {
+    [data-sketch] .wt_layer { grid-template: 1fr auto / minmax(0, 1fr); padding: 0; }
+    [data-sketch] .wt_news { width: 100%; max-height: calc(100cqh - 48px); margin-bottom: -16px; padding: 6px 3px 16px; }
+    [data-sketch] .wt_news_clip { border-radius: 12px 12px 0 0; }
+    [data-sketch] .wt_pull { display: grid; place-items: center; height: 24px; margin: 0 56px; cursor: grab; touch-action: none; }
+    [data-sketch] .wt_pull::before { content: ""; width: 36px; height: 4px; border-radius: 2px; background: var(--sketch-muted); }
+    [data-sketch] .wt_close_anchor { top: 4px; right: 4px; }
+    [data-sketch] .wt_scroll { padding: 0 16px 24px; }
+    [data-sketch] .wt_head { margin: 0 -16px; padding: 4px 56px 4px 16px; }
+  }
+  /* In a wide window, a phone state draws the screen of a phone. */
+  @media (min-width: 600px) {
+    [data-sketch] .wt_stage.wt_phone { width: 390px; height: 720px; margin: 24px auto; border: var(--sketch-stroke) solid var(--sketch-muted); border-radius: 28px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .wt_stage[data-pulse] .wt_icon { animation: wt_pulse 200ms 200ms linear both; }
+    @keyframes wt_pulse { 0% { scale: 1; } 33.3% { scale: 1.2; } 66.6%, 100% { scale: 1; } }
+    [data-sketch] .wt_card:hover .wt_minus { animation: wt_show 0ms linear both; }
+    @keyframes wt_show { from { opacity: 0; } to { opacity: 1; } }
+  }
+</style>
+<body data-sketch>
+<section data-state="corner-teaser-rest"></section>
+<section data-state="corner-teaser-hover"></section>
+<section data-state="corner-teaser-focus"></section>
+<section data-state="corner-teaser-minimize-focus"></section>
+<section data-state="corner-teaser-long-text"></section>
+<section data-state="corner-teaser-over-content"></section>
+<section data-state="corner-teaser-with-toast"></section>
+<section data-state="corner-teaser-narrow"></section>
+<section data-state="corner-teaser-narrow-toast"></section>
+<section data-state="corner-teaser-minimized"></section>
+<section data-state="corner-teaser-minimized-focus"></section>
+<section data-state="corner-teaser-return"></section>
+<section data-state="corner-teaser-menu"></section>
+<section data-state="corner-teaser-news"></section>
+<section data-state="corner-teaser-news-sheet"></section>
+<section data-state="corner-teaser-reduced-motion"></section>
+
+<template id="stage">
+  <div class="wt_stage" data-stage>
+    <div class="wt_app" data-app>
+      <header class="wt_bar">
+        <a class="wt_brand" href="#__state__" data-sample aria-label="Shop desk, home" data-sketch-toast="Home opens (sample)"><i data-glyph="mark"></i>Shop desk</a>
+        <nav class="wt_tabs" aria-label="Main">
+          <a class="wt_tab" href="#__state__" data-sample aria-current="page" data-sketch-toast="Orders is open (sample)">Orders</a>
+          <a class="wt_tab" href="#__state__" data-sample data-sketch-toast="Returns opens (sample)">Returns</a>
+          <a class="wt_tab" href="#__state__" data-sample data-sketch-toast="Customers opens (sample)">Customers</a>
+        </nav>
+        <button class="sketch-button secondary wt_search" type="button" aria-label="Search" data-sketch-toast="The search opens (sample)"><i data-icon="search"></i><span>Search</span></button>
+        <button class="sketch-icon-button wt_support" type="button" aria-label="Support" data-sketch-toast="The support chat opens (sample)"><i data-icon="comment"></i></button>
+        <button class="sketch-icon-button" type="button" aria-label="Notifications" data-sketch-toast="The notifications open (sample)"><i data-icon="bell"></i></button>
+        <button class="sketch-icon-button" type="button" aria-label="Your account" data-account data-sketch-popover="wt_account"><span class="sketch-avatar" aria-hidden="true">ML</span></button>
+        <div class="sketch-menu" id="wt_account" aria-label="Your account" data-menu hidden>
+          <button class="sketch-menu-item" type="button" data-sketch-toast="The settings open (sample)"><i data-icon="settings"></i>Settings</button>
+          <button class="sketch-menu-item" type="button" data-menu-news><i data-glyph="news"></i>What's new</button>
+          <button class="sketch-menu-item" type="button" data-sketch-toast="You are signed out (sample)"><i data-icon="external"></i>Sign out</button>
+        </div>
+      </header>
+      <main class="wt_main page-scroll" tabindex="-1" data-main>
+        <div class="wt_column" data-column>
+          <h1>Orders</h1>
+          <div class="sketch-table-box"><table class="sketch-table wt_orders">
+            <thead><tr><th>Order</th><th>Customer</th><th>Status</th></tr></thead>
+            <tbody data-rows></tbody>
+          </table></div>
+        </div>
+      </main>
+      <div class="wt_corner" data-corner>
+        <div class="wt_card sketch-frame" data-card>
+          <div class="wt_card_body" data-card-body>
+            <svg class="wt_art" viewBox="0 0 200 100" aria-hidden="true">
+              <g class="wt_art_grid">
+                <path d="M13 0v100M42 0v100M71 0v100M100 0v100M129 0v100M158 0v100M187 0v100M0 14h200"/>
+                <path d="M0 50h200" stroke-dasharray="3 3"/>
+                <path d="M13 21l58 58"/>
+              </g>
+              <circle class="wt_art_soft" cx="42" cy="50" r="29"/>
+              <path d="M79.5 29.5A29 29 0 0 1 120.5 70.5"/>
+              <circle cx="100" cy="50" r="13"/>
+              <path d="M79.5 29.5A29 29 0 0 0 120.5 70.5" stroke-width="1.5"/>
+              <ellipse class="wt_art_soft" cx="143.5" cy="50" rx="14.5" ry="29"/>
+              <ellipse class="wt_art_soft" cx="172.5" cy="50" rx="14.5" ry="29"/>
+            </svg>
+            <b class="wt_title" data-title>What's new in Shop desk</b>
+            <p class="wt_text" data-text>One place to plan, pack, and send</p>
+          </div>
+          <button class="wt_cover" type="button" data-cover aria-label="View what's new"></button>
+          <span class="sketch-tooltip-anchor wt_minus_anchor">
+            <button class="wt_minus" type="button" data-minus aria-label="Minimize"><span class="wt_disc"><i data-icon="minus"></i></span></button>
+            <span class="sketch-tooltip end" data-tip aria-hidden="true">Minimize</span>
+          </span>
+        </div>
+        <span class="sketch-tooltip-anchor wt_icon_anchor" data-icon-anchor hidden>
+          <button class="wt_icon" type="button" data-news-icon aria-label="What's new"><i data-glyph="news"></i></button>
+          <span class="sketch-tooltip start" data-icon-tip aria-hidden="true">What's new</span>
+        </span>
+      </div>
+      <div class="wt_toasts" data-toasts hidden>
+        <div class="wt_toast sketch-frame" role="status"><span>Order 1042 is packed</span><button class="sketch-icon-button" type="button" data-toast-close aria-label="Close the message"><i data-icon="close"></i></button></div>
+      </div>
+    </div>
+    <div class="wt_layer" data-layer hidden>
+      <div class="sketch-scrim wt_scrim" data-scrim></div>
+      <div class="wt_news sketch-frame" role="dialog" aria-modal="true" aria-label="What's new" tabindex="-1" data-news>
+        <div class="wt_news_clip">
+          <div class="wt_news_body" data-news-body>
+            <div class="wt_pull pull" data-pull aria-hidden="true"></div>
+            <span class="sketch-tooltip-anchor wt_close_anchor">
+              <button class="sketch-icon-button" type="button" data-news-close aria-label="Minimize"><i data-icon="minus"></i></button>
+              <span class="sketch-tooltip below end" aria-hidden="true">Minimize</span>
+            </span>
+            <div class="wt_scroll page-scroll" data-scroll>
+              <div class="wt_head" data-head>
+                <h2>The new Shop desk</h2>
+                <p class="wt_sub"><span>From the first order to the sent parcel, in one place.</span><a class="sketch-link" href="#__state__" data-sample data-sketch-toast="The announcement opens in a new tab (sample)">Announcement<i data-glyph="up_right"></i></a></p>
+              </div>
+              <div class="wt_grid" data-grid>
+                <article class="wt_feature wide sketch-frame" data-clicks>
+                  <div class="wt_pic" aria-hidden="true"><svg viewBox="0 0 240 120"><path d="M40 84h160M56 84v24M184 84v24M88 44h64v40H88zM88 56h64M114 44v12h12V44M164 84V66h18v18"/></svg></div>
+                  <h3>Packing desk</h3>
+                  <p>Pack orders at one table</p>
+                  <div class="wt_actions">
+                    <button class="sketch-button small" type="button" data-action="Packing desk opens (sample)">Open</button>
+                    <a class="sketch-link" href="#__state__" data-sample aria-label="Learn more about Packing desk" data-sketch-toast="The page about Packing desk opens in a new tab (sample)">Learn more</a>
+                  </div>
+                </article>
+                <article class="wt_feature sketch-frame" data-clicks>
+                  <div class="wt_pic" aria-hidden="true"><svg viewBox="0 0 240 120"><path d="M62 36h116v48H62zM74 50h52M74 62h36M74 72h44M142 48v26M148 48v26M152 48v26M160 48v26M164 48v26"/></svg></div>
+                  <h3>Label maker</h3>
+                  <p>Print labels in one step</p>
+                  <div class="wt_actions">
+                    <button class="sketch-button small" type="button" data-action="Label maker starts (sample)">Start</button>
+                    <a class="sketch-link" href="#__state__" data-sample aria-label="Learn more about Label maker" data-sketch-toast="The page about Label maker opens in a new tab (sample)">Learn more</a>
+                  </div>
+                </article>
+                <article class="wt_feature sketch-frame" data-clicks>
+                  <div class="wt_pic" aria-hidden="true"><svg viewBox="0 0 240 120"><path d="M86 30h68v74H86zM106 24h28v12h-28zM96 54l5 5 9-10M120 54h24M96 76l5 5 9-10M120 76h24"/></svg></div>
+                  <h3>Order check</h3>
+                  <p>Check parcels against orders</p>
+                  <div class="wt_actions">
+                    <button class="sketch-button small" type="button" data-action="Order check opens (sample)">Open</button>
+                    <a class="sketch-link" href="#__state__" data-sample aria-label="Learn more about Order check" data-sketch-toast="The page about Order check opens in a new tab (sample)">Learn more</a>
+                  </div>
+                </article>
+                <article class="wt_feature sketch-frame">
+                  <div class="wt_pic" aria-hidden="true"><svg viewBox="0 0 240 120"><path d="M62 26v68h124M72 82l28-18 22 8 30-32 28 10"/></svg></div>
+                  <h3>Trends</h3>
+                  <p>See patterns in returns</p>
+                  <div class="wt_actions">
+                    <a class="sketch-link" href="#__state__" data-sample aria-label="Learn more about Trends" data-sketch-toast="The page about Trends opens in a new tab (sample)">Learn more</a>
+                  </div>
+                </article>
+                <article class="wt_feature sketch-frame">
+                  <div class="wt_pic" aria-hidden="true"><svg viewBox="0 0 240 120"><path d="M100 46h40v28h-40zM100 56h40M84 60a36 36 0 0 1 62-25M156 60a36 36 0 0 1-62 25M146 23v12h-12M94 97V85h12"/></svg></div>
+                  <h3>Auto-reorder</h3>
+                  <p>Restock without a reminder</p>
+                  <div class="wt_actions">
+                    <button class="sketch-button small" type="button" disabled>Coming soon</button>
+                  </div>
+                </article>
+                <article class="wt_feature wide sketch-frame" data-clicks>
+                  <div class="wt_pic" aria-hidden="true"><svg viewBox="0 0 240 120"><path d="M52 32h72v56H52zM62 46h52M62 58h52M62 70h30M138 40h50v48h-50zM138 78l14-14 10 10 8-6 18 14M172 52a4 4 0 1 0 .1 0"/></svg></div>
+                  <h3>Notes</h3>
+                  <p>Keep notes and photos next to each order</p>
+                  <div class="wt_actions">
+                    <button class="sketch-button small" type="button" data-action="A new note opens (sample)">Create</button>
+                    <a class="sketch-link" href="#__state__" data-sample aria-label="Learn more about Notes" data-sketch-toast="The page about Notes opens in a new tab (sample)">Learn more</a>
+                  </div>
+                </article>
+              </div>
+            </div>
+            <div class="wt_fade" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+  const prefix = 'corner-teaser-';
+  /* What each state draws. place: the state is a place of the card, and the states that a control opens from it keep its page. phone: a wide window draws the screen of a phone. home: the place that a state with no place of its own goes back to. */
+  const looks = {
+    'rest': { place: true },
+    'hover': { hover: true },
+    'focus': { focus: true },
+    'minimize-focus': { minus: 'is-focus', tip: true },
+    'long-text': { place: true, long: true },
+    'over-content': { place: true, end: true },
+    'with-toast': { place: true, toast: true },
+    'narrow': { place: true, phone: true },
+    'narrow-toast': { place: true, phone: true, toast: true },
+    'minimized': { minimized: true },
+    'minimized-focus': { minimized: true, icon_focus: true },
+    'return': { returns: true },
+    'menu': { menu: true },
+    'news': { news: true },
+    'news-sheet': { news: true, home: 'narrow' },
+    'reduced-motion': { place: true, still: true }
+  };
+  const texts = {
+    short: ["What's new in Shop desk", 'One place to plan, pack, and send'],
+    long: ["What's new in Shop desk for teams with more than one shop", 'One place to plan, pack, and send each order, with the notes, the labels and the returns of the whole team next to it']
+  };
+  const orders = [
+    ['1042', 'Mara Lindqvist', 'New'], ['1041', 'Theo Park', 'New'], ['1040', 'Ines Okafor', 'Packed'], ['1039', 'Jonas Weber', 'Packed'],
+    ['1038', 'Priya Raman', 'Sent'], ['1037', 'Luca Moretti', 'Sent'], ['1036', 'Hana Sato', 'Sent'], ['1035', 'Omar Haddad', 'Returned'],
+    ['1034', 'Elif Demir', 'Sent'], ['1033', 'Noah Jansen', 'Sent'], ['1032', 'Ada Kowalska', 'Sent'], ['1031', 'Samir Patel', 'Returned'],
+    ['1030', 'Freya Nilsen', 'Sent'], ['1029', 'Mateo Ruiz', 'Sent'], ['1028', 'Wen Li', 'Sent'], ['1027', 'Grace Mensah', 'Sent']
+  ];
+  const grow_ease = 'cubic-bezier(0.4, 0, 0.1, 1)', fade_ease = 'cubic-bezier(0.25, 0.1, 0.25, 1)', sheet_ease = 'cubic-bezier(0, 0, 0.2, 1)';
+  /* A spring with no bounce, as a curve. */
+  const spring = 'linear(0 0%, 0.054 5%, 0.17 10%, 0.305 15%, 0.435 20%, 0.65 30%, 0.795 40%, 0.884 50%, 0.936 60%, 0.965 70%, 0.986 85%, 1 100%)';
+
+  const stage = document.getElementById('stage').content.firstElementChild.cloneNode(true);
+  const part = name => stage.querySelector(`[data-${name}]`);
+  const app = part('app'), main = part('main'), column = part('column'), card = part('card'), cover = part('cover'), minus = part('minus'), tip = part('tip');
+  const icon_anchor = part('icon-anchor'), news_icon = part('news-icon'), icon_tip = part('icon-tip'), toasts = part('toasts'), account = part('account'), menu = part('menu');
+  const layer = part('layer'), scrim = part('scrim'), news = part('news'), news_body = part('news-body'), scroll = part('scroll'), head = part('head'), pull = part('pull');
+  const state_sections = [...document.querySelectorAll('[data-state]')];
+
+  part('rows').innerHTML = orders.map(([number, name, status]) => `<tr><td><a href="#__state__" data-sample aria-label="Order ${number}" data-sketch-toast="Order ${number} opens (sample)">#${number}</a></td><td>${name}</td><td><span class="sketch-badge${status === 'New' ? ' strong' : ''}">${status}</span></td></tr>`).join('');
+
+  let current = 'rest', home = 'rest', small = false, toast_gone = false, back_to = null, opened_at = 0, ready = false;
+  let scripted = null, running = [], ghost = null, drag = null, closing = false;
+
+  const is_still = () => matchMedia('(prefers-reduced-motion: reduce)').matches || Boolean(looks[home].still);
+  const is_narrow = () => stage.clientWidth < 600;
+  const shown_section = () => state_sections.find(section => section.dataset.state === location.hash.slice(1)) || state_sections[0];
+  const home_of = id => looks[id].place ? id : looks[id].home || 'rest';
+
+  function play(element, frames, options) {
+    const motion = element.animate(frames, { fill: 'both', ...options });
+    running.push(motion);
+    return motion.finished.then(() => true, () => false);
+  }
+  function stop_motion() {
+    running.splice(0).forEach(motion => motion.cancel());
+    ghost?.remove();
+    ghost = null;
+    ['position', 'grid-area', 'left', 'top', 'translate'].forEach(name => news.style.removeProperty(name));
+    ['width', 'height'].forEach(name => news_body.style.removeProperty(name));
+  }
+
+  /* The header gets small over the first part of the scroll, and the fade at the bottom goes at the end of the scroll. */
+  function follow_scroll() {
+    const cut = Math.max(1, head.offsetHeight - 56), top = scroll.scrollTop, left = scroll.scrollHeight - scroll.clientHeight - top;
+    const fixed = is_still();
+    news.toggleAttribute('data-still', fixed);
+    news.style.setProperty('--wt_cut', `${cut}px`);
+    news.style.setProperty('--wt_p', fixed ? 0 : Math.min(1, top / cut));
+    news.style.setProperty('--wt_q', fixed ? 0 : Math.min(1, top / 8));
+    news.style.setProperty('--wt_end_fade', fixed ? Number(left > 1) : Math.min(1, left / 64));
+    scroll.toggleAttribute('data-gone', !fixed && top >= 8);
+  }
+
+  /* The free space at the end of the page. While the card, or the round button, lies over the column, the end is as tall as that part and the tooltip above it. The toast of a narrow screen stands above that part, and the end is then as tall as the two. */
+  function fit() {
+    const open = !layer.hidden, frame = stage.getBoundingClientRect(), box = (small ? news_icon : card).getBoundingClientRect(), hint = (small ? icon_tip : tip).getBoundingClientRect();
+    const covers = Math.max(box.right, hint.right) + 16 > column.getBoundingClientRect().left + parseFloat(getComputedStyle(column).paddingLeft);
+    app.inert = open;
+    stage.style.setProperty('--wt_over', `${Math.round(frame.bottom - box.top + 8)}px`);
+    const top = Math.min(box.top, hint.top, toasts.hidden ? box.top : toasts.getBoundingClientRect().top);
+    stage.style.setProperty('--wt_end', `${covers ? Math.round(frame.bottom - top + 16) : 32}px`);
+    if (open) follow_scroll();
+  }
+
+  function apply_state() {
+    const section = shown_section(), id = section.dataset.state.slice(prefix.length), look = looks[id];
+    const plan = scripted, kept = main.scrollTop;
+    scripted = null;
+    closing = false;
+    stop_motion();
+    if (!plan) {
+      home = home_of(id);
+      small = Boolean(look.minimized);
+      toast_gone = false;
+      back_to = null;
+    }
+    const place = looks[home];
+    current = id;
+    section.append(stage);
+    stage.classList.toggle('wt_phone', Boolean(place.phone));
+    stage.toggleAttribute('data-window', Boolean(look.news));
+    stage.removeAttribute('data-pulse');
+    stage.querySelectorAll('.is-hover, .is-focus').forEach(element => element.classList.remove('is-hover', 'is-focus'));
+    stage.querySelectorAll('[data-sample]').forEach(link => { link.href = `#${section.dataset.state}`; });
+
+    const words = texts[place.long ? 'long' : 'short'];
+    part('title').textContent = words[0];
+    part('text').textContent = words[1];
+    card.hidden = small;
+    icon_anchor.hidden = !small;
+    card.classList.toggle('is-hover', Boolean(look.hover));
+    cover.classList.toggle('is-focus', Boolean(look.focus));
+    if (look.minus) minus.classList.add(look.minus);
+    tip.toggleAttribute('data-open', Boolean(look.tip));
+    news_icon.classList.toggle('is-focus', Boolean(look.icon_focus));
+    icon_tip.toggleAttribute('data-open', Boolean(look.icon_focus));
+    toasts.hidden = !place.toast || toast_gone;
+    menu.toggleAttribute('data-open', Boolean(look.menu));
+
+    layer.hidden = !look.news;
+    if (look.news) opened_at = performance.now();
+    fit();
+    main.scrollTop = plan ? kept : look.end ? main.scrollHeight : 0;
+    if (look.news) {
+      scroll.scrollTop = 0;
+      follow_scroll();
+    }
+    if (ready && look.menu && menu.hidden) account.click();
+    if (!plan && look.returns && !is_still()) rise();
+    if (plan) {
+      plan.focus?.focus({ preventScroll: true });
+      if (!is_still()) plan.motion?.();
+      plan.after?.();
+    }
+  }
+  /* A control of the sketch opens the next state. The plan keeps the focus, the motion and the message for that state. */
+  function go(id, plan = {}) {
+    scripted = plan;
+    if (location.hash === `#${prefix}${id}`) apply_state(); else location.hash = `${prefix}${id}`;
+  }
+
+  /* The card, or the round button of the card that is small, grows into the window. On a phone, the window comes from the bottom edge as a sheet. */
+  function open_news(opener) {
+    const from = (small ? news_icon : card).getBoundingClientRect();
+    back_to = opener;
+    go(looks[home].phone ? 'news-sheet' : 'news', { focus: news, motion: () => {
+      if (is_narrow()) {
+        play(news, { translate: ['0 100%', '0 0'] }, { duration: 200, easing: sheet_ease });
+        play(scrim, { opacity: [0, 1] }, { duration: 200, easing: 'linear' });
+        return;
+      }
+      const to = news.getBoundingClientRect(), frame = stage.getBoundingClientRect();
+      Object.assign(news.style, { position: 'absolute', gridArea: 'auto', left: `${to.left - frame.left}px`, top: `${to.top - frame.top}px` });
+      Object.assign(news_body.style, { width: `${to.width}px`, height: `${to.height}px` });
+      play(news, { width: [`${from.width}px`, `${to.width}px`], height: [`${from.height}px`, `${to.height}px`], translate: [`${from.left - to.left}px ${from.top - to.top}px`, '0 0'] }, { duration: 270, easing: grow_ease }).then(ended => { if (ended) stop_motion(); });
+      play(news, { opacity: [0, 1], scale: [0.98, 1] }, { duration: 200, easing: fade_ease });
+      play(scrim, { opacity: [0, 1] }, { duration: 200, easing: 'linear' });
+    } });
+  }
+  /* The window goes back into the card, or into the round button of the card that is small. A close does not make the card small. */
+  function close_news(after, pulled = 0) {
+    if (layer.hidden || closing) return;
+    closing = true;
+    const done = ended => { if (ended) go(small ? 'minimized' : home, { focus: back_to || (small ? news_icon : cover), after }); };
+    if (is_still()) { done(true); return; }
+    stop_motion();
+    if (is_narrow()) {
+      play(scrim, { opacity: [1, 0] }, { duration: 200, easing: 'linear' });
+      play(news, { translate: [`0 ${pulled}px`, '0 100%'] }, { duration: 200, easing: sheet_ease }).then(done);
+      return;
+    }
+    const from = news.getBoundingClientRect(), to = (small ? news_icon : card).getBoundingClientRect(), frame = stage.getBoundingClientRect();
+    Object.assign(news.style, { position: 'absolute', gridArea: 'auto', left: `${from.left - frame.left}px`, top: `${from.top - frame.top}px` });
+    Object.assign(news_body.style, { width: `${from.width}px`, height: `${from.height}px` });
+    if (!small) {
+      ghost = part('card-body').cloneNode(true);
+      Object.assign(ghost.style, { position: 'absolute', inset: '0 auto auto 0', width: `${to.width}px`, pointerEvents: 'none' });
+      ghost.setAttribute('aria-hidden', 'true');
+      news.append(ghost);
+      play(ghost, { opacity: [0, 1] }, { duration: 90, delay: 90, easing: 'linear' });
+    }
+    play(scrim, { opacity: [1, 0] }, { duration: 180, easing: 'linear' });
+    play(news_body, { opacity: [1, 0] }, { duration: 90, delay: 90, easing: 'linear' });
+    play(news, { width: [`${from.width}px`, `${to.width}px`], height: [`${from.height}px`, `${to.height}px`], translate: ['0 0', `${to.left - from.left}px ${to.top - from.top}px`] }, { duration: 180, easing: grow_ease }).then(done);
+  }
+  /* The minus button makes the card small: it goes into the round button of the same corner, and that button pulses one time. */
+  function minimize() {
+    small = true;
+    go('minimized', { focus: news_icon, motion: () => {
+      card.hidden = false;
+      stage.setAttribute('data-pulse', '');
+      play(card, { transform: ['none', 'translate(6px, -6px) scale(0)'], opacity: [1, 0] }, { duration: 200, easing: spring }).then(ended => { if (ended) card.hidden = true; });
+    } });
+  }
+  function rise() {
+    play(card, { opacity: [0, 1], translate: ['0 5px', '0 0'] }, { duration: 200, easing: spring });
+  }
+  function bring_back() {
+    small = false;
+    go('return', { focus: cover, motion: rise });
+  }
+
+  stage.addEventListener('click', event => {
+    const target = event.target;
+    if (target.closest('[data-cover]')) open_news(cover);
+    if (target.closest('[data-menu-news]')) open_news(account);
+    if (target.closest('[data-minus]')) minimize();
+    if (target.closest('[data-news-icon]')) bring_back();
+    if (target.closest('[data-news-close]')) close_news();
+    // A click outside closes the window, but not in the first 150 ms.
+    if (target === scrim && performance.now() - opened_at > 150) close_news();
+    if (target.closest('[data-toast-close]')) {
+      toast_gone = true;
+      toasts.hidden = true;
+      fit();
+      main.focus({ preventScroll: true });
+    }
+    // A main button closes the window, and then it opens its feature.
+    const action = target.closest('[data-action]');
+    if (action) close_news(() => sketchToast(action.dataset.action, back_to || cover));
+    // A click on a feature card is a click on its main button.
+    const feature = target.closest('[data-clicks]');
+    if (feature && !target.closest('a, button')) feature.querySelector('[data-action]').click();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !layer.hidden) close_news();
+  });
+  scroll.addEventListener('scroll', follow_scroll);
+
+  /* A pull down on the handle moves the sheet. More than 100 px, or faster than 400 px in a second, closes it. */
+  pull.addEventListener('pointerdown', event => {
+    drag = { start: event.clientY, moved: 0, speed: 0, time: event.timeStamp };
+    pull.setPointerCapture(event.pointerId);
+  });
+  pull.addEventListener('pointermove', event => {
+    if (!drag) return;
+    const moved = Math.max(0, event.clientY - drag.start), time = Math.max(1, event.timeStamp - drag.time);
+    drag.speed = (moved - drag.moved) / time * 1000;
+    drag.moved = moved;
+    drag.time = event.timeStamp;
+    news.style.translate = `0 ${moved}px`;
+  });
+  function end_pull() {
+    if (!drag) return;
+    const { moved, speed } = drag;
+    drag = null;
+    news.style.removeProperty('translate');
+    if (moved > 100 || speed > 400) close_news(undefined, moved);
+    else if (moved && !is_still()) play(news, { translate: [`0 ${moved}px`, '0 0'] }, { duration: 200, easing: sheet_ease });
+  }
+  pull.addEventListener('pointerup', end_pull);
+  pull.addEventListener('pointercancel', end_pull);
+
+  addEventListener('hashchange', apply_state);
+  addEventListener('resize', fit);
+  apply_state();
+  initSketch();
+  ready = true;
+</script>
