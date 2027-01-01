@@ -221,9 +221,7 @@ class ConnectedAccountsBrowserTest(unittest.TestCase):
                     page.goto(f"{PAGE}?case={state}#{state}")
                     wait_for_geist(page)
                     self.section(page, state)
-                    page.evaluate("() => { window.ca_cls = 0; }")
 
-                page.evaluate("() => { window.ca_cls = 0; }")
                 window_box = self.check_screen(page, "none-connected")["window"]
                 for state in STATES:
                     page.evaluate("state => { location.hash = state; }", state)

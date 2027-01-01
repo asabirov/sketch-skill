@@ -140,7 +140,7 @@
   });
   const empty_sheet = document.querySelector('section[data-state="empty"] > .pks_sheet');
   // A control with data-go opens a state. With data-then, the next state opens after one turn of the loading mark.
-  let wait_timer;
+  let wait_timer, last_opened;
   function account_name() { return new URLSearchParams(location.search).get('account') === 'empty' ? 'empty' : 'existing'; }
   function set_account(account) {
     const url = new URL(location.href);
@@ -160,6 +160,7 @@
   document.addEventListener('click', event => {
     const opener = event.target.closest('[data-go]');
     if (!opener) { sync_address(); return; }
+    if (opener.closest('main')) last_opened = opener.dataset.go;
     if (opener.dataset.account) set_account(opener.dataset.account);
     // A sample value in the first field of the form opens the error state, so that a person can reach it by hand.
     const first = opener.dataset.wrong && opener.closest('[data-form]').querySelector('[data-need]');
@@ -223,7 +224,7 @@
     apply_account();
     const section = shown_section(), state = section.dataset.state;
     const parts = [...section.querySelectorAll('[data-focus]')].filter(part => !part.closest('[inert]') && (!part.dataset.focus || names(part.dataset.focus).includes(state)));
-    const target = parts.find(part => part.dataset.focus) || parts[0];
+    const target = parts.find(part => part.dataset.focus) || parts[0] || section.querySelector(`main [data-go="${last_opened}"]`);
     // When the sketch opens, a button of the page gets no focus. It gets the focus back when its window closes.
     if (target && (event || !target.matches('main button'))) target.focus({ preventScroll: true });
   }

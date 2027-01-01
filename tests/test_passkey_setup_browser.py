@@ -141,7 +141,7 @@ class PasskeySetupBrowserTest(unittest.TestCase):
                 page.keyboard.press("Shift")
                 self.check(page, "phone-code", box=(dialog, dialog_box))
                 page.keyboard.press("Escape")
-                expect(page.get_by_role("button", name="Add passkey with a phone")).to_be_visible()
+                expect(page.get_by_role("button", name="Add passkey with a phone")).to_be_focused()
                 self.check(page, "list", box=(heading, heading_box))
 
     def test_empty_state_has_card_and_new_passkey_opens_setup(self):
