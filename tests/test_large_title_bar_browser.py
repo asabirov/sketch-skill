@@ -171,6 +171,39 @@ class LargeTitleBarHeaderTest(unittest.TestCase):
         self.assertGreaterEqual(box["width"], 44)
         self.assertGreaterEqual(box["height"], 44)
 
+    def test_the_search_is_the_window_of_global_search_inside_the_frame(self):
+        for width in WIDTHS:
+            with self.subTest(width=width):
+                page, _ = self.open("search", width)
+                window = page.locator(".search_window[open]")
+                expect(window).to_be_visible()
+                box = window.bounding_box()
+                self.assertLessEqual(box["x"] + box["width"], width)
+                self.assertGreaterEqual(box["x"], 0)
+                self.assertEqual(page.locator(".search_window[open] .sketch-chip").count(), 3)
+        page, _ = self.open("search", 1280)
+        box = page.locator(".search_window[open]").bounding_box()
+        self.assertLessEqual(box["width"], 430)
+
+    def test_more_and_the_small_name_open_the_sheet_of_the_action_menu(self):
+        page, _ = self.open("large", 390)
+        page.get_by_role("button", name="More", exact=True).click()
+        sheet = page.get_by_role("dialog", name="Page actions")
+        expect(sheet).to_be_visible()
+        self.assertEqual(sheet.locator(".am_row").count(), 3)
+        page.keyboard.press("Escape")
+        expect(sheet).to_be_hidden()
+        expect(page.get_by_role("button", name="More", exact=True)).to_be_focused()
+        page, _ = self.open("collapsed", 390)
+        page.get_by_role("button", name="Page actions").click()
+        expect(page.get_by_role("dialog", name="Page actions")).to_be_visible()
+
+    def test_the_small_name_takes_no_focus_while_the_large_title_shows(self):
+        page, _ = self.open("large", 390)
+        expect(page.locator("button.small-fade")).to_have_js_property("inert", True)
+        page, _ = self.open("collapsed", 390)
+        expect(page.locator("button.small-fade")).to_have_js_property("inert", False)
+
 
 if __name__ == "__main__":
     unittest.main()
