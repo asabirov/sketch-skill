@@ -1,0 +1,177 @@
+<!doctype html>
+<!--
+  Best for: a product with an API, where a signed-in person makes a key for a script or a tool, copies it once, sees each key with its permissions, and revokes a key that is not safe.
+  Row opens: no rows. A key has "Revoke" at the end of its row, and the row does not open.
+  Related: settings/sign-in-methods is the page with each way to sign in. settings/passkey-setup is the card of the passkeys.
+  Transition values, from transitions.json: a window over the page shows in 120 ms and goes in 100 ms, with opacity and an 8px move. The answer at the foot shows in 120 ms. Each value is the default of the kit. estimated.
+  New components, for a later kit issue: the tone behind the cards. A scrolling area that shows no scroll bar.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API keys</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* The one light tone. It lies behind the group. */
+  [data-sketch] { --sc-tone: color-mix(in srgb, var(--sketch-ink) 3%, var(--sketch-page)); --sc-line: color-mix(in srgb, var(--sketch-ink) 16%, transparent); --sc-gutter: clamp(12px, 4vw, 48px); }
+  /* The space at the foot of the page is a border of the scrolling area and no padding. So the page does not scroll when each card is in view. */
+  [data-sketch] .sc_sheet { height: 100dvh; padding: 48px var(--sc-gutter) 0 var(--sc-gutter); border-bottom: 24px solid transparent; background: var(--sc-tone); }
+  /* While an answer shows at the foot of the screen, the page has room at its foot, so the last card can move clear of the answer. */
+  [data-sketch]:has(> .sketch-toast:not([hidden])) .sc_sheet { padding-bottom: 72px; }
+  /* A scrolling area of content shows no scroll bar, at each size. It scrolls with the wheel, a touch and the keys, and its edge cuts the content that goes on below it. */
+  [data-sketch] .sc_scroller { overflow-y: auto; scrollbar-width: none; }
+  [data-sketch] .sc_scroller::-webkit-scrollbar { display: none; }
+  /* A small window that is taller than the screen scrolls with the wheel, a touch and the keys, and it shows no scroll bar. The edge of the window cuts the content that goes on below it. */
+  [data-sketch] .sketch-dialog { scrollbar-width: none; }
+  [data-sketch] .sketch-dialog::-webkit-scrollbar { display: none; }
+  [data-sketch] .sc_col { display: grid; gap: 48px; align-content: start; width: 100%; max-width: 640px; margin: 0 auto; }
+  /* One group: a heading, one grey help line and the card. The card is 16px wider than the text at each side. */
+  [data-sketch] .sc_set { display: grid; gap: 12px; min-width: 0; }
+  [data-sketch] .sc_head { display: grid; gap: 2px; padding-inline: 16px; }
+  /* The name of the group is the one heading of level 1 of the page. It keeps the letter spacing of a kit heading of level 2. */
+  [data-sketch] .sc_head_title { margin: 0; font-size: 16px; line-height: 1.4; font-weight: 600; letter-spacing: -.3px; }
+  [data-sketch] .sc_head_text { margin: 0; color: var(--sketch-muted); }
+  /* The card keeps the drawn outline of the kit. The page colour fills the outline, so the card lies above the tone. */
+  [data-sketch] .sc_card { display: grid; min-width: 0; padding: 0 16px; }
+  [data-sketch] .sc_card > .sketch-outline path { fill: var(--sketch-page); }
+  [data-sketch] .sc_row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; min-width: 0; min-height: 64px; padding: 10px 0; }
+  [data-sketch] .sc_row_next { border-top: 1px solid var(--sc-line); }
+  /* An icon in a button is 1em, as the kit rule for an icon in a line of words. */
+  [data-sketch] .sc_icon { display: inline-grid; place-items: center; flex: none; width: 1em; height: 1em; }
+  [data-sketch] .sc_icon > .sketch-icon { width: 100%; height: 100%; }
+  [data-sketch] .sc_fact { display: grid; gap: 1px; flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
+  [data-sketch] .sc_name { font-weight: 600; }
+  [data-sketch] .sc_meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; font-size: 13px; color: var(--sketch-muted); }
+  [data-sketch] .sc_meta_wide { gap: 0 16px; }
+  [data-sketch] .sc_empty { flex: 1 1 160px; margin: 0; color: var(--sketch-muted); }
+  [data-sketch] .sc_last { margin-left: auto; }
+  [data-sketch] .sc_list { display: grid; margin: 0; padding: 0; list-style: none; }
+
+  /* The parts of a small window over the page. */
+  [data-sketch] .sc_end { justify-content: end; }
+  [data-sketch] .sc_perms { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); padding-left: 28px; }
+  [data-sketch] .sc_secret { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; padding: 4px 4px 4px 12px; border-radius: var(--sketch-wobble); background: var(--sketch-wash); }
+  [data-sketch] .sc_secret_value { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; font-family: ui-monospace, monospace; font-size: 13px; }
+</style>
+<body data-sketch>
+<section class="sc_sheet sc_scroller" data-state="empty"><main class="sc_col"><section class="sc_set"><div class="sc_head"><h1 class="sc_head_title">Personal API keys</h1><p class="sc_head_text">Use the API to build your own integrations</p></div><div class="sketch-frame sc_card"><div class="sc_row"><p class="sc_empty">No API keys created</p><button type="button" class="sketch-button quiet sc_last" data-sketch-open="create_empty">New API key</button></div></div></section></main>
+  <dialog class="sketch-dialog" id="create_empty" aria-labelledby="create_empty_title"><h2 id="create_empty_title">New API key</h2><label class="sketch-field">Key name <input class="sketch-input" value="Deploy script" autocomplete="off" data-name></label><fieldset><legend class="sketch-muted">Permissions</legend><label class="sketch-choice"><input type="radio" name="access_empty" value="full" data-perms="perms_empty">Full access</label><label class="sketch-choice"><input type="radio" name="access_empty" value="chosen" data-perms="perms_empty" checked>Only the permissions that you choose</label><div class="sc_perms" id="perms_empty"><label class="sketch-choice"><input type="checkbox" checked>Read</label><label class="sketch-choice"><input type="checkbox">Write</label><label class="sketch-choice"><input type="checkbox">Admin</label><label class="sketch-choice"><input type="checkbox">Create issues</label><label class="sketch-choice"><input type="checkbox">Create comments</label></div></fieldset><div class="sketch-row sc_end"><button type="button" class="sketch-button secondary" data-sketch-close>Cancel</button><button type="button" class="sketch-button" data-make>Create</button></div></dialog>
+</section>
+<section class="sc_sheet sc_scroller" data-state="create" data-back="empty" hidden><main class="sc_col"><section class="sc_set"><div class="sc_head"><h1 class="sc_head_title">Personal API keys</h1><p class="sc_head_text">Use the API to build your own integrations</p></div><div class="sketch-frame sc_card"><div class="sc_row"><p class="sc_empty">No API keys created</p><button type="button" class="sketch-button quiet sc_last" data-sketch-open="create_create">New API key</button></div></div></section></main>
+  <dialog class="sketch-dialog" id="create_create" data-open aria-labelledby="create_create_title"><h2 id="create_create_title">New API key</h2><label class="sketch-field">Key name <input class="sketch-input" value="Deploy script" autocomplete="off" data-name></label><fieldset><legend class="sketch-muted">Permissions</legend><label class="sketch-choice"><input type="radio" name="access_create" value="full" data-perms="perms_create">Full access</label><label class="sketch-choice"><input type="radio" name="access_create" value="chosen" data-perms="perms_create" checked>Only the permissions that you choose</label><div class="sc_perms" id="perms_create"><label class="sketch-choice"><input type="checkbox" checked>Read</label><label class="sketch-choice"><input type="checkbox">Write</label><label class="sketch-choice"><input type="checkbox">Admin</label><label class="sketch-choice"><input type="checkbox">Create issues</label><label class="sketch-choice"><input type="checkbox">Create comments</label></div></fieldset><div class="sketch-row sc_end"><button type="button" class="sketch-button secondary" data-sketch-close>Cancel</button><button type="button" class="sketch-button" data-make>Create</button></div></dialog>
+</section>
+<section class="sc_sheet sc_scroller" data-state="created" data-back="list" hidden><main class="sc_col"><section class="sc_set"><div class="sc_head"><h1 class="sc_head_title">Personal API keys</h1><p class="sc_head_text">Use the API to build your own integrations</p></div><div class="sketch-frame sc_card"><ul class="sc_list" data-none="empty"><li class="sc_row" id="key_created_0" data-item><div class="sc_fact"><span class="sc_name">Deploy script</span><span class="sc_meta sc_meta_wide"><span>Full access</span><span>Created today</span><span>Never used</span></span></div><button type="button" class="sketch-button quiet" data-sketch-open="revoke_created_0" data-row="key_created_0" aria-label="Revoke Deploy script">Revoke</button></li><li class="sc_row sc_row_next" id="key_created_1" data-item><div class="sc_fact"><span class="sc_name">Report export</span><span class="sc_meta sc_meta_wide"><span>Read</span><span>Created 3 weeks ago</span><span>Last used 2 days ago</span></span></div><button type="button" class="sketch-button quiet" data-sketch-open="revoke_created_1" data-row="key_created_1" aria-label="Revoke Report export">Revoke</button></li></ul><div class="sc_row sc_row_next"><button type="button" class="sketch-button quiet sc_last" data-sketch-open="create_created">New API key</button></div></div></section></main>
+  <dialog class="sketch-dialog" id="created_key" data-open aria-labelledby="created_key_title"><h2 id="created_key_title">API key created</h2><p>Copy the key now. It does not show again.</p><div class="sc_secret"><span class="sc_secret_value">api_sample_7Qm2xV9rT4kLpW8nZc3B</span><button type="button" class="sketch-button quiet" data-copied="Copied"><span class="sc_icon" aria-hidden="true"><i data-icon="copy"></i></span><span>Copy</span></button></div><div class="sketch-row sc_end"><button type="button" class="sketch-button" data-go="list">Done</button></div></dialog>
+  <dialog class="sketch-dialog" id="create_created" aria-labelledby="create_created_title"><h2 id="create_created_title">New API key</h2><label class="sketch-field">Key name <input class="sketch-input" value="Deploy script" autocomplete="off" data-name></label><fieldset><legend class="sketch-muted">Permissions</legend><label class="sketch-choice"><input type="radio" name="access_created" value="full" data-perms="perms_created">Full access</label><label class="sketch-choice"><input type="radio" name="access_created" value="chosen" data-perms="perms_created" checked>Only the permissions that you choose</label><div class="sc_perms" id="perms_created"><label class="sketch-choice"><input type="checkbox" checked>Read</label><label class="sketch-choice"><input type="checkbox">Write</label><label class="sketch-choice"><input type="checkbox">Admin</label><label class="sketch-choice"><input type="checkbox">Create issues</label><label class="sketch-choice"><input type="checkbox">Create comments</label></div></fieldset><div class="sketch-row sc_end"><button type="button" class="sketch-button secondary" data-sketch-close>Cancel</button><button type="button" class="sketch-button" data-make>Create</button></div></dialog>
+  <dialog class="sketch-dialog" id="revoke_created_0" aria-labelledby="revoke_created_0_title"><h2 id="revoke_created_0_title">Revoke the key Deploy script?</h2><p>Each tool that uses this key loses its access at once. You cannot undo this.</p><div class="sketch-row sc_end"><button type="button" class="sketch-button secondary" data-sketch-close>Cancel</button><button type="button" class="sketch-button" data-drop="API key revoked (sample)">Revoke</button></div></dialog>
+  <dialog class="sketch-dialog" id="revoke_created_1" aria-labelledby="revoke_created_1_title"><h2 id="revoke_created_1_title">Revoke the key Report export?</h2><p>Each tool that uses this key loses its access at once. You cannot undo this.</p><div class="sketch-row sc_end"><button type="button" class="sketch-button secondary" data-sketch-close>Cancel</button><button type="button" class="sketch-button" data-drop="API key revoked (sample)">Revoke</button></div></dialog>
+</section>
+<section class="sc_sheet sc_scroller" data-state="list" hidden><main class="sc_col"><section class="sc_set"><div class="sc_head"><h1 class="sc_head_title">Personal API keys</h1><p class="sc_head_text">Use the API to build your own integrations</p></div><div class="sketch-frame sc_card"><ul class="sc_list" data-none="empty"><li class="sc_row" id="key_list_0" data-item><div class="sc_fact"><span class="sc_name">Deploy script</span><span class="sc_meta sc_meta_wide"><span>Full access</span><span>Created today</span><span>Never used</span></span></div><button type="button" class="sketch-button quiet" data-sketch-open="revoke_list_0" data-row="key_list_0" aria-label="Revoke Deploy script">Revoke</button></li><li class="sc_row sc_row_next" id="key_list_1" data-item><div class="sc_fact"><span class="sc_name">Report export</span><span class="sc_meta sc_meta_wide"><span>Read</span><span>Created 3 weeks ago</span><span>Last used 2 days ago</span></span></div><button type="button" class="sketch-button quiet" data-sketch-open="revoke_list_1" data-row="key_list_1" aria-label="Revoke Report export">Revoke</button></li></ul><div class="sc_row sc_row_next"><button type="button" class="sketch-button quiet sc_last" data-sketch-open="create_list">New API key</button></div></div></section></main>
+  <dialog class="sketch-dialog" id="create_list" aria-labelledby="create_list_title"><h2 id="create_list_title">New API key</h2><label class="sketch-field">Key name <input class="sketch-input" value="Deploy script" autocomplete="off" data-name></label><fieldset><legend class="sketch-muted">Permissions</legend><label class="sketch-choice"><input type="radio" name="access_list" value="full" data-perms="perms_list">Full access</label><label class="sketch-choice"><input type="radio" name="access_list" value="chosen" data-perms="perms_list" checked>Only the permissions that you choose</label><div class="sc_perms" id="perms_list"><label class="sketch-choice"><input type="checkbox" checked>Read</label><label class="sketch-choice"><input type="checkbox">Write</label><label class="sketch-choice"><input type="checkbox">Admin</label><label class="sketch-choice"><input type="checkbox">Create issues</label><label class="sketch-choice"><input type="checkbox">Create comments</label></div></fieldset><div class="sketch-row sc_end"><button type="button" class="sketch-button secondary" data-sketch-close>Cancel</button><button type="button" class="sketch-button" data-make>Create</button></div></dialog>
+  <dialog class="sketch-dialog" id="revoke_list_0" aria-labelledby="revoke_list_0_title"><h2 id="revoke_list_0_title">Revoke the key Deploy script?</h2><p>Each tool that uses this key loses its access at once. You cannot undo this.</p><div class="sketch-row sc_end"><button type="button" class="sketch-button secondary" data-sketch-close>Cancel</button><button type="button" class="sketch-button" data-drop="API key revoked (sample)">Revoke</button></div></dialog>
+  <dialog class="sketch-dialog" id="revoke_list_1" aria-labelledby="revoke_list_1_title"><h2 id="revoke_list_1_title">Revoke the key Report export?</h2><p>Each tool that uses this key loses its access at once. You cannot undo this.</p><div class="sketch-row sc_end"><button type="button" class="sketch-button secondary" data-sketch-close>Cancel</button><button type="button" class="sketch-button" data-drop="API key revoked (sample)">Revoke</button></div></dialog>
+</section>
+<section class="sc_sheet sc_scroller" data-state="revoke-confirm" data-back="list" hidden><main class="sc_col"><section class="sc_set"><div class="sc_head"><h1 class="sc_head_title">Personal API keys</h1><p class="sc_head_text">Use the API to build your own integrations</p></div><div class="sketch-frame sc_card"><ul class="sc_list" data-none="empty"><li class="sc_row" id="key_revoke-confirm_0" data-item><div class="sc_fact"><span class="sc_name">Deploy script</span><span class="sc_meta sc_meta_wide"><span>Full access</span><span>Created today</span><span>Never used</span></span></div><button type="button" class="sketch-button quiet" data-sketch-open="revoke_revoke-confirm_0" data-row="key_revoke-confirm_0" aria-label="Revoke Deploy script">Revoke</button></li><li class="sc_row sc_row_next" id="key_revoke-confirm_1" data-item><div class="sc_fact"><span class="sc_name">Report export</span><span class="sc_meta sc_meta_wide"><span>Read</span><span>Created 3 weeks ago</span><span>Last used 2 days ago</span></span></div><button type="button" class="sketch-button quiet" data-sketch-open="revoke_revoke-confirm_1" data-row="key_revoke-confirm_1" aria-label="Revoke Report export">Revoke</button></li></ul><div class="sc_row sc_row_next"><button type="button" class="sketch-button quiet sc_last" data-sketch-open="create_revoke-confirm">New API key</button></div></div></section></main>
+  <dialog class="sketch-dialog" id="create_revoke-confirm" aria-labelledby="create_revoke-confirm_title"><h2 id="create_revoke-confirm_title">New API key</h2><label class="sketch-field">Key name <input class="sketch-input" value="Deploy script" autocomplete="off" data-name></label><fieldset><legend class="sketch-muted">Permissions</legend><label class="sketch-choice"><input type="radio" name="access_revoke-confirm" value="full" data-perms="perms_revoke-confirm">Full access</label><label class="sketch-choice"><input type="radio" name="access_revoke-confirm" value="chosen" data-perms="perms_revoke-confirm" checked>Only the permissions that you choose</label><div class="sc_perms" id="perms_revoke-confirm"><label class="sketch-choice"><input type="checkbox" checked>Read</label><label class="sketch-choice"><input type="checkbox">Write</label><label class="sketch-choice"><input type="checkbox">Admin</label><label class="sketch-choice"><input type="checkbox">Create issues</label><label class="sketch-choice"><input type="checkbox">Create comments</label></div></fieldset><div class="sketch-row sc_end"><button type="button" class="sketch-button secondary" data-sketch-close>Cancel</button><button type="button" class="sketch-button" data-make>Create</button></div></dialog>
+  <dialog class="sketch-dialog" id="revoke_revoke-confirm_0" aria-labelledby="revoke_revoke-confirm_0_title"><h2 id="revoke_revoke-confirm_0_title">Revoke the key Deploy script?</h2><p>Each tool that uses this key loses its access at once. You cannot undo this.</p><div class="sketch-row sc_end"><button type="button" class="sketch-button secondary" data-sketch-close>Cancel</button><button type="button" class="sketch-button" data-drop="API key revoked (sample)">Revoke</button></div></dialog>
+  <dialog class="sketch-dialog" id="revoke_revoke-confirm_1" data-open aria-labelledby="revoke_revoke-confirm_1_title"><h2 id="revoke_revoke-confirm_1_title">Revoke the key Report export?</h2><p>Each tool that uses this key loses its access at once. You cannot undo this.</p><div class="sketch-row sc_end"><button type="button" class="sketch-button secondary" data-sketch-close>Cancel</button><button type="button" class="sketch-button" data-go="revoked">Revoke</button></div></dialog>
+</section>
+<section class="sc_sheet sc_scroller" data-state="revoked" data-toast="API key revoked (sample)" hidden><main class="sc_col"><section class="sc_set"><div class="sc_head"><h1 class="sc_head_title">Personal API keys</h1><p class="sc_head_text">Use the API to build your own integrations</p></div><div class="sketch-frame sc_card"><ul class="sc_list" data-none="empty"><li class="sc_row" id="key_revoked_0" data-item><div class="sc_fact"><span class="sc_name">Deploy script</span><span class="sc_meta sc_meta_wide"><span>Full access</span><span>Created today</span><span>Never used</span></span></div><button type="button" class="sketch-button quiet" data-sketch-open="revoke_revoked_0" data-row="key_revoked_0" aria-label="Revoke Deploy script">Revoke</button></li></ul><div class="sc_row sc_row_next"><button type="button" class="sketch-button quiet sc_last" data-sketch-open="create_revoked">New API key</button></div></div></section></main>
+  <dialog class="sketch-dialog" id="create_revoked" aria-labelledby="create_revoked_title"><h2 id="create_revoked_title">New API key</h2><label class="sketch-field">Key name <input class="sketch-input" value="Deploy script" autocomplete="off" data-name></label><fieldset><legend class="sketch-muted">Permissions</legend><label class="sketch-choice"><input type="radio" name="access_revoked" value="full" data-perms="perms_revoked">Full access</label><label class="sketch-choice"><input type="radio" name="access_revoked" value="chosen" data-perms="perms_revoked" checked>Only the permissions that you choose</label><div class="sc_perms" id="perms_revoked"><label class="sketch-choice"><input type="checkbox" checked>Read</label><label class="sketch-choice"><input type="checkbox">Write</label><label class="sketch-choice"><input type="checkbox">Admin</label><label class="sketch-choice"><input type="checkbox">Create issues</label><label class="sketch-choice"><input type="checkbox">Create comments</label></div></fieldset><div class="sketch-row sc_end"><button type="button" class="sketch-button secondary" data-sketch-close>Cancel</button><button type="button" class="sketch-button" data-make>Create</button></div></dialog>
+  <dialog class="sketch-dialog" id="revoke_revoked_0" aria-labelledby="revoke_revoked_0_title"><h2 id="revoke_revoked_0_title">Revoke the key Deploy script?</h2><p>Each tool that uses this key loses its access at once. You cannot undo this.</p><div class="sketch-row sc_end"><button type="button" class="sketch-button secondary" data-sketch-close>Cancel</button><button type="button" class="sketch-button" data-drop="API key revoked (sample)">Revoke</button></div></dialog>
+</section>
+<section class="sc_sheet sc_scroller" data-state="error" data-back="list" hidden><main class="sc_col"><section class="sc_set"><div class="sc_head"><h1 class="sc_head_title">Personal API keys</h1><p class="sc_head_text">Use the API to build your own integrations</p></div><div class="sketch-frame sc_card"><ul class="sc_list" data-none="empty"><li class="sc_row" id="key_error_0" data-item><div class="sc_fact"><span class="sc_name">Deploy script</span><span class="sc_meta sc_meta_wide"><span>Full access</span><span>Created today</span><span>Never used</span></span></div><button type="button" class="sketch-button quiet" data-sketch-open="revoke_error_0" data-row="key_error_0" aria-label="Revoke Deploy script">Revoke</button></li><li class="sc_row sc_row_next" id="key_error_1" data-item><div class="sc_fact"><span class="sc_name">Report export</span><span class="sc_meta sc_meta_wide"><span>Read</span><span>Created 3 weeks ago</span><span>Last used 2 days ago</span></span></div><button type="button" class="sketch-button quiet" data-sketch-open="revoke_error_1" data-row="key_error_1" aria-label="Revoke Report export">Revoke</button></li></ul><div class="sc_row sc_row_next"><button type="button" class="sketch-button quiet sc_last" data-sketch-open="create_error">New API key</button></div></div></section></main>
+  <dialog class="sketch-dialog" id="create_error" data-open aria-labelledby="create_error_title"><h2 id="create_error_title">New API key</h2><label class="sketch-field">Key name <input class="sketch-input" value="Deploy script" autocomplete="off" data-name aria-invalid="true" aria-describedby="create_error_error"><span class="sketch-error" id="create_error_error">Error: You have a key with this name. Use another name.</span></label><fieldset><legend class="sketch-muted">Permissions</legend><label class="sketch-choice"><input type="radio" name="access_error" value="full" data-perms="perms_error">Full access</label><label class="sketch-choice"><input type="radio" name="access_error" value="chosen" data-perms="perms_error" checked>Only the permissions that you choose</label><div class="sc_perms" id="perms_error"><label class="sketch-choice"><input type="checkbox" checked>Read</label><label class="sketch-choice"><input type="checkbox">Write</label><label class="sketch-choice"><input type="checkbox">Admin</label><label class="sketch-choice"><input type="checkbox">Create issues</label><label class="sketch-choice"><input type="checkbox">Create comments</label></div></fieldset><div class="sketch-row sc_end"><button type="button" class="sketch-button secondary" data-sketch-close>Cancel</button><button type="button" class="sketch-button" data-make>Create</button></div></dialog>
+  <dialog class="sketch-dialog" id="revoke_error_0" aria-labelledby="revoke_error_0_title"><h2 id="revoke_error_0_title">Revoke the key Deploy script?</h2><p>Each tool that uses this key loses its access at once. You cannot undo this.</p><div class="sketch-row sc_end"><button type="button" class="sketch-button secondary" data-sketch-close>Cancel</button><button type="button" class="sketch-button" data-drop="API key revoked (sample)">Revoke</button></div></dialog>
+  <dialog class="sketch-dialog" id="revoke_error_1" aria-labelledby="revoke_error_1_title"><h2 id="revoke_error_1_title">Revoke the key Report export?</h2><p>Each tool that uses this key loses its access at once. You cannot undo this.</p><div class="sketch-row sc_end"><button type="button" class="sketch-button secondary" data-sketch-close>Cancel</button><button type="button" class="sketch-button" data-drop="API key revoked (sample)">Revoke</button></div></dialog>
+</section>
+<section class="sc_sheet sc_scroller" data-state="long-name" hidden><main class="sc_col"><section class="sc_set"><div class="sc_head"><h1 class="sc_head_title">Personal API keys</h1><p class="sc_head_text">Use the API to build your own integrations</p></div><div class="sketch-frame sc_card"><ul class="sc_list" data-none="empty"><li class="sc_row" id="key_long-name_0" data-item><div class="sc_fact"><span class="sc_name">Deploy script for the release pipeline of the billing service, for staging and for production, changed each quarter</span><span class="sc_meta sc_meta_wide"><span>Read, Write, Create issues, Create comments</span><span>Created 14 months ago</span><span>Last used 12 minutes ago</span></span></div><button type="button" class="sketch-button quiet" data-sketch-open="revoke_long-name_0" data-row="key_long-name_0" aria-label="Revoke Deploy script for the release pipeline of the billing service, for staging and for production, changed each quarter">Revoke</button></li><li class="sc_row sc_row_next" id="key_long-name_1" data-item><div class="sc_fact"><span class="sc_name">Report export</span><span class="sc_meta sc_meta_wide"><span>Read</span><span>Created 3 weeks ago</span><span>Last used 2 days ago</span></span></div><button type="button" class="sketch-button quiet" data-sketch-open="revoke_long-name_1" data-row="key_long-name_1" aria-label="Revoke Report export">Revoke</button></li></ul><div class="sc_row sc_row_next"><button type="button" class="sketch-button quiet sc_last" data-sketch-open="create_long-name">New API key</button></div></div></section></main>
+  <dialog class="sketch-dialog" id="create_long-name" aria-labelledby="create_long-name_title"><h2 id="create_long-name_title">New API key</h2><label class="sketch-field">Key name <input class="sketch-input" value="Deploy script" autocomplete="off" data-name></label><fieldset><legend class="sketch-muted">Permissions</legend><label class="sketch-choice"><input type="radio" name="access_long-name" value="full" data-perms="perms_long-name">Full access</label><label class="sketch-choice"><input type="radio" name="access_long-name" value="chosen" data-perms="perms_long-name" checked>Only the permissions that you choose</label><div class="sc_perms" id="perms_long-name"><label class="sketch-choice"><input type="checkbox" checked>Read</label><label class="sketch-choice"><input type="checkbox">Write</label><label class="sketch-choice"><input type="checkbox">Admin</label><label class="sketch-choice"><input type="checkbox">Create issues</label><label class="sketch-choice"><input type="checkbox">Create comments</label></div></fieldset><div class="sketch-row sc_end"><button type="button" class="sketch-button secondary" data-sketch-close>Cancel</button><button type="button" class="sketch-button" data-make>Create</button></div></dialog>
+  <dialog class="sketch-dialog" id="revoke_long-name_0" aria-labelledby="revoke_long-name_0_title"><h2 id="revoke_long-name_0_title">Revoke the key Deploy script for the release pipeline of the billing service, for staging and for production, changed each quarter?</h2><p>Each tool that uses this key loses its access at once. You cannot undo this.</p><div class="sketch-row sc_end"><button type="button" class="sketch-button secondary" data-sketch-close>Cancel</button><button type="button" class="sketch-button" data-drop="API key revoked (sample)">Revoke</button></div></dialog>
+  <dialog class="sketch-dialog" id="revoke_long-name_1" aria-labelledby="revoke_long-name_1_title"><h2 id="revoke_long-name_1_title">Revoke the key Report export?</h2><p>Each tool that uses this key loses its access at once. You cannot undo this.</p><div class="sketch-row sc_end"><button type="button" class="sketch-button secondary" data-sketch-close>Cancel</button><button type="button" class="sketch-button" data-drop="API key revoked (sample)">Revoke</button></div></dialog>
+</section>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+  const state_sections = [...document.querySelectorAll('[data-state]')];
+  const shown_section = () => state_sections.find(section => !section.hidden);
+  // A state with data-toast shows the answer of the product when it opens.
+  function show_answer() {
+    const section = shown_section();
+    if (section.dataset.toast) sketchToast(section.dataset.toast);
+  }
+  function go(state) {
+    if (location.hash.slice(1) !== state) { location.hash = state; return; }
+    shown_section().querySelectorAll('dialog[open]').forEach(layer => layer.close());
+    show_answer();
+  }
+  // A window that closes in place sends the sketch to the state in data-back.
+  function go_back(closed) {
+    const section = shown_section();
+    if (!section.dataset.back || ![...section.querySelectorAll('dialog[data-open]')].some(layer => !layer.open)) return;
+    const back = section.dataset.back;
+    const revoke = closed?.id.startsWith('revoke_');
+    const target = revoke ? `revoke_${back}_${closed.id.split('_').at(-1)}` : `create_${back}`;
+    addEventListener('hashchange', () => document.querySelector(`[data-sketch-open="${target}"]`)?.focus(), {once: true});
+    location.hash = back;
+  }
+  document.addEventListener('click', event => {
+    const opener = event.target.closest('[data-go]');
+    if (!opener) return;
+    if (opener.closest('dialog')) addEventListener('hashchange', () => document.querySelector(`[data-sketch-open="create_${opener.dataset.go}"]`)?.focus(), {once: true});
+    go(opener.dataset.go);
+  });
+  document.addEventListener('close', event => go_back(event.target), true);
+  addEventListener('hashchange', show_answer);
+  show_answer();
+  const open_window = shown_section().querySelector('dialog[data-open]');
+  if (open_window?.open) open_window.focus();
+
+  // "Revoke" in a window that a row opened takes that row out of the list. The last row opens the state in data-none.
+  let asked_row;
+  document.addEventListener('click', event => {
+    const asker = event.target.closest('[data-row]');
+    if (asker) asked_row = document.getElementById(asker.dataset.row);
+    const drop = event.target.closest('[data-drop]');
+    if (!drop || !asked_row) return;
+    const list = asked_row.parentElement;
+    asked_row.remove();
+    drop.closest('dialog').close();
+    sketchToast(drop.dataset.drop);
+    const next = list.querySelector('[data-item] [data-sketch-open]');
+    if (next) next.focus();
+    else {
+      addEventListener('hashchange', () => document.querySelector(`[data-state="${list.dataset.none}"] [data-sketch-open]`)?.focus(), {once: true});
+      go(list.dataset.none);
+    }
+  });
+
+  // The permission list shows only for the second choice.
+  document.addEventListener('change', event => {
+    const choice = event.target.closest('[data-perms]');
+    if (choice) document.getElementById(choice.dataset.perms).hidden = choice.value !== 'chosen';
+  });
+  document.addEventListener('click', event => {
+    const copy = event.target.closest('[data-copied]');
+    if (copy) copy.querySelector('span:last-child').textContent = copy.dataset.copied;
+    // A name that the list has already opens the error state. In the error state, the focus goes back to the field.
+    const make = event.target.closest('[data-make]');
+    if (!make) return;
+    const field = make.closest('dialog').querySelector('[data-name]'), name = field.value.trim().toLowerCase();
+    const names = [...shown_section().querySelectorAll('.sc_card .sc_name')].map(part => part.textContent.trim().toLowerCase());
+    if (!names.includes(name)) go('created');
+    else if (field.hasAttribute('aria-describedby')) {
+      field.setAttribute('aria-invalid', 'true');
+      document.getElementById(field.getAttribute('aria-describedby')).hidden = false;
+      field.focus();
+    } else go('error');
+  });
+  // New text takes the error away.
+  document.addEventListener('input', event => {
+    const field = event.target;
+    if (!field.matches('[data-name][aria-invalid="true"]')) return;
+    field.removeAttribute('aria-invalid');
+    document.getElementById(field.getAttribute('aria-describedby')).hidden = true;
+  });
+</script>
