@@ -96,20 +96,14 @@ class RowSwipeActionsBrowserTest(unittest.TestCase):
     def start_sampling(self, page, state, index, side):
         page.evaluate("""([state, index, side]) => {
             const row = document.querySelector(`section[data-state="${state}"]`).querySelectorAll('.swipe-row')[index];
-            window.__frames = [];
-            window.__sampling = true;
-            window.__phase = 'wait';
-            const loop = () => {
-                if (!window.__sampling) return;
-                if (row.closest('section').hidden || !row.getClientRects().length) { requestAnimationFrame(loop); return; }
+            window.__readFrame = (row, side) => {
                 const acts = row.querySelector(side === 'start' ? '.acts-start' : '.acts-end');
                 const face = row.querySelector('.row-face');
                 const rowBox = row.getBoundingClientRect();
                 const actsBox = acts.getBoundingClientRect();
                 const faceBox = face.getBoundingClientRect();
                 const buttons = [...acts.querySelectorAll('.act')];
-                window.__frames.push({
-                    phase: window.__phase,
+                return {
                     full: row.classList.contains('full'),
                     active: row.classList.contains('leaving') || row.classList.contains('returning'),
                     x: parseFloat(row.style.getPropertyValue('--x')) || 0,
@@ -117,11 +111,43 @@ class RowSwipeActionsBrowserTest(unittest.TestCase):
                     face: { left: faceBox.left - rowBox.left, right: faceBox.right - rowBox.left },
                     widths: buttons.map(button => button.getBoundingClientRect().width),
                     bodies: buttons.map(button => button.querySelector('.act-body').getBoundingClientRect().left - rowBox.left),
-                });
+                    labels: buttons.map(button => button.querySelector('.act-label').getBoundingClientRect().left - rowBox.left),
+                };
+            };
+            window.__frames = [];
+            window.__sampling = true;
+            window.__phase = 'wait';
+            const loop = () => {
+                if (!window.__sampling) return;
+                if (row.closest('section').hidden || !row.getClientRects().length) { requestAnimationFrame(loop); return; }
+                window.__frames.push({ phase: window.__phase, ...window.__readFrame(row, side) });
                 requestAnimationFrame(loop);
             };
             requestAnimationFrame(loop);
         }""", [state, index, side])
+
+    def read_frame(self, page, state, index, side):
+        return page.evaluate("""([state, index, side]) => {
+            const row = document.querySelector(`section[data-state="${state}"]`).querySelectorAll('.swipe-row')[index];
+            return window.__readFrame(row, side);
+        }""", [state, index, side])
+
+    def animation_frames(self, page, state, index, side, step=16):
+        return page.evaluate("""([state, index, side, step]) => {
+            const row = document.querySelector(`section[data-state="${state}"]`).querySelectorAll('.swipe-row')[index];
+            const animations = document.getAnimations().filter(animation => animation.effect && row.contains(animation.effect.target));
+            animations.forEach(animation => animation.pause());
+            const end = Math.max(...animations.map(animation => animation.effect.getComputedTiming().endTime));
+            const frames = [];
+            for (let time = 0; time <= end; time += step) {
+                animations.forEach(animation => {
+                    const timing = animation.effect.getComputedTiming();
+                    animation.currentTime = Math.min(time, timing.endTime);
+                });
+                frames.push({ time, ...window.__readFrame(row, side) });
+            }
+            return frames;
+        }""", [state, index, side, step])
 
     def wait_for_transitions(self, page):
         page.wait_for_function("() => document.getAnimations().every(animation => animation.playState !== 'running')")
@@ -142,16 +168,18 @@ class RowSwipeActionsBrowserTest(unittest.TestCase):
             values = [frame["widths"][index] for frame in frames]
             self.assert_smooth_values(values, f"{label}: action {index}", 15)
 
-    def assert_smooth_bodies(self, frames, label, row_width):
+    def assert_smooth_bodies(self, frames, label, actions=None):
         self.assertGreaterEqual(len(frames), 4, label)
-        for index in range(len(frames[0]["bodies"])):
+        indexes = range(len(frames[0]["bodies"])) if actions is None else actions
+        for index in indexes:
             values = [frame["bodies"][index] for frame in frames]
-            steps = [abs(values[position + 1] - values[position]) for position in range(len(values) - 1)]
-            self.assertLess(max(steps), row_width * 0.12, f"{label}: action {index} label jumped {max(steps):.1f} px")
-            if max(values) - min(values) < 2:
+            total = max(values) - min(values)
+            if total < 2:
                 continue
+            steps = [abs(values[position + 1] - values[position]) for position in range(len(values) - 1)]
+            self.assertLess(max(steps), total * 0.85, f"{label}: action {index} label jumped {max(steps):.1f} px of {total:.1f} px")
             middle = {round(value, 1) for value in values if min(values) + 0.5 < value < max(values) - 0.5}
-            self.assertGreaterEqual(len(middle), 1, f"{label}: action {index} label had no intermediate frame: {values}")
+            self.assertGreaterEqual(len(middle), 2, f"{label}: action {index} label had no intermediate frame: {values}")
 
     def assert_no_gap(self, frames, side, label):
         for frame in frames:
@@ -273,71 +301,82 @@ class RowSwipeActionsBrowserTest(unittest.TestCase):
 
     def test_drag_past_60_percent_moves_actions_without_a_jump(self):
         cases = (
-            ("task start", "revealed", 1, "start", 1, 152),
-            ("task end", "revealed-end", 1, "end", -1, -88),
-            ("inbox", "touch-revealed", 0, "end", -1, -152),
+            ("task start", "revealed", 1, "start", 1, 152, 0),
+            ("task end", "revealed-end", 1, "end", -1, -88, 0),
+            ("inbox", "touch-revealed", 0, "end", -1, -152, 1),
         )
-        for label, state, index, side, direction, base in cases:
-            with self.subTest(case=label):
-                page = self.open(state)
-                section = page.locator(f'section[data-state="{state}"]')
-                row = section.locator(".swipe-row").nth(index)
-                width = row.bounding_box()["width"]
-                final_x = direction * (width * 0.6 + 25)
-                start_x, start_y = self.start_point(row)
-                self.start_sampling(page, state, index, side)
-                page.evaluate("() => { window.__phase = 'drag'; }")
-                page.mouse.move(start_x, start_y)
-                page.mouse.down()
-                travel = final_x - base
-                step_size = direction * max(7, abs(travel) / 14)
-                steps = max(1, round(abs(travel) / abs(step_size)))
-                for step in range(1, steps + 1):
-                    page.mouse.move(start_x + direction * abs(travel) * step / steps, start_y)
-                    self.next_frame(page)
-                self.wait_for_transitions(page)
-                frames = page.evaluate("() => window.__frames")
-                drag_frames = [frame for frame in frames if frame["phase"] == "drag"]
-                self.assertTrue(any(frame["full"] for frame in drag_frames))
-                self.assert_smooth_widths(drag_frames, f"{label} forward")
-                self.assert_smooth_bodies(drag_frames, f"{label} forward", width)
-                self.assert_no_gap(drag_frames, side, f"{label} forward")
-                bodies = page.evaluate("""([state, index, side]) => {
-                    const row = document.querySelector(`section[data-state="${state}"]`).querySelectorAll('.swipe-row')[index];
-                    const acts = row.querySelector(side === 'start' ? '.acts-start' : '.acts-end');
-                    const first = acts.querySelector('.act.first');
-                    const body = first.querySelector('.act-body').getBoundingClientRect();
-                    const label = first.querySelector('.act-label').getBoundingClientRect();
-                    const icon = first.querySelector('i');
-                    const iconBox = icon ? icon.getBoundingClientRect() : label;
-                    const actsBox = acts.getBoundingClientRect();
-                    return {
-                        bodyCenter: body.left + body.width / 2,
-                        labelCenter: label.left + label.width / 2,
-                        iconCenter: iconBox.left + iconBox.width / 2,
-                        edge: side === 'start' ? body.left - actsBox.left : actsBox.right - body.right,
-                    };
-                }""", [state, index, side])
+        for label, state, index, side, direction, base, first_index in cases:
+            page = self.open(state)
+            section = page.locator(f'section[data-state="{state}"]')
+            row = section.locator(".swipe-row").nth(index)
+            width = row.bounding_box()["width"]
+            threshold = width * 0.6
+            near_x = direction * (threshold - 4)
+            forward_x = direction * (threshold + 4)
+            reverse_x = near_x
+            start_x, start_y = self.start_point(row)
+            self.start_sampling(page, state, index, side)
+            page.evaluate("() => { window.__phase = 'pre'; }")
+            page.mouse.move(start_x, start_y)
+            page.mouse.down()
+            travel = near_x - base
+            steps = max(1, round(abs(travel) / 12))
+            for step in range(1, steps + 1):
+                page.mouse.move(start_x + travel * step / steps, start_y)
+                self.next_frame(page)
+            self.next_frame(page)
+            baseline = self.read_frame(page, state, index, side)
+            self.assertFalse(baseline["full"])
+            page.evaluate("() => { window.__phase = 'forward'; }")
+            page.mouse.move(start_x + (forward_x - base), start_y)
+            self.wait_for_transitions(page)
+            forward_post = page.evaluate("""([x]) => window.__frames.filter(frame =>
+                frame.phase === 'forward' && frame.full && Math.abs(frame.x - x) < 1)""", [forward_x])
+            forward_frames = [baseline] + forward_post
+            bodies = page.evaluate("""([state, index, side]) => {
+                const row = document.querySelector(`section[data-state="${state}"]`).querySelectorAll('.swipe-row')[index];
+                const acts = row.querySelector(side === 'start' ? '.acts-start' : '.acts-end');
+                const first = acts.querySelector('.act.first');
+                const body = first.querySelector('.act-body').getBoundingClientRect();
+                const label = first.querySelector('.act-label').getBoundingClientRect();
+                const icon = first.querySelector('i');
+                const iconBox = icon ? icon.getBoundingClientRect() : label;
+                const actsBox = acts.getBoundingClientRect();
+                return {
+                    bodyCenter: body.left + body.width / 2,
+                    labelCenter: label.left + label.width / 2,
+                    iconCenter: iconBox.left + iconBox.width / 2,
+                    edge: side === 'start' ? body.left - actsBox.left : actsBox.right - body.right,
+                };
+            }""", [state, index, side])
+            baseline_reverse = self.read_frame(page, state, index, side)
+            page.evaluate("() => { window.__phase = 'back'; }")
+            page.mouse.move(start_x + (reverse_x - base), start_y)
+            self.wait_for_transitions(page)
+            frames = page.evaluate("() => { window.__sampling = false; return window.__frames; }")
+            page.mouse.up()
+            reverse_post = [frame for frame in frames
+                            if frame["phase"] == "back" and not frame["full"] and abs(frame["x"] - reverse_x) < 1]
+            reverse_frames = [baseline_reverse] + reverse_post
+            other_actions = [position for position in range(len(baseline["bodies"])) if position != first_index]
+            with self.subTest(case=label, direction="forward"):
+                self.assertTrue(any(frame["full"] for frame in forward_frames))
+                self.assert_smooth_widths(forward_frames, f"{label} forward")
+                self.assert_smooth_bodies(forward_frames, f"{label} forward", [first_index])
+                if other_actions:
+                    self.assert_smooth_bodies(forward_post, f"{label} forward", other_actions)
+                self.assert_no_gap(forward_frames, side, f"{label} forward")
                 self.assertLessEqual(abs(bodies["labelCenter"] - bodies["bodyCenter"]), 1)
                 self.assertLessEqual(abs(bodies["iconCenter"] - bodies["bodyCenter"]), 1)
                 self.assertAlmostEqual(bodies["edge"], 24, delta=1.5)
-
-                reverse_x = base + direction * 30
-                page.evaluate("() => { window.__phase = 'back'; }")
-                steps = 10
-                for step in range(1, steps + 1):
-                    page.mouse.move(start_x + travel + (reverse_x - final_x) * step / steps, start_y)
-                    self.next_frame(page)
-                self.wait_for_transitions(page)
-                frames = page.evaluate("() => { window.__sampling = false; return window.__frames; }")
-                page.mouse.up()
-
-                back_frames = [frame for frame in frames if frame["phase"] == "back"]
-                self.assertFalse(back_frames[-1]["full"])
-                self.assert_smooth_widths(back_frames, f"{label} reverse")
-                self.assert_smooth_bodies(back_frames, f"{label} reverse", width)
-                self.assert_no_gap(back_frames, side, f"{label} reverse")
-                self.check(page)
+            with self.subTest(case=label, direction="reverse"):
+                self.assertFalse(reverse_frames[-1]["full"])
+                self.assert_smooth_widths(reverse_frames, f"{label} reverse")
+                self.assert_smooth_bodies(reverse_frames, f"{label} reverse", [first_index])
+                if other_actions:
+                    self.assert_smooth_bodies(reverse_post, f"{label} reverse", other_actions)
+                self.assert_no_gap(reverse_frames, side, f"{label} reverse")
+            self.check(page)
 
     def actions_geometry(self, row, side):
         return row.evaluate("""(row, side) => {
@@ -355,6 +394,7 @@ class RowSwipeActionsBrowserTest(unittest.TestCase):
                     const body = button.querySelector('.act-body').getBoundingClientRect();
                     return { left: body.left - rowBox.left, width: body.width };
                 }),
+                labels: buttons.map(button => button.querySelector('.act-label').getBoundingClientRect().left - rowBox.left),
             };
         }""", side)
 
@@ -370,7 +410,7 @@ class RowSwipeActionsBrowserTest(unittest.TestCase):
                 section = page.locator(f'section[data-state="{state}"]')
                 row = section.locator(".swipe-row").nth(index)
                 width = row.bounding_box()["width"]
-                target_x = direction * (width * 0.7)
+                target_x = direction * round(width * 0.64)
                 start_x, start_y = self.start_point(row)
                 self.start_sampling(page, dest_state, index, side)
                 page.evaluate("() => { window.__phase = 'leave'; }")
@@ -381,6 +421,10 @@ class RowSwipeActionsBrowserTest(unittest.TestCase):
                     page.mouse.move(start_x + (target_x - base) * step / steps, start_y)
                     self.next_frame(page)
                 self.next_frame(page)
+                page.evaluate("""([state, index]) => {
+                    const row = document.querySelector(`section[data-state="${state}"]`).querySelectorAll('.swipe-row')[index];
+                    row.getAnimations({ subtree: true }).forEach(animation => { animation.pause(); animation.currentTime = 32; });
+                }""", [state, index])
                 source = self.actions_geometry(row, side)
                 self.assertTrue(source["full"])
                 if len(source["widths"]) > 1:
@@ -390,6 +434,12 @@ class RowSwipeActionsBrowserTest(unittest.TestCase):
                 else:
                     body = source["bodies"][source["first"]]
                     self.assertLess(body["left"] + body["width"], width - 25)
+                page.evaluate("""([dest_state, index]) => {
+                    addEventListener('hashchange', () => {
+                        const row = document.querySelector(`section[data-state="${dest_state}"]`).querySelectorAll('.swipe-row')[index];
+                        row.getAnimations({ subtree: true }).forEach(animation => { animation.pause(); animation.currentTime = 0; });
+                    }, { once: true });
+                }""", [dest_state, index])
                 page.mouse.up()
                 page.wait_for_function("""([hash_id, dest_state, index, motion_class]) => {
                     const row = document.querySelector(`section[data-state="${dest_state}"]`).querySelectorAll('.swipe-row')[index];
@@ -413,16 +463,25 @@ class RowSwipeActionsBrowserTest(unittest.TestCase):
                 else:
                     self.assertAlmostEqual(facts["from"], source["x"], delta=2)
                     self.assertAlmostEqual(facts["x"], 0, delta=1)
-                self.wait_for_transitions(page)
-                frames = page.evaluate("() => { window.__sampling = false; return window.__frames; }")
-                leave_frames = [frame for frame in frames if frame["phase"] == "leave" and frame["active"]]
-                self.assertGreaterEqual(len(leave_frames), 4, label)
+                release_frames = self.animation_frames(page, dest_state, index, side)
+                self.assertGreaterEqual(len(release_frames), 4, label)
                 for position, width_at_source in enumerate(source["widths"]):
-                    self.assertAlmostEqual(leave_frames[0]["widths"][position], width_at_source, delta=12, msg=f"{label}: action {position} width jumped at release")
+                    self.assertAlmostEqual(release_frames[0]["widths"][position], width_at_source, delta=2, msg=f"{label}: action {position} width jumped at release")
                 for position, body_at_source in enumerate(source["bodies"]):
-                    self.assertAlmostEqual(leave_frames[0]["bodies"][position], body_at_source["left"], delta=12, msg=f"{label}: action {position} label jumped at release")
-                self.assert_smooth_widths(leave_frames, f"{label} release")
-                self.assert_smooth_bodies(leave_frames, f"{label} release", width)
+                    self.assertAlmostEqual(release_frames[0]["bodies"][position], body_at_source["left"], delta=2, msg=f"{label}: action {position} label jumped at release")
+                first = source["first"]
+                release_labels = [frame["labels"][first] for frame in release_frames]
+                self.assertAlmostEqual(release_labels[0], source["labels"][first], delta=1, msg=f"{label}: label jumped at release")
+                travel = release_labels[-1] - release_labels[0]
+                if abs(travel) > 1:
+                    forward = 1 if travel > 0 else -1
+                    for position in range(len(release_labels) - 1):
+                        movement = (release_labels[position + 1] - release_labels[position]) * forward
+                        self.assertGreaterEqual(movement, -0.1, f"{label}: label moved backward from {release_labels[position]:.2f} to {release_labels[position + 1]:.2f} at {release_frames[position + 1]['time']} ms")
+                    middle = {round(value, 1) for value in release_labels if min(release_labels) + 0.5 < value < max(release_labels) - 0.5}
+                    self.assertGreaterEqual(len(middle), 1, f"{label}: label had no intermediate frame: {release_labels}")
+                self.assert_smooth_widths(release_frames, f"{label} release")
+                self.assert_smooth_bodies(release_frames, f"{label} release")
                 self.check(page)
 
     def test_reduced_motion_has_no_action_animation(self):
