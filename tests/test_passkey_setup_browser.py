@@ -53,6 +53,7 @@ class PasskeySetupBrowserTest(unittest.TestCase):
         page.wait_for_function("() => !document.getAnimations().some(motion => motion.effect?.target?.matches('dialog'))")
 
     def check(self, page, state, theme="light", box=None):
+        expect(page.locator(f'section[data-state="{state}"]')).to_be_visible()
         self.settle(page)
         facts = page.evaluate("""() => {
             const shown = [...document.querySelectorAll('section[data-state]')].filter(section => !section.hidden);
