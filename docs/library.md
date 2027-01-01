@@ -1,7 +1,7 @@
 # Pattern library
 
 
-The library has 177 patterns in 15 categories. A pattern is a part of a page. A whole page is a template, in [templates.md](templates.md). A whole recorded prototype is in [prototypes.md](prototypes.md). A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation. The `Patterns:` line of `pattern.md` names the patterns that the sketch uses, or says `none`. The `Platforms:` line of `pattern.md` names the platforms that the pattern fits: `mobile app`, `desktop app`, `web` or `all`.
+The library has 178 patterns in 15 categories. A pattern is a part of a page. A whole page is a template, in [templates.md](templates.md). A whole recorded prototype is in [prototypes.md](prototypes.md). A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation. The `Patterns:` line of `pattern.md` names the patterns that the sketch uses, or says `none`. The `Platforms:` line of `pattern.md` names the platforms that the pattern fits: `mobile app`, `desktop app`, `web` or `all`.
 
 
 Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits the screen. A pattern value is a proposal to the designer, not a design-system token.
@@ -46,6 +46,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`analytics/summary-card`](../patterns/analytics/summary-card/) | a small card on an overview page that answers one question about one part of the product, such as "how much of the limit is used" or "how many bills are late", and links to the full page. | all |
 | [`analytics/table-summary-graphs`](../patterns/analytics/table-summary-graphs/) | a long table of money records, where a person first wants the totals of the rows on show, and sometimes wants to see them as charts without leaving the table. | all |
 | [`analytics/time-chart`](../patterns/analytics/time-chart/) | a report that shows how one value, or 2 values and their difference, moved over the periods of a range, with the totals of the range above the chart. | all |
+| [`analytics/scatter-chart`](../patterns/analytics/scatter-chart/) | a small block of a dashboard or a report that compares 2 numbers of each item, such as return against risk, in a few named sets. | all |
 | [`analytics/usage-meter`](../patterns/analytics/usage-meter/) | a meter of a used amount against a limit, with a box of details that opens. | all |
 | [`analytics/usage-overview`](../patterns/analytics/usage-overview/) | a product that gives a business a credit line for its cards, where an admin checks how much of the limit is in use, when the next repayment leaves, and what changed the balance each month. | all |
 | [`analytics/written-insights`](../patterns/analytics/written-insights/) | any page with data where a program writes its few most useful facts in plain sentences, next to a chart, a table or a list, for a reader who does not read the data. | all |
