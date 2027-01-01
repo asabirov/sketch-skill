@@ -48,5 +48,4 @@ Related: `data/row-swipe-actions` deletes a record with a swipe and gives Undo, 
 - The fill has one direction and one speed. A person can read the time that is left from its edge.
 - Keep the result next to the button, and give a way back, such as Restore.
 - The words are next to the button, not under it.
-- The source page also has a card around the button and a title. The sketch leaves them out, because the pattern is the button.
 - Local components: the button with its fill.
