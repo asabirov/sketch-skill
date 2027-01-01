@@ -1,0 +1,250 @@
+<!-- Best for: a product with accounts, where a signed-in person checks in one settings page which devices are signed in and which passkeys and keys the account has, and adds or revokes one. -->
+<!-- Patterns: settings/settings#dialog; settings/active-sessions; settings/passkey-setup; settings/api-keys; settings/api-keys#signing-key -->
+<!-- Platforms: desktop app -->
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings: Security and access</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<script>window.sketchGlyphs = {
+  brush: 'M19.5 3.5l1 1-8.5 9.5-2-2zM9.5 12.5c-2.5 0-3.5 1.5-3.5 3.5c0 1.5-1 2-2.5 2c2 1.8 7 1.5 8-3',
+  notice: 'M13 4H8a4 4 0 0 0-4 4v8a4 4 0 0 0 4 4h8a4 4 0 0 0 4-4v-5M18.5 3a2.2 2.2 0 1 0 0 4.4a2.2 2.2 0 1 0 0-4.4z',
+  flask: 'M9 3h6M10 3v6l-5 10a1.5 1.5 0 0 0 1.4 2h11.2a1.5 1.5 0 0 0 1.4-2l-5-10V3M7.5 15h9',
+  review: 'M6 3a2 2 0 1 0 0 4a2 2 0 1 0 0-4zM6 7v14M18 17a2 2 0 1 0 0 4a2 2 0 1 0 0-4zM18 17V9a3 3 0 0 0-3-3h-3M14 3.5L11.5 6L14 8.5',
+  laptop: 'M5 5h14v10H5zM3 19h18l-2-4H5z',
+  cursor: 'M5 4l14 6-6 2.5-2.5 6z',
+  globe: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM3 12h18M12 3c-3.5 3-3.5 15 0 18M12 3c3.5 3 3.5 15 0 18',
+  chip: 'M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4',
+  person_lock: 'M10 4a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7zM3 20c.8-3.5 3.5-5.5 7-5.5c1 0 2 .2 2.8.5M15 16h6v5h-6zM16.5 16v-1.5a1.5 1.5 0 0 1 3 0V16',
+  window: 'M3 5h18v14H3zM3 9h18M6 7h.01M9 7h.01'
+};</script>
+<style>
+  /* The one light tone. It lies behind the cards and on the navigation side. */
+  [data-sketch] { --sc-tone: color-mix(in srgb, var(--sketch-ink) 3%, var(--sketch-page)); --sc-line: color-mix(in srgb, var(--sketch-ink) 16%, transparent); --sc-gutter: clamp(12px, 4vw, 48px); }
+  /* The space at the foot of the page is a border of the scrolling area and no padding. So the page does not scroll when each card is in view. */
+  [data-sketch] .sc_sheet { height: 100dvh; padding: 48px var(--sc-gutter) 0 var(--sc-gutter); border-bottom: 24px solid transparent; background: var(--sc-tone); }
+  /* A scrolling area of content shows no scroll bar, at each size. It scrolls with the wheel, a touch and the keys, and its edge cuts the content that goes on below it. */
+  [data-sketch] .sc_scroller { overflow-y: auto; scrollbar-width: none; }
+  [data-sketch] .sc_scroller::-webkit-scrollbar { display: none; }
+  [data-sketch] .sc_col { display: grid; gap: 48px; align-content: start; width: 100%; max-width: 640px; margin: 0 auto; }
+  /* One group: a heading, one grey help line and the card. The card is 16px wider than the text at each side. */
+  [data-sketch] .sc_set { display: grid; gap: 12px; min-width: 0; }
+  [data-sketch] .sc_head { display: grid; gap: 2px; padding-inline: 16px; }
+  [data-sketch] .sc_head_title { margin: 0; font-size: 16px; line-height: 1.4; font-weight: 600; }
+  [data-sketch] .sc_head_text { margin: 0; color: var(--sketch-muted); }
+  [data-sketch] .sc_cards { display: grid; gap: 12px; }
+  /* The card keeps the drawn outline of the kit. The page colour fills the outline, so the card lies above the tone. */
+  [data-sketch] .sc_card { display: grid; min-width: 0; padding: 0 16px; }
+  [data-sketch] .sc_card > .sketch-outline path { fill: var(--sketch-page); }
+  [data-sketch] .sc_row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; min-width: 0; min-height: 64px; padding: 10px 0; }
+  [data-sketch] .sc_row_next { border-top: 1px solid var(--sc-line); }
+  /* An icon before a name is 1em, as the kit rule for an icon in a line of words. */
+  [data-sketch] .sc_icon { display: inline-grid; place-items: center; flex: none; width: 1em; height: 1em; }
+  [data-sketch] .sc_icon > .sketch-icon { width: 100%; height: 100%; }
+  [data-sketch] .sc_tile { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: var(--sketch-wobble); background: var(--sketch-wash); }
+  /* An icon that stands alone in a tile has the 20px of the kit. */
+  [data-sketch] .sc_tile > .sc_icon, [data-sketch] .sc_tile > .sc_icon > .sketch-icon { width: 20px; height: 20px; }
+  [data-sketch] .sc_fact { display: grid; gap: 1px; flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
+  [data-sketch] .sc_name { font-weight: 600; }
+  [data-sketch] .sc_meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; font-size: 13px; color: var(--sketch-muted); }
+  [data-sketch] .sc_meta_wide { gap: 0 16px; }
+  [data-sketch] .sc_meta_flow { display: block; }
+  [data-sketch] .sc_now { display: inline-flex; align-items: center; gap: 6px; color: var(--sketch-ink); }
+  [data-sketch] .sc_empty { flex: 1 1 160px; margin: 0; color: var(--sketch-muted); }
+  [data-sketch] .sc_count { flex: 1 1 100px; margin: 0; font-weight: 600; }
+  [data-sketch] .sc_acts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-left: auto; }
+  [data-sketch] .sc_last { margin-left: auto; }
+  [data-sketch] .sc_list { display: grid; margin: 0; padding: 0; list-style: none; }
+
+  /* The parts of a small window over the page. */
+  [data-sketch] .sc_end { justify-content: end; }
+  [data-sketch] .sc_perms { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); padding-left: 28px; }
+  [data-sketch] textarea.sc_area { field-sizing: content; min-height: 88px; resize: vertical; font-family: ui-monospace, monospace; font-size: 13px; overflow-wrap: anywhere; }
+  [data-sketch] .sc_secret { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; padding: 4px 4px 4px 12px; border-radius: var(--sketch-wobble); background: var(--sketch-wash); }
+  [data-sketch] .sc_secret_value { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; font-family: ui-monospace, monospace; font-size: 13px; }
+  [data-sketch] .sc_mono { font-family: ui-monospace, monospace; font-size: 13px; }
+
+  /* The app behind the window: a bar with the button that opens the settings, and plain lines. */
+  [data-sketch] .sc_app { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100dvh; overflow: hidden; }
+  [data-sketch] .sc_app_body { display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 1fr); gap: 32px; padding: 24px; overflow: hidden; }
+  [data-sketch] .sc_app_list { display: grid; gap: 28px; align-content: start; }
+  /* The settings window is a kit dialog with its drawn outline and its backdrop. It is wider, it has no padding, and the tone fills its outline. */
+  [data-sketch] .sc_window { container: settings / inline-size; width: min(1040px, var(--sketch-dialog-room)); height: min(800px, calc(100dvh - 32px)); padding: 0; overflow: hidden; }
+  /* A small window that is taller than the screen scrolls with the wheel, a touch and the keys, and it shows no scroll bar. The edge of the window cuts the content that goes on below it. */
+  [data-sketch] .sketch-dialog { scrollbar-width: none; }
+  [data-sketch] .sketch-dialog::-webkit-scrollbar { display: none; }
+  [data-sketch] .sc_window[open] { display: block; }
+  [data-sketch] .sc_window > .sketch-outline path { fill: var(--sc-tone); }
+  [data-sketch] .sc_window_narrow { width: min(390px, var(--sketch-dialog-room)); }
+  [data-sketch] .sc_panes { display: grid; grid-template-columns: 256px minmax(0, 1fr); height: 100%; }
+  /* The navigation side stands apart from the content by one drawn line. */
+  [data-sketch] .sc_side { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; min-height: 0; padding-right: 6px; }
+  [data-sketch] .sc_side::after { content: ""; position: absolute; inset: 2px 0 2px auto; border-right: 6px solid transparent; border-image: var(--sketch-rule-v) 0 12 0 0 repeat; }
+  /* The head and the list below it end on one edge. The gap from a row to the drawn line is the same at its left and at its right. */
+  [data-sketch] .sc_side_head { display: grid; gap: 8px; padding: 16px 14px 4px 16px; }
+  [data-sketch] .sc_side_title { display: none; margin: 0; padding: 0 44px 0 12px; font-size: 18px; line-height: 44px; font-weight: 600; }
+  [data-sketch] .sc_search { position: relative; }
+  [data-sketch] .sc_search_hint { position: absolute; left: 42px; top: 50%; translate: 0 -50%; color: var(--sketch-muted); pointer-events: none; }
+  [data-sketch] .sc_search > .sketch-input:not(:placeholder-shown) + .sc_search_hint { display: none; }
+  [data-sketch] .sc_search:hover { background: var(--sketch-wash); }
+  /* The list of sections scrolls with the wheel, a touch and the keys, and it shows no scroll bar. It runs to the foot of the window, so the edge of the window cuts the rows that go on below it. */
+  [data-sketch] .sc_nav { display: grid; gap: 12px; align-content: start; min-height: 0; margin-bottom: 2px; padding: 8px 14px 12px 16px; overflow-y: auto; scrollbar-width: none; }
+  [data-sketch] .sc_nav::-webkit-scrollbar { display: none; }
+  [data-sketch] .sc_group { display: grid; min-width: 0; }
+  [data-sketch] .sc_group_name { padding: 4px 12px; font-size: 13px; color: var(--sketch-muted); }
+  [data-sketch] .sc_link { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 44px; padding: 4px 12px; border: 0; border-radius: var(--sketch-wobble); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  [data-sketch] .sc_link:hover { background: var(--sketch-wash); }
+  [data-sketch] .sc_link[aria-current] { background: var(--sketch-wash); font-weight: 600; }
+  [data-sketch] .sc_link[aria-current]:hover { background: var(--sketch-fill-pressed); }
+  [data-sketch] .sc_link:focus-visible, [data-sketch] .sc_link_focus { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: -2px; }
+  [data-sketch] .sc_link_label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  [data-sketch] .sc_pill { flex: none; font-size: 12px; font-weight: 400; }
+  [data-sketch] .sc_none { margin: 0; padding: 10px 12px; color: var(--sketch-muted); overflow-wrap: anywhere; }
+  [data-sketch] .sc_main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  [data-sketch] .sc_bar { display: none; align-items: center; min-height: 60px; padding: 8px 64px 8px 8px; }
+  [data-sketch] .sc_back { gap: 4px; padding-inline: 8px 12px; }
+  [data-sketch] .sc_close { position: absolute; top: 8px; right: 16px; z-index: 1; }
+  /* The content has no padding at its foot. The space there is the margin of the scrolling area, so the content does not scroll when each card is in view. */
+  [data-sketch] .sc_scroll { flex: 1; min-height: 0; margin: 6px 2px 6px 0; }
+  [data-sketch] .sc_content { width: 100%; max-width: calc(640px + 2 * var(--sc-gutter)); margin: 0 auto; padding: 56px var(--sc-gutter) 0 var(--sc-gutter); }
+  [data-sketch] .sc_page { display: grid; gap: 32px; align-content: start; min-width: 0; }
+  [data-sketch] .sc_title { margin: 0; padding-inline: 16px; font-size: 24px; line-height: 1.25; font-weight: 600; overflow-wrap: anywhere; }
+  [data-sketch] .sc_title:focus-visible { outline: 0; }
+  [data-sketch] .sc_sets { display: grid; gap: 48px; min-width: 0; }
+  [data-sketch] .sc_window .sc_head_title { font-size: 16px; }
+  [data-sketch] .sc_window .sc_side_title { font-size: 18px; }
+  [data-sketch] .sc_lines { display: grid; gap: 10px; flex: 1 1 180px; }
+  [data-sketch] .sc_line_short { width: min(168px, 60%); }
+  [data-sketch] .sc_line_long { width: min(264px, 90%); }
+  /* An answer in the settings window: in the flow at the foot of the side that shows, inside the outline. It crosses no drawn line and covers no content. */
+  [data-sketch] .sc_window .sketch-toast { position: relative; left: auto; bottom: auto; transform: none; align-self: center; justify-self: center; max-width: calc(100% - 32px); margin: 0 16px 16px; }
+  /* A narrow window shows one side at a time. */
+  @container settings (max-width: 600px) {
+    [data-sketch] .sc_panes { grid-template-columns: minmax(0, 1fr); }
+    [data-sketch] .sc_side { padding-right: 3px; }
+    [data-sketch] .sc_side_head { padding-right: 13px; }
+    [data-sketch] .sc_nav { padding-right: 13px; }
+    [data-sketch] .sc_scroll { margin: 6px 2px 12px 0; }
+    [data-sketch] .sc_side::after { content: none; }
+    [data-sketch] .sc_window:not(.sc_show_side) .sc_side { display: none; }
+    [data-sketch] .sc_show_side .sc_main { display: none; }
+    [data-sketch] .sc_side_title { display: block; }
+    [data-sketch] .sc_bar { display: flex; }
+    [data-sketch] .sc_content { padding: 8px 14px 0 16px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .sc_link { transition: background-color var(--sketch-motion-control-duration) var(--sketch-motion-control-easing); }
+  }
+</style>
+<body data-sketch>
+<section data-state="page">
+  <div class="sc_app"><div class="sketch-bar"><span class="sketch-skeleton"></span><span class="sketch-spacer"></span><button type="button" class="sketch-icon-button" aria-label="Settings" data-sketch-open="window_page"><i data-icon="settings"></i></button></div><div class="sc_app_body" aria-hidden="true"><div class="sc_app_list"><span class="sketch-skeleton wide"></span><span class="sketch-skeleton wide"></span><span class="sketch-skeleton wide"></span><span class="sketch-skeleton wide"></span><span class="sketch-skeleton wide"></span><span class="sketch-skeleton wide"></span><span class="sketch-skeleton wide"></span></div><div class="sc_app_list"><span class="sketch-skeleton wide"></span><span class="sketch-skeleton wide"></span><span class="sketch-skeleton wide"></span><span class="sketch-skeleton wide"></span><span class="sketch-skeleton wide"></span><span class="sketch-skeleton wide"></span><span class="sketch-skeleton wide"></span><span class="sketch-skeleton wide"></span><span class="sketch-skeleton wide"></span><span class="sketch-skeleton wide"></span><span class="sketch-skeleton wide"></span><span class="sketch-skeleton wide"></span></div></div></div>
+  <dialog class="sketch-dialog sc_window" id="window_page" data-open aria-label="Settings"><div class="sc_panes"><nav class="sc_side" aria-label="Settings sections"><div class="sc_side_head"><h2 class="sc_side_title">Settings</h2><div class="sketch-input-group pill sc_search"><span class="sketch-addon prefix" aria-hidden="true"><i data-icon="search"></i></span><input class="sketch-input" id="search_page" type="search" aria-label="Search settings" placeholder=" " value="" autocomplete="off" data-filter><label class="sc_search_hint" for="search_page">Search...</label></div></div><div class="sc_nav"><div class="sc_group" role="group" aria-labelledby="group_page_0"><span class="sc_group_name" id="group_page_0">Preferences</span><button type="button" class="sc_link"><span class="sc_icon" aria-hidden="true"><i data-icon="sliders"></i></span><span class="sc_link_label">General</span></button><button type="button" class="sc_link"><span class="sc_icon" aria-hidden="true"><i data-glyph="brush"></i></span><span class="sc_link_label">Appearance</span></button><button type="button" class="sc_link"><span class="sc_icon" aria-hidden="true"><i data-glyph="notice"></i></span><span class="sc_link_label">Notifications</span></button><button type="button" class="sc_link"><span class="sc_icon" aria-hidden="true"><i data-glyph="flask"></i></span><span class="sc_link_label">Automations</span><span class="sketch-badge sc_pill">Beta</span></button></div><div class="sc_group" role="group" aria-labelledby="group_page_1"><span class="sc_group_name" id="group_page_1">Code</span><button type="button" class="sc_link"><span class="sc_icon" aria-hidden="true"><i data-glyph="review"></i></span><span class="sc_link_label">Reviews &amp; Git</span></button><button type="button" class="sc_link"><span class="sc_icon" aria-hidden="true"><i data-glyph="laptop"></i></span><span class="sc_link_label">Local agents</span></button></div><div class="sc_group" role="group" aria-labelledby="group_page_2"><span class="sc_group_name" id="group_page_2">Agent</span><button type="button" class="sc_link"><span class="sc_icon" aria-hidden="true"><i data-glyph="cursor"></i></span><span class="sc_link_label">Personalization</span></button><button type="button" class="sc_link"><span class="sc_icon" aria-hidden="true"><i data-icon="box"></i></span><span class="sc_link_label">Skills</span></button><button type="button" class="sc_link"><span class="sc_icon" aria-hidden="true"><i data-glyph="globe"></i></span><span class="sc_link_label">MCP connectors</span></button></div><div class="sc_group" role="group" aria-labelledby="group_page_3"><span class="sc_group_name" id="group_page_3">Account</span><button type="button" class="sc_link"><span class="sc_icon" aria-hidden="true"><i data-icon="user"></i></span><span class="sc_link_label">Profile</span></button><button type="button" class="sc_link"><span class="sc_icon" aria-hidden="true"><i data-glyph="chip"></i></span><span class="sc_link_label">Connected accounts</span></button><button type="button" class="sc_link" aria-current="page" data-first><span class="sc_icon" aria-hidden="true"><i data-glyph="person_lock"></i></span><span class="sc_link_label">Security &amp; access</span></button></div><p class="sc_none" role="status" hidden></p></div></nav><div class="sc_main"><div class="sc_bar"><button type="button" class="sketch-button quiet sc_back"><span class="sc_icon" aria-hidden="true"><i data-icon="chevron-left"></i></span>Settings</button></div><div class="sc_scroll sc_scroller"><div class="sc_content"><div class="sc_page"><h1 class="sc_title" tabindex="-1">Security &amp; access</h1><div class="sc_sets" data-page="first"><section class="sc_set"><div class="sc_head"><h2 class="sc_head_title">Sessions</h2><p class="sc_head_text">Devices logged into your account</p></div><div class="sketch-frame sc_card"><div class="sc_row"><span class="sc_tile"><span class="sc_icon" aria-hidden="true"><i data-glyph="window"></i></span></span><div class="sc_fact"><span class="sc_name">Browser on a laptop</span><span class="sc_meta sc_meta_flow"><span class="sc_now"><span class="sketch-dot"></span>Current session</span> <span aria-hidden="true">·</span> <span>Leeds, ENG, GB</span></span></div></div></div></section><section class="sc_set"><div class="sc_head"><h2 class="sc_head_title">Passkeys</h2><p class="sc_head_text">Passkeys are a secure way to sign in to your account</p></div><div class="sketch-frame sc_card"><div class="sc_row"><p class="sc_empty" id="passkey_line" data-one="1 passkey registered" data-many="# passkeys registered">No passkeys registered</p><button type="button" class="sketch-button quiet sc_last" data-sketch-open="new_passkey">New passkey</button></div></div></section><section class="sc_set"><div class="sc_head"><h2 class="sc_head_title">Personal API keys</h2><p class="sc_head_text">Use the API to build your own integrations</p></div><div class="sketch-frame sc_card"><div class="sc_row"><p class="sc_empty" id="key_line" data-one="1 API key created" data-many="# API keys created">No API keys created</p><button type="button" class="sketch-button quiet sc_last" data-sketch-open="new_key">New API key</button></div></div></section><section class="sc_set"><div class="sc_head"><h2 class="sc_head_title">Commit signing key</h2><p class="sc_head_text">The app uses this key to sign your commits</p></div><div class="sketch-frame sc_card"><div class="sc_row"><p class="sc_empty" id="signing_line" data-one="1 signing key added" data-many="# signing keys added">No signing key added</p><button type="button" class="sketch-button quiet sc_last" data-sketch-open="add_key">Add key</button></div></div></section></div><div class="sc_sets" data-page="other" hidden><div class="sketch-frame sc_card"><div class="sc_row"><span class="sc_lines"><span class="sketch-skeleton sc_line_short"></span><span class="sketch-skeleton sc_line_long"></span></span></div><div class="sc_row sc_row_next"><span class="sc_lines"><span class="sketch-skeleton sc_line_short"></span><span class="sketch-skeleton sc_line_long"></span></span></div><div class="sc_row sc_row_next"><span class="sc_lines"><span class="sketch-skeleton sc_line_short"></span><span class="sketch-skeleton sc_line_long"></span></span></div></div></div></div></div></div></div></div><button type="button" class="sketch-icon-button sc_close" aria-label="Close settings" data-sketch-close><i data-icon="close"></i></button></dialog>
+  <dialog class="sketch-dialog system" id="new_passkey" aria-labelledby="new_passkey_title"><p class="sketch-owner">Window of the device</p><h2 id="new_passkey_title">Create a passkey for this account?</h2><p>The device asks for your fingerprint, your face or its lock. The passkey stays on the device.</p><div class="sketch-row sc_end"><button type="button" class="sketch-button secondary" data-sketch-close>Cancel</button><button type="button" class="sketch-button" data-sketch-close data-adds="passkey_line" data-sketch-toast="Passkey added (sample)">Continue</button></div></dialog>
+  <dialog class="sketch-dialog" id="new_key" aria-labelledby="new_key_title"><h2 id="new_key_title">New API key</h2><label class="sketch-field">Key name <input class="sketch-input" value="Deploy script" autocomplete="off"></label><fieldset><legend class="sketch-muted">Permissions</legend><label class="sketch-choice"><input type="radio" name="access" checked>Full access</label><label class="sketch-choice"><input type="radio" name="access">Only the permissions that you choose</label></fieldset><div class="sketch-row sc_end"><button type="button" class="sketch-button secondary" data-sketch-close>Cancel</button><button type="button" class="sketch-button" data-sketch-close data-adds="key_line" data-sketch-toast="API key created (sample)">Create</button></div></dialog>
+  <dialog class="sketch-dialog" id="add_key" aria-labelledby="add_key_title"><h2 id="add_key_title">Add signing key</h2><label class="sketch-field">Public key <textarea class="sketch-input sc_area" spellcheck="false">ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAISampleKeyOnlyForTheSketch7Qm2xV9rT4k sample</textarea></label><p class="sketch-muted">The private half of the key stays on your computer.</p><div class="sketch-row sc_end"><button type="button" class="sketch-button secondary" data-sketch-close>Cancel</button><button type="button" class="sketch-button" data-sketch-close data-adds="signing_line" data-sketch-toast="Signing key added (sample)">Add</button></div></dialog>
+</section>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+  // The search field keeps the rows whose name holds the typed text.
+  function filter_rows(field) {
+    const side = field.closest('.sc_side'), query = field.value.trim().toLowerCase();
+    let shown = 0;
+    side.querySelectorAll('.sc_group').forEach(group => {
+      let rows = 0;
+      group.querySelectorAll('.sc_link').forEach(link => {
+        const match = link.querySelector('.sc_link_label').textContent.toLowerCase().includes(query);
+        link.hidden = !match;
+        rows += match ? 1 : 0;
+      });
+      group.hidden = !rows;
+      shown += rows;
+    });
+    const none = side.querySelector('.sc_none');
+    none.hidden = shown > 0;
+    none.textContent = shown ? '' : `No settings for "${field.value.trim()}"`;
+  }
+  document.querySelectorAll('[data-filter]').forEach(filter_rows);
+  // A list of rows that is longer than the window starts with the current row in view.
+  // The first part in view is whole: the list starts at the top of a group name or of a row. If the list is too short for that, it gets the missing space at its foot.
+  function show_current(frame) {
+    const list = frame.querySelector('.sc_nav'), row = list.querySelector('.sc_link[aria-current]');
+    list.style.paddingBottom = '';
+    if (!row || !list.clientHeight) return;
+    const foot = parseFloat(getComputedStyle(list).paddingBottom);
+    // The open row is whole and clear of the foot of the list. When a row comes after it, the upper half of that row is in view too, so the edge cuts that row and a person sees that the list goes on.
+    const rows = [...list.querySelectorAll('.sc_link')].filter(part => part.offsetParent), next = rows[rows.indexOf(row) + 1];
+    const need = (next ? next.offsetTop + next.offsetHeight / 2 : row.offsetTop + row.offsetHeight + foot) - list.offsetTop - list.clientHeight;
+    const tops = [...list.querySelectorAll('.sc_group_name, .sc_link')].filter(part => part.offsetParent).map(part => part.offsetTop - list.offsetTop);
+    const start = need > 0 ? tops.find(top => top >= need) ?? need : 0;
+    const missing = start - (list.scrollHeight - list.clientHeight);
+    if (missing > 0) list.style.paddingBottom = `${foot + missing}px`;
+    list.scrollTop = start;
+  }
+  document.querySelectorAll('.sc_window').forEach(show_current);
+  addEventListener('hashchange', () => document.querySelectorAll('.sc_window').forEach(show_current));
+  // A new screen size gives the list a new height, so the start of the list is set again and no room of the old size stays at its foot.
+  addEventListener('resize', () => document.querySelectorAll('.sc_window').forEach(show_current));
+  document.addEventListener('input', event => {
+    if (event.target.matches('[data-filter]')) filter_rows(event.target);
+  });
+  // A row shows its page. On a narrow window the page takes the place of the rows, and the back button shows the rows again.
+  document.addEventListener('click', event => {
+    const back = event.target.closest('.sc_back');
+    if (back) {
+      const frame = back.closest('.sc_window');
+      frame.classList.add('sc_show_side');
+      place_toast();
+      show_current(frame);
+      frame.querySelector('.sc_link[aria-current]').focus();
+      return;
+    }
+    const link = event.target.closest('.sc_link');
+    if (!link) return;
+    const frame = link.closest('.sc_window'), title = frame.querySelector('.sc_title');
+    frame.querySelectorAll('.sc_link[aria-current]').forEach(other => other.removeAttribute('aria-current'));
+    link.setAttribute('aria-current', 'page');
+    title.textContent = link.title || link.querySelector('.sc_link_label').textContent;
+    frame.querySelectorAll('[data-page]').forEach(part => { part.hidden = (part.dataset.page === 'first') !== link.hasAttribute('data-first'); });
+    frame.classList.remove('sc_show_side');
+    place_toast();
+    frame.querySelector('.sc_scroll').scrollTop = 0;
+    title.focus();
+  });
+  // The settings window lies in the top layer of the browser, and the kit puts an answer on the page below that layer.
+  // So the answer goes to the foot of the side of the window that shows. It lies in the flow there, below the scrolling area, and it covers nothing.
+  const kit_toast = window.sketchToast;
+  const shown_toast = () => document.querySelector('.sc_window .sketch-toast:not([hidden])');
+  window.sketchToast = (text, opener) => {
+    const old = document.querySelector('.sketch-toast');
+    if (old) document.body.append(old);
+    kit_toast(text, opener);
+    place_toast();
+  };
+  function place_toast() {
+    const frame = document.querySelector('.sc_window[open]'), toast = document.querySelector('.sketch-toast');
+    if (!frame || !toast) return;
+    const pane = frame.querySelector('.sc_main');
+    (pane.clientHeight ? pane : frame.querySelector('.sc_side')).append(toast);
+  }
+  // Escape hides an answer, as the kit rule says. It closes a window only when no answer shows.
+  function hide_toast(event) {
+    const toast = shown_toast();
+    if (!toast || (event.type === 'keydown' && event.key !== 'Escape')) return;
+    toast.hidden = true;
+    event.preventDefault();
+    event.stopPropagation();
+  }
+  addEventListener('keydown', hide_toast, true);
+  addEventListener('cancel', hide_toast, true);
+  // The card agrees with the answer: after a sample action, the line of the card gives the new count.
+  document.addEventListener('click', event => {
+    const adder = event.target.closest('[data-adds]');
+    if (!adder) return;
+    const line = document.getElementById(adder.dataset.adds), count = Number(line.dataset.count || 0) + 1;
+    line.dataset.count = count;
+    line.textContent = count === 1 ? line.dataset.one : line.dataset.many.replace('#', count);
+  });
+</script>
