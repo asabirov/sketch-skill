@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.50.0 — 2027-01-01
+
+### Migration
+
+1. If you use the pattern `marketing/inline-film-controls`, use `media/video-player` in its place. (See **Inline film controls**.)
+
+### Added
+
+- **Video player.** A new pattern in the new category "media". A person watches one video on a page and controls the play, the sound, the place in the video, the speed and the captions with the pointer or the keyboard. It has 19 states, with a small player and a full screen. ([issue](https://github.com/asabirov/sketch-skill/issues/269), [PR](https://github.com/asabirov/sketch-skill/pull/293))
+
+### Changed
+
+- **Action row.** The pattern has 4 new phone states: a row of four round buttons under the balance, a sheet with more actions, and the screens that they open. On a wide page, each action now opens its own form. ([issue](https://github.com/asabirov/sketch-skill/issues/270), [PR](https://github.com/asabirov/sketch-skill/pull/316))
+- **Large title bar.** The page icon is now in the bar, so the large title starts on the same line as the list. The pattern has 2 new states for a long title. ([issue](https://github.com/asabirov/sketch-skill/issues/271), [PR](https://github.com/asabirov/sketch-skill/pull/294))
+
+### Removed
+
+- **Inline film controls.** The video player replaces this pattern. ([issue](https://github.com/asabirov/sketch-skill/issues/269), [PR](https://github.com/asabirov/sketch-skill/pull/293))
+
 ## 0.49.0 — 2027-01-01
 
 ### Added
