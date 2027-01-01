@@ -182,7 +182,7 @@ CONTROLS = """() => [...document.querySelectorAll('button, a[href], [role="slide
     return { at, seen, name: control.getAttribute('aria-label') || control.textContent.trim(), tip: control.dataset.tip || '', worded: control.tagName === 'A' && control.innerText.trim() !== '', disabled: control.disabled === true, box: [box.left, box.top, box.right, box.bottom] };
 }).filter(control => control.seen)"""
 
-FRAME = "at => { const box = document.querySelector(`[data-probe=\"${at}\"]`).closest('.vp, .vp_dock').getBoundingClientRect(); return [box.left, box.top, box.right, box.bottom]; }"
+FRAME = "at => { const box = document.querySelector(`[data-probe=\"${at}\"]`).closest('.vp, .vp_dock, .vp_info').getBoundingClientRect(); return [box.left, box.top, box.right, box.bottom]; }"
 TOOLTIP_BOX = "() => { const box = document.querySelector('.vp_tooltip').getBoundingClientRect(); return [box.left, box.top, box.right, box.bottom]; }"
 
 
@@ -212,6 +212,12 @@ class OneTooltipBrowserTest(unittest.TestCase):
         self.addCleanup(page.close)
         page.goto(f"{SKETCH}#{state}")
         expect(page.locator(f'section[data-state="{state}"] .vp')).to_be_visible()
+        if width < 520 and state != "miniplayer":
+            page.evaluate("document.querySelector('.vp').removeAttribute('data-run')")
+            if not page.evaluate("document.querySelector('.vp').hasAttribute('data-awake')"):
+                box = page.locator(".vp").bounding_box()
+                page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] / 3)
+            expect(page.locator(".vp")).to_have_attribute("data-awake", "")
         page.mouse.move(0, 0)
         return page
 
@@ -223,9 +229,9 @@ class OneTooltipBrowserTest(unittest.TestCase):
         page.click('[data-act="speed"]')
         self.assertEqual(self.tooltips(page), [])
         page.click('[data-speed-value="4"]')
-        page.hover('[data-act="captions"]')
+        page.hover('.vp [data-act="captions"]')
         self.assertEqual(self.tooltips(page), ["Show captions"])
-        tip, button = page.evaluate(TOOLTIP_BOX), page.locator('[data-act="captions"]').bounding_box()
+        tip, button = page.evaluate(TOOLTIP_BOX), page.locator('.vp [data-act="captions"]').bounding_box()
         self.assertLessEqual(tip[3], button["y"], "the tooltip sits above the captions button")
         for other in page.evaluate(CONTROLS):
             self.assertFalse(overlap(tip, other["box"]), f'the tooltip covers the control {other["name"]}')
@@ -263,7 +269,7 @@ class OneTooltipBrowserTest(unittest.TestCase):
         page = self.open_state("paused")
         page.locator('[data-act="play"]').focus()
         self.assertEqual(self.tooltips(page), ["Play"])
-        page.hover('[data-act="captions"]')
+        page.hover('.vp [data-act="captions"]')
         self.assertEqual(self.tooltips(page), ["Show captions"])
         page.keyboard.press("Tab")
         self.assertEqual(len(self.tooltips(page)), 1)
@@ -284,7 +290,7 @@ class OneTooltipBrowserTest(unittest.TestCase):
         page.mouse.up()
         expect(page.locator('[data-act="speed"]')).to_have_attribute("aria-expanded", "true")
         self.assertEqual(self.tooltips(page), [])
-        page.hover('[data-act="captions"]')
+        page.hover('.vp [data-act="captions"]')
         self.assertEqual(self.tooltips(page), [])
         page.keyboard.press("Escape")
         expect(page.locator('[data-act="speed"]')).to_have_attribute("aria-expanded", "false")
@@ -292,7 +298,7 @@ class OneTooltipBrowserTest(unittest.TestCase):
 
     def test_the_seek_bar_tooltip_replaces_the_button_tooltip(self):
         page = self.open_state("paused")
-        page.hover('[data-act="captions"]')
+        page.hover('.vp [data-act="captions"]')
         bar = page.locator(".vp_seek").bounding_box()
         page.mouse.move(bar["x"] + bar["width"] * 0.5, bar["y"] + bar["height"] / 2)
         tips = self.tooltips(page)

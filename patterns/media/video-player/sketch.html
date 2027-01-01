@@ -368,7 +368,7 @@
         </div>
         <div class="stk_body" data-view="settings">
           <button type="button" class="stk_row" data-act="sheet-speed"><i data-icon="sliders"></i><span class="vp_words"><b>Speed</b></span><span class="sketch-muted" data-speed-label>1×</span><i data-icon="chevron-right"></i></button>
-          <button type="button" class="stk_row" data-act="captions" aria-pressed="false"><i data-icon="comment"></i><span class="vp_words"><b>Captions</b></span><span class="sketch-muted" data-captions-label>Off</span></button>
+          <button type="button" class="stk_row" data-act="sheet-captions" aria-pressed="false"><i data-icon="comment"></i><span class="vp_words"><b>Captions</b></span><span class="sketch-muted" data-captions-label>Off</span></button>
           <a class="stk_row" href="#${state}" data-sketch-toast="Opens the video on its site (sample)"><i data-icon="external"></i><span class="vp_words"><b>Watch on the video site</b></span></a>
         </div>
         <div class="stk_body" data-view="speed" hidden>
@@ -441,7 +441,7 @@
     const range = wrap.querySelector('.vp_range');
     range.value = Math.max(0, phone_speeds.indexOf(at));
     range.setAttribute('aria-valuetext', `${speeds[at]}×`);
-    const row = wrap.querySelector('.vp_sheet [data-act="captions"]');
+    const row = wrap.querySelector('.vp_sheet [data-act="sheet-captions"]');
     row.setAttribute('aria-pressed', String(captions));
     wrap.querySelector('[data-captions-label]').textContent = captions ? 'On' : 'Off';
     wrap.querySelector('[data-dock]').textContent = running ? 'Playing in the small player' : 'Paused in the small player';
@@ -510,7 +510,7 @@
   }
 
   function place_tip(player, tip, owner, seek) {
-    const wrap = player.closest('.vp_wrap'), frame = owner.closest('.vp, .vp_dock').getBoundingClientRect(), own = owner.getBoundingClientRect();
+    const wrap = player.closest('.vp_wrap'), frame = owner.closest('.vp, .vp_dock, .vp_info').getBoundingClientRect(), own = owner.getBoundingClientRect();
     let anchor = own;
     if (seek) {
       const thumb = owner.querySelector('.vp_thumb').getBoundingClientRect(), row = player.querySelector('.vp_row').getBoundingClientRect();
@@ -629,7 +629,7 @@
     else player.querySelector('[data-act="play"]').focus();
   }
 
-  const phone_layout = player => { const wrap = player.closest('.vp_wrap'); return wrap.hasAttribute('data-phone') && wrap.dataset.mode !== 'mini'; };
+  const phone_layout = player => { const wrap = player.closest('.vp_wrap'); return wrap.clientWidth > 0 && wrap.clientWidth < 520 && wrap.dataset.mode !== 'mini'; };
 
   function wake(player) {
     player.setAttribute('data-awake', '');
@@ -802,6 +802,7 @@
       if (act === 'mini') toggle_mini(player);
       if (act === 'settings') open_sheet(player, 'settings', button);
       if (act === 'sheet-close') close_sheet(player);
+      if (act === 'sheet-captions') toggle_captions(player);
       if (act === 'sheet-speed') { show_view(wrap, 'speed'); focus_sheet(wrap); }
       if (act === 'sheet-back') { show_view(wrap, 'settings'); wrap.querySelector('[data-act="sheet-speed"]').focus(); }
       if (act === 'speed-step') {
