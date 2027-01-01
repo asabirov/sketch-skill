@@ -1,6 +1,6 @@
 # Loading state
 
-Captured: 2026-12-03, recorded by an agent
+Captured: 2026-12-03, recorded by an agent. An agent added the phone states on 2026-12-31, for the page of an owner picture.
 Best for: a product that reads each list from a server, where a read is fast most times and slow some times. The place of the content shows quiet rows while the read runs, and it says so when the read is slow or fails. A button that works shows it in the button, and work with a known total shows a bar.
 Platforms: all
 Row opens: no rows
@@ -16,6 +16,8 @@ Related: `data/empty-state` fills the same place when the read gives no records.
 - `failed`: one sentence takes the place of the content. It says what failed and that the content is not current. The button "Retry" stands after the sentence. Drawn by the agent from the words of the second source, where an error message says what went wrong, and it has a button when the person can try again. Opens on: a read that fails.
 - `button-working`: a button whose action takes time shows 3 small dots before its word. The dots go up and down in turn. The button keeps its word, it turns quiet, and it takes no second press. It has the same look under the pointer and under a press, and the pointer keeps its default shape. The content of the page stays. Opens on: a press on the button.
 - `progress`: a row for work with a known total. Its words name the work and the units, such as "361 of 1,204 rows". A bar under the words shows the part that is done. The 3 dots stand before the words while the work runs. Opens on: work that takes 3 s or more and knows its total. In the sketch it opens 3 s after `button-working`.
+- `phone-loading`: the form on a phone, for a page that is not a list. The quiet blocks have the shapes of the page that loads: one tall block for a card, 3 blocks side by side for 3 tiles, and 3 blocks for 3 rows. A quiet line above them has the 3 dots and the words "Loading account". The sketch draws only the place of the content, with no page around it. The source shows no loading state. Opens on: a read with no answer for 1 s, and the button "Retry" in `phone-failed`.
+- `phone-failed`: the form on a phone. A bold line says that the account could not load, a quiet line says what to do, and the button "Retry" is below them, all in the centre. The source shows no failed read. Opens on: a read that fails.
 
 ## Transitions
 
@@ -27,6 +29,7 @@ Related: `data/empty-state` fills the same place when the read gives no records.
 - In `progress`. Trigger: time. Moves: the 3 dots before the words of the row move with the same values (loading_dot 1000 ms). estimated.
 - In `progress`. Trigger: a step of the work. Moves: the bar shows the new part at once. 0 ms, none. measured. The capture pressed the step button of the demo and read no record for the bar.
 - `failed` to `loading`. Trigger: the button "Retry". Moves: the values of the first read. estimated.
+- `phone-failed` to `phone-loading`. Trigger: the button "Retry". Moves: a light band moves along each quiet block (loading_shimmer 1500 ms, ease-in-out, with no end), and the 3 dots go up and down in turn (loading_dot 1000 ms, ease-in-out, with no end). estimated: these are the values of the states `loading` and `button-working`.
 
 ## Hard cases
 
@@ -37,6 +40,8 @@ Related: `data/empty-state` fills the same place when the read gives no records.
 - Unknown number of records: the quiet rows are always 3, and the card is as wide as the real content. This is the designer's choice.
 - Size of the quiet rows: each row has the size of the real row. The first source says that a block that changes its size when the data comes looks like a fault.
 - Content that is not a list: the first source gives 3 shapes for a quiet block: a round end for a picture of a person, a soft corner for a button, and a square for a picture. The sketch draws only lines.
+- Phone page with a card and tiles: the `phone-loading` state. Each quiet block has the size of the part that comes, so the page does not jump.
+- Failed read on a phone: the `phone-failed` state. The message is short, and the button is under the thumb.
 - Many parts that load: show one loading sign for the group, and give a screen reader one name for it. From the words of the second source.
 - Narrow screen: the quiet rows keep their widths in percent, and the end block stays at the right. The bar is as wide as its row.
 - Reduced motion: the first source says to stop the light band. The second source says to keep a small motion, so that the page does not look frozen. In the sketch the band and the dots stop, and the rows show with no wait.
