@@ -657,7 +657,12 @@
     paint();
     const position = () => {
       if (!scroll.clientWidth || root.dataset.positioned) return;
-      if (from === null) scroll.scrollLeft = scroll.scrollWidth;
+      if (from === null) {
+        scroll.scrollLeft = scroll.scrollWidth;
+        const end = scroll.scrollLeft;
+        // Why: a last month with 1 day has a label wider than its column, so the loaded font changes the scroll width.
+        document.fonts.ready.then(() => { if (scroll.scrollLeft === end) scroll.scrollLeft = scroll.scrollWidth; });
+      }
       else {
         const left = scroll.getBoundingClientRect().left;
         const start = buttons[from].getBoundingClientRect().left - left + scroll.scrollLeft;
