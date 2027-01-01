@@ -51,10 +51,8 @@
   /* The parts of a small window over the page. */
   [data-sketch] .sc_end { justify-content: end; }
   [data-sketch] .sc_perms { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); padding-left: 28px; }
-  [data-sketch] textarea.sc_area { field-sizing: content; min-height: 88px; resize: vertical; font-family: ui-monospace, monospace; font-size: 13px; overflow-wrap: anywhere; }
   [data-sketch] .sc_secret { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; padding: 4px 4px 4px 12px; border-radius: var(--sketch-wobble); background: var(--sketch-wash); }
   [data-sketch] .sc_secret_value { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; font-family: ui-monospace, monospace; font-size: 13px; }
-  [data-sketch] .sc_mono { font-family: ui-monospace, monospace; font-size: 13px; }
 </style>
 <body data-sketch>
 <section class="sc_sheet sc_scroller" data-state="empty"><main class="sc_col"><section class="sc_set"><div class="sc_head"><h1 class="sc_head_title">Personal API keys</h1><p class="sc_head_text">Use the API to build your own integrations</p></div><div class="sketch-frame sc_card"><div class="sc_row"><p class="sc_empty">No API keys created</p><button type="button" class="sketch-button quiet sc_last" data-sketch-open="create_empty">New API key</button></div></div></section></main>
@@ -120,7 +118,9 @@
   }
   document.addEventListener('click', event => {
     const opener = event.target.closest('[data-go]');
-    if (opener) go(opener.dataset.go);
+    if (!opener) return;
+    if (opener.closest('dialog')) addEventListener('hashchange', () => document.querySelector(`[data-sketch-open="create_${opener.dataset.go}"]`)?.focus(), {once: true});
+    go(opener.dataset.go);
   });
   document.addEventListener('close', event => go_back(event.target), true);
   addEventListener('hashchange', show_answer);
@@ -161,8 +161,11 @@
     const field = make.closest('dialog').querySelector('[data-name]'), name = field.value.trim().toLowerCase();
     const names = [...shown_section().querySelectorAll('.sc_card .sc_name')].map(part => part.textContent.trim().toLowerCase());
     if (!names.includes(name)) go('created');
-    else if (field.getAttribute('aria-invalid') === 'true') field.focus();
-    else go('error');
+    else if (field.hasAttribute('aria-describedby')) {
+      field.setAttribute('aria-invalid', 'true');
+      document.getElementById(field.getAttribute('aria-describedby')).hidden = false;
+      field.focus();
+    } else go('error');
   });
   // New text takes the error away.
   document.addEventListener('input', event => {
