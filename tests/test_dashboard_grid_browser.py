@@ -9,10 +9,17 @@ try:
 except ImportError:
     sync_playwright = None
 
+from design_evidence import SIZES as EVIDENCE_SIZES, assert_design, capture_hover_pressed
+
 ROOT = pathlib.Path(__file__).parents[1]
 SKETCH = (ROOT / "patterns" / "analytics" / "dashboard-grid" / "sketch.html").as_uri()
 REQUIRED = os.environ.get("REQUIRE_BROWSER_TESTS") == "1"
 SIZES = {390: 844, 820: 1180, 1280: 800}
+EVIDENCE_STATES = (
+    "grid", "tablet", "phone", "loading", "error", "partial-error", "auto-edit",
+    "card-settings", "card-resized", "card-filtered", "card-removed", "add-dialog",
+    "add-loading", "card-added", "auto-done", "detail",
+)
 NEXT_FRAMES = "new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))"
 DEVICES = {"phone, touch": (390, "touch"), "tablet, touch": (820, "touch"), "tablet, pen": (820, "pen"), "desktop, mouse": (1280, "mouse")}
 ORDER = "section => [...section.querySelectorAll('[data-grid] [data-key]')].map(card => card.dataset.key)"
@@ -527,3 +534,114 @@ class DashboardGridBrowserTest(unittest.TestCase):
         self.assertEqual(section.evaluate(ORDER), before)
         pointer.up()
         self.assertEqual(section.evaluate(ORDER), before)
+
+
+    def test_about_button_has_a_44_px_target_and_opens_its_tooltip(self):
+        reaches = """(button, dx, dy) => {
+            const box = button.getBoundingClientRect();
+            return document.elementFromPoint(box.left + box.width / 2 + dx, box.top + box.height / 2 + dy) === button || document.elementFromPoint(box.left + box.width / 2 + dx, box.top + box.height / 2 + dy).closest('.sketch-info-button') === button;
+        }"""
+        for width in SIZES:
+            with self.subTest(width=width):
+                page = self.open("grid", width)
+                section = page.locator('section[data-state="grid"]')
+                info = section.get_by_role("button", name="About Key number")
+                box = info.bounding_box()
+                self.assertEqual((round(box["width"]), round(box["height"])), (20, 20))
+                self.assertEqual(info.evaluate("button => getComputedStyle(button, '::after').width"), "44px")
+                self.assertEqual(info.evaluate("button => getComputedStyle(button, '::after').height"), "44px")
+                for dx, dy in ((-21, 0), (21, 0), (0, -21), (0, 21), (-15, -15), (15, 15)):
+                    self.assertTrue(info.evaluate(reaches, dx, dy), f"{dx},{dy}")
+                self.assertFalse(info.evaluate(reaches, 23.5, 0))
+                tip = section.locator(f"#about_grid_grid_number")
+                expect(tip).to_be_hidden()
+                info.click()
+                expect(tip).to_be_visible()
+                expect(info).to_have_attribute("aria-expanded", "true")
+                tip_box = tip.bounding_box()
+                self.assertGreaterEqual(tip_box["x"], 0)
+                self.assertLessEqual(tip_box["x"] + tip_box["width"], width)
+                section.get_by_role("heading", name="Home").click()
+                expect(tip).to_be_hidden()
+                expect(info).to_have_attribute("aria-expanded", "false")
+
+    def test_page_error_says_could_not_load_with_a_soft_try_again(self):
+        for width in SIZES:
+            with self.subTest(width=width):
+                page = self.open("error", width)
+                section = page.locator('section[data-state="error"]')
+                alert = section.get_by_role("alert")
+                expect(alert).to_have_text("Could not load")
+                retry = section.get_by_role("button", name="Try again")
+                expect(retry).to_be_visible()
+                self.assertIn("soft", retry.get_attribute("class"))
+                self.assertAlmostEqual(alert.bounding_box()["x"], retry.bounding_box()["x"], delta=1)
+                self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+
+    def test_panels_and_actions_share_the_left_edge_and_focus_has_the_kit_shape(self):
+        page = self.open("partial-error", 390)
+        section = page.locator('section[data-state="partial-error"]')
+        actions = section.locator('[data-key="actions"]')
+        alert = actions.get_by_role("alert")
+        heading = actions.get_by_role("heading", name="Actions")
+        retry = alert.get_by_role("button", name="Try again")
+        strong = alert.locator("strong")
+        self.assertAlmostEqual(strong.bounding_box()["x"], heading.bounding_box()["x"], delta=1)
+        self.assertAlmostEqual(retry.bounding_box()["x"], heading.bounding_box()["x"], delta=1)
+        page = self.open("detail", 390)
+        section = page.locator('section[data-state="detail"]')
+        text = section.locator(".cg_empty p")
+        home = section.get_by_role("link", name="Home")
+        align = section.locator(".cg_empty").evaluate("el => getComputedStyle(el).textAlign")
+        self.assertEqual(align, "left")
+        self.assertAlmostEqual(text.bounding_box()["x"], home.bounding_box()["x"], delta=1)
+        page = self.open("auto-edit", 390)
+        section = page.locator('section[data-state="auto-edit"]')
+        slot = section.locator(".empty_slot")
+        slot.focus()
+        outline = slot.evaluate("el => { const s = getComputedStyle(el); return [s.outlineStyle, s.outlineWidth, s.outlineOffset, s.borderRadius]; }")
+        self.assertEqual(outline[0], "solid")
+        self.assertEqual(outline[1], "3px")
+        self.assertEqual(outline[2], "3px")
+        self.assertIn("/", outline[3])
+
+    def test_the_library_preview_grid_has_two_columns_at_tablet(self):
+        for width, columns in ((390, 1), (820, 2), (1280, 3)):
+            with self.subTest(width=width):
+                page = self.open("add-dialog", width)
+                dialog = page.get_by_role("dialog", name="Add cards")
+                grid = dialog.locator(".preview_grid").first
+                tracks = grid.evaluate("el => getComputedStyle(el).gridTemplateColumns.split(' ').filter(Boolean).length")
+                self.assertEqual(tracks, columns)
+                cards = grid.locator(".preview_card")
+                boxes = [cards.nth(i).bounding_box() for i in range(min(columns + 1, cards.count()))]
+                self.assertEqual(len({round(b["x"]) for b in boxes[:columns]}), columns)
+                if cards.count() > columns:
+                    self.assertAlmostEqual(boxes[columns]["x"], boxes[0]["x"], delta=1)
+                    self.assertGreater(boxes[columns]["y"], boxes[0]["y"])
+                self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+
+    def test_design_evidence_at_three_sizes(self):
+        for width, height in EVIDENCE_SIZES:
+            for state in EVIDENCE_STATES:
+                with self.subTest(width=width, state=state):
+                    page = self.open(state, width) if SIZES.get(width) == height else self.open_state_at(state, width, height)
+                    section = page.locator(f'section[data-state="{state}"]')
+                    line = []
+                    if state in ("grid", "tablet", "phone", "partial-error"):
+                        line = [{"name": "card line", "selector": ".sketch-line polyline:not(.compare)", "prop": "stroke"}]
+                    result = assert_design(
+                        self, page, section, "dashboard-grid", state, width, height,
+                        graphics=line,
+                    )
+                    if state == "grid" and width == 390:
+                        capture_hover_pressed(page, section.get_by_role("button", name="About Key number"), "dashboard-grid", "about", width, height)
+
+    def open_state_at(self, state, width, height):
+        context = self.browser.new_context(viewport={"width": width, "height": height})
+        self.addCleanup(context.close)
+        page = context.new_page()
+        page.goto(f"{SKETCH}#{state}")
+        expect(page.locator(f'section[data-state="{state}"]')).to_be_visible()
+        page.evaluate(NEXT_FRAMES)
+        return page

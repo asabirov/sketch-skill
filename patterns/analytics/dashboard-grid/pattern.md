@@ -20,8 +20,8 @@ Related: the template `data/list-card-grid` shows records that people find by pi
 - `tablet`: The page narrows to 820 pixels and shows two columns. Cards keep their order. Drawn.
 - `phone`: The page narrows to 390 pixels and shows one column. Cards keep their order. Drawn.
 - `loading`: Each card has its title and pulsing lines. The bar shows Loaded, which ends the load and opens `grid`. Opens on: the first load. Drawn.
-- `error`: One sentence says that Home could not load the cards, and a Try again button follows it. Try again opens `loading`. Opens on: a failed load. Drawn.
-- `partial-error`: The Actions card failed, and each other card shows its data. The body of the Actions card says "Actions could not load" and "The other cards are up to date.", with a Try again button that has a pale ground and no outline. Its title is plain text, and it has no updated time. Customize stays. Opens on: a failed load of one card. Drawn.
+- `error`: One line says "Could not load", and a soft Try again button follows it at the same left edge. Try again opens `loading`. Opens on: a failed load. Drawn.
+- `partial-error`: The Actions card failed, and each other card shows its data. The body of the Actions card says only "Could not load", with a soft Try again button at its left edge. Its title is plain text, and it has no updated time. Customize stays. Opens on: a failed load of one card. Drawn.
 - `auto-edit`: The header shows + Card and Done. Each card has a light shadow. Its title line ends with 2 icon buttons: settings and remove. One dashed + Card box follows the last card. Opens on: Customize. Done ends edit mode. Drawn.
 - `card-settings`: A popover with the card title opens next to the settings button of its card. The page is not dimmed. The popover shows 3 sizes as pictures. The sizes have no frame, and the chosen size has a pale ground. For a line card, it also shows Period and Region as quiet selects, with no frame at rest and an arrow at the right edge, and a Previous period switch. Apply is the first button, at the left, and Cancel follows it. Opens on: the settings button in edit mode. Drawn.
 - `card-resized`: The first card spans the full row. Opens on: Large and Apply in card settings. Drawn.
@@ -31,7 +31,7 @@ Related: the template `data/list-card-grid` shows records that people find by pi
 - `add-loading`: The library is near the end of its loaded cards. Skeleton bars in 3 card frames hold the place of the next group. This state holds the load. Opens on: a scroll near the end of the library. Drawn.
 - `card-added`: The added card has a filled circle with a check in the library. Further selection changes wait for Apply. Drawn.
 - `auto-done`: Done ends edit mode and keeps the added card. No question appears on leave. Drawn.
-- `detail`: A sample detail page has a Home button, which opens `grid`. Opens on: the title of a card, or More details in the library. Drawn.
+- `detail`: A sample detail page has a short line at the left and a soft Home button below it at the same left edge, which opens `grid`. Opens on: the title of a card, or More details in the library. Drawn.
 
 ## Cards
 
@@ -40,9 +40,9 @@ Related: the template `data/list-card-grid` shows records that people find by pi
 - A list card shows three rows, each with a name and a value.
 - A breakdown card shows a bar for the share of the first part, and one row for each part.
 - A card with no data shows a dashed box with "No data". Its title is not a link, and it has no More details link.
-- An info button follows each card title. It shows one line about the card on hover and on focus.
+- An info button follows each card title. It shows one line about the card on hover, on focus and on a press; a press outside the button or Escape closes it. Its mark is 20 px, and its invisible target is 44 by 44 px.
 - The updated time is the last line of each card.
-- A card whose data did not load keeps its place and its size. Its body names the card that failed and says that the other cards are up to date. Try again loads only that card. A screen reader announces the failure, and then the loaded card.
+- A card whose data did not load keeps its place and its size. Its body says only "Could not load" with a soft Try again button at its left edge, and its title is plain text with no updated time. Try again loads only that card. A screen reader announces the failure, and then the loaded card.
 - On the dashboard, the title of a card is a link to its detail page. In edit mode, the title is plain text, and the settings button and the remove button are at the right end of the title line.
 
 ## Edit mode
@@ -81,7 +81,7 @@ Related: the template `data/list-card-grid` shows records that people find by pi
 
 ## Card library
 
-- + Card opens Add cards. The library uses three preview columns on wide screens and one column on a phone.
+- + Card opens Add cards. The library uses 3 preview columns on a laptop, 2 on a tablet and 1 on a phone.
 - Each preview has the same title, info button and body as its dashboard card.
 - A round button shows a pale circle with a plus for an unselected card. It shows a filled circle with a check for a selected card. The circle has no outline.
 - The round button is the kit `soft` icon button. Its circle is 32 px wide, and its target is 44 by 44 px. The part of the target outside the circle is invisible.

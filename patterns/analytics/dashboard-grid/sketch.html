@@ -5,7 +5,9 @@
   A card has one of four kinds: a line chart with the previous period, a list, a breakdown bar or "No data". The library preview of a card shows the same body.
   In edit mode, the title line of each card ends with 2 icon buttons: settings and remove. A drag, or Alt and an arrow key on the focused card, changes the order. During a drag, the card lifts with a deeper shadow and a scale of 1.02, and a dashed box marks the place where the card lands. With touch or a pen, the title line is the handle, and the card body scrolls the page. The settings button opens a popover next to it, with no dimmed page. The popover shows each size as a picture, and it holds the filters of a line card. The remove button removes its card at once, with no Undo and no toast. A move, a settings change and a library change show a toast, so no status line takes room above the cards.
   Add cards shows its first 2 groups at once. Each later group loads when the person scrolls near the end, with kit skeleton bars in the place of its cards.
-  One card can fail while the other cards stay. The card says so in its own body, with Try again. Its title is plain text, and it has no updated time.
+  One card can fail while the other cards stay. The card says "Could not load" in its own body, with Try again. Its title is plain text, and it has no updated time. The error block of the page also says "Could not load", with Try again.
+  The About mark of each card has a 44 by 44 px target. A press keeps its tooltip open, and a press outside closes it.
+  The preview grid of Add cards has 3 columns at laptop, 2 at tablet and 1 at phone.
   Transition values, from transitions.json: cards move into place with the kit layout motion, 300 ms. The settings popover opens with the kit open motion, 120 ms. A dragged card lifts and drops with the time and the curve of the kit push motion, 120 ms. The loading pulse takes 1000 ms, ease. The sketch holds each library load for 1000 ms, and the load of one card after Try again for 1200 ms.
   No value in this file is a design-system token.
 -->
@@ -24,10 +26,10 @@
 [data-sketch] :is(.cg_card,.preview_card) {position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;min-width:0}
 [data-sketch] .cg_card {min-height:180px}
 [data-sketch] .preview_card {padding:16px}
-[data-sketch] .cg_title {display:flex;align-items:center;gap:6px;min-height:28px}
-[data-sketch] .preview_card .cg_title {padding-right:36px}
-[data-sketch] .cg_title a.sketch-link {position:relative;min-width:0;min-height:28px}
-[data-sketch] .cg_title a.sketch-link::after {content:"";position:absolute;inset:-8px;min-width:44px}
+[data-sketch] .cg_title {display:flex;align-items:center;gap:12px;min-height:28px}
+[data-sketch] .preview_card .cg_title {padding-right:48px}
+[data-sketch] .cg_title a.sketch-link {position:relative;min-width:44px;min-height:28px}
+[data-sketch] .cg_title a.sketch-link::after {content:"";position:absolute;inset:-8px 0;min-width:0}
 [data-sketch] .cg_title :is(h2,h3) {font-size:16px;line-height:1.35}
 [data-sketch] .cg_body {display:grid;gap:8px;align-content:start;min-width:0}
 [data-sketch] .cg_value {display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}
@@ -81,10 +83,10 @@
 @media(prefers-reduced-motion:no-preference){[data-sketch] .cg_pulse {animation: sketch-pulse var(--sketch-motion-pulse-duration) ease-in-out infinite}}
 [data-sketch] .empty_slot {min-height:180px;background:none;color:inherit;font:inherit;cursor:pointer;padding:16px;border:1px dashed var(--sketch-ink);border-radius:var(--sketch-wobble);display:grid;place-items:center}
 [data-sketch] .empty_slot > span {display:inline-flex;align-items:center;gap:8px}
-[data-sketch] .empty_slot:focus-visible {outline:2px solid var(--sketch-ink);outline-offset:4px}
-[data-sketch] .cg_empty {grid-column:1/-1;text-align:center;padding:32px}
+[data-sketch] .empty_slot:focus-visible {outline:var(--sketch-stroke) solid var(--sketch-ink);outline-offset:3px}
+[data-sketch] .cg_empty {grid-column:1/-1;text-align:left;padding:32px;justify-items:start}
 [data-sketch] .cg_fail {display:grid;gap:8px;justify-items:start}
-[data-sketch] :is([data-state="error"],[data-state="detail"]) .cg_empty {display:grid;gap:16px;justify-items:center}
+[data-sketch] :is([data-state="error"],[data-state="detail"]) .cg_empty {display:grid;gap:16px;justify-items:start}
 [data-sketch] .preview_dialog {width:min(1120px,94vw);max-width:94vw;height:88dvh;max-height:calc(100dvh - 32px);overflow:hidden}
 [data-sketch] .preview_dialog[open] {display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:16px;align-content:stretch}
 [data-sketch] .library_results {overflow-y:auto;min-height:0;padding:2px;scrollbar-gutter:stable;overscroll-behavior:contain}
@@ -99,7 +101,8 @@
 [data-sketch] .library_footer {display:flex;gap:12px}
 [data-sketch] .preview_wait {grid-template-rows:none;align-content:start;gap:16px;min-height:200px}
 [data-sketch] .cg_sr {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-width:700px){[data-sketch] .preview_grid {grid-template-columns:minmax(0,1fr)}[data-sketch] .preview_dialog {padding:16px}}
+@media(max-width:960px){[data-sketch] .preview_grid {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){[data-sketch] .preview_grid {grid-template-columns:minmax(0,1fr)}[data-sketch] .preview_dialog {padding:16px}}
 </style>
 <body data-sketch>
 <section data-state="grid"></section>
@@ -182,6 +185,23 @@
       const select=event.target.closest('select');
       if(select&&(event.key!=='Escape'||list_open(select))) event.stopPropagation();
     });
+    // Why: a press on the About mark keeps the tooltip open, and a press outside or Escape closes it.
+    function close_tips(blur=false) {
+      section.querySelectorAll('.sketch-tooltip[data-open]').forEach(tip=>tip.removeAttribute('data-open'));
+      section.querySelectorAll('[aria-expanded][aria-describedby]').forEach(button=>button.setAttribute('aria-expanded','false'));
+      if(blur&&document.activeElement?.closest?.('.sketch-info-button')) document.activeElement.blur();
+    }
+    section.addEventListener('pointerdown',event=>{if(!event.target.closest('.sketch-tooltip-anchor')) close_tips(true);});
+    section.addEventListener('click',event=>{
+      const about=event.target.closest('.sketch-info-button');
+      if(!about) return;
+      const tip=section.querySelector('#'+about.getAttribute('aria-describedby'));
+      if(!tip) return;
+      const open=!tip.hasAttribute('data-open');
+      close_tips();
+      if(open) {tip.setAttribute('data-open','');about.setAttribute('aria-expanded','true');}
+    });
+    section.addEventListener('keydown',event=>{if(event.key==='Escape') close_tips(true);});
     let settings_key=null, settings_shown=false;
     new MutationObserver(()=>{
       const shown=!settings_popover.hidden;
@@ -248,7 +268,7 @@
 
     function title_html(key, tag, place, link=false, tools='') {
       const {title,about}=all_cards[key], id=`about_${ds.state}_${place}_${key}`;
-      return `<div class="cg_title"><${tag}>${link?`<a class="sketch-link inherit" href="#detail">${title}</a>`:title}</${tag}><span class="sketch-tooltip-anchor"><button type="button" class="sketch-info-button" aria-label="About ${title}" aria-describedby="${id}"><i data-icon="info"></i></button><span class="sketch-tooltip below" id="${id}" role="tooltip">${about}</span></span>${tools}</div>`;
+      return `<div class="cg_title"><${tag}>${link?`<a class="sketch-link inherit" href="#detail">${title}</a>`:title}</${tag}><span class="sketch-tooltip-anchor"><button type="button" class="sketch-info-button" aria-label="About ${title}" aria-describedby="${id}" aria-expanded="false"><i data-icon="info"></i></button><span class="sketch-tooltip below" id="${id}" role="tooltip">${about}</span></span>${tools}</div>`;
     }
     function rows_html(rows) {
       return `<dl class="sketch-facts">${rows.map(([name,value])=>`<dt>${name}</dt><dd>${value}</dd>`).join('')}</dl>`;
@@ -336,7 +356,7 @@
       const title=all_cards[key].title, span=Math.min(size,st.cols);
       const loading=ds.loading!==undefined;
       const failed=key===st.failed;
-      const fail=st.again?`<div role="status" aria-label="${title} loads" tabindex="-1" data-again>${card_lines}</div>`:`<div class="cg_fail" role="alert"><p><strong>${title} could not load</strong></p><p>The other cards are up to date.</p><button class="sketch-button soft" type="button" data-retry-card>Try again</button></div>`;
+      const fail=st.again?`<div role="status" aria-label="${title} loads" tabindex="-1" data-again>${card_lines}</div>`:`<div class="cg_fail" role="alert"><strong>Could not load</strong><button class="sketch-button soft" type="button" data-retry-card>Try again</button></div>`;
       const body=loading?card_lines:failed?fail:body_html(key, filters_of(key));
       const tools=st.edit?`<div class="cg_tools"><button type="button" class="sketch-icon-button quiet" aria-label="Settings for ${title}" data-sketch-popover="${settings_popover.id}" data-settings-button><i data-icon="sliders"></i></button><button type="button" class="sketch-icon-button quiet" aria-label="Remove ${title}" data-remove><i data-icon="close"></i></button></div>`:'';
       const link=!st.edit&&!loading&&!failed&&all_cards[key].kind!=='none';
@@ -346,7 +366,7 @@
     function draw_cards() {
       grid.style.setProperty('--cols', st.cols);
       if (ds.error !== undefined) {
-        grid.innerHTML='<div class="cg_empty"><p role="alert">Home could not load the cards.</p><button class="sketch-button soft" type="button" data-retry>Try again</button></div>';
+        grid.innerHTML='<div class="cg_empty"><p role="alert">Could not load</p><button class="sketch-button soft" type="button" data-retry>Try again</button></div>';
         grid.querySelector('[data-retry]').addEventListener('click',()=>{location.hash='loading';});
         return;
       }
