@@ -1,6 +1,6 @@
 # Action row with a More menu
 
-Captured: 2026-11-25, recorded by an agent. An agent drew the phone states on 2027-01-01, after an owner note and a study of public phone apps and platform guidelines.
+Captured: 2026-11-25, recorded by an agent. An agent drew the phone states on 2027-01-01, after two owner notes, a study of public phone apps and platform guidelines, and a design review.
 Best for: the top of an overview page, where a person starts the most common jobs of the product without a menu.
 Platforms: all
 Row opens: no rows.
@@ -21,10 +21,11 @@ Related: `analytics/summary-card` holds one direct action for one part of the pr
 - `more-open`: in a narrower space, the row keeps the actions that fit. More holds the others, in the same order. Opens on: a click on More.
 - `narrow`: at about 360 px, the row holds only the main action, More and the page action. Opens on: a narrow screen or a narrow column.
 - `narrow-more`: More lists all 4 outlined actions. Opens on: a click on More in the `narrow` state.
-- `action-started`: the action opens its own form. The sketch shows a line of text in its place. Opens on: a click on an action.
-- `phone-actions`: a whole phone screen. A title bar holds the name of the account. The balance comes next, with its label. The row of actions follows it, and a short list of recent records closes the screen. The row has 4 slots of the same width: 3 actions and More. Each slot has a round icon with its name below it. No slot is filled, and the order shows the priority. Opens on: the page of an account on a phone. The capture shows only the row, with no page around it. The designer added the balance, the list and the 4 slots.
-- `phone-more-open`: a sheet rises from the lower edge, over a dim page. It has a title, "More", and a Close button. Each other job is one row: an icon in a small box, a bold name, one quiet line of help and a chevron. The page behind the sheet takes no input. Opens on: a tap on More. The capture shows no such state. The designer drew it.
-- `phone-action-started`: the screen of the chosen job replaces the page. A bar holds Back and the name of the job, and the form has its fields and one full-width button. A job that only opens a page shows one line of text in place of the form. Opens on: a tap on an action, or on a row of the sheet. The capture shows no such state. The designer drew it.
+- `action-started`: the action opens its own form under the row. The form has a title, a field for the person or the account, an amount, and one main button. Opens on: a click on an action.
+- `phone-actions`: a whole phone screen that fills its frame. A title bar holds the name of the account. The balance comes next, with its label. The row of actions follows it, and a list of 5 recent records closes the screen. The row has 4 slots of the same width: 3 actions and More. Each slot has a round icon with its name below it. No slot is filled, and the order shows the priority. Opens on: the page of an account on a phone. The capture shows only the row, with no page around it. The designer added the balance, the list and the 4 slots.
+- `phone-more-open`: a sheet rises from the lower edge, over a dim page. It has a title, "More", and a Close button. Each other job is one row: an icon in a box, a name, one quiet line of help and a chevron. The page behind the sheet takes no input. Opens on: a tap on More. The capture shows no such state. The designer drew it.
+- `phone-action-started`: the screen of a job that needs input replaces the page. A bar holds Back and the name of the job. Add money asks for the account that the money comes from. Send and Request ask for a person. Each screen has an amount, with one line of help under it, and one full-width button at the foot. The button is one word, such as "Review" or "Send". Opens on: a tap on an action. The capture shows no such state. The designer drew it.
+- `phone-page-started`: the screen of a job from the sheet replaces the page. Statements lists the months, each with a download. Spend limits has one field with the current limit and a button at the foot. Account details lists each value with a Copy button. Opens on: a tap on a row of the sheet. The capture shows no such state. The designer drew it.
 
 ## Transitions
 
@@ -32,23 +33,27 @@ Related: `analytics/summary-card` holds one direct action for one part of the pr
 - `actions` to `narrow`. Trigger: the width changes. Moves: nothing. The actions move into More at once. estimated.
 - `phone-actions` to `phone-more-open`. Trigger: a tap on More. Moves: the dim layer and the sheet fade in with the kit motion `open`. 120 ms. estimated, the designer's choice. The capture shows no such move.
 - `phone-more-open` to `phone-actions`. Trigger: a tap on Close, a tap on the dim layer, or Escape. Moves: nothing. The sheet goes at once. 0 ms. estimated.
-- `phone-actions` and `phone-more-open` to `phone-action-started`. Trigger: a tap on an action, or on a row of the sheet. Moves: the new screen comes in from the right edge with the kit motion `move-in`. 500 ms. estimated, the designer's choice.
-- `phone-action-started` to `phone-actions`. Trigger: a tap on Back. Moves: nothing. The page shows at once. 0 ms. estimated.
+- `phone-actions` to `phone-action-started`. Trigger: a tap on an action. Moves: the new screen comes in from the right edge with the kit motion `move-in`. 500 ms. estimated, the designer's choice.
+- `phone-more-open` to `phone-page-started`. Trigger: a tap on a row of the sheet. Moves: the new screen comes in with the kit motion `move-in`. 500 ms. estimated, the designer's choice.
+- `phone-action-started` and `phone-page-started` to `phone-actions`. Trigger: a tap on Back. Moves: nothing. The page shows at once. 0 ms. estimated. The focus goes back to the control that started the job.
 
 ## Hard cases
 
 - Long labels: the row measures the real widths, so a long label moves more actions into More.
 - One action only: the row shows no More.
 - Translation: the order stays the same in More, so a person finds an action in the same place.
-- Touch screen: each button has a target of 44 px.
+- Touch screen: each button, field and icon button has a target of at least 44 px.
 - Narrow screen: the source shows only the main action and More at 390 px. The sketch uses the same rule at every width, not only on a phone.
 - Phone app: the `phone-actions` state. The row sits directly under the thing that its actions change, such as the balance. Without that thing above it, the icons have no context.
 - Number of slots: a phone row has at most 4 slots. With 4 jobs or fewer, each job has a slot, and the row shows no More. With more jobs, the 4th slot is More, and the row holds 3 jobs.
 - A slot has its name below its icon, because 4 slots in one row have no room for a name beside the icon. A name is one or two short words. A longer name goes to 2 lines and the icons stay on one line. Do not cut a name with 3 dots.
-- Small phone: at 320 px, the 4 slots keep one row. Each slot is at least 44 px wide and 44 px high.
+- Small phone: at 320 px, the 4 slots keep one row. Each slot is at least 44 px wide and 44 px high. The round icon is 56 px.
+- Frame size: each phone state fills its frame in width and in height, at 320, 390, 430 and 780 px. The screen never stays a small column at the top of a larger frame. The button of a form sits at the foot of the screen, at any height.
+- Text size: the smallest text is 14 px. The names of the jobs are 14 px, the records are 16 px, and the title of the bar is 18 px.
 - What More holds: the jobs that a person starts less often, in the same order as on the desktop. The main jobs never go into More.
 - More as a sheet: a phone shows the other jobs as a sheet from the lower edge, not as a small menu. Each row has one line of help and a target of at least 44 px. Close, Escape and a tap on the dim layer close it, and the focus goes back to More.
-- Jobs that need a form: a tap opens the form on a new screen with Back. A job that only opens a page does the same. No job starts with one tap and no more input.
+- Jobs that need input: a tap opens the form on a new screen with Back. A job that only shows a page does the same, with its own content, not a line of text. No job starts with one tap and no more input.
+- The main button of a form is one verb, such as "Review" or "Send". The title of the screen already names the job. The field of a job asks for what the job needs: an account for Add money, a person for Send and Request.
 - Slow network on a phone: the designer chose that the row stays in use while the balance loads, because the jobs do not need the balance to start. The capture shows no such state.
 - Empty and error on a phone: the page shows `data/empty-state` or an error in the place of the list. The row stays.
 - One job only: the row shows one slot, with no More.

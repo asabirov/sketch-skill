@@ -79,11 +79,32 @@ class ActionRowPhoneBrowserTest(unittest.TestCase):
         self.assertLess(row["y"] - (balance["y"] + balance["height"]), 40)
 
     def test_the_screen_does_not_scroll_sideways(self):
-        for state in ("phone-actions", "phone-more-open", "phone-action-started"):
-            for width in (320, 390, 430):
+        for state in ("phone-actions", "phone-more-open", "phone-action-started", "phone-page-started"):
+            for width in (320, 390, 430, 780):
                 with self.subTest(state=state, width=width):
                     page, _ = self.open(state, width, 640)
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+
+    def test_each_phone_state_fills_its_frame(self):
+        for state in ("phone-actions", "phone-more-open", "phone-action-started", "phone-page-started"):
+            for width, height in ((320, 568), (390, 844), (430, 932), (780, 844), (775, 1677)):
+                with self.subTest(state=state, width=width, height=height):
+                    _, section = self.open(state, width, height)
+                    box = section.locator(".qa_phone").bounding_box()
+                    self.assertEqual((box["x"], box["y"]), (0, 0))
+                    self.assertAlmostEqual(box["width"], width, delta=1)
+                    self.assertAlmostEqual(box["height"], height, delta=1)
+
+    def test_the_main_button_sits_at_the_foot_of_a_tall_frame(self):
+        for state in ("phone-action-started",):
+            for width, height in ((390, 844), (390, 1400), (775, 1677)):
+                with self.subTest(width=width, height=height):
+                    _, section = self.open(state, width, height)
+                    foot = section.locator(".qa_foot").bounding_box()
+                    self.assertAlmostEqual(foot["y"] + foot["height"], height, delta=1)
+                    button = section.get_by_role("button", name="Review", exact=True).bounding_box()
+                    self.assertGreaterEqual(button["height"], 44)
+                    self.assertGreater(button["y"], height - 100)
 
     def test_more_opens_a_sheet_and_escape_closes_it(self):
         page, section = self.open("phone-actions")
@@ -105,24 +126,61 @@ class ActionRowPhoneBrowserTest(unittest.TestCase):
             self.assertGreaterEqual(row.bounding_box()["height"], 44)
             self.assertTrue(row.locator("small").inner_text())
 
+    def test_each_control_has_a_target_of_44_px(self):
+        for state in ("phone-actions", "phone-more-open", "phone-action-started", "phone-page-started"):
+            with self.subTest(state=state):
+                page, _ = self.open(state, 320, 640)
+                small = page.evaluate("""() => [...document.querySelectorAll('[data-state]:not([hidden]) :is(button, input, select)')]
+                    .filter(node => node.checkVisibility() && !node.closest('[inert]'))
+                    .map(node => [node.textContent.trim() || node.getAttribute('aria-label'), node.getBoundingClientRect()])
+                    .filter(([, box]) => box.width < 43.5 || box.height < 43.5)
+                    .map(([name]) => name)""")
+                self.assertEqual(small, [])
+
     def test_a_tap_opens_the_screen_of_the_job_and_back_returns(self):
         page, section = self.open("phone-actions")
         section.get_by_role("button", name="Request").click()
         started = page.locator('section[data-state="phone-action-started"]')
         expect(started.get_by_role("heading", name="Request money")).to_be_visible()
-        expect(started.get_by_label("From")).to_be_visible()
+        expect(started.get_by_label("From", exact=True)).to_be_visible()
+        expect(started.get_by_label("Amount")).to_be_visible()
+        expect(started.get_by_role("button", name="Send", exact=True)).to_be_visible()
         started.get_by_role("button", name="Back").click()
         expect(section).to_be_visible()
         expect(section.get_by_role("button", name="Request")).to_be_focused()
 
-    def test_a_job_of_the_sheet_that_opens_a_page_shows_no_form(self):
+    def test_add_money_asks_for_an_account_and_not_for_a_person(self):
+        _, started = self.open("phone-action-started")
+        expect(started.get_by_role("heading", name="Add money")).to_be_visible()
+        expect(started.get_by_label("From account")).to_be_visible()
+        expect(started.get_by_role("button", name="Review", exact=True)).to_be_visible()
+        expect(started.get_by_label("To", exact=True)).to_be_hidden()
+
+    def test_a_job_of_the_sheet_opens_its_own_screen(self):
         page, section = self.open("phone-actions")
         section.get_by_role("button", name="More").click()
-        page.locator('section[data-state="phone-more-open"]').get_by_role("button", name="Spend limits").click()
-        started = page.locator('section[data-state="phone-action-started"]')
+        sheet = page.locator('section[data-state="phone-more-open"]')
+        sheet.get_by_role("button", name="Spend limits").click()
+        started = page.locator('section[data-state="phone-page-started"]')
         expect(started.get_by_role("heading", name="Spend limits")).to_be_visible()
-        expect(started.get_by_text("opens its own page")).to_be_visible()
-        expect(started.get_by_role("button", name="Continue")).to_be_hidden()
+        expect(started.get_by_label("Daily limit")).to_have_value("$400.00")
+        expect(started.get_by_role("button", name="Save", exact=True)).to_be_visible()
+        started.get_by_role("button", name="Back").click()
+        expect(section.get_by_role("button", name="More")).to_be_focused()
+
+    def test_statements_and_details_show_their_records(self):
+        page, _ = self.open("phone-page-started")
+        started = page.locator('section[data-state="phone-page-started"]')
+        self.assertEqual(started.locator(".qa_item").count(), 3)
+        for row in started.locator(".qa_item").all():
+            self.assertGreaterEqual(row.bounding_box()["height"], 44)
+        expect(started.get_by_role("button", name="Save", exact=True)).to_be_hidden()
+
+    def test_the_desktop_action_opens_a_form_under_the_row(self):
+        page, section = self.open("action-started", 1000, 600)
+        expect(section.get_by_role("heading", name="Transfer")).to_be_visible()
+        expect(section.get_by_label("To", exact=True)).to_be_visible()
+        expect(section.get_by_role("button", name="Review", exact=True)).to_be_visible()
 
 
 if __name__ == "__main__":
