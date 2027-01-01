@@ -1,0 +1,303 @@
+<!doctype html>
+<!--
+  Best for: a report block that shows how one amount goes through a few groups to its destinations, with the key figures of the period below it.
+  Row opens: no rows.
+  Related: analytics/time-chart shows the same money by period. analytics/breakdown-table lists the same groups with their shares.
+  The chart has 3 columns of boxes. Each box holds its name and its amount. A band joins 2 boxes, and the width of a band is its amount.
+  The card has no frame. The pointer or the keyboard focus on a band makes it darker and shows a hint with its 2 boxes and its amount. The hint stands in its own row above the boxes, so it covers no box. A click or a tap on a band gives it a stronger fill in its own shape, with no outline, and it stays until the focus moves. A band with the keyboard focus also has the kit focus outline. The chart is one Tab stop, and the arrow keys move from band to band. A thinner band draws above a wider band.
+  Below the chart, 3 figures stand in one row. Each figure is a button with no frame. A press puts a pale ground on it. The text of the first figure starts on the left edge of the title and the boxes, and the text of the last figure ends on their right edge.
+  The destinations that are too small for a box of their own go into one box, Other. One button below the chart shows them and groups them again.
+  The chart draws at the real pixel width of the block, and draws again when the width changes.
+  Transition values, from transitions.json: a band changes its fill and its lines in 150 ms, ease. The loading block pulses over 1000 ms. The sketch holds a load for 1200 ms.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flow chart: figure buttons</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  [data-sketch] .fb_screen { container-type: inline-size; container-name: fb; width: 100%; min-width: 0; margin: 0 auto; padding: 24px 16px; }
+  [data-sketch] .fb_screen.narrow { max-width: calc(390px + 2 * 12px); padding: 24px 12px; }
+  [data-sketch] .fb_screen :is(h1, p) { margin: 0; }
+  [data-sketch] .fb_card { display: grid; gap: 14px; max-width: 980px; width: 100%; min-width: 0; margin: 0 auto; padding: 0 8px; }
+  [data-sketch] .fb_top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+  [data-sketch] .fb_top h1 { font-size: 18px; font-weight: 600; }
+  [data-sketch] .fb_top span { font-size: 14px; color: var(--sketch-muted); }
+  [data-sketch] .fb_sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  [data-sketch] .fb_wrap { position: relative; min-width: 0; }
+  /* The svg has a fixed width until the next draw. The plot does not take its width from the svg, so it gets narrower with the window, and the observer draws again. */
+  [data-sketch] .fb_plot { display: block; contain: inline-size; }
+  [data-sketch] .fb_plot svg { display: block; overflow: visible; }
+  [data-sketch] .fb_plot text { fill: var(--sketch-ink); font-size: 12px; pointer-events: none; }
+  [data-sketch] .fb_plot text.val { fill: var(--sketch-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+  [data-sketch] .fb_plot .band { fill: var(--sketch-ink); fill-opacity: .07; stroke: var(--sketch-muted); stroke-width: 1; cursor: pointer; }
+  /* A browser draws its own outline as the box around the curve, also after a click. The ring below shows the keyboard focus. */
+  [data-sketch] .fb_plot .band:focus, [data-sketch] .fb_plot .band:focus-visible { outline: 0; }
+  [data-sketch] .fb_plot .ring_out { fill: var(--sketch-ink); stroke: var(--sketch-ink); stroke-width: calc(2 * (3px + var(--sketch-stroke))); stroke-linejoin: round; }
+  [data-sketch] .fb_plot .ring_gap { fill: var(--sketch-page); stroke: var(--sketch-page); stroke-width: 6px; stroke-linejoin: round; }
+  [data-sketch] .fb_plot .band.on { fill-opacity: .24; stroke: var(--sketch-ink); stroke-width: 1.5; }
+  [data-sketch] .fb_plot .band.on:focus { fill-opacity: .42; }
+  [data-sketch] .fb_plot.hov .band:not(.on) { fill-opacity: .03; stroke-opacity: .4; }
+  [data-sketch] .fb_plot .node { fill: var(--sketch-page); stroke: var(--sketch-ink); stroke-width: 1.6; }
+  [data-sketch] .fb_plot .node.solid { fill: var(--sketch-wash); }
+  [data-sketch] .fb_plot .node.group { fill: var(--sketch-wash); }
+  [data-sketch] .fb_plot text.solid { fill: var(--sketch-ink); }
+  [data-sketch] .fb_plot text.solid.val { fill: var(--sketch-muted); }
+  [data-sketch] .fb_tip { position: absolute; z-index: 2; display: flex; gap: 12px; align-items: baseline; margin: 0; padding: 6px 10px; border-radius: 6px; background: var(--sketch-ink); color: var(--sketch-page); font-size: 13px; pointer-events: none; white-space: nowrap; }
+  [data-sketch] .fb_tip[hidden] { display: none; }
+  [data-sketch] .fb_tip b { font-weight: 600; font-variant-numeric: tabular-nums; }
+  [data-sketch] .fb_stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 -8px; }
+  [data-sketch] .fb_stat { display: grid; gap: 2px; align-content: space-between; justify-items: start; min-width: 0; min-height: 44px; margin: 0; padding: 6px 8px; border: solid transparent; border-width: var(--sketch-stroke) 0; border-radius: var(--sketch-wobble); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  [data-sketch] .fb_stat:nth-child(2) { text-align: center; justify-items: center; }
+  [data-sketch] .fb_stat:nth-child(3) { text-align: right; justify-items: end; }
+  [data-sketch] .fb_stat:hover:not(:disabled) { background: var(--sketch-wash); }
+  [data-sketch] .fb_stat:disabled { cursor: default; }
+  [data-sketch] .fb_stat[aria-pressed="true"] { background: var(--sketch-wash); }
+  [data-sketch] .fb_stat:focus-visible { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
+  [data-sketch] .fb_stat span { font-size: 12px; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; color: var(--sketch-muted); }
+  [data-sketch] .fb_stat b { font-size: 26px; line-height: 1.15; font-weight: 500; font-variant-numeric: tabular-nums; }
+  [data-sketch] .fb_panel { display: grid; place-content: center; justify-items: start; gap: 12px; min-height: 210px; padding: 24px; border-radius: 12px; background: color-mix(in srgb, var(--sketch-ink) 5%, var(--sketch-page)); }
+  [data-sketch] .fb_panel b { font-size: 16px; }
+  [data-sketch] .fb_wait { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20%; align-items: stretch; min-height: 210px; }
+  [data-sketch] .fb_wait > div { display: grid; gap: 12px; align-content: center; }
+  [data-sketch] .fb_wait:focus { outline: none; }
+  [data-sketch] .fb_more { justify-self: start; }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .fb_plot .band { transition: fill-opacity 150ms ease, stroke-opacity 150ms ease; }
+  }
+  @container fb (max-width: 560px) {
+    [data-sketch] .fb_card { gap: 16px; padding: 0 4px; }
+    [data-sketch] .fb_stat b { font-size: 22px; }
+    [data-sketch] .fb_stat span { font-size: 11px; letter-spacing: .02em; white-space: normal; overflow-wrap: anywhere; }
+    [data-sketch] .fb_panel, [data-sketch] .fb_wait { min-height: 300px; }
+  }
+</style>
+<body data-sketch>
+<section data-state="figure-buttons"></section>
+<section data-state="figure-buttons-tooltip" data-pin="0"></section>
+<section data-state="figure-buttons-empty" data-mode="empty"></section>
+<section data-state="figure-buttons-error" data-mode="error"></section>
+<section data-state="figure-buttons-narrow" data-narrow></section>
+<section data-state="figure-buttons-focus" data-focus data-pin="0"></section>
+<section data-state="figure-buttons-many-items" data-many></section>
+
+<script>
+  const base = {
+    left: [{id: 'in', name: 'Inflow', v: 148}],
+    mid: [{id: 'eq', name: 'Equities', v: 78}, {id: 'bo', name: 'Bonds', v: 46}, {id: 'ca', name: 'Cash', v: 24}],
+    right: [{id: 'gr', name: 'Growth', v: 61}, {id: 'inc', name: 'Income', v: 45}, {id: 're', name: 'Reserve', v: 42}],
+    f1: [['in', 'eq', 78], ['in', 'bo', 46], ['in', 'ca', 24]],
+    f2: [['eq', 'gr', 52], ['eq', 'inc', 26], ['bo', 'inc', 19], ['bo', 're', 27], ['ca', 'gr', 9], ['ca', 're', 15]]
+  };
+  const small = [['Fees', 5], ['Tax', 3], ['Travel', 2], ['Gifts', 1]];
+  const figures = [['Open positions', '204'], ['Assets under management', '$65,430'], ['Hedged', '87%']];
+  const money = v => '$' + (v * 1000).toLocaleString('en-US');
+  const load_ms = 1200;
+
+  function fill(section) {
+    const ds = section.dataset, id = ds.state;
+    const s = {mode: ds.mode || 'data', pin: 'pin' in ds ? Number(ds.pin) : null, ring: 'focus' in ds ? 0 : null, held: null, many: 'many' in ds, expand: false, period: 'Quarter to date', at: 0};
+    const screen_class = `fb_screen${'narrow' in ds ? ' narrow' : ''}${'focus' in ds ? ' show_focus' : ''}`;
+    section.innerHTML = `<main class="sketch-main ${screen_class}"><div class="fb_card" data-card></div></main>`;
+    const card = section.querySelector('[data-card]');
+    const q = sel => section.querySelector(sel);
+    let geo = null, watch = null;
+
+    function data() {
+      if (!s.many) return base;
+      const right = [{id: 'gr', name: 'Growth', v: 56}, {id: 'inc', name: 'Income', v: 41}, {id: 're', name: 'Reserve', v: 40}];
+      if (s.expand) small.forEach(([name, v]) => right.push({id: 's_' + name, name, v}));
+      else right.push({id: 'oth', name: 'Other', v: 11, group: small.length});
+      const f2 = [];
+      base.mid.forEach(m => right.forEach(r => f2.push([m.id, r.id, Math.round(m.v * r.v / 148 * 10) / 10])));
+      return {...base, right, f2};
+    }
+    const name_of = (D, key) => [...D.left, ...D.mid, ...D.right].find(n => n.id === key).name;
+
+    function draw_plot() {
+      const plot = q('[data-plot]');
+      if (!plot) return;
+      const D = data(), w = Math.max(260, Math.floor(plot.clientWidth));
+      const nw = Math.max(72, Math.min(112, Math.round(w * 0.15)));
+      const cols = [D.left, D.mid, D.right], gap = 14;
+      const min_h = n => 34 + (n.group ? 14 : 0);
+      let plot_h = w < 520 ? 300 : 210;
+      plot_h = Math.max(plot_h, Math.max(...cols.map(c => c.reduce((a, n) => a + min_h(n), 0) + gap * (c.length - 1))) + 2 * gap);
+      // Why: the hint is wider than the space between 2 columns on a narrow chart, and it would cover the outline of the focused band, so it gets its own row above the boxes.
+      const head = 44;
+      // Why: a small box keeps the height of its text, so the scale comes from the boxes that are larger than that.
+      const scale = Math.min(...cols.map(c => {
+        const room = plot_h - 2 * gap - gap * (c.length - 1);
+        let k = room / c.reduce((a, n) => a + n.v, 0);
+        for (let turn = 0; turn < 6; turn++) {
+          let fixed = 0, free = 0;
+          c.forEach(n => { if (n.v * k < min_h(n)) fixed += min_h(n); else free += n.v; });
+          k = (room - fixed) / (free || 1);
+        }
+        return k;
+      }));
+      const xs = [0, (w - nw) / 2, w - nw], pos = {};
+      cols.forEach((c, ci) => {
+        const hs = c.map(n => Math.max(min_h(n), n.v * scale));
+        let y = (plot_h - hs.reduce((a, b) => a + b, 0) - gap * (c.length - 1)) / 2;
+        c.forEach((n, i) => { pos[n.id] = {x: xs[ci], y, h: hs[i], col: ci, n}; y += hs[i] + gap; });
+      });
+      const order = key => cols.flat().findIndex(n => n.id === key);
+      const items = [...D.f1, ...D.f2].map(([a, b, v]) => ({a, b, v, th: v * scale, A: pos[a], B: pos[b], ya: 0, yb: 0}));
+      cols.flat().forEach(n => {
+        const p = pos[n.id];
+        const outs = items.filter(i => i.a === n.id).sort((x, y) => order(x.b) - order(y.b));
+        const ins = items.filter(i => i.b === n.id).sort((x, y) => order(x.a) - order(y.a));
+        let y = p.y + (p.h - outs.reduce((t, i) => t + i.th, 0)) / 2;
+        outs.forEach(i => { i.ya = y; y += i.th; });
+        y = p.y + (p.h - ins.reduce((t, i) => t + i.th, 0)) / 2;
+        ins.forEach(i => { i.yb = y; y += i.th; });
+      });
+      let svg = '';
+      // Why: a thinner band draws above a wider band, so the pointer can reach each band where 2 bands cross.
+      items.map((it, k) => [it, k]).sort((x, y) => y[0].th - x[0].th).forEach(([it, k]) => {
+        const x1 = it.A.x + nw, x2 = it.B.x, xm = (x1 + x2) / 2;
+        const d = `M${x1},${it.ya} C${xm},${it.ya} ${xm},${it.yb} ${x2},${it.yb} L${x2},${it.yb + it.th} C${xm},${it.yb + it.th} ${xm},${it.ya + it.th} ${x1},${it.ya + it.th} Z`;
+        it.mid = [xm, (it.ya + it.yb + it.th) / 2];
+        it.d = d;
+        it.name = `${it.A.n.name} \u2192 ${it.B.n.name}`;
+        svg += `<path class="band" data-k="${k}" tabindex="${k === s.at ? 0 : -1}" role="img" aria-label="${it.A.n.name} to ${it.B.n.name}, ${money(it.v)}" d="${d}"/>`;
+      });
+      cols.flat().forEach(n => {
+        const p = pos[n.id], solid = p.col === 0 ? ' solid' : '', cx = p.x + nw / 2;
+        const top = p.y + p.h / 2 - (28 + (n.group ? 14 : 0)) / 2 + 11;
+        svg += `<rect class="node${solid}${n.group ? ' group' : ''}" x="${p.x}" y="${p.y}" width="${nw}" height="${p.h}" rx="5"/>`
+          + `<text class="${solid}" x="${cx}" y="${top}" text-anchor="middle">${n.name}</text>`
+          + `<text class="val${solid}" x="${cx}" y="${top + 15}" text-anchor="middle">${money(n.v)}</text>`
+          + (n.group ? `<text class="val" x="${cx}" y="${top + 28}" text-anchor="middle">${n.group} items</text>` : '');
+      });
+      // Why: a redraw replaces the bands, so the focused band gets the focus and its highlight back.
+      const was = plot.contains(document.activeElement) ? {held: s.held, ring: s.ring} : null;
+      plot.innerHTML = `<svg width="${w}" height="${plot_h + head}" viewBox="0 -${head} ${w} ${plot_h + head}" role="group" aria-label="Flows of money from the inflow, through 3 holdings, to the destinations. The arrow keys move from band to band."><g data-ring></g>${svg}</svg>`;
+      geo = {items, w, plot_h};
+      draw_ring();
+      if (s.pin !== null && items[s.pin]) show_tip(items[s.pin]);
+      if (was) {
+        plot.querySelector(`.band[data-k="${s.at}"]`).focus({preventScroll: true});
+        Object.assign(s, was);
+        draw_ring();
+        if (s.held === null) hide_tip(); else show_tip(items[s.held]);
+      }
+    }
+    // Why: an outline on an svg band is the box around its curve, so the focus ring is the band shape drawn again under the boxes, 3 px wider than the band.
+    function draw_ring() {
+      const ring = q('[data-ring]');
+      if (!ring) return;
+      const it = s.ring === null ? null : geo.items[s.ring];
+      ring.innerHTML = it ? `<path class="ring_out" d="${it.d}"/><path class="ring_gap" d="${it.d}"/>` : '';
+    }
+    // Why: the focus also comes from a click. The arrow keys then go on from the clicked band, and the ring shows only for the keyboard.
+    function hold(it, ring) {
+      const plot = q('[data-plot]'), k = geo.items.indexOf(it);
+      Object.assign(s, {pin: null, at: k, held: k, ring: ring ? k : null});
+      plot.querySelectorAll('.band').forEach(band => band.setAttribute('tabindex', Number(band.dataset.k) === k ? '0' : '-1'));
+      draw_ring();
+      show_tip(it);
+    }
+    function show_tip(it) {
+      const tip = q('[data-tip]'), plot = q('[data-plot]');
+      plot.classList.add('hov');
+      plot.querySelectorAll('.band').forEach(band => band.classList.toggle('on', Number(band.dataset.k) === geo.items.indexOf(it)));
+      tip.innerHTML = `<span>${it.name}</span><b>${money(it.v)}</b>`;
+      tip.hidden = false;
+      const tw = tip.offsetWidth;
+      tip.style.left = Math.max(4, Math.min(geo.w - tw - 4, it.mid[0] - tw / 2)) + 'px';
+      tip.style.top = '4px';
+      q('[data-live]').textContent = `${it.A.n.name} to ${it.B.n.name}, ${money(it.v)}`;
+    }
+    function hide_tip() {
+      const plot = q('[data-plot]');
+      if (!plot) return;
+      q('[data-tip]').hidden = true;
+      plot.classList.remove('hov');
+      plot.querySelectorAll('.band.on').forEach(band => band.classList.remove('on'));
+    }
+
+    function table_html() {
+      const D = data();
+      return `<table class="sketch-chart-data"><caption>Flows of the period</caption><thead><tr><th scope="col">From</th><th scope="col">To</th><th scope="col">Amount</th></tr></thead><tbody>${[...D.f1, ...D.f2].map(([a, b, v]) => `<tr><td>${name_of(D, a)}</td><td>${name_of(D, b)}</td><td>${money(v)}</td></tr>`).join('')}</tbody></table>`;
+    }
+    function body_html() {
+      if (s.mode === 'empty') return '<div class="fb_panel"><b>No flows in this quarter</b><p>No money moved between these holdings from 1 July to today.</p><button type="button" class="sketch-button" data-reset>Reset period</button></div>';
+      if (s.mode === 'error') return `<div class="fb_panel" role="alert"><b>Flows could not load</b><p>Your period, ${s.period}, is kept.</p><button type="button" class="sketch-button" data-retry>Try again</button></div>`;
+      if (s.mode === 'loading') return `<div class="fb_wait sketch-pulse" role="status" aria-label="Loading flows" tabindex="-1" data-wait>${[1, 3, 3].map(n => `<div>${Array.from({length: n}, () => `<span class="sketch-skeleton wide" style="height:${n === 1 ? 140 : 44}px"></span>`).join('')}</div>`).join('')}</div>`;
+      return `<div class="fb_wrap"><div class="fb_plot" data-plot></div><p class="fb_tip" data-tip hidden aria-hidden="true"></p><p class="fb_sr" data-live aria-live="polite"></p>${table_html()}</div>`;
+    }
+    function figures_html() {
+      const blank = s.mode !== 'data';
+      return `<div class="fb_stats" role="group" aria-label="Figures of the period">${figures.map(([label, value]) => `<button type="button" class="fb_stat" data-figure="${label}" aria-pressed="false"${blank ? ' disabled' : ''}><span>${label}</span><b>${blank ? '\u2013' : value}</b></button>`).join('')}</div>`;
+    }
+    const more_text = () => s.expand ? 'Group small destinations under Other' : `Show the ${small.length} destinations in Other`;
+
+    function paint() {
+      if (watch) watch.disconnect();
+      card.setAttribute('aria-labelledby', `fb_title_${id}`);
+      card.setAttribute('role', 'region');
+      card.innerHTML = `<div class="fb_top"><h1 id="fb_title_${id}">Where the fund flows</h1><span>${s.period}</span></div>${body_html()}${s.many && s.mode === 'data' ? `<button type="button" class="sketch-button soft fb_more" data-more>${more_text()}</button>` : ''}${figures_html()}`;
+      const plot = q('[data-plot]');
+      if (plot) {
+        draw_plot();
+        let last = plot.clientWidth;
+        watch = new ResizeObserver(() => {
+          if (Math.abs(plot.clientWidth - last) < 1) return;
+          last = plot.clientWidth;
+          draw_plot();
+        });
+        watch.observe(plot);
+        const band_of = event => { const band = event.target.closest('.band'); return band ? geo.items[Number(band.dataset.k)] : null; };
+        plot.addEventListener('pointerover', event => { const it = band_of(event); if (it) { s.pin = null; show_tip(it); } });
+        plot.addEventListener('pointerout', event => { if (event.pointerType === 'touch' || !event.target.closest('.band')) return; if (s.held === null) hide_tip(); else show_tip(geo.items[s.held]); });
+        plot.addEventListener('pointercancel', hide_tip);
+        plot.addEventListener('focusin', event => { const it = band_of(event); if (it) hold(it, event.target.matches(':focus-visible')); });
+        // Why: a second click on the focused band, for example after Escape, sends no focus event.
+        plot.addEventListener('click', event => { const it = band_of(event); if (it) hold(it, false); });
+        plot.addEventListener('focusout', () => { s.ring = s.held = null; draw_ring(); hide_tip(); });
+        // Why: the chart is one Tab stop, and the arrow keys move through the bands in the order of the data.
+        plot.addEventListener('keydown', event => {
+          if (event.key === 'Escape') { s.held = null; hide_tip(); return; }
+          const step = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1}[event.key];
+          const to = event.key === 'Home' ? 0 : event.key === 'End' ? geo.items.length - 1 : step ? Math.max(0, Math.min(geo.items.length - 1, s.at + step)) : null;
+          if (to === null || !event.target.closest('.band')) return;
+          event.preventDefault();
+          plot.querySelector(`.band[data-k="${to}"]`).focus();
+          // Why: at the first or the last band the focus does not move, and the ring must still show.
+          hold(geo.items[to], true);
+        });
+      }
+      if (window.initSketch) initSketch();
+    }
+    function load(period) {
+      Object.assign(s, {mode: 'loading', period});
+      paint();
+      q('[data-wait]').focus();
+      setTimeout(() => { s.mode = 'data'; paint(); q('[data-figure]').focus(); }, load_ms);
+    }
+
+    document.addEventListener('pointerdown', event => { if (event.pointerType === 'touch' && card.offsetHeight && !event.target.closest('.band')) { s.held = null; hide_tip(); } });
+    card.addEventListener('click', event => {
+      const figure = event.target.closest('[data-figure]');
+      if (figure) {
+        const on = figure.getAttribute('aria-pressed') !== 'true';
+        card.querySelectorAll('[data-figure]').forEach(button => button.setAttribute('aria-pressed', 'false'));
+        figure.setAttribute('aria-pressed', String(on));
+        if (on) sketchToast(`${figure.dataset.figure} selected (sample)`, figure);
+        return;
+      }
+      if (event.target.closest('[data-retry]')) load(s.period);
+      if (event.target.closest('[data-reset]')) load('Last 12 months');
+      const more = event.target.closest('[data-more]');
+      if (more) { s.expand = !s.expand; s.at = 0; s.held = s.ring = null; more.textContent = more_text(); hide_tip(); draw_plot(); }
+    });
+    paint();
+  }
+  document.querySelectorAll('[data-state]').forEach(fill);
+</script>
+<script src="../../../assets/sketch.js"></script>
+</body>
+</html>
