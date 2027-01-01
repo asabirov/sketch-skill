@@ -9,6 +9,8 @@
   The player has one tooltip for the whole frame. The pointer, the keyboard focus and a drag each name a control, and the latest one shows. A control that opens a panel shows no tooltip.
   Below 520 px of its own width, the frame drops the sound and the small player. It keeps play, the time, the speed, the captions and the full screen.
   The small player is a 16:9 picture in the lower right corner with its controls over it. Its place on the page keeps the title, the link and the button Back to page.
+  When the controls are hidden, the first tap by touch only shows them, in the frame and in the small player. The second tap presses.
+  The small player takes the focus on its play button, and the keys I, K, Space and the arrows work there. The key I puts the frame back and the focus on a control of the frame. A frame under 520 px wide has no small player button, so the key I does nothing there.
   Each control gives its real result. Only the link to the site of the video ends in a toast, because it leaves the page.
   Transition values, from transitions.json: the icon of the play button changes (vp_swap 100 ms, cubic-bezier(0.35, 0, 0.5, 1)). The controls fade (opacity 300 ms, ease). estimated.
   No value in this file is a design-system token.
@@ -32,8 +34,9 @@
   [data-sketch] .vp_picture .vp_edge { display: none; fill: color-mix(in srgb, var(--sketch-ink) 5%, transparent); stroke: none; }
   [data-sketch] .vp_wrap[data-mode="full"] .vp_picture .vp_edge { display: block; }
   [data-sketch] .vp_top { display: flex; align-items: start; justify-content: space-between; gap: 12px; min-height: 44px; }
-  [data-sketch] .vp_title { flex: 1; min-width: 0; margin: 0; padding: 8px 0 0; font-size: 18px; font-weight: 500; overflow-wrap: anywhere; }
+  [data-sketch] .vp_title { flex: 1; min-width: 0; margin: 0; padding: 8px 0 0; font-size: 18px; font-weight: 500; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   [data-sketch] .vp_site { flex: none; margin-left: auto; }
+  [data-sketch] .sketch-button.vp_site { min-width: 44px; min-height: 44px; box-sizing: border-box; }
   [data-sketch] .vp_mid { display: grid; place-items: center; align-content: center; gap: 10px; min-height: 0; text-align: center; }
   [data-sketch] .vp_mid[data-picture] { cursor: pointer; }
   [data-sketch] .vp_mid :is(b, p) { margin: 0; }
@@ -41,7 +44,13 @@
   [data-sketch] .vp_note { display: grid; justify-items: center; gap: 8px; padding: 12px 20px; border-radius: var(--sketch-wobble); background: var(--sketch-page); }
   [data-sketch] .vp_wait { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: var(--sketch-wobble); background: var(--vp-tile); }
   [data-sketch] .vp_ui { display: grid; }
+  [data-sketch] .vp[data-off] .vp_mid { grid-row: 1 / 3; grid-column: 1; }
+  [data-sketch] .vp[data-off] .vp_top { grid-row: 1; grid-column: 1; position: relative; z-index: 1; pointer-events: none; }
+  [data-sketch] .vp[data-off] .vp_top > * { pointer-events: auto; }
+  [data-sketch] .vp[data-off] .vp_note { max-width: calc(100% - 120px); padding: 0; }
+  [data-sketch] .vp_mid .sketch-button { min-height: 44px; }
   [data-sketch] .vp_caption { justify-self: center; max-width: 90%; margin: 0 0 8px; padding: 6px 14px; border-radius: var(--sketch-wobble); background: var(--sketch-ink); color: var(--sketch-page); font-size: 16px; text-align: center; }
+  [data-sketch] .vp_caption:not([hidden]) + .vp_ui { padding-top: 8px; }
   [data-sketch] .vp_row { display: flex; align-items: center; gap: 8px; }
   [data-sketch] .vp_gap { flex: 1; min-width: 0; }
   [data-sketch] .vp_button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 10px; box-sizing: border-box; border: 0; border-radius: var(--sketch-wobble); background: var(--vp-tile); color: var(--sketch-ink); font: inherit; font-size: 14px; cursor: pointer; }
@@ -120,6 +129,7 @@
   }
   @keyframes vp_swap { from { opacity: 0; } }
   @media (max-width: 480px) { [data-sketch] .vp { padding: 12px 12px 0; } [data-sketch] .vp_wrap { margin-top: 8px; } [data-sketch] .vp_wrap[data-mode="mini"] .vp { padding: 0; } }
+  @media (max-width: 340px) { [data-sketch] .vp { padding: 12px 8px 0; } [data-sketch] .vp_row { gap: 2px; } [data-sketch] .vp_time { padding: 2px; } }
 </style>
 <body data-sketch>
 <main>
@@ -453,10 +463,18 @@
     set_mode(player, wrap.dataset.mode === 'full' ? 'page' : 'full');
   }
 
+  function frame_focus(player) {
+    const mini = player.querySelector('[data-act="mini"]');
+    (shown(mini) ? mini : player.querySelector('[data-act="play"]')).focus();
+  }
+
   function toggle_mini(player) {
     if (player.hasAttribute('data-off')) return;
-    const wrap = player.closest('.vp_wrap');
-    set_mode(player, wrap.dataset.mode === 'mini' ? 'page' : 'mini');
+    const wrap = player.closest('.vp_wrap'), back = wrap.dataset.mode === 'mini';
+    if (!back && !shown(player.querySelector('[data-act="mini"]'))) return;
+    set_mode(player, back ? 'page' : 'mini');
+    if (back) frame_focus(player);
+    else player.querySelector('[data-act="play"]').focus();
   }
 
   function wake(player) {
@@ -527,7 +545,20 @@
     update_tip(wrap.querySelector('.vp'));
   });
 
+  function controls_hidden(player) {
+    const mini = player.closest('.vp_wrap').dataset.mode === 'mini';
+    return getComputedStyle(player.querySelector(mini ? '.vp_row' : '.vp_ui')).pointerEvents === 'none';
+  }
+
   let drag = null;
+  /* Why: the first tap wakes the controls, and the click of that tap lands on the control that the wake brought back. The capture listener drops that click. */
+  document.addEventListener('click', event => {
+    const player = event.target.closest('.vp');
+    if (!player || !player.touch_hidden || !event.target.closest('button, a, .vp_seek, .vp_vol')) return;
+    player.touch_hidden = false;
+    event.preventDefault();
+    event.stopPropagation();
+  }, true);
   document.addEventListener('click', event => {
     const go = event.target.closest('[data-go]');
     if (go) { retrying = go.dataset.go === 'loading'; location.hash = go.dataset.go; return; }
@@ -544,8 +575,8 @@
       if (act === 'captions') toggle_captions(player);
       if (act === 'full') toggle_full(player);
       if (act === 'mini') toggle_mini(player);
-      if (act === 'expand') { set_mode(player, 'page'); player.querySelector('[data-act="mini"]').focus(); }
-      if (act === 'close-mini') { set_run(player, false); set_mode(player, 'page'); player.querySelector('[data-act="mini"]').focus(); }
+      if (act === 'expand') { set_mode(player, 'page'); frame_focus(player); }
+      if (act === 'close-mini') { set_run(player, false); set_mode(player, 'page'); frame_focus(player); }
       update_tip(player);
       return;
     }
@@ -556,14 +587,14 @@
   document.addEventListener('dblclick', event => {
     const player = event.target.closest('.vp_mid[data-picture], .vp_wrap[data-mode="mini"] .vp') && event.target.closest('.vp');
     if (!player || event.target.closest('button, a')) return;
-    if (player.closest('.vp_wrap').dataset.mode === 'mini') set_mode(player, 'page');
+    if (player.closest('.vp_wrap').dataset.mode === 'mini') { set_mode(player, 'page'); frame_focus(player); }
     else toggle_full(player);
   });
 
   document.addEventListener('pointerdown', event => {
     const player = event.target.closest('.vp');
     if (player) {
-      player.touch_hidden = event.pointerType === 'touch' && player.hasAttribute('data-run') && !player.hasAttribute('data-awake') && !player.hasAttribute('data-buffering');
+      player.touch_hidden = event.pointerType === 'touch' && controls_hidden(player);
       wake(player);
     }
     const bar = event.target.closest('.vp_seek[tabindex]'), vol = event.target.closest('.vp_vol[tabindex]');
@@ -620,7 +651,7 @@
 
   const seek_keys = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5 };
   document.addEventListener('keydown', event => {
-    const open = event.target.closest && event.target.closest('.vp');
+    const open = event.target.closest && event.target.closest('.vp_wrap');
     const lit = document.querySelector('.vp_tooltip[data-open]');
     if (event.key === 'Escape' && lit) {
       const owner = lit.closest('.vp_wrap').querySelector('.vp');
@@ -633,7 +664,7 @@
       const full = document.querySelector('.vp_wrap[data-mode="full"] .vp');
       if (full) { set_mode(full, 'page'); return; }
     }
-    const player = open;
+    const player = open && open.querySelector('.vp');
     if (!player || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || player.hasAttribute('data-off')) return;
     wake(player);
     const bar = event.target.closest('.vp_seek[tabindex]'), vol = event.target.closest('.vp_vol[tabindex]'), control = event.target.closest('button, a');
