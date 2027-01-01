@@ -31,12 +31,14 @@ Related: `analytics/summary-card` holds one direct action for one part of the pr
 
 - `actions` to `more-open`. Trigger: a click on More. Moves: nothing. The menu shows at once. measured.
 - `actions` to `narrow`. Trigger: the width changes. Moves: nothing. The actions move into More at once. estimated.
+- `narrow` to `narrow-more`. Trigger: a click on More. Moves: nothing. The menu shows at once. 0 ms. estimated.
+- `actions` to `action-started`. Trigger: a click on an action, or on an item of More. Moves: nothing. The form shows at once under the row. 0 ms. estimated. The focus goes to the first field of the form.
 - `phone-actions` to `phone-more-open`. Trigger: a tap on More. Moves: the dim layer and the sheet fade in with the kit motion `open`. 120 ms. estimated, the designer's choice. The capture shows no such move.
 - `action-started` to `actions`. Trigger: a click on Cancel. Moves: nothing. The form goes at once. 0 ms. estimated. The focus goes to the action that opened the form, or to More when that action sits in More.
 - `phone-more-open` to `phone-actions`. Trigger: a tap on Close, a tap on the dim layer, or Escape. Moves: nothing. The sheet goes at once. 0 ms. estimated.
 - `phone-actions` to `phone-action-started`. Trigger: a tap on an action. Moves: the new screen comes in from the right edge with the kit motion `move-in`. 500 ms. estimated, the designer's choice.
 - `phone-more-open` to `phone-page-started`. Trigger: a tap on a row of the sheet. Moves: the new screen comes in with the kit motion `move-in`. 500 ms. estimated, the designer's choice.
-- `phone-action-started` and `phone-page-started` to `phone-actions`. Trigger: a tap on Back. Moves: nothing. The page shows at once. 0 ms. estimated. The focus goes back to the control that started the job.
+- `phone-action-started` and `phone-page-started` to `phone-actions`. Trigger: a tap on Back. Moves: nothing. The page shows at once, with the sheet closed. 0 ms. estimated. The focus goes back to the action that started the job, or to More when the job came from the sheet.
 
 ## Hard cases
 
@@ -49,7 +51,7 @@ Related: `analytics/summary-card` holds one direct action for one part of the pr
 - Number of slots: a phone row has at most 4 slots. With 4 jobs or fewer, each job has a slot, and the row shows no More. With more jobs, the 4th slot is More, and the row holds 3 jobs.
 - A slot has its name below its icon, because 4 slots in one row have no room for a name beside the icon. A name is one or two short words. A longer name goes to 2 lines and the icons stay on one line. Do not cut a name with 3 dots.
 - Small phone: at 320 px, the 4 slots keep one row. Each slot is at least 44 px wide and 44 px high. The round icon is 56 px.
-- Frame size: each phone state fills its frame in width and in height, at 320, 390, 430 and 780 px. The screen never stays a small column at the top of a larger frame. The button of a form sits at the foot of the screen, at any height.
+- Frame size: each phone state fills its frame in width and in height, at 320, 390, 430 and 780 px. The screen never stays a small column at the top of a larger frame. The button of a form sits at the foot of the screen, at any height. The screen takes its size from the edges of the frame, not from a viewport unit such as `100dvh`. When a viewer zooms the page, a viewport unit gives a length that is not the height of the frame. The wider side space from 600 px comes from the width of the screen, not from the width of the viewport.
 - Text size: the smallest text is 14 px. The names of the jobs are 14 px, the records are 16 px, and the title of the bar is 18 px.
 - What More holds: the jobs that a person starts less often, in the same order as on the desktop. The main jobs never go into More.
 - More as a sheet: a phone shows the other jobs as a sheet from the lower edge, not as a small menu. Each row has one line of help and a target of at least 44 px. Close, Escape and a tap on the dim layer close it, and the focus goes back to More.
