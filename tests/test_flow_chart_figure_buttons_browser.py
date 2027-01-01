@@ -24,7 +24,8 @@ DEVICES = ["Galaxy Z Fold 7", "Galaxy Z Fold 7 Cover", "Galaxy Z Flip 7", "Galax
 DUO = [(f"iPhone Duo {w}x{h}", {"viewport": {"width": w, "height": h}, "device_scale_factor": 3, "is_mobile": True, "has_touch": True}) for w, h in ((466, 678), (890, 626))]
 SHIFTS = """
 window.__shift = 0;
-new PerformanceObserver(list => { for (const entry of list.getEntries()) if (!entry.hadRecentInput) window.__shift += entry.value; })
+window.__ready = 0;
+new PerformanceObserver(list => { for (const entry of list.getEntries()) if (!entry.hadRecentInput && entry.startTime > window.__ready) window.__shift += entry.value; })
   .observe({type: 'layout-shift', buffered: true});
 """
 
@@ -72,7 +73,8 @@ class FlowChartFigureButtonsBrowserTest(unittest.TestCase):
         wait_for_geist(page)
         section = page.locator(f'section[data-state="{state}"]')
         expect(section).to_be_visible()
-        page.evaluate("window.__shift = 0")
+        # Why: under load, the observer can report a shift of the page load after this point. The start time of the entry tells the two apart.
+        page.evaluate("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => { window.__ready = performance.now(); window.__shift = 0; done(); })))")
         self.assert_steady(page)
         return page, section
 
