@@ -2,6 +2,7 @@
 <!--
   Best for: a product that reads each list from a server, where a read is fast most times and slow some times. The place of the content shows quiet rows while the read runs, and it says so when the read is slow or fails. A button that works shows it in the button, and work with a known total shows a bar.
   Row opens: no rows.
+  On a phone, the quiet blocks have the shapes of the page that loads: one tall block, 3 blocks side by side and 3 rows. A failed read shows a centred message with the button "Retry".
   Related: data/empty-state fills the same place when the read gives no records. notices/toast gives the result of an action. notices/inline-notice gives a fact that stays on the page.
   Transition values, from transitions.json: a light band moves along each quiet line and each end block (loading_shimmer 1500 ms, ease-in-out, with no end). measured. The 3 dots of a button that works, and of a row of work, go up and down in turn (loading_dot 1000 ms, ease-in-out, with no end, 150 ms from one dot to the next). estimated. The quiet rows show after 1000 ms with no answer (loading_wait 1000 ms). estimated. The content, the slow notice, the failed sentence and each step of the bar show at once, 0 ms.
   New parts, for a later kit issue: loading_line and loading_end are the quiet rows. loading_dots is the mark of 3 dots.
@@ -30,6 +31,16 @@
   [data-sketch] .loading_dots { display: inline-flex; flex: none; align-items: center; gap: 3px; height: 16px; vertical-align: middle; }
   [data-sketch] .loading_dots > span { width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
   [data-sketch] .loading_work .loading_dots { margin-right: 8px; }
+  /* The phone form: quiet blocks in the shapes of the page that loads, and a message with one button when the read fails. */
+  [data-sketch] .loading_phone { width: min(390px, 100%); margin: 0 auto; padding: 24px 16px; box-sizing: border-box; }
+  [data-sketch] .loading_phone p { margin: 0; }
+  [data-sketch] .loading_stack { display: grid; gap: 12px; }
+  [data-sketch] .loading_words { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--sketch-muted); }
+  [data-sketch] .loading_block { display: block; height: 64px; }
+  [data-sketch] .loading_block.tall { height: 176px; }
+  [data-sketch] .loading_trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  [data-sketch] .loading_trio .loading_block { height: 76px; }
+  [data-sketch] .loading_centre { display: grid; justify-items: center; align-content: center; gap: 12px; min-height: 280px; text-align: center; }
   /* Work with a known total: the words name the work and the units, and the bar shows the part that is done. */
   [data-sketch] .sketch-list > li.loading_work { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 14px 8px; }
     /* Each value below comes from transitions.json. */
@@ -52,6 +63,9 @@
 <section data-state="failed" data-template="page"></section>
 <section data-state="button-working" data-template="page"></section>
 <section data-state="progress" data-template="page"></section>
+<!-- The phone form. Each state below draws only the place of the content, with no page around it. -->
+<section data-state="phone-loading" data-template="phone"></section>
+<section data-state="phone-failed" data-template="phone"></section>
 
 <template id="page">
   <main class="sketch-main sketch-stack loading_page">
@@ -78,6 +92,24 @@
     </ul></div>
     <p class="sketch-error loading_failed" role="alert" data-only="failed">The exports could not be read, so this list is not current.<button type="button" class="sketch-button secondary" data-go="loading">Retry</button></p>
   </main>
+</template>
+
+<template id="phone">
+  <div class="loading_phone">
+    <div class="loading_stack" role="status" aria-busy="true" data-only="phone-loading">
+      <p class="loading_words"><span class="loading_dots" aria-hidden="true"><span></span><span></span><span></span></span>Loading account</p>
+      <span class="loading_line loading_block tall" aria-hidden="true"></span>
+      <span class="loading_trio" aria-hidden="true"><span class="loading_line loading_block"></span><span class="loading_line loading_block"></span><span class="loading_line loading_block"></span></span>
+      <span class="loading_line loading_block" aria-hidden="true"></span>
+      <span class="loading_line loading_block" aria-hidden="true"></span>
+      <span class="loading_line loading_block" aria-hidden="true"></span>
+    </div>
+    <div class="loading_centre" role="alert" data-only="phone-failed">
+      <b>The account could not load</b>
+      <p class="sketch-muted">Check the connection and try again.</p>
+      <button type="button" class="sketch-button" data-go="phone-loading">Retry</button>
+    </div>
+  </div>
 </template>
 
 <script src="../../../assets/sketch.js"></script>
