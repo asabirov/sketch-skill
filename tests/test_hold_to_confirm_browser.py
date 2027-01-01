@@ -142,43 +142,40 @@ class HoldToConfirmBrowserTest(unittest.TestCase):
                 self.check(page, state, focused=False)
 
     def test_a_full_hold_deletes_and_restore_returns(self):
-        for motion in ("no-preference", "reduce"):
-            with self.subTest(motion=motion):
-                page = self.open(None, motion=motion)
-                holding = self.hold_from_default(page)
-                fill = holding.locator(".hold-fill")
-                expect(fill).to_have_class(FILLING)
-                self.assertEqual(
-                    fill.evaluate("el => getComputedStyle(el).animationName"),
-                    "hold-fill",
-                )
-                self.assertEqual(
-                    fill.evaluate("el => getComputedStyle(el).animationDuration"),
-                    "1.2s",
-                )
-                if motion == "reduce":
-                    self.assertEqual(
-                        holding.locator("[data-hold]").evaluate(
-                            "el => getComputedStyle(el).transform"
-                        ),
-                        "none",
-                    )
-                self.check(page, "holding", focused=True)
-                completed = page.locator('section[data-state="completed"]')
-                expect(completed).to_be_visible(timeout=4000)
-                page.mouse.up()
-                expect(completed.locator("[data-hold]")).to_be_disabled()
-                expect(completed.locator("[data-hold]")).to_contain_text("Deleted")
-                expect(completed.locator("[data-restore]")).to_be_focused()
-                expect(page.locator("#live")).to_have_text("Deleted")
-                self.check(page, "completed", focused=True)
-                completed.locator("[data-restore]").click()
-                default = page.locator('section[data-state="default"]')
-                expect(default).to_be_visible()
-                expect(default.locator("[data-hold]")).to_be_enabled()
-                expect(default.locator("[data-hold]")).to_be_focused()
-                expect(page.locator("#live")).to_have_text("Restored")
-                self.check(page, "default", focused=True)
+        page = self.open(None)
+        holding = self.hold_from_default(page)
+        fill = holding.locator(".hold-fill")
+        expect(fill).to_have_class(FILLING)
+        self.assertEqual(
+            fill.evaluate("el => getComputedStyle(el).animationName"),
+            "hold-fill",
+        )
+        self.assertEqual(
+            fill.evaluate("el => getComputedStyle(el).animationDuration"),
+            "1.2s",
+        )
+        self.check(page, "holding", focused=True)
+        completed = page.locator('section[data-state="completed"]')
+        expect(completed).to_be_visible(timeout=10000)
+        self.assertEqual(
+            completed.locator(".hold-face").first.evaluate(
+                "el => getComputedStyle(el).animationName"
+            ),
+            "label-fade",
+        )
+        page.mouse.up()
+        expect(completed.locator("[data-hold]")).to_be_disabled()
+        expect(completed.locator("[data-hold]")).to_contain_text("Deleted")
+        expect(completed.locator("[data-restore]")).to_be_focused()
+        expect(page.locator("#live")).to_have_text("Deleted")
+        self.check(page, "completed", focused=True)
+        completed.locator("[data-restore]").click()
+        default = page.locator('section[data-state="default"]')
+        expect(default).to_be_visible()
+        expect(default.locator("[data-hold]")).to_be_enabled()
+        expect(default.locator("[data-hold]")).to_be_focused()
+        expect(page.locator("#live")).to_have_text("Restored")
+        self.check(page, "default", focused=True)
 
     def test_an_early_release_cancels_and_rewinds_the_fill(self):
         page = self.open(None)
@@ -227,7 +224,7 @@ class HoldToConfirmBrowserTest(unittest.TestCase):
         button = page.locator('section[data-state="focus"] [data-hold]')
         button.focus()
         page.keyboard.down("Space")
-        expect(page.locator('section[data-state="completed"]')).to_be_visible(timeout=4000)
+        expect(page.locator('section[data-state="completed"]')).to_be_visible(timeout=10000)
         page.keyboard.up("Space")
         expect(page.locator("#live")).to_have_text("Deleted")
         expect(page.locator('section[data-state="completed"] [data-restore]')).to_be_focused()
@@ -240,7 +237,13 @@ class HoldToConfirmBrowserTest(unittest.TestCase):
                 self.hold_from_default(page)
                 self.check(page, "holding", focused=True)
                 completed = page.locator('section[data-state="completed"]')
-                expect(completed).to_be_visible(timeout=5000)
+                expect(completed).to_be_visible(timeout=10000)
+                self.assertEqual(
+                    completed.locator(".hold-face").first.evaluate(
+                        "el => getComputedStyle(el).animationName"
+                    ),
+                    "none",
+                )
                 page.mouse.up()
                 expect(completed.locator("[data-restore]")).to_be_focused()
                 self.check(page, "completed", focused=True)

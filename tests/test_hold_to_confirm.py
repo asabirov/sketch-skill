@@ -58,12 +58,12 @@ class HoldToConfirmTests(unittest.TestCase):
             "animation: label-morph 320ms var(--sketch-motion-spring-easing) both;",
             self.html,
         )
-        self.assertIn("animation: label-fade 150ms ease-out both;", self.html)
         self.assertIn(
-            "transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1);",
+            "@media (prefers-reduced-motion: no-preference) {\n"
+            "    [data-sketch] .hold.fresh :is(.hold-face, .hold-words) { animation: label-fade 150ms ease-out both; }\n"
+            "    [data-sketch] .hold-button { transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1); }\n",
             self.html,
         )
-        self.assertIn("@media (prefers-reduced-motion: no-preference)", self.html)
         self.assertIn(
             ".hold:not(.calm) .hold-button.pressed { transform: scale(0.97); }",
             self.html,
