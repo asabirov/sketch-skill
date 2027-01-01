@@ -1,7 +1,7 @@
 # Pattern library
 
 
-The library has 175 patterns in 16 categories. A pattern is a part of a page. A whole page is a template, in [templates.md](templates.md). A whole recorded prototype is in [prototypes.md](prototypes.md). A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation. The `Patterns:` line of `pattern.md` names the patterns that the sketch uses, or says `none`. The `Platforms:` line of `pattern.md` names the platforms that the pattern fits: `mobile app`, `desktop app`, `web` or `all`.
+The library has 176 patterns in 16 categories. A pattern is a part of a page. A whole page is a template, in [templates.md](templates.md). A whole recorded prototype is in [prototypes.md](prototypes.md). A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation. The `Patterns:` line of `pattern.md` names the patterns that the sketch uses, or says `none`. The `Platforms:` line of `pattern.md` names the platforms that the pattern fits: `mobile app`, `desktop app`, `web` or `all`.
 
 
 Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits the screen. A pattern value is a proposal to the designer, not a design-system token.
@@ -112,6 +112,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`docs/api-code-examples`](../patterns/docs/api-code-examples/) | a developer copies a request for one API operation in the language of the developer, and sees an example of the response. | web |
 | [`docs/api-endpoint-reference`](../patterns/docs/api-endpoint-reference/) | a developer reads what one API operation needs and what it returns, before the developer writes the call. | web |
 | [`docs/api-navigation`](../patterns/docs/api-navigation/) | a developer finds one endpoint in an API reference with 100 endpoints or more, by group or by name. | web |
+| [`docs/code-block`](../patterns/docs/code-block/) | a reader of docs or of a review sees the code of one file, sees which lines changed, and copies or downloads the file. | web |
 | [`docs/docs-header`](../patterns/docs/docs-header/) | a developer reads the docs of an API and moves between the kinds of docs and between the versions of the API. | web |
 | [`docs/help-center-home`](../patterns/docs/help-center-home/) | a customer looks for the help article of one task, by search or by the section of the product. | web |
 

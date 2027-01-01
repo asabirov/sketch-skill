@@ -71,7 +71,7 @@ Each root holds `{category}/` folders, and each category holds one folder for ea
 
 ## Pattern library
 
-The library has 175 patterns in 16 categories. Each pattern holds a record, its transitions and a sketch. See each pattern and its "Best for" line in [`docs/library.md`](docs/library.md).
+The library has 176 patterns in 16 categories. Each pattern holds a record, its transitions and a sketch. See each pattern and its "Best for" line in [`docs/library.md`](docs/library.md).
 
 | Category | Patterns | Holds |
 | --- | ---: | --- |
@@ -80,7 +80,7 @@ The library has 175 patterns in 16 categories. Each pattern holds a record, its 
 | Analytics | 20 | Reports, dashboards, totals, charts and a streak counter |
 | Communication | 12 | Chats, an assistant, a thread panel, replies, reactions and a post editor |
 | Data | 33 | Lists, catalogs, tables, panes, forms, file uploads, an image upload modal, loading states, a pull-to-refresh, row swipe actions and their parts |
-| Docs | 5 | Help centre and API references |
+| Docs | 6 | Help centre and API references |
 | Layouts | 4 | App frame, focus page, split panel and work panel |
 | Marketing | 22 | Public pages, previews and price tables |
 | Media | 1 | A video player with its controls, captions and small player |
