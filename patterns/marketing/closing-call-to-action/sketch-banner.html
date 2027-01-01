@@ -1,0 +1,72 @@
+<!doctype html>
+<!--
+  Best for: a visitor at the end of a public product page starts with the product or talks to a person.
+  Row opens: no rows. The section holds actions, and it holds no records.
+  Related: marketing/scene-hero has the same main action at the start of the page. navigation/site-directory-footer follows this section.
+  The variation banner: one thin band at the top of a page. A bold title and one quiet line are at the left. The main button with an arrow and a close button are at the right.
+  Below 520 px of its own width, the text takes the full width, and the buttons go below it.
+  Transition values, from transitions.json: the band fades out after a click on the close button (opacity 150 ms, ease). estimated.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Closing call to action</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  [data-sketch] [data-state] { padding: 0 16px 32px; }
+  [data-sketch] .cta_wrap { width: min(760px, 100%); margin: 24px auto 0; container-type: inline-size; }
+  [data-sketch] .cta_wrap[data-narrow] { width: min(360px, 100%); }
+  [data-sketch] .cta_actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  [data-sketch] .cta_actions .sketch-button { max-width: 100%; white-space: normal; text-align: center; }
+  [data-sketch] .cta_banner { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 12px 16px; box-sizing: border-box; }
+  [data-sketch] .cta_banner_text { display: grid; flex: 1 1 260px; gap: 2px; min-width: 0; }
+  [data-sketch] .cta_banner_text b { font-size: 15px; }
+  [data-sketch] .cta_banner_text span { font-size: 14px; color: var(--sketch-muted); }
+  [data-sketch] .cta_banner .cta_actions { flex: none; margin-left: auto; }
+  [data-sketch] .cta_page { min-height: 200px; margin-top: 16px; }
+  [data-sketch] .cta_banner[data-leaving] { opacity: 0; }
+  /* The value below comes from transitions.json. */
+  @media (prefers-reduced-motion: no-preference) { [data-sketch] .cta_banner { transition: opacity 150ms ease; } }
+  /* The states hover, focus and pressed draw the main button as it is under the pointer, with the focus and under a press. */
+  [data-sketch] [data-show="hover"] .cta_main { background: var(--sketch-fill-hover); }
+  [data-sketch] [data-show="focus"] .cta_main { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
+  [data-sketch] [data-show="pressed"] .cta_main { background: var(--sketch-fill-hover); transform: translateY(1px); }
+  @container (max-width: 520px) {
+    [data-sketch] .cta_banner_text { flex-basis: 100%; }
+    [data-sketch] .cta_banner .cta_actions { margin-left: 0; }
+  }
+</style>
+<body data-sketch>
+<!-- The page script draws the section of each state. -->
+<section data-state="banner-default"></section>
+<section data-state="banner-long-text"></section>
+<section data-state="banner-narrow"></section>
+<section data-state="banner-hover" data-show="hover"></section>
+<section data-state="banner-focus" data-show="focus"></section>
+<section data-state="banner-pressed" data-show="pressed"></section>
+<section data-state="banner-dismissed"></section>
+
+<script>
+  const action = (words, kind) => `<button type="button" class="sketch-button${kind === 'main' ? ' cta_main' : ' secondary'}" data-sketch-toast="${words} (sample)">${words}${kind === 'main' ? '<i data-icon="arrow-right"></i>' : ''}</button>`;
+  document.querySelectorAll('[data-state]').forEach(section => {
+    const state = section.dataset.state.replace('banner-', ''), long = state === 'long-text';
+    const band = state === 'dismissed' ? '' : `<section class="cta_banner sketch-panel sketch-frame" aria-label="Announcement">
+      <div class="cta_banner_text"><b>${long ? 'Workflows are here and they now connect every team that hands work to another' : 'Workflows are here'}</b><span>${long ? 'Automate handoffs between teams with no code, and keep a full record of each step.' : 'Automate handoffs between teams with no code.'}</span></div>
+      <div class="cta_actions">${action(long ? 'See how workflows work for every team' : 'See how it works', 'main')}</div>
+      <button type="button" class="sketch-icon-button" aria-label="Dismiss" data-dismiss><i data-icon="close"></i></button>
+    </section>`;
+    section.innerHTML = `<div class="cta_wrap"${state === 'narrow' ? ' data-narrow' : ''}>${band}<div class="sketch-placeholder cta_page">Page</div></div>`;
+  });
+
+  // The close button takes the band away. The page below it moves up.
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-dismiss]');
+    if (!button) return;
+    const band = button.closest('.cta_banner'), gone = () => { location.hash = 'banner-dismissed'; band.removeAttribute('data-leaving'); };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { gone(); return; }
+    band.addEventListener('transitionend', gone, { once: true });
+    band.setAttribute('data-leaving', '');
+  });
+</script>
+<script src="../../../assets/sketch.js"></script>
