@@ -60,7 +60,7 @@ class HoldToConfirmTests(unittest.TestCase):
         )
         self.assertIn(
             "@media (prefers-reduced-motion: no-preference) {\n"
-            "    [data-sketch] .hold.fresh :is(.hold-face, .hold-words) { animation: label-fade 150ms ease-out both; }\n"
+            "    [data-sketch] .hold.fresh:not(.calm) :is(.hold-face, .hold-words) { animation: label-fade 150ms ease-out both; }\n"
             "    [data-sketch] .hold-button { transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1); }\n",
             self.html,
         )

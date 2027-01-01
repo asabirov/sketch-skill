@@ -230,6 +230,33 @@ class HoldToConfirmBrowserTest(unittest.TestCase):
         expect(page.locator('section[data-state="completed"] [data-restore]')).to_be_focused()
         self.check(page, "completed", focused=True)
 
+    def test_a_hold_from_the_reduced_motion_state_shows_the_result_at_once(self):
+        page = self.open("reduced-motion")
+        page.evaluate(
+            """() => {
+              window.labelFades = [];
+              document.addEventListener('animationstart', event => {
+                if (event.animationName === 'label-fade') window.labelFades.push(event.target.className);
+              });
+            }"""
+        )
+        button = page.locator('section[data-state="reduced-motion"] [data-hold]')
+        box = button.bounding_box()
+        page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+        page.mouse.down()
+        completed = page.locator('section[data-state="completed"]')
+        expect(completed).to_be_visible(timeout=10000)
+        expect(completed.locator(".hold")).to_have_class(re.compile(r"\bcalm\b"))
+        self.assertEqual(
+            completed.locator(".hold-words").evaluate(
+                "el => getComputedStyle(el).animationName"
+            ),
+            "none",
+        )
+        self.assertEqual(page.evaluate("window.labelFades"), [])
+        page.mouse.up()
+        self.check(page, "completed", focused=True)
+
     def test_the_interaction_works_at_each_screen(self):
         for label, options in screens(self.playwright.devices):
             with self.subTest(screen=label):
