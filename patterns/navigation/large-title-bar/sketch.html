@@ -7,7 +7,8 @@ page. The rows of the page are sample content, and the sketch opens nothing.
 Related: navigation/top-bar is the bar of a signed-in product on each platform, with a search
 field that always shows. navigation/global-search is the search window itself.
 The page starts with a large title in its content. The bar above holds Back and a More button.
-When the title goes under the bar, a small title fades in at the centre of the bar. The bar has
+When the title goes under the bar, a small title fades in at the centre of the bar. A long name
+keeps one line there and ends with 3 dots. The bar has
 no line, and the content fades under it. A pull down at the top of the page shows a circle that
 fills with the pull. After 100 px the circle is dark and shows the search icon, and a release
 opens the search card.
@@ -42,6 +43,8 @@ No value in this file belongs to a design system.
   [data-sketch] .title-bar::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 16px; background: linear-gradient(var(--sketch-page), transparent); pointer-events: none; }
   [data-sketch] .small-title { overflow: hidden; font-weight: 600; text-align: center; text-overflow: ellipsis; white-space: nowrap; opacity: 0; }
   [data-sketch] .phone.under .small-title { opacity: 1; }
+  /* A long name keeps one line in the bar and ends with 3 dots. The 2 icons of the small title keep their place. */
+  [data-sketch] .phone.long .small-name { display: inline-block; max-width: calc(100% - 56px); overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
   [data-sketch] .page { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
   [data-sketch] .page-scroll { position: relative; overflow-x: clip; overflow-y: auto; overscroll-behavior: contain; }
   [data-sketch] .page-scroll:focus-visible { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: -4px; }
@@ -95,7 +98,7 @@ No value in this file belongs to a design system.
 <main class="phone">
   <header class="title-bar">
     <button class="sketch-icon-button quiet" type="button" aria-label="Back" data-sketch-toast="The page before this one opens in the built app (sample)"><i data-icon="chevron-left"></i></button>
-    <p class="small-title" aria-hidden="true"><i data-icon="box"></i>Recipes<i data-icon="chevron-down"></i></p>
+    <p class="small-title" aria-hidden="true"><i data-icon="box"></i><span class="small-name">Recipes</span><i data-icon="chevron-down"></i></p>
     <button class="sketch-icon-button quiet" type="button" aria-label="More" data-sketch-toast="More opens a menu in the built app (sample)"><i data-icon="more"></i></button>
   </header>
   <p class="hidden-words" role="status" id="live"></p>
@@ -112,6 +115,8 @@ No value in this file belongs to a design system.
   <section data-state="large" class="page" data-page aria-label="Recipes, at the top"></section>
 
   <section data-state="collapsed" class="page" data-page aria-label="Recipes, the title is in the bar"></section>
+
+  <section data-state="long-title" class="page" data-page data-title="Recipes for a week of dinners with what is in the house" aria-label="A page with a long name, the title is in the bar"></section>
 
   <section data-state="pull-short" class="page" data-page aria-label="Recipes, a short pull"></section>
 
@@ -171,7 +176,7 @@ No value in this file belongs to a design system.
       <ul class="sketch-list">${recipes.map(([name, time]) => `<li><span class="row-words"><b>${name}</b><small>${time}</small></span></li>`).join('')}</ul>
     </div>
   </div>`;
-  document.querySelectorAll('[data-page]').forEach(section => section.insertAdjacentHTML('afterbegin', page));
+  document.querySelectorAll('[data-page]').forEach(section => section.insertAdjacentHTML('afterbegin', page.replace('<span>Recipes</span>', `<span>${section.dataset.title || 'Recipes'}</span>`)));
   window.sample_recipes = recipes.map(([name]) => name);
 })();
 </script>
@@ -309,7 +314,10 @@ No value in this file belongs to a design system.
     });
     const still = { 'pull-short': 50, 'pull-ready': 110 }[id];
     if (still) place(state, still);
-    if (!moved || !enter || finding.includes(id) || still) scroller.scrollTop = id === 'collapsed' ? 160 : 0;
+    // The state long-title has a long name. Its large title has more lines, so the page scrolls further.
+    phone.classList.toggle('long', id === 'long-title');
+    title.querySelector('.small-name').textContent = state.dataset.title || 'Recipes';
+    if (!moved || !enter || finding.includes(id) || still) scroller.scrollTop = { collapsed: 160, 'long-title': 260 }[id] || 0;
     const query = input.value.trim();
     clear.hidden = !query;
     const list = state.querySelector('[data-results]');

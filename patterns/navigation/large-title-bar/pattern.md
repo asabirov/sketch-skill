@@ -1,6 +1,6 @@
 # Large title bar
 
-Captured: 2026-12-18, from public pictures
+Captured: 2026-12-18, from public pictures. An agent added the state `long-title` on 2026-12-31, from an owner picture.
 Best for: a phone app where each main page shows its name in large letters at the top, the name stays in view while the person scrolls, and the search is one pull away.
 Platforms: mobile app
 Row opens: on the record's own page. A result of the search closes the search and opens its page. The source shows neither. This is the designer's choice, and the sketch opens nothing.
@@ -12,6 +12,7 @@ Related: `navigation/top-bar` is the bar of a signed-in product on each platform
 
 - `large`: the top of the page. A large title with an icon starts the content, at the left. The bar above holds only Back and More. The bar has no line. Opens on: the page.
 - `collapsed`: the page is scrolled, and the large title is under the bar. A small title shows at the centre of the bar. The content fades at the lower edge of the bar. Opens on: a scroll past the large title.
+- `long-title`: the page has a long name, and it is scrolled. The small title in the bar keeps one line and ends with 3 dots. Its icon and its small arrow keep their place, and Back and More keep their 44 px. The source shows no long name, and the owner chose this cut. Opens on: a scroll past the large title of a page with a long name.
 - `pull-short`: the content is 50 px down. A circle with a small arrow shows at the top centre. A ring around the circle is half full. Opens on: a pull down of 20 px or more at the top of the page.
 - `pull-ready`: the content is 110 px down. The circle is dark and shows the search icon. A release here opens the search. Opens on: a pull down of 100 px or more.
 - `search`: a card at the top of the screen, over a dim page. The card holds the search field, a Close button and a "Recent" list of 4 places. The current page has a check at the right. A quiet hint line closes the card under the list. The field takes the focus after the card opens. Opens on: the release of a pull of 100 px or more.
@@ -40,7 +41,7 @@ Related: `navigation/top-bar` is the bar of a signed-in product on each platform
 - Keyboard: a pull has no keyboard form. The search opens by its address. The field takes the focus after the card opens, and the keyboard opens. Enter opens the first result. Escape closes the card, and the page takes the focus. The clear mark is in the tab order, and it empties the field and keeps the focus.
 - Mouse: a mouse does not pull and selects text, and each state opens by its address. A mouse tap on the clear mark empties the field and keeps the focus.
 - Screen reader: the large title is the heading of the page. The small title is a copy for the eye, and a screen reader does not read it. A status line says the number of results, or "No result". The page behind the open card is inert.
-- Long title: the large title wraps to more lines. The small title stays on one line and ends with 3 dots.
+- Long title: the `long-title` state. The large title wraps to more lines. The small title stays on one line and ends with 3 dots.
 - Many results: the card is at most as high as the page, and it scrolls in its own box.
 - Narrow screen: one phone frame. The bar keeps Back and More at 44 px each, and the small title gets the space between them.
 - Wide screen: one phone frame of the same size in the centre. A border draws its sides from 600 px.
