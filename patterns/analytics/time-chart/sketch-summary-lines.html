@@ -1,0 +1,258 @@
+<!doctype html>
+<!--
+  Best for: a monitoring block that shows a few series of one measure over a short range, with the latest value of each series above the chart.
+  Row opens: no rows.
+  Related: analytics/summary-card shows one number with its change. analytics/dashboard-grid holds blocks such as this one.
+  A row of summaries stands above the chart. Each summary is a button with the name of one series and its latest value. A press makes its line stand out, the other lines fade, and the text of the other summaries gets lighter.
+  The chart has one thin line for each series, with no fill below it. The 4 lines differ in the tone of the ink, from full ink for the top line to half ink for the bottom line, and the name of a series stands at the right end of its line, so the chart has no key. Three pale grid lines mark 100, 200 and 300.
+  The chart has one axis line, at zero. The values of the scale stand at the left, and the times stand below the line with the name of the axis.
+  The pointer or an arrow key shows a line at one minute, a small dot on each series, and a hint with the time and each value.
+  A period with no values is 2 pale vertical lines with the words "No values" above them, and no fill. The lines stop at the first line and start again after the second line.
+  The chart draws at the real pixel width of the block, and draws again when the width changes.
+  Transition values, from transitions.json: the other lines and the other summaries fade in 200 ms, ease. The loading block pulses over 1000 ms. The sketch holds a load for 1200 ms.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time chart: summary lines</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  [data-sketch] .sl_screen { container-type: inline-size; container-name: sl; width: 100%; min-width: 0; margin: 0 auto; padding: 24px 16px; }
+  [data-sketch] .sl_screen.narrow { max-width: 390px; padding: 24px 0; }
+  [data-sketch] .sl_screen :is(h1, p, ul) { margin: 0; }
+  [data-sketch] .sl_screen ul { padding: 0; list-style: none; }
+  [data-sketch] .sl_card { display: grid; gap: 16px; max-width: 1120px; width: 100%; min-width: 0; margin: 0 auto; padding: 0 8px; }
+  [data-sketch] .sl_sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  [data-sketch] .sl_sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 0; }
+  [data-sketch] .sl_stat { display: grid; gap: 4px; align-content: start; justify-items: start; min-width: 0; min-height: 44px; margin: 0; padding: 6px 16px; border: 0; border-radius: var(--sketch-wobble); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  [data-sketch] .sl_stat:first-child { padding-left: 8px; }
+  [data-sketch] .sl_stat:hover:not(:disabled), [data-sketch] .sl_stat[aria-pressed="true"] { background: var(--sketch-wash); }
+  [data-sketch] .sl_stat:disabled { cursor: default; }
+  [data-sketch] .sl_stat:focus-visible { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
+  [data-sketch] .sl_sum.pick .sl_stat[aria-pressed="false"] :is(.sl_name, .sl_val, .sl_val small) { color: color-mix(in srgb, var(--sketch-ink) 62%, var(--sketch-page)); }
+  [data-sketch] .sl_name { font-size: 14px; font-weight: 600; }
+  [data-sketch] .sl_val { font-size: 26px; line-height: 1.15; font-weight: 500; font-variant-numeric: tabular-nums; }
+  [data-sketch] .sl_val small { font-size: 14px; font-weight: 400; color: var(--sketch-muted); }
+  [data-sketch] .sl_wrap { position: relative; min-width: 0; }
+  /* The svg has a fixed width until the next draw. The plot does not take its width from the svg, so it gets narrower with the window, and the observer draws again. */
+  [data-sketch] .sl_plot { display: block; contain: inline-size; cursor: crosshair; touch-action: pan-y; }
+  [data-sketch] .sl_plot:focus-visible { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 2px; }
+  [data-sketch] .sl_plot svg { display: block; overflow: visible; }
+  [data-sketch] .sl_plot text { fill: var(--sketch-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+  [data-sketch] .sl_plot .line { fill: none; stroke: var(--sketch-ink); stroke-opacity: var(--tone, 1); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  [data-sketch] .sl_plot g.series.on .line { stroke-opacity: 1; stroke-width: 2.25; }
+  [data-sketch] .sl_plot .grid { stroke: var(--sketch-wash); stroke-width: 1; }
+  [data-sketch] .sl_plot .zero { stroke: var(--sketch-muted); stroke-width: 1; }
+  [data-sketch] .sl_plot .guide { stroke: var(--sketch-muted); stroke-width: 1; }
+  [data-sketch] .sl_plot .dot { fill: var(--sketch-ink); stroke: var(--sketch-page); stroke-width: 1.5; }
+  [data-sketch] .sl_plot .end { fill: var(--sketch-ink); font-size: 12px; font-weight: 600; }
+  [data-sketch] .sl_plot .gap_edge { stroke: color-mix(in srgb, var(--sketch-ink) 25%, transparent); stroke-width: 1; }
+  [data-sketch] .sl_plot .gap_text { fill: var(--sketch-muted); font-size: 12px; }
+  [data-sketch] .sl_plot .axis_title { fill: var(--sketch-ink); font-size: 12px; }
+  [data-sketch] .sl_plot.pick g.series:not(.on) .line { opacity: .18; }
+  [data-sketch] .sl_plot.pick g.series:not(.on) .end { fill: color-mix(in srgb, var(--sketch-ink) 62%, var(--sketch-page)); }
+  [data-sketch] .sl_tip { position: absolute; z-index: 2; display: grid; gap: 6px; min-width: 150px; max-width: min(260px, 70%); padding: 10px 12px; border-radius: 6px; background: var(--sketch-ink); color: var(--sketch-page); font-size: 13px; pointer-events: none; }
+  [data-sketch] .sl_tip[hidden] { display: none; }
+  [data-sketch] .sl_tip b { font-weight: 600; }
+  [data-sketch] .sl_tip ul { display: grid; gap: 4px; }
+  [data-sketch] .sl_tip li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  [data-sketch] .sl_tip li.on { font-weight: 700; }
+  [data-sketch] .sl_tip li > span:last-child { font-variant-numeric: tabular-nums; }
+  [data-sketch] .sl_panel { display: grid; place-content: center; justify-items: start; gap: 12px; min-height: 270px; padding: 24px; border-radius: 12px; background: color-mix(in srgb, var(--sketch-ink) 5%, var(--sketch-page)); }
+  [data-sketch] .sl_panel b { font-size: 16px; }
+  [data-sketch] .sl_wait { display: grid; gap: 10px; align-content: end; min-height: 270px; padding-bottom: 28px; }
+  [data-sketch] .sl_wait:focus { outline: none; }
+  [data-sketch] .sl_wait p { font-size: 13px; color: var(--sketch-muted); }
+  [data-sketch] .sl_screen.show_focus .sl_stat:first-child { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] :is(.sl_name, .sl_val, .sl_val small) { transition: color 200ms ease; }
+    [data-sketch] .sl_plot .line { transition: opacity 200ms ease; }
+    [data-sketch] .sl_plot .end { transition: fill 200ms ease; }
+  }
+  @container sl (max-width: 640px) {
+    [data-sketch] .sl_card { gap: 12px; padding: 0 4px; }
+    [data-sketch] .sl_val { font-size: 22px; }
+  }
+  @container sl (max-width: 520px) {
+    [data-sketch] .sl_sum { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    [data-sketch] .sl_stat:nth-child(odd) { padding-left: 8px; }
+    [data-sketch] .sl_panel, [data-sketch] .sl_wait { min-height: 230px; }
+  }
+</style>
+<body data-sketch>
+<section data-state="summary-lines"></section>
+<section data-state="summary-lines-tooltip" data-pin="7"></section>
+<section data-state="summary-lines-series-selected" data-pick="p95"></section>
+<section data-state="summary-lines-empty" data-mode="empty"></section>
+<section data-state="summary-lines-error" data-mode="error" data-pick="p95"></section>
+<section data-state="summary-lines-loading" data-mode="loading"></section>
+<section data-state="summary-lines-narrow" data-narrow></section>
+<section data-state="summary-lines-focus" data-focus></section>
+<section data-state="summary-lines-missing-period" data-gap></section>
+
+<script>
+  const series = [
+    {id: 'p99', name: 'P99', v: [190, 197, 182, 193, 205, 192, 181, 198, 210, 194, 203, 218, 232, 278, 306, 288, 248, 217, 200, 192, 186, 197, 208, 192, 184, 196, 209, 197, 204]},
+    {id: 'p95', name: 'P95', v: [92, 95, 89, 93, 100, 92, 88, 96, 100, 93, 97, 104, 112, 128, 142, 134, 116, 102, 96, 92, 90, 96, 100, 93, 90, 95, 100, 96, 98]},
+    {id: 'p75', name: 'P75', v: [45, 46, 44, 46, 45, 44, 43, 46, 47, 45, 46, 48, 50, 55, 61, 58, 53, 49, 46, 45, 44, 46, 47, 45, 44, 46, 47, 45, 46]},
+    {id: 'p50', name: 'P50', v: [21, 22, 20, 21, 22, 20, 20, 21, 22, 21, 21, 22, 23, 24, 25, 24, 23, 22, 21, 20, 20, 21, 22, 21, 20, 21, 22, 21, 21]}
+  ];
+  const tone = {p99: 1, p95: .78, p75: .62, p50: .5};
+  const count = 29, missing = [10, 11], top_value = 350, load_ms = 1200;
+  const time = i => `13:${String(6 + i).padStart(2, '0')}`;
+
+  function fill(section) {
+    const ds = section.dataset, id = ds.state;
+    const s = {mode: ds.mode || 'data', pick: ds.pick || null, pin: 'pin' in ds ? Number(ds.pin) : null, gap: 'gap' in ds};
+    const screen_class = `sl_screen${'narrow' in ds ? ' narrow' : ''}${'focus' in ds ? ' show_focus' : ''}`;
+    section.innerHTML = `<main class="sketch-main ${screen_class}"><div class="sl_card" role="region" aria-labelledby="sl_title_${id}" data-card></div></main>`;
+    const card = section.querySelector('[data-card]');
+    const q = sel => section.querySelector(sel);
+    let geo = null, watch = null;
+    const values = i => series.map(one => s.gap && missing.includes(i) ? null : one.v[i]);
+
+    function summary_html() {
+      const blank = s.mode === 'empty' || s.mode === 'error', wait = s.mode === 'loading';
+      return `<div class="sl_sum${s.pick ? ' pick' : ''}" role="group" aria-label="Series. A press makes one line stand out." data-sum>${series.map(one => {
+        const value = blank ? '\u2013' : wait ? '<span class="sketch-skeleton" style="width:56px;height:24px"></span>' : `${one.v[count - 1]} <small>ms</small>`;
+        return `<button type="button" class="sl_stat" data-series="${one.id}" aria-pressed="${s.pick === one.id}"${blank || wait ? ' disabled' : ''}><span class="sl_name">${one.name}</span><span class="sl_val">${value}</span></button>`;
+      }).join('')}</div>`;
+    }
+    function table_html() {
+      // Why: a table of 5 columns is wider than its 1 px box, so a clipped box holds it and the page does not scroll sideways.
+      return `<div class="sl_sr"><table class="sketch-chart-data"><caption>Response time in milliseconds, each minute from 13:06 to 13:34 UTC</caption><thead><tr><th scope="col">Time</th>${series.map(one => `<th scope="col">${one.name}</th>`).join('')}</tr></thead><tbody>${Array.from({length: count}, (_, i) => `<tr><th scope="row">${time(i)}</th>${values(i).map(v => `<td>${v === null ? 'no value' : v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    }
+    function body_html() {
+      if (s.mode === 'empty') return '<div class="sl_panel"><b>No response times from 13:06 to 13:34</b><p>The service sent no values in this period.</p><button type="button" class="sketch-button" data-reset>Reset period</button></div>';
+      if (s.mode === 'error') return `<div class="sl_panel" role="alert"><b>Response times could not load</b><p>Your selection${s.pick ? ' of ' + series.find(one => one.id === s.pick).name : ''} is kept.</p><button type="button" class="sketch-button" data-retry>Try again</button></div>`;
+      if (s.mode === 'loading') return '<div class="sl_wait" role="status" tabindex="-1" data-wait><div class="sketch-pulse"><span class="sketch-skeleton wide" style="height:12px"></span></div><div class="sketch-pulse"><span class="sketch-skeleton wide" style="height:12px;width:80%"></span></div><div class="sketch-pulse"><span class="sketch-skeleton wide" style="height:12px;width:60%"></span></div><p>Loading response times</p></div>';
+      return `<div class="sl_wrap"><div class="sl_plot${s.pick ? ' pick' : ''}" tabindex="0" role="group" aria-label="Response time lines. The left and right arrow keys read each minute." data-plot></div><div class="sl_tip" data-tip hidden aria-hidden="true"></div><p class="sl_sr" data-live aria-live="polite"></p>${table_html()}</div>`;
+    }
+
+    function draw_plot() {
+      const plot = q('[data-plot]');
+      if (!plot) return;
+      const w = Math.max(240, Math.floor(plot.clientWidth)), h = w < 520 ? 230 : 270;
+      const m = {l: 36, r: 40, t: s.gap ? 28 : 10, b: 46};
+      const x = i => m.l + (w - m.l - m.r) * i / (count - 1);
+      const y = v => m.t + (h - m.t - m.b) * (1 - v / top_value);
+      const per = (w - m.l - m.r) / (count - 1);
+      const step = [2, 4, 6, 8].find(k => per * k >= 34) || 8;
+      let svg = '';
+      [0, 100, 200, 300].forEach(tick => { svg += `<text x="${m.l - 8}" y="${y(tick) + 4}" text-anchor="end">${tick}</text>`; });
+      [100, 200, 300].forEach(tick => { svg += `<line class="grid" x1="${m.l}" x2="${w - m.r}" y1="${y(tick)}" y2="${y(tick)}"/>`; });
+      svg += `<line class="zero" x1="${m.l}" x2="${w - m.r}" y1="${y(0)}" y2="${y(0)}"/>`;
+      for (let i = 0; i < count; i += step) svg += `<text x="${x(i)}" y="${h - 24}" text-anchor="middle">${time(i)}</text>`;
+      svg += `<text class="axis_title" x="${(m.l + w - m.r) / 2}" y="${h - 4}" text-anchor="middle">Time (UTC)</text>`;
+      if (s.gap) svg += [x(missing[0]) - per / 2, x(missing[missing.length - 1]) + per / 2].map(edge => `<line class="gap_edge" x1="${edge}" x2="${edge}" y1="${m.t - 8}" y2="${y(0)}"/>`).join('');
+      // Why: the names at the line ends keep 18 px between them, so 2 close lines leave clear space between their names.
+      const ends = series.map(one => ({one, y: y(one.v[count - 1])})).sort((a, b) => a.y - b.y);
+      for (let turn = 0; turn < 3; turn++) for (let i = 1; i < ends.length; i++) {
+        const short = 18 - (ends[i].y - ends[i - 1].y);
+        if (short > 0) { ends[i - 1].y -= short / 2; ends[i].y += short / 2; }
+      }
+      const end_y = Object.fromEntries(ends.map(end => [end.one.id, end.y]));
+      svg += series.map(one => {
+        const parts = [];
+        let part = [];
+        one.v.forEach((v, i) => {
+          if (s.gap && missing.includes(i)) { if (part.length) parts.push(part); part = []; } else part.push([x(i), y(v)]);
+        });
+        if (part.length) parts.push(part);
+        const points = list => list.map(point => point.join(',')).join(' ');
+        return `<g class="series${s.pick === one.id ? ' on' : ''}" data-line="${one.id}" style="--tone:${tone[one.id]}">${parts.map(list => `<polyline class="line" points="${points(list)}"/>`).join('')}<text class="end" x="${w - m.r + 8}" y="${end_y[one.id] + 4}">${one.name}</text></g>`;
+      }).join('');
+      if (s.gap) svg += `<text class="gap_text" x="${x(missing[0]) + per * (missing.length - 1) / 2}" y="${m.t - 14}" text-anchor="middle">No values</text>`;
+      plot.innerHTML = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="presentation">${svg}<g data-hover></g></svg>`;
+      geo = {m, w, h, x, y, per};
+      if (s.pin !== null) show_minute(s.pin);
+    }
+    function show_minute(i) {
+      const plot = q('[data-plot]'), tip = q('[data-tip]'), {m, w, h, x, y} = geo;
+      i = Math.max(0, Math.min(count - 1, i));
+      if (s.gap && missing.includes(i)) {
+        tip.hidden = true;
+        plot.querySelector('[data-hover]').innerHTML = '';
+        q('[data-live]').textContent = `${time(i)}: no values`;
+        s.pin = i;
+        return;
+      }
+      s.pin = i;
+      const now = values(i);
+      plot.querySelector('[data-hover]').innerHTML = `<line class="guide" x1="${x(i)}" x2="${x(i)}" y1="${m.t}" y2="${y(0)}"/>` + series.map((one, k) => s.pick && s.pick !== one.id ? '' : `<circle class="dot" cx="${x(i)}" cy="${y(now[k])}" r="4"/>`).join('');
+      tip.innerHTML = `<b>Today ${time(i)}</b><ul>${series.slice().reverse().map(one => `<li class="${s.pick === one.id ? 'on' : ''}"><span>${one.name}</span><span>${now[series.indexOf(one)]}</span></li>`).join('')}</ul>`;
+      tip.hidden = false;
+      const tw = tip.offsetWidth, th = tip.offsetHeight;
+      let left = x(i) + 14;
+      if (left + tw > w - 4) left = x(i) - 14 - tw;
+      tip.style.left = Math.max(4, left) + 'px';
+      tip.style.top = Math.max(4, Math.min(h - m.b - th, m.t + (h - m.t - m.b) * 0.38)) + 'px';
+      q('[data-live]').textContent = `${time(i)}: ${series.map((one, k) => `${one.name} ${now[k]} milliseconds`).join(', ')}`;
+    }
+    function hide_minute() {
+      const plot = q('[data-plot]');
+      if (!plot) return;
+      s.pin = null;
+      q('[data-tip]').hidden = true;
+      plot.querySelector('[data-hover]').innerHTML = '';
+    }
+
+    function paint() {
+      if (watch) watch.disconnect();
+      card.innerHTML = `<h1 class="sl_sr" id="sl_title_${id}">Response time by minute</h1>${summary_html()}${body_html()}`;
+      const plot = q('[data-plot]');
+      if (plot) {
+        draw_plot();
+        let last = plot.clientWidth;
+        watch = new ResizeObserver(() => {
+          if (Math.abs(plot.clientWidth - last) < 1) return;
+          last = plot.clientWidth;
+          draw_plot();
+        });
+        watch.observe(plot);
+        const minute_at = event => Math.round((event.clientX - plot.getBoundingClientRect().left - geo.m.l) / geo.per);
+        plot.addEventListener('pointermove', event => show_minute(minute_at(event)));
+        plot.addEventListener('pointerdown', event => show_minute(minute_at(event)));
+        plot.addEventListener('pointerleave', event => { if (event.pointerType !== 'touch') hide_minute(); });
+        plot.addEventListener('pointercancel', hide_minute);
+        plot.addEventListener('blur', hide_minute);
+        plot.addEventListener('keydown', event => {
+          if (event.key === 'Escape') { hide_minute(); return; }
+          const to = {ArrowLeft: (s.pin === null ? count : s.pin) - 1, ArrowRight: (s.pin === null ? -1 : s.pin) + 1, Home: 0, End: count - 1}[event.key];
+          if (to === undefined) return;
+          event.preventDefault();
+          show_minute(to);
+        });
+      }
+      if (window.initSketch) initSketch();
+    }
+    function load() {
+      s.mode = 'loading';
+      paint();
+      q('[data-wait]').focus();
+      setTimeout(() => { s.mode = 'data'; paint(); q('[data-plot]').focus(); }, load_ms);
+    }
+
+    document.addEventListener('pointerdown', event => { if (event.pointerType === 'touch' && card.offsetHeight && !event.target.closest('[data-plot]')) hide_minute(); });
+    card.addEventListener('click', event => {
+      const button = event.target.closest('[data-series]');
+      if (button) {
+        s.pick = s.pick === button.dataset.series ? null : button.dataset.series;
+        card.querySelectorAll('[data-series]').forEach(one => one.setAttribute('aria-pressed', String(one.dataset.series === s.pick)));
+        q('[data-sum]').classList.toggle('pick', !!s.pick);
+        const plot = q('[data-plot]');
+        plot.classList.toggle('pick', !!s.pick);
+        plot.querySelectorAll('g.series').forEach(line => line.classList.toggle('on', line.dataset.line === s.pick));
+        if (s.pin !== null) show_minute(s.pin);
+        return;
+      }
+      if (event.target.closest('[data-retry], [data-reset]')) load();
+    });
+    paint();
+  }
+  document.querySelectorAll('[data-state]').forEach(fill);
+</script>
+<script src="../../../assets/sketch.js"></script>
+</body>
+</html>
