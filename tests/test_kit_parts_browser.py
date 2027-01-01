@@ -601,24 +601,68 @@ class DayStripTest(unittest.TestCase):
                 contexts.append((f"iPhone Duo {width}", {"viewport": {"width": width, "height": height}, "device_scale_factor": 3, "is_mobile": True, "has_touch": True}))
         return contexts
 
-    def test_strip_stays_at_its_end_when_the_font_loads_late(self):
+    def load_font_late(self, act=None):
+        """Open the day strip on 1 January, run act before the font loads, and return the scroll positions."""
         context = self.browser.new_context(viewport={"width": 390, "height": 844}, timezone_id="UTC")
+        self.addCleanup(context.close)
         context.add_init_script(GEIST_FONT_FACE)
         page = context.new_page()
         page.clock.set_fixed_time("2027-01-01T12:00:00Z")
         held = []
         page.route("**/*.woff2", lambda route: held.append(route))
-        page.goto(self.address + "settings/audit-log/sketch.html#log", wait_until="commit")
+        page.goto(self.address + "data/date-range-picker/sketch-day-strip.html", wait_until="commit")
         page.wait_for_function("() => document.querySelector('section:not([hidden]) .sketch-day-strip')?.dataset.positioned")
-        scroll = page.locator('section:not([hidden]) .sketch-day-strip-scroll')
+        # Why: a tap on a library page shows another section, and this strip stays in place after a tap.
+        page.evaluate("""() => {
+            const root = document.createElement('div');
+            root.id = 'late-font';
+            root.style.width = '350px';
+            document.body.prepend(root);
+            const days = Array.from({ length: 93 }, (_, at) => ({ date: new Date(Date.UTC(2026, 9, 1 + at)).toISOString().slice(0, 10), count: 1 }));
+            sketch.dayStrip(root, { days });
+        }""")
+        page.wait_for_function("() => document.querySelector('#late-font [data-positioned], #late-font[data-positioned]')")
+        scroll = page.locator('#late-font .sketch-day-strip-scroll')
         width = scroll.evaluate("e => e.scrollWidth")
+        if act:
+            act(page, scroll)
+        before = scroll.evaluate("e => e.scrollLeft")
         for route in held:
             route.continue_()
         page.unroute("**/*.woff2")
         wait_for_geist(page)
         self.assertNotEqual(scroll.evaluate("e => e.scrollWidth"), width)
-        self.assertLessEqual(scroll.evaluate("e => e.scrollWidth - e.clientWidth - e.scrollLeft"), 1)
-        context.close()
+        return before, scroll.evaluate("e => e.scrollLeft"), scroll.evaluate("e => e.scrollWidth - e.clientWidth")
+
+    def test_strip_stays_at_its_end_when_the_font_loads_late(self):
+        _, after, end = self.load_font_late()
+        self.assertLessEqual(end - after, 1)
+
+    def test_late_font_does_not_move_a_strip_with_a_selected_day(self):
+        def select(page, scroll):
+            days = scroll.locator('.sketch-day-strip-day')
+            day = days.nth(days.count() - 3)
+            left = scroll.evaluate("e => e.scrollLeft")
+            day.click()
+            self.assertEqual(scroll.evaluate("e => e.scrollLeft"), left)
+            self.assertEqual(day.get_attribute("aria-pressed"), "true")
+        before, after, end = self.load_font_late(select)
+        self.assertEqual(after, before)
+        self.assertGreater(end - after, 1)
+
+    def test_late_font_does_not_move_a_strip_that_a_person_scrolled_away_and_back(self):
+        def scroll_away_and_back(page, scroll):
+            scroll.evaluate("""async e => {
+                const end = e.scrollLeft;
+                for (const left of [end - 88, end]) {
+                    const scrolled = new Promise(done => e.addEventListener('scroll', done, { once: true }));
+                    e.scrollLeft = left;
+                    await scrolled;
+                }
+            }""")
+        before, after, end = self.load_font_late(scroll_away_and_back)
+        self.assertEqual(after, before)
+        self.assertGreater(end - after, 1)
 
     def test_strip_selection_and_recovery(self):
         from playwright.sync_api import expect
