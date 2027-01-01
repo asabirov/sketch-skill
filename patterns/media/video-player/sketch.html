@@ -54,10 +54,10 @@
   [data-sketch] .vp_row { display: flex; align-items: center; gap: 8px; }
   [data-sketch] .vp_gap { flex: 1; min-width: 0; }
   [data-sketch] .vp_button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 10px; box-sizing: border-box; border: 0; border-radius: var(--sketch-wobble); background: var(--vp-tile); color: var(--sketch-ink); font: inherit; font-size: 14px; cursor: pointer; }
-  [data-sketch] .vp_button:hover:not(:disabled) { background: var(--vp-hover); }
+  @media (hover: hover) { [data-sketch] .vp_button:hover:not(:disabled) { background: var(--vp-hover); } }
   [data-sketch] .vp_button:active:not(:disabled) { transform: translateY(1px); }
   [data-sketch] .vp_button:disabled { opacity: .4; cursor: not-allowed; }
-  [data-sketch] .vp_button[data-on] { background: var(--sketch-ink); color: var(--sketch-page); }
+  [data-sketch] .vp_button[data-on], [data-sketch] .vp_button[data-on]:hover:not(:disabled) { background: var(--sketch-ink); color: var(--sketch-page); }
   [data-sketch] .vp_button .sketch-icon { width: 20px; height: 20px; }
   [data-sketch] .vp_time { flex: none; padding: 2px 8px; border-radius: var(--sketch-wobble); background: var(--vp-tile); font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
   [data-sketch] .vp_seek { position: relative; display: flex; align-items: center; min-height: 44px; cursor: pointer; touch-action: none; }
@@ -147,11 +147,10 @@
     [data-sketch] .stk_grab { display: none; }
     [data-sketch] .stk_head { padding-top: 12px; }
   }
-  [data-sketch] .loading_line, [data-sketch] .loading_end { height: 16px; border-radius: var(--sketch-wobble); background: var(--sketch-wash) linear-gradient(90deg, transparent 30%, var(--sketch-page) 50%, transparent 70%) 100% 0 / 300% 100% no-repeat; }
+  [data-sketch] .loading_line { height: 16px; border-radius: var(--sketch-wobble); background: var(--sketch-wash) linear-gradient(90deg, transparent 30%, var(--sketch-page) 50%, transparent 70%) 100% 0 / 300% 100% no-repeat; }
   [data-sketch] .loading_dots { display: inline-flex; flex: none; align-items: center; gap: 3px; height: 16px; vertical-align: middle; }
   [data-sketch] .loading_dots > span { width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
   [data-sketch] .loading_words { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--sketch-muted); }
-  [data-sketch] .loading_block { display: block; height: 64px; }
   [data-sketch] .loading_centre { display: grid; justify-items: center; align-content: center; gap: 12px; min-height: 280px; text-align: center; }
   @keyframes loading_shimmer { to { background-position: 0 0; } }
   @keyframes loading_dot { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-4px); } }
@@ -160,6 +159,15 @@
 [data-sketch] .first_centre h2 { font-size: 16px; font-weight: 500; }
   [data-sketch] .vp_info, [data-sketch] .vp_settings { display: none; }
   [data-sketch] .vp_wrap[data-forced] { width: min(390px, 100%); }
+  /* Why: in a window under 500 px high, the frame of 16:9 must stay whole in the window, so its width follows the height. A frame under 520 px wide gets the phone layout, so a mouse keeps 520 px. */
+  @media (max-height: 500px) {
+    [data-sketch] .vp_wrap:not([data-mode="mini"], [data-forced], [data-narrow]) { width: min(100%, 720px, max(520px, calc((100dvh - 40px) * 16 / 9))); }
+  }
+  @media (max-height: 500px) and (pointer: coarse) {
+    [data-sketch] .vp_wrap:not([data-mode="mini"], [data-forced], [data-narrow]) { width: min(100%, 720px, calc((100dvh - 40px) * 16 / 9)); }
+    [data-sketch] .vp_chips { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    [data-sketch] .vp_chip { min-height: 44px; }
+  }
   [data-sketch] .vp[data-off] .vp_ui { display: none; }
   [data-sketch] .vp .loading_centre { min-height: 0; }
   [data-sketch] .vp .loading_centre, [data-sketch] .vp .first_centre { padding: 16px; }
@@ -168,7 +176,9 @@
   [data-sketch] .vp_mid .loading_words { position: relative; margin: 0; padding: 8px 16px; border-radius: var(--sketch-wobble); background: var(--sketch-page); font-size: 14px; color: var(--sketch-ink); }
   /* Why: the phone layout of the frame follows the source. The picture is clear at rest, a tap puts a dim layer with the controls on it, and the title sits below the picture. */
   [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"]) .vp_info { display: flex; align-items: flex-start; gap: 12px; padding-top: 12px; }
-  [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"]) .vp_info .vp_site_words { display: none; }
+  [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"]) .vp_info:has(.vp_title) .vp_site_words { display: none; }
+  [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"]) :is(.vp_wide, .vp_full) { display: none; }
+  [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"]) .vp_wait { padding: 4px 12px; translate: 0 -10px; }
   [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"]) .vp_top, [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"]) .vp_gap { display: none; }
   [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"]) .vp { display: block; padding: 0; }
   [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"]) .vp_mid { position: absolute; inset: 0; }
@@ -193,17 +203,14 @@
   [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"]) .vp_seek:is(:hover, [data-over], [data-dragging], :focus-visible):not([aria-disabled="true"]) .vp_part { height: 8px; }
   [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"]) .vp_caption { position: absolute; bottom: 12px; left: 50%; translate: -50% 0; width: max-content; max-width: 90%; margin: 0; box-sizing: border-box; }
   [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"]) .vp[data-awake] .vp_caption { opacity: 0; }
-  [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"])[data-mode="full"] .vp { position: fixed; inset: 0; z-index: 30; width: auto; aspect-ratio: auto; padding: 0; background: var(--sketch-page); }
-  [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"])[data-mode="full"] .vp_info { display: none; }
-  [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"])[data-mode="full"] .vp_picture .vp_edge { display: none; }
-  [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"])[data-forced][data-mode="full"] .vp { inset: 0 auto 0 50%; width: min(430px, 100%); translate: -50% 0; }
-  [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"])[data-mode="full"] .vp > .sketch-outline { display: none; }
   [data-sketch] .vp_layer { z-index: 45; }
   [data-sketch] .vp_layer[hidden] { display: none; }
   [data-sketch] .vp_sheet { grid-template-rows: auto minmax(0, 1fr); }
+  [data-sketch] .vp_sheet.stk_lower { bottom: auto; max-height: none; }
+  [data-sketch] .vp_sheet[inert] { color: var(--sketch-muted); border-color: var(--sketch-muted); }
+  [data-sketch] .vp_sheet[data-back="1"] { scale: 0.95; }
   [data-sketch] .vp_sheet .stk_head { padding-inline: 8px; }
   [data-sketch] .vp_sheet .stk_head h2 { padding: 0 8px; }
-  [data-sketch] .vp_sheet .stk_body[hidden] { display: none; }
   [data-sketch] .vp_sheet .stk_row { text-align: left; text-decoration: none; }
   [data-sketch] .vp_sheet .stk_row .sketch-icon { flex: none; }
   [data-sketch] .vp_words { display: grid; flex: 1; min-width: 0; text-align: left; }
@@ -212,16 +219,17 @@
   [data-sketch] .vp_chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   [data-sketch] .vp_chip { display: grid; justify-items: center; align-content: center; gap: 0; min-height: 56px; line-height: 1.2; }
   [data-sketch] .vp_chip small { font-size: 14px; color: inherit; }
-  [data-sketch] .vp_chip[aria-pressed="true"] { background: var(--sketch-ink); color: var(--sketch-page); }
+  [data-sketch] .vp_chip[aria-pressed="true"], [data-sketch] .vp_chip[aria-pressed="true"]:hover:not(:disabled) { background: var(--sketch-ink); color: var(--sketch-page); }
   [data-sketch] .vp_wrap[data-mode="mini"] .vp_info { display: none; }
   [data-sketch] .vp_wrap[data-mode="mini"] .vp_dock .vp_note { justify-items: start; }
-  @media (max-width: 1100px) {
-    [data-sketch] .vp_wrap[data-mode="mini"] .vp_dock .vp_note { align-self: start; justify-self: start; max-width: calc(100% - clamp(240px, 64vw, 320px) - 40px); }
+  @media (min-width: 560px) and (max-height: 560px) {
+    [data-sketch] .vp_wrap[data-mode="mini"] .vp_dock .vp_note { align-self: start; justify-self: start; padding: 0; max-width: calc(100% - clamp(240px, 64vw, 320px) - 40px); }
   }
   [data-sketch]:has(.vp_wrap[data-mode="mini"]) .sketch-toast { right: 16px; left: auto; bottom: calc(32px + clamp(240px, 64vw, 320px) * 9 / 16); transform: none; max-width: calc(100vw - 32px); }
   @media (prefers-reduced-motion: no-preference) {
     [data-sketch] .vp_sheet.vp_from { translate: 0 100%; }
-    [data-sketch] .vp_sheet.vp_rise { transition: translate 240ms cubic-bezier(0.22, 1, 0.36, 1); }
+    [data-sketch] .vp_sheet.vp_rise { transition: translate 240ms cubic-bezier(0.22, 1, 0.36, 1), scale 240ms cubic-bezier(0.22, 1, 0.36, 1), top 240ms cubic-bezier(0.22, 1, 0.36, 1), height 240ms cubic-bezier(0.22, 1, 0.36, 1); }
+    [data-sketch] .vp_sheet[data-level="settings"] { transition: scale 240ms cubic-bezier(0.22, 1, 0.36, 1), top 240ms cubic-bezier(0.22, 1, 0.36, 1), height 240ms cubic-bezier(0.22, 1, 0.36, 1); }
     [data-sketch] .loading_line { animation: loading_shimmer 1500ms ease-in-out infinite; }
     [data-sketch] .loading_dots > span { animation: loading_dot 1000ms ease-in-out infinite; }
     [data-sketch] .loading_dots > span:nth-child(2) { animation-delay: 150ms; }
@@ -256,7 +264,6 @@
 <section data-state="phone-settings"></section>
 <section data-state="phone-speed"></section>
 <section data-state="phone-captions"></section>
-<section data-state="phone-fullscreen"></section>
 <section data-state="phone-buffering"></section>
 <section data-state="phone-loading"></section>
 <section data-state="phone-failed"></section>
@@ -293,7 +300,7 @@
     hover: { tip: 'pointer' }, focus: { tip: 'focus' }, pressed: { tip: 'pointer' },
     'phone-controls': { seconds: 42, run: true, awake: true }, 'phone-settings': { seconds: 42, run: true, awake: true, sheet: 'settings' },
     'phone-speed': { seconds: 42, run: true, awake: true, sheet: 'speed' }, 'phone-captions': { seconds: 42, run: true, captions: true },
-    'phone-fullscreen': { seconds: 42, run: true, mode: 'full' }, 'phone-buffering': { seconds: 41, run: true, buffering: true }
+    'phone-buffering': { seconds: 41, run: true, buffering: true }
   };
   const phone_speeds = [0, 2, 3, 4, 5, 6];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -360,19 +367,25 @@
     <span class="sketch-tooltip vp_tooltip" role="tooltip"></span>
     <div class="sketch-menu" id="vp_speed" role="listbox" aria-label="Playback speed" hidden${o.menu ? ' data-open' : ''}>${menu}</div>
     <div class="stk_layer vp_layer" hidden>
-      <div class="sketch-scrim stk_scrim" data-act="sheet-close"></div>
-      <div class="stk_sheet vp_sheet" role="dialog" aria-modal="true" aria-labelledby="vp_sheet_title" tabindex="-1">
+      <div class="sketch-scrim stk_scrim" data-act="sheet-top"></div>
+      <div class="stk_sheet vp_sheet" data-level="settings" role="dialog" aria-modal="true" aria-labelledby="vp_title_settings" tabindex="-1">
         <div class="stk_head"><span class="stk_grab" aria-hidden="true"></span>
-          <button type="button" class="sketch-icon-button" data-act="sheet-back" aria-label="Back to settings" hidden><i data-icon="chevron-left"></i></button>
-          <h2 id="vp_sheet_title">Settings</h2>
+          <h2 id="vp_title_settings">Settings</h2>
           <button type="button" class="sketch-icon-button" data-act="sheet-close" aria-label="Close"><i data-icon="close"></i></button>
         </div>
-        <div class="stk_body" data-view="settings">
+        <div class="stk_body">
           <button type="button" class="stk_row" data-act="sheet-speed"><i data-icon="sliders"></i><span class="vp_words"><b>Speed</b></span><span class="sketch-muted" data-speed-label>1×</span><i data-icon="chevron-right"></i></button>
           <button type="button" class="stk_row" data-act="sheet-captions" aria-pressed="false"><i data-icon="comment"></i><span class="vp_words"><b>Captions</b></span><span class="sketch-muted" data-captions-label>Off</span></button>
-          <a class="stk_row" href="#${state}" data-sketch-toast="Opens the video on its site (sample)"><i data-icon="external"></i><span class="vp_words"><b>Watch on the video site</b></span></a>
+          <a class="stk_row" href="#${state}" data-leaves="Opens the video on its site (sample)"><i data-icon="external"></i><span class="vp_words"><b>Watch on the video site</b></span></a>
         </div>
-        <div class="stk_body" data-view="speed" hidden>
+      </div>
+      <div class="stk_sheet vp_sheet" data-level="speed" role="dialog" aria-modal="true" aria-labelledby="vp_title_speed" tabindex="-1" hidden>
+        <div class="stk_head"><span class="stk_grab" aria-hidden="true"></span>
+          <button type="button" class="sketch-icon-button" data-act="sheet-back" aria-label="Back to Settings"><i data-icon="chevron-left"></i></button>
+          <h2 id="vp_title_speed">Playback speed</h2>
+          <button type="button" class="sketch-icon-button" data-act="sheet-close" aria-label="Close all"><i data-icon="close"></i></button>
+        </div>
+        <div class="stk_body">
           <output class="vp_speed_now" data-speed-now>1×</output>
           <div class="vp_speed_row">
             <button type="button" class="sketch-icon-button" data-act="speed-step" data-step="-1" aria-label="Slower"><i data-icon="minus"></i></button>
@@ -611,7 +624,7 @@
   }
 
   function toggle_full(player) {
-    if (player.hasAttribute('data-off')) return;
+    if (player.hasAttribute('data-off') || phone_layout(player)) return;
     const wrap = player.closest('.vp_wrap');
     set_mode(player, wrap.dataset.mode === 'full' ? 'page' : 'full');
   }
@@ -630,7 +643,10 @@
     else player.querySelector('[data-act="play"]').focus();
   }
 
-  const phone_layout = player => { const wrap = player.closest('.vp_wrap'); return wrap.clientWidth > 0 && wrap.clientWidth < 520 && wrap.dataset.mode !== 'mini'; };
+  /* A frame under 520 px wide, and the frame of a phone in landscape, get the phone layout. A small window with a mouse keeps the wide layout. */
+  const landscape_phone = matchMedia('(pointer: coarse) and (max-height: 500px)');
+  const narrow_frame = wrap => wrap.clientWidth > 0 && (wrap.clientWidth < 520 || landscape_phone.matches);
+  const phone_layout = player => { const wrap = player.closest('.vp_wrap'); return narrow_frame(wrap) && wrap.dataset.mode !== 'mini'; };
 
   function wake(player) {
     player.setAttribute('data-awake', '');
@@ -644,18 +660,14 @@
   }
 
   const fits = new ResizeObserver(entries => entries.forEach(({ target }) => fit(target)));
+  landscape_phone.addEventListener('change', () => document.querySelectorAll('.vp_wrap').forEach(fit));
 
   function fit(wrap) {
     const width = wrap.clientWidth;
     if (!width) return;
-    const phone = width < 520, player = wrap.querySelector('.vp');
+    const phone = narrow_frame(wrap), player = wrap.querySelector('.vp');
     wrap.toggleAttribute('data-phone', phone);
-    const picture = wrap.querySelector('.vp_picture');
-    if (picture) {
-      const cover = phone && wrap.dataset.mode === 'full';
-      picture.setAttribute('preserveAspectRatio', cover ? 'xMidYMid slice' : 'xMidYMid meet');
-      picture.setAttribute('viewBox', cover ? '72 0 80 90' : '0 0 160 90');
-    }
+    if (phone && wrap.dataset.mode === 'full') wrap.dataset.mode = 'page';
     if (phone && wrap.pending_menu) {
       const menu = wrap.querySelector('.sketch-menu');
       menu.hidden = true;
@@ -668,39 +680,70 @@
     else if (!phone) close_sheet(player, false);
   }
 
-  function show_view(wrap, view) {
-    wrap.querySelectorAll('.vp_sheet [data-view]').forEach(part => { part.hidden = part.dataset.view !== view; });
-    wrap.querySelector('#vp_sheet_title').textContent = view === 'speed' ? 'Playback speed' : 'Settings';
-    wrap.querySelector('[data-act="sheet-back"]').hidden = view !== 'speed';
+  const settings_sheet = wrap => wrap.querySelector('.vp_sheet[data-level="settings"]');
+  const speed_sheet = wrap => wrap.querySelector('.vp_sheet[data-level="speed"]');
+  const speed_is_open = wrap => !speed_sheet(wrap).hidden;
+
+  function focus_sheet(sheet) {
+    (sheet.querySelector('.stk_body :is(input, button, a)') || sheet).focus({ preventScroll: true });
   }
 
-  function focus_sheet(wrap) {
-    const sheet = wrap.querySelector('.vp_sheet');
-    (sheet.querySelector('[data-view]:not([hidden]) :is(input, button, a)') || sheet).focus({ preventScroll: true });
+  /* The sheet below the top one keeps only its top edge in view, 10 px above the top sheet. */
+  function lay_stack(wrap) {
+    const settings = settings_sheet(wrap), speed = speed_sheet(wrap), two = speed_is_open(wrap);
+    settings.classList.toggle('stk_lower', two);
+    settings.inert = two;
+    settings.dataset.back = two ? 1 : 0;
+    settings.style.top = two ? `${speed.offsetTop - 10}px` : '';
+    settings.style.height = two ? `${speed.offsetHeight + 10}px` : '';
+  }
+
+  function rise(sheet) {
+    if (reduced.matches) return;
+    sheet.classList.add('vp_from');
+    sheet.getBoundingClientRect();
+    sheet.classList.add('vp_rise');
+    sheet.classList.remove('vp_from');
+  }
+
+  function open_speed(wrap, opener) {
+    const speed = speed_sheet(wrap);
+    if (speed_is_open(wrap)) return;
+    speed.opener = opener;
+    speed.hidden = false;
+    lay_stack(wrap);
+    rise(speed);
+    focus_sheet(speed);
+  }
+
+  function close_speed(wrap) {
+    const speed = speed_sheet(wrap);
+    if (!speed_is_open(wrap)) return;
+    speed.hidden = true;
+    speed.classList.remove('vp_rise');
+    lay_stack(wrap);
+    const back = speed.opener && speed.opener.isConnected ? speed.opener : wrap.querySelector('[data-act="sheet-speed"]');
+    back.focus({ preventScroll: true });
   }
 
   function open_sheet(player, view, opener) {
-    const wrap = player.closest('.vp_wrap'), layer = wrap.querySelector('.vp_layer'), sheet = layer.querySelector('.vp_sheet');
-    const was_open = !layer.hidden;
-    show_view(wrap, view);
-    if (!was_open) {
+    const wrap = player.closest('.vp_wrap'), layer = wrap.querySelector('.vp_layer'), settings = settings_sheet(wrap);
+    if (layer.hidden) {
       layer.opener = opener;
       layer.hidden = false;
       wrap.querySelectorAll('.vp, .vp_info').forEach(part => { part.inert = true; });
-      if (!reduced.matches) {
-        sheet.classList.add('vp_from');
-        sheet.getBoundingClientRect();
-        sheet.classList.add('vp_rise');
-        sheet.classList.remove('vp_from');
-      }
+      rise(settings);
     }
-    focus_sheet(wrap);
+    if (view === 'speed') open_speed(wrap, wrap.querySelector('[data-act="sheet-speed"]'));
+    else focus_sheet(settings);
     update_tip(player);
   }
 
   function close_sheet(player, restore = true) {
     const wrap = player.closest('.vp_wrap'), layer = wrap.querySelector('.vp_layer');
     if (layer.hidden) return;
+    speed_sheet(wrap).hidden = true;
+    lay_stack(wrap);
     layer.hidden = true;
     wrap.querySelectorAll('.vp, .vp_info').forEach(part => { part.inert = false; });
     if (restore) {
@@ -709,6 +752,11 @@
       wake(player);
     }
     update_tip(player);
+  }
+
+  function step_back_sheet(player) {
+    const wrap = player.closest('.vp_wrap');
+    if (speed_is_open(wrap)) close_speed(wrap); else close_sheet(player);
   }
 
   function sleep(player) {
@@ -728,8 +776,10 @@
   function lift_menu(player) {
     const menu = player.closest('.vp_wrap').querySelector('.sketch-menu'), trigger = player.querySelector('[data-act="speed"]');
     if (menu.hidden || trigger.getAttribute('aria-expanded') !== 'true') return;
-    const above = trigger.getBoundingClientRect().top - menu.offsetHeight - 8;
-    if (above >= player.getBoundingClientRect().top + 8) menu.style.top = `${above}px`;
+    const above = trigger.getBoundingClientRect().top - menu.offsetHeight - 8, frame = player.getBoundingClientRect();
+    if (above >= frame.top + 8) menu.style.top = `${above}px`;
+    const left = Math.max(frame.left + 8, Math.min(menu.getBoundingClientRect().left, frame.right - 8 - menu.offsetWidth));
+    menu.style.left = `${left}px`;
     const current = menu.querySelector('[aria-selected="true"]');
     if (current && menu.contains(document.activeElement)) current.focus();
   }
@@ -791,6 +841,13 @@
     const wrap = event.target.closest('.vp_wrap');
     if (!wrap) return;
     const player = wrap.querySelector('.vp');
+    const leaves = event.target.closest('[data-leaves]');
+    if (leaves) {
+      event.preventDefault();
+      close_sheet(player);
+      sketchToast(leaves.dataset.leaves, wrap.querySelector('.vp_settings'));
+      return;
+    }
     const speed = event.target.closest('[data-speed-value]');
     if (speed) { player.dataset.speed = speed.dataset.speedValue; refresh(player); return; }
     const button = event.target.closest('[data-act]');
@@ -803,9 +860,10 @@
       if (act === 'mini') toggle_mini(player);
       if (act === 'settings') open_sheet(player, 'settings', button);
       if (act === 'sheet-close') close_sheet(player);
+      if (act === 'sheet-top') step_back_sheet(player);
       if (act === 'sheet-captions') toggle_captions(player);
-      if (act === 'sheet-speed') { show_view(wrap, 'speed'); focus_sheet(wrap); }
-      if (act === 'sheet-back') { show_view(wrap, 'settings'); wrap.querySelector('[data-act="sheet-speed"]').focus(); }
+      if (act === 'sheet-speed') open_speed(wrap, button);
+      if (act === 'sheet-back') close_speed(wrap);
       if (act === 'speed-step') {
         const at = Math.max(0, Math.min(phone_speeds.length - 1, phone_speeds.indexOf(Number(player.dataset.speed)) + Number(button.dataset.step)));
         player.dataset.speed = phone_speeds[at];
@@ -899,11 +957,21 @@
     refresh(player);
   });
 
+  function trap_tab(event, layer) {
+    const sheet = layer.querySelector('.vp_sheet:not([hidden], [inert])');
+    const controls = [...sheet.querySelectorAll('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])')].filter(control => !control.disabled && control.checkVisibility());
+    if (!controls.length) return;
+    const first = controls[0], last = controls[controls.length - 1], inside = sheet.contains(document.activeElement);
+    if (event.shiftKey && (!inside || document.activeElement === first)) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && (!inside || document.activeElement === last)) { event.preventDefault(); first.focus(); }
+  }
+
   const seek_keys = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5 };
   document.addEventListener('keydown', event => {
     const open = event.target.closest && event.target.closest('.vp_wrap');
     const layer = document.querySelector('.vp_layer:not([hidden])');
-    if (layer && event.key === 'Escape') { close_sheet(layer.closest('.vp_wrap').querySelector('.vp')); event.preventDefault(); return; }
+    if (layer && event.key === 'Escape') { step_back_sheet(layer.closest('.vp_wrap').querySelector('.vp')); event.preventDefault(); return; }
+    if (layer && event.key === 'Tab') { trap_tab(event, layer); return; }
     if (event.target.closest && event.target.closest('.vp_layer')) return;
     const lit = document.querySelector('.vp_tooltip[data-open]');
     if (event.key === 'Escape' && lit) {
