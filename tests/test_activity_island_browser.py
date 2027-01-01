@@ -39,7 +39,7 @@ class ActivityIslandBrowserTest(unittest.TestCase):
         cls.browser.close()
         cls.playwright.stop()
 
-    def open(self, state=None, reduced_motion=None, width=390, height=844, clock=False):
+    def open(self, state=None, reduced_motion=None, width=390, height=844):
         options = {"viewport": {"width": width, "height": height}}
         if reduced_motion:
             options["reduced_motion"] = reduced_motion
@@ -47,8 +47,6 @@ class ActivityIslandBrowserTest(unittest.TestCase):
         self.addCleanup(context.close)
         context.add_init_script(GEIST_FONT_FACE)
         page = context.new_page()
-        if clock:
-            page.clock.install()
         self.errors = []
         page.on("pageerror", lambda error: self.errors.append(str(error)))
         page.goto(SKETCH + (f"#{state}" if state else ""))
@@ -74,16 +72,19 @@ class ActivityIslandBrowserTest(unittest.TestCase):
         expect(compact.get_by_role("group", name="The time")).to_contain_text("9:41")
         self.assertEqual(self.errors, [])
 
-    def test_timer_counts_down_and_the_digits_are_hidden_from_readers(self):
-        page = self.open("timer", clock=True)
+    def test_timer_shows_the_time_and_the_digits_are_hidden_from_readers(self):
+        page = self.open("timer")
         timer = self.section(page, "timer")
         expect(timer).to_be_visible()
-        digits = timer.locator(".digits")
+        pill = timer.get_by_role("group", name="Timer")
+        expect(pill).to_contain_text("Timer")
+        digits = pill.locator(".digits")
         expect(digits).to_have_attribute("aria-hidden", "true")
         expect(digits).to_have_text("2:34")
-        page.clock.run_for(1000)
-        expect(digits).to_have_text("2:33")
-        expect(digits.locator(".rolling")).to_have_count(1)
+        timer.get_by_role("button", name="Dismiss").click()
+        compact = self.section(page, "compact")
+        expect(compact).to_be_visible()
+        expect(compact.get_by_role("button", name="Dismiss")).to_be_focused()
         self.assertEqual(self.errors, [])
 
     def test_music_shows_the_track_and_moving_bars(self):

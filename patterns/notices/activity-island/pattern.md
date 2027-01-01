@@ -11,8 +11,8 @@ Related: `notices/toast` says the result of one action and goes away, and this p
 ## States
 
 - `default`: a light pill at the top of a dark area shows an incoming call: a small label, the name of the caller, and 2 round buttons, Decline and Accept. 4 buttons under the pill start an activity or dismiss it: Call, Timer, Music and Dismiss. Opens on: an incoming call, or click on Call.
-- `compact`: the pill is small and shows only the time. Opens on: click on Dismiss, Decline or Accept, or the end of an activity.
-- `timer`: the pill shows a timer icon, the label "Timer" and the time that is left, which counts down each second. Opens on: click on Timer.
+- `compact`: the pill is small and shows only the time. Opens on: click on Dismiss, Decline or Accept.
+- `timer`: the pill shows a timer icon, the label "Timer" and the time that is left. The demo timer counts down each second, and after 0:00 it starts again at 2:34. Opens on: click on Timer.
 - `music`: the pill shows a small picture box, the title, the artist and 4 bars that move. Opens on: click on Music.
 - `error`: the pill says "Call failed" and the name, with a Retry button. Opens on: a call that fails. The source shows no error state. The designer drew it.
 - `long-text`: the name of the caller has 3 lines. The pill is at most 320 px wide, and the 2 buttons keep their size. Opens on: a caller with a long name. The source shows no long name. The designer drew it.

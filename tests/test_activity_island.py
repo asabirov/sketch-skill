@@ -34,11 +34,22 @@ class ActivityIslandPatternTest(unittest.TestCase):
         sketch = SKETCH.read_text(encoding="utf-8")
         records = json.loads(TRANSITIONS.read_text(encoding="utf-8"))
         self.assertEqual({record["label"] for record in records}, {"default", "compact", "timer", "music"})
+        motions = {(record["label"], record["animation"], record["delay"]) for record in records}
+        for label in ("default", "compact", "timer", "music"):
+            self.assertIn((label, "island-size", 0), motions)
+            self.assertIn((label, "island-pop", 0), motions)
+            self.assertIn((label, "island-show", 0), motions)
+        self.assertEqual(
+            sorted(record["delay"] for record in records if record["animation"] == "bar-beat"),
+            [0, 90, 180, 270],
+        )
         for record in records:
             with self.subTest(label=record["label"], animation=record["animation"]):
                 self.assertIn(record["label"], STATES)
                 self.assertIn(f"@keyframes {record['animation']}", sketch)
                 self.assertIn(f"{record['duration']}ms", sketch)
+                if record["delay"]:
+                    self.assertIn(f"animation-delay: {record['delay']}ms", sketch)
                 if record["reduced_motion_duration"]:
                     self.assertIn(f"{record['reduced_motion_duration']}ms", sketch)
 
