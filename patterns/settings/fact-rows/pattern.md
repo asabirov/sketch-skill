@@ -5,7 +5,7 @@ Best for: a business product where an admin checks the facts of the company or o
 Platforms: all
 Row opens: in a small window over the page. The "Edit" link of a row opens it. The agent chose it, because the capture did not press a link. Each link has a chevron after its word, and that says that the link opens a new view.
 Patterns: none
-Related: `settings/settings` is the settings page with the side list that holds this page. `profile/member-profile` is the page of a member that other people read. This page is for the person who owns the facts.
+Related: `settings/settings` is the settings page with the side list that holds this page. `profile/member-profile` is the page of a member that the team reads. This page is for the person who owns the facts.
 
 ## States
 

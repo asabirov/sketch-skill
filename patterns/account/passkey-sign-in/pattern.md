@@ -40,3 +40,37 @@ Related: the template `account/sign-in-email` is the sign-in with an e-mail and 
 - The button "Log out" in `signed-in` is a part of the sketch only. The agent drew it, so that a person can start the sketch again.
 - Local components: `sketch-dialog system` is the window of the device. `sketch-button soft` is the passkey button. `sketch-button quiet` is the link of the bar. `sketch-link` is each small link. The glyph is `key`.
 - Parts of the source that the sketch leaves out: the note of the product in the grey half, which holds private data, and the picture in it.
+
+## Variations
+
+### `centered` — Centered card with the passkey first
+File: sketch-centered.html
+
+Best for: a product whose first way to sign in is a passkey, with an emailed code and other accounts as the other ways. The page has one card in its middle, and the passkey is the one filled button.
+
+Row opens: no rows.
+
+Related: `account/passkey-sign-in` in its base states has the passkey as a second way below a password form. `account/email-code-signup#centered` is the email form and the code form of this card.
+
+#### States
+
+The source shows the state `centered-default`. The agent drew each other state.
+
+- `centered-default`: a bar at the top has the mark and the name of the product at the left, and "No account?" with the link "Sign up" at the right. One card is in the middle of the page, 520 px wide at most. It has the title "Sign in to [Product]", the filled button "Sign in with passkey" with a fingerprint icon, and the button "Use email instead" with a mail icon. Below the word "or" between 2 thin lines are 3 buttons for other accounts in one row, each with a mark. The links "Terms" and "Privacy" are at the lower right of the page. Opens on: the sign-in address of the product.
+- `centered-focus`: the outline that the Tab key gives to a control, drawn on each control at one time. The source does not show this state. Opens on: the Tab key.
+- `centered-narrow`: the card is as wide as the screen, and the 3 buttons for other accounts are in one column. In a wide window, the sketch draws this state in a frame with the width of a phone. The source does not show this state. Opens on: a screen that is narrower than 520 px.
+
+#### Transitions
+
+- `centered-default` to the window of the device. Trigger: a press on "Sign in with passkey". Moves: the window of the device shows at once, as in the base state `device-prompt`. 0 ms, none. estimated. The sketch shows a toast in its place.
+- `centered-default` to the email form. Trigger: a press on "Use email instead". Moves: the email form takes the place of the choices in the same card. `account/email-code-signup#centered` has the value of this change. The sketch shows a toast that names that pattern.
+- This variation adds no record to `transitions.json`.
+
+#### Hard Cases
+
+- A person with no passkey: "Use email instead" is directly below the passkey button, and the other accounts are below it. No way to sign in is behind a menu.
+- The person stops the window of the device: the card stays, with each way to sign in.
+- Narrow screen: each button takes the width of the card. The bar keeps the name of the product and the link "Sign up" in one row.
+- Keyboard: the Tab key goes from the link "Sign up" to the passkey button, then down the card, then to "Terms" and "Privacy".
+- Sample words replace the names that only the source has: "[Product]" for the name of the product, and "Provider A", "Provider B" and "Provider C" for 3 account providers.
+- Each control of this variation shows a toast in the sketch. The window of the device is the base state `device-prompt`. The sign-up, the other accounts and the 2 pages of the links are not a part of this pattern.
