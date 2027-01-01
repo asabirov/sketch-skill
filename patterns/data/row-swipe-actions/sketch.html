@@ -18,6 +18,13 @@ Transitions, with the values of transitions.json. Each value is estimated.
 - The row closes: row-return 800ms cubic-bezier(0.215, 0.61, 0.355, 1).
 - Delete: row-out 200ms ease-in, then row-collapse 200ms ease-out and toast-in 200ms ease-out,
   200ms after the action. Undo: row-expand 200ms ease-out.
+The inbox states show the actions by device. On a touch device, a drag to the left shows Snooze
+and Delete at the right, and no menu button shows. On a pointer device, each row has a "more"
+button with a menu of the same 2 actions, and the row does not move. The keyboard uses the menu.
+On a touch device with a keyboard, the Left key opens the actions and Escape closes them.
+Delete removes the row, and a line above the list gives Undo.
+- The inbox row opens: row-open 500ms cubic-bezier(0.2, 0.8, 0.2, 1). It closes: row-close 300ms
+  cubic-bezier(0.4, 0, 0.2, 1). Delete and Undo use row-out, row-collapse and row-expand.
 Reduced motion: the row still follows the finger. After a release, the end position shows at once.
 No value in this file is a design-system value.
 -->
@@ -74,12 +81,36 @@ No value in this file is a design-system value.
   [data-sketch] .later-menu .sketch-menu-item { min-height: 44px; }
   [data-sketch] .undo-toast .sketch-button { min-height: 44px; }
 
+  /* The inbox states: one column with no phone frame. The device of a state decides how a row
+     shows its actions: a swipe on a touch device, and a menu button on a pointer device. */
+  [data-sketch] .phone:has(> .inbox:not([hidden])) { width: min(100%, 440px); border-inline: 0; }
+  [data-sketch] .phone:has(> [data-state="narrow-screen"]:not([hidden])) { width: min(100%, 300px); }
+  [data-sketch] .bar-count { margin-left: auto; color: var(--sketch-muted); }
+  [data-sketch] .inbox { overflow-y: auto; padding-bottom: 96px; }
+  [data-sketch] .inbox [hidden] { display: none; }
+  [data-sketch] .inbox-line { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 16px; color: var(--sketch-muted); }
+  [data-sketch] .inbox-line span { min-width: 0; overflow-wrap: anywhere; }
+  [data-sketch] .inbox-line .sketch-button { flex: none; }
+  [data-sketch] .mail-row .row-face { min-height: 80px; }
+  [data-sketch] .mail-words { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  [data-sketch] .mail-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  [data-sketch] .mail-top b { min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+  [data-sketch] .mail-top small, [data-sketch] .mail-preview { color: var(--sketch-muted); font-size: 13px; }
+  [data-sketch] .mail-subject, [data-sketch] .mail-preview { overflow-wrap: anywhere; }
+  [data-sketch] .mail-row .acts-end .act { width: 76px; }
+  [data-sketch] .mail-more { flex: none; }
+  [data-sketch] .mail-more.ring { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 2px; }
+  [data-sketch] .inbox[data-form="touch"] .mail-more { display: none; }
+  [data-sketch] .inbox-empty { display: grid; justify-items: center; gap: 8px; padding: 48px 16px; text-align: center; }
+  [data-sketch] .inbox-empty p + p { color: var(--sketch-muted); }
+
   /* These motions are custom because none of the seven kit motions fits. row-settle and row-return
      slide the face to a set place and back, but move-in and move-out both cross the right edge.
      menu-open and menu-close grow the menu from its anchor, but open and close only fade. row-out
      goes out to the left, but move-out goes out to the right. row-collapse and row-expand change the
      height of the row, but no kit motion changes height. toast-in rises 16 px from its own centre
-     and keeps the centred translate(-50%), but layout rises 8 px and loses it. */
+     and keeps the centred translate(-50%), but layout rises 8 px and loses it. row-open and
+     row-close slide the face of an inbox row to its open place and back. */
   @keyframes row-settle { from { transform: translateX(var(--from)); } }
   @keyframes row-return { from { transform: translateX(var(--from)); } }
   @keyframes menu-open { from { opacity: 0; transform: scale(.3); } }
@@ -87,6 +118,8 @@ No value in this file is a design-system value.
   @keyframes row-out { to { transform: translateX(var(--to)); } }
   @keyframes row-collapse { from { height: var(--h); } to { height: 0; } }
   @keyframes row-expand { from { height: 0; } to { height: var(--h); } }
+  @keyframes row-open { from { transform: translateX(var(--from)); } }
+  @keyframes row-close { from { transform: translateX(var(--from)); } }
   @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 16px); } }
   [data-sketch] .swipe-row.settling .row-face { animation: row-settle 470ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
   [data-sketch] .swipe-row.returning .row-face { animation: row-return 800ms cubic-bezier(0.215, 0.61, 0.355, 1) both; }
@@ -95,6 +128,8 @@ No value in this file is a design-system value.
   [data-sketch] .swipe-row.leaving .row-face { animation: row-out 200ms ease-in both; }
   [data-sketch] .swipe-row.leaving { animation: row-collapse 200ms ease-out 200ms both; }
   [data-sketch] .swipe-row.back { animation: row-expand 200ms ease-out both; }
+  [data-sketch] .swipe-row.opening .row-face { animation: row-open 500ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  [data-sketch] .swipe-row.closing .row-face { animation: row-close 300ms cubic-bezier(0.4, 0, 0.2, 1) both; }
   [data-sketch] .undo-toast.coming { animation: toast-in 200ms ease-out 200ms both; }
 
   @media (prefers-reduced-motion: reduce) {
@@ -106,6 +141,7 @@ No value in this file is a design-system value.
 <main class="phone">
   <header class="sketch-bar phone-bar">
     <h1 id="title" tabindex="-1">Today</h1>
+    <span class="bar-count" id="count" hidden></span>
     <p class="hidden-words" role="status" id="live"></p>
   </header>
 
@@ -143,6 +179,16 @@ No value in this file is a design-system value.
       <button class="sketch-button secondary" type="button" data-undo>Undo</button>
     </div>
   </section>
+
+  <section data-state="pointer" class="inbox" aria-label="Inbox, a pointer device"></section>
+  <section data-state="touch" class="inbox" aria-label="Inbox, a touch device"></section>
+  <section data-state="touch-revealed" class="inbox" aria-label="Inbox, the actions of a row"></section>
+  <section data-state="empty" class="inbox" aria-label="Inbox, no message"></section>
+  <section data-state="error" class="inbox" aria-label="Inbox, a message was not deleted"></section>
+  <section data-state="narrow-screen" class="inbox" aria-label="Inbox, a narrow screen"></section>
+  <section data-state="slow-network" class="inbox" aria-label="Inbox, a slow network"></section>
+  <section data-state="focus" class="inbox" aria-label="Inbox, keyboard focus"></section>
+  <section data-state="undone" class="inbox" aria-label="Inbox, a message is back"></section>
 </main>
 
 <script>
@@ -162,6 +208,30 @@ No value in this file is a design-system value.
     <div class="row-face" tabindex="0" role="group" aria-label="${name}"><span class="row-words"><b>${name}</b><small data-when="${when}">${when}</small></span><span class="sketch-badge done-mark">Done</span></div>
   </li>`;
   document.querySelectorAll('[data-rows]').forEach(list => { list.innerHTML = tasks.map(row).join(''); });
+  // Each inbox state shows the same 4 sample messages. A row has its swipe actions, and its menu
+  // for a pointer device.
+  const mails = [
+    ['MC', 'Mira Chen', '9:41', 'Release checklist', 'All tests passed.'],
+    ['JB', 'Jon Bell', '8:15', 'Invoice 2048', 'Due on 3 October.'],
+    ['AR', 'Ana Ruiz', 'Yesterday', 'Friday review', 'Room 4B at 14:00.'],
+    ['TO', 'Tom Okafor', 'Mon', 'Design review notes', 'New ideas for the navigation.'],
+  ];
+  const mail = id => ([initials, name, when, subject, preview], n) => `<li class="swipe-row mail-row" data-name="${name}" data-subject="${subject}">
+    <div class="acts acts-end"><button class="act" type="button" data-mail-act="snooze">Snooze</button><button class="act first" type="button" data-mail-act="delete">Delete</button></div>
+    <div class="row-face" tabindex="0" role="group" aria-label="${subject}, from ${name}">
+      <span class="sketch-avatar" aria-hidden="true">${initials}</span>
+      <span class="mail-words"><span class="mail-top"><b>${name}</b><small>${when}</small></span><span class="mail-subject">${subject}</span><small class="mail-preview">${preview}</small></span>
+      <button class="sketch-icon-button mail-more" type="button" data-sketch-popover="more-${id}-${n}" aria-label="More actions for ${subject}"><i data-icon="more"></i></button>
+    </div>
+  </li>`;
+  const menu = id => (item, n) => `<div class="sketch-menu" id="more-${id}-${n}" data-row="${n}" hidden><button class="sketch-menu-item" type="button" data-mail-act="snooze">Snooze</button><button class="sketch-menu-item" type="button" data-mail-act="delete">Delete</button></div>`;
+  document.querySelectorAll('.inbox').forEach(section => {
+    const id = section.dataset.state;
+    section.innerHTML = `<p class="inbox-line"><span data-line role="status"></span><button class="sketch-button secondary small" type="button" data-mail-undo hidden>Undo</button></p>
+      <ul class="swipe-list" data-mail>${mails.map(mail(id)).join('')}</ul>
+      <div class="inbox-empty" hidden><p><b>Nothing in the inbox</b></p><p>New messages show here.</p><button class="sketch-button secondary" type="button" data-mail-check>Check again</button></div>
+      ${mails.map(menu(id)).join('')}`;
+  });
 })();
 </script>
 <script src="../../../assets/sketch.js"></script>
@@ -183,6 +253,8 @@ No value in this file is a design-system value.
   let drag = null;
 
   const current = () => state_of(location.hash.slice(1)) || document.querySelector('[data-state]');
+  // The inbox states have their own script below.
+  const tasks_shown = () => current().classList.contains('swipe');
   const rows_of = state => [...state.querySelectorAll('.swipe-row')];
   const place = (li, x) => {
     li.style.setProperty('--x', `${x}px`);
@@ -210,7 +282,7 @@ No value in this file is a design-system value.
 
   document.addEventListener('pointerdown', event => {
     const id = current().dataset.state;
-    if (event.target.closest('button, .later-menu')) return;
+    if (!tasks_shown() || event.target.closest('button, .later-menu')) return;
     const face = event.target.closest('.row-face');
     const li = face && face.closest('.swipe-row');
     const index = li ? rows_of(current()).indexOf(li) : -1;
@@ -249,6 +321,7 @@ No value in this file is a design-system value.
   document.addEventListener('pointercancel', release);
 
   document.addEventListener('click', event => {
+    if (!tasks_shown()) return;
     const act = event.target.closest('[data-act]');
     const item = event.target.closest('[data-later]');
     if (act) {
@@ -271,6 +344,7 @@ No value in this file is a design-system value.
   document.addEventListener('keydown', event => {
     const id = current().dataset.state;
     const face = event.target.closest('.row-face');
+    if (!tasks_shown()) return;
     if (event.key === 'Escape') {
       if (id === 'action-menu') close_menu(() => go('revealed'));
       else if (open_x()) close_row(open_x());
@@ -284,6 +358,7 @@ No value in this file is a design-system value.
     go(event.key === 'ArrowRight' ? 'revealed' : 'revealed-end', 'settling', 0);
   });
   document.addEventListener('animationend', event => {
+    if (!tasks_shown()) return;
     const li = event.target.closest('.swipe-row');
     if (event.animationName === 'row-collapse') li.classList.add('gone');
     if (li && ['row-return', 'row-collapse', 'row-expand', 'row-settle'].includes(event.animationName)) {
@@ -306,6 +381,7 @@ No value in this file is a design-system value.
   const sync = moved => {
     const state = current();
     const id = state.dataset.state;
+    if (!tasks_shown()) return;
     if (!moved || !enter) { done = new Set(); later = {}; removed = new Set(id === 'deleted' ? [1] : []); target = 1; }
     document.querySelectorAll('.swipe').forEach(section => rows_of(section).forEach((li, index) => {
       li.classList.remove(...moves);
@@ -313,6 +389,7 @@ No value in this file is a design-system value.
       delete li.dataset.side;
       li.classList.toggle('done', done.has(index));
       li.classList.toggle('gone', removed.has(index));
+      li.querySelector('.row-face').tabIndex = 0;
       li.querySelector('[data-act="done"] span').textContent = done.has(index) ? 'To do' : 'Done';
       const when = li.querySelector('[data-when]');
       when.textContent = later[index] ? `Later: ${later[index].toLowerCase()}` : when.dataset.when;
@@ -322,7 +399,8 @@ No value in this file is a design-system value.
     document.querySelectorAll('.swipe-list').forEach(list => { list.inert = id === 'action-menu'; });
     const li = rows_of(state)[target];
     if (open_x()) place(li, open_x());
-    if (id === 'full-swipe') { place(li, -Math.round(li.clientWidth * 0.75)); li.classList.add('full'); }
+    // The face of a row in a full swipe is past the edge, so it takes no focus.
+    if (id === 'full-swipe') { place(li, -Math.round(li.clientWidth * 0.75)); li.classList.add('full'); li.querySelector('.row-face').tabIndex = -1; }
     if (id === 'action-menu') place_menu(state.querySelector('.later-menu'), li);
     const move = moved && enter && !reduced.matches ? enter : {};
     enter = null;
@@ -352,6 +430,241 @@ No value in this file is a design-system value.
   };
   addEventListener('hashchange', () => sync(true));
   addEventListener('resize', () => { if (current().dataset.state === 'action-menu') place_menu(current().querySelector('.later-menu'), rows_of(current())[target]); });
+  sync(false);
+})();
+</script>
+<script>
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const state_of = id => document.querySelector(`[data-state="${id}"]`);
+  const current = () => state_of(location.hash.slice(1)) || document.querySelector('[data-state]');
+  const title = document.getElementById('title');
+  const count = document.getElementById('count');
+  const moves = ['opening', 'closing', 'leaving', 'back', 'full', 'dragging'];
+  const open_x = -152;
+  const keep = 40;
+  const full_part = 0.6;
+  const hint = 'Swipe a row to the left to snooze or delete.';
+  // The first picture of each inbox state. A state with no device keeps the device of the state
+  // that the person came from.
+  const pictures = {
+    'pointer': { form: 'pointer' },
+    'touch': { form: 'touch', line: hint },
+    'touch-revealed': { form: 'touch', open: 0, line: hint },
+    'empty': { none: true },
+    'error': { form: 'touch', open: 0, error: 'Error: Release checklist was not deleted. Try again.' },
+    'narrow-screen': { form: 'touch', open: 0, line: hint },
+    'slow-network': { form: 'touch', open: 0, busy: true, line: 'Still deleting. The row stays until the answer comes.' },
+    'focus': { form: 'pointer', ring: 0 },
+    'undone': { line: 'Restored Mira Chen.' },
+  };
+  // The model of the sample: the device, the rows that are gone, the open row, the line above the
+  // list, and the row that Undo brings back.
+  let form = 'touch';
+  let gone = new Set();
+  let open = null;
+  let line = '';
+  let error = '';
+  let last = null;
+  let enter = null;
+  let drag = null;
+
+  const shown = () => current().classList.contains('inbox');
+  const rows_of = state => [...state.querySelectorAll('.swipe-row')];
+  const place = (li, x) => {
+    li.style.setProperty('--x', `${x}px`);
+    if (x) li.dataset.side = 'end'; else delete li.dataset.side;
+  };
+  const x_of = li => parseFloat(li.style.getPropertyValue('--x')) || 0;
+  // A result shows in the state of the device. The narrow column keeps its own state.
+  const settle = (move, id) => {
+    const here = current().dataset.state;
+    const next = here === 'narrow-screen' ? here : id || (form === 'pointer' ? 'pointer' : open === null ? 'touch' : 'touch-revealed');
+    enter = move;
+    if (next === here) sync(true);
+    else location.hash = next;
+  };
+  const open_row = (index, from) => {
+    const before = open;
+    open = index;
+    error = '';
+    settle({ kind: 'opening', index, from, close: before !== null && before !== index ? before : null });
+  };
+  const close_row = from => {
+    if (open === null) return;
+    const index = open;
+    open = null;
+    settle({ kind: 'closing', index, from: from === undefined ? open_x : from });
+  };
+  const snooze = index => {
+    const li = rows_of(current())[index];
+    line = `Snoozed: ${li.dataset.subject}.`;
+    error = '';
+    last = null;
+    if (open === index) close_row(x_of(li));
+    else settle({});
+  };
+  const remove = (index, from) => {
+    const li = rows_of(current())[index];
+    gone.add(index);
+    open = null;
+    last = index;
+    error = '';
+    line = `Deleted ${li.dataset.name}.`;
+    settle({ kind: 'leaving', index, from });
+  };
+
+  const paint = (move = {}) => {
+    const state = current();
+    const view = pictures[state.dataset.state];
+    const rows = rows_of(state);
+    state.dataset.form = form;
+    title.textContent = 'Inbox';
+    count.textContent = `${rows.length - gone.size} remaining`;
+    count.hidden = false;
+    rows.forEach((li, index) => {
+      li.classList.remove(...moves);
+      ['--from', '--to', '--h'].forEach(name => li.style.removeProperty(name));
+      li.classList.toggle('gone', gone.has(index));
+      place(li, open === index ? open_x : 0);
+      // The face of an open row takes no focus: the focus is on its actions.
+      li.querySelector('.row-face').tabIndex = form === 'touch' && open !== index ? 0 : -1;
+      li.querySelector('.mail-more').classList.toggle('ring', view.ring === index && !move.kind && !enter);
+      li.querySelectorAll('.act').forEach(act => { act.disabled = Boolean(view.busy); });
+      li.querySelector('.act.first').textContent = view.busy ? 'Deleting…' : 'Delete';
+    });
+    const said = state.querySelector('[data-line]');
+    said.textContent = error || line;
+    said.classList.toggle('sketch-error', Boolean(error));
+    said.setAttribute('role', error ? 'alert' : 'status');
+    state.querySelector('[data-mail-undo]').hidden = last === null;
+    state.querySelector('.inbox-empty').hidden = gone.size < rows.length;
+    if (reduced.matches) return;
+    const li = rows[move.index];
+    if (move.kind === 'opening') {
+      li.style.setProperty('--from', `${move.from}px`);
+      li.classList.add('opening');
+    }
+    const closing = move.kind === 'closing' ? li : move.close !== null && move.close !== undefined ? rows[move.close] : null;
+    if (closing) {
+      place(closing, move.kind === 'closing' ? move.from : open_x);
+      closing.style.setProperty('--from', `${move.kind === 'closing' ? move.from : open_x}px`);
+      closing.style.setProperty('--x', '0px');
+      closing.classList.add('closing');
+    }
+    if (move.kind === 'leaving') {
+      li.classList.remove('gone');
+      li.style.setProperty('--h', `${li.offsetHeight}px`);
+      place(li, move.from || open_x);
+      li.style.setProperty('--to', `${-li.clientWidth}px`);
+      li.classList.add('full', 'leaving');
+    }
+    if (move.kind === 'back') {
+      li.style.setProperty('--h', `${li.offsetHeight}px`);
+      li.classList.add('back');
+    }
+  };
+
+  document.addEventListener('pointerdown', event => {
+    if (!shown() || form !== 'touch' || pictures[current().dataset.state].busy) return;
+    if (event.target.closest('button, .sketch-menu')) return;
+    const face = event.target.closest('.row-face');
+    const li = face && face.closest('.swipe-row');
+    const index = li ? rows_of(current()).indexOf(li) : -1;
+    if (open !== null && index !== open) { close_row(); return; }
+    if (!li || event.button !== 0) return;
+    drag = { li, face, index, from_x: event.clientX, from_y: event.clientY, base: x_of(li), moved: false, id: event.pointerId };
+  });
+  document.addEventListener('pointermove', event => {
+    if (!drag || event.pointerId !== drag.id) return;
+    const dx = event.clientX - drag.from_x;
+    if (!drag.moved) {
+      if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(event.clientY - drag.from_y)) return;
+      drag.moved = true;
+      drag.face.setPointerCapture(drag.id);
+      drag.li.classList.remove(...moves);
+      drag.li.classList.add('dragging');
+    }
+    const width = drag.li.clientWidth;
+    const x = Math.max(-width, Math.min(0, drag.base + dx));
+    place(drag.li, x);
+    drag.li.classList.toggle('full', -x >= width * full_part);
+  });
+  const release = event => {
+    if (!drag || event.pointerId !== drag.id) return;
+    const { li, index, moved, base } = drag;
+    drag = null;
+    if (!moved) { if (base) close_row(base); return; }
+    const x = x_of(li);
+    if (-x >= li.clientWidth * full_part) remove(index, x);
+    else if (base ? x < base + keep : x <= -keep) open_row(index, x);
+    else if (base) close_row(x);
+    else { enter = { kind: 'closing', index, from: x }; sync(true); }
+  };
+  document.addEventListener('pointerup', release);
+  document.addEventListener('pointercancel', release);
+
+  document.addEventListener('click', event => {
+    if (!shown()) return;
+    const act = event.target.closest('[data-mail-act]');
+    if (act) {
+      const li = act.closest('.swipe-row');
+      const index = li ? rows_of(current()).indexOf(li) : Number(act.closest('.sketch-menu').dataset.row);
+      if (act.dataset.mailAct === 'snooze') snooze(index);
+      else remove(index, li ? x_of(li) : 0);
+    } else if (event.target.closest('[data-mail-undo]')) {
+      const index = last;
+      const li = rows_of(current())[index];
+      gone.delete(index);
+      last = null;
+      line = `Restored ${li.dataset.name}.`;
+      settle({ kind: 'back', index }, 'undone');
+    } else if (event.target.closest('[data-mail-check]')) {
+      line = 'Checked. No new messages.';
+      enter = {};
+      sync(true);
+    }
+  });
+  document.addEventListener('keydown', event => {
+    if (!shown() || form !== 'touch' || pictures[current().dataset.state].busy) return;
+    const face = event.target.closest('.row-face');
+    if (event.key === 'Escape' || (event.key === 'ArrowRight' && event.target.closest('.swipe-row'))) { close_row(); return; }
+    if (!face || event.target !== face || event.key !== 'ArrowLeft') return;
+    event.preventDefault();
+    const index = rows_of(current()).indexOf(face.closest('.swipe-row'));
+    if (open !== index) open_row(index, 0);
+  });
+  document.addEventListener('animationend', event => {
+    const li = shown() && event.target.closest('.swipe-row');
+    if (!li) return;
+    if (event.animationName === 'row-collapse') li.classList.add('gone');
+    if (['row-open', 'row-close', 'row-collapse', 'row-expand'].includes(event.animationName)) {
+      li.classList.remove(...moves);
+      if (event.animationName !== 'row-open') place(li, 0);
+    }
+  });
+
+  const sync = moved => {
+    if (!shown()) { title.textContent = 'Today'; count.hidden = true; return; }
+    const state = current();
+    const view = pictures[state.dataset.state];
+    const move = moved && enter ? enter : null;
+    enter = null;
+    if (!move) {
+      form = view.form || form;
+      gone = new Set(view.none ? rows_of(state).map((li, index) => index) : []);
+      open = view.open === undefined ? null : view.open;
+      line = view.line || '';
+      error = view.error || '';
+      last = null;
+    }
+    paint(move || {});
+    if (!move || !move.kind) return;
+    const li = rows_of(state)[move.index];
+    const next = move.kind === 'opening' ? li.querySelector('.act') : move.kind === 'leaving' ? state.querySelector('[data-mail-undo]') : li.querySelector(form === 'touch' ? '.row-face' : '.mail-more');
+    if (next) next.focus({ preventScroll: true });
+  };
+  addEventListener('hashchange', () => sync(true));
   sync(false);
 })();
 </script>
