@@ -1,6 +1,6 @@
 # Templates
 
-The skill has 40 page templates in 9 categories. Copy the file at the path of an entry to start a sketch. A click on a picture opens it at its full size. The patterns are in [library.md](library.md) and the prototypes are in [prototypes.md](prototypes.md).
+The skill has 41 page templates in 9 categories. Copy the file at the path of an entry to start a sketch. A click on a picture opens it at its full size. The patterns are in [library.md](library.md) and the prototypes are in [prototypes.md](prototypes.md).
 
 Run `python3 docs/render.py` from the repository root to refresh these pictures after a template changes. It needs Python 3 with Pillow and the `agent-browser` CLI.
 
@@ -150,6 +150,10 @@ Run `python3 docs/render.py` from the repository root to refresh these pictures 
 <tr>
 <td width="460"><a href="templates/navigation/mobile-tab-bar.png"><img src="templates/navigation/mobile-tab-bar.png" width="440" alt="Mobile: Tab bar"></a></td>
 <td><b>Tab bar</b><br>A phone app with 3 to 5 main sections that people switch between with one tap.<br>Platforms: mobile app<br><a href="../templates/navigation/mobile-tab-bar/sketch.html"><code>templates/navigation/mobile-tab-bar/sketch.html</code></a></td>
+</tr>
+<tr>
+<td width="460"><a href="templates/navigation/phone-account-home.png"><img src="templates/navigation/phone-account-home.png" width="440" alt="Phone: Account home"></a></td>
+<td><b>Account home</b><br>A phone app whose home page shows one account as a card, with 3 quick actions and the longer jobs as rows below it.<br>Platforms: mobile app<br><a href="../templates/navigation/phone-account-home/sketch.html"><code>templates/navigation/phone-account-home/sketch.html</code></a></td>
 </tr>
 </table>
 
