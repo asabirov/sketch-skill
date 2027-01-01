@@ -4,7 +4,7 @@
   Row opens: no rows. A passkey has its action at the end of its row, and the row does not open.
   Related: settings/sign-in-methods is the page with each sign-in method, and it has the question before a removal. account/passkey-sign-in is the sign-in with the new passkey. account/step-up-check is the check before a risky change.
   Transition values, from transitions.json: the file has no record. Each window shows and goes at once, 0 ms. estimated.
-  New components, for a later kit issue: glyph key.
+  New components, for a later kit issue: glyph key. The tone behind the card of the state "empty".
   No value in this file is a design-system token.
 -->
 <html lang="en">
@@ -15,6 +15,9 @@
 <script>window.sketchGlyphs = { key: 'M11.500 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M12.700 10.800L5 18.500v2h2.500M8 15.500l2 2' };</script>
 <style>
 
+  /* The page scrolls as a document, and it shows no scroll bar. The foot of the screen cuts the content that goes on below it. */
+  html { scrollbar-width: none; }
+  html::-webkit-scrollbar { display: none; }
   /* One group of the security page, with its table and its add line. */
   [data-sketch] .sec_page { max-width: 880px; }
   [data-sketch] .sec_group { display: grid; gap: 12px; padding-top: 8px; }
@@ -25,7 +28,7 @@
   [data-sketch] .sec_group .sketch-table :is(td, th):last-child { text-align: right; padding-right: 0; }
   [data-sketch] .sec_group .sketch-table td[colspan] { text-align: left; font-weight: 400; }
   [data-sketch] .sec_name { display: inline-flex; align-items: center; gap: 8px; }
-  [data-sketch] .sec_name .sketch-icon { width: 16px; height: 16px; }
+  [data-sketch] .sec_name .sketch-icon { width: 1em; height: 1em; }
   [data-sketch] .sec_acts { display: flex; align-items: center; justify-content: end; gap: 2px; white-space: nowrap; }
   [data-sketch] .sec_group .sketch-button.quiet { font-size: 14px; }
   /* Each column keeps its width when a row comes or goes. */
@@ -33,7 +36,12 @@
     [data-sketch] .sec_group .sketch-table { table-layout: fixed; width: 100%; }
     [data-sketch] .sec_group .sketch-table th:first-child { width: 28%; }
     [data-sketch] .sec_group .sketch-table th:last-child { width: 22%; }
+    /* The last button of a row ends 10px outside the table, so its words end on the edge of the table. The box of the table has that room, so the table does not scroll sideways. */
+    [data-sketch] .sec_group .sketch-table-box { margin-right: -10px; padding-right: 10px; }
   }
+  /* A small window that is taller than the screen scrolls with the wheel, a touch and the keys, and it shows no scroll bar. The edge of the window cuts the content that goes on below it. */
+  [data-sketch] .sketch-dialog { scrollbar-width: none; }
+  [data-sketch] .sketch-dialog::-webkit-scrollbar { display: none; }
   [data-sketch] .sec_acts > :last-child { margin-right: -10px; }
   [data-sketch] .sec_add > :first-child { margin-left: 2px; }
   /* The add buttons are the last line of the table, with a thin line below them. */
@@ -53,6 +61,18 @@
   [data-sketch] .sec_dialog > :is(h2, p), [data-sketch] .sec_dialog > div > :is(h2, p) { margin: 0; }
   [data-sketch] .sec_end { justify-content: end; }
   [data-sketch] .pks_code { justify-self: center; width: 176px; min-height: 176px; }
+  /* The state "empty": one light tone behind a card. The card keeps the drawn outline of the kit, and the page colour fills it. */
+  [data-sketch] .pks_sheet { min-height: 100dvh; padding: 48px clamp(12px, 4vw, 48px) 96px; background: color-mix(in srgb, var(--sketch-ink) 3%, var(--sketch-page)); }
+  [data-sketch] .pks_set { display: grid; gap: 12px; align-content: start; width: 100%; max-width: 640px; margin: 0 auto; }
+  [data-sketch] .pks_head { display: grid; gap: 2px; padding-inline: 16px; }
+  /* The name of the group is the one heading of level 1 of this page. It keeps the letter spacing of a kit heading of level 2. */
+  [data-sketch] .pks_head h1 { margin: 0; font-size: 16px; line-height: 1.4; font-weight: 600; letter-spacing: -.3px; }
+  [data-sketch] .pks_head p { margin: 0; color: var(--sketch-muted); }
+  [data-sketch] .pks_card { padding: 0 16px; }
+  [data-sketch] .pks_card > .sketch-outline path { fill: var(--sketch-page); }
+  [data-sketch] .pks_row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; min-height: 64px; padding: 10px 0; }
+  [data-sketch] .pks_row p { flex: 1 1 160px; margin: 0; color: var(--sketch-muted); }
+  [data-sketch] .pks_last { margin-left: auto; }
 </style>
 <body data-sketch>
 <!-- The page script copies the template into each state. -->
@@ -61,6 +81,7 @@
 <section data-state="added" data-template="page"></section>
 <section data-state="not-added" data-template="page" data-back="list"></section>
 <section data-state="phone-code" data-template="page" data-back="list"></section>
+<section data-state="empty" data-template="empty_page"></section>
 
 <template id="page">
   <main class="sketch-main sec_page">
@@ -96,6 +117,15 @@
     <p class="sketch-muted">The device did not finish the steps. Your sign-in methods are the same as before.</p>
     <div class="sketch-row sec_end"><button type="button" class="sketch-button secondary" data-go="list">Close</button><button type="button" class="sketch-button" data-go="device-prompt" data-focus>Try again</button></div>
   </dialog>
+</template>
+
+<template id="empty_page">
+  <main class="pks_sheet">
+    <section class="pks_set" aria-labelledby="empty_title___state__">
+      <div class="pks_head"><h1 id="empty_title___state__">Passkeys</h1><p>Passkeys are a secure way to sign in to your account</p></div>
+      <div class="sketch-frame pks_card"><div class="pks_row"><p>No passkeys registered</p><button type="button" class="sketch-button quiet pks_last" data-go="device-prompt">New passkey</button></div></div>
+    </section>
+  </main>
 </template>
 
 <script src="../../../assets/sketch.js"></script>

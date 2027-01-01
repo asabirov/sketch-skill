@@ -4,6 +4,7 @@ Captured: 2026-12-01, recorded by an agent
 Best for: a product that holds money or private data, where a signed-in person adds a passkey of this device or of a phone, so that the next sign-in needs no password and no code.
 Platforms: all
 Row opens: no rows. A passkey has its action at the end of its row, and the row does not open.
+Layer: region
 Patterns: settings/sign-in-methods
 Related: `account/passkey-sign-in` is the sign-in with the new passkey. `account/step-up-check` is the check before a risky change.
 
@@ -14,6 +15,7 @@ Related: `account/passkey-sign-in` is the sign-in with the new passkey. `account
 - `added`: the table has a new row for the passkey of this device, with the time of now in both date columns. Drawn by the agent from the row of the capture. Opens on: "Continue" in the window of the device.
 - `not-added`: a small window of the product says that the device did not finish the steps and that nothing changed. It has "Close" and "Try again". Drawn by the agent. Opens on: "Cancel" or Escape in the window of the device.
 - `phone-code`: the window of the browser shows a QR code for the camera of a phone, the words "Waiting for the phone" and "Cancel". The sketch draws a plain box in the place of the QR code. Drawn by the agent, because no agent opens a QR code. Opens on: "Add passkey with a phone".
+- `empty`: the account has no passkey. The group has a heading, one grey help line and one card. The card has one row: "No passkeys registered" at the left and "New passkey" at the right. One light tone lies behind the card, and the page colour fills the drawn outline of the card. From an owner picture of 2027-01-01. Opens on: the page load of an account with no passkey. "New passkey" opens `device-prompt`.
 
 ## Transitions
 
@@ -28,6 +30,7 @@ Related: `account/passkey-sign-in` is the sign-in with the new passkey. `account
 - A passkey that this device has already: the device says so in its own window, and the list does not change.
 - The first row has "Synced" and the new row has "This device only". The sync status tells the person on which devices the passkey works.
 - A product that asks before a risky change: `account/step-up-check` comes before the window of the device.
+- Empty: the state `empty` keeps the card and puts the words and the add button in its one row. It has one add button, and the device or the browser offers the phone in its own window.
 - Narrow screen: each row is a block. The name comes first, then each value with its label, then "Remove".
 
 ## Notes
