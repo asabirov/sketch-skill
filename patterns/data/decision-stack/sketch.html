@@ -1,0 +1,301 @@
+<!doctype html>
+<!--
+Best for: a product where a person goes through a short queue of records one at a time and
+gives each record one of 2 answers, such as skip or shortlist.
+Row opens: no rows.
+Related: data/row-swipe-actions changes one record of a list with a swipe, and the list stays.
+This pattern shows one record at a time and asks for an answer on each.
+The top card shows one record, and 2 more cards wait behind it. Skip and Shortlist decide the top
+card. The card flies out to the side of its answer, and the next card comes up. Undo brings the
+last card back from the side where it left. A line above the cards says the last result.
+A drag of the top card to the left skips it, and a drag to the right shortlists it. A release
+after 100 px decides. The buttons and the keys do the same: Left skips, Right shortlists,
+Backspace takes one step back.
+Transitions, with the values of transitions.json. Each value is estimated.
+- A decision: card-fly 200ms cubic-bezier(0.4, 0, 1, 1). The cards behind come up with card-rise,
+  300ms with the kit spring.
+- Undo: card-back 300ms cubic-bezier(0.2, 0.8, 0.2, 1). The other cards go back with card-sink,
+  300ms with the same easing.
+Reduced motion: no card flies. The decided card fades in 150ms at its place, and the next card
+shows at once.
+No value in this file is a design-system value.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decision stack</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  body[data-sketch] { overflow-x: clip; }
+  [data-sketch] p { margin: 0; }
+  [data-sketch] .hidden-words { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  [data-sketch] .deck { display: grid; gap: 16px; width: min(100%, 320px); margin: 0 auto; }
+  [data-sketch] .deck-line { min-height: 48px; display: grid; align-content: end; color: var(--sketch-muted); overflow-wrap: anywhere; }
+  [data-sketch] .deck-line.sketch-error { color: var(--sketch-ink); }
+
+  /* The cards share one cell. --d is the place of a card in the stack: 0 is the top card. */
+  [data-sketch] .cards { display: grid; padding-bottom: 20px; border-radius: 22px; touch-action: pan-y; }
+  [data-sketch] .cards.ring, [data-sketch] .cards:focus-visible { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 10px; }
+  [data-sketch] .card { --d: 0; grid-area: 1 / 1; position: relative; display: grid; grid-template-rows: auto 1fr auto; gap: 12px; min-width: 0; min-height: 232px; padding: 20px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 22px; background: var(--sketch-page); transform-origin: 50% 100%; transform: translate(var(--x, 0px), calc(var(--d) * 10px)) rotate(var(--turn, 0deg)) scale(calc(1 - var(--d) * 0.05)); z-index: calc(10 - var(--d)); user-select: none; -webkit-user-select: none; }
+  @media (min-width: 420px) { [data-sketch] .card { min-height: 248px; } }
+  [data-sketch] .card.top { cursor: grab; }
+  [data-sketch] .card.dragging { cursor: grabbing; }
+  [data-sketch] .card:not(.top):not(.end) > * { visibility: hidden; }
+  [data-sketch] .card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  [data-sketch] .card-dates { color: var(--sketch-muted); }
+  [data-sketch] .card-name { align-self: end; display: grid; gap: 2px; min-width: 0; }
+  [data-sketch] .card-name b { font-size: 18px; line-height: 1.2; overflow-wrap: anywhere; }
+  [data-sketch] .card-name span { color: var(--sketch-muted); }
+  [data-sketch] .card-facts { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+  [data-sketch] .card-facts li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 10px; align-items: start; overflow-wrap: anywhere; }
+  [data-sketch] .card-facts .sketch-icon { width: 18px; height: 18px; margin-top: 2px; }
+  [data-sketch] .card.end { justify-items: center; align-content: center; grid-template-rows: none; text-align: center; }
+  [data-sketch] .card.end p + p { color: var(--sketch-muted); }
+
+  /* The mark of an answer shows on the card that leaves, and under a drag. */
+  [data-sketch] .mark { position: absolute; top: -16px; padding: 2px 10px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); background: var(--sketch-page); font-weight: 600; opacity: 0; pointer-events: none; }
+  [data-sketch] .mark.skip { right: 16px; }
+  [data-sketch] .mark.keep { left: 16px; }
+  [data-sketch] .card[data-answer="skip"] .mark.skip, [data-sketch] .card[data-answer="keep"] .mark.keep { opacity: 1; }
+
+  [data-sketch] .deck-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+
+  /* These motions are custom because none of the seven kit motions fits. card-fly and card-back
+     move a card to a side with a turn, but move-in and move-out only cross the right edge.
+     card-rise and card-sink move each card one place in the stack, and no kit motion does that.
+     card-fade is the decision with reduced motion. */
+  @keyframes card-fly { to { transform: translate(calc(var(--side) * (100% + 60px)), 24px) rotate(calc(var(--side) * 14deg)); opacity: 0; } }
+  @keyframes card-back { from { transform: translate(calc(var(--side) * (100% + 60px)), 24px) rotate(calc(var(--side) * 14deg)); opacity: 0; } }
+  @keyframes card-rise { from { transform: translateY(calc((var(--d) + 1) * 10px)) scale(calc(1 - (var(--d) + 1) * 0.05)); } }
+  @keyframes card-sink { from { transform: translateY(calc((var(--d) - 1) * 10px)) scale(calc(1 - (var(--d) - 1) * 0.05)); } }
+  @keyframes card-fade { to { opacity: 0; } }
+  [data-sketch] .card.flying { z-index: 20; animation: card-fly 200ms cubic-bezier(0.4, 0, 1, 1) both; }
+  [data-sketch] .card.rising { animation: card-rise 300ms var(--sketch-motion-spring-easing) both; }
+  [data-sketch] .card.coming { animation: card-back 300ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  [data-sketch] .card.sinking { animation: card-sink 300ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  [data-sketch] .card.fading { z-index: 20; animation: card-fade 150ms ease-out both; }
+  [data-sketch] .card.settling { transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  @media (prefers-reduced-motion: reduce) {
+    [data-sketch] .card.settling { transition: none; }
+  }
+</style>
+<body data-sketch>
+
+<main class="sketch-narrow">
+  <h1 class="hidden-words">Places to decide</h1>
+  <p class="hidden-words" id="deck-hint">Drag the top card, or use the buttons. The Left key skips. The Right key shortlists. Backspace takes one step back.</p>
+
+  <section data-state="default" class="deck" aria-label="Places, the first card"></section>
+  <section data-state="undone" class="deck" aria-label="Places, a card is back"></section>
+  <section data-state="empty" class="deck" aria-label="Places, no card"></section>
+  <section data-state="error" class="deck" aria-label="Places, a decision was not saved"></section>
+  <section data-state="long-text" class="deck" aria-label="Places, a long name"></section>
+  <section data-state="slow-network" class="deck" aria-label="Places, a slow network"></section>
+  <section data-state="focus" class="deck" aria-label="Places, keyboard focus"></section>
+  <section data-state="last-card" class="deck" aria-label="Places, the last card"></section>
+</main>
+
+<script>
+window.sketchGlyphs = {
+  restore: 'M4 12a8 8 0 1 0 2.6-5.9M4 4v4.500h4.500',
+  plane: 'M21 15l-8-5V4a1 1 0 0 0-2 0v6l-8 5v2l8-2v4l-2 1.500V22l3-1 3 1v-1.500L13 19v-4l8 2z',
+  sun: 'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400',
+  wallet: 'M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h11M16 14h2',
+};
+document.querySelectorAll('.deck').forEach(deck => {
+  deck.innerHTML = `<p class="deck-line" role="status"></p>
+    <div class="cards" tabindex="0" role="group" aria-label="Card stack" aria-describedby="deck-hint"></div>
+    <div class="deck-actions">
+      <button class="sketch-button secondary pill" type="button" data-answer-button="skip"><i data-icon="close"></i>Skip</button>
+      <button class="sketch-button quiet pill" type="button" data-undo><i data-glyph="restore"></i>Undo</button>
+      <button class="sketch-button pill" type="button" data-answer-button="keep"><i data-icon="check"></i><span data-keep-word>Shortlist</span></button>
+    </div>`;
+});
+</script>
+<script src="../../../assets/sketch.js"></script>
+<script>
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const places = [
+    { code: 'VIE', dates: '9–12 May', name: 'Vienna', country: 'Austria', facts: ['1h 15m direct from Hamburg', '18° and partly cloudy', 'From €540 per person'] },
+    { code: 'OSL', dates: '16–19 May', name: 'Oslo', country: 'Norway', facts: ['1h 30m direct from Hamburg', '12° with light rain', 'From €910 per person'] },
+    { code: 'NAP', dates: '9–12 May', name: 'Naples', country: 'Italy', facts: ['2h 20m direct from Hamburg', '24° and clear', 'From €620 per person'] },
+  ];
+  const long_place = { code: 'VIE', dates: '9–12 May', name: 'Vienna and the villages along the river, with a day in the hills', country: 'Austria', facts: ['1h 15m direct from Hamburg, then 40 minutes by train to the first village', '18° and partly cloudy, with rain on the last day', 'From €540 per person, without the train tickets'] };
+  const words = { skip: ['Skip', 'Skipped'], keep: ['Shortlist', 'Shortlisted'] };
+  const keep_px = 100;
+  const keep_speed = 0.5;
+  // The first picture of each state: the answers that the person gave before, and the line.
+  const pictures = {
+    'default': { answers: [] },
+    'undone': { answers: ['skip'] },
+    'empty': { answers: [], none: true, line: '' },
+    'error': { answers: [], error: 'Error: Vienna was not shortlisted. The card is back. Try again.' },
+    'long-text': { answers: [], long: true },
+    'slow-network': { answers: [], busy: true, line: 'Saving takes longer than usual. The card stays until it is saved.' },
+    'focus': { answers: [], ring: true, line: 'Left arrow skips. Right arrow shortlists. Backspace undoes.' },
+    'last-card': { answers: ['skip', 'keep'] },
+  };
+  const state_of = id => document.querySelector(`[data-state="${id}"]`);
+  const current = () => state_of(location.hash.slice(1)) || document.querySelector('[data-state]');
+  // The model of the sample: one answer for each decided card, in order. The next card is the
+  // one after the last answer. A move to a next state keeps the model. An address makes it new.
+  let answers = [];
+  let line = '';
+  let error = '';
+  let enter = null;
+  let drag = null;
+
+  const picture = () => pictures[current().dataset.state];
+  const place_at = index => index === 0 && picture().long ? long_place : places[index];
+  const card = (place, depth) => `<article class="card${depth === 0 ? ' top' : ''}" style="--d: ${depth}"${depth === 0 ? ` aria-label="${place.name}, ${place.country}"` : ' aria-hidden="true"'}>
+    <div class="card-head"><span class="sketch-badge">${place.code}</span><span class="card-dates">${place.dates}</span></div>
+    <div class="card-name"><b>${place.name}</b><span>${place.country}</span></div>
+    <ul class="card-facts">${['plane', 'sun', 'wallet'].map((glyph, n) => `<li><i data-glyph="${glyph}"></i><span>${place.facts[n]}</span></li>`).join('')}</ul>
+    <span class="mark skip" aria-hidden="true">Skip</span><span class="mark keep" aria-hidden="true">Shortlist</span>
+  </article>`;
+  const end_card = none => `<div class="card top end">
+    <p><b>${none ? 'No places to review' : 'All 3 places decided'}</b></p>
+    <p>${none ? 'New places show here.' : 'Undo goes back one step.'}</p>
+    <button class="sketch-button secondary" type="button" ${none ? 'data-check' : 'data-again'}>${none ? 'Check again' : 'Start over'}</button>
+  </div>`;
+  // Draw the cards of the current state from the model. `move` adds the card that leaves or
+  // comes back, and the motion of the other cards.
+  const draw = (move = {}) => {
+    const state = current();
+    const view = picture();
+    const still = reduced.matches;
+    const rest = view.none ? [] : places.slice(answers.length, answers.length + 3).map((place, n) => place_at(answers.length + n));
+    const cards = state.querySelector('.cards');
+    cards.innerHTML = rest.map(card).join('') || end_card(view.none);
+    cards.classList.toggle('ring', Boolean(view.ring) && !move.kind && !enter);
+    const top = cards.querySelector('.card.top');
+    if (view.busy) top.dataset.answer = 'keep';
+    if (move.kind === 'decide') {
+      const gone = document.createElement('div');
+      gone.innerHTML = card(place_at(answers.length - 1), 0);
+      const left = gone.firstElementChild;
+      left.dataset.answer = move.answer;
+      left.style.setProperty('--side', move.answer === 'skip' ? -1 : 1);
+      left.style.setProperty('--x', `${move.x || 0}px`);
+      left.style.setProperty('--turn', `${move.turn || 0}deg`);
+      left.classList.add(still ? 'fading' : 'flying');
+      left.setAttribute('aria-hidden', 'true');
+      cards.append(left);
+      if (!still) cards.querySelectorAll('.card:not(.flying)').forEach(other => other.classList.add('rising'));
+    }
+    if (move.kind === 'undo' && !still) {
+      top.style.setProperty('--side', move.answer === 'skip' ? -1 : 1);
+      top.classList.add('coming');
+      cards.querySelectorAll('.card:not(.top)').forEach(other => other.classList.add('sinking'));
+    }
+    const said = state.querySelector('.deck-line');
+    said.textContent = error || line;
+    said.classList.toggle('sketch-error', Boolean(error));
+    said.setAttribute('role', error ? 'alert' : 'status');
+    const off = Boolean(view.busy) || !rest.length;
+    state.querySelectorAll('[data-answer-button]').forEach(button => { button.disabled = off; });
+    state.querySelector('[data-undo]').disabled = Boolean(view.busy) || !answers.length;
+    state.querySelector('[data-keep-word]').textContent = view.busy ? 'Saving…' : 'Shortlist';
+    window.sketch.init();
+  };
+  const decide = (answer, from) => {
+    if (picture().busy || picture().none || answers.length >= places.length) return;
+    const name = place_at(answers.length).name;
+    answers.push(answer);
+    error = '';
+    line = `${words[answer][1]} ${name}.`;
+    draw({ kind: 'decide', answer, x: from ? from.x : 0, turn: from ? from.turn : 0 });
+    const again = current().querySelector('[data-again]');
+    if (again) again.focus({ preventScroll: true });
+  };
+  const undo = () => {
+    if (picture().busy || !answers.length) return;
+    const answer = answers.pop();
+    error = '';
+    line = `Restored ${place_at(answers.length).name}.`;
+    enter = { kind: 'undo', answer };
+    if (current().dataset.state === 'undone') sync(true);
+    else location.hash = 'undone';
+  };
+
+  document.addEventListener('click', event => {
+    const answer = event.target.closest('[data-answer-button]');
+    if (answer) decide(answer.dataset.answerButton);
+    else if (event.target.closest('[data-undo]')) undo();
+    else if (event.target.closest('[data-again]')) { enter = null; if (current().dataset.state === 'default') sync(false); else location.hash = 'default'; }
+    else if (event.target.closest('[data-check]')) { line = 'Checked. No new places.'; draw(); current().querySelector('[data-check]').focus({ preventScroll: true }); }
+  });
+  document.addEventListener('keydown', event => {
+    if (!event.target.closest('.cards') || event.target.closest('button')) return;
+    const back = event.key === 'Backspace' || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z');
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight' && !back) return;
+    event.preventDefault();
+    if (back) undo();
+    else decide(event.key === 'ArrowLeft' ? 'skip' : 'keep');
+  });
+  document.addEventListener('animationend', event => {
+    if (event.animationName === 'card-fly' || event.animationName === 'card-fade') event.target.remove();
+    else if (event.target.classList) event.target.classList.remove('rising', 'coming', 'sinking');
+  });
+
+  // A drag of the top card: the card follows the pointer and turns a little.
+  document.addEventListener('pointerdown', event => {
+    const top = event.target.closest('.card.top:not(.end)');
+    if (!top || event.button !== 0 || picture().busy) return;
+    drag = { top, id: event.pointerId, from_x: event.clientX, from_y: event.clientY, x: 0, speed: 0, last_x: event.clientX, last_t: performance.now(), moved: false };
+  });
+  document.addEventListener('pointermove', event => {
+    if (!drag || event.pointerId !== drag.id) return;
+    const dx = event.clientX - drag.from_x;
+    if (!drag.moved) {
+      if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(event.clientY - drag.from_y)) return;
+      drag.moved = true;
+      drag.top.setPointerCapture(drag.id);
+      drag.top.classList.remove('settling', 'rising', 'coming');
+      drag.top.classList.add('dragging');
+    }
+    const now = performance.now();
+    drag.speed = (event.clientX - drag.last_x) / Math.max(1, now - drag.last_t);
+    drag.last_x = event.clientX;
+    drag.last_t = now;
+    drag.x = dx;
+    drag.top.style.setProperty('--x', `${dx}px`);
+    drag.turn = Math.max(-14, Math.min(14, dx / 20));
+    drag.top.style.setProperty('--turn', `${drag.turn}deg`);
+    if (Math.abs(dx) >= keep_px) drag.top.dataset.answer = dx < 0 ? 'skip' : 'keep'; else delete drag.top.dataset.answer;
+  });
+  const release = event => {
+    if (!drag || event.pointerId !== drag.id) return;
+    const { top, x, turn, speed, moved } = drag;
+    drag = null;
+    if (!moved) return;
+    top.classList.remove('dragging');
+    if (Math.abs(x) >= keep_px || Math.abs(speed) >= keep_speed) { decide((Math.abs(x) >= keep_px ? x : speed) < 0 ? 'skip' : 'keep', { x, turn }); return; }
+    top.classList.add('settling');
+    top.style.removeProperty('--x');
+    top.style.removeProperty('--turn');
+    delete top.dataset.answer;
+  };
+  document.addEventListener('pointerup', release);
+  document.addEventListener('pointercancel', release);
+
+  const sync = moved => {
+    const move = moved && enter ? enter : {};
+    if (!move.kind) {
+      const view = picture();
+      answers = view.answers.slice();
+      line = view.line || '';
+      error = view.error || '';
+    }
+    draw(move);
+    enter = null;
+    if (move.kind === 'undo') current().querySelector(answers.length ? '[data-undo]' : '.cards').focus({ preventScroll: true });
+  };
+  addEventListener('hashchange', () => sync(true));
+  sync(false);
+})();
+</script>
+</body>
+</html>
