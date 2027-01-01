@@ -62,6 +62,48 @@ The code has no transition, so the sketch has none, and `transitions.json` is em
 - Touch: a swipe scrolls the box as a native scroller. Each day is a target of at least 44 × 44 px. The days touch, and no day covers another. The bar is 44 px high, so a finger can take the thumb.
 - Each cell has an accessible name with its date and its count, such as "Wed 2 Dec 2026, 1 event".
 
+## Variations
+
+### `fixed-weeks` — A fixed number of weeks that fits the block
+File: sketch-fixed-weeks.html
+
+Scenario: a person looks at a small block of a dashboard to see which weekdays had the most activity in the last 12 weeks.
+
+Captured: 2026-12-31
+
+#### States
+
+- `fixed-weeks`: a label, "Daily spending", and the total, "$4,390", with its change in a pale badge. A period select is at the top right. It has no frame at rest, its arrow ends on the right edge of the grid, and the keyboard focus shows the kit focus outline. A Tab to the grid shows the kit focus outline around the grid at once, and the first arrow key moves the outline to a day. The grid has 7 rows, Monday first, with the weekday at the left of each row, and 12 columns, with the number of the week below each column. The fill of a day is the ink at one of 4 steps, from a pale ground to full ink. Below the grid, "Week" is at the left, and a key with "Less", the 4 steps and "More" is at the right. The grid fits the width of the block, so it has no bar. Opens on: the address of the page.
+- `fixed-weeks-empty`: the total is a dash. A pale block in the place of the grid says "No data yet" and "Add a transaction to fill this chart." The key is gone. The period select stays. Opens on: a period with no day that has an amount.
+- `fixed-weeks-narrow`: the block in a column of 390 px. The days get smaller and keep their square shape. The labels, the week numbers and the key keep their places. Opens on: a narrow column.
+
+#### Transitions
+
+The sketch has no transition.
+
+- `fixed-weeks` with a hint. Trigger: the pointer on a day, or an arrow key while the grid has the keyboard focus. Moves: nothing. A dark hint with the weekday, the week and the amount shows at once, such as "Fri, week 12: $79". estimated.
+- The hint hides at once when the pointer leaves the grid, when the focus leaves the grid, or on Escape. estimated.
+- A new period. Trigger: a choice in the period select. Moves: nothing in the sketch. It names the period in a toast.
+
+#### Hard Cases
+
+- More weeks than fit: at 390 px, 12 weeks give days of about 22 px. Do not put more than 16 weeks in a block of this width. For more weeks, use the base states, which scroll.
+- Touch screen: a day is smaller than a touch target, so a tap does nothing and no hint shows. The reader of a touch screen gets the amount of a day only from a screen reader.
+- Keyboard: the grid is one Tab stop. The first arrow key goes to the newest day, and each next arrow key moves one day or one week. The focused day has an ink outline.
+- No colour: the 4 steps are tones of one ink, and the key shows them in order.
+- A day with no amount: it has the palest step, and its hint says $0. It has no dashed edge.
+- Hint on the top row: the hint is below the day, so it does not cover the header of the block.
+- Reduced motion: no change, because nothing moves.
+
+#### Notes
+
+- Use this variation when the range is short and fixed, and the block is one of many on a page. Use the base states when the reader goes back through many weeks.
+- The header is the header of each block of the dashboard: a label, the total with its change, and a period select.
+- The period select is the kit quiet select (`sketch-input quiet`), the same as in the other chart patterns.
+- The key has 4 steps. The base states have 5 steps, with an empty step for a day without a count.
+- The label column is 32 px, and the gap between 2 days is 4 px. A day takes the rest of the width in equal parts.
+- The amounts, the weeks and the period are sample content.
+
 ## Notes
 
 - The label column is 40 px. A cell is 44 to 48 px wide and 44 px high. The drawn square is 4 px inside the cell, so two squares have a gap of 8 px. A short grid does not stretch its cells to fill the box.
