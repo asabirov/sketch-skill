@@ -227,6 +227,14 @@ class ScatterChartBrowserTest(unittest.TestCase):
         expect(funds).to_be_focused()
         self.check(page, "chart", anchor)
 
+        page.keyboard.press("Escape")
+        expect(tip).to_be_hidden()
+        stocks.hover()
+        expect(tip).to_be_visible()
+        page.mouse.move(0, 0)
+        expect(tip).to_be_hidden()
+        self.check(page, "chart", anchor)
+
     def test_a_tap_on_a_dot_shows_its_hint_and_escape_hides_it(self):
         for width, height in PHONE:
             with self.subTest(width=width):
