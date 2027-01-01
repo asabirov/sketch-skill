@@ -1,7 +1,7 @@
 # Pattern library
 
 
-The library has 176 patterns in 15 categories. A pattern is a part of a page. A whole page is a template, in [templates.md](templates.md). A whole recorded prototype is in [prototypes.md](prototypes.md). A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation. The `Patterns:` line of `pattern.md` names the patterns that the sketch uses, or says `none`. The `Platforms:` line of `pattern.md` names the platforms that the pattern fits: `mobile app`, `desktop app`, `web` or `all`.
+The library has 177 patterns in 15 categories. A pattern is a part of a page. A whole page is a template, in [templates.md](templates.md). A whole recorded prototype is in [prototypes.md](prototypes.md). A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation. The `Patterns:` line of `pattern.md` names the patterns that the sketch uses, or says `none`. The `Platforms:` line of `pattern.md` names the platforms that the pattern fits: `mobile app`, `desktop app`, `web` or `all`.
 
 
 Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits the screen. A pattern value is a proposal to the designer, not a design-system token.
@@ -74,6 +74,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`data/activity-timeline`](../patterns/data/activity-timeline/) | an operator checks the order of changes to one record and adds context. | web |
 | [`data/bulk-action-bar`](../patterns/data/bulk-action-bar/) | a work tool where a person gives many records of a list the same change, such as a status, an owner or a date, in one step, and then goes on with the same records. | all |
 | [`data/catalog`](../patterns/data/catalog/) | a product with one set of records that people scan by picture, compare by field and follow by status. | all |
+| [`data/checkout-one-page`](../patterns/data/checkout-one-page/) | a person buys a plan with seats and add-ons and pays by card on one page. The person sees the total from the first line to the button "Pay", and each change of the order changes the total in place. | all |
 | [`data/date-range-picker`](../patterns/data/date-range-picker/) | a popover or a strip that sets a start date and an end date, in months or in days. | all |
 | [`data/document-library`](../patterns/data/document-library/) | a business product that makes many documents for a customer over the years, such as statements, tax forms, agreements and letters. The customer comes a few times a year to get one file fast. | all |
 | [`data/document-match`](../patterns/data/document-match/) | a finance product where a person matches a bank transaction with an invoice, and checks the data read from the invoice against the document, one decision at a time. | all |
@@ -207,7 +208,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`onboarding/feature-intro-steps`](../patterns/onboarding/feature-intro-steps/) | a product with a feature that a customer did not start yet, where the first visit must say in a few seconds what the feature does and how it works, and give one action to start. | all |
 | [`onboarding/feature-tour`](../patterns/onboarding/feature-tour/) | a product with a feature that has several sub pages, where a new customer must see what each sub page is for and start the first record from the page itself. | all |
 | [`onboarding/first-run-questions`](../patterns/onboarding/first-run-questions/) | an app on a phone, a tablet or a wide screen that needs a few answers from a new person before its first screen can show that person's own content. | all |
-| [`onboarding/first-steps-checklist`](../patterns/onboarding/first-steps-checklist/) | the first tasks a new workspace does inside the app, where a card in the sidebar lists a few steps that each open in their own dialog, and the card counts what is done until the workspace is set up. | all |
+| [`onboarding/first-steps-checklist`](../patterns/onboarding/first-steps-checklist/) | the first tasks of a new workspace, in one card inside the app. The card lists a few steps. One step is open, with a note and its main button. A tick moves a step to a folded list of completed steps, and a ring with a count shows the progress until the workspace is ready. | all |
 | [`onboarding/path-choice-cards`](../patterns/onboarding/path-choice-cards/) | a product that can do one job in 2 different ways, where a customer must choose one way before the feature starts, such as a built-in tool or a connection to a tool that they already use. | all |
 | [`onboarding/referral-page`](../patterns/onboarding/referral-page/) | a product that grows through its customers, where a customer shares one link, sees the reward for each side, and follows each invited company until the reward is paid. | all |
 | [`onboarding/setup-steps-card`](../patterns/onboarding/setup-steps-card/) | a business account that needs several steps over days or weeks before a change is complete, where some steps wait for the provider and not for the person. A card on the home page says what is done, what happens now and what comes next. | all |
@@ -231,7 +232,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | Pattern | Best for | Platforms |
 | --- | --- | --- |
 | [`profile/character-builder`](../patterns/profile/character-builder/) | a mobile character or avatar builder where the user picks parts and sees the result at once, then saves to a profile. Use it for a profile avatar maker or a game character maker. | mobile app |
-| [`profile/member-profile`](../patterns/profile/member-profile/) | a product where each member has a public page. A visitor decides who a member is, reads what the member posted and goes to the pages of the member on other sites. | all |
+| [`profile/member-profile`](../patterns/profile/member-profile/) | a product where each member has a page that the team reads. A person decides who the member is from the banner, the picture, the role and a short text, and then reads what the member did this week or opens the projects of the member. | all |
 | [`profile/profile-card`](../patterns/profile/profile-card/) | a product where members meet in a conversation. A visitor needs a short answer to "who is this" and then continues the conversation. | all |
 
 ## settings

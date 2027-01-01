@@ -4,7 +4,7 @@ Best for: a person edits their own profile page: the header image, the photo, an
 Platforms: all
 Sides: 1. The member side has 18 states.
 Patterns: data/file-field; data/image-upload-modal#avatar-upload
-Related: `profile/member-profile`, the page of a member that other people see.
+Related: `profile/member-profile`, the page of a member that the team reads.
 
 A prototype is a whole run of one task, with one sketch for each side. Each state is one picture or one step between pictures. Use a prototype to review the order of the steps and what each side sees at each step. Use a pattern to draw one part of a page, and a template to draw one whole page.
 

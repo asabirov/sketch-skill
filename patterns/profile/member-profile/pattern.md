@@ -1,51 +1,57 @@
 # Member profile
 
-Captured: 2026-11-20, recorded by an agent.
-Best for: a product where each member has a public page. A visitor decides who a member is, reads what the member posted and goes to the pages of the member on other sites.
+Captured: 2026-12-31, from a picture and a recording of the owner
+Best for: a product where each member has a page that the team reads. A person decides who the member is from the banner, the picture, the role and a short text, and then reads what the member did this week or opens the projects of the member.
 Platforms: all
-Row opens: no rows. The posts of the member are a part of the pattern `communication/discussions`, and that pattern says how a post opens.
+Row opens: no rows. The tab "Projects" changes the content below the tabs in place.
 Patterns: none
-Related: `profile/profile-card` is a small card next to a name in a conversation. `communication/discussions` draws the posts of the member.
+Related: `profile/profile-card` is the small card of a member that opens this page. `settings/members-list` is the list of the members for the person who manages the account. `data/activity-timeline` is the list of changes to one record.
 
 ## States
 
-- `profile`: a banner picture, an avatar over the edge of the banner, the name, a one-line bio, and a row with 2 links to the pages of the member on other sites. Then the posts of the member, as a plain box with the name `communication/discussions`. Opens on: a click on a name or an avatar.
-- `scrolled`: for a guest, a wall with one sign-in button covers the lower posts. Opens on: a scroll down the posts. In the sketch, a scroll of the page in another state shows the same wall when the row of links leaves the view.
-- `guest-prompt`: a dialog over the dimmed page with one sentence, a log-in button, a sign-up button and a close button. Opens on: a guest's click on a sign-in button.
-- `empty`: the header with the sentence "No posts yet" under it. The source shows no empty state. Opens on: a member with no posts.
+The source shows the states `default` and `projects`. The agent drew each other state.
+
+- `default`: one column, 950 px wide at most. A banner picture is at the top. A round picture of the member, 120 px wide, lies over the lower edge of the banner at the left. The buttons "Share" and the filled "Edit profile" are at the right, below the banner. Then come the name, one grey line with the handle and the role, a short text, and 3 facts with an icon each: the place, a link to the site of the member, and the date that the member joined. Then come 3 counts with a grey label below each number: "Followers", "Following" and "Shipped". 2 tabs are below a thin line: "Activity" and "Projects", each with a grey count after its name. The tab "Activity" is chosen. It has the grey heading "This week" and 3 rows. Each row has an icon, one line with the verb and the name of the thing in bold, an optional grey line, and the time at the right. Opens on: a press on the name or the picture of the member, such as in `profile/profile-card`.
+- `projects`: the tab "Projects" is chosen. The projects are cards in 2 columns. Each card has a cover, the name of the project and one grey line. A private project has the badge "Private", and a public project has no badge. Opens on: a press on the tab "Projects".
+- `private`: the page of another member, for a person who is not in the team. The button "Edit profile" is not there. The tab "Projects" has no count, and its content is "Projects are private" and "Mara shares projects with team members only. Ask to join the team to see them." The source does not show this state. Opens on: the tab "Projects" of a member who shares the projects with the team only.
+- `empty`: a new member. Each count is 0, and the tabs have no count. The tab "Activity" says "No activity this week". The tab "Projects" says "No projects yet". The source does not show this state. Opens on: the page of a member with no activity.
+- `loading`: the banner, the picture and the buttons show. Grey bars are in the place of the name, the role, the text and the facts. Each count is a dash, the tabs have no count, and 3 rows of grey bars are in the place of the activity. The source does not show this state. Opens on: the page, while the data loads.
+- `error`: the top of the page shows whole. In the place of the activity are the bold line "Error: The activity did not load." and the button "Try again". The source does not show this state. Opens on: an activity request that fails.
+- `slow-network`: the top of the page shows whole, and 3 rows of grey bars are in the place of the activity. Below them is "Still loading the activity." with the link "Try again". The source does not show this state. Opens on: an activity request that takes longer than usual.
+- `long-text`: the name has 2 lines, the role goes to its own line below the handle, the text has 2 lines, and the link breaks in the middle of a word. The buttons keep their place. The source does not show this state. Opens on: long values, such as in a different language.
+- `narrow`: the banner is 130 px high and the picture is 88 px wide. The buttons stay at the right of the picture. The project cards are in one column. In a wide window, the sketch draws this state in a frame with the width of a phone. The source does not show this state. Opens on: a screen that is narrower than 520 px.
+- `focus`: the outline that the Tab key gives to a control, drawn on each control at one time: the 2 buttons, the link and the 2 tabs. The source does not show this state. Opens on: the Tab key.
 
 ## Transitions
 
-- `profile` to `scrolled`. Trigger: scroll. Moves: the wall fades in and moves up by 12 px (opacity and transform 420 ms, cubic-bezier(0.16, 1, 0.3, 1)). measured.
-- `profile` to `guest-prompt`. Trigger: a click on a part that needs a sign-in. Moves: the page cover fades in, and the dialog fades in and grows (opacity and scale 150 ms, cubic-bezier(0, 0, 0.2, 1)). measured.
-- `guest-prompt` to `profile`. Trigger: a click on the close button. Moves: the page cover fades out, and the dialog fades out and gets smaller (opacity and scale 100 ms, cubic-bezier(0.4, 0, 1, 1)). measured.
+Each value is estimated. The agent read the values from the recording, which has 10 frames each second.
+
+- `default` to `projects`. Trigger: a press on the tab "Projects". Moves: the content below the tabs fades in (animation `mp_show`, opacity). 200 ms, ease-out. estimated. The line below the chosen tab moves at once.
+- `projects` to `default`. Trigger: a press on the tab "Activity". Moves: the same fade. 200 ms, ease-out. estimated.
+- Each other change shows at once. 0 ms, none. estimated.
+- With reduced motion, the content of a tab shows at once.
 
 ## Hard cases
 
-- Guest: in the source, the first tab, its menu, the verified mark and the pictures work. Each other tab, each order option of the menu and the join date open the sign-in prompt. In the sketch, only a sign-in button opens the prompt.
-- Narrow screen: at 390 px the facts of the source wrap to 3 lines, its two wide buttons stay side by side, and its 4 tabs stay in one row. At 820 px the page is one column of 598 px. In the sketch at 390 px the two links stay in one row.
-- Pictures: the avatar and the banner are links. Each opens a picture viewer with no transition.
-- Long name and long bio: not seen. The recorded profile has a bio of one line.
-- Empty tab, the member's own profile, a private or blocked profile, a slow network: not seen.
+- Another person's page: "Edit profile" shows only on the page of the person who is signed in. "Share" stays.
+- Private projects: the tab stays, and its content says who sees the projects and how to get access. The tab does not go.
+- A new member: each count shows 0, and each tab says that it has nothing.
+- Slow or failed activity: the top of the page shows as soon as it loads. Only the place of the activity shows the bars, the message for a long wait, or the error with "Try again".
+- A long name or role: the name goes to more lines, and the role goes to a new line below the handle. The buttons do not move.
+- A long link: the address breaks inside its line and does not push the page sideways.
+- Narrow screen: one column, a lower banner and a smaller picture. The 3 counts stay in one row.
+- Keyboard: the 2 buttons, the link and the tabs take the Tab key. The arrow keys move between the tabs.
+- A screen reader gets the banner as a picture with a name, the counts as a list of terms, and the content of each tab as a tab panel with the name of its tab.
 
 ## Notes
 
-- Job: the visitor decides in a few seconds who this is. The order serves that job: picture and name, then the bio, then the links, then the posts. The profile is a feed with a header, so the rows of posts are the rows of a feed.
-- The owner chose in round `rev_e93e264e511e` that each layout is its own pattern and that the sketch has no variation buttons. The earlier variation `card` is now the pattern `profile/profile-card`. The owner removed the earlier variation `portfolio`. This pattern is the identity and the posts of the source, without the parts that only the source has.
-- In the source, each row carries the name of the member. So the visitor knows whose posts these are at each point of the stream. The source also keeps the name in a bar at the top.
-- Keep these parts when the look changes: the order of the header, and the posts under it.
-- Facts that the earlier notes took from a phone picture, checked in the real web app, signed out: the order of the header and the row of counts as links (confirmed). The tabs are words, not icons. No icon buttons stand next to the avatar, and two wide buttons are the only actions of the source. No "Followed by" line and no "Follows you" chip show to a guest. The join date has no chevron.
-- The base keeps the parts that a profile needs in each product. It leaves out the parts that only this source has: the second wide button, which starts a post that mentions the member, the "Reposts" tab, the repost count and the view count of a row, and the handle under the name and on each row. The sketch shows the display name only, because a sample handle can be the handle of a real account.
-- The owner changed the base in round `rev_e1558868fd40`. The base has no follow button. The source has one wide follow button under the counts, and one in the bar after a scroll. The base has no caret after the first tab. In the source, the caret opens a menu that chooses what the tab shows and the order. So the record has no state for a follow and no state for that menu. The facts of the base have 2 links to the pages of the member on other sites. The source shows one link to a website there. The owner asked in round `rev_1b5ac128ca46` for no third-party product names, so the sketch names the 2 links "Blog" and "Portfolio".
-- The owner removed more parts from the base in round `rev_fa8a4e02c804`, to keep only the parts that each profile needs. The source has these parts, and the sketch leaves them out:
-  - A bar that stays at the top, with a back button, the name, the count of posts and a search button. On the page of a post, the bar has a back button and the title "Post".
-  - A verified mark after the name. A click opens a small popover with the reason, a link to the rules and the date of the check.
-  - The location and the join date in the row of facts. A guest's click on the join date opens the sign-in prompt.
-  - A row of counts under the facts, each a link.
-  - A row of tabs under the counts. A click changes the text colour of the tab (color 150 ms, cubic-bezier(0.4, 0, 0.2, 1)), measured. For a guest, each tab after the first opens the sign-in prompt.
-- So the record has no state for a tab and no state for the popover of the mark. The sign-in wall and the sign-in prompt stay, because the owner's marks do not cover them. A product that shows each post to a guest does not need them.
-- Not checked, because each needs a sign-in: the change of a tab, the follow change, the join detail and the "Followed by" line.
-- The owner chose one pattern for each part of a screen in round `rev_e93e264e511e`. So the rows of posts and the page of a post are the pattern `communication/discussions`. The sketch draws a plain box in their place, and the record has no state for the page of a post. Facts of the source that the sketch no longer draws: a row has the avatar, the name, the age, the text, a picture if the post has one, and a comment count and a like count. The page of a post has a link back to the profile and the title "Post". For a guest, a block with one sign-in button stands after the second reply. For a guest at 1280 px the wall covers the rows, so the capture opened the address of the row link and saw no transition.
-- The sign-in prompt belongs to this pattern. The pattern `profile/profile-card` does not draw it.
-- The capture never signed in, posted or followed.
-- The sketch keeps no brand, colour, text or picture of a source. The sample member is fabricated. The frames are not committed.
+- The page answers 2 questions in order: who this member is, and what the member did.
+- The banner and the picture are the only pictures. They give the page a face before a person reads.
+- The handle and the role are 2 facts in one grey line, with space between them and no mark.
+- The count of a tab is plain grey text after its name. A tab with nothing has no count.
+- An activity row names the verb and the thing, not the member, because the whole page is the page of that member.
+- Only the exception has a badge: a private project. A public project has none.
+- Sample words replace the names that only the source has: "Mara Lind" for the name of the member, "[Company]" for the name of the company, and an example address for the site.
+- "Share", "Edit profile" and the link show a toast in the sketch. The sketch does not draw the share options, the editor or the site.
+- Local components: the banner is `sketch-placeholder`. The picture of the member is a local circle with 2 letters. The tabs are `sketch-tabs`, and the count is `sketch-counter`. The badge of a project is `sketch-badge soft`. The loading bars are `sketch-skeleton`. The icons for share, place, approve and ship are local glyphs.
+- Parts of the source that the sketch leaves out: the colour of the picture, the colours of the icons and the grey ground of the demo page.

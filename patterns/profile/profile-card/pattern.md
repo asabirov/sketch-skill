@@ -5,7 +5,7 @@ Best for: a product where members meet in a conversation. A visitor needs a shor
 Platforms: all
 Row opens: no rows.
 Patterns: none
-Related: `profile/member-profile` is the public page of a member, with the posts of the member under the identity. The link of the card opens it.
+Related: `profile/member-profile` is the page of a member that the team reads. The link of the card opens it.
 
 ## States
 
@@ -36,7 +36,6 @@ The source is two pictures, and a picture shows no motion. So the sketch plays n
 - The owner removed these parts: the private note field, the activity of the member, the badge with the check mark, the friend request button and the message button. The source has each of them.
 - The name in the conversation is a plain text button, not a chip. A name of a different member shows a toast, because the sketch has one sample card.
 - The conversation behind the card is only a background. The sketch draws 3 messages and a message field, and they take no input.
-- The sign-in prompt is a part of the pattern `profile/member-profile`. This sketch does not draw it.
 - No fact of this pattern was checked in a real app.
 - Keep these parts when the look changes: the conversation that stays behind the card, the card next to the name that opened it, and the link to the full profile.
 - The sketch keeps no brand, colour, text or picture of the source. The sample member is fabricated.

@@ -29,7 +29,6 @@ LIBRARY = tuple((ROOT / path).as_uri() + "#" + state for path, state in (
     ("patterns/account/step-up-check/sketch.html", "code"),
     ("patterns/onboarding/explainer-dialog/sketch.html", "dialog-open"),
     ("patterns/data/image-upload-modal/sketch-avatar-upload.html", "avatar-upload-crop"),
-    ("patterns/onboarding/first-steps-checklist/sketch.html", "task-dialog"),
     ("patterns/data/image-upload-modal/sketch.html", "pick"),
     ("patterns/data/image-upload-modal/sketch.html", "edit"),
     ("patterns/data/image-upload-modal/sketch.html", "uploading"),
