@@ -1,4 +1,5 @@
 import pathlib
+import tempfile
 import unittest
 
 from test_image_upload_modal_browser import CLS_OBSERVER, screens, skip_or_fail
@@ -145,24 +146,28 @@ class MessageBoxBrowserTest(unittest.TestCase):
                 self.check(page, send_box)
 
     def test_a_refused_file_gives_its_reason_and_has_no_retry(self):
-        for label, options in screens(self.playwright.devices):
-            with self.subTest(screen=label):
-                page = self.open(options, "typed")
-                self.pick(page, [
-                    {"name": "floor-plan.dwg", "mimeType": "application/octet-stream", "buffer": b"0" * 10},
-                    {"name": "site-walkthrough.mov", "mimeType": "video/quicktime", "buffer": b"0" * (25 * MB + 1)},
-                ])
-                page.wait_for_url("**#file-refused")
-                errors = page.locator("section:not([hidden]) .attachment-failed .sketch-error")
-                expect(errors).to_have_text(["Error: DWG files are not accepted.", "Error: Larger than 25 MB."])
-                expect(page.get_by_role("button", name="Retry", exact=False)).to_have_count(0)
-                expect(self.send(page)).to_be_enabled()
-                self.check(page)
+        with tempfile.TemporaryDirectory() as folder:
+            folder = pathlib.Path(folder)
+            drawing = folder / "floor-plan.dwg"
+            drawing.write_bytes(b"0" * 10)
+            oversized = folder / "site-walkthrough.mov"
+            with oversized.open("wb") as file:
+                file.truncate(25 * MB + 1)
+            for label, options in screens(self.playwright.devices):
+                with self.subTest(screen=label):
+                    page = self.open(options, "typed")
+                    self.pick(page, [drawing, oversized])
+                    page.wait_for_url("**#file-refused")
+                    errors = page.locator("section:not([hidden]) .attachment-failed .sketch-error")
+                    expect(errors).to_have_text(["Error: DWG files are not accepted.", "Error: Larger than 25 MB."])
+                    expect(page.get_by_role("button", name="Retry", exact=False)).to_have_count(0)
+                    expect(self.send(page)).to_be_enabled()
+                    self.check(page)
 
-                page.get_by_role("button", name="Remove floor-plan.dwg").click()
-                expect(page.get_by_role("textbox", name="Reply")).to_be_focused()
-                expect(errors).to_have_text(["Error: Larger than 25 MB."])
-                self.check(page)
+                    page.get_by_role("button", name="Remove floor-plan.dwg").click()
+                    expect(page.get_by_role("textbox", name="Reply")).to_be_focused()
+                    expect(errors).to_have_text(["Error: Larger than 25 MB."])
+                    self.check(page)
 
     def test_each_upload_state_opens_by_its_address(self):
         for state, bars, rows in (("uploading", ["70", "40"], 0), ("upload-failed", [], 1), ("file-refused", [], 2)):
