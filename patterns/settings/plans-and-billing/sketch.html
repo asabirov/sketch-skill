@@ -1,12 +1,15 @@
 <!doctype html>
 <!--
-  Best for: a product family where one account can pay for more than one product, and an admin checks which plans are active, what each costs, and which other product can start.
-  Row opens: on the record's own page. The capture did not click Manage, so this value is the designer's reading of its arrow.
-  Related: settings/settings is the settings page that holds this page.
-  The page is one framed list. Its head says how many plans are active, with the mark of each active product after the words.
-  Each row has 2 lines. Line 1 has the mark of the product, its name with its state, and the price of a month on the right. Line 2 has the offer on the left and one action on the right.
-  An active product has a soft Manage button. A product that is not active has a filled trial button, with the end date of the free time and a link.
-  Transition values, from transitions.json: none.
+  Best for: an admin of a paid account who checks the plan, the payment card, the use of the period against the plan limits and the invoices on one page, and pays a failed invoice.
+  Row opens: no rows. An invoice row has a download button, and a failed invoice also has Pay now.
+  Related: settings/settings is the settings page that holds this page. analytics/usage-meter shows one limit with its parts.
+  One column with one left edge and one right edge. A title row stands first. Four sections follow, each one below a thin line: the current plan, the payment method, the use of the period and the invoices.
+  Each section starts with its name at the left and one fact about it at the right. The plan name and its price share one row, and Upgrade is on the right edge under the price. Upgrade is the one filled button of the page.
+  The payment section has a small card picture on a pale ground, and the words "Card ending 7719" and "Expires 04/28" with Update next to it.
+  The use of the period has 3 equal columns. Each limit is one number, one thin bar and one line of words. A limit above 90% has a Near limit badge.
+  The invoices are a table with 5 columns that line up in every row: the date, the name with one line of detail, the amount, the status and the buttons. The status has an icon and a word.
+  Pay now opens a small dialog that repeats the invoice, the amount and the card. Update replaces the card with a form in the same place.
+  Transition values, from transitions.json: the loading blocks pulse over 1000 ms. The sketch holds a load for 1200 ms.
   No value in this file is a design-system token.
 -->
 <html lang="en">
@@ -15,73 +18,188 @@
 <title>Plans &amp; billing</title>
 <link rel="stylesheet" href="../../../assets/sketch.css">
 <style>
-
-[data-sketch] .pb_page { max-width: 880px; }
-  [data-sketch] .pb_list { padding: 0; }
-  [data-sketch] .pb_head { display: flex; align-items: center; gap: 12px; padding: 20px; font-size: 18px; }
-  [data-sketch] .pb_head .sketch-avatar { width: 32px; height: 32px; }
-  [data-sketch] .pb_head .sketch-icon { width: 16px; height: 16px; }
-  [data-sketch] .pb_row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 16px; padding: 20px; border-top: 1px solid var(--sketch-muted); }
-  [data-sketch] .pb_name { font-size: 18px; }
-  [data-sketch] .pb_name .sketch-badge { margin-left: 6px; vertical-align: 2px; }
-  [data-sketch] .pb_price { font-size: 18px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  [data-sketch] .pb_price sup { font-size: 12px; }
-  [data-sketch] .pb_price span { font-size: 12px; color: var(--sketch-muted); }
-  [data-sketch] .pb_foot { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 16px; min-height: 44px; }
-  [data-sketch] .pb_offer { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; margin-right: auto; }
-  @media (max-width: 599px) { [data-sketch] .pb_foot { grid-column: 1 / -1; } }
+  [data-sketch] .pb_screen { container-type: inline-size; container-name: pb; width: 100%; min-width: 0; margin: 0 auto; padding: 24px 16px; }
+  [data-sketch] .pb_screen.narrow { max-width: 390px; padding: 16px 0; }
+  [data-sketch] .pb_screen :is(h1, h2, p, dl, dd, ul) { margin: 0; }
+  [data-sketch] .pb_screen ul { padding: 0; list-style: none; }
+  [data-sketch] .pb_page { --pad: 24px; display: grid; width: 100%; max-width: 760px; min-width: 0; margin: 0 auto; }
+  [data-sketch] .pb_sec { display: grid; gap: 16px; min-width: 0; padding: 24px var(--pad); border-top: 1px solid var(--sketch-fill-pressed); }
+  [data-sketch] .pb_sec.top { border-top: 0; padding-top: 0; }
+  [data-sketch] .pb_head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; }
+  [data-sketch] .pb_head h1 { font-size: 24px; line-height: 1.2; font-weight: 600; letter-spacing: -.4px; }
+  [data-sketch] .pb_head h2 { font-size: 14px; font-weight: 600; }
+  [data-sketch] .pb_muted { font-size: 13px; color: var(--sketch-muted); overflow-wrap: anywhere; }
+  [data-sketch] .pb_plan { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; align-items: baseline; }
+  [data-sketch] .pb_name, [data-sketch] .pb_price { font-size: 20px; line-height: 1.3; font-weight: 600; }
+  [data-sketch] .pb_name { overflow-wrap: anywhere; }
+  [data-sketch] .pb_price { font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+  [data-sketch] .pb_price small { font-size: 13px; font-weight: 400; color: var(--sketch-muted); }
+  [data-sketch] .pb_plan .renews { grid-column: 1; }
+  [data-sketch] .pb_plan .limits { grid-column: 1; }
+  [data-sketch] .pb_plan .sketch-button { grid-column: 2; grid-row: 2 / span 2; align-self: end; margin-top: 16px; }
+  [data-sketch] .pb_pay { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
+  [data-sketch] .pb_card { display: grid; grid-template-rows: auto 1fr auto; flex: none; width: 176px; height: 108px; padding: 12px; border-radius: 12px; background: var(--sketch-wash); font-size: 12px; }
+  [data-sketch] .pb_card .name { align-self: end; color: var(--sketch-muted); }
+  [data-sketch] .pb_card .num { display: flex; justify-content: space-between; font-size: 13px; font-variant-numeric: tabular-nums; }
+  [data-sketch] .pb_nocard { display: grid; place-content: center; flex: none; width: 176px; height: 108px; padding: 12px; border-radius: 12px; background: color-mix(in srgb, var(--sketch-ink) 5%, var(--sketch-page)); font-size: 13px; color: var(--sketch-muted); text-align: center; }
+  [data-sketch] .pb_cardinfo { display: grid; gap: 2px; justify-items: start; min-width: 0; }
+  [data-sketch] .pb_cardinfo b { font-size: 15px; font-weight: 500; }
+  [data-sketch] .pb_cardinfo .sketch-button { margin-top: 10px; }
+  [data-sketch] .pb_use { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 24px; }
+  [data-sketch] .pb_use > div { display: grid; gap: 6px; align-content: start; min-width: 0; }
+  [data-sketch] .pb_use .head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 26px; font-size: 14px; color: var(--sketch-muted); }
+  [data-sketch] .pb_use .big { font-size: 16px; font-variant-numeric: tabular-nums; }
+  [data-sketch] .pb_use .big small { font-size: 14px; color: var(--sketch-muted); }
+  [data-sketch] .pb_meter { display: block; height: 6px; margin: 2px 0; overflow: hidden; border-radius: 3px; background: var(--sketch-wash); }
+  [data-sketch] .pb_meter i { display: block; height: 100%; background: var(--sketch-ink); }
+  [data-sketch] .pb_badge { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: var(--sketch-radius-pill); font-size: 12px; font-weight: 500; white-space: nowrap; }
+  [data-sketch] .pb_badge .sketch-icon { width: 13px; height: 13px; }
+  [data-sketch] .pb_inv { --cols: 104px minmax(0, 1fr) 88px 96px 136px; display: grid; margin: 0 calc(-1 * var(--pad)); }
+  [data-sketch] .pb_inv_head, [data-sketch] .pb_inv .pb_row { display: grid; grid-template-columns: var(--cols); gap: 4px 16px; align-items: center; padding: 0 var(--pad); }
+  [data-sketch] .pb_inv_head { min-height: 32px; font-size: 12px; color: var(--sketch-muted); }
+  [data-sketch] .pb_inv .pb_row { min-height: 64px; padding-block: 10px; border-top: 1px solid var(--sketch-wash); }
+  [data-sketch] .pb_inv .date { font-size: 14px; color: var(--sketch-muted); }
+  [data-sketch] .pb_inv .what { display: grid; gap: 1px; min-width: 0; }
+  [data-sketch] .pb_inv .what b { font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
+  [data-sketch] .pb_inv .num { font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; text-align: right; }
+  [data-sketch] .pb_inv .acts { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+  [data-sketch] .pb_inv .acts .pay { margin-right: auto; min-height: 44px; }
+  [data-sketch] .pb_form { display: grid; gap: 12px; max-width: 420px; }
+  [data-sketch] .pb_form .acts { display: flex; flex-wrap: wrap; gap: 8px; }
+  [data-sketch] .pb_msg { display: grid; gap: 12px; justify-items: start; margin: 0 var(--pad) 24px; padding: 24px; border-radius: 12px; background: color-mix(in srgb, var(--sketch-ink) 5%, var(--sketch-page)); }
+  [data-sketch] .pb_msg b { font-size: 16px; }
+  [data-sketch] .pb_wait:focus { outline: none; }
+  [data-sketch] .pb_wait .pb_pay > span:last-child { display: grid; gap: 8px; }
+  [data-sketch] .pb_dialog dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 24px; margin: 12px 0 20px; }
+  [data-sketch] .pb_dialog dd { font-variant-numeric: tabular-nums; text-align: right; }
+  [data-sketch] .pb_dialog .acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+  [data-sketch] .pb_screen.show_focus [data-upgrade] { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
+  @container pb (max-width: 620px) {
+    [data-sketch] .pb_page { --pad: 16px; }
+    [data-sketch] .pb_sec { padding-block: 20px; }
+    [data-sketch] .pb_use { grid-template-columns: minmax(0, 1fr); }
+    [data-sketch] .pb_plan { grid-template-columns: minmax(0, 1fr); }
+    [data-sketch] .pb_price { text-align: left; }
+    [data-sketch] .pb_plan .sketch-button { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 12px; }
+    [data-sketch] .pb_inv_head { display: none; }
+    [data-sketch] .pb_inv .pb_row { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "what what num" "date status down" "pay pay pay"; gap: 6px 12px; padding-block: 14px; }
+    [data-sketch] .pb_inv .what { grid-area: what; }
+    [data-sketch] .pb_inv .num { grid-area: num; }
+    [data-sketch] .pb_inv .date { grid-area: date; }
+    [data-sketch] .pb_inv .status { grid-area: status; justify-self: end; }
+    [data-sketch] .pb_inv .acts { display: contents; }
+    [data-sketch] .pb_inv .acts .pay { grid-area: pay; justify-self: start; margin-right: 0; }
+    [data-sketch] .pb_inv [data-download] { grid-area: down; justify-self: end; }
+    [data-sketch] .pb_msg { margin-inline: var(--pad); }
+  }
 </style>
 <body data-sketch>
-<section data-state="plans"></section>
-<section data-state="trial-started" data-trial></section>
-
-<template id="page">
-  <main class="sketch-main sketch-stack pb_page">
-    <h1>Plans &amp; Billing</h1>
-    <div class="pb_list sketch-panel sketch-frame">
-      <div class="pb_head">You have 1 active plan <span class="sketch-avatar" role="img" aria-label="Banking"><i data-glyph="bank"></i></span></div>
-      <div class="pb_row">
-        <span class="sketch-avatar" aria-hidden="true"><i data-glyph="bank"></i></span>
-        <div><div class="pb_name">Banking <span class="sketch-badge">Active</span></div><div class="sketch-muted">Core plan</div></div>
-        <div class="pb_price">$0<sup>.00</sup><span>per month</span></div>
-        <div class="pb_foot"><button class="sketch-button soft pill" type="button" data-sketch-toast="The page of the plan opens (sample)">Manage<i data-icon="arrow-right"></i></button></div>
-      </div>
-      <div class="pb_row">
-        <span class="sketch-avatar" aria-hidden="true"><i data-glyph="book"></i></span>
-        <div><div class="pb_name">Books <span class="sketch-badge" data-trial-badge hidden>Trial</span></div><div class="sketch-muted">Accounts that close each month without a spreadsheet</div></div>
-        <div class="pb_price">$29<sup>.00</sup><span>per month</span></div>
-        <div class="pb_foot">
-          <div class="pb_offer"><span class="sketch-muted">Free through March 31, 2027</span><button class="sketch-link" type="button" data-sketch-toast="The page about the offer opens (sample)">Learn more<i data-icon="external"></i></button></div>
-          <button class="sketch-button" type="button" data-trial-button>Start free trial</button>
-        </div>
-      </div>
-    </div>
-  </main>
-</template>
+<section data-state="overview"></section>
+<section data-state="empty" data-empty></section>
+<section data-state="error" data-mode="error"></section>
+<section data-state="narrow" data-narrow></section>
+<section data-state="focus" data-focus></section>
+<section data-state="payment-edit" data-edit></section>
 
 <script>
-  window.sketchGlyphs = {
-    bank: 'M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18',
-    book: 'M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5zM12 6v13',
+  const invoices = [
+    {id: 'i1', date: 'Sep 14, 2026', title: 'Growth plan', detail: 'Sep 14 \u2013 Oct 13', amount: 199, status: 'Paid'},
+    {id: 'i2', date: 'Sep 3, 2026', title: 'Log retention add-on', detail: 'Card declined by the bank', amount: 36, status: 'Failed'},
+    {id: 'i3', date: 'Aug 28, 2026', title: 'Onboarding workshop', detail: 'Bank transfer, due Sep 27', amount: 600, status: 'Due'},
+    {id: 'i4', date: 'Aug 14, 2026', title: 'Growth plan', detail: 'Aug 14 \u2013 Sep 13', amount: 199, status: 'Paid'}
+  ];
+  const limits = [
+    {name: 'Seats', value: '12', of: ' of 15', free: ' of 1', pct: 80, left: '3 seats left'},
+    {name: 'API calls', value: '912,480', of: ' of 1M', free: ' of 10K', pct: 91, left: '87,520 calls left', near: true},
+    {name: 'Storage', value: '38.4', unit: ' GB', of: ' of 100GB', free: ' of 1GB', pct: 38, left: '61.6 GB left'}
+  ];
+  const usd = v => '$' + v.toFixed(2);
+  const load_ms = 1200;
+  const badges = {
+    Paid: '<span class="sketch-badge soft pb_badge"><i data-icon="check"></i>Paid</span>',
+    Failed: '<span class="sketch-badge strong pb_badge"><i data-icon="warning"></i>Failed</span>',
+    Due: '<span class="sketch-badge pb_badge"><i data-icon="calendar"></i>Due</span>'
   };
+
   function fill(section) {
-    section.innerHTML = document.getElementById('page').innerHTML;
+    const ds = section.dataset, id = ds.state;
+    const s = {mode: ds.mode || 'data', empty: 'empty' in ds, editing: 'edit' in ds, label: 'Business', paid: false, card: false};
+    const screen_class = `pb_screen${'narrow' in ds ? ' narrow' : ''}${'focus' in ds ? ' show_focus' : ''}`;
+    const failed = invoices[1];
+    section.innerHTML = `<main class="sketch-main ${screen_class}"><div class="pb_page" data-page></div></main>
+      <dialog class="sketch-dialog sketch-dialog-moves pb_dialog" id="pb_review_${id}" aria-labelledby="pb_review_title_${id}"><h2 id="pb_review_title_${id}">Review payment</h2><dl><dt class="pb_muted">Invoice</dt><dd>${failed.title}</dd><dt class="pb_muted">Amount</dt><dd><b>${usd(failed.amount)}</b></dd><dt class="pb_muted">Card</dt><dd>Ending 7719</dd></dl><div class="acts"><button type="button" class="sketch-button soft" data-sketch-close autofocus>Cancel</button><button type="button" class="sketch-button" data-sketch-close data-confirm>Confirm sample</button></div></dialog>`;
+    const page = section.querySelector('[data-page]');
     const q = sel => section.querySelector(sel);
 
-    function start_trial() {
-      q('[data-trial-badge]').hidden = false;
-      const button = q('[data-trial-button]');
-      button.className = 'sketch-button soft';
-      button.innerHTML = 'Manage<i data-icon="arrow-right"></i>';
-      button.dataset.sketchToast = 'The page of the plan opens (sample)';
-      button.removeEventListener('click', start_trial);
+    function plan_html() {
+      return `<div class="pb_plan"><span class="pb_name">${s.empty ? 'Free' : 'Growth'}</span><span class="pb_price">${s.empty ? '$0' : '$199'} <small>/ month</small></span><span class="renews">${s.empty ? 'No renewal date' : 'Renews Oct 14, 2026'}</span><span class="pb_muted limits">${s.empty ? '1 seat, 10K API calls, 1 GB' : '15 seats, 1M API calls, 100 GB'}</span><button type="button" class="sketch-button" data-upgrade>Upgrade</button></div>`;
+    }
+    function payment_html() {
+      if (s.editing) return `<form class="pb_form" data-form><label class="sketch-field">Card label<input class="sketch-input" name="label" autocomplete="off"></label><div class="acts"><button type="submit" class="sketch-button">Save</button><button type="button" class="sketch-button soft" data-cancel>Cancel</button></div></form>`;
+      if (s.empty && !s.card) return '<div class="pb_pay"><div class="pb_nocard">No card on file</div><div class="pb_cardinfo"><b>Add a card to pay invoices</b><button type="button" class="sketch-button soft" data-edit>Add card</button></div></div>';
+      return `<div class="pb_pay"><div class="pb_card" aria-hidden="true"><span data-card-label></span><span class="name">[Company]</span><div class="num"><span>Ending 7719</span><span>04/28</span></div></div><div class="pb_cardinfo"><b>Card ending 7719</b><span class="pb_muted">Expires 04/28</span><button type="button" class="sketch-button soft" data-edit>Update</button></div></div>`;
+    }
+    function use_html() {
+      const list = s.empty ? limits.map(one => ({...one, value: '0', of: one.free, pct: 0, left: '', near: false})) : limits;
+      return `<div class="pb_use">${list.map(one => `<div><div class="head"><span>${one.name}</span>${one.near ? '<span class="sketch-badge pb_badge"><i data-icon="warning"></i>Near limit</span>' : ''}</div><span class="big"><b>${one.value}</b>${one.unit ? `<small>${one.unit}</small>` : ''}<small>${one.of}</small></span><span class="pb_meter" role="meter" aria-label="${one.name}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${one.pct}" aria-valuetext="${one.pct}% used"><i style="width:${one.pct}%"></i></span><span class="pb_muted">${one.left ? `${one.pct}% used, ${one.left}` : 'Nothing used yet'}</span></div>`).join('')}</div>`;
+    }
+    function invoices_html() {
+      if (s.empty) return '<p class="pb_muted">No invoices yet. The first invoice appears after the first charge.</p>';
+      return `<div class="pb_inv" role="table" aria-label="Invoices"><div class="pb_inv_head" role="row"><span role="columnheader">Date</span><span role="columnheader">Invoice</span><span role="columnheader" style="text-align:right">Amount</span><span role="columnheader">Status</span><span role="columnheader" aria-label="Actions"></span></div><div role="rowgroup">${invoices.map(one => {
+        const paid = s.paid && one.id === failed.id, status = paid ? 'Paid' : one.status;
+        const pay = status === 'Failed' ? `<button type="button" class="sketch-button soft small pay" data-sketch-open="pb_review_${id}">Pay now</button>` : '';
+        return `<div class="pb_row" role="row"><span class="date" role="cell">${one.date}</span><span class="what" role="cell"><b>${one.title}</b><span class="pb_muted">${paid ? 'Paid with the card ending 7719' : one.detail}</span></span><span class="num" role="cell">${usd(one.amount)}</span><span class="status" role="cell">${badges[status]}</span><span class="acts" role="cell">${pay}<button type="button" class="sketch-icon-button" aria-label="Download ${one.date.split(',')[0]}" data-download="${one.date}"><i data-icon="download"></i></button></span></div>`;
+      }).join('')}</div></div>`;
+    }
+    function wait_html() {
+      const bar = (w, h) => `<span class="sketch-skeleton" style="width:${w};height:${h}"></span>`;
+      return `<div class="pb_wait sketch-pulse" role="status" aria-label="Loading billing" tabindex="-1" data-wait><div class="pb_sec"><div class="pb_head"><h2>Current plan</h2></div>${bar('40%', '24px')}${bar('60%', '14px')}</div><div class="pb_sec"><div class="pb_head"><h2>Payment method</h2></div><div class="pb_pay">${bar('176px', '108px')}<span>${bar('140px', '16px')}${bar('90px', '14px')}</span></div></div><div class="pb_sec"><div class="pb_head"><h2>Usage this period</h2></div><div class="pb_use">${[1, 2, 3].map(() => `<div>${bar('50%', '16px')}${bar('100%', '6px')}</div>`).join('')}</div></div><div class="pb_sec"><div class="pb_head"><h2>Invoices</h2></div>${[1, 2, 3, 4].map(() => bar('100%', '28px')).join('')}</div></div>`;
+    }
+    function paint() {
+      const head = '<div class="pb_sec top"><div class="pb_head"><h1>Billing</h1><span class="pb_muted">[Company], Demo</span></div></div>';
+      const sec = (name, meta, body) => `<div class="pb_sec"><div class="pb_head"><h2>${name}</h2>${meta ? `<span class="pb_muted">${meta}</span>` : ''}</div>${body}</div>`;
+      if (s.mode === 'error') page.innerHTML = `${head}<div class="pb_msg" role="alert"><b>Billing could not load</b><p>Nothing was charged or changed.</p><button type="button" class="sketch-button" data-retry>Try again</button></div>`;
+      else if (s.mode === 'loading') page.innerHTML = head + wait_html();
+      else page.innerHTML = head
+        + sec('Current plan', s.empty ? 'Free forever' : 'Billed monthly', plan_html())
+        + sec('Payment method', '', payment_html())
+        + sec('Usage this period', 'Sep 14 \u2013 Oct 13', use_html())
+        + sec('Invoices', '[Person]', invoices_html());
+      const label = q('[data-card-label]');
+      if (label) label.textContent = s.label;
+      const field = q('[name="label"]');
+      if (field) field.value = s.label;
       if (window.initSketch) initSketch();
     }
 
-    q('[data-trial-button]').addEventListener('click', start_trial);
-    if ('trial' in section.dataset) start_trial();
+    section.addEventListener('click', event => {
+      const on = sel => event.target.closest(sel);
+      if (on('[data-edit]')) { s.editing = true; paint(); q('[name="label"]').focus(); }
+      if (on('[data-cancel]')) { s.editing = false; paint(); q('[data-edit]').focus(); }
+      if (on('[data-upgrade]')) sketchToast('Upgrade opens the plans (sample)', on('[data-upgrade]'));
+      const download = on('[data-download]');
+      if (download) sketchToast(`Invoice of ${download.dataset.download} downloaded (sample)`, download);
+      if (on('[data-confirm]')) { s.paid = true; paint(); sketchToast(`Payment of ${usd(failed.amount)} confirmed (sample)`); }
+      if (on('[data-retry]')) {
+        s.mode = 'loading';
+        paint();
+        q('[data-wait]').focus();
+        setTimeout(() => { s.mode = 'data'; paint(); q('[data-upgrade]').focus(); }, load_ms);
+      }
+    });
+    section.addEventListener('submit', event => {
+      if (!event.target.matches('[data-form]')) return;
+      event.preventDefault();
+      // Why: a saved card ends the empty payment section, so Add card does not come back after Save.
+      Object.assign(s, {label: event.target.elements.label.value.trim() || 'Business', editing: false, card: true});
+      paint();
+      sketchToast('Card label saved (sample)');
+      q('[data-edit]').focus();
+    });
+    paint();
   }
-
   document.querySelectorAll('[data-state]').forEach(fill);
 </script>
 <script src="../../../assets/sketch.js"></script>
+</body>
+</html>
