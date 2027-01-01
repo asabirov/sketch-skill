@@ -12,7 +12,7 @@
 
 ### Changed
 
-- **Action row.** The pattern has 4 new phone states: a row of four round buttons under the balance, a sheet with more actions, and the screens that they open. On a wide page, each action now opens its own form. ([issue](https://github.com/asabirov/sketch-skill/issues/270), [PR](https://github.com/asabirov/sketch-skill/pull/316))
+- **Action row.** The pattern has 4 new phone states: a row of four round buttons under the balance, a sheet with more actions, and the screens that they open. On a wide page, each action now opens its own page with a form and a Back button. ([issue](https://github.com/asabirov/sketch-skill/issues/270), [PR](https://github.com/asabirov/sketch-skill/pull/316))
 - **Large title bar.** The page icon is now in the bar, so the large title starts on the same line as the list. The pattern has 2 new states for a long title. ([issue](https://github.com/asabirov/sketch-skill/issues/271), [PR](https://github.com/asabirov/sketch-skill/pull/294))
 
 ### Removed

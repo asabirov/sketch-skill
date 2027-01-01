@@ -257,11 +257,29 @@ class ActionRowPhoneBrowserTest(unittest.TestCase):
             self.assertGreaterEqual(row.bounding_box()["height"], 44)
         expect(started.get_by_role("button", name="Save", exact=True)).to_be_hidden()
 
-    def test_the_desktop_action_opens_a_form_under_the_row(self):
-        page, section = self.open("action-started", 1000, 600)
-        expect(section.get_by_role("heading", name="Transfer")).to_be_visible()
-        expect(section.get_by_label("To", exact=True)).to_be_visible()
-        expect(section.get_by_role("button", name="Review", exact=True)).to_be_visible()
+    def test_a_desktop_action_opens_its_own_page_in_the_place_of_the_overview(self):
+        for width in (640, 1280, 1920):
+            with self.subTest(width=width):
+                page, section = self.open("actions", width, 800)
+                row = section.get_by_role("toolbar", name="Quick actions")
+                section.get_by_role("button", name="Send money").click()
+                expect(section.get_by_role("heading", level=1)).to_have_text("Send money")
+                expect(section.get_by_label("To", exact=True)).to_be_focused()
+                expect(section.get_by_role("button", name="Review", exact=True)).to_be_visible()
+                expect(row).to_be_hidden()
+                self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth - innerWidth"), 0)
+                section.get_by_role("button", name="Back").click()
+                expect(row).to_be_visible()
+                expect(section.get_by_role("heading", level=1)).to_have_text("Good morning, Rosa")
+                expect(section.get_by_role("button", name="Send money")).to_be_focused()
+
+    def test_the_row_fits_again_when_the_window_narrows_on_the_page_of_an_action(self):
+        page, section = self.open("actions", 1280, 800)
+        section.get_by_role("button", name="Upload bill").click()
+        page.set_viewport_size({"width": 480, "height": 800})
+        section.get_by_role("button", name="Back").click()
+        expect(section.get_by_role("button", name="Upload bill")).to_be_hidden()
+        expect(section.get_by_role("button", name="More")).to_be_focused()
 
     def test_cancel_gives_the_focus_back_to_the_action_that_opened_the_form(self):
         page, section = self.open("actions", 1280, 800)

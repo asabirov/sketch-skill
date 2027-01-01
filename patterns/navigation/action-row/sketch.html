@@ -6,8 +6,8 @@
   One filled main action comes first. Outlined actions follow, then a page action, such as Customize, at the right end.
   The row keeps as many outlined actions as fit its width. The others go into a More menu, in the same order. The main action never moves into More.
   On a phone, each state fills its frame. The row sits under the balance: 3 actions and More in 4 slots of the same width, each with a round icon above its name. More opens a sheet with the other jobs, each with one line of help. A tap on an action or on a row of the sheet opens the screen of that job, with its button at the foot. The button of Request says "Send request".
-  On a wide screen, Cancel closes the form under the row and puts the focus on the action that opened it, or on More when that action sits in More.
-  Transition values, from transitions.json: the More menu shows at once, the form goes at once on Cancel, and the actions move to More at once when the width changes. The sheet and the next screen use the kit motions open and move-in.
+  On a wide screen, an action opens its own page in the place of the overview. Back or Cancel returns to the overview and puts the focus on the action that opened the page, or on More when that action sits in More.
+  Transition values, from transitions.json: the More menu shows at once, the page of an action shows and goes at once on a wide screen, and the actions move to More at once when the width changes. The sheet and the next screen use the kit motions open and move-in.
   No value in this file is a design-system token.
 -->
 <html lang="en">
@@ -27,11 +27,10 @@
   [data-sketch] .qa_frame { width: 100%; }
   [data-sketch] [data-width="medium"] .qa_frame { max-width: 620px; padding: 12px; border: 1px dashed var(--sketch-muted); border-radius: var(--sketch-wobble); }
   [data-sketch] [data-width="narrow"] .qa_frame { max-width: 360px; padding: 12px; border: 1px dashed var(--sketch-muted); border-radius: var(--sketch-wobble); }
-  [data-sketch] .qa_note { color: var(--sketch-muted); font-size: 14px; }
-  [data-sketch] .qa_note:empty { display: none; }
+  [data-sketch] .qa_overview, [data-sketch] .qa_desk_page { display: grid; gap: 16px; min-width: 0; }
+  [data-sketch] .qa_overview[hidden], [data-sketch] .qa_desk_page[hidden] { display: none; }
+  [data-sketch] .qa_desk_bar { display: flex; align-items: center; gap: 8px; }
   [data-sketch] .qa_desk_form { display: grid; gap: 16px; max-width: 480px; }
-  [data-sketch] .qa_desk_form[hidden] { display: none; }
-  [data-sketch] .qa_desk_form h2 { margin: 0; }
   [data-sketch] .qa_desk_amount { max-width: 160px; }
   [data-sketch] .qa_desk_form .sketch-dropzone small { font-size: 14px; }
   [data-sketch] .qa_desk_foot { display: flex; gap: 8px; }
@@ -111,6 +110,7 @@
 
 <template id="page">
   <main class="sketch-main qa_page">
+    <div class="qa_overview" data-overview>
     <h1>Good morning, Rosa</h1>
     <div class="qa_frame">
       <div class="qa_row" role="toolbar" aria-label="Quick actions">
@@ -126,14 +126,16 @@
         <span class="qa_end"><button class="sketch-icon-button" type="button" aria-label="Customize the page" data-sketch-toast="Customize (sample)"><i data-icon="sliders"></i></button></span>
       </div>
     </div>
-    <p class="qa_note" data-note></p>
-    <form class="qa_desk_form" data-form hidden aria-labelledby="__s__form_title">
-      <h2 id="__s__form_title" data-form-title></h2>
+    </div>
+    <div class="qa_desk_page" data-action-page hidden>
+    <header class="qa_desk_bar"><button class="sketch-icon-button" type="button" aria-label="Back" data-form-close><i data-icon="arrow-left"></i></button><h1 id="__s__form_title" data-form-title></h1></header>
+    <form class="qa_desk_form" data-form aria-labelledby="__s__form_title">
       <div class="sketch-field" data-form-person><label for="__s__who" data-form-who>To</label><input class="sketch-input" id="__s__who" type="text" placeholder="Name or number" autocomplete="off"></div>
       <button class="sketch-dropzone" type="button" data-form-file hidden data-sketch-toast="File chooser (sample)"><i data-icon="upload"></i><span><strong>Choose the bill</strong><small>A PDF or a picture</small></span></button>
       <div class="sketch-field qa_desk_amount" data-form-amount><label for="__s__amount">Amount</label><input class="sketch-input" id="__s__amount" type="text" inputmode="decimal" placeholder="$0.00" autocomplete="off"></div>
       <div class="qa_desk_foot"><button class="sketch-button" type="submit" data-form-go>Continue</button><button class="sketch-button secondary" type="button" data-form-close>Cancel</button></div>
     </form>
+    </div>
   </main>
 </template>
 
@@ -289,16 +291,16 @@
     section.innerHTML = document.getElementById('page').innerHTML.replaceAll('__s__', id);
     const row = section.querySelector('.qa_row'), more = section.querySelector('.qa_more'), menu = section.querySelector(`#more_${id}`);
     const actions = [...row.querySelectorAll('[data-action]:not([data-main])')];
-    const form = section.querySelector('[data-form]');
+    const form = section.querySelector('[data-form]'), overview = section.querySelector('[data-overview]'), page = section.querySelector('[data-action-page]');
     const who = {'Send money': 'To', Transfer: 'To', Deposit: 'From account', Request: 'From'};
     const hint = {Deposit: 'Account name or number'};
     const go = {'Send money': 'Review', Transfer: 'Review', Deposit: 'Review', Request: 'Send request', 'Upload bill': 'Upload'};
     let opener = null;
     const start = (name, focus = true, from = null) => {
       opener = from || actions.concat(section.querySelector('[data-main]')).find(a => a.dataset.action === name);
-      section.querySelector('[data-note]').textContent = '';
-      form.hidden = false;
-      form.querySelector('[data-form-title]').textContent = name;
+      overview.hidden = true;
+      page.hidden = false;
+      page.querySelector('[data-form-title]').textContent = name;
       const upload = name === 'Upload bill', person = form.querySelector('[data-form-person]'), file = form.querySelector('[data-form-file]');
       person.hidden = form.querySelector('[data-form-amount]').hidden = upload;
       file.hidden = !upload;
@@ -310,17 +312,20 @@
       if (focus) (upload ? file : person.querySelector('input')).focus();
     };
     form.addEventListener('submit', event => { event.preventDefault(); sketchToast('Sample form. Nothing is sent.'); });
-    form.querySelector('[data-form-close]').addEventListener('click', () => {
-      form.hidden = true;
+    page.querySelectorAll('[data-form-close]').forEach(button => button.addEventListener('click', () => {
+      page.hidden = true;
+      overview.hidden = false;
+      fit();
       const back = opener && opener.getClientRects().length ? opener : more.querySelector('button');
       back.focus();
-    });
+    }));
     [...actions, section.querySelector('[data-main]')].forEach(a => a.addEventListener('click', () => start(a.dataset.action, true, a)));
 
     // Show every action, then move the last ones into More until the row fits.
     // The items sit in a child of the menu, so the outline that the kit drew stays. They change only when the moved set changes.
     let last = null;
     function fit() {
+      if (overview.hidden) return;
       actions.forEach(a => { a.hidden = false; });
       more.hidden = true;
       const fits = () => row.scrollWidth <= row.clientWidth;
