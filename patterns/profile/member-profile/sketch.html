@@ -1,151 +1,190 @@
 <!doctype html>
+<!--
+  Best for: a product where each member has a page that the team reads. A person decides who the member is from the banner, the picture, the role and a short text, and then reads what the member did this week or opens the projects of the member.
+  Row opens: no rows. The tab "Projects" changes the content below the tabs in place.
+  Related: profile/profile-card is the small card of a member that opens this page. settings/members-list is the list of the members for the person who manages the account. data/activity-timeline is the list of changes to one record.
+  From the top, the page has a banner picture, a round picture of the member that lies over the lower edge of the banner, and the buttons "Share" and "Edit profile" at the right. Below them are the name, the handle and the role in one grey line, a short text, 3 facts with an icon each, 3 counts, and 2 tabs with a grey count each.
+  The tab "Activity" lists what the member did, in groups by week. Each row has an icon, one line with the name of the thing in bold, an optional grey line, and the time at the right. The tab "Projects" shows the projects as cards in 2 columns, each with a cover, a name, a badge and one grey line.
+  Transition values, from transitions.json. Each value is estimated.
+  - projects, the content below the tabs: animation mp_show, 200 ms, ease-out.
+  - default, the content below the tabs after a press on "Activity": the same animation.
+  Each other change shows at once.
+  With reduced motion, the content of a tab shows at once.
+  No value in this file is a design-system token.
+-->
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Member profile</title>
 <link rel="stylesheet" href="../../../assets/sketch.css">
+<script>window.sketchGlyphs = {
+  share: 'M18 8a2.500 2.500 0 1 0 0-5a2.500 2.500 0 0 0 0 5zM6 14.500a2.500 2.500 0 1 0 0-5a2.500 2.500 0 0 0 0 5zM18 21a2.500 2.500 0 1 0 0-5a2.500 2.500 0 0 0 0 5zM8.200 10.800l7.600-4.300M8.200 13.200l7.600 4.300',
+  pin: 'M12 21s6-5.500 6-10a6 6 0 1 0-12 0c0 4.500 6 10 6 10zM12 9a2 2 0 1 0 0 4a2 2 0 0 0 0-4',
+  lock: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3',
+  thumb: 'M7 11v9H4v-9zM7 11l4-7a2 2 0 0 1 2 2v4h6l-1 8H7',
+  ship: 'M5 19c0-6 4-12 14-14c-2 10-8 14-14 14zM9 15l4-4M5 19l-1 1'
+};</script>
 <style>
-  /* A box with the class pattern_part stands for a part that another pattern draws. It names the part and that pattern. */
-  [data-sketch] .pattern_part { display: grid; gap: 2px; place-content: center; justify-items: center; min-width: 200px; padding: 16px; text-align: center; }
-  [data-sketch] .pattern_part > * { padding: 0 8px; background: var(--sketch-page); }
-  [data-sketch] .pattern_part b { color: var(--sketch-ink); }
-/* A title with the class pattern_plain_title is the main heading of the page for a screen reader. It looks like the text around it. */
-[data-sketch] .pattern_plain_title { margin: 0; font: inherit; letter-spacing: inherit; }
-/* A title with the class pattern_hidden_title names a page whose drawn title is out of view. Only a screen reader reads it. */
-[data-sketch] .pattern_hidden_title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  [data-sketch] .profile_head { position: relative; margin-bottom: 40px; }
-  [data-sketch] .profile_banner, [data-sketch] .sketch-main a.profile_banner { display: grid; min-height: 160px; text-decoration: none; }
-  [data-sketch] .profile_avatar { position: absolute; left: 16px; bottom: -40px; width: 96px; height: 96px; font-size: 24px; background: var(--sketch-page); text-decoration: none; }
-  [data-sketch] .profile_wall { position: sticky; bottom: 0; justify-items: center; padding: 16px; background: var(--sketch-page); }
-
-  /* Each value below comes from transitions.json. */
-  [data-sketch] dialog.sketch-dialog[open] { animation: profile_dialog_in 150ms cubic-bezier(0, 0, 0.2, 1); }
-  [data-sketch] dialog.sketch-dialog[open]::backdrop { animation: sketch-motion-open 150ms cubic-bezier(0, 0, 0.2, 1); }
-  [data-sketch] .profile_wall { animation: profile_wall_in 420ms cubic-bezier(0.16, 1, 0.3, 1); }
-  /* A dialog that closes plays its close values, then leaves the page. */
-  [data-sketch] dialog.sketch-dialog { transition: opacity 100ms cubic-bezier(0.4, 0, 1, 1), scale 100ms cubic-bezier(0.4, 0, 1, 1), display 100ms allow-discrete, overlay 100ms allow-discrete; }
-  [data-sketch] dialog.sketch-dialog:not([open]) { opacity: 0; scale: 0.98; }
-  [data-sketch] dialog.sketch-dialog::backdrop { transition: opacity 100ms cubic-bezier(0.4, 0, 1, 1), display 100ms allow-discrete, overlay 100ms allow-discrete; }
-  [data-sketch] dialog.sketch-dialog:not([open])::backdrop { opacity: 0; }
-  @keyframes profile_dialog_in { from { opacity: 0; scale: 0.98; } }
-  @keyframes profile_wall_in { from { opacity: 0; transform: translateY(12px); } }
-  @media (prefers-reduced-motion: reduce) {
-    [data-sketch] :is(.sketch-dialog, .profile_wall), [data-sketch] .sketch-dialog::backdrop { animation: none !important; }
-    [data-sketch] .sketch-dialog, [data-sketch] .sketch-dialog::backdrop { transition: none !important; }
+  /* The page is one column, 950 px wide at most. */
+  [data-sketch] .mp_page { container-type: inline-size; max-width: 950px; margin: 0 auto; overflow: clip; }
+  [data-sketch] .mp_banner { height: 250px; min-height: 0; margin: 16px 16px 0; display: grid; place-items: center; }
+  [data-sketch] .mp_body { display: grid; gap: 14px; padding: 0 36px 28px; }
+  /* The picture of the member lies over the lower edge of the banner, and the buttons are at the right. */
+  [data-sketch] .mp_top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: -60px; }
+  [data-sketch] .mp_face { display: grid; place-items: center; flex: none; width: 120px; height: 120px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 50%; background: var(--sketch-page); font-size: 30px; font-weight: 600; }
+  [data-sketch] .mp_actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-bottom: -10px; }
+  [data-sketch] .mp_who h1 { margin: 6px 0 0; font-size: 26px; overflow-wrap: anywhere; }
+  [data-sketch] .mp_handle { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 2px 0 0; font-size: 16.5px; color: var(--sketch-muted); overflow-wrap: anywhere; }
+  [data-sketch] .mp_bio { margin: 14px 0 0; font-size: 17.7px; }
+  [data-sketch] .mp_facts { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; font-size: 16.5px; }
+  [data-sketch] .mp_facts li { display: flex; align-items: center; gap: 10px; min-height: 34px; color: var(--sketch-muted); }
+  [data-sketch] .mp_facts .sketch-link { position: relative; min-height: 0; color: var(--sketch-ink); overflow-wrap: anywhere; text-align: left; }
+  [data-sketch] .mp_facts .sketch-link::after { content: ""; position: absolute; inset: -8px 0; }
+  [data-sketch] :is(.mp_facts, .mp_feed) li .sketch-icon { flex: none; width: 20px; height: 20px; }
+  [data-sketch] .mp_counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0; padding-top: 4px; }
+  [data-sketch] .mp_counts div { display: grid; }
+  [data-sketch] .mp_counts dt { order: 2; font-size: 15.3px; color: var(--sketch-muted); }
+  [data-sketch] .mp_counts dd { order: 1; margin: 0; font-size: 21px; font-weight: 600; }
+  [data-sketch] .mp_body .sketch-tabs { margin-top: 4px; border-bottom: 1px solid var(--sketch-muted); }
+  [data-sketch] .mp_body .sketch-tabs [role="tab"] { font-size: 16.5px; }
+  [data-sketch] .mp_body .sketch-tabs .sketch-counter { font-size: inherit; font-weight: 400; }
+  /* The activity: groups by week, and one row for each thing that the member did. */
+  [data-sketch] .mp_week { margin: 0; font-size: 14.2px; color: var(--sketch-muted); }
+  [data-sketch] .mp_feed { display: grid; margin: 0; padding: 0; list-style: none; }
+  [data-sketch] .mp_feed li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: start; gap: 10px; padding: 10px 0; }
+  [data-sketch] .mp_feed li + li { border-top: 1px solid var(--sketch-muted); }
+  [data-sketch] .mp_icon { display: inline-flex; align-items: center; height: 26px; }
+  [data-sketch] .mp_what { font-size: 16.5px; }
+  [data-sketch] .mp_what b { font-weight: 600; }
+  [data-sketch] .mp_more { margin: 2px 0 0; font-size: 15.3px; color: var(--sketch-muted); }
+  [data-sketch] .mp_feed time { font-size: 14.2px; color: var(--sketch-muted); white-space: nowrap; }
+  [data-sketch] .mp_lines { display: grid; gap: 8px; }
+  /* The projects: cards in 2 columns, with a thin frame and a cover with a light fill. */
+  [data-sketch] .mp_projects { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  [data-sketch] .mp_project { display: grid; gap: 8px; padding: 0 0 12px; border: 1px solid var(--sketch-muted); border-radius: var(--sketch-wobble); }
+  [data-sketch] .mp_cover { display: grid; place-items: center; height: 84px; margin: 6px 6px 0; border-radius: var(--sketch-wobble); background: var(--sketch-wash); color: var(--sketch-muted); font-size: 14px; }
+  [data-sketch] .mp_project header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 14px; }
+  [data-sketch] .mp_project b { font-size: 16.5px; }
+  [data-sketch] .mp_project p { margin: 0; padding: 0 14px; font-size: 15.3px; color: var(--sketch-muted); }
+  /* A message in the place of the content of a tab. */
+  [data-sketch] .mp_message { display: grid; gap: 8px; justify-items: start; padding: 20px 0; }
+  [data-sketch] .mp_message p { margin: 0; font-size: 16.5px; }
+  [data-sketch] .mp_message .mp_title { display: flex; align-items: center; gap: 8px; }
+  [data-sketch] .mp_slow { margin: 8px 0 0; font-size: 14px; }
+  [data-sketch] .mp_loading { display: grid; gap: 10px; margin-top: 10px; }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .mp_live [role="tabpanel"] { animation: mp_show 200ms ease-out; }
+  }
+  @keyframes mp_show { from { opacity: 0; } }
+  @container (max-width: 520px) {
+    [data-sketch] .mp_body { padding: 0 16px 24px; }
+    [data-sketch] .mp_banner { height: 130px; margin: 12px 12px 0; }
+    [data-sketch] .mp_top { margin-top: -44px; }
+    [data-sketch] .mp_face { width: 88px; height: 88px; }
+    [data-sketch] .mp_projects { grid-template-columns: 1fr; }
+  }
+  /* The state focus: the outline of the Tab key, drawn without a keyboard. */
+  [data-sketch] .mp_focus :is(.sketch-button, .sketch-link, .sketch-tabs [role="tab"]) { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
+  [data-sketch] .mp_focus .sketch-tabs [role="tab"] { outline-offset: -3px; }
+  /* The state narrow in a wide window: a frame keeps the width of a phone. */
+  @media (min-width: 600px) {
+    [data-sketch] .mp_phone .mp_page { width: 390px; margin: 24px auto; border: var(--sketch-stroke) solid var(--sketch-muted); border-radius: 28px; }
   }
 </style>
 <body data-sketch>
+<!-- The page script draws the page of each state. -->
+<section data-state="default"></section>
+<section data-state="projects"></section>
+<section data-state="private"></section>
+<section data-state="empty"></section>
+<section data-state="loading"></section>
+<section data-state="error"></section>
+<section data-state="slow-network"></section>
+<section data-state="long-text"></section>
+<section data-state="narrow" class="mp_phone"></section>
+<section data-state="focus" class="mp_focus"></section>
 
-<section data-state="profile">
-  <div data-screen="base_profile"></div>
-</section>
-<section data-state="scrolled">
-  <div data-screen="base_profile" data-show="scrolled"></div>
-</section>
-<section data-state="guest-prompt">
-  <div data-screen="base_profile" data-show="prompt"></div>
-</section>
-<section data-state="empty">
-  <div data-screen="base_profile" data-show="empty"></div>
-</section>
-
-<!-- One column. The banner, the identity and the links to the member's pages on other sites, then the box of the member's posts. -->
-<template id="base_profile">
-<main class="sketch-main" style="max-width:640px">
-  <h1 class="pattern_hidden_title" data-part="scrolled">Mara Lind</h1>
-  <div class="sketch-stack" style="gap:8px" data-part="!scrolled">
-    <div class="profile_head"><a class="sketch-placeholder profile_banner" href="#" aria-label="Open the banner picture">Banner</a><a class="sketch-avatar profile_avatar" href="#" aria-label="Open the profile picture">ML</a></div>
-    <h1>Mara Lind</h1>
-    <p>Bus driver on the night lines. Writes about routes, stops and timetables.</p>
-    <div class="sketch-row" style="gap:0 16px" data-scroll-mark><a href="#"><i data-icon="external"></i>Blog</a><a href="#"><i data-icon="external"></i>Portfolio</a></div>
-  </div>
-  <div class="sketch-stack" style="justify-items:center;text-align:center;padding:48px 0" data-part="empty">
-    <h2>No posts yet</h2>
-    <p style="margin:0">When this member posts, the posts show here.</p>
-  </div>
-  <div class="sketch-placeholder pattern_part" style="min-height:720px" data-part="!empty"><b>Posts of the member</b><span>Pattern: communication/discussions</span></div>
-  <div class="sketch-stack profile_wall" data-scroll="past">
-    <h2>See the full profile of Mara Lind</h2>
-    <a class="sketch-button" href="#guest-prompt" style="width:100%">Sign in</a>
-  </div>
-</main>
-<dialog class="sketch-dialog" id="prompt" data-part="prompt" aria-labelledby="prompt_title">
-  <div class="sketch-row"><h2 id="prompt_title">Sign in to see more</h2><span class="sketch-spacer"></span><button class="sketch-icon-button" type="button" aria-label="Close" data-sketch-close><i data-icon="close"></i></button></div>
-  <p style="margin:0">Members see each post and each reply.</p>
-  <div class="sketch-row"><span class="sketch-spacer"></span><button class="sketch-button secondary" type="button" data-sketch-close>Sign up</button><button class="sketch-button" type="button" data-sketch-close>Log in</button></div>
-</dialog>
-</template>
-
-<script>
-/* Screens of a pattern sketch. This script runs before the kit script.
-   A block with data-screen takes a copy of the <template> with that id. Its data-show names the parts that the state shows.
-   In a template, data-part="name" shows an element only with that part, and "!name" only without it. On a menu, a popover or a
-   dialog, the part opens it. data-select-in="name" selects a tab or an option, data-current-in="name" marks the open row, and
-   data-off-in="name" clears a checkbox. A tab that is a link, and a button or an option with data-go, change the state.
-   A block with data-toast shows that toast when its state opens. */
-(() => {
-  const has_part = (shown, names) => {
-    const list = names.split(' '), wanted = list.filter(name => name[0] !== '!');
-    return list.every(name => name[0] !== '!' || !shown.includes(name.slice(1))) && (!wanted.length || wanted.some(name => shown.includes(name)));
-  };
-  document.querySelectorAll('[data-screen]').forEach((block, index) => {
-    const copy = document.getElementById(block.dataset.screen).content.cloneNode(true);
-    const shown = (block.dataset.show || '').split(' ');
-    ['id', 'name', 'aria-controls', 'aria-labelledby', 'data-sketch-popover', 'data-sketch-open'].forEach(name =>
-      copy.querySelectorAll(`[${name}]`).forEach(node => node.setAttribute(name, `s${index}_${node.getAttribute(name)}`)));
-    copy.querySelectorAll('[data-part]').forEach(part => {
-      const on = has_part(shown, part.dataset.part);
-      if (part.matches('.sketch-menu, .sketch-popover, dialog')) part.toggleAttribute('data-open', on);
-      else part.hidden = !on;
-    });
-    copy.querySelectorAll('[data-select-in]').forEach(node => {
-      if (!has_part(shown, node.dataset.selectIn)) return;
-      if (node.matches('option')) { node.setAttribute('selected', ''); return; }
-      node.parentElement.querySelectorAll('[aria-selected]').forEach(other => other.setAttribute('aria-selected', 'false'));
-      node.setAttribute('aria-selected', 'true');
-    });
-    copy.querySelectorAll('[data-current-in]').forEach(node => { if (has_part(shown, node.dataset.currentIn)) node.setAttribute('aria-current', 'true'); });
-    copy.querySelectorAll('[data-off-in]').forEach(box => { if (has_part(shown, box.dataset.offIn)) box.checked = false; });
-    block.append(copy);
-  });
-  /* The kit selects a clicked tab in the state that the reader leaves. Each state gets its own tab and option back. */
-  const link_tabs = [...document.querySelectorAll('a[role="tab"]')].map(tab => [tab, tab.getAttribute('aria-selected') === 'true']);
-  addEventListener('hashchange', () => {
-    link_tabs.forEach(([tab, chosen]) => tab.setAttribute('aria-selected', String(chosen)));
-    const block = document.querySelector(`[data-state="${location.hash.slice(1)}"] [data-screen][data-toast]`);
-    const toast = document.querySelector('.sketch-toast');
-    if (block) sketchToast(block.dataset.toast); else if (toast) toast.hidden = true;
-  });
-  /* The capture phase keeps the kit from pressing a chip in the state that the reader leaves.
-     A sample link with the address "#" leads nowhere, so it keeps the state. Without this, it opens the first state. */
-  document.addEventListener('click', event => {
-    if (event.target.closest('a[href="#"]')) event.preventDefault();
-    const button = event.target.closest('button[data-go]');
-    if (!button) return;
-    event.stopPropagation();
-    location.hash = button.dataset.go;
-  }, true);
-  document.addEventListener('change', event => {
-    const to = event.target.selectedOptions?.[0].dataset.go;
-    if (!to) return;
-    event.target.selectedIndex = Math.max(0, [...event.target.options].findIndex(option => option.defaultSelected));
-    location.hash = to;
-  });
-})();
-/* A part with data-scroll="past" shows when the mark of the page (data-scroll-mark) is above the view. The mark is the row of links.
-   The state "scrolled" shows these parts with no scroll. */
-(() => {
-  const set_past = (block, past) => block.querySelectorAll('[data-scroll]').forEach(part => {
-    part.hidden = part.part_off || !past;
-  });
-  const watcher = new IntersectionObserver(entries => entries.forEach(entry => {
-    if (entry.target.getClientRects().length) set_past(entry.target.closest('[data-screen]'), !entry.isIntersecting && entry.boundingClientRect.top < 64);
-  }), { rootMargin: '-64px 0px 0px 0px' });
-  document.querySelectorAll('[data-screen]').forEach(block => {
-    block.querySelectorAll('[data-scroll]').forEach(part => { part.part_off = part.hidden; });
-    set_past(block, /scrolled/.test(block.dataset.show || ''));
-    block.querySelectorAll('[data-scroll-mark]').forEach(mark => watcher.observe(mark));
-  });
-})();
-</script>
 <script src="../../../assets/sketch.js"></script>
+<script>
+  const state_sections = [...document.querySelectorAll('[data-state]')];
+  const kit_icons = ['comment', 'link', 'calendar', 'edit'];
+  const icon = name => kit_icons.includes(name) ? `<i data-icon="${name}"></i>` : `<i data-glyph="${name}"></i>`;
+  const bar = (width, height = 10) => `<span class="sketch-skeleton wide" style="width:${width};height:${height}px"></span>`;
+  let view;
+
+  // The page of a state. Each state starts from the same member.
+  function view_of(state) {
+    const next = { tab: 'activity', own: true, name: 'Mara Lind', handle: '@mara', role: 'Design lead at [Company]', bio: 'I design tools and write about design systems.', place: 'Lisbon, Portugal', site: '[Portfolio]', joined: 'Joined March 2021',
+      counts: [['2,418', 'Followers'], ['186', 'Following'], ['37', 'Shipped']], activity: 5, projects: 4, loading: false, error: false, slow: false, empty: false, hidden: false };
+    if (state === 'projects') next.tab = 'projects';
+    if (state === 'private') { next.own = false; next.tab = 'projects'; next.hidden = true; }
+    if (state === 'empty') { next.empty = true; next.activity = 0; next.projects = 0; next.counts = [['0', 'Followers'], ['0', 'Following'], ['0', 'Shipped']]; }
+    if (state === 'loading') next.loading = true;
+    if (state === 'error') next.error = true;
+    if (state === 'slow-network') next.slow = true;
+    if (state === 'long-text') {
+      next.name = 'Mara Charlotte Lind-Winterbottom of the platform design and research group';
+      next.role = 'Design lead at [Company with a very long name]';
+      next.bio = 'I design tools and write about design systems, research methods, release notes and the long history of every component that my team has shipped over the years.';
+      next.site = '[Portfolio of design systems research and writing]';
+    }
+    return next;
+  }
+
+  function activity_html() {
+    const first_name = view.name.split(' ')[0];
+    if (view.loading || view.slow) return `<div aria-busy="true" role="status" aria-label="Loading activity"><p class="mp_week">This week</p><ul class="mp_feed">${[1, 2, 3].map(() => `<li><span></span><div class="mp_lines">${bar('70%')}${bar('45%')}</div><span></span></li>`).join('')}</ul>${view.slow ? '<p class="mp_slow">Still loading the activity. This takes longer than usual. <button class="sketch-link" type="button" data-go="default">Try again</button></p>' : ''}</div>`;
+    if (view.error) return '<div class="mp_message" role="alert"><p class="sketch-error">Error: The activity did not load.</p><p class="sketch-muted">The profile above is kept. Check the connection and try again.</p><button class="sketch-button secondary small" type="button" data-go="default">Try again</button></div>';
+    if (view.empty) return '<div class="mp_message"><p><b>No activity this week</b></p><p class="sketch-muted">What this member ships, comments on or approves shows here.</p></div>';
+    return `<p class="mp_week">This week</p><ul class="mp_feed">
+      <li><span class="mp_icon">${icon('ship')}</span><div><div class="mp_what">${first_name} shipped <b>Tokens v4</b></div><p class="mp_more">New color and spacing tokens for dark mode.</p></div><time>2h</time></li>
+      <li><span class="mp_icon">${icon('comment')}</span><div><div class="mp_what">${first_name} commented on <b>Checkout empty states</b></div><p class="mp_more">Lead with the action.</p></div><time>Yesterday</time></li>
+      <li><span class="mp_icon">${icon('thumb')}</span><div><div class="mp_what">${first_name} approved <b>Table density toggle</b></div></div><time>Tue</time></li></ul>`;
+  }
+
+  function projects_html() {
+    const first_name = view.name.split(' ')[0];
+    if (view.hidden) return `<div class="mp_message"><p class="mp_title">${icon('lock')}<b>Projects are private</b></p><p class="sketch-muted">${first_name} shares projects with team members only. Ask to join the team to see them.</p></div>`;
+    if (view.loading) return `<div class="mp_lines" aria-busy="true" role="status" aria-label="Loading projects">${bar('70%')}${bar('45%')}</div>`;
+    if (view.empty) return '<div class="mp_message"><p><b>No projects yet</b></p><p class="sketch-muted">Projects of this member show here.</p></div>';
+    const cards = [['Design system', 'Public', 'Tokens, components and guidance that every product team uses.'], ['Onboarding audit', 'Private', 'Research notes and flows for the new first run experience.'], ['Checkout study', 'Public', 'Notes on empty states and the order of the fields.'], ['Release notes', 'Public', 'How the team writes and ships what changed.']];
+    return `<div class="mp_projects">${cards.slice(0, view.projects).map(([name, badge, text]) => `<article class="mp_project"><div class="mp_cover" role="img" aria-label="Cover of ${name}">Cover</div><header><b>${name}</b><span class="sketch-badge soft">${badge}</span></header><p>${text}</p></article>`).join('')}</div>`;
+  }
+
+  function page_html() {
+    const loading = view.loading, on_activity = view.tab === 'activity';
+    const who = loading ? `<div class="mp_loading">${bar('45%', 20)}${bar('30%')}${bar('70%')}${bar('35%')}${bar('30%')}</div>` :
+      `<div class="mp_who"><h1>${view.name}</h1><p class="mp_handle"><span>${view.handle}</span><span>${view.role}</span></p><p class="mp_bio">${view.bio}</p></div>
+      <ul class="mp_facts"><li>${icon('pin')}${view.place}</li><li>${icon('link')}<button class="sketch-link" type="button" data-sketch-toast="Opens the site of the member (sample)">${view.site}</button></li><li>${icon('calendar')}${view.joined}</li></ul>`;
+    const initials = view.name.split(' ').map(word => word[0]).slice(0, 2).join('');
+    return `<main class="mp_page"><div class="mp_banner sketch-placeholder" role="img" aria-label="Banner">Banner</div>
+      <div class="mp_body"><div class="mp_top"><span class="mp_face" aria-hidden="true">${initials}</span>
+        <div class="mp_actions"><button class="sketch-button secondary" type="button" data-sketch-toast="Opens the share options (sample)">${icon('share')}Share</button>${view.own ? `<button class="sketch-button" type="button" data-sketch-toast="Opens the profile editor (sample)">${icon('edit')}Edit profile</button>` : ''}</div></div>
+      ${who}
+      <dl class="mp_counts">${view.counts.map(([value, label]) => `<div><dt>${label}</dt><dd>${loading ? '—' : value}</dd></div>`).join('')}</dl>
+      <div class="sketch-tabs" role="tablist" aria-label="Profile">
+        <button type="button" role="tab" id="mp_tab_activity" aria-controls="mp_activity" aria-selected="${on_activity}">Activity${loading ? '' : ` <span class="sketch-counter">${view.activity}</span>`}</button>
+        <button type="button" role="tab" id="mp_tab_projects" aria-controls="mp_projects" aria-selected="${!on_activity}">Projects${view.hidden || loading ? '' : ` <span class="sketch-counter">${view.projects}</span>`}</button></div>
+      <div role="tabpanel" id="mp_activity" aria-labelledby="mp_tab_activity"${on_activity ? '' : ' hidden'}>${activity_html()}</div>
+      <div role="tabpanel" id="mp_projects" aria-labelledby="mp_tab_projects"${on_activity ? ' hidden' : ''}>${projects_html()}</div></div></main>`;
+  }
+
+  // A control with data-go opens a state.
+  document.addEventListener('click', event => {
+    const opener = event.target.closest('[data-go]');
+    if (opener) location.hash = opener.dataset.go;
+    // After the first press on a tab, the content of a tab fades in.
+    if (event.target.closest('[role="tab"]')) event.target.closest('[data-state]').classList.add('mp_live');
+  });
+
+  // The address names the state. Each state opens from its own start.
+  function show() {
+    const root = state_sections.find(section => !section.hidden);
+    state_sections.forEach(section => { section.classList.remove('mp_live'); if (section !== root) section.innerHTML = ''; });
+    view = view_of(root.dataset.state);
+    root.innerHTML = page_html();
+    initSketch();
+  }
+  addEventListener('hashchange', show);
+  show();
+</script>
