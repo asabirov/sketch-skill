@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.53.0 — 2027-01-01
+
+### Added
+
+- **Active sessions.** A new pattern. A person sees each device that is signed in to the account, reads where and when it was used, and signs out one device or all other devices. It has 9 states. ([issue](https://github.com/asabirov/sketch-skill/issues/296), [PR](https://github.com/asabirov/sketch-skill/pull/312))
+- **API keys.** A new pattern with 8 states for the keys of an account. A second form, for signing keys, has 3 states. ([issue](https://github.com/asabirov/sketch-skill/issues/297), [PR](https://github.com/asabirov/sketch-skill/pull/311))
+- **Connected accounts.** A new pattern. A signed-in person links and removes their own account in another product. It has 8 states. ([issue](https://github.com/asabirov/sketch-skill/issues/299), [PR](https://github.com/asabirov/sketch-skill/pull/317))
+
+### Changed
+
+- **Settings.** A new form, `dialog`, shows the settings in a wide window, with a search and 6 states. The old states are still there. ([issue](https://github.com/asabirov/sketch-skill/issues/295), [PR](https://github.com/asabirov/sketch-skill/pull/313))
+- **Passkey setup.** A new state shows an account with no passkey. The page and its windows hide their scroll bars and still scroll with the wheel, touch and the keys. The old states are still there. ([issue](https://github.com/asabirov/sketch-skill/issues/298), [PR](https://github.com/asabirov/sketch-skill/pull/314))
+- **Drawing rules.** A new sketch can put a group of settings cards on one light tone. It can hide the scroll bar of an area that the wheel, touch and the keys all scroll. It can also use a wide settings window. ([issue](https://github.com/asabirov/sketch-skill/issues/295), [PR](https://github.com/asabirov/sketch-skill/pull/313))
+
+### Fixed
+
+- **Passkey setup.** When you close a window of the passkey setup, the focus goes back to the button that opened it. Before, the page lost the focus. ([issue](https://github.com/asabirov/sketch-skill/issues/298), [PR](https://github.com/asabirov/sketch-skill/pull/320))
+- **Settings links.** A press on the section that is already open now moves the focus to the title of that section. Before, the press did nothing. ([issue](https://github.com/asabirov/sketch-skill/issues/295), [PR](https://github.com/asabirov/sketch-skill/pull/313))
+
+## 0.52.0 — 2027-01-01
+
+### Changed
+
+- **What's new card.** Two new quiet forms with 36 states in total. In the first, the news of a big release waits at the foot of the side list as a small card with no buttons, and a click opens a window with all the news. In the second, for a product with no side list, the same card floats at the bottom left corner of the window. The old states are the same. ([issue](https://github.com/asabirov/sketch-skill/issues/302), [PR](https://github.com/asabirov/sketch-skill/pull/315))
+- **Per-section save page.** A new drawing replaces the old page. Each row shows its value as text, and an Edit link opens a small window for that one value. A short message names each saved change. On a phone, you tap a row and its editor opens as a sheet from the bottom edge. ([issue](https://github.com/asabirov/sketch-skill/issues/301), [PR](https://github.com/asabirov/sketch-skill/pull/319))
+
 ## 0.49.0 — 2027-01-01
 
 ### Added
