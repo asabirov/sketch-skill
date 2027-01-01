@@ -79,14 +79,14 @@
 <section data-state="empty" data-template="empty_page"></section>
 
 <template id="page">
-  <main class="sketch-main sec_page">
+  <main class="sketch-main sec_page" data-existing-page>
     <h1>Security</h1>
     <section class="sec_group" aria-label="Passkeys">
       <h2>Passkeys</h2>
       <p class="sketch-muted">Sign in with your fingerprint, your face or the lock of your device. A passkey cannot be guessed or sent to a false site. With a passkey, you sign in with one tap.</p>
       <div class="sketch-table-box"><table class="sketch-table">
         <thead><tr><th>Name</th><th>Sync status</th><th>Added on</th><th>Most recent activity</th><th>Action</th></tr></thead>
-        <tr><td><span class="sec_name"><i data-glyph="key"></i>Phone face scan</span></td><td><span class="sketch-phone-only sketch-muted">Sync </span>Synced</td><td><span class="sketch-phone-only sketch-muted">Added </span>5 Feb 2025 at 10:12</td><td><span class="sketch-phone-only sketch-muted">Last used </span>Today at 08:38</td><td><span class="sec_acts"><button type="button" class="sketch-button quiet compact" aria-label="Remove the passkey Phone face scan" data-sketch-toast="Asks before it removes the passkey. Pattern: settings/sign-in-methods">Remove</button></span></td></tr>
+        <tr data-existing-row><td><span class="sec_name"><i data-glyph="key"></i>Phone face scan</span></td><td><span class="sketch-phone-only sketch-muted">Sync </span>Synced</td><td><span class="sketch-phone-only sketch-muted">Added </span>5 Feb 2025 at 10:12</td><td><span class="sketch-phone-only sketch-muted">Last used </span>Today at 08:38</td><td><span class="sec_acts"><button type="button" class="sketch-button quiet compact" aria-label="Remove the passkey Phone face scan" data-sketch-toast="Asks before it removes the passkey. Pattern: settings/sign-in-methods">Remove</button></span></td></tr>
         <tr data-only="added"><td><span class="sec_name"><i data-glyph="key"></i>Laptop fingerprint</span></td><td><span class="sketch-phone-only sketch-muted">Sync </span>This device only</td><td><span class="sketch-phone-only sketch-muted">Added </span>Today at 09:12</td><td><span class="sketch-phone-only sketch-muted">Last used </span>Today at 09:12</td><td><span class="sec_acts"><button type="button" class="sketch-button quiet compact" aria-label="Remove the passkey Laptop fingerprint" data-sketch-toast="Asks before it removes the passkey. Pattern: settings/sign-in-methods">Remove</button></span></td></tr>
       </table></div>
       <div class="sec_add"><button type="button" class="sketch-button quiet compact" data-go="device-prompt"><i data-icon="plus"></i>Add passkey</button><button type="button" class="sketch-button quiet compact" data-go="phone-code"><i data-icon="plus"></i>Add passkey with a phone</button></div>
@@ -118,7 +118,7 @@
   <main class="pks_sheet">
     <section class="pks_set" aria-labelledby="empty_title___state__">
       <div class="pks_head"><h1 id="empty_title___state__">Passkeys</h1><p>Passkeys are a secure way to sign in to your account</p></div>
-      <div class="sketch-frame pks_card"><div class="pks_row"><p>No passkeys registered</p><button type="button" class="sketch-button quiet pks_last" data-go="device-prompt">New passkey</button></div></div>
+      <div class="sketch-frame pks_card"><div class="pks_row"><p>No passkeys registered</p><button type="button" class="sketch-button quiet pks_last" data-go="device-prompt" data-account="empty">New passkey</button></div></div>
     </section>
   </main>
 </template>
@@ -138,9 +138,20 @@
     // Layers that lie in one grid cell keep the size of the cell. Only the layer of the state shows.
     section.querySelectorAll('[data-layer]').forEach(layer => { if (!names(layer.dataset.layer).includes(state)) { layer.inert = true; layer.style.visibility = 'hidden'; } });
   });
+  const empty_sheet = document.querySelector('section[data-state="empty"] > .pks_sheet');
   // A control with data-go opens a state. With data-then, the next state opens after one turn of the loading mark.
   let wait_timer;
-  function go(state) { clearTimeout(wait_timer); location.hash = state; }
+  function account_name() { return new URLSearchParams(location.search).get('account') === 'empty' ? 'empty' : 'existing'; }
+  function set_account(account) {
+    const url = new URL(location.href);
+    if (account) url.searchParams.set('account', account); else url.searchParams.delete('account');
+    history.replaceState(null, '', url);
+  }
+  function go(state) {
+    clearTimeout(wait_timer);
+    if (account_name() === 'empty' && state === 'list') state = 'empty';
+    location.hash = state;
+  }
   // A layer that the kit closes in place sends the sketch to the state in data-back.
   function sync_address() {
     const section = shown_section();
@@ -149,6 +160,7 @@
   document.addEventListener('click', event => {
     const opener = event.target.closest('[data-go]');
     if (!opener) { sync_address(); return; }
+    if (opener.dataset.account) set_account(opener.dataset.account);
     // A sample value in the first field of the form opens the error state, so that a person can reach it by hand.
     const first = opener.dataset.wrong && opener.closest('[data-form]').querySelector('[data-need]');
     go(first && first.value === opener.dataset.wrongValue ? opener.dataset.wrong : opener.dataset.go);
@@ -193,7 +205,22 @@
     reveal.children[1].hidden = !show;
   });
   // A part with data-focus gets the focus when its state opens, because "autofocus" does not work in a sandboxed frame. A part that names the state goes first.
+  function apply_account() {
+    const empty = account_name() === 'empty';
+    const current = shown_section();
+    state_sections.forEach(section => {
+      const empty_setup = empty && ['device-prompt', 'not-added'].includes(section.dataset.state);
+      const page = section.querySelector('[data-existing-page]');
+      if (page) page.hidden = empty_setup;
+      section.querySelectorAll('[data-existing-row]').forEach(row => { row.hidden = empty; });
+    });
+    const home = empty && ['device-prompt', 'not-added'].includes(current.dataset.state)
+      ? current
+      : state_sections.find(section => section.dataset.state === 'empty');
+    if (home && empty_sheet && empty_sheet.parentElement !== home) home.prepend(empty_sheet);
+  }
   function settle(event) {
+    apply_account();
     const section = shown_section(), state = section.dataset.state;
     const parts = [...section.querySelectorAll('[data-focus]')].filter(part => !part.closest('[inert]') && (!part.dataset.focus || names(part.dataset.focus).includes(state)));
     const target = parts.find(part => part.dataset.focus) || parts[0];

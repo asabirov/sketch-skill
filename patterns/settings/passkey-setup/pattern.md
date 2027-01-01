@@ -30,7 +30,7 @@ Related: `account/passkey-sign-in` is the sign-in with the new passkey. `account
 - A passkey that this device has already: the device says so in its own window, and the list does not change.
 - The first row has "Synced" and the new row has "This device only". The sync status tells the person on which devices the passkey works.
 - A product that asks before a risky change: `account/step-up-check` comes before the window of the device.
-- Empty: the state `empty` keeps the card and puts the words and the add button in its one row. It has one add button, and the device or the browser offers the phone in its own window.
+- Empty: the state `empty` keeps the card and puts the words and the add button in its one row. It has one add button, and the device or the browser offers the phone in its own window. A failed attempt keeps the account in `empty`, and "Continue" shows only the new passkey. The `apply_account` and `go` functions in [sketch.html](sketch.html) keep the starting account.
 - Narrow screen: each row is a block. The name comes first, then each value with its label, then "Remove".
 
 ## Notes
