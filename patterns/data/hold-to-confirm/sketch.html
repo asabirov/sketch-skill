@@ -1,0 +1,235 @@
+<!doctype html>
+<!--
+Best for: a product where one action is hard to take back, such as a delete, and a person
+confirms it with a hold on the button, and gets no dialog.
+Row opens: no rows.
+Related: data/row-swipe-actions deletes a record with a swipe and gives Undo. This pattern asks
+for a hold before the action.
+One button fills with ink from the left while a person holds it. A full hold does the action. An
+early release takes the fill back, and nothing changes. After the action, the button shows the
+result, and a Restore button next to it takes the action back.
+The words are next to the button, not under it.
+Keyboard: a person holds Space or Enter. A release of the key before the end stops the hold.
+Transitions, with the values of transitions.json. Each value is estimated.
+- The hold: hold-fill 1200ms linear.
+- An early release: hold-rewind 260ms cubic-bezier(0.165, 0.84, 0.44, 1).
+- The end of the hold: label-morph 320ms with the kit spring, and label-fade 150ms ease-out.
+Reduced motion: the fill still follows the hold, because it is the progress of the hold. The
+button does not get smaller, the fill goes back at once, and the width changes at once.
+No value in this file is a design-system value.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hold to confirm</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  [data-sketch] p { margin: 0; }
+  [data-sketch] .hidden-words { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* The button and its words stand in one row. The words wrap in their own column. */
+  [data-sketch] .hold { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 12px; min-height: 44px; }
+  [data-sketch] .hold-words { display: grid; gap: 4px; justify-items: start; min-width: 0; }
+  [data-sketch] .hold-caption { color: var(--sketch-muted); overflow-wrap: anywhere; }
+  [data-sketch] .hold-words .sketch-error { overflow-wrap: anywhere; }
+
+  /* The fill is a second face in ink over the first face. --p is the part of the hold that is done. */
+  [data-sketch] .hold-button { --p: 0; position: relative; white-space: nowrap; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  [data-sketch] .hold-face { display: inline-flex; align-items: center; gap: 8px; }
+  [data-sketch] .hold-fill { position: absolute; inset: calc(-1 * var(--sketch-stroke)); display: flex; align-items: center; justify-content: center; border-radius: inherit; background: var(--sketch-ink); color: var(--sketch-page); clip-path: inset(0 calc(100% - var(--p) * 100%) 0 0); pointer-events: none; }
+  [data-sketch] .hold-button.done:disabled { opacity: 1; cursor: default; }
+  [data-sketch] .hold-button.ring { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
+  [data-sketch] .hold-button .sketch-spin { display: inline-grid; }
+
+  /* These motions are custom because none of the seven kit motions fits. hold-fill and hold-rewind
+     change how much of the button has the fill, label-morph changes the width of the button, and
+     label-fade shows the new words. No kit motion changes a fill or a width. */
+  @keyframes hold-fill { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes hold-rewind { from { clip-path: inset(0 calc(100% - var(--from) * 100%) 0 0); } to { clip-path: inset(0 100% 0 0); } }
+  @keyframes label-morph { from { width: var(--from); } to { width: var(--to); } }
+  @keyframes label-fade { from { opacity: 0; } }
+  [data-sketch] .hold-fill.filling { animation: hold-fill 1200ms linear both; }
+  [data-sketch] .hold-fill.rewinding { animation: hold-rewind 260ms cubic-bezier(0.165, 0.84, 0.44, 1) both; }
+  [data-sketch] .hold-button.morphing { animation: label-morph 320ms var(--sketch-motion-spring-easing) both; }
+  [data-sketch] .hold.fresh :is(.hold-face, .hold-words) { animation: label-fade 150ms ease-out both; }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .hold-button { transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1); }
+    [data-sketch] .hold:not(.calm) .hold-button.pressed { transform: scale(0.97); }
+  }
+</style>
+<body data-sketch>
+
+<main class="sketch-narrow">
+  <h1 class="hidden-words">Hold to confirm</h1>
+  <p class="hidden-words" id="hold-hint">Press and hold for 1.2 seconds to confirm. With a keyboard, hold Space or Enter.</p>
+  <p class="hidden-words" role="status" id="live"></p>
+
+  <section data-state="default" aria-label="Hold to delete"></section>
+  <section data-state="holding" aria-label="Hold to delete, a hold"></section>
+  <section data-state="completed" aria-label="Hold to delete, deleted"></section>
+  <section data-state="cancelled" aria-label="Hold to delete, an early release"></section>
+  <section data-state="error" aria-label="Hold to delete, the delete failed"></section>
+  <section data-state="slow-network" aria-label="Hold to delete, a slow network"></section>
+  <section data-state="focus" aria-label="Hold to delete, keyboard focus"></section>
+  <section data-state="reduced-motion" aria-label="Hold to delete, reduced motion"></section>
+</main>
+
+<script>
+window.sketchGlyphs = { restore: 'M4 12a8 8 0 1 0 2.6-5.9M4 4v4.500h4.500', turn: 'M12 4a8 8 0 1 0 8 8' };
+(() => {
+  // The picture of each state: the icon and the words of the button, the part that has the fill,
+  // and the words next to the button.
+  const pictures = {
+    'default': { caption: 'Hold for 1.2 seconds' },
+    'holding': { part: 0.45, pressed: true, caption: 'Keep holding to delete' },
+    'completed': { icon: 'check', words: 'Deleted', part: 1, done: true },
+    'cancelled': { caption: 'Hold for 1.2 seconds' },
+    'error': { error: 'Error: The item was not deleted. Hold to try again.', caption: 'Hold for 1.2 seconds' },
+    'slow-network': { busy: true, words: 'Deleting…', part: 1, caption: 'This takes longer than usual. The item is not deleted yet.' },
+    'focus': { ring: true, caption: 'Hold Space or Enter for 1.2 seconds' },
+    'reduced-motion': { part: 0.45, pressed: true, calm: true, caption: 'Keep holding to delete' },
+  };
+  const face = picture => {
+    const mark = picture.busy ? '<span class="sketch-spin"><i data-glyph="turn"></i></span>' : `<i data-icon="${picture.icon || 'trash'}"></i>`;
+    return `<span class="hold-face">${mark}<span>${picture.words || 'Hold to delete'}</span></span>`;
+  };
+  const hold = picture => `<div class="hold${picture.calm ? ' calm' : ''}">
+    <button class="sketch-button secondary pill hold-button${picture.pressed ? ' pressed' : ''}${picture.done ? ' done' : ''}${picture.ring ? ' ring' : ''}" type="button" data-hold aria-describedby="hold-hint" style="--p: ${picture.part || 0}"${picture.done || picture.busy ? ' disabled' : ''}>
+      ${face(picture)}
+      <span class="hold-fill" aria-hidden="true">${face(picture)}</span>
+    </button>
+    <div class="hold-words">
+      ${picture.error ? `<p class="sketch-error">${picture.error}</p>` : ''}
+      ${picture.caption ? `<p class="hold-caption">${picture.caption}</p>` : ''}
+      ${picture.done ? '<button class="sketch-button quiet" type="button" data-restore><i data-glyph="restore"></i>Restore</button>' : ''}
+    </div>
+  </div>`;
+  document.querySelectorAll('[data-state]').forEach(state => { state.innerHTML = hold(pictures[state.dataset.state]); });
+})();
+</script>
+<script src="../../../assets/sketch.js"></script>
+<script>
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const hold_ms = 1200;
+  const leave = 24;
+  const live = document.getElementById('live');
+  const state_of = id => document.querySelector(`[data-state="${id}"]`);
+  const current = () => state_of(location.hash.slice(1)) || document.querySelector('[data-state]');
+  const button_of = state => state.querySelector('[data-hold]');
+  // The hold that runs now, the move that the next state plays, and the choice of the
+  // reduced-motion state, which stays until a person opens a state by its address.
+  let held = null;
+  let enter = null;
+  let calm = false;
+
+  const go = (id, kind, from) => {
+    enter = { kind, from };
+    if (current().dataset.state === id) sync(true);
+    else location.hash = id;
+  };
+  const begin = () => {
+    if (held || button_of(current()).disabled) return;
+    held = { started: false, released: false };
+    go('holding', 'fill');
+  };
+  // A release counts after the first frame of the fill, so each hold shows its start.
+  const stop_early = () => {
+    const run = state_of('holding').querySelector('.hold-fill').getAnimations()[0];
+    held = null;
+    live.textContent = 'Not deleted';
+    go('cancelled', 'rewind', run ? Math.min(1, (run.currentTime || 0) / hold_ms) : 0);
+  };
+  const release = () => {
+    if (!held || held.released) return;
+    held.released = true;
+    if (held.started) stop_early();
+    else setTimeout(() => { if (held && held.released) stop_early(); }, 100);
+  };
+
+  document.addEventListener('pointerdown', event => {
+    if (event.button === 0 && event.target.closest('[data-hold]')) begin();
+  });
+  document.addEventListener('pointermove', event => {
+    if (!held) return;
+    const box = button_of(current()).getBoundingClientRect();
+    const out = Math.max(box.left - event.clientX, event.clientX - box.right, box.top - event.clientY, event.clientY - box.bottom);
+    if (out > leave) release();
+  });
+  document.addEventListener('pointerup', release);
+  document.addEventListener('pointercancel', release);
+  addEventListener('blur', release);
+  document.addEventListener('keydown', event => {
+    if (event.key !== ' ' && event.key !== 'Enter') return;
+    if (!event.target.closest('[data-hold]')) return;
+    event.preventDefault();
+    if (!event.repeat) begin();
+  });
+  document.addEventListener('keyup', event => {
+    if (event.key !== ' ' && event.key !== 'Enter') return;
+    if (held) event.preventDefault();
+    release();
+  });
+  document.addEventListener('contextmenu', event => { if (event.target.closest('[data-hold]')) event.preventDefault(); });
+  document.addEventListener('click', event => {
+    if (!event.target.closest('[data-restore]')) return;
+    live.textContent = 'Restored';
+    go('default', 'back');
+  });
+  document.addEventListener('animationstart', event => {
+    if (event.animationName !== 'hold-fill' || !held) return;
+    held.started = true;
+    if (held.released) stop_early();
+  });
+  document.addEventListener('animationend', event => {
+    if (event.animationName === 'hold-fill' && held) {
+      held = null;
+      live.textContent = 'Deleted';
+      go('completed', 'done', button_of(current()).getBoundingClientRect().width);
+    }
+    if (event.animationName === 'hold-rewind') event.target.classList.remove('rewinding');
+    if (event.animationName === 'label-morph') event.target.classList.remove('morphing');
+    if (event.animationName === 'label-fade') event.target.closest('.hold').classList.remove('fresh');
+  });
+
+  const sync = moved => {
+    const state = current();
+    const id = state.dataset.state;
+    const move = moved && enter ? enter : {};
+    enter = null;
+    if (!move.kind) { held = null; calm = id === 'reduced-motion'; }
+    const still = calm || reduced.matches;
+    document.querySelectorAll('.hold').forEach(box => {
+      box.classList.remove('fresh');
+      box.classList.toggle('calm', calm || box.closest('[data-state]').dataset.state === 'reduced-motion');
+      box.querySelector('.hold-fill').classList.remove('filling', 'rewinding');
+      const button = box.querySelector('[data-hold]');
+      button.classList.remove('morphing');
+      ['--from', '--to'].forEach(name => button.style.removeProperty(name));
+    });
+    const button = button_of(state);
+    const fill = state.querySelector('.hold-fill');
+    if (move.kind === 'fill') fill.classList.add('filling');
+    if (move.kind === 'rewind' && !still && move.from) {
+      fill.style.setProperty('--from', move.from);
+      fill.classList.add('rewinding');
+    }
+    if (move.kind === 'done') {
+      const to = button.getBoundingClientRect().width;
+      if (!still && Math.abs(to - move.from) >= 2) {
+        button.style.setProperty('--from', `${move.from}px`);
+        button.style.setProperty('--to', `${to}px`);
+        button.classList.add('morphing');
+      }
+      state.querySelector('.hold').classList.add('fresh');
+    }
+    if (!moved) return;
+    const next = id === 'completed' ? state.querySelector('[data-restore]') : button;
+    next.focus({ preventScroll: true });
+  };
+  addEventListener('hashchange', () => sync(true));
+  sync(false);
+})();
+</script>
+</body>
+</html>
