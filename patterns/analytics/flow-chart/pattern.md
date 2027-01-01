@@ -84,7 +84,7 @@ Each duration is estimated.
 
 - Use this variation when the amount goes through one level of groups before its destinations. Use the base states for money in and money out around one bar.
 - A box holds its own name and amount, so the chart needs no key and no axis.
-- The first column is dark because each band starts from it.
+- The first column is on a pale ground because each band starts from it.
 - A figure is a button because a press on it does something. In a product, the press can filter the chart or open the detail of the figure.
 - The names, the amounts and the period are sample content.
 
