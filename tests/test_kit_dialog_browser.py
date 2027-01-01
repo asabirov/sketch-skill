@@ -7,7 +7,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 
 try:
     from playwright.sync_api import Error as PlaywrightError
-    from playwright.sync_api import sync_playwright
+    from playwright.sync_api import expect, sync_playwright
 except ImportError:
     sync_playwright = None
 
@@ -414,7 +414,7 @@ class KitDialogBrowserTest(unittest.TestCase):
                         page.on("pageerror", lambda error: errors.append(str(error)))
                         page.goto(f"{SETTINGS_DIALOG}?theme={theme}#{state}")
                         wait_for_geist(page)
-                        page.evaluate("() => document.fonts.ready.then(() => new Promise(requestAnimationFrame)).then(() => new Promise(requestAnimationFrame)).then(() => { window.kit_cls = 0; })")
+                        page.evaluate("() => document.fonts.ready.then(() => new Promise(requestAnimationFrame)).then(() => new Promise(requestAnimationFrame))")
                         facts = page.evaluate("""() => ({
                           open: !!document.querySelector('dialog[open]'),
                           theme: document.documentElement.dataset.theme,
@@ -429,7 +429,7 @@ class KitDialogBrowserTest(unittest.TestCase):
                         page.keyboard.press("Escape")
                         page.wait_for_function("() => !document.querySelector('dialog[open]')")
                         trigger = page.get_by_role("button", name="Settings").first
-                        self.assertTrue(trigger.evaluate("button => button === document.activeElement"))
+                        expect(trigger).to_be_focused()
 
     def test_the_settings_dialog_window_keeps_focus_and_place(self):
         for name, options in screens(self.playwright.devices):
@@ -461,7 +461,7 @@ class KitDialogBrowserTest(unittest.TestCase):
                 self.assertEqual(page.locator("#window_dialog .sc_title").text_content(), "Profile")
                 page.keyboard.press("Escape")
                 self.assertFalse(self.check_step(page)["open"])
-                self.assertTrue(trigger.evaluate("button => button === document.activeElement"))
+                expect(trigger).to_be_focused()
 
 
 class KitDialogHeightBrowserTest(unittest.TestCase):
