@@ -58,6 +58,9 @@ class CodeBlockBrowserTest(unittest.TestCase):
         expect(section.get_by_role("button", name="Copied")).to_be_visible()
         expect(section.locator("[data-news]")).to_have_text("Copied")
         expect(section.get_by_role("button", name="Copy file")).to_be_visible(timeout=5000)
+        expect(section.locator("[data-news]")).to_have_text("")
+        section.get_by_role("button", name="Copy file").click()
+        expect(section.locator("[data-news]")).to_have_text("Copied")
 
     def test_a_block_with_no_code_has_disabled_buttons(self):
         for state in ("empty", "error", "loading"):
