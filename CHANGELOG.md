@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.55.0 — 2027-01-02
+
+### Added
+
+- **Scatter chart.** A new pattern compares two numbers of each item, such as the risk and the return of each holding. Each item is one small dot, and each axis has its name in words. ([issue](https://github.com/asabirov/sketch-skill/issues/308), [PR](https://github.com/asabirov/sketch-skill/pull/327))
+
+### Changed
+
+- **Plans and billing.** A new drawing replaces the old page. It shows the plan, the payment card, the use of each limit and the invoices of one paid account on one page. You can pay a failed invoice in a small window, change the label of the card and download an invoice. It has 6 states. The old page for an account with more than one product is gone. ([issue](https://github.com/asabirov/sketch-skill/issues/309), [PR](https://github.com/asabirov/sketch-skill/pull/328))
+
 ## 0.52.0 — 2027-01-01
 
 ### Changed
