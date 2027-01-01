@@ -96,7 +96,40 @@ class EmailCodeSignupBrowserTest(unittest.TestCase):
                 error = page.locator('section[data-state="centered-error"]')
                 expect(error).to_be_visible()
                 expect(error.get_by_role("alert")).to_have_text("Error: Enter an address like name@example.com.")
+                expect(error.get_by_label("Email")).to_have_value("")
                 self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), page.evaluate("innerWidth"))
+                self.assertEqual(errors, [])
+
+    def test_a_typed_address_with_a_quote_and_an_angle_bracket_stays_text(self):
+        address = '"team"<x>@example.com'
+        for label, options in self.screens():
+            with self.subTest(screen=label):
+                page, errors = self.open(options, "centered-email")
+                section = page.locator('section[data-state="centered-email"]')
+                section.get_by_label("Email").fill(address)
+                section.get_by_role("button", name="Send code", exact=True).click()
+                loading = page.locator('section[data-state="centered-loading"]')
+                expect(loading).to_be_visible()
+                expect(loading.get_by_label("Email")).to_have_value(address)
+                code = page.locator('section[data-state="centered-code"]')
+                expect(code).to_be_visible()
+                expect(code.locator(".cen_sub")).to_have_text(f"We sent a six-digit code to {address}.")
+                expect(code.locator("x")).to_have_count(0)
+                self.assertEqual(errors, [])
+
+    def test_an_invalid_address_stays_in_the_error_field(self):
+        address = "misspelled@example"
+        for label, options in self.screens():
+            with self.subTest(screen=label):
+                page, errors = self.open(options, "centered-email")
+                section = page.locator('section[data-state="centered-email"]')
+                section.get_by_label("Email").fill(address)
+                section.get_by_role("button", name="Send code", exact=True).click()
+                error = page.locator('section[data-state="centered-error"]')
+                expect(error).to_be_visible()
+                expect(error.get_by_role("alert")).to_have_text("Error: Enter an address like name@example.com.")
+                expect(error.get_by_label("Email")).to_have_value(address)
+                expect(error.get_by_label("Email")).to_have_attribute("aria-invalid", "true")
                 self.assertEqual(errors, [])
 
 

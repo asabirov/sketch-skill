@@ -127,6 +127,17 @@ class FirstStepsChecklistBrowserTest(unittest.TestCase):
                 self.assert_page(page)
                 self.assertEqual(self.errors, [])
 
+    def test_a_click_near_the_edge_of_the_check_box_area_ticks_the_task(self):
+        for name, options in screens(self.playwright.devices):
+            with self.subTest(screen=name):
+                page = self.open("default", options)
+                section = page.locator('section[data-state="default"]')
+                area = section.locator('[data-check="invite"]').locator("xpath=..")
+                area.click(position={"x": 2, "y": 2})
+                expect(section.locator(".fsc_title p")).to_have_text("2 of 4 done")
+                self.assert_page(page)
+                self.assertEqual(self.errors, [])
+
 
 if __name__ == "__main__":
     unittest.main()
