@@ -115,9 +115,9 @@ Related: `marketing/split-product-hero` has the same 2 columns at the start of a
 
 #### States
 
-- `split-default`: one frame with 2 columns. At the left, a title, one line of lead, 3 short lines with a check each, and 2 buttons in one row. The main button is solid and has an arrow. The second button has an outline. At the right, a filled card of a workspace setup. Its head has a square mark, a name and the status "Setting up". A thin bar is below the head. 3 steps follow, and the step in work has a wash. The steps finish one by one. Then each step has a check, the last step shows 4 small faces, the bar is full, and the status says "Ready". Opens on: scroll to the end of the page.
+- `split-default`: one frame with 2 columns. At the left, a title, one line of lead, 3 short lines with a check each, and 2 buttons in one row. The main button is solid and has an arrow. The second button has an outline. At the right, a small filled card with the label "Example" shows a workspace setup. Its words are smaller than the words of the offer. Its head has a square mark, a name and the status "Setting up". A thin bar is below the head. 3 steps follow, and the step in work has a wash. The steps finish one by one. Then each step has a check, the last step shows 4 small faces, the bar is full, and the status says "Ready". Opens on: scroll to the end of the page.
 - `split-long-text`: the title is a long sentence and goes to 4 lines. Each button has long words, and the 2 buttons stack. The card stays at the centre of the height. The source shows no long text. Opens on: long words.
-- `split-narrow`: the frame is 360 px wide. The card goes below the text and takes the full width. The source shows no narrow frame. Opens on: a frame that is less than 640 px wide.
+- `split-narrow`: the frame is 360 px wide. The card goes below the text, in the middle, and keeps its small size. The source shows no narrow frame. Opens on: a frame that is less than 640 px wide.
 - `split-hover`: the main button has a lighter fill. The source shows no hover. Opens on: the pointer on the main button.
 - `split-focus`: the main button has the focus outline of the kit. The source shows no focus. Opens on: Tab to the main button.
 - `split-pressed`: the main button has a lighter fill and sits 1 px lower. The source shows no press. Opens on: a press on the main button.
@@ -133,7 +133,8 @@ Related: `marketing/split-product-hero` has the same 2 columns at the start of a
 - Narrow screen: the `split-narrow` state.
 - Hover and focus: the `split-hover` and `split-focus` states.
 - Empty, error, loading and slow network: the section loads with the page. The owner chose no such state for this record.
-- The card is a picture of the product, not a control. It takes no click and no focus. Its status is a live region, so a screen reader hears "Ready" one time.
+- The card is a picture of the product, not a control. It takes no click and no focus. A screen reader reads it as one picture with the name "Example of a workspace setup".
+- A card that looks like the app: the label "Example", the small words and the small size show that it is a sample. A person does not look for these steps in the product.
 - The setup plays one time. Each other state shows the finished card.
 
 #### Notes
