@@ -130,6 +130,102 @@
   @keyframes vp_swap { from { opacity: 0; } }
   @media (max-width: 480px) { [data-sketch] .vp { padding: 12px 12px 0; } [data-sketch] .vp_wrap { margin-top: 8px; } [data-sketch] .vp_wrap[data-mode="mini"] .vp { padding: 0; } }
   @media (max-width: 340px) { [data-sketch] .vp { padding: 12px 8px 0; } [data-sketch] .vp_row { gap: 2px; } [data-sketch] .vp_time { padding: 2px; } }
+
+  /* The library records: navigation/bottom-sheet#stack, data/loading-state and data/empty-state#plain. */
+  [data-sketch] .stk_layer { position: fixed; inset: 0; z-index: 5; overflow: hidden; }
+  [data-sketch] .stk_scrim { position: absolute; inset: 0; }
+  [data-sketch] .stk_sheet { position: absolute; inset: auto 0 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; max-height: calc(100% - 68px); overflow: hidden; background: var(--sketch-page); border: var(--sketch-stroke) solid var(--sketch-ink); border-bottom: 0; border-radius: 24px 20px 0 0 / 20px 24px 0 0; transform-origin: top center; }
+  [data-sketch] .stk_scrim.stk_clear { opacity: 0; }
+  [data-sketch] .stk_head { position: relative; display: flex; align-items: center; gap: 4px; min-width: 0; padding: 16px 8px 4px 8px; }
+  [data-sketch] .stk_head h2 { flex: 1; min-width: 0; margin: 0; padding: 0 8px; font-size: 18px; overflow-wrap: anywhere; }
+  [data-sketch] .stk_grab { position: absolute; top: 6px; left: 50%; width: 36px; height: 4px; translate: -50% 0; background: var(--sketch-ink); border-radius: 2px; }
+  [data-sketch] .stk_body { display: grid; align-content: start; gap: 4px; min-width: 0; padding: 8px 16px 16px; overflow-y: auto; }
+  [data-sketch] .stk_row { display: flex; align-items: center; gap: 12px; min-height: 56px; margin: 0 -8px; padding: 8px; color: inherit; font: inherit; background: none; border: 0; border-radius: var(--sketch-wobble); cursor: pointer; }
+  [data-sketch] .stk_row:hover, [data-sketch] .stk_row.stk_hover { background: var(--sketch-wash); }
+  @media (min-width: 600px) {
+    [data-sketch] .stk_sheet { inset: 0; width: min(480px, calc(100% - 32px)); height: fit-content; max-height: calc(100% - 96px); margin: auto; border-bottom: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 24px 20px 22px 18px / 20px 24px 18px 22px; }
+    [data-sketch] .stk_grab { display: none; }
+    [data-sketch] .stk_head { padding-top: 12px; }
+  }
+  [data-sketch] .loading_line, [data-sketch] .loading_end { height: 16px; border-radius: var(--sketch-wobble); background: var(--sketch-wash) linear-gradient(90deg, transparent 30%, var(--sketch-page) 50%, transparent 70%) 100% 0 / 300% 100% no-repeat; }
+  [data-sketch] .loading_dots { display: inline-flex; flex: none; align-items: center; gap: 3px; height: 16px; vertical-align: middle; }
+  [data-sketch] .loading_dots > span { width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+  [data-sketch] .loading_words { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--sketch-muted); }
+  [data-sketch] .loading_block { display: block; height: 64px; }
+  [data-sketch] .loading_centre { display: grid; justify-items: center; align-content: center; gap: 12px; min-height: 280px; text-align: center; }
+  @keyframes loading_shimmer { to { background-position: 0 0; } }
+  @keyframes loading_dot { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-4px); } }
+[data-sketch] .first_centre { display: grid; gap: 8px; justify-items: center; padding: 32px 0; text-align: center; }
+[data-sketch] .first_centre p, [data-sketch] .first_centre h2 { margin: 0; max-width: 460px; }
+[data-sketch] .first_centre h2 { font-size: 16px; font-weight: 500; }
+  [data-sketch] .vp_info, [data-sketch] .vp_settings { display: none; }
+  [data-sketch] .vp_wrap[data-forced] { width: min(390px, 100%); }
+  [data-sketch] .vp[data-off] .vp_ui { display: none; }
+  [data-sketch] .vp .loading_centre { min-height: 0; }
+  [data-sketch] .vp .loading_centre, [data-sketch] .vp .first_centre { padding: 16px; }
+  [data-sketch] .vp .loading_centre p, [data-sketch] .vp .first_centre p { margin: 0; }
+  [data-sketch] .vp_quiet { position: absolute; inset: 0; height: auto; border-radius: var(--sketch-wobble); }
+  [data-sketch] .vp_mid .loading_words { position: relative; margin: 0; padding: 8px 16px; border-radius: var(--sketch-wobble); background: var(--sketch-page); font-size: 14px; color: var(--sketch-ink); }
+  /* Why: the phone layout of the frame follows the source. The picture is clear at rest, a tap puts a dim layer with the controls on it, and the title sits below the picture. */
+  [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"]) .vp_info { display: flex; align-items: flex-start; gap: 12px; padding-top: 12px; }
+  [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"]) .vp_info .vp_site_words { display: none; }
+  [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"]) .vp_top, [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"]) .vp_gap { display: none; }
+  [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"]) .vp { display: block; padding: 0; }
+  [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"]) .vp_mid { position: absolute; inset: 0; }
+  [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"]) .vp_ui { position: absolute; inset: 0; display: block; pointer-events: none; }
+  [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"]) .vp_ui::before { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--sketch-page) 72%, transparent); pointer-events: none; }
+  [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"]) .vp_row { display: block; position: static; }
+  [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"]) .vp_row > * { position: absolute; pointer-events: none; }
+  [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"]) .vp[data-awake] .vp_row > *, [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"]) .vp_ui:has(:focus-visible) .vp_row > * { pointer-events: auto; }
+  [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"]) .vp:not([data-awake]) .vp_ui:not(:has(:focus-visible, [aria-expanded="true"], [data-over], [data-dragging])) { opacity: 0; }
+  [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"]) .vp_row > .vp_play { top: 50%; left: 50%; translate: -50% -50%; width: 56px; height: 56px; border-radius: 50%; }
+  [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"]) .vp_row > .vp_play .sketch-icon { width: 28px; height: 28px; }
+  [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"]) .vp[data-buffering] .vp_play { visibility: hidden; }
+  [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"]) .vp_row > .vp_settings { display: inline-flex; top: 4px; right: 4px; }
+  [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"]) .vp_row > [data-act="captions"] { top: 4px; right: 52px; }
+  [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"]) .vp_row > [data-act="speed"] { display: none; }
+  [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"]) .vp_row > .vp_time { bottom: 48px; left: 8px; }
+  [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"]) .vp_row > .vp_full { right: 4px; bottom: 48px; }
+  [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"]) .vp_seek { position: absolute; right: 0; bottom: 0; left: 0; padding: 0 12px; box-sizing: border-box; pointer-events: none; }
+  [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"]) .vp[data-awake] .vp_seek, [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"]) .vp_ui:has(:focus-visible) .vp_seek { pointer-events: auto; }
+  [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"]) .vp_part { height: 4px; }
+  [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"]) .vp_seek:is(:hover, [data-over], [data-dragging], :focus-visible):not([aria-disabled="true"]) .vp_part { height: 8px; }
+  [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"]) .vp_caption { position: absolute; bottom: 12px; left: 50%; translate: -50% 0; width: max-content; max-width: 90%; margin: 0; box-sizing: border-box; }
+  [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"]) .vp[data-awake] .vp_caption { opacity: 0; }
+  [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"])[data-mode="full"] .vp { position: fixed; inset: 0; z-index: 30; width: auto; aspect-ratio: auto; padding: 0; background: var(--sketch-page); }
+  [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"])[data-mode="full"] .vp_info { display: none; }
+  [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"])[data-mode="full"] .vp_picture .vp_edge { display: none; }
+  [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"])[data-forced][data-mode="full"] .vp { inset: 0 auto 0 50%; width: min(430px, 100%); translate: -50% 0; }
+  [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"])[data-mode="full"] .vp > .sketch-outline { display: none; }
+  [data-sketch] .vp_layer { z-index: 45; }
+  [data-sketch] .vp_layer[hidden] { display: none; }
+  [data-sketch] .vp_sheet { grid-template-rows: auto minmax(0, 1fr); }
+  [data-sketch] .vp_sheet .stk_head { padding-inline: 8px; }
+  [data-sketch] .vp_sheet .stk_head h2 { padding: 0 8px; }
+  [data-sketch] .vp_sheet .stk_body[hidden] { display: none; }
+  [data-sketch] .vp_sheet .stk_row { text-align: left; text-decoration: none; }
+  [data-sketch] .vp_sheet .stk_row .sketch-icon { flex: none; }
+  [data-sketch] .vp_words { display: grid; flex: 1; min-width: 0; text-align: left; }
+  [data-sketch] .vp_speed_now { display: block; margin: 0; font-size: 26px; font-weight: 600; text-align: center; }
+  [data-sketch] .vp_speed_row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+  [data-sketch] .vp_chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  [data-sketch] .vp_chip { display: grid; justify-items: center; align-content: center; gap: 0; min-height: 56px; line-height: 1.2; }
+  [data-sketch] .vp_chip small { font-size: 14px; color: inherit; }
+  [data-sketch] .vp_chip[aria-pressed="true"] { background: var(--sketch-ink); color: var(--sketch-page); }
+  [data-sketch] .vp_wrap[data-mode="mini"] .vp_info { display: none; }
+  [data-sketch] .vp_wrap[data-mode="mini"] .vp_dock .vp_note { justify-items: start; }
+  @media (max-width: 1100px) {
+    [data-sketch] .vp_wrap[data-mode="mini"] .vp_dock .vp_note { align-self: start; justify-self: start; max-width: calc(100% - clamp(240px, 64vw, 320px) - 40px); }
+  }
+  [data-sketch]:has(.vp_wrap[data-mode="mini"]) .sketch-toast { right: 16px; left: auto; bottom: calc(32px + clamp(240px, 64vw, 320px) * 9 / 16); transform: none; max-width: calc(100vw - 32px); }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .vp_sheet.vp_from { translate: 0 100%; }
+    [data-sketch] .vp_sheet.vp_rise { transition: translate 240ms cubic-bezier(0.22, 1, 0.36, 1); }
+    [data-sketch] .loading_line { animation: loading_shimmer 1500ms ease-in-out infinite; }
+    [data-sketch] .loading_dots > span { animation: loading_dot 1000ms ease-in-out infinite; }
+    [data-sketch] .loading_dots > span:nth-child(2) { animation-delay: 150ms; }
+    [data-sketch] .loading_dots > span:nth-child(3) { animation-delay: 300ms; }
+  }
 </style>
 <body data-sketch>
 <main>
@@ -154,6 +250,16 @@
 <section data-state="speed-list"></section>
 <section data-state="miniplayer"></section>
 <section data-state="fullscreen"></section>
+<section data-state="phone-paused"></section>
+<section data-state="phone-controls"></section>
+<section data-state="phone-settings"></section>
+<section data-state="phone-speed"></section>
+<section data-state="phone-captions"></section>
+<section data-state="phone-fullscreen"></section>
+<section data-state="phone-buffering"></section>
+<section data-state="phone-loading"></section>
+<section data-state="phone-failed"></section>
+<section data-state="phone-empty"></section>
 </main>
 
 <script>
@@ -162,7 +268,8 @@
     'volume': 'M4 9h4l5-4v14l-5-4H4zM16.5 9a4 4 0 010 6M19 7a7 7 0 010 10', 'muted': 'M4 9h4l5-4v14l-5-4H4zM17 9l4 6M21 9l-4 6',
     'cc': 'M4 6h16v12H4zM10.5 10a2 2 0 100 4M16.5 10a2 2 0 100 4', 'pip': 'M4 6h16v12H4zM12 12h6v4h-6z',
     'fullscreen': 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', 'exit-fullscreen': 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5',
-    'expand': 'M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7', 'spinner': 'M12 3a9 9 0 109 9', 'close': 'M6 6l12 12M18 6L6 18'
+    'expand': 'M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7', 'spinner': 'M12 3a9 9 0 109 9', 'close': 'M6 6l12 12M18 6L6 18',
+    'settings': 'M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1'
   };
   const icon = name => `<svg class="sketch-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${glyphs[name]}"></path></svg>`;
   const scene = '<svg class="vp_picture" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect class="vp_edge" x="0" y="0" width="160" height="90" stroke="none"></rect><circle class="vp_sun" cx="112" cy="37" r="6"></circle><path d="M0 44H160"></path><path d="M0 44Q16 36 34 40T62 44"></path><path d="M122 44Q132 40 146 42T160 42"></path><path d="M22 51q6-3 12 0t12 0t12 0M96 52q6-3 12 0t12 0t12 0"></path></svg>';
@@ -182,8 +289,13 @@
     'slow-network': { seconds: 41, run: true, buffering: true }, captions: { captions: true },
     ended: { seconds: video_seconds, ended: true }, volume: { over: 'volume' }, seek: { seconds: 42, run: true, awake: true, over: 'seek' },
     'speed-list': { seconds: 42, run: true, awake: true, menu: true }, miniplayer: { seconds: 42, run: true, awake: true, mode: 'mini' }, fullscreen: { seconds: 42, run: true, awake: true, mode: 'full' },
-    hover: { tip: 'pointer' }, focus: { tip: 'focus' }, pressed: { tip: 'pointer' }
+    hover: { tip: 'pointer' }, focus: { tip: 'focus' }, pressed: { tip: 'pointer' },
+    'phone-controls': { seconds: 42, run: true, awake: true }, 'phone-settings': { seconds: 42, run: true, awake: true, sheet: 'settings' },
+    'phone-speed': { seconds: 42, run: true, awake: true, sheet: 'speed' }, 'phone-captions': { seconds: 42, run: true, captions: true },
+    'phone-fullscreen': { seconds: 42, run: true, mode: 'full' }, 'phone-buffering': { seconds: 41, run: true, buffering: true }
   };
+  const phone_speeds = [0, 2, 3, 4, 5, 6];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const clock = seconds => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
   const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
   const chapter_at = seconds => chapters.find(chapter => seconds < chapter.end) || chapters[chapters.length - 1];
@@ -192,33 +304,34 @@
     return `<button type="button" class="vp_button ${cls}" data-act="${act}" data-tip="${name}" aria-label="${name}"${attrs}>${inner}</button>`;
   }
 
-  function middle(state) {
-    if (state === 'empty') return `<div class="vp_note"><b>No video available</b><p>This video has not been added yet.</p></div>`;
-    if (state === 'error') return `<div class="vp_note"><b role="alert">The video could not load</b><button type="button" class="sketch-button" data-go="loading">Retry</button></div>`;
-    if (state === 'loading') return `<p class="vp_wait" role="status"><span class="sketch-spin">${icon('spinner')}</span>Loading video</p>`;
+  function middle(kind, prefix) {
+    if (kind === 'empty') return `<div class="first_centre"><h2>No video available</h2><p class="sketch-muted">This video has not been added yet.</p></div>`;
+    if (kind === 'error') return `<div class="loading_centre" role="alert"><b>The video could not load</b><p class="sketch-muted">Check the connection and try again.</p><button type="button" class="sketch-button" data-go="${prefix}loading">Retry</button></div>`;
+    if (kind === 'loading') return `<span class="loading_line vp_quiet" aria-hidden="true"></span><p class="loading_words" role="status" aria-busy="true"><span class="loading_dots" aria-hidden="true"><span></span><span></span><span></span></span>Loading video</p>`;
     return '';
   }
 
   const waiting = `<p class="vp_wait" role="status"><span class="sketch-spin">${icon('spinner')}</span>Buffering</p>`;
 
   function site_link(state, title) {
-    return state === 'empty' ? '' : `<a class="sketch-button soft small vp_site" href="#${state}" aria-label="Watch on the video site" data-tip="Watch on the video site" data-sketch-toast="Opens the video on its site (sample)"><span class="vp_site_words">Watch on the video site</span><i data-icon="external"></i></a>`;
+    return state.endsWith('empty') ? '' : `<a class="sketch-button soft small vp_site" href="#${state}" aria-label="Watch on the video site" data-tip="Watch on the video site" data-sketch-toast="Opens the video on its site (sample)"><span class="vp_site_words">Watch on the video site</span><i data-icon="external"></i></a>`;
   }
 
   function draw_player(section) {
-    const state = section.dataset.state, off = no_video.includes(state), dead = off ? ' disabled' : '';
+    const state = section.dataset.state, base = state.replace(/^phone-/, ''), forced = base !== state, prefix = forced ? 'phone-' : '';
+    const kind = base === 'failed' ? 'error' : base, off = no_video.includes(kind), dead = off ? ' disabled' : '';
     const o = { seconds: 0, volume: 60, ...presets[state] };
-    const title = state === 'long-text' ? 'Turks and Caicos from above: a slow flight along the coast at sunrise' : 'Turks and Caicos';
-    const time = off ? `0:00 / ${state === 'empty' ? '0:00' : '–:––'}` : `${clock(o.seconds)} / ${clock(video_seconds)}`;
+    const title = kind === 'long-text' ? 'Turks and Caicos from above: a slow flight along the coast at sunrise' : 'Turks and Caicos';
+    const time = off ? `0:00 / ${kind === 'empty' ? '0:00' : '–:––'}` : `${clock(o.seconds)} / ${clock(video_seconds)}`;
     const running = Boolean(o.run);
     const play_name = o.ended ? 'Replay' : running ? 'Pause' : 'Play';
     const menu = speeds.map((speed, at) => `<button type="button" class="sketch-menu-item" role="option" data-speed-value="${at}" aria-selected="${at === normal_speed}">${speed}×</button>`).join('');
     const parts = chapters.map(chapter => `<span class="vp_part" style="flex:${chapter.weight}"><i></i></span>`).join('');
     const top = `<div class="vp_top">${off ? '' : `<h2 class="vp_title">${title}</h2>`}${site_link(state)}</div>`;
-    section.innerHTML = `<div class="vp_wrap"${state === 'narrow' ? ' data-narrow' : ''} data-mode="${o.mode || 'page'}"><div class="vp sketch-panel sketch-frame" role="group" aria-label="Video player" tabindex="-1" data-seconds="${o.seconds}" data-volume="${o.volume}" data-last="${o.volume}" data-speed="${normal_speed}"${off ? ' data-off' : ''}${running ? ' data-run' : ''}${o.buffering ? ' data-buffering' : ''}${o.ended ? ' data-ended' : ''}${o.captions ? ' data-captions' : ''}>
+    section.innerHTML = `<div class="vp_wrap"${kind === 'narrow' ? ' data-narrow' : ''}${forced ? ' data-forced' : ''} data-mode="${o.mode || 'page'}"><div class="vp sketch-panel sketch-frame" role="group" aria-label="Video player" tabindex="-1" data-seconds="${o.seconds}" data-volume="${o.volume}" data-last="${o.volume}" data-speed="${normal_speed}"${off ? ' data-off' : ''}${running ? ' data-run' : ''}${o.buffering ? ' data-buffering' : ''}${o.ended ? ' data-ended' : ''}${o.captions ? ' data-captions' : ''}>
       ${off ? '' : scene}
       ${top}
-      <div class="vp_mid"${off ? '' : ' data-picture'}>${o.buffering ? waiting : middle(state)}</div>
+      <div class="vp_mid"${off ? '' : ' data-picture'}>${o.buffering ? waiting : middle(kind, prefix)}</div>
       <p class="vp_caption" data-caption${o.captions ? '' : ' hidden'}>Welcome to the island.</p>
       <div class="vp_ui">
         <div class="vp_row">
@@ -228,6 +341,7 @@
           <span class="vp_gap"></span>
           <button type="button" class="vp_button vp_page_only" data-act="speed" data-sketch-popover="vp_speed" data-tip="Playback speed" aria-label="Playback speed, 1×"${dead}>1×</button>
           ${button('captions', o.captions ? 'Hide captions' : 'Show captions', icon('cc'), { cls: 'vp_page_only', attrs: (o.captions ? ' data-on' : '') + dead })}
+          ${button('settings', 'Settings', icon('settings'), { cls: 'vp_settings vp_page_only', attrs: dead })}
           ${button('mini', 'Small player', icon('pip'), { cls: 'vp_wide', attrs: dead })}
           ${button('full', 'Fullscreen', `${icon('fullscreen')}<span class="vp_word">Fullscreen</span>`, { cls: 'vp_full', attrs: dead })}
           ${button('expand', 'Back to page', icon('expand'), { cls: 'vp_mini_only vp_expand' })}
@@ -240,9 +354,34 @@
       </div>
       <div class="vp_line" aria-hidden="true">${parts}</div>
     </div>
+    <div class="vp_info">${off ? '' : `<h2 class="vp_title">${title}</h2>`}${site_link(state)}</div>
     <div class="vp_dock sketch-panel sketch-frame">${top}<div class="vp_note"><b data-dock>Playing in the small player</b><button type="button" class="sketch-button" data-act="expand">Back to page</button></div></div>
     <span class="sketch-tooltip vp_tooltip" role="tooltip"></span>
-    <div class="sketch-menu" id="vp_speed" role="listbox" aria-label="Playback speed" hidden${o.menu ? ' data-open' : ''}>${menu}</div></div>`;
+    <div class="sketch-menu" id="vp_speed" role="listbox" aria-label="Playback speed" hidden${o.menu ? ' data-open' : ''}>${menu}</div>
+    <div class="stk_layer vp_layer" hidden>
+      <div class="sketch-scrim stk_scrim" data-act="sheet-close"></div>
+      <div class="stk_sheet vp_sheet" role="dialog" aria-modal="true" aria-labelledby="vp_sheet_title" tabindex="-1">
+        <div class="stk_head"><span class="stk_grab" aria-hidden="true"></span>
+          <button type="button" class="sketch-icon-button" data-act="sheet-back" aria-label="Back to settings" hidden><i data-icon="chevron-left"></i></button>
+          <h2 id="vp_sheet_title">Settings</h2>
+          <button type="button" class="sketch-icon-button" data-act="sheet-close" aria-label="Close"><i data-icon="close"></i></button>
+        </div>
+        <div class="stk_body" data-view="settings">
+          <button type="button" class="stk_row" data-act="sheet-speed"><i data-icon="sliders"></i><span class="vp_words"><b>Speed</b></span><span class="sketch-muted" data-speed-label>1×</span><i data-icon="chevron-right"></i></button>
+          <button type="button" class="stk_row" data-act="captions" aria-pressed="false"><i data-icon="comment"></i><span class="vp_words"><b>Captions</b></span><span class="sketch-muted" data-captions-label>Off</span></button>
+          <a class="stk_row" href="#${state}" data-sketch-toast="Opens the video on its site (sample)"><i data-icon="external"></i><span class="vp_words"><b>Watch on the video site</b></span></a>
+        </div>
+        <div class="stk_body" data-view="speed" hidden>
+          <output class="vp_speed_now" data-speed-now>1×</output>
+          <div class="vp_speed_row">
+            <button type="button" class="sketch-icon-button" data-act="speed-step" data-step="-1" aria-label="Slower"><i data-icon="minus"></i></button>
+            <input type="range" class="vp_range" min="0" max="5" step="1" value="2" aria-label="Playback speed">
+            <button type="button" class="sketch-icon-button" data-act="speed-step" data-step="1" aria-label="Faster"><i data-icon="plus"></i></button>
+          </div>
+          <div class="vp_chips">${phone_speeds.map(at => `<button type="button" class="sketch-button secondary vp_chip" data-speed-value="${at}" aria-pressed="false">${speeds[at]}×${speeds[at] === 1 ? '<small>Normal</small>' : ''}</button>`).join('')}</div>
+        </div>
+      </div>
+    </div></div>`;
     const player = section.querySelector('.vp');
     Object.assign(tips, { pointer: null, focus: null, last: '', dismissed: null });
     if (o.over === 'seek') player.querySelector('.vp_seek').dataset.preview = 72;
@@ -250,11 +389,15 @@
     if (o.over === 'seek') Object.assign(tips, { pointer: player.querySelector('.vp_seek'), last: 'pointer' });
     if (o.tip) Object.assign(tips, { [o.tip]: player.querySelector('[data-act="play"]'), last: o.tip });
     sizes.observe(player.querySelector('.vp_seek'));
+    const wrap = player.closest('.vp_wrap');
+    wrap.pending = o.sheet || (o.menu ? 'speed' : null);
+    wrap.pending_menu = Boolean(o.menu);
+    fits.observe(wrap);
     refresh(player);
     if (o.awake) wake(player);
-    if (state === 'loading' && retrying) {
+    if (kind === 'loading' && retrying) {
       retrying = false;
-      setTimeout(() => { if (location.hash === '#loading') location.hash = 'paused'; }, 1400);
+      setTimeout(() => { if (location.hash === `#${state}`) location.hash = `${prefix}paused`; }, 1400);
     }
   }
 
@@ -293,6 +436,14 @@
     speed.setAttribute('aria-label', `Playback speed, ${speeds[at]}×`);
     const wrap = player.closest('.vp_wrap');
     wrap.querySelectorAll('[data-speed-value]').forEach(item => item.setAttribute('aria-selected', String(Number(item.dataset.speedValue) === at)));
+    wrap.querySelectorAll('[data-speed-label], [data-speed-now]').forEach(node => { node.textContent = `${speeds[at]}×`; });
+    wrap.querySelectorAll('.vp_chip').forEach(chip => chip.setAttribute('aria-pressed', String(Number(chip.dataset.speedValue) === at)));
+    const range = wrap.querySelector('.vp_range');
+    range.value = Math.max(0, phone_speeds.indexOf(at));
+    range.setAttribute('aria-valuetext', `${speeds[at]}×`);
+    const row = wrap.querySelector('.vp_sheet [data-act="captions"]');
+    row.setAttribute('aria-pressed', String(captions));
+    wrap.querySelector('[data-captions-label]').textContent = captions ? 'On' : 'Off';
     wrap.querySelector('[data-dock]').textContent = running ? 'Playing in the small player' : 'Paused in the small player';
     update_tip(player);
   }
@@ -335,7 +486,7 @@
 
   function tip_owner(player) {
     const wrap = player.closest('.vp_wrap');
-    if (wrap.querySelector('[aria-expanded="true"]')) return null;
+    if (wrap.querySelector('[aria-expanded="true"]') || !wrap.querySelector('.vp_layer').hidden) return null;
     const drag = player.querySelector('.vp_seek[data-dragging]');
     if (drag) return drag;
     const usable = node => node && wrap.contains(node) && shown(node) && !node.disabled;
@@ -453,6 +604,7 @@
   function set_mode(player, mode) {
     const wrap = player.closest('.vp_wrap');
     wrap.dataset.mode = mode;
+    fit(wrap);
     refresh(player);
     wake(player);
   }
@@ -477,13 +629,85 @@
     else player.querySelector('[data-act="play"]').focus();
   }
 
+  const phone_layout = player => { const wrap = player.closest('.vp_wrap'); return wrap.hasAttribute('data-phone') && wrap.dataset.mode !== 'mini'; };
+
   function wake(player) {
     player.setAttribute('data-awake', '');
     clearTimeout(player.idle_timer);
     player.idle_timer = setTimeout(() => {
-      if (player.closest('.vp_wrap').dataset.mode === 'mini' && player.matches(':hover')) wake(player);
+      const wrap = player.closest('.vp_wrap');
+      if (wrap.dataset.mode === 'mini' && player.matches(':hover')) wake(player);
+      else if (phone_layout(player) && (!player.hasAttribute('data-run') || !wrap.querySelector('.vp_layer').hidden)) return;
       else player.removeAttribute('data-awake');
     }, 3000);
+  }
+
+  const fits = new ResizeObserver(entries => entries.forEach(({ target }) => fit(target)));
+
+  function fit(wrap) {
+    const width = wrap.clientWidth;
+    if (!width) return;
+    const phone = width < 520, player = wrap.querySelector('.vp');
+    wrap.toggleAttribute('data-phone', phone);
+    const picture = wrap.querySelector('.vp_picture');
+    if (picture) {
+      const cover = phone && wrap.dataset.mode === 'full';
+      picture.setAttribute('preserveAspectRatio', cover ? 'xMidYMid slice' : 'xMidYMid meet');
+      picture.setAttribute('viewBox', cover ? '72 0 80 90' : '0 0 160 90');
+    }
+    if (phone && wrap.pending_menu) {
+      const menu = wrap.querySelector('.sketch-menu');
+      menu.hidden = true;
+      menu.removeAttribute('data-open');
+    }
+    const view = phone ? wrap.pending : null;
+    wrap.pending = null;
+    wrap.pending_menu = false;
+    if (view) open_sheet(player, view, null);
+    else if (!phone) close_sheet(player, false);
+  }
+
+  function show_view(wrap, view) {
+    wrap.querySelectorAll('.vp_sheet [data-view]').forEach(part => { part.hidden = part.dataset.view !== view; });
+    wrap.querySelector('#vp_sheet_title').textContent = view === 'speed' ? 'Playback speed' : 'Settings';
+    wrap.querySelector('[data-act="sheet-back"]').hidden = view !== 'speed';
+  }
+
+  function focus_sheet(wrap) {
+    const sheet = wrap.querySelector('.vp_sheet');
+    (sheet.querySelector('[data-view]:not([hidden]) :is(input, button, a)') || sheet).focus({ preventScroll: true });
+  }
+
+  function open_sheet(player, view, opener) {
+    const wrap = player.closest('.vp_wrap'), layer = wrap.querySelector('.vp_layer'), sheet = layer.querySelector('.vp_sheet');
+    const was_open = !layer.hidden;
+    show_view(wrap, view);
+    if (!was_open) {
+      layer.opener = opener;
+      layer.hidden = false;
+      wrap.querySelectorAll('.vp, .vp_info').forEach(part => { part.inert = true; });
+      if (!reduced.matches) {
+        sheet.classList.add('vp_from');
+        sheet.getBoundingClientRect();
+        sheet.classList.add('vp_rise');
+        sheet.classList.remove('vp_from');
+      }
+    }
+    focus_sheet(wrap);
+    update_tip(player);
+  }
+
+  function close_sheet(player, restore = true) {
+    const wrap = player.closest('.vp_wrap'), layer = wrap.querySelector('.vp_layer');
+    if (layer.hidden) return;
+    layer.hidden = true;
+    wrap.querySelectorAll('.vp, .vp_info').forEach(part => { part.inert = false; });
+    if (restore) {
+      const back = layer.opener && layer.opener.isConnected ? layer.opener : wrap.querySelector('.vp_settings');
+      back.focus({ preventScroll: true });
+      wake(player);
+    }
+    update_tip(player);
   }
 
   function sleep(player) {
@@ -546,6 +770,7 @@
   });
 
   function controls_hidden(player) {
+    if (phone_layout(player)) return !player.hasAttribute('data-awake') && !player.querySelector(':focus-visible');
     const mini = player.closest('.vp_wrap').dataset.mode === 'mini';
     return getComputedStyle(player.querySelector(mini ? '.vp_row' : '.vp_ui')).pointerEvents === 'none';
   }
@@ -561,7 +786,7 @@
   }, true);
   document.addEventListener('click', event => {
     const go = event.target.closest('[data-go]');
-    if (go) { retrying = go.dataset.go === 'loading'; location.hash = go.dataset.go; return; }
+    if (go) { retrying = go.dataset.go.endsWith('loading'); location.hash = go.dataset.go; return; }
     const wrap = event.target.closest('.vp_wrap');
     if (!wrap) return;
     const player = wrap.querySelector('.vp');
@@ -575,26 +800,41 @@
       if (act === 'captions') toggle_captions(player);
       if (act === 'full') toggle_full(player);
       if (act === 'mini') toggle_mini(player);
+      if (act === 'settings') open_sheet(player, 'settings', button);
+      if (act === 'sheet-close') close_sheet(player);
+      if (act === 'sheet-speed') { show_view(wrap, 'speed'); focus_sheet(wrap); }
+      if (act === 'sheet-back') { show_view(wrap, 'settings'); wrap.querySelector('[data-act="sheet-speed"]').focus(); }
+      if (act === 'speed-step') {
+        const at = Math.max(0, Math.min(phone_speeds.length - 1, phone_speeds.indexOf(Number(player.dataset.speed)) + Number(button.dataset.step)));
+        player.dataset.speed = phone_speeds[at];
+        refresh(player);
+      }
       if (act === 'expand') { set_mode(player, 'page'); frame_focus(player); }
       if (act === 'close-mini') { set_run(player, false); set_mode(player, 'page'); frame_focus(player); }
       update_tip(player);
       return;
     }
     const small = wrap.dataset.mode === 'mini' && event.target.closest('.vp');
-    if ((event.target.closest('.vp_mid[data-picture]') || small) && !event.target.closest('button, a') && !(player.touch_hidden)) toggle_play(player);
+    if (phone_layout(player) && event.target.closest('.vp_mid[data-picture]')) {
+      if (!player.touch_hidden) sleep(player);
+    } else if ((event.target.closest('.vp_mid[data-picture]') || small) && !event.target.closest('button, a') && !(player.touch_hidden)) toggle_play(player);
     player.touch_hidden = false;
   });
   document.addEventListener('dblclick', event => {
     const player = event.target.closest('.vp_mid[data-picture], .vp_wrap[data-mode="mini"] .vp') && event.target.closest('.vp');
     if (!player || event.target.closest('button, a')) return;
     if (player.closest('.vp_wrap').dataset.mode === 'mini') { set_mode(player, 'page'); frame_focus(player); }
-    else toggle_full(player);
+    else if (phone_layout(player)) {
+      const box = player.getBoundingClientRect();
+      set_seconds(player, Number(player.dataset.seconds) + (event.clientX < box.left + box.width / 2 ? -10 : 10));
+      wake(player);
+    } else toggle_full(player);
   });
 
   document.addEventListener('pointerdown', event => {
     const player = event.target.closest('.vp');
     if (player) {
-      player.touch_hidden = event.pointerType === 'touch' && controls_hidden(player);
+      player.touch_hidden = (event.pointerType === 'touch' || phone_layout(player)) && controls_hidden(player);
       wake(player);
     }
     const bar = event.target.closest('.vp_seek[tabindex]'), vol = event.target.closest('.vp_vol[tabindex]');
@@ -607,7 +847,7 @@
   });
   document.addEventListener('pointermove', event => {
     const player = event.target.closest('.vp');
-    if (player) { if (event.pointerType !== 'touch') wake(player); }
+    if (player) { if (event.pointerType !== 'touch' && !phone_layout(player)) wake(player); }
     if (drag && drag.id === event.pointerId) {
       if (drag.bar) set_seconds(drag.player, seconds_at(drag.bar, event.clientX));
       else { const box = drag.vol.querySelector('.vp_vol_bar').getBoundingClientRect(); set_volume(drag.player, (event.clientX - box.left) / box.width * 100); }
@@ -646,12 +886,23 @@
       tips.pointer = null;
       update_tip(target.closest('.vp_wrap').querySelector('.vp'));
     }
-    if (player && event.pointerType !== 'touch' && !player.contains(event.relatedTarget)) sleep(player);
+    if (player && event.pointerType !== 'touch' && !phone_layout(player) && !player.contains(event.relatedTarget)) sleep(player);
+  });
+
+  document.addEventListener('input', event => {
+    const range = event.target.closest && event.target.closest('.vp_range');
+    if (!range) return;
+    const player = range.closest('.vp_wrap').querySelector('.vp');
+    player.dataset.speed = phone_speeds[Number(range.value)];
+    refresh(player);
   });
 
   const seek_keys = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5 };
   document.addEventListener('keydown', event => {
     const open = event.target.closest && event.target.closest('.vp_wrap');
+    const layer = document.querySelector('.vp_layer:not([hidden])');
+    if (layer && event.key === 'Escape') { close_sheet(layer.closest('.vp_wrap').querySelector('.vp')); event.preventDefault(); return; }
+    if (event.target.closest && event.target.closest('.vp_layer')) return;
     const lit = document.querySelector('.vp_tooltip[data-open]');
     if (event.key === 'Escape' && lit) {
       const owner = lit.closest('.vp_wrap').querySelector('.vp');
