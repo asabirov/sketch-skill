@@ -128,7 +128,7 @@ document.querySelectorAll('.deck').forEach(deck => {
     { code: 'NAP', dates: '9–12 May', name: 'Naples', country: 'Italy', facts: ['2h 20m direct from Hamburg', '24° and clear', 'From €620 per person'] },
   ];
   const long_place = { code: 'VIE', dates: '9–12 May', name: 'Vienna and the villages along the river, with a day in the hills', country: 'Austria', facts: ['1h 15m direct from Hamburg, then 40 minutes by train to the first village', '18° and partly cloudy, with rain on the last day', 'From €540 per person, without the train tickets'] };
-  const words = { skip: ['Skip', 'Skipped'], keep: ['Shortlist', 'Shortlisted'] };
+  const result_words = { skip: 'Skipped', keep: 'Shortlisted' };
   const keep_px = 100;
   const keep_speed = 0.5;
   // The first picture of each state: the answers that the person gave before, and the line.
@@ -210,7 +210,7 @@ document.querySelectorAll('.deck').forEach(deck => {
     const name = place_at(answers.length).name;
     answers.push(answer);
     error = '';
-    line = `${words[answer][1]} ${name}.`;
+    line = `${result_words[answer]} ${name}.`;
     draw({ kind: 'decide', answer, x: from ? from.x : 0, turn: from ? from.turn : 0 });
     const again = current().querySelector('[data-again]');
     if (again) again.focus({ preventScroll: true });
@@ -249,7 +249,7 @@ document.querySelectorAll('.deck').forEach(deck => {
   document.addEventListener('pointerdown', event => {
     const top = event.target.closest('.card.top:not(.end)');
     if (!top || event.button !== 0 || picture().busy) return;
-    drag = { top, id: event.pointerId, from_x: event.clientX, from_y: event.clientY, x: 0, speed: 0, last_x: event.clientX, last_t: performance.now(), moved: false };
+    drag = { top, id: event.pointerId, from_x: event.clientX, from_y: event.clientY, x: 0, dx: 0, dt: 1, last_x: event.clientX, last_t: event.timeStamp, moved: false };
   });
   document.addEventListener('pointermove', event => {
     if (!drag || event.pointerId !== drag.id) return;
@@ -261,8 +261,9 @@ document.querySelectorAll('.deck').forEach(deck => {
       drag.top.classList.remove('settling', 'rising', 'coming');
       drag.top.classList.add('dragging');
     }
-    const now = performance.now();
-    drag.speed = (event.clientX - drag.last_x) / Math.max(1, now - drag.last_t);
+    const now = event.timeStamp;
+    drag.dx = event.clientX - drag.last_x;
+    drag.dt = Math.max(1, now - drag.last_t);
     drag.last_x = event.clientX;
     drag.last_t = now;
     drag.x = dx;
@@ -271,20 +272,21 @@ document.querySelectorAll('.deck').forEach(deck => {
     drag.top.style.setProperty('--turn', `${drag.turn}deg`);
     if (Math.abs(dx) >= keep_px) drag.top.dataset.answer = dx < 0 ? 'skip' : 'keep'; else delete drag.top.dataset.answer;
   });
-  const release = event => {
+  const release = (event, cancelled) => {
     if (!drag || event.pointerId !== drag.id) return;
-    const { top, x, turn, speed, moved } = drag;
+    const { top, x, turn, dx, dt, last_t, moved } = drag;
     drag = null;
     if (!moved) return;
     top.classList.remove('dragging');
-    if (Math.abs(x) >= keep_px || Math.abs(speed) >= keep_speed) { decide((Math.abs(x) >= keep_px ? x : speed) < 0 ? 'skip' : 'keep', { x, turn }); return; }
+    const speed = dx / Math.max(1, dt + Math.max(0, event.timeStamp - last_t));
+    if (!cancelled && (Math.abs(x) >= keep_px || Math.abs(speed) >= keep_speed)) { decide((Math.abs(x) >= keep_px ? x : speed) < 0 ? 'skip' : 'keep', { x, turn }); return; }
     top.classList.add('settling');
     top.style.removeProperty('--x');
     top.style.removeProperty('--turn');
     delete top.dataset.answer;
   };
   document.addEventListener('pointerup', release);
-  document.addEventListener('pointercancel', release);
+  document.addEventListener('pointercancel', event => release(event, true));
 
   const sync = moved => {
     const move = moved && enter ? enter : {};

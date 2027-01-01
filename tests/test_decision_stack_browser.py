@@ -235,7 +235,38 @@ class DecisionStackBrowserTest(unittest.TestCase):
         expect(self.top(page)).to_have_attribute("aria-label", "Vienna, Austria")
         expect(self.line(page)).to_have_text("")
 
+    def send_drag(self, page, x, y, moves, end):
+        page.mouse.move(x, y)
+        page.mouse.down()
+        page.evaluate(
+            """([x, y, moves, end]) => {
+  const send = (type, ts, clientX) => {
+    const event = new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, button: 0, clientX, clientY: y });
+    Object.defineProperty(event, 'timeStamp', { value: ts });
+    document.dispatchEvent(event);
+  };
+  const base = performance.now() + 50;
+  for (const [dx, offset] of moves) send('pointermove', base + offset, x + dx);
+  send(end[0], base + end[1], x + end[2]);
+}""",
+            [x, y, moves, end],
+        )
+        page.mouse.up()
+
     def test_a_drag_below_100_px_returns_and_a_drag_over_100_px_decides(self):
+        page = self.open("default")
+        top = self.top(page)
+        box = top.bounding_box()
+        x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+        self.send_drag(page, x, y, [(20, 0), (40, 10)], ("pointerup", 510, 40))
+        expect(self.top(page)).to_have_attribute("aria-label", "Vienna, Austria")
+        expect(self.line(page)).to_have_text("")
+        expect(top.locator(".mark.keep")).to_have_css("opacity", "0")
+
+        self.send_drag(page, x, y, [(20, 0), (40, 10)], ("pointerup", 12, 40))
+        expect(self.top(page)).to_have_attribute("aria-label", "Oslo, Norway")
+        expect(self.line(page)).to_have_text("Shortlisted Vienna.")
+
         page = self.open("default")
         section = self.section(page, "default")
         top = self.top(page)
@@ -256,6 +287,21 @@ class DecisionStackBrowserTest(unittest.TestCase):
         page.mouse.up()
         expect(self.top(page)).to_have_attribute("aria-label", "Naples, Italy")
         expect(self.line(page)).to_have_text("Shortlisted Oslo.")
+
+        page = self.open("default")
+        top = self.top(page)
+        box = top.bounding_box()
+        x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+        page.mouse.move(x, y)
+        page.mouse.down()
+        page.mouse.move(x - 130, y, steps=5)
+        expect(top.locator(".mark.skip")).to_have_css("opacity", "1")
+        page.evaluate("document.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerId: 1 }))")
+        page.mouse.up()
+        expect(self.top(page)).to_have_attribute("aria-label", "Vienna, Austria")
+        expect(self.line(page)).to_have_text("")
+        expect(top.locator(".mark.skip")).to_have_css("opacity", "0")
+        expect(page.locator("section:not([hidden]) .card.flying")).to_have_count(0)
 
     def test_the_empty_check_again_message_and_enabled_state(self):
         page = self.open("empty")
