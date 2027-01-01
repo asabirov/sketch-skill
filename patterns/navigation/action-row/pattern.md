@@ -57,6 +57,7 @@ Related: `analytics/summary-card` holds one direct action for one part of the pr
 - More as a sheet: a phone shows the other jobs as a sheet from the lower edge, not as a small menu. Each row has one line of help and a target of at least 44 px. Close, Escape and a tap on the dim layer close it, and the focus goes back to More.
 - Jobs that need input: a tap opens the form on a new screen with Back. A job that only shows a page does the same, with its own content, not a line of text. No job starts with one tap and no more input.
 - The main button of a form is one verb, or a verb with its object, such as "Review" or "Send request". The title of the screen already names the job, and the button never uses the name of another job. The field of a job asks for what the job needs: an account for Add money, a person for Send and Request.
+- The message of a button never covers that button. On a phone screen with a button at the foot, the message sits above the button.
 - Slow network on a phone: the designer chose that the row stays in use while the balance loads, because the jobs do not need the balance to start. The capture shows no such state.
 - Empty and error on a phone: the page shows `data/empty-state` or an error in the place of the list. The row stays.
 - One job only: the row shows one slot, with no More.
