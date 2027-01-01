@@ -5,8 +5,8 @@
   Related: analytics/summary-card holds one direct action for one part of the product. analytics/balance-card is often the first card below this row.
   One filled main action comes first. Outlined actions follow, then a page action, such as Customize, at the right end.
   The row keeps as many outlined actions as fit its width. The others go into a More menu, in the same order. The main action never moves into More.
-  On a phone, the row is 3 tiles of the same width, each with an icon above its name. Rows with an icon, a name, one line of help and a chevron follow, one for each longer job.
-  Transition values, from transitions.json: the More menu shows at once, and the actions move to More at once when the width changes. A tile and a row answer at once.
+  On a phone, the row sits under the balance: 3 actions and More in 4 slots of the same width, each with a round icon above its name. More opens a sheet with the other jobs, each with one line of help. A tap on an action opens its own screen.
+  Transition values, from transitions.json: the More menu shows at once, and the actions move to More at once when the width changes. The sheet and the next screen use the kit motions open and move-in.
   No value in this file is a design-system token.
 -->
 <html lang="en">
@@ -27,33 +27,51 @@
   [data-sketch] [data-width="medium"] .qa_frame { max-width: 620px; padding: 12px; border: 1px dashed var(--sketch-muted); border-radius: var(--sketch-wobble); }
   [data-sketch] [data-width="narrow"] .qa_frame { max-width: 360px; padding: 12px; border: 1px dashed var(--sketch-muted); border-radius: var(--sketch-wobble); }
   [data-sketch] .qa_note { color: var(--sketch-muted); font-size: 14px; }
-  /* The phone form: 3 tiles of the same width, then one row for each longer job. */
-  [data-sketch] .qa_phone { display: grid; gap: 16px; width: min(390px, 100%); margin: 0 auto; padding: 24px 16px; box-sizing: border-box; }
-  [data-sketch] .qa_phone[data-narrow] { width: min(320px, 100%); }
-  [data-sketch] .qa_phone :is(h2, p) { margin: 0; }
-  [data-sketch] .qa_tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-  [data-sketch] .qa_tile { display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 76px; padding: 10px 4px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); background: none; color: var(--sketch-ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
-  [data-sketch] button.qa_tile .sketch-icon { width: 22px; height: 22px; }
-  [data-sketch] .qa_tile:disabled { opacity: .4; cursor: not-allowed; }
-  [data-sketch] .qa_jobs { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
-  [data-sketch] .qa_job { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 12px; box-sizing: border-box; border: 0; border-radius: var(--sketch-wobble); background: color-mix(in srgb, var(--sketch-ink) 6%, var(--sketch-page)); color: var(--sketch-ink); font: inherit; text-align: left; cursor: pointer; }
-  [data-sketch] .qa_job > span:nth-child(2) { display: grid; flex: 1; gap: 2px; min-width: 0; }
-  [data-sketch] .qa_job b { font-size: 14px; }
-  [data-sketch] .qa_job small { font-size: 12px; color: var(--sketch-muted); overflow-wrap: anywhere; }
-  [data-sketch] .qa_job_icon { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: var(--sketch-wobble); background: var(--sketch-page); }
-  [data-sketch] :is(.qa_tile, .qa_job):hover:not(:disabled), [data-sketch] [data-show="hover"] .qa_shown { background: var(--sketch-wash); }
-  [data-sketch] :is(.qa_tile, .qa_job):active:not(:disabled), [data-sketch] [data-show="pressed"] .qa_shown { background: var(--sketch-fill-pressed); transform: translateY(1px); }
-  [data-sketch] [data-show="focus"] .qa_shown { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
-  [data-sketch] .qa_status { font-size: 13px; color: var(--sketch-muted); }
-  /* The quick row of people: one button that adds a person, then one button for each person. */
-  [data-sketch] .qa_people_head { display: flex; align-items: baseline; justify-content: space-between; }
-  [data-sketch] .qa_people_head h2 { font-size: 14px; font-weight: 600; }
-  [data-sketch] .qa_people_head a { min-height: 44px; font-size: 13px; }
-  [data-sketch] .qa_people { display: flex; justify-content: space-between; gap: 6px; }
-  [data-sketch] .qa_person { display: grid; justify-items: center; gap: 4px; min-width: 52px; min-height: 44px; padding: 4px; border: 0; border-radius: var(--sketch-wobble); background: none; color: var(--sketch-muted); font: inherit; font-size: 12px; cursor: pointer; }
-  [data-sketch] .qa_person:hover { background: var(--sketch-wash); }
-  [data-sketch] .qa_person .sketch-avatar { width: 44px; height: 44px; color: var(--sketch-ink); }
-  [data-sketch] button.qa_person .sketch-icon { width: 20px; height: 20px; }
+  /* A phone screen in a frame. The frame keeps the width of a phone in a wide window. */
+  [data-sketch] .qa_phone { position: relative; isolation: isolate; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; width: min(430px, 100%); height: min(844px, 100dvh); margin: 0 auto; background: var(--sketch-page); }
+  @media (min-width: 600px) { [data-sketch] .qa_phone { border-inline: var(--sketch-stroke) solid var(--sketch-muted); } }
+  [data-sketch] .qa_phone :is(h1, h2, p) { margin: 0; }
+  [data-sketch] .qa_bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 56px; padding: 0 8px 0 16px; }
+  [data-sketch] .qa_bar h1 { min-width: 0; font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+  [data-sketch] .qa_bar.back { padding-left: 8px; justify-content: flex-start; }
+  [data-sketch] .qa_body { display: grid; align-content: start; gap: 24px; min-height: 0; padding: 8px 16px 24px; overflow-y: auto; }
+  [data-sketch] .qa_balance { display: grid; gap: 2px; }
+  [data-sketch] .qa_amount { font-size: 36px; font-weight: 600; line-height: 1.15; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  [data-sketch] .qa_recent { display: grid; gap: 4px; }
+  [data-sketch] .qa_recent h2 { font-size: 14px; font-weight: 600; }
+  [data-sketch] .qa_recent ul { display: grid; margin: 0; padding: 0; list-style: none; }
+  [data-sketch] .qa_recent li { display: flex; justify-content: space-between; gap: 12px; align-items: center; min-height: 52px; border-bottom: 1px solid var(--sketch-wash); font-size: 14px; }
+  [data-sketch] .qa_recent li span:first-child { display: grid; min-width: 0; }
+  [data-sketch] .qa_recent small { color: var(--sketch-muted); font-size: 12px; }
+  [data-sketch] .qa_recent b { font-weight: 500; font-variant-numeric: tabular-nums; }
+  /* The sheet covers the lower part of the screen. */
+  [data-sketch] .qa_scrim { position: absolute; inset: 0; z-index: 2; }
+  [data-sketch] .qa_sheet { position: absolute; inset: auto 0 0; z-index: 3; display: grid; gap: 4px; max-height: calc(100% - 48px); padding: 8px 16px 16px; overflow-y: auto; background: var(--sketch-page); border: var(--sketch-stroke) solid var(--sketch-ink); border-bottom: 0; border-radius: 18px 18px 0 0; }
+  [data-sketch] .qa_grab { justify-self: center; width: 36px; height: 4px; margin: 0 0 4px; border-radius: 2px; background: var(--sketch-ink); }
+  [data-sketch] .qa_sheet_head { display: flex; align-items: center; justify-content: space-between; }
+  [data-sketch] .qa_sheet_head h2 { font-size: 20px; }
+  [data-sketch] .qa_jobs { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+  [data-sketch] .qa_job { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px; box-sizing: border-box; border: 0; border-radius: var(--sketch-wobble); background: none; color: var(--sketch-ink); font: inherit; text-align: left; cursor: pointer; }
+  [data-sketch] .qa_job > span:nth-child(2) { display: grid; flex: 1; min-width: 0; }
+  [data-sketch] .qa_job b { font-size: 15px; font-weight: 500; }
+  [data-sketch] .qa_job small { color: var(--sketch-muted); font-size: 13px; overflow-wrap: anywhere; }
+  [data-sketch] .qa_job_icon { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); }
+  [data-sketch] button.qa_job .qa_job_icon .sketch-icon { width: 20px; height: 20px; }
+  [data-sketch] .qa_job:hover { background: var(--sketch-wash); }
+  [data-sketch] .qa_job:active { background: var(--sketch-fill-pressed); }
+  [data-sketch] .qa_job:focus-visible { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 2px; }
+  /* The screen after a tap. */
+  [data-sketch] .qa_form { display: grid; gap: 16px; }
+  [data-sketch] .qa_foot { padding: 8px 16px 16px; }
+  [data-sketch] .qa_foot .sketch-button { width: 100%; min-height: 48px; justify-content: center; }
+  /* Variant A: 4 slots of the same width, each with a round icon above its name. The last slot is More. */
+  [data-sketch] .qa_actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+  [data-sketch] .qa_action { display: grid; justify-items: center; align-content: start; gap: 6px; min-width: 0; min-height: 44px; padding: 4px 0 6px; border: 0; border-radius: var(--sketch-wobble); background: none; color: var(--sketch-ink); font: inherit; font-size: 13px; line-height: 1.25; text-align: center; cursor: pointer; }
+  [data-sketch] .qa_disc { display: grid; place-items: center; width: 52px; height: 52px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 50% 46% 52% 48% / 48% 52% 46% 50%; }
+  [data-sketch] button.qa_action .qa_disc .sketch-icon { width: 24px; height: 24px; }
+  [data-sketch] .qa_action:hover .qa_disc { background: var(--sketch-wash); }
+  [data-sketch] .qa_action:active .qa_disc { background: var(--sketch-fill-pressed); }
+  [data-sketch] .qa_action:focus-visible { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 2px; }
 </style>
 <body data-sketch>
 <section data-state="actions"></section>
@@ -61,114 +79,10 @@
 <section data-state="narrow" data-width="narrow"></section>
 <section data-state="narrow-more" data-width="narrow" data-open-more></section>
 <section data-state="action-started" data-started="Transfer"></section>
-<!-- The phone form. Each state below draws only the tiles and the rows, with no page around them. -->
-<section data-state="phone-tiles" data-phone>
-  <div class="qa_phone">
-    <div class="qa_tiles" role="toolbar" aria-label="Quick actions">
-      <button class="qa_tile" type="button" data-sketch-toast="Request (sample)"><i data-glyph="arrow-down-left"></i>Request</button>
-      <button class="qa_tile" type="button" data-sketch-toast="Send (sample)"><i data-glyph="arrow-up-right"></i>Send</button>
-      <button class="qa_tile" type="button" data-sketch-toast="More opens the list of the other actions (sample)"><i data-glyph="dots-grid"></i>More</button>
-    </div>
-    <ul class="qa_jobs">
-      <li><button class="qa_job" type="button" data-sketch-toast="Move money opens its own form (sample)"><span class="qa_job_icon"><i data-glyph="arrow-up"></i></span><span><b>Move money</b><small>Send to another card</small></span><i data-icon="chevron-right"></i></button></li>
-      <li><button class="qa_job" type="button" data-sketch-toast="Top up opens its own form (sample)"><span class="qa_job_icon"><i data-glyph="arrow-down"></i></span><span><b>Top up</b><small>Add funds from a linked bank</small></span><i data-icon="chevron-right"></i></button></li>
-      <li><button class="qa_job" type="button" data-sketch-toast="Spend limits opens its own page (sample)"><span class="qa_job_icon"><i data-glyph="card"></i></span><span><b>Spend limits</b><small>Daily cap set to $400</small></span><i data-icon="chevron-right"></i></button></li>
-    </ul>
-  </div>
-</section>
-<section data-state="phone-tiles-hover" data-phone data-show="hover">
-  <div class="qa_phone">
-    <div class="qa_tiles" role="toolbar" aria-label="Quick actions">
-      <button class="qa_tile" type="button" data-sketch-toast="Request (sample)"><i data-glyph="arrow-down-left"></i>Request</button>
-      <button class="qa_tile qa_shown" type="button" data-sketch-toast="Send (sample)"><i data-glyph="arrow-up-right"></i>Send</button>
-      <button class="qa_tile" type="button" data-sketch-toast="More opens the list of the other actions (sample)"><i data-glyph="dots-grid"></i>More</button>
-    </div>
-    <ul class="qa_jobs">
-      <li><button class="qa_job qa_shown" type="button" data-sketch-toast="Move money opens its own form (sample)"><span class="qa_job_icon"><i data-glyph="arrow-up"></i></span><span><b>Move money</b><small>Send to another card</small></span><i data-icon="chevron-right"></i></button></li>
-      <li><button class="qa_job" type="button" data-sketch-toast="Top up opens its own form (sample)"><span class="qa_job_icon"><i data-glyph="arrow-down"></i></span><span><b>Top up</b><small>Add funds from a linked bank</small></span><i data-icon="chevron-right"></i></button></li>
-      <li><button class="qa_job" type="button" data-sketch-toast="Spend limits opens its own page (sample)"><span class="qa_job_icon"><i data-glyph="card"></i></span><span><b>Spend limits</b><small>Daily cap set to $400</small></span><i data-icon="chevron-right"></i></button></li>
-    </ul>
-  </div>
-</section>
-<section data-state="phone-tiles-focus" data-phone data-show="focus">
-  <div class="qa_phone">
-    <div class="qa_tiles" role="toolbar" aria-label="Quick actions">
-      <button class="qa_tile" type="button" data-sketch-toast="Request (sample)"><i data-glyph="arrow-down-left"></i>Request</button>
-      <button class="qa_tile qa_shown" type="button" data-sketch-toast="Send (sample)"><i data-glyph="arrow-up-right"></i>Send</button>
-      <button class="qa_tile" type="button" data-sketch-toast="More opens the list of the other actions (sample)"><i data-glyph="dots-grid"></i>More</button>
-    </div>
-    <ul class="qa_jobs">
-      <li><button class="qa_job qa_shown" type="button" data-sketch-toast="Move money opens its own form (sample)"><span class="qa_job_icon"><i data-glyph="arrow-up"></i></span><span><b>Move money</b><small>Send to another card</small></span><i data-icon="chevron-right"></i></button></li>
-      <li><button class="qa_job" type="button" data-sketch-toast="Top up opens its own form (sample)"><span class="qa_job_icon"><i data-glyph="arrow-down"></i></span><span><b>Top up</b><small>Add funds from a linked bank</small></span><i data-icon="chevron-right"></i></button></li>
-      <li><button class="qa_job" type="button" data-sketch-toast="Spend limits opens its own page (sample)"><span class="qa_job_icon"><i data-glyph="card"></i></span><span><b>Spend limits</b><small>Daily cap set to $400</small></span><i data-icon="chevron-right"></i></button></li>
-    </ul>
-  </div>
-</section>
-<section data-state="phone-tiles-pressed" data-phone data-show="pressed">
-  <div class="qa_phone">
-    <div class="qa_tiles" role="toolbar" aria-label="Quick actions">
-      <button class="qa_tile" type="button" data-sketch-toast="Request (sample)"><i data-glyph="arrow-down-left"></i>Request</button>
-      <button class="qa_tile qa_shown" type="button" data-sketch-toast="Send (sample)"><i data-glyph="arrow-up-right"></i>Send</button>
-      <button class="qa_tile" type="button" data-sketch-toast="More opens the list of the other actions (sample)"><i data-glyph="dots-grid"></i>More</button>
-    </div>
-    <ul class="qa_jobs">
-      <li><button class="qa_job qa_shown" type="button" data-sketch-toast="Move money opens its own form (sample)"><span class="qa_job_icon"><i data-glyph="arrow-up"></i></span><span><b>Move money</b><small>Send to another card</small></span><i data-icon="chevron-right"></i></button></li>
-      <li><button class="qa_job" type="button" data-sketch-toast="Top up opens its own form (sample)"><span class="qa_job_icon"><i data-glyph="arrow-down"></i></span><span><b>Top up</b><small>Add funds from a linked bank</small></span><i data-icon="chevron-right"></i></button></li>
-      <li><button class="qa_job" type="button" data-sketch-toast="Spend limits opens its own page (sample)"><span class="qa_job_icon"><i data-glyph="card"></i></span><span><b>Spend limits</b><small>Daily cap set to $400</small></span><i data-icon="chevron-right"></i></button></li>
-    </ul>
-  </div>
-</section>
-<section data-state="phone-tiles-narrow" data-phone>
-  <div class="qa_phone" data-narrow>
-    <div class="qa_tiles" role="toolbar" aria-label="Quick actions">
-      <button class="qa_tile" type="button" data-sketch-toast="Request (sample)"><i data-glyph="arrow-down-left"></i>Request</button>
-      <button class="qa_tile" type="button" data-sketch-toast="Send (sample)"><i data-glyph="arrow-up-right"></i>Send</button>
-      <button class="qa_tile" type="button" data-sketch-toast="More opens the list of the other actions (sample)"><i data-glyph="dots-grid"></i>More</button>
-    </div>
-    <ul class="qa_jobs">
-      <li><button class="qa_job" type="button" data-sketch-toast="Move money opens its own form (sample)"><span class="qa_job_icon"><i data-glyph="arrow-up"></i></span><span><b>Move money</b><small>Send to another card</small></span><i data-icon="chevron-right"></i></button></li>
-      <li><button class="qa_job" type="button" data-sketch-toast="Top up opens its own form (sample)"><span class="qa_job_icon"><i data-glyph="arrow-down"></i></span><span><b>Top up</b><small>Add funds from a linked bank</small></span><i data-icon="chevron-right"></i></button></li>
-      <li><button class="qa_job" type="button" data-sketch-toast="Spend limits opens its own page (sample)"><span class="qa_job_icon"><i data-glyph="card"></i></span><span><b>Spend limits</b><small>Daily cap set to $400</small></span><i data-icon="chevron-right"></i></button></li>
-    </ul>
-  </div>
-</section>
-<section data-state="phone-tiles-long-text" data-phone>
-  <div class="qa_phone">
-    <div class="qa_tiles" role="toolbar" aria-label="Quick actions">
-      <button class="qa_tile" type="button" data-sketch-toast="Request (sample)"><i data-glyph="arrow-down-left"></i>Request</button>
-      <button class="qa_tile" type="button" data-sketch-toast="Send (sample)"><i data-glyph="arrow-up-right"></i>Send</button>
-      <button class="qa_tile" type="button" data-sketch-toast="More opens the list of the other actions (sample)"><i data-glyph="dots-grid"></i>More</button>
-    </div>
-    <ul class="qa_jobs">
-      <li><button class="qa_job" type="button" data-sketch-toast="Move money opens its own form (sample)"><span class="qa_job_icon"><i data-glyph="arrow-up"></i></span><span><b>Move money</b><small>Send to another card that is held by the same household or by a linked family member</small></span><i data-icon="chevron-right"></i></button></li>
-      <li><button class="qa_job" type="button" data-sketch-toast="Top up opens its own form (sample)"><span class="qa_job_icon"><i data-glyph="arrow-down"></i></span><span><b>Top up</b><small>Add funds from a linked bank</small></span><i data-icon="chevron-right"></i></button></li>
-      <li><button class="qa_job" type="button" data-sketch-toast="Spend limits opens its own page (sample)"><span class="qa_job_icon"><i data-glyph="card"></i></span><span><b>Spend limits</b><small>Daily cap set to $400</small></span><i data-icon="chevron-right"></i></button></li>
-    </ul>
-  </div>
-</section>
-<section data-state="phone-tiles-waiting" data-phone>
-  <div class="qa_phone">
-    <p class="qa_status" role="status">Updating balance</p>
-    <div class="qa_tiles" role="toolbar" aria-label="Quick actions">
-      <button class="qa_tile" type="button" disabled data-sketch-toast="Request (sample)"><i data-glyph="arrow-down-left"></i>Request</button>
-      <button class="qa_tile" type="button" disabled data-sketch-toast="Send (sample)"><i data-glyph="arrow-up-right"></i>Send</button>
-      <button class="qa_tile" type="button" disabled data-sketch-toast="More opens the list of the other actions (sample)"><i data-glyph="dots-grid"></i>More</button>
-    </div>
-    <ul class="qa_jobs">
-      <li><button class="qa_job" type="button" data-sketch-toast="Move money opens its own form (sample)"><span class="qa_job_icon"><i data-glyph="arrow-up"></i></span><span><b>Move money</b><small>Send to another card</small></span><i data-icon="chevron-right"></i></button></li>
-      <li><button class="qa_job" type="button" data-sketch-toast="Top up opens its own form (sample)"><span class="qa_job_icon"><i data-glyph="arrow-down"></i></span><span><b>Top up</b><small>Add funds from a linked bank</small></span><i data-icon="chevron-right"></i></button></li>
-      <li><button class="qa_job" type="button" data-sketch-toast="Spend limits opens its own page (sample)"><span class="qa_job_icon"><i data-glyph="card"></i></span><span><b>Spend limits</b><small>Daily cap set to $400</small></span><i data-icon="chevron-right"></i></button></li>
-    </ul>
-  </div>
-</section>
-<section data-state="phone-quick-send" data-phone>
-  <div class="qa_phone">
-    <div class="qa_people_head"><h2 id="quick-send">Quick send</h2><a href="#phone-quick-send" data-sketch-toast="See all opens the list of the people (sample)">See all</a></div>
-    <div class="qa_people" role="group" aria-labelledby="quick-send">
-      <button class="qa_person" type="button" aria-label="Add a person" data-sketch-toast="Add a person (sample)"><span class="sketch-avatar" aria-hidden="true"><i data-icon="plus"></i></span>Add</button><button class="qa_person" type="button" aria-label="Send to Ben" data-sketch-toast="Send to Ben (sample)"><span class="sketch-avatar" aria-hidden="true">BN</span>Ben</button><button class="qa_person" type="button" aria-label="Send to Cora" data-sketch-toast="Send to Cora (sample)"><span class="sketch-avatar" aria-hidden="true">CO</span>Cora</button><button class="qa_person" type="button" aria-label="Send to Dev" data-sketch-toast="Send to Dev (sample)"><span class="sketch-avatar" aria-hidden="true">DV</span>Dev</button><button class="qa_person" type="button" aria-label="Send to Eli" data-sketch-toast="Send to Eli (sample)"><span class="sketch-avatar" aria-hidden="true">EL</span>Eli</button>
-    </div>
-  </div>
-</section>
+<!-- The phone form. Each state draws a whole phone screen, because the row needs the balance above it. -->
+<section data-state="phone-actions" data-phone><div data-screen="home" data-show=""></div></section>
+<section data-state="phone-more-open" data-phone><div data-screen="home" data-show="sheet"></div></section>
+<section data-state="phone-action-started" data-phone><div data-screen="started"></div></section>
 
 <template id="page">
   <main class="sketch-main qa_page">
@@ -191,9 +105,112 @@
   </main>
 </template>
 
+<template id="home">
+  <div class="qa_phone">
+    <header class="qa_bar"><h1>Main account</h1></header>
+    <main class="qa_body" data-inert-in="sheet">
+      <section class="qa_balance" aria-label="Balance">
+        <p class="sketch-muted">Available balance</p>
+        <p class="qa_amount">$4,820.15</p>
+      </section>
+      <div class="qa_actions" role="toolbar" aria-label="Quick actions">
+        <button class="qa_action" type="button" data-job="Add money"><span class="qa_disc"><i data-icon="plus"></i></span>Add money</button>
+        <button class="qa_action" type="button" data-job="Send"><span class="qa_disc"><i data-icon="send"></i></span>Send</button>
+        <button class="qa_action" type="button" data-job="Request"><span class="qa_disc"><i data-icon="download"></i></span>Request</button>
+        <button class="qa_action" type="button" data-go="phone-more-open" data-motion="open" aria-haspopup="dialog"><span class="qa_disc"><i data-icon="more"></i></span>More</button>
+      </div>
+      <section class="qa_recent" aria-labelledby="__S__recent">
+        <h2 id="__S__recent">Recent</h2>
+        <ul>
+          <li><span>Green Market<small>Today</small></span><b>-$32.40</b></li>
+          <li><span>Salary<small>Monday</small></span><b>+$2,450.00</b></li>
+          <li><span>Rent<small>Friday</small></span><b>-$1,100.00</b></li>
+        </ul>
+      </section>
+    </main>
+    <div class="qa_scrim sketch-scrim" data-part="sheet" data-go="phone-actions" data-motion="back"></div>
+    <section class="qa_sheet" role="dialog" aria-modal="true" aria-label="More actions" data-part="sheet">
+      <span class="qa_grab" aria-hidden="true"></span>
+      <div class="qa_sheet_head"><h2>More</h2><button class="sketch-icon-button" type="button" aria-label="Close" data-go="phone-actions" data-motion="back" data-escape data-focus><i data-icon="close"></i></button></div>
+      <ul class="qa_jobs">
+        <li><button class="qa_job" type="button" data-job="Statements"><span class="qa_job_icon"><i data-glyph="doc"></i></span><span><b>Statements</b><small>Download a month as a PDF</small></span><i data-icon="chevron-right"></i></button></li>
+        <li><button class="qa_job" type="button" data-job="Spend limits"><span class="qa_job_icon"><i data-glyph="card"></i></span><span><b>Spend limits</b><small>Daily cap set to $400</small></span><i data-icon="chevron-right"></i></button></li>
+        <li><button class="qa_job" type="button" data-job="Account details"><span class="qa_job_icon"><i data-icon="info"></i></span><span><b>Account details</b><small>Number and routing code</small></span><i data-icon="chevron-right"></i></button></li>
+      </ul>
+    </section>
+  </div>
+</template>
+<template id="started">
+  <div class="qa_phone">
+    <header class="qa_bar back"><button class="sketch-icon-button" type="button" aria-label="Back" data-go="phone-actions" data-motion="back" data-focus><i data-icon="arrow-left"></i></button><h1 data-job-title>Send money</h1></header>
+    <main class="qa_body">
+      <div class="qa_form" data-kind="form">
+        <div class="sketch-field"><label for="__S__who" data-who-label>To</label><input class="sketch-input" id="__S__who" type="text" placeholder="Name or number"></div>
+        <div class="sketch-field"><label for="__S__amount">Amount</label><input class="sketch-input" id="__S__amount" type="text" inputmode="decimal" placeholder="$0.00"></div>
+      </div>
+      <p class="qa_note" data-kind="page">This job opens its own page. The sketch draws no page (sample).</p>
+    </main>
+    <div class="qa_foot" data-kind="form"><button class="sketch-button" type="button" data-sketch-toast="Sample form. Nothing is sent.">Continue</button></div>
+  </div>
+</template>
 <script>
-  // More icons than the kit has. The kit draws <i data-glyph="name"></i> from this list.
-  window.sketchGlyphs = { 'arrow-up-right': 'M7 17L17 7M9 7h8v8', 'arrow-down-left': 'M17 7L7 17M7 9v8h8', 'arrow-up': 'M12 19V5M6 11l6-6 6 6', 'arrow-down': 'M12 5v14M6 13l6 6 6-6', 'dots-grid': 'M6 6h3v3H6zM15 6h3v3h-3zM6 15h3v3H6zM15 15h3v3h-3z', 'card': 'M3 6h18v12H3zM3 10h18' };
+  window.sketchGlyphs = { 'arrow-up-right': 'M7 17L17 7M9 7h8v8', 'arrow-down-left': 'M17 7L7 17M7 9v8h8', 'doc': 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7', 'card': 'M3 6h18v12H3zM3 10h18', 'list': 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01' };
+</script>
+<script>
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const kinds = {'Add money': 'form', 'Send': 'form', 'Request': 'form'};
+  const titles = {'Add money': 'Add money', Send: 'Send money', Request: 'Request money'};
+  let job = 'Send', count = 0;
+  const build = block => {
+    const n = count++, shown = (block.dataset.show || '').split(' ');
+    block.append(document.getElementById(block.dataset.screen).content.cloneNode(true));
+    block.innerHTML = block.innerHTML.replaceAll('__S__', `s${n}_`);
+    block.querySelectorAll('[data-part]').forEach(part => { part.hidden = !shown.includes(part.dataset.part); });
+    block.querySelectorAll('[data-inert-in]').forEach(part => { part.inert = shown.includes(part.dataset.inertIn); });
+  };
+  document.querySelectorAll('[data-screen]').forEach(build);
+  const visible = () => document.querySelector('[data-state]:not([hidden]) [data-screen]');
+  const render = () => document.querySelectorAll('[data-screen]').forEach(draw);
+  const draw = block => {
+    const kind = kinds[job] || 'page';
+    block.querySelectorAll('[data-kind]').forEach(node => { node.hidden = node.dataset.kind !== kind; });
+    block.querySelectorAll('[data-job-title]').forEach(node => { node.textContent = titles[job] || job; });
+    block.querySelectorAll('[data-who-label]').forEach(node => { node.textContent = job === 'Send' ? 'To' : job === 'Request' ? 'From' : 'From account'; });
+  };
+  let arrival = null, returnJob = '';
+  const go = (state, motion) => { arrival = motion; location.hash = state; };
+  document.addEventListener('click', event => {
+    const control = event.target.closest('[data-job], [data-go]');
+    if (!control || control.matches(':disabled')) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (control.dataset.job) { job = control.dataset.job; render(); go('phone-action-started', 'move-in'); return; }
+    returnJob = control.closest('.qa_sheet, .qa_scrim') ? '' : job;
+    go(control.dataset.go, control.dataset.motion || null);
+  }, true);
+  addEventListener('hashchange', () => requestAnimationFrame(() => {
+    const block = visible();
+    if (!block) return;
+    if (arrival === 'move-in') sketch.motion(block.querySelector('.qa_phone'), 'move-in');
+    if (arrival === 'open') {
+      block.querySelectorAll('.qa_sheet:not([hidden]), .qa_scrim:not([hidden])').forEach(part => sketch.motion(part, 'open'));
+    }
+    if (arrival) {
+      const back = arrival === 'back';
+      const wanted = back ? [...block.querySelectorAll(`${returnJob ? `[data-job="${returnJob}"], ` : ''}[data-go="phone-more-open"]`)] : [...block.querySelectorAll('[data-focus]')];
+      const target = wanted.find(node => node.checkVisibility());
+      if (target) target.focus({preventScroll: true});
+    }
+    arrival = null;
+  }));
+  document.addEventListener('keydown', event => {
+    const block = event.key === 'Escape' && visible();
+    const close = block && [...block.querySelectorAll('[data-escape]')].find(button => button.checkVisibility());
+    if (close) close.click();
+  });
+  requestAnimationFrame(render);
+})();
 </script>
 <script>
   const icons = {Transfer: 'arrow-right', Deposit: 'plus', Request: 'download', 'Upload bill': 'upload'};

@@ -1,6 +1,6 @@
 # Action row with a More menu
 
-Captured: 2026-11-25, recorded by an agent. An agent added the phone states on 2026-12-31, from an owner picture.
+Captured: 2026-11-25, recorded by an agent. An agent drew the phone states on 2027-01-01, after an owner note and a study of public phone apps and platform guidelines.
 Best for: the top of an overview page, where a person starts the most common jobs of the product without a menu.
 Platforms: all
 Row opens: no rows.
@@ -13,6 +13,7 @@ Related: `analytics/summary-card` holds one direct action for one part of the pr
 - Start a less common job from an outlined action.
 - On a narrow screen, reach the actions that do not fit through More.
 - Change the page, such as its cards, from the page action at the right end.
+- On a phone, start a common job from the row under the balance, and reach the other jobs through More.
 
 ## States
 
@@ -21,21 +22,18 @@ Related: `analytics/summary-card` holds one direct action for one part of the pr
 - `narrow`: at about 360 px, the row holds only the main action, More and the page action. Opens on: a narrow screen or a narrow column.
 - `narrow-more`: More lists all 4 outlined actions. Opens on: a click on More in the `narrow` state.
 - `action-started`: the action opens its own form. The sketch shows a line of text in its place. Opens on: a click on an action.
-- `phone-tiles`: the form of the row on a phone. 3 tiles of the same width stand side by side, each with an icon above its name: Request, Send and More. No tile is filled. Below the tiles, one row for each longer job. A row has an icon in a small box, a bold name, one quiet line of help and a chevron at the right. The sketch draws only this part, with no page around it. Opens on: the page of an account on a phone.
-- `phone-tiles-hover`: the tile Send and the first row have a wash. The source shows no hover. Opens on: the pointer on a tile or on a row.
-- `phone-tiles-focus`: the tile Send and the first row have the focus outline of the kit. The source shows no focus. Opens on: Tab to a tile or to a row.
-- `phone-tiles-pressed`: the tile Send and the first row have a darker fill and sit 1 px lower. The source shows no press. Opens on: a press on a tile or on a row.
-- `phone-tiles-narrow`: the part is 320 px wide. The 3 tiles get narrower and keep one row. The source shows no narrow screen. Opens on: a small phone.
-- `phone-tiles-long-text`: the line of help of the first row is long. It goes to 3 lines, the row gets taller, and the chevron stays at the centre of its height. The source shows no long text. Opens on: a long line of help.
-- `phone-tiles-waiting`: one quiet line above the tiles says "Updating balance". The 3 tiles are pale and take no press. The rows stay in use. The source shows no such state. Opens on: a read of the balance with no answer yet.
-- `phone-quick-send`: a second form of the row on a phone, for a job with a person. A small title, "Quick send", has the link "See all" at its right. Below it, one round button with a plus and the name "Add", then one round picture with the initials and the first name of each of 4 people. The sketch draws only this row. Opens on: the home page of the app on a phone.
+- `phone-actions`: a whole phone screen. A title bar holds the name of the account. The balance comes next, with its label. The row of actions follows it, and a short list of recent records closes the screen. The row has 4 slots of the same width: 3 actions and More. Each slot has a round icon with its name below it. No slot is filled, and the order shows the priority. Opens on: the page of an account on a phone. The capture shows only the row, with no page around it. The designer added the balance, the list and the 4 slots.
+- `phone-more-open`: a sheet rises from the lower edge, over a dim page. It has a title, "More", and a Close button. Each other job is one row: an icon in a small box, a bold name, one quiet line of help and a chevron. The page behind the sheet takes no input. Opens on: a tap on More. The capture shows no such state. The designer drew it.
+- `phone-action-started`: the screen of the chosen job replaces the page. A bar holds Back and the name of the job, and the form has its fields and one full-width button. A job that only opens a page shows one line of text in place of the form. Opens on: a tap on an action, or on a row of the sheet. The capture shows no such state. The designer drew it.
 
 ## Transitions
 
 - `actions` to `more-open`. Trigger: a click on More. Moves: nothing. The menu shows at once. measured.
 - `actions` to `narrow`. Trigger: the width changes. Moves: nothing. The actions move into More at once. estimated.
-- `phone-tiles` to `phone-tiles-hover` and to `phone-tiles-pressed`, and back. Trigger: the pointer or a press. Moves: nothing. The fill changes at once. 0 ms, none. estimated.
-- `phone-tiles` to `phone-tiles-waiting`, and back. Trigger: a read of the balance starts or ends. Moves: nothing. The line shows and the tiles change at once. 0 ms, none. estimated.
+- `phone-actions` to `phone-more-open`. Trigger: a tap on More. Moves: the dim layer and the sheet fade in with the kit motion `open`. 120 ms. estimated, the designer's choice. The capture shows no such move.
+- `phone-more-open` to `phone-actions`. Trigger: a tap on Close, a tap on the dim layer, or Escape. Moves: nothing. The sheet goes at once. 0 ms. estimated.
+- `phone-actions` and `phone-more-open` to `phone-action-started`. Trigger: a tap on an action, or on a row of the sheet. Moves: the new screen comes in from the right edge with the kit motion `move-in`. 500 ms. estimated, the designer's choice.
+- `phone-action-started` to `phone-actions`. Trigger: a tap on Back. Moves: nothing. The page shows at once. 0 ms. estimated.
 
 ## Hard cases
 
@@ -44,17 +42,26 @@ Related: `analytics/summary-card` holds one direct action for one part of the pr
 - Translation: the order stays the same in More, so a person finds an action in the same place.
 - Touch screen: each button has a target of 44 px.
 - Narrow screen: the source shows only the main action and More at 390 px. The sketch uses the same rule at every width, not only on a phone.
-- Phone app: the `phone-tiles` states. A phone app with 3 jobs of the same weight gives each job a tile, and no tile is filled. With more than 3 jobs, the third tile is More.
-- A tile has its name below its icon, because 3 tiles in one row have no room for a name beside the icon. Each name is one short word.
-- Slow network on a phone: the `phone-tiles-waiting` state. The tiles take no press while the balance is not current. The rows stay in use, because they need no balance.
-- Empty, error and loading on a phone: the page shows `data/empty-state` or `data/loading-state` in the place of the tiles and the rows.
-- People in `phone-quick-send`: the row shows at most 4 people and the button Add. The link "See all" opens the full list. With no people, the row shows only Add.
+- Phone app: the `phone-actions` state. The row sits directly under the thing that its actions change, such as the balance. Without that thing above it, the icons have no context.
+- Number of slots: a phone row has at most 4 slots. With 4 jobs or fewer, each job has a slot, and the row shows no More. With more jobs, the 4th slot is More, and the row holds 3 jobs.
+- A slot has its name below its icon, because 4 slots in one row have no room for a name beside the icon. A name is one or two short words. A longer name goes to 2 lines and the icons stay on one line. Do not cut a name with 3 dots.
+- Small phone: at 320 px, the 4 slots keep one row. Each slot is at least 44 px wide and 44 px high.
+- What More holds: the jobs that a person starts less often, in the same order as on the desktop. The main jobs never go into More.
+- More as a sheet: a phone shows the other jobs as a sheet from the lower edge, not as a small menu. Each row has one line of help and a target of at least 44 px. Close, Escape and a tap on the dim layer close it, and the focus goes back to More.
+- Jobs that need a form: a tap opens the form on a new screen with Back. A job that only opens a page does the same. No job starts with one tap and no more input.
+- Slow network on a phone: the designer chose that the row stays in use while the balance loads, because the jobs do not need the balance to start. The capture shows no such state.
+- Empty and error on a phone: the page shows `data/empty-state` or an error in the place of the list. The row stays.
+- One job only: the row shows one slot, with no More.
+- Touch: a phone has no hover. Each slot gives a press feedback, as the kit does for a button.
+- Screen reader: the row is a toolbar named "Quick actions". More says that it opens a dialog.
+- Recent records: the list under the row is context. It is not part of this pattern. `analytics/balance-card` draws the balance, and `data/activity-timeline` draws a list of records.
 
 ## Notes
 
 - Only the main action is filled, so the eye finds the main job first. The main action never goes into More.
 - The row moves actions into More from the end. Put the actions in the order of use.
 - The page action, such as Customize, is not a job. It stays apart, at the right end.
-- Left out, because only the source has them: the names of the source's own jobs and its icons.
-- On a phone, the tiles hold the jobs that a person starts and finishes in one step. The rows hold the jobs that open a page of their own, so each row has a chevron.
-- In `phone-quick-send`, each person is one button. Its accessible name says the job, such as "Send to Ben".
+- Left out, because only the capture has them: the names of its own jobs and its icons.
+- On a phone, the row holds the jobs that a person starts most often. The sheet of More holds the others, each with a line of help, because the help has no room in the row.
+- The study of public phone apps of banking, payments, travel, health and work, and of the platform rules, shows the same form. The jobs sit directly under the thing that they change. There are at most 4 of them, each with a short name, and the rest go into More. A page that has only one dominant job gets one button for it.
+- Each phone state is a whole screen, so the designer can check the row in its context. The sketch shows no tile of people. The study does not support it as a part of the action row.
