@@ -1,6 +1,6 @@
 # Row swipe actions
 
-Captured: 2026-12-18, from public pictures. The inbox states: 2026-12-28, recorded by an agent
+Captured: 2026-12-18, from public pictures
 Best for: a product with a list of records, where a person does the most frequent action on one record with one move of the thumb on a touch device, or from a menu on the row on a pointer device, and does not open the record.
 Platforms: all
 Row opens: on the record's own page. The source shows no row that opens. This is the designer's choice, and the sketch opens nothing.
@@ -17,9 +17,9 @@ Related: `data/bulk-action-bar` gives many records the same change in one step, 
 - `full-swipe`: the row is more than 60% of its width to the side. The action that is nearest to the edge fills the open space, and the other action does not show. A release here does that action. Opens on: a drag of 60% of the row width or more. The source shows no full swipe. The designer drew it, and the 60% is the designer's choice.
 - `deleted`: the row is not in the list. A message at the foot of the screen says "Task deleted" and has an Undo button. Opens on: tap on Delete, or a release of a full swipe to the left. The source shows no delete and no Undo. The designer drew both.
 
-The inbox states show the same job on a second list, with the actions by device. The owner chose this: a touch device uses the swipe, a pointer device shows a menu button on each row, and the 2 never show at the same time.
+The inbox states show the same job on a second list, with the actions by device. A touch device uses the swipe, a pointer device shows a menu button on each row, and the 2 never show at the same time.
 
-- `pointer`: an inbox of 4 messages on a pointer device. Each row has the first letters of the sender, the name, the time, the subject, one line of the text and a "more" button. The button opens a menu with Snooze and Delete. The row does not move. Opens on: the page of the list on a device with a mouse. The source shows no such state. The designer drew it, as the owner chose.
+- `pointer`: an inbox of 4 messages on a pointer device. Each row has the first letters of the sender, the name, the time, the subject, one line of the text and a "more" button. The button opens a menu with Snooze and Delete. The row does not move. Opens on: the page of the list on a device with a mouse. The source shows no such state. The designer drew it.
 - `touch`: the same inbox on a touch device. No menu button shows. A line above the list says "Swipe a row to the left to snooze or delete." Opens on: the page of the list on a phone or a tablet.
 - `touch-revealed`: one row is 152 px to the left. 2 actions show at its right, 76 px each: Snooze, and Delete with a dark fill. Each action is a word with no icon. Opens on: a drag to the left of 40 px or more on a row, or the Left key on a row.
 - `empty`: the list has no message. The bar says "0 remaining". A block says "Nothing in the inbox" and "New messages show here.", with a button "Check again". Opens on: an inbox with no message, or the delete of the last message. The source shows no empty state. The designer drew it.
@@ -27,11 +27,12 @@ The inbox states show the same job on a second list, with the actions by device.
 - `narrow-screen`: the column is 300 px wide and one row is open. The 2 actions keep 76 px each, and the rest of the row stays in view. Opens on: a narrow screen. The source shows no narrow screen. The designer drew it.
 - `slow-network`: the row stays open. Delete says "Deleting…", and the 2 actions are off. A line above the list says "Still deleting. The row stays until the answer comes." Opens on: a delete whose answer takes more than 1 second. The 1 second is the designer's choice. The source shows no slow network state. The designer drew it.
 - `focus`: the pointer form, with a ring around the "more" button of the first row. Opens on: the Tab key. The source shows no focus state. The designer drew it.
-- `undone`: the deleted row is in its first place again. A line above the list says "Restored Mira Chen." Opens on: click on Undo after a delete. The source shows no delete and no Undo. The designer drew it, as the owner chose.
+- `undone`: the deleted row is in its first place again. A line above the list says "Restored Mira Chen." Opens on: click on Undo after a delete. The source shows no delete and no Undo. The designer drew it.
 
 ## Transitions
 
 - `rest` to `revealed`, to `revealed-end` and to `full-swipe`. Trigger: a drag on a row. Moves: the row, by the distance of the finger. The actions do not move. This move has no duration. estimated: in the source, the row follows the finger.
+- A drag past 60% of the row width. Trigger: the row passes 60% of its width to either side. Moves: the first action grows over the other actions, and its icon and word move to the edge. The change uses `flex-grow`, `opacity`, `left` and `transform`. 160 ms, cubic-bezier(0.2, 0.8, 0.2, 1). estimated, the designer's choice. The same change applies to both sides of the task list and to the inbox list. When the drag goes back below 60%, the change runs in reverse.
 - A drag to `revealed` and to `revealed-end`. Trigger: a release between 40 px and 60% of the row width. Moves: the row goes to its open place with `row-settle`. 470 ms, cubic-bezier(0.2, 0.8, 0.2, 1). estimated duration. The easing and the 40 px are the designer's choice.
 - `revealed` to `action-menu`. Trigger: tap on Later. Moves: the menu grows from the action and fades in with `menu-open`. 180 ms, ease-out. estimated: the source shows 130 to 230 ms.
 - `action-menu` to `rest`. Trigger: tap on a time. Moves: the menu gets small and fades with `menu-close`. 130 ms, ease-in. Then the row closes over the actions with `row-return`. 800 ms, cubic-bezier(0.215, 0.61, 0.355, 1). estimated: in the source, 90% of the way is done after 430 ms.
@@ -41,7 +42,7 @@ The inbox states show the same job on a second list, with the actions by device.
 - `revealed-end` and `full-swipe` to `deleted`. Trigger: tap on Delete, or the release of a full swipe to the left. Moves: the row goes out to the left with `row-out`. 200 ms, ease-in. Then the rows below close the space with `row-collapse`, and the message comes up with `toast-in`. 200 ms, ease-out, 200 ms after the action. estimated, the designer's choice.
 - `deleted` to `rest`. Trigger: tap on Undo. Moves: the space of the row opens with `row-expand`. 200 ms, ease-out. estimated, the designer's choice.
 - `full-swipe` to `rest`. Trigger: the release of a full swipe to the right. Moves: the row gets the mark "Done", and `row-return`. estimated, the designer's choice.
-- `touch` to `touch-revealed`. Trigger: a release of a drag to the left between 40 px and 60% of the row width, or the Left key on a row. Moves: the row goes to its open place with `row-open`. 500 ms, cubic-bezier(0.2, 0.8, 0.2, 1). estimated: the recording has 10 frames a second.
+- `touch` to `touch-revealed`. Trigger: a release of a drag to the left between 40 px and 60% of the row width, or the Left key on a row. Moves: the row goes to its open place with `row-open`. 500 ms, cubic-bezier(0.2, 0.8, 0.2, 1). estimated.
 - `touch-revealed` to `touch`. Trigger: a touch outside the open row, a tap on the open row, a drag back to the right, Escape, the Right key, or tap on Snooze. Moves: the row closes over the actions with `row-close`. 300 ms, cubic-bezier(0.4, 0, 0.2, 1). After Snooze, the line above the list says "Snoozed: Release checklist." estimated.
 - `touch-revealed` to `touch`, with one row less. Trigger: tap on Delete, or the release of a drag of 60% of the row width or more. Moves: the row goes out to the left with `row-out`, 200 ms, ease-in. Then the rows below close the space with `row-collapse`, 200 ms, ease-out, 200 ms after the action. The line above the list says "Deleted Mira Chen." and gets an Undo button. estimated.
 - `pointer`, the menu. Trigger: click on the "more" button of a row. Moves: the kit menu opens under the button. Delete in the menu removes the row with `row-out` and `row-collapse`. estimated, the designer's choice.
@@ -83,8 +84,8 @@ The inbox states show the same job on a second list, with the actions by device.
 - Put an action that removes a record on the right side, away from the actions that people do most. Give it Undo, and ask no question before it.
 - A swipe is hidden: nothing on the row says that it moves. Give each action a second way, such as the page of the record or the keys.
 - In the source, the row goes a little past its open place and comes back. The sketch leaves this out.
-- The source shows only the drag to the right, the 2 actions, the menu and the return. The designer drew `revealed-end`, `full-swipe` and `deleted`, as the owner chose.
-- The words of an inbox action have no icon above them, and the result line is above the list. No text is under an icon or a control. This is the owner's rule for these sketches. The first 6 states keep their look.
+- The source shows only the drag to the right, the 2 actions, the menu and the return. The designer drew `revealed-end`, `full-swipe` and `deleted`.
+- The words of an inbox action have no icon above them, and the result line is above the list. No text is under an icon or a control. The first 6 states keep their look.
 - The source of the inbox states shows the swipe on 2 rows. It shows no delete, no Undo and no menu button. The designer drew them.
 - The inbox line in the source names an archive action that its rows do not have. The sketch names the 2 actions that the rows have.
 - In the `full-swipe` picture, the face of the open row takes no focus, because most of it is past the edge of the row.

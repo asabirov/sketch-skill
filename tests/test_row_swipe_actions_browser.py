@@ -1,0 +1,395 @@
+import os
+import pathlib
+import re
+import unittest
+
+try:
+    from playwright.sync_api import Error as PlaywrightError
+    from playwright.sync_api import expect, sync_playwright
+except ImportError:
+    sync_playwright = None
+
+from browser_fonts import GEIST_FONT_FACE, wait_for_geist
+from test_image_upload_modal_browser import screens
+
+ROOT = pathlib.Path(__file__).parents[1]
+SKETCH = (ROOT / "patterns" / "data" / "row-swipe-actions" / "sketch.html").as_uri()
+REQUIRED = os.environ.get("REQUIRE_BROWSER_TESTS") == "1"
+
+STATES = (
+    "rest",
+    "revealed",
+    "action-menu",
+    "revealed-end",
+    "full-swipe",
+    "deleted",
+    "pointer",
+    "touch",
+    "touch-revealed",
+    "empty",
+    "error",
+    "narrow-screen",
+    "slow-network",
+    "focus",
+    "undone",
+)
+
+
+def skip_or_fail(reason):
+    if REQUIRED:
+        raise RuntimeError(f"REQUIRE_BROWSER_TESTS=1, but {reason}")
+    raise unittest.SkipTest(reason)
+
+
+class RowSwipeActionsBrowserTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        if sync_playwright is None:
+            skip_or_fail("Playwright is not installed. Run: pip install -r requirements-dev.txt")
+        cls.playwright = sync_playwright().start()
+        try:
+            cls.browser = cls.playwright.chromium.launch()
+        except PlaywrightError as error:
+            cls.playwright.stop()
+            skip_or_fail(f"the Playwright Chromium does not start. Run: python3 -m playwright install chromium ({error.message.splitlines()[0]})")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+        cls.playwright.stop()
+
+    def open(self, state, reduced_motion="no-preference", options=None):
+        options = dict(options or {"viewport": {"width": 390, "height": 844}})
+        options["timezone_id"] = "UTC"
+        context = self.browser.new_context(**options, reduced_motion=reduced_motion)
+        self.addCleanup(context.close)
+        context.add_init_script(GEIST_FONT_FACE)
+        page = context.new_page()
+        self.errors = []
+        page.on("pageerror", lambda error: self.errors.append(str(error)))
+        page.goto(f"{SKETCH}#{state}")
+        wait_for_geist(page)
+        return page
+
+    def check(self, page):
+        self.assertFalse(page.evaluate("() => document.documentElement.scrollWidth > innerWidth"))
+        self.assertEqual(self.errors, [])
+
+    def start_point(self, row):
+        row_box = row.bounding_box()
+        face_box = row.locator(".row-face").bounding_box()
+        left = max(row_box["x"], face_box["x"])
+        right = min(row_box["x"] + row_box["width"], face_box["x"] + face_box["width"])
+        return (left + right) / 2, row_box["y"] + row_box["height"] / 2
+
+    def drag(self, page, section, index, dx, steps=8):
+        row = section.locator(".swipe-row").nth(index)
+        x, y = self.start_point(row)
+        page.mouse.move(x, y)
+        page.mouse.down()
+        page.mouse.move(x + dx, y, steps=steps)
+        page.mouse.up()
+
+    def next_frame(self, page):
+        page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => resolve()))")
+
+    def start_sampling(self, page, state, index, side):
+        page.evaluate("""([state, index, side]) => {
+            const row = document.querySelector(`section[data-state="${state}"]`).querySelectorAll('.swipe-row')[index];
+            window.__frames = [];
+            window.__sampling = true;
+            window.__phase = 'wait';
+            const loop = () => {
+                if (!window.__sampling) return;
+                const acts = row.querySelector(side === 'start' ? '.acts-start' : '.acts-end');
+                const face = row.querySelector('.row-face');
+                const rowBox = row.getBoundingClientRect();
+                const actsBox = acts.getBoundingClientRect();
+                const faceBox = face.getBoundingClientRect();
+                const buttons = [...acts.querySelectorAll('.act')];
+                window.__frames.push({
+                    phase: window.__phase,
+                    full: row.classList.contains('full'),
+                    x: parseFloat(row.style.getPropertyValue('--x')) || 0,
+                    acts: { left: actsBox.left - rowBox.left, right: actsBox.right - rowBox.left, width: actsBox.width },
+                    face: { left: faceBox.left - rowBox.left, right: faceBox.right - rowBox.left },
+                    widths: buttons.map(button => button.getBoundingClientRect().width),
+                    bodies: buttons.map(button => {
+                        const body = button.querySelector('.act-body').getBoundingClientRect();
+                        return { left: body.left - rowBox.left, right: body.right - rowBox.left, width: body.width };
+                    }),
+                });
+                requestAnimationFrame(loop);
+            };
+            requestAnimationFrame(loop);
+        }""", [state, index, side])
+
+    def wait_for_transitions(self, page):
+        page.wait_for_function("() => document.getAnimations().every(animation => animation.playState !== 'running')")
+        self.next_frame(page)
+
+    def assert_smooth_widths(self, frames, label):
+        self.assertGreaterEqual(len(frames), 4, label)
+        count = len(frames[0]["widths"])
+        for index in range(count):
+            widths = [frame["widths"][index] for frame in frames]
+            total = max(widths) - min(widths)
+            if total < 15:
+                continue
+            steps = [abs(widths[position + 1] - widths[position]) for position in range(len(widths) - 1)]
+            self.assertLess(max(steps), total * 0.85, f"{label}: action {index} jumped {max(steps):.1f} px of {total:.1f} px")
+            middle = {round(width, 1) for width in widths if min(widths) + 2 < width < max(widths) - 2}
+            self.assertGreaterEqual(len(middle), 2, f"{label}: action {index} had no intermediate frame: {widths}")
+
+    def assert_no_gap(self, frames, side, label):
+        for frame in frames:
+            if abs(frame["x"]) <= 1:
+                continue
+            if side == "start":
+                gap = max(0, frame["face"]["left"] - frame["acts"]["right"])
+            else:
+                gap = max(0, frame["acts"]["left"] - frame["face"]["right"])
+            self.assertLessEqual(gap, 1.0, f"{label}: gap {gap:.1f} px at x {frame['x']}")
+
+    def test_each_state_shows_its_content(self):
+        for state in STATES:
+            with self.subTest(state=state):
+                page = self.open(state)
+                section = page.locator(f'section[data-state="{state}"]')
+                expect(section).to_be_visible()
+                if state == "rest":
+                    expect(section.locator(".swipe-row")).to_have_count(6)
+                    expect(section.locator(".swipe-row").first).to_contain_text("Water the plants")
+                elif state == "revealed":
+                    row = section.locator(".swipe-row").nth(1)
+                    expect(row.get_by_role("button", name="Done")).to_be_visible()
+                    expect(row.get_by_role("button", name="Later")).to_be_visible()
+                    self.assertAlmostEqual(row.evaluate("el => parseFloat(el.style.getPropertyValue('--x'))"), 152, delta=0.5)
+                elif state == "action-menu":
+                    expect(section.get_by_role("menu", name="Later")).to_be_visible()
+                    expect(section.get_by_role("menuitem")).to_have_count(4)
+                elif state == "revealed-end":
+                    row = section.locator(".swipe-row").nth(1)
+                    expect(row.get_by_role("button", name="Delete")).to_be_visible()
+                    self.assertAlmostEqual(row.evaluate("el => parseFloat(el.style.getPropertyValue('--x'))"), -88, delta=0.5)
+                elif state == "full-swipe":
+                    row = section.locator(".swipe-row").nth(1)
+                    expect(row).to_have_class(re.compile(r"\bfull\b"))
+                    width = row.locator(".acts-end .act.first").evaluate("el => el.getBoundingClientRect().width")
+                    self.assertGreater(width, 200)
+                elif state == "deleted":
+                    expect(section.locator(".undo-toast")).to_contain_text("Task deleted")
+                    expect(section.get_by_role("button", name="Undo")).to_be_visible()
+                elif state == "pointer":
+                    expect(section.locator(".swipe-row")).to_have_count(4)
+                    expect(section.get_by_role("button", name="More actions for Release checklist")).to_be_visible()
+                elif state == "touch":
+                    expect(section.locator("[data-line]")).to_have_text("Swipe a row to the left to snooze or delete.")
+                    expect(section.locator(".mail-more").first).to_be_hidden()
+                elif state == "touch-revealed":
+                    row = section.locator(".swipe-row").first
+                    expect(row.get_by_role("button", name="Snooze")).to_be_visible()
+                    expect(row.get_by_role("button", name="Delete")).to_be_visible()
+                    self.assertAlmostEqual(row.evaluate("el => parseFloat(el.style.getPropertyValue('--x'))"), -152, delta=0.5)
+                elif state == "empty":
+                    expect(section.locator(".inbox-empty")).to_be_visible()
+                    expect(page.locator("#count")).to_have_text("0 remaining")
+                elif state == "error":
+                    expect(section.locator("[data-line]")).to_have_text("Error: Release checklist was not deleted. Try again.")
+                elif state == "narrow-screen":
+                    width = section.evaluate("el => el.parentElement.getBoundingClientRect().width")
+                    self.assertAlmostEqual(width, 300, delta=1)
+                    widths = section.locator(".swipe-row").first.locator(".act").evaluate_all("els => els.map(el => el.getBoundingClientRect().width)")
+                    self.assertEqual([round(value) for value in widths], [76, 76])
+                elif state == "slow-network":
+                    expect(section.locator("[data-line]")).to_have_text("Still deleting. The row stays until the answer comes.")
+                    button = section.locator(".swipe-row").first.locator(".act.first")
+                    expect(button).to_have_text("Deleting…")
+                    expect(button).to_be_disabled()
+                elif state == "focus":
+                    expect(section.locator(".mail-more").first).to_have_class(re.compile(r"\bring\b"))
+                elif state == "undone":
+                    expect(section.locator("[data-line]")).to_have_text("Restored Mira Chen.")
+                self.check(page)
+
+    def test_main_interaction_opens_and_runs_actions(self):
+        for label, options in screens(self.playwright.devices):
+            with self.subTest(screen=label):
+                page = self.open("rest", options=options, reduced_motion="reduce")
+                section = page.locator('section[data-state="rest"]')
+                self.drag(page, section, 1, 110)
+                revealed = page.locator('section[data-state="revealed"]')
+                expect(revealed).to_be_visible()
+                row = revealed.locator(".swipe-row").nth(1)
+                expect(row).to_have_attribute("data-side", "start")
+                row.get_by_role("button", name="Later").click()
+                menu = page.locator('section[data-state="action-menu"] .later-menu')
+                expect(menu).to_be_visible()
+                menu.get_by_role("menuitem", name="Tomorrow").click()
+                rest = page.locator('section[data-state="rest"]')
+                expect(rest).to_be_visible()
+                expect(rest.locator(".swipe-row").nth(1)).to_contain_text("Later: tomorrow")
+                self.drag(page, rest, 0, -110)
+                end = page.locator('section[data-state="revealed-end"]')
+                expect(end).to_be_visible()
+                row0 = end.locator(".swipe-row").first
+                row0.get_by_role("button", name="Delete").click()
+                deleted = page.locator('section[data-state="deleted"]')
+                expect(deleted).to_be_visible()
+                expect(deleted.locator(".undo-toast")).to_contain_text("Task deleted")
+                deleted.get_by_role("button", name="Undo").click()
+                rest = page.locator('section[data-state="rest"]')
+                expect(rest).to_be_visible()
+                expect(rest.locator(".swipe-row").first).to_contain_text("Water the plants")
+                self.check(page)
+
+                inbox = self.open("touch", options=options, reduced_motion="reduce")
+                touch = inbox.locator('section[data-state="touch"]')
+                self.drag(inbox, touch, 0, -110)
+                revealed_mail = inbox.locator('section[data-state="touch-revealed"]')
+                expect(revealed_mail).to_be_visible()
+                mail_row = revealed_mail.locator(".swipe-row").first
+                mail_row.get_by_role("button", name="Delete").click()
+                touch = inbox.locator('section[data-state="touch"]')
+                expect(touch).to_be_visible()
+                expect(touch.locator("[data-line]")).to_contain_text("Deleted Mira Chen.")
+                touch.get_by_role("button", name="Undo").click()
+                undone = inbox.locator('section[data-state="undone"]')
+                expect(undone).to_be_visible()
+                expect(undone.locator("[data-line]")).to_contain_text("Restored Mira Chen.")
+                self.check(inbox)
+
+    def test_drag_past_60_percent_moves_actions_without_a_jump(self):
+        cases = (
+            ("task start", "revealed", 1, "start", 1, 152),
+            ("task end", "revealed-end", 1, "end", -1, -88),
+            ("inbox", "touch-revealed", 0, "end", -1, -152),
+        )
+        for label, state, index, side, direction, base in cases:
+            with self.subTest(case=label):
+                page = self.open(state)
+                section = page.locator(f'section[data-state="{state}"]')
+                row = section.locator(".swipe-row").nth(index)
+                width = row.bounding_box()["width"]
+                final_x = direction * (width * 0.6 + 25)
+                start_x, start_y = self.start_point(row)
+                self.start_sampling(page, state, index, side)
+                page.evaluate("() => { window.__phase = 'drag'; }")
+                page.mouse.move(start_x, start_y)
+                page.mouse.down()
+                travel = final_x - base
+                step_size = direction * max(7, abs(travel) / 14)
+                steps = max(1, round(abs(travel) / abs(step_size)))
+                for step in range(1, steps + 1):
+                    page.mouse.move(start_x + direction * abs(travel) * step / steps, start_y)
+                    self.next_frame(page)
+                self.wait_for_transitions(page)
+                frames = page.evaluate("() => window.__frames")
+                drag_frames = [frame for frame in frames if frame["phase"] == "drag"]
+                self.assertTrue(any(frame["full"] for frame in drag_frames))
+                self.assert_smooth_widths(drag_frames, f"{label} forward")
+                self.assert_no_gap(drag_frames, side, f"{label} forward")
+                bodies = page.evaluate("""([state, index, side]) => {
+                    const row = document.querySelector(`section[data-state="${state}"]`).querySelectorAll('.swipe-row')[index];
+                    const acts = row.querySelector(side === 'start' ? '.acts-start' : '.acts-end');
+                    const first = acts.querySelector('.act.first');
+                    const body = first.querySelector('.act-body').getBoundingClientRect();
+                    const label = first.querySelector('.act-label').getBoundingClientRect();
+                    const icon = first.querySelector('i');
+                    const iconBox = icon ? icon.getBoundingClientRect() : label;
+                    const actsBox = acts.getBoundingClientRect();
+                    return {
+                        bodyCenter: body.left + body.width / 2,
+                        labelCenter: label.left + label.width / 2,
+                        iconCenter: iconBox.left + iconBox.width / 2,
+                        edge: side === 'start' ? body.left - actsBox.left : actsBox.right - body.right,
+                    };
+                }""", [state, index, side])
+                self.assertLessEqual(abs(bodies["labelCenter"] - bodies["bodyCenter"]), 1)
+                self.assertLessEqual(abs(bodies["iconCenter"] - bodies["bodyCenter"]), 1)
+                self.assertAlmostEqual(bodies["edge"], 24, delta=1.5)
+
+                reverse_x = base + direction * 30
+                page.evaluate("() => { window.__phase = 'back'; }")
+                steps = 10
+                for step in range(1, steps + 1):
+                    page.mouse.move(start_x + travel + (reverse_x - final_x) * step / steps, start_y)
+                    self.next_frame(page)
+                self.wait_for_transitions(page)
+                frames = page.evaluate("() => { window.__sampling = false; return window.__frames; }")
+                page.mouse.up()
+
+                back_frames = [frame for frame in frames if frame["phase"] == "back"]
+                self.assertFalse(back_frames[-1]["full"])
+                self.assert_smooth_widths(back_frames, f"{label} reverse")
+                self.assert_no_gap(back_frames, side, f"{label} reverse")
+                self.check(page)
+
+    def test_release_past_60_percent_continues_the_leave_motion(self):
+        page = self.open("revealed-end")
+        section = page.locator('section[data-state="revealed-end"]')
+        row = section.locator(".swipe-row").nth(1)
+        width = row.bounding_box()["width"]
+        x, y = self.start_point(row)
+        page.mouse.move(x, y)
+        page.mouse.down()
+        page.mouse.move(x - (width * 0.7 - 88), y, steps=4)
+        release_x = row.evaluate("el => parseFloat(el.style.getPropertyValue('--x'))")
+        self.assertLessEqual(release_x, -width * 0.6)
+        page.mouse.up()
+        page.wait_for_function("() => location.hash === '#deleted'")
+        deleted = page.locator('section[data-state="deleted"]')
+        expect(deleted).to_be_visible()
+        leaving = deleted.locator(".swipe-row").nth(1)
+        facts = leaving.evaluate("""el => ({
+            x: parseFloat(el.style.getPropertyValue('--x')),
+            to: parseFloat(el.style.getPropertyValue('--to')),
+            animation: getComputedStyle(el.querySelector('.row-face')).animationName,
+            leaving: el.classList.contains('leaving'),
+        })""")
+        self.assertAlmostEqual(facts["x"], release_x, delta=1)
+        self.assertAlmostEqual(facts["to"], -width, delta=1)
+        self.assertIn("row-out", facts["animation"])
+        self.assertTrue(facts["leaving"])
+        self.check(page)
+
+    def test_reduced_motion_has_no_action_animation(self):
+        page = self.open("revealed", reduced_motion="reduce")
+        section = page.locator('section[data-state="revealed"]')
+        row = section.locator(".swipe-row").nth(1)
+        durations = page.evaluate("""([state, index]) => {
+            const row = document.querySelector(`section[data-state="${state}"]`).querySelectorAll('.swipe-row')[index];
+            const act = row.querySelector('.acts-start .act');
+            const body = act.querySelector('.act-body');
+            return [getComputedStyle(act).transitionDuration, getComputedStyle(body).transitionDuration];
+        }""", ["revealed", 1])
+        for value in durations:
+            for part in value.split(","):
+                part = part.strip()
+                number = float(part[:-2]) / 1000 if part.endswith("ms") else float(part[:-1])
+                self.assertEqual(number, 0)
+        width = row.bounding_box()["width"]
+        x, y = self.start_point(row)
+        page.mouse.move(x, y)
+        page.mouse.down()
+        page.mouse.move(x + (width * 0.65 - 152), y, steps=4)
+        facts = page.evaluate("""([state, index]) => {
+            const row = document.querySelector(`section[data-state="${state}"]`).querySelectorAll('.swipe-row')[index];
+            const acts = row.querySelector('.acts-start');
+            const first = acts.querySelector('.act.first');
+            return {
+                full: row.classList.contains('full'),
+                width: first.getBoundingClientRect().width,
+                acts: acts.getBoundingClientRect().width,
+                running: document.getAnimations().filter(animation => animation.playState === 'running').length,
+            };
+        }""", ["revealed", 1])
+        self.assertTrue(facts["full"])
+        self.assertAlmostEqual(facts["width"], facts["acts"], delta=1)
+        self.assertEqual(facts["running"], 0)
+        page.mouse.up()
+        self.check(page)
+
+
+if __name__ == "__main__":
+    unittest.main()

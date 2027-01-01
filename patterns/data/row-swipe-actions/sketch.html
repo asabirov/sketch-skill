@@ -51,7 +51,7 @@ No value in this file is a design-system value.
   [data-sketch] .swipe-list { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
 
   /* A row: the face moves by --x, and the actions wait under it at each side. */
-  [data-sketch] .swipe-row { --x: 0px; position: relative; display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; border-bottom: 1px solid var(--sketch-wash); touch-action: pan-y; }
+  [data-sketch] .swipe-row { --x: 0px; --span: 0px; --fill-time: 160ms; --fill-ease: cubic-bezier(0.2, 0.8, 0.2, 1); position: relative; display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; border-bottom: 1px solid var(--sketch-wash); touch-action: pan-y; }
   [data-sketch] .row-face { position: relative; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 16px; background: var(--sketch-page); transform: translateX(var(--x)); user-select: none; }
   [data-sketch] .row-face:focus-visible { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: -4px; }
   [data-sketch] .row-words { flex: 1; min-width: 0; display: grid; gap: 2px; }
@@ -62,19 +62,19 @@ No value in this file is a design-system value.
   [data-sketch] .swipe-row.gone { display: none; }
 
   /* The actions. The action nearest to the edge is the one that a full swipe does. */
-  [data-sketch] .acts { position: absolute; top: 0; bottom: 0; display: flex; visibility: hidden; }
-  [data-sketch] .acts-start { left: 0; }
-  [data-sketch] .acts-end { right: 0; }
+  [data-sketch] .acts { position: absolute; top: 0; bottom: 0; display: flex; overflow: hidden; visibility: hidden; }
+  [data-sketch] .acts-start { left: 0; width: max(152px, var(--span)); }
+  [data-sketch] .acts-end { right: 0; width: max(88px, var(--span)); }
+  [data-sketch] .mail-row .acts-end { width: max(152px, var(--span)); }
   [data-sketch] .swipe-row[data-side="start"] .acts-start, [data-sketch] .swipe-row[data-side="end"] .acts-end { visibility: visible; }
-  [data-sketch] .act { display: grid; place-content: center; justify-items: center; gap: 2px; width: 76px; min-height: 0; padding: 0 4px; border: 0; border-radius: 0; background: var(--sketch-wash); color: var(--sketch-ink); font-size: 13px; cursor: pointer; }
-  [data-sketch] .acts-end .act { width: 88px; }
+  [data-sketch] .act { position: relative; flex: 1 1 0; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 0; background: var(--sketch-wash); color: var(--sketch-ink); font-size: 13px; cursor: pointer; overflow: hidden; transition: flex-grow var(--fill-time) var(--fill-ease), opacity var(--fill-time) var(--fill-ease), visibility 0s linear 0s; }
+  [data-sketch] .act-body { position: absolute; top: 50%; left: 50%; display: grid; justify-items: center; gap: 2px; transform: translate(-50%, -50%); transition: left var(--fill-time) var(--fill-ease), transform var(--fill-time) var(--fill-ease); }
   [data-sketch] .act.first { background: var(--sketch-ink); color: var(--sketch-page); }
   [data-sketch] .act:focus-visible { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: -5px; box-shadow: inset 0 0 0 3px var(--sketch-page); }
-  [data-sketch] .swipe-row.full .acts { left: 0; right: 0; }
-  [data-sketch] .swipe-row.full .act:not(.first) { display: none; }
-  [data-sketch] .swipe-row.full .act.first { flex: 1; width: auto; padding: 0 24px; }
-  [data-sketch] .swipe-row.full .acts-start .act.first { justify-content: start; }
-  [data-sketch] .swipe-row.full .acts-end .act.first { justify-content: end; }
+  [data-sketch] .swipe-row.full .act:not(.first) { flex-grow: 0; opacity: 0; visibility: hidden; transition: flex-grow var(--fill-time) var(--fill-ease), opacity var(--fill-time) var(--fill-ease), visibility 0s linear var(--fill-time); }
+  [data-sketch] .swipe-row.full .acts-start .act.first .act-body { left: 24px; transform: translate(0, -50%); }
+  [data-sketch] .swipe-row.full .acts-end .act.first .act-body { left: calc(100% - 24px); transform: translate(-100%, -50%); }
+  [data-sketch] .swipe-row.leaving .acts { width: 100%; }
 
   /* The menu of Later opens next to its action, and the message of Delete sits at the foot. */
   [data-sketch] .later-menu { position: fixed; z-index: 40; display: grid; width: min(240px, calc(100vw - 32px)); padding: 8px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); background: var(--sketch-page); transform-origin: var(--origin, 0 0); }
@@ -97,7 +97,6 @@ No value in this file is a design-system value.
   [data-sketch] .mail-top b { min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
   [data-sketch] .mail-top small, [data-sketch] .mail-preview { color: var(--sketch-muted); font-size: 13px; }
   [data-sketch] .mail-subject, [data-sketch] .mail-preview { overflow-wrap: anywhere; }
-  [data-sketch] .mail-row .acts-end .act { width: 76px; }
   [data-sketch] .mail-more { flex: none; }
   [data-sketch] .mail-more.ring { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 2px; }
   [data-sketch] .inbox[data-form="touch"] .mail-more { display: none; }
@@ -134,6 +133,7 @@ No value in this file is a design-system value.
 
   @media (prefers-reduced-motion: reduce) {
     [data-sketch] :is(.swipe-row, .row-face, .later-menu, .undo-toast) { animation: none !important; }
+    [data-sketch] :is(.act, .act-body) { transition: none !important; }
   }
 </style>
 <body data-sketch>
@@ -203,8 +203,8 @@ No value in this file is a design-system value.
     ['Read chapter 4', 'Tonight'],
   ];
   const row = ([name, when]) => `<li class="swipe-row">
-    <div class="acts acts-start"><button class="act first" type="button" data-act="done"><i data-icon="check"></i><span>Done</span></button><button class="act" type="button" data-act="later"><i data-icon="calendar"></i><span>Later</span></button></div>
-    <div class="acts acts-end"><button class="act first" type="button" data-act="delete"><i data-icon="trash"></i><span>Delete</span></button></div>
+    <div class="acts acts-start"><button class="act first" type="button" data-act="done"><span class="act-body"><i data-icon="check"></i><span class="act-label">Done</span></span></button><button class="act" type="button" data-act="later"><span class="act-body"><i data-icon="calendar"></i><span class="act-label">Later</span></span></button></div>
+    <div class="acts acts-end"><button class="act first" type="button" data-act="delete"><span class="act-body"><i data-icon="trash"></i><span class="act-label">Delete</span></span></button></div>
     <div class="row-face" tabindex="0" role="group" aria-label="${name}"><span class="row-words"><b>${name}</b><small data-when="${when}">${when}</small></span><span class="sketch-badge done-mark">Done</span></div>
   </li>`;
   document.querySelectorAll('[data-rows]').forEach(list => { list.innerHTML = tasks.map(row).join(''); });
@@ -217,7 +217,7 @@ No value in this file is a design-system value.
     ['TO', 'Tom Okafor', 'Mon', 'Design review notes', 'New ideas for the navigation.'],
   ];
   const mail = id => ([initials, name, when, subject, preview], n) => `<li class="swipe-row mail-row" data-name="${name}" data-subject="${subject}">
-    <div class="acts acts-end"><button class="act" type="button" data-mail-act="snooze">Snooze</button><button class="act first" type="button" data-mail-act="delete">Delete</button></div>
+    <div class="acts acts-end"><button class="act" type="button" data-mail-act="snooze"><span class="act-body"><span class="act-label">Snooze</span></span></button><button class="act first" type="button" data-mail-act="delete"><span class="act-body"><span class="act-label">Delete</span></span></button></div>
     <div class="row-face" tabindex="0" role="group" aria-label="${subject}, from ${name}">
       <span class="sketch-avatar" aria-hidden="true">${initials}</span>
       <span class="mail-words"><span class="mail-top"><b>${name}</b><small>${when}</small></span><span class="mail-subject">${subject}</span><small class="mail-preview">${preview}</small></span>
@@ -258,6 +258,7 @@ No value in this file is a design-system value.
   const rows_of = state => [...state.querySelectorAll('.swipe-row')];
   const place = (li, x) => {
     li.style.setProperty('--x', `${x}px`);
+    li.style.setProperty('--span', `${Math.min(Math.abs(x), li.clientWidth || Math.abs(x))}px`);
     if (x) li.dataset.side = x > 0 ? 'start' : 'end'; else delete li.dataset.side;
   };
   const go = (id, kind, from) => {
@@ -385,12 +386,12 @@ No value in this file is a design-system value.
     if (!moved || !enter) { done = new Set(); later = {}; removed = new Set(id === 'deleted' ? [1] : []); target = 1; }
     document.querySelectorAll('.swipe').forEach(section => rows_of(section).forEach((li, index) => {
       li.classList.remove(...moves);
-      ['--x', '--from', '--to', '--h'].forEach(name => li.style.removeProperty(name));
+      ['--x', '--span', '--from', '--to', '--h'].forEach(name => li.style.removeProperty(name));
       delete li.dataset.side;
       li.classList.toggle('done', done.has(index));
       li.classList.toggle('gone', removed.has(index));
       li.querySelector('.row-face').tabIndex = 0;
-      li.querySelector('[data-act="done"] span').textContent = done.has(index) ? 'To do' : 'Done';
+      li.querySelector('[data-act="done"] .act-label').textContent = done.has(index) ? 'To do' : 'Done';
       const when = li.querySelector('[data-when]');
       when.textContent = later[index] ? `Later: ${later[index].toLowerCase()}` : when.dataset.when;
     }));
@@ -473,6 +474,7 @@ No value in this file is a design-system value.
   const rows_of = state => [...state.querySelectorAll('.swipe-row')];
   const place = (li, x) => {
     li.style.setProperty('--x', `${x}px`);
+    li.style.setProperty('--span', `${Math.min(Math.abs(x), li.clientWidth || Math.abs(x))}px`);
     if (x) li.dataset.side = 'end'; else delete li.dataset.side;
   };
   const x_of = li => parseFloat(li.style.getPropertyValue('--x')) || 0;
@@ -531,7 +533,7 @@ No value in this file is a design-system value.
       li.querySelector('.row-face').tabIndex = form === 'touch' && open !== index ? 0 : -1;
       li.querySelector('.mail-more').classList.toggle('ring', view.ring === index && !move.kind && !enter);
       li.querySelectorAll('.act').forEach(act => { act.disabled = Boolean(view.busy); });
-      li.querySelector('.act.first').textContent = view.busy ? 'Deleting…' : 'Delete';
+      li.querySelector('.act.first .act-label').textContent = view.busy ? 'Deleting…' : 'Delete';
     });
     const said = state.querySelector('[data-line]');
     said.textContent = error || line;
