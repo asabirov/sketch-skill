@@ -18,8 +18,6 @@
   [data-sketch] { --sc-tone: color-mix(in srgb, var(--sketch-ink) 3%, var(--sketch-page)); --sc-line: color-mix(in srgb, var(--sketch-ink) 16%, transparent); --sc-gutter: clamp(12px, 4vw, 48px); }
   /* The space at the foot of the page is a border of the scrolling area and no padding. So the page does not scroll when each card is in view. */
   [data-sketch] .sc_sheet { height: 100dvh; padding: 48px var(--sc-gutter) 0 var(--sc-gutter); border-bottom: 24px solid transparent; background: var(--sc-tone); }
-  /* While an answer shows at the foot of the screen, the page has room at its foot, so the last card can move clear of the answer. */
-  [data-sketch]:has(> .sketch-toast:not([hidden])) .sc_sheet { padding-bottom: 72px; }
   /* A scrolling area of content shows no scroll bar, at each size. It scrolls with the wheel, a touch and the keys, and its edge cuts the content that goes on below it. */
   [data-sketch] .sc_scroller { overflow-y: auto; scrollbar-width: none; }
   [data-sketch] .sc_scroller::-webkit-scrollbar { display: none; }
@@ -63,15 +61,9 @@
 <script>
   const state_sections = [...document.querySelectorAll('[data-state]')];
   const shown_section = () => state_sections.find(section => !section.hidden);
-  // A state with data-toast shows the answer of the product when it opens.
-  function show_answer() {
-    const section = shown_section();
-    if (section.dataset.toast) sketchToast(section.dataset.toast);
-  }
   function go(state) {
     if (location.hash.slice(1) !== state) { location.hash = state; return; }
     shown_section().querySelectorAll('dialog[open]').forEach(layer => layer.close());
-    show_answer();
   }
   // A window that closes in place sends the sketch to the state in data-back.
   function go_back() {
@@ -85,8 +77,6 @@
     if (opener) go(opener.dataset.go);
   });
   document.addEventListener('close', go_back, true);
-  addEventListener('hashchange', show_answer);
-  show_answer();
   const open_window = shown_section().querySelector('dialog[data-open]');
   if (open_window?.open) open_window.focus();
 </script>

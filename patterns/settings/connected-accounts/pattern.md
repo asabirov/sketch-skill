@@ -5,7 +5,7 @@ Best for: a product with an account, where a signed-in person links their own ac
 Platforms: all
 Row opens: no rows. Each product has one card with one control, and the card does not open.
 Layer: region
-Patterns: none
+Patterns: settings/settings#dialog
 Related: `settings/integrations` is for an admin who turns on a connection for the whole company. This pattern is for one person who links their own account to another product. `settings/settings` is the window or the page around this group, and the dialog variation of `settings/settings` is the window that this sketch draws. `settings/active-sessions`, `settings/passkey-setup` and `settings/api-keys` are the groups of the security page of the same account.
 
 ## States
