@@ -84,6 +84,8 @@
   [data-sketch] .qa_fact dd { font-size: 16px; font-variant-numeric: tabular-nums; }
   [data-sketch] .qa_foot { padding: 8px 16px max(16px, env(safe-area-inset-bottom)); }
   [data-sketch] .qa_foot .sketch-button { width: 100%; min-height: 52px; justify-content: center; font-size: 16px; font-weight: 500; }
+  /* The toast of a phone screen with a button at the foot sits above that button, so it never covers it. */
+  [data-sketch]:has([data-phone]:not([hidden]) .qa_foot:not([hidden])) > .sketch-toast { bottom: 92px; }
   /* Variant A: 4 slots of the same width, each with a round icon above its name. The last slot is More. */
   [data-sketch] .qa_actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
   [data-sketch] .qa_action { display: grid; justify-items: center; align-content: start; gap: 8px; min-width: 0; min-height: 44px; padding: 4px 0 6px; border: 0; border-radius: var(--sketch-wobble); background: none; color: var(--sketch-ink); font: inherit; font-size: 14px; line-height: 1.25; text-align: center; cursor: pointer; }
@@ -126,8 +128,9 @@
     <p class="qa_note" data-note></p>
     <form class="qa_desk_form" data-form hidden aria-labelledby="__s__form_title">
       <h2 id="__s__form_title" data-form-title></h2>
-      <div class="sketch-field"><label for="__s__who" data-form-who>To</label><input class="sketch-input" id="__s__who" type="text" placeholder="Name or number" autocomplete="off"></div>
-      <div class="sketch-field qa_desk_amount"><label for="__s__amount">Amount</label><input class="sketch-input" id="__s__amount" type="text" inputmode="decimal" placeholder="$0.00" autocomplete="off"></div>
+      <div class="sketch-field" data-form-person><label for="__s__who" data-form-who>To</label><input class="sketch-input" id="__s__who" type="text" placeholder="Name or number" autocomplete="off"></div>
+      <button class="sketch-dropzone" type="button" data-form-file hidden data-sketch-toast="File chooser (sample)"><i data-icon="upload"></i><span><strong>Choose the bill</strong><small>A PDF or a picture</small></span></button>
+      <div class="sketch-field qa_desk_amount" data-form-amount><label for="__s__amount">Amount</label><input class="sketch-input" id="__s__amount" type="text" inputmode="decimal" placeholder="$0.00" autocomplete="off"></div>
       <div class="qa_desk_foot"><button class="sketch-button" type="submit" data-form-go>Continue</button><button class="sketch-button secondary" type="button" data-form-close>Cancel</button></div>
     </form>
   </main>
@@ -278,17 +281,24 @@
     const row = section.querySelector('.qa_row'), more = section.querySelector('.qa_more'), menu = section.querySelector(`#more_${id}`);
     const actions = [...row.querySelectorAll('[data-action]:not([data-main])')];
     const form = section.querySelector('[data-form]');
-    const who = {'Send money': 'To', Transfer: 'To', Deposit: 'From account', Request: 'From', 'Upload bill': 'Payee'};
-    const go = {'Send money': 'Review', Transfer: 'Review', Deposit: 'Review', Request: 'Send request', 'Upload bill': 'Review'};
+    const who = {'Send money': 'To', Transfer: 'To', Deposit: 'From account', Request: 'From'};
+    const hint = {Deposit: 'Account name or number'};
+    const go = {'Send money': 'Review', Transfer: 'Review', Deposit: 'Review', Request: 'Send request', 'Upload bill': 'Upload'};
     let opener = null;
     const start = (name, focus = true, from = null) => {
       opener = from || actions.concat(section.querySelector('[data-main]')).find(a => a.dataset.action === name);
       section.querySelector('[data-note]').textContent = '';
       form.hidden = false;
       form.querySelector('[data-form-title]').textContent = name;
-      form.querySelector('[data-form-who]').textContent = who[name];
+      const upload = name === 'Upload bill', person = form.querySelector('[data-form-person]'), file = form.querySelector('[data-form-file]');
+      person.hidden = form.querySelector('[data-form-amount]').hidden = upload;
+      file.hidden = !upload;
+      if (!upload) {
+        form.querySelector('[data-form-who]').textContent = who[name];
+        person.querySelector('input').placeholder = hint[name] || 'Name or number';
+      }
       form.querySelector('[data-form-go]').textContent = go[name];
-      if (focus) form.querySelector('input').focus();
+      if (focus) (upload ? file : person.querySelector('input')).focus();
     };
     form.addEventListener('submit', event => { event.preventDefault(); sketchToast('Sample form. Nothing is sent.'); });
     form.querySelector('[data-form-close]').addEventListener('click', () => {
