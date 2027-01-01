@@ -38,6 +38,56 @@ Related: `analytics/time-chart` shows the same money by period. `analytics/break
 - Touch screen: a tap on a band or a label shows its tooltip. On a narrow screen, the tooltip shows below the chart, so it covers no label.
 - Keyboard: each band takes the focus, and its label says its name, amount and share.
 
+## Variations
+
+### `figure-buttons` — Boxes in 3 columns with figure buttons below
+File: sketch-figure-buttons.html
+
+Scenario: a person who manages a fund looks at how the money of the quarter went through the holdings to its destinations, and reads the 3 key figures of the quarter.
+
+Captured: 2026-12-31
+
+#### States
+
+- `figure-buttons`: a card with no frame, with the title "Where the fund flows" and the period, "Quarter to date". The chart has 3 columns of boxes. The first column is one box, Inflow, on a pale ground. The second column has 3 holdings, and the third column has 3 destinations. Each box holds its name and its amount. A pale band joins 2 boxes, and the width of a band is its amount. Below the chart, 3 figures stand in one row: "Open positions" at the left, "Assets under management" at the centre and "Hedged" at the right. Each figure is a button with a small label above a large number. The text of the first figure starts on the left edge of the title and the boxes, and the text of the last figure ends on their right edge. The press area of a figure is 8 px wider than its text on each side. Opens on: the address of the page.
+- `figure-buttons-tooltip`: the band from Inflow to Equities is darker, and the other bands fade. A dark hint in a row above the chart says "Inflow → Equities" and "$78,000", so it covers no box. After a click or a tap, the band has a stronger fill in its own curved shape and no outline. Opens on: the pointer, a click or the keyboard focus on a band.
+- `figure-buttons-empty`: a pale block in the place of the chart says "No flows in this quarter" and "No money moved between these holdings from 1 July to today.", with a Reset period button. The 3 figures show a dash and take no press. Opens on: a period in which no money moved.
+- `figure-buttons-error`: the pale block says "Flows could not load" and "Your period, Quarter to date, is kept.", with a Try again button. The 3 figures show a dash and take no press. Opens on: a failed load.
+- `figure-buttons-narrow`: the card in a column of 390 px. The chart is 300 px high, and the boxes are 72 px wide. The label of a figure wraps, and the 3 numbers stay on one line. In a window of 390 px, the column keeps 12 px at each side, so the press area and the focus outline of a figure stay whole. Opens on: a narrow column.
+- `figure-buttons-focus`: the keyboard focus is on one control, the chart. Its band from Inflow to Equities is darker and has the kit focus outline, and its hint shows in the row above the chart. No figure button shows an outline. Opens on: the Tab key.
+- `figure-buttons-many-items`: the third column has 3 destinations and a pale box, Other, with its amount and "4 items". A button below the chart, "Show the 4 destinations in Other", gives each small destination its own box. The same button then says "Group small destinations under Other". Opens on: a period with more destinations than fit.
+
+#### Transitions
+
+Each duration is estimated.
+
+- `figure-buttons` to `figure-buttons-tooltip`. Trigger: the pointer or the keyboard focus on a band. Moves: the band gets darker, and the other bands and their lines fade (fill opacity, stroke opacity). 150 ms, ease. estimated. The hint shows at once.
+- A click or a tap on a band. Moves: the fill of the band gets stronger (fill opacity). 150 ms, ease. estimated. The band keeps its highlight and its hint when the pointer leaves, until the focus moves.
+- `figure-buttons-tooltip` to `figure-buttons`. Trigger: the pointer leaves a band that has no focus, the focus leaves the chart, or Escape. Moves: the bands and their lines go back (fill opacity, stroke opacity). 150 ms, ease. estimated. The hint hides at once.
+- A press on a figure. Trigger: a click or Enter. Moves: nothing. The figure gets a pale ground at once, and the ground of the other figure goes. A second press removes the ground. The sketch names the figure in a toast.
+- `figure-buttons-error` to `figure-buttons`. Trigger: Try again. Moves: a block of grey bars in 3 columns pulses (opacity) over 1000 ms, ease-in-out. The sketch holds the load for 1200 ms. Then the chart shows, and the focus goes to the first figure. estimated.
+- `figure-buttons-empty` to `figure-buttons`. Trigger: Reset period. Moves: the same load. The period becomes "Last 12 months".
+- With reduced motion, a band changes at once and the loading block does not pulse.
+
+#### Hard Cases
+
+- Bands that cross: a thinner band draws above a wider band, so the pointer can reach each band.
+- Keyboard: the chart is one Tab stop. The arrow keys move from band to band in the order of the data, and Home and End go to the first band and the last band. After a click on a band, the arrow keys go on from that band. The label of a band says its 2 boxes and its amount.
+- Touch screen: a tap on a band shows its hint. A tap outside the band hides it.
+- Hint near an edge: the hint stays inside the chart. It moves down when the band is at the top of the chart.
+- A small destination: a box is never lower than its 2 lines of text. The scale of the bands comes from the boxes that are higher than that.
+- Many destinations: the destinations that are too small for a box of their own go into Other. The button below the chart shows them, and the chart gets higher.
+- Narrow screen: a long figure label wraps to 3 lines, and the numbers stay on one line at the bottom of the row.
+- No data and failed load: the figures show a dash, because a figure of an empty period misleads.
+
+#### Notes
+
+- Use this variation when the amount goes through one level of groups before its destinations. Use the base states for money in and money out around one bar.
+- A box holds its own name and amount, so the chart needs no key and no axis.
+- The first column is dark because each band starts from it.
+- A figure is a button because a press on it does something. In a product, the press can filter the chart or open the detail of the figure.
+- The names, the amounts and the period are sample content.
+
 ## Notes
 
 - The middle bar makes the picture easy to read: everything on the left adds up to it, and everything on the right comes out of it.
