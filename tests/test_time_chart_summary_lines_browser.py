@@ -9,10 +9,18 @@ try:
 except ImportError:
     sync_playwright = None
 
+from design_evidence import SIZES, assert_design, capture_hover_pressed
+
 ROOT = pathlib.Path(__file__).parents[1]
 SKETCH = (ROOT / "patterns" / "analytics" / "time-chart" / "sketch-summary-lines.html").as_uri()
 REQUIRED = os.environ.get("REQUIRE_BROWSER_TESTS") == "1"
-SIZES = {390: 844, 820: 1180, 1280: 800}
+VIEWPORTS = {390: 844, 820: 1180, 1280: 800}
+STATES = (
+    "summary-lines", "summary-lines-tooltip", "summary-lines-series-selected",
+    "summary-lines-empty", "summary-lines-error", "summary-lines-loading",
+    "summary-lines-narrow", "summary-lines-focus", "summary-lines-missing-period",
+    "summary-lines-long-values",
+)
 
 
 def skip_or_fail(reason):
@@ -40,7 +48,7 @@ class TimeChartSummaryLinesBrowserTest(unittest.TestCase):
 
     def open(self, state, width=1280):
         context = self.browser.new_context(
-            viewport={"width": width, "height": SIZES[width]},
+            viewport={"width": width, "height": VIEWPORTS[width]},
             timezone_id="UTC",
             reduced_motion="reduce",
         )
@@ -71,13 +79,17 @@ class TimeChartSummaryLinesBrowserTest(unittest.TestCase):
         expect(plot).to_have_css("outline-style", "solid")
         return plot
 
-    def test_plain_state_shows_summaries_and_keyboard_reads_the_chart(self):
+    def test_plain_state_shows_title_period_unit_and_keyboard_reads_the_chart(self):
         page, section = self.open("summary-lines")
+        expect(section.get_by_role("heading", name="Response time")).to_be_visible()
+        expect(section.locator(".sl_top")).to_contain_text("Last 30 minutes")
+        expect(section.locator(".unit_title")).to_have_text("ms")
         buttons = self.buttons(section)
         expect(buttons).to_have_count(4)
         for index, words in enumerate(("P99", "P95", "P75", "P50")):
             expect(buttons.nth(index)).to_contain_text(words)
         expect(buttons.nth(0)).to_contain_text("204")
+        expect(buttons.nth(0)).to_contain_text("ms")
         expect(section.locator("g.series")).to_have_count(4)
         expect(section.locator("g.series .line")).to_have_count(4)
         expect(section.locator("g.series .end")).to_have_text(["P99", "P95", "P75", "P50"])
@@ -93,11 +105,16 @@ class TimeChartSummaryLinesBrowserTest(unittest.TestCase):
         expect(plot).to_be_focused()
         expect(plot).to_have_css("outline-style", "solid")
         page.keyboard.press("ArrowRight")
-        expect(self.tip(section)).to_contain_text("Today 13:06")
+        tip = self.tip(section)
+        expect(tip).to_contain_text("Today 13:06")
+        expect(tip.locator("li > span:first-child")).to_have_text(["P99", "P95", "P75", "P50"])
+        expect(tip.locator("li").first).to_contain_text("190 ms")
+        expect(tip.locator("li").last).to_contain_text("21 ms")
         page.keyboard.press("End")
-        expect(self.tip(section)).to_contain_text("Today 13:34")
+        expect(tip).to_contain_text("Today 13:34")
+        expect(tip.locator("li").first).to_contain_text("204 ms")
         page.keyboard.press("Escape")
-        expect(self.tip(section)).to_be_hidden()
+        expect(tip).to_be_hidden()
         expect(plot).to_be_focused()
         p95 = self.summary(section).get_by_role("button", name=re.compile("^P95"))
         p95.click()
@@ -109,17 +126,19 @@ class TimeChartSummaryLinesBrowserTest(unittest.TestCase):
         expect(self.summary(section)).not_to_have_class(re.compile(r"\bpick\b"))
         expect(section.locator("g.series.on")).to_have_count(0)
 
-    def test_tooltip_state_moves_by_keyboard_and_escape_hides_it(self):
+    def test_tooltip_state_moves_by_keyboard_lists_p99_first_with_ms_and_escape_hides_it(self):
         page, section = self.open("summary-lines-tooltip")
         tip = self.tip(section)
         expect(tip).to_be_visible()
         expect(tip).to_contain_text("Today 13:13")
-        expect(tip).to_contain_text("198")
+        expect(tip.locator("li > span:first-child")).to_have_text(["P99", "P95", "P75", "P50"])
+        expect(tip.locator("li").first).to_contain_text("210 ms")
         expect(section.locator(".guide")).to_have_count(1)
         expect(section.locator(".dot")).to_have_count(4)
         plot = self.focus_plot(page, section)
         page.keyboard.press("ArrowRight")
         expect(tip).to_contain_text("Today 13:14")
+        expect(tip.locator("li").first).to_contain_text("210 ms")
         expect(section.locator("[data-live]")).to_contain_text("13:14: P99 210 milliseconds")
         page.keyboard.press("ArrowLeft")
         expect(tip).to_contain_text("Today 13:13")
@@ -143,6 +162,7 @@ class TimeChartSummaryLinesBrowserTest(unittest.TestCase):
         expect(section.locator(".sl_plot .dot")).to_have_count(1)
         expect(tip.locator("li.on")).to_have_count(1)
         expect(tip.locator("li.on")).to_contain_text("P95")
+        expect(tip.locator("li.on")).to_contain_text("ms")
         page.keyboard.press("Escape")
         expect(tip).to_be_hidden()
         expect(plot).to_be_focused()
@@ -153,7 +173,7 @@ class TimeChartSummaryLinesBrowserTest(unittest.TestCase):
         expect(section.locator("g.series.on")).to_have_count(0)
         expect(section.locator('g.series[data-line="p95"] .line')).to_have_css("stroke-width", "1.5px")
 
-    def test_empty_state_resets_through_loading_and_focuses_the_chart(self):
+    def test_empty_state_names_the_result_and_loads_through_the_chart_shape(self):
         page, section = self.open("summary-lines-empty")
         buttons = self.buttons(section)
         for index in range(4):
@@ -162,14 +182,17 @@ class TimeChartSummaryLinesBrowserTest(unittest.TestCase):
         panel = section.locator(".sl_panel")
         expect(panel).to_contain_text("No response times from 13:06 to 13:34")
         expect(panel).to_contain_text("The service sent no values in this period.")
-        reset = section.get_by_role("button", name="Reset period")
+        show = section.get_by_role("button", name="Show last 30 minutes")
+        expect(section.get_by_role("button", name="Reset period")).to_have_count(0)
         page.keyboard.press("Tab")
-        expect(reset).to_be_focused()
-        expect(reset).to_have_css("outline-style", "solid")
+        expect(show).to_be_focused()
+        expect(show).to_have_css("outline-style", "solid")
         page.keyboard.press("Enter")
-        status = section.get_by_role("status")
-        expect(status).to_contain_text("Loading response times")
+        status = section.get_by_role("status", name="Loading response times")
+        expect(status).to_be_visible()
         expect(status).to_be_focused()
+        expect(status.locator(".sl_wait_band")).to_have_count(1)
+        expect(status.locator(".sl_wait_axis")).to_have_count(1)
         plot = self.plot(section)
         expect(plot).to_be_visible(timeout=5000)
         expect(plot).to_be_focused()
@@ -178,7 +201,7 @@ class TimeChartSummaryLinesBrowserTest(unittest.TestCase):
         page.keyboard.press("ArrowRight")
         expect(self.tip(section)).to_contain_text("Today 13:06")
 
-    def test_error_state_retries_with_the_selection_and_focuses_the_chart(self):
+    def test_error_state_has_one_line_soft_retry_and_keeps_the_selection(self):
         page, section = self.open("summary-lines-error")
         buttons = self.buttons(section)
         for index in range(4):
@@ -188,15 +211,16 @@ class TimeChartSummaryLinesBrowserTest(unittest.TestCase):
         expect(p95).to_have_attribute("aria-pressed", "true")
         expect(self.summary(section)).to_have_class(re.compile(r"\bpick\b"))
         alert = section.get_by_role("alert")
-        expect(alert).to_contain_text("Response times could not load")
-        expect(alert).to_contain_text("Your selection of P95 is kept.")
+        expect(alert.locator("b")).to_have_text("Could not load")
+        expect(alert.locator("p")).to_have_count(0)
         retry = section.get_by_role("button", name="Try again")
+        self.assertIn("soft", retry.get_attribute("class"))
         page.keyboard.press("Tab")
         expect(retry).to_be_focused()
         expect(retry).to_have_css("outline-style", "solid")
         page.keyboard.press("Enter")
-        status = section.get_by_role("status")
-        expect(status).to_contain_text("Loading response times")
+        status = section.get_by_role("status", name="Loading response times")
+        expect(status).to_be_visible()
         expect(status).to_be_focused()
         plot = self.plot(section)
         expect(plot).to_be_visible(timeout=5000)
@@ -208,21 +232,23 @@ class TimeChartSummaryLinesBrowserTest(unittest.TestCase):
         expect(self.tip(section)).to_be_visible()
         expect(section.locator(".sl_plot .dot")).to_have_count(1)
 
-    def test_loading_state_has_no_enabled_control_or_tab_stop(self):
+    def test_loading_state_draws_the_chart_shape_with_no_enabled_control_or_tab_stop(self):
         page, section = self.open("summary-lines-loading")
         buttons = self.buttons(section)
         expect(buttons).to_have_count(4)
         for index in range(4):
             expect(buttons.nth(index)).to_be_disabled()
-        status = section.get_by_role("status")
-        expect(status).to_contain_text("Loading response times")
-        expect(section.locator(".sketch-pulse")).to_have_count(3)
+        status = section.get_by_role("status", name="Loading response times")
+        expect(status).to_be_visible()
+        expect(status.locator(".sl_wait_band")).to_have_count(1)
+        expect(status.locator(".sl_wait_axis")).to_have_count(1)
+        expect(section.locator(".sketch-pulse")).to_have_count(1)
         expect(self.plot(section)).to_have_count(0)
         expect(section.locator("button:enabled, [tabindex='0']")).to_have_count(0)
         page.keyboard.press("Tab")
         self.assertFalse(section.evaluate("section => section.contains(document.activeElement)"))
 
-    def test_narrow_state_puts_summaries_in_two_rows_and_chart_at_230_px(self):
+    def test_narrow_state_puts_summaries_in_two_rows_and_the_hint_above_the_plot(self):
         page, section = self.open("summary-lines-narrow", width=390)
         expect(section.locator(".sl_screen")).to_have_class(re.compile(r"\bnarrow\b"))
         buttons = self.buttons(section)
@@ -248,9 +274,12 @@ class TimeChartSummaryLinesBrowserTest(unittest.TestCase):
         tip = self.tip(section)
         expect(tip).to_be_visible()
         expect(tip).to_contain_text("Today 13:06")
+        expect(tip).to_have_css("position", "static")
         box = tip.bounding_box()
+        plot_box = plot.bounding_box()
         self.assertGreaterEqual(box["x"], -1)
         self.assertLessEqual(box["x"] + box["width"], 391)
+        self.assertLessEqual(box["y"] + box["height"], plot_box["y"] + 1)
         expect(plot).to_be_focused()
 
     def test_focus_state_outlines_only_the_first_summary_and_tabs_to_the_chart(self):
@@ -299,6 +328,38 @@ class TimeChartSummaryLinesBrowserTest(unittest.TestCase):
         expect(section.locator("[data-live]")).to_have_text("13:16: no values")
         expect(section.locator(".dot")).to_have_count(0)
         expect(plot).to_be_focused()
+
+    def test_long_values_state_fits_narrow_columns_and_the_plot_grows_with_width(self):
+        for width in (390, 820, 1280):
+            with self.subTest(width=width):
+                page, section = self.open("summary-lines-long-values", width)
+                expect(self.buttons(section).nth(0)).to_contain_text("12,480 ms")
+                self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"))
+        page, narrow = self.open("summary-lines-long-values", 390)
+        self.assertTrue(narrow.locator(".sl_plot svg").get_attribute("height") in ("230",))
+        page, small = self.open("summary-lines", 820)
+        page, large = self.open("summary-lines", 1280)
+        small_h = float(small.locator(".sl_plot svg").get_attribute("height"))
+        large_h = float(large.locator(".sl_plot svg").get_attribute("height"))
+        self.assertGreater(large_h, small_h)
+        plot = self.focus_plot(page, large)
+        page.keyboard.press("End")
+        expect(self.tip(large)).to_contain_text("12,480 ms")
+
+    def test_design_evidence_at_three_sizes(self):
+        for width, height in SIZES:
+            for state in STATES:
+                with self.subTest(width=width, state=state):
+                    page, section = self.open(state, width)
+                    selected = state in ("summary-lines-series-selected", "summary-lines-error")
+                    graphics = [{"name": "series line", "selector": "g.series.on .line" if selected else "g.series .line", "prop": "stroke"}]
+                    assert_design(
+                        self, page, section, "time-chart-summary-lines", state, width, height,
+                        graphics=graphics,
+                    )
+                    if state == "summary-lines":
+                        capture_hover_pressed(page, section.locator(".sl_stat").nth(1), "time-chart-summary-lines", "summary", width, height)
+                        capture_hover_pressed(page, self.plot(section), "time-chart-summary-lines", "plot", width, height)
 
 
 if __name__ == "__main__":
