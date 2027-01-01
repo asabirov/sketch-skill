@@ -601,6 +601,25 @@ class DayStripTest(unittest.TestCase):
                 contexts.append((f"iPhone Duo {width}", {"viewport": {"width": width, "height": height}, "device_scale_factor": 3, "is_mobile": True, "has_touch": True}))
         return contexts
 
+    def test_strip_stays_at_its_end_when_the_font_loads_late(self):
+        context = self.browser.new_context(viewport={"width": 390, "height": 844}, timezone_id="UTC")
+        context.add_init_script(GEIST_FONT_FACE)
+        page = context.new_page()
+        page.clock.set_fixed_time("2027-01-01T12:00:00Z")
+        held = []
+        page.route("**/*.woff2", lambda route: held.append(route))
+        page.goto(self.address + "settings/audit-log/sketch.html#log", wait_until="commit")
+        page.wait_for_function("() => document.querySelector('section:not([hidden]) .sketch-day-strip')?.dataset.positioned")
+        scroll = page.locator('section:not([hidden]) .sketch-day-strip-scroll')
+        width = scroll.evaluate("e => e.scrollWidth")
+        for route in held:
+            route.continue_()
+        page.unroute("**/*.woff2")
+        wait_for_geist(page)
+        self.assertNotEqual(scroll.evaluate("e => e.scrollWidth"), width)
+        self.assertLessEqual(scroll.evaluate("e => e.scrollWidth - e.clientWidth - e.scrollLeft"), 1)
+        context.close()
+
     def test_strip_selection_and_recovery(self):
         from playwright.sync_api import expect
         records = (("settings/audit-log/sketch.html", "log"), ("data/date-range-picker/sketch-day-strip.html", "day-strip-open"))
