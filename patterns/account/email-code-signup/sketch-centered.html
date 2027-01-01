@@ -1,0 +1,137 @@
+<!doctype html>
+<!--
+  Best for: the sign-in with an emailed code in one card in the middle of the page, as the other way next to a passkey. The person types an address, gets a six-digit code and types the code in the same card.
+  Row opens: no rows.
+  Related: the base states of account/email-code-signup are in sketch.html. They sign up and make a workspace. account/passkey-sign-in#centered is the first card of this page, with the passkey button.
+  The page has the same bar and the same card as account/passkey-sign-in#centered. The card has a title, one grey line, the field "Email", the filled button "Send code" and the quiet button "Use a passkey instead". After "Send code", the card asks for the code in 6 boxes, with "Verify", "Send again" and "Use another email".
+  Transition values, from transitions.json. Each value of this variation is estimated.
+  - centered-code, the card: animation cen_show, 200 ms, ease-out.
+  - centered-email, the card: animation cen_show, 200 ms, ease-out.
+  - centered-success, the card: animation cen_show, 200 ms, ease-out.
+  A message in the card shows at once.
+  With reduced motion, the card shows at once.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Email code signup: centered</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<script>window.sketchGlyphs = {
+  fingerprint: 'M7 11a5 5 0 0 1 10 0v1M12 11v3a6 6 0 0 0 1.500 4M9 12v2a8 8 0 0 0 2 5M15 13v1a10 10 0 0 1-1 4M5 14a10 10 0 0 0 1.500 5M8 6.500A6 6 0 0 1 12 5',
+  arc: 'M3 16a9 9 0 0 1 18 0M12 16h.01'
+};</script>
+<style>
+  /* The page: a bar at the top, one card in the middle and 2 links at the end. */
+  [data-sketch] .cen_page { container-type: inline-size; display: grid; grid-template-rows: auto 1fr auto; gap: 16px; box-sizing: border-box; min-height: 100vh; max-width: 950px; margin: 0 auto; padding: 20px 28px; }
+  [data-sketch] .cen_top, [data-sketch] .cen_end { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; font-size: 17px; }
+  [data-sketch] .cen_logo { display: inline-flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 600; }
+  [data-sketch] .cen_links { display: flex; gap: 16px; margin-left: auto; }
+  [data-sketch] .cen_middle { display: grid; place-items: center; }
+  [data-sketch] .cen_card { display: grid; gap: 16px; box-sizing: border-box; width: min(100%, 520px); padding: 28px; }
+  [data-sketch] .cen_card h1 { margin: 0; font-size: 24px; font-weight: 500; line-height: 1.25; overflow-wrap: anywhere; }
+  [data-sketch] .cen_card p { margin: 0; }
+  [data-sketch] .cen_sub { margin-top: -8px; font-size: 17px; color: var(--sketch-muted); }
+  [data-sketch] .cen_card .sketch-button:not(.small) { width: 100%; font-size: 16px; }
+  [data-sketch] .cen_card .sketch-button .sketch-icon { width: 18px; height: 18px; }
+  @container (max-width: 520px) {
+    [data-sketch] .cen_card { padding: 20px; }
+  }
+  @media (max-width: 599px) { [data-sketch] .cen_page { padding: 16px; } }
+  [data-sketch] .cen_form { display: grid; gap: 16px; }
+  [data-sketch] .cen_form .sketch-input { max-width: none; }
+  [data-sketch] .cen_line { font-size: 14px; }
+  [data-sketch] .cen_other { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  [data-sketch] .cen_digits { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+  [data-sketch] .cen_digits input { width: 100%; min-width: 0; padding-inline: 0; text-align: center; }
+  [data-sketch] .cen_wait { display: inline-block; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .cen_fresh .cen_card { animation: cen_show 200ms ease-out; }
+  }
+  @keyframes cen_show { from { opacity: 0; } }
+</style>
+<body data-sketch>
+<!-- The page script draws the card of each state. -->
+<section data-state="centered-email"></section>
+<section data-state="centered-error"></section>
+<section data-state="centered-loading"></section>
+<section data-state="centered-slow-network"></section>
+<section data-state="centered-long-text"></section>
+<section data-state="centered-code"></section>
+<section data-state="centered-success"></section>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+  const state_sections = [...document.querySelectorAll('[data-state]')];
+  const send_ms = 900;
+  const long_name = '[Product with a very long name that wraps onto a second line]';
+  const long_mail = 'first.name.with.a.long.local.part+newsletters@subdomain.example-organisation.test';
+  let root, last_kind = '', from_send = false, run = 0, address = 'name@example.com';
+  const top_html = `<header class="cen_top"><span class="cen_logo"><i data-glyph="arc"></i>[Product]</span><span>No account? <button class="sketch-link" type="button" data-sketch-toast="Opens the sign-up (sample)">Sign up</button></span></header>`;
+  const end_html = `<footer class="cen_end"><span class="cen_links"><button class="sketch-link" type="button" data-sketch-toast="Opens the terms (sample)">Terms</button><button class="sketch-link" type="button" data-sketch-toast="Opens the privacy policy (sample)">Privacy</button></span></footer>`;
+  const page_html = card => `<div class="cen_page">${top_html}<main class="cen_middle"><section class="cen_card sketch-panel sketch-frame" aria-label="Sign in">${card}</section></main>${end_html}</div>`;
+
+  // The email form. Each message is directly above the button that it is about.
+  function form_html(view) {
+    const message = view.error ? `<p class="cen_line sketch-error" id="cen_error" role="alert">Error: ${view.error}</p>`
+      : view.slow ? '<p class="cen_line" role="status">This takes longer than usual. <button class="sketch-link" type="button" data-again>Try again</button></p>' : '';
+    return `<h1>Sign in with email${view.long ? ' for ' + long_name : ''}</h1><p class="cen_sub">Get a six-digit code by email.</p>
+      <form class="cen_form" data-send novalidate><label class="sketch-field">Email<input class="sketch-input" type="email" name="email" placeholder="name@example.com" value="${view.value || ''}" autocomplete="email"${view.error ? ' aria-invalid="true" aria-describedby="cen_error"' : ''}${view.busy ? ' readonly' : ''}></label>
+      ${message}<button class="sketch-button" type="submit"${view.busy ? ' disabled' : ''}>${view.busy ? '<span class="cen_wait sketch-spin" aria-hidden="true"></span>Sending code…' : 'Send code'}</button></form>
+      <div class="cen_other"><button class="sketch-button quiet small" type="button" data-sketch-toast="Goes back to the passkey. Pattern: account/passkey-sign-in#centered"><i data-glyph="fingerprint"></i>Use a passkey instead</button></div>`;
+  }
+
+  function code_html() {
+    return `<h1>Enter your code</h1><p class="cen_sub">We sent a six-digit code to ${address}.</p>
+      <form class="cen_form" data-verify><div class="cen_digits" role="group" aria-label="Six-digit code">${[1, 2, 3, 4, 5, 6].map(place => `<input class="sketch-input" inputmode="numeric" maxlength="1" aria-label="Digit ${place}"${place === 1 ? ' autocomplete="one-time-code"' : ''}>`).join('')}</div>
+      <button class="sketch-button" type="submit">Verify</button></form>
+      <div class="cen_other"><button class="sketch-button quiet small" type="button" data-sketch-toast="A new code is on its way (sample)">Send again</button><button class="sketch-button quiet small" type="button" data-go="centered-email">Use another email</button></div>`;
+  }
+
+  const done_html = '<h1>You are signed in</h1><button class="sketch-button" type="button" data-sketch-toast="Opens the product (sample)">Continue to [Product]</button>';
+
+  // The card of a state, and its kind. A card of a different kind fades in.
+  function card_of(state) {
+    if (state === 'centered-code') return ['code', code_html()];
+    if (state === 'centered-success') return ['done', done_html];
+    const view = { 'centered-error': { value: 'name@example', error: 'Enter an address like name@example.com.' }, 'centered-loading': { value: address, busy: true },
+      'centered-slow-network': { value: 'name@example.com', slow: true }, 'centered-long-text': { long: true, value: long_mail } }[state] || {};
+    return ['form', form_html(view)];
+  }
+
+  const go = state => { location.hash = state; };
+  document.addEventListener('click', event => {
+    const opener = event.target.closest('[data-go]');
+    if (opener) go(opener.dataset.go);
+    else if (event.target.closest('[data-again]')) { from_send = true; go('centered-loading'); }
+  });
+  document.addEventListener('submit', event => {
+    event.preventDefault();
+    if (event.target.matches('[data-verify]')) return go('centered-success');
+    const value = event.target.email.value.trim();
+    if (!/^\S+@\S+\.\S+$/.test(value)) { if (root.dataset.state === 'centered-error') event.target.email.focus(); else go('centered-error'); }
+    else { address = value; from_send = true; go('centered-loading'); }
+  });
+  document.addEventListener('input', event => {
+    // A digit moves the focus to the next box.
+    if (event.target.closest('.cen_digits') && event.target.value) event.target.nextElementSibling?.focus();
+  });
+
+  // The address names the state. Each state opens from its own start.
+  function show() {
+    run += 1;
+    root = state_sections.find(section => !section.hidden);
+    const state = root.dataset.state, [kind, card] = card_of(state);
+    state_sections.forEach(section => { section.classList.remove('cen_fresh'); if (section !== root) section.innerHTML = ''; });
+    root.classList.toggle('cen_fresh', last_kind !== '' && kind !== last_kind);
+    last_kind = kind;
+    root.innerHTML = page_html(card);
+    initSketch();
+    // After "Send code", the code form opens by itself. The state centered-loading that opens from its address stays.
+    if (state === 'centered-loading' && from_send) { const mine = run; setTimeout(() => { if (mine === run) go('centered-code'); }, send_ms); }
+    else if (state !== 'centered-loading') address = 'name@example.com';
+    from_send = false;
+  }
+  addEventListener('hashchange', show);
+  show();
+</script>
