@@ -1,0 +1,140 @@
+<!doctype html>
+<!--
+  Best for: a daily count over many weeks, such as activity, contributions or sales, in a grid that is wider than the screen. The reader cares most about the newest days, and goes back in time by scrolling sideways.
+  Row opens: nowhere. A click, a tap, Enter or Space on a day does nothing.
+  Related: data/table-pager pages a long list, but this grid scrolls. analytics/range-brush sets a range of a chart with a drag. This grid has no range.
+  Variation fixed-weeks: a small block with a fixed number of weeks, such as the last 12. The grid always fits the width of the block, so it has no bar and nothing scrolls.
+  The block has a label, the total with its change, and a period select. The grid has 7 rows, Monday first, and one column for each week, with the number of the week below it.
+  The fill of a day is the ink at one of 4 steps, from a pale ground to full ink. A key below the grid shows the 4 steps between "Less" and "More".
+  The pointer or the keyboard focus on a day shows a hint with the weekday, the week and the amount. The grid is one Tab stop, and the arrow keys move from day to day.
+  Transition values, from transitions.json: none. The hint shows at once.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day grid: fixed weeks</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  [data-sketch] .fw_screen { width: 100%; min-width: 0; margin: 0 auto; padding: 24px 16px; }
+  [data-sketch] .fw_screen.narrow { max-width: 390px; }
+  [data-sketch] .fw_screen :is(h1, p) { margin: 0; }
+  [data-sketch] .fw_card { position: relative; display: grid; gap: 12px; align-content: start; max-width: 440px; width: 100%; min-width: 0; margin: 0 auto; }
+  [data-sketch] .fw_head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 6px 12px; }
+  [data-sketch] .fw_head > div { display: grid; gap: 2px; flex: 1 1 110px; min-width: 0; }
+  [data-sketch] .fw_head h1 { font-size: 13px; font-weight: 400; color: var(--sketch-muted); }
+  [data-sketch] .fw_value { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  [data-sketch] .fw_change { padding: 1px 8px; border-radius: 6px; font-size: 12px; font-weight: 500; }
+  [data-sketch] .fw_sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  [data-sketch] .fw_head .sketch-input { width: auto; min-width: 136px; max-width: 100%; font-size: 13px; }
+  [data-sketch] .fw_head select.sketch-input.quiet { padding-right: 20px; background-image: conic-gradient(from -45deg at 50% 100%, currentColor 0 90deg, transparent 0); background-position: right center; background-size: 10px 5px; background-repeat: no-repeat; }
+  [data-sketch] .fw_box { position: relative; }
+  [data-sketch] .fw_grid { display: grid; grid-template-columns: 32px repeat(var(--weeks), minmax(0, 1fr)); gap: 4px; align-items: center; }
+  [data-sketch] .fw_grid:has(.fw_cell.on) { outline: 0; }
+  [data-sketch] .fw_day, [data-sketch] .fw_week { font-size: 11px; color: var(--sketch-muted); }
+  [data-sketch] .fw_week { text-align: center; font-size: 10px; }
+  [data-sketch] .fw_cell { aspect-ratio: 1; border-radius: 3px; background: var(--sketch-wash); }
+  [data-sketch] :is(.fw_cell, .fw_step).l1 { background: color-mix(in srgb, var(--sketch-ink) 25%, var(--sketch-page)); }
+  [data-sketch] :is(.fw_cell, .fw_step).l2 { background: color-mix(in srgb, var(--sketch-ink) 55%, var(--sketch-page)); }
+  [data-sketch] :is(.fw_cell, .fw_step).l3 { background: var(--sketch-ink); }
+  [data-sketch] .fw_cell.on { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 2px; }
+  [data-sketch] .fw_foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 11px; color: var(--sketch-muted); }
+  [data-sketch] .fw_key { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; }
+  [data-sketch] .fw_step { width: 12px; height: 12px; border-radius: 3px; background: var(--sketch-wash); }
+  [data-sketch] .fw_tip { position: absolute; z-index: 3; padding: 6px 10px; border-radius: 6px; background: var(--sketch-ink); color: var(--sketch-page); font-size: 13px; white-space: nowrap; pointer-events: none; }
+  [data-sketch] .fw_tip[hidden] { display: none; }
+  [data-sketch] .fw_none { display: grid; place-content: center; justify-items: start; gap: 8px; min-height: 220px; padding: 16px; border-radius: var(--sketch-wobble); background: color-mix(in srgb, var(--sketch-ink) 5%, var(--sketch-page)); font-size: 14px; }
+  [data-sketch] .fw_none b { font-size: 15px; }
+</style>
+<body data-sketch>
+<section data-state="fixed-weeks"></section>
+<section data-state="fixed-weeks-empty" data-empty></section>
+<section data-state="fixed-weeks-narrow" data-narrow></section>
+
+<template id="page">
+  <main class="fw_screen">
+    <div class="fw_card">
+      <div class="fw_head">
+        <div><h1>Daily spending</h1><p class="fw_value" data-value>$4,390<span class="sketch-badge soft fw_change"><span aria-hidden="true">▲ </span>3.6%<span class="fw_sr">, up</span></span></p></div>
+        <select class="sketch-input quiet" aria-label="Period of Daily spending" data-period><option>Last 12 weeks</option><option>Last 4 weeks</option></select>
+      </div>
+      <div class="fw_box" data-box>
+        <div class="fw_grid" data-grid role="group" tabindex="0" aria-label="Daily spending by weekday over 12 weeks. The arrow keys move from day to day."></div>
+        <p class="fw_tip" hidden data-tip aria-hidden="true"></p>
+      </div>
+      <div class="fw_foot" data-foot><span>Week</span><span class="fw_key" aria-hidden="true"><span>Less</span><i class="fw_step"></i><i class="fw_step l1"></i><i class="fw_step l2"></i><i class="fw_step l3"></i><span>More</span></span></div>
+      <p class="fw_sr" role="status" data-live></p>
+    </div>
+  </main>
+</template>
+
+<script>
+  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], weeks = 12, total = 4390;
+  // The sample amounts come from one fixed seed, so each load draws the same grid. They add up to the total.
+  const amounts = (() => {
+    const weight = [1, 1, 2, 2, 3, 3, 1];
+    let seed = 7;
+    const next = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    const raw = days.map((_, d) => Array.from({length: weeks}, () => Math.max(0, weight[d] + (next() - .5) * 1.6)));
+    const sum = raw.flat().reduce((a, b) => a + b, 0);
+    const out = raw.map(row => row.map(v => Math.round(v / sum * total)));
+    out[6][weeks - 1] += total - out.flat().reduce((a, b) => a + b, 0);
+    return out;
+  })();
+  const most = Math.max(...amounts.flat());
+  const level = v => Math.min(3, Math.floor(v / most * 4));
+
+  function fill(section) {
+    const ds = section.dataset;
+    section.innerHTML = document.getElementById('page').innerHTML;
+    const q = sel => section.querySelector(sel);
+    if ('narrow' in ds) q('.fw_screen').classList.add('narrow');
+    q('[data-period]').addEventListener('change', event => sketchToast(`Daily spending: ${event.target.value} (sample)`, event.target));
+    if ('empty' in ds) {
+      q('[data-value]').textContent = '–';
+      q('[data-box]').innerHTML = '<div class="fw_none"><b>No data yet</b><p>Add a transaction to fill this chart.</p></div>';
+      q('[data-foot]').remove();
+      return;
+    }
+    const grid = q('[data-grid]'), tip = q('[data-tip]'), box = q('[data-box]');
+    grid.style.setProperty('--weeks', weeks);
+    const name = (d, w) => `${days[d]}, week ${w + 1}: $${amounts[d][w]}`;
+    grid.innerHTML = days.map((day, d) => `<span class="fw_day" aria-hidden="true">${day}</span>${amounts[d].map((v, w) => `<i class="fw_cell l${level(v)}" role="img" data-d="${d}" data-w="${w}" aria-label="${name(d, w)}"></i>`).join('')}`).join('')
+      + `<span></span>${Array.from({length: weeks}, (_, w) => `<span class="fw_week" aria-hidden="true">${w + 1}</span>`).join('')}`;
+    let at = null, keys = false;
+
+    function show(d, w) {
+      grid.querySelectorAll('.on').forEach(cell => cell.classList.remove('on'));
+      if (d === null) { tip.hidden = true; return; }
+      const cell = grid.querySelector(`[data-d="${d}"][data-w="${w}"]`);
+      if (keys) cell.classList.add('on');
+      tip.textContent = name(d, w);
+      tip.hidden = false;
+      const c = cell.getBoundingClientRect(), b = box.getBoundingClientRect();
+      tip.style.left = `${Math.min(b.width - tip.offsetWidth, Math.max(0, c.left - b.left + c.width / 2 - tip.offsetWidth / 2))}px`;
+      // The hint is above its day. On the top row it goes below the day.
+      tip.style.top = d === 0 ? `${c.bottom - b.top + 6}px` : `${c.top - b.top - tip.offsetHeight - 6}px`;
+    }
+    grid.addEventListener('pointerover', event => {
+      const cell = event.target.closest('.fw_cell');
+      if (cell && event.pointerType !== 'touch') { keys = false; show(Number(cell.dataset.d), Number(cell.dataset.w)); }
+    });
+    grid.addEventListener('pointerleave', () => { keys = !!at; if (at) show(...at); else show(null); });
+    grid.addEventListener('keydown', event => {
+      const move = {ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0]}[event.key];
+      if (event.key === 'Escape') { at = null; show(null); return; }
+      if (!move) return;
+      event.preventDefault();
+      at = at ? [Math.min(6, Math.max(0, at[0] + move[0])), Math.min(weeks - 1, Math.max(0, at[1] + move[1]))] : [6, weeks - 1];
+      keys = true;
+      show(...at);
+      q('[data-live]').textContent = name(...at);
+    });
+    grid.addEventListener('blur', () => { at = null; show(null); });
+  }
+
+  document.querySelectorAll('[data-state]').forEach(fill);
+</script>
+<script src="../../../assets/sketch.js"></script>
+</body>
+</html>
