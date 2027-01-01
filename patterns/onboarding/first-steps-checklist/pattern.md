@@ -46,7 +46,7 @@ Each value is estimated. The agent read the values from the live page by eye and
 - All steps done: the card does not go by itself. The person closes it with "Close checklist".
 - A long step name: the name goes to more lines, and the box stays at the first line.
 - Narrow screen: the card takes the width of the screen. No part goes below another part.
-- Keyboard: each check box, each step name, the main button, "Hide" and the completed row take the Tab key. After a change, the focus stays on the control that had it. A step name says to a screen reader if its note is open.
+- Keyboard: each check box, each step name, the main button, "Hide" and the completed row take the Tab key. After a change, the focus stays on the control that had it. When the focused control goes to the completed list, the focus moves to the next task or to the "Completed" row. A step name says to a screen reader if its note is open.
 - A screen reader gets "Mark done" or "Mark not done" with the name of the step for each box, and the error line as an alert.
 
 ## Notes

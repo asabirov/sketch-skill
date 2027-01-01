@@ -115,7 +115,7 @@
   function view_of(state) {
     const next = { title: 'Set up ' + workspace, folded: false, list_open: false, open: 'invite', error: '', busy: false, loading: false, held: {}, leave: {}, back: {}, waiting: null, fresh: null, just: null, ring_from: null,
       tasks: [
-        { id: 'space', name: 'Create your workspace', done: true },
+        { id: 'space', name: 'Create your workspace', note: 'Name the workspace and choose its address.', action: 'Create', done: true },
         { id: 'invite', name: 'Invite your team', note: 'Two teammates are waiting.', action: 'Send invites', done: false },
         { id: 'repo', name: 'Connect a repository', note: 'Link the repository of your product.', action: 'Connect', done: false },
         { id: 'two', name: 'Enable two-factor sign-in', note: 'Protect admin access.', action: 'Turn on', done: false },
@@ -168,11 +168,13 @@
     const in_list = task => !task.done || view.held[task.id] || view.leave[task.id];
     const todo = view.tasks.filter(task => in_list(task) && !view.back[task.id]), finished = view.tasks.filter(task => !in_list(task) || view.back[task.id]);
     let body = '';
-    if (view.loading) body = `<div class="fsc_list" aria-busy="true" aria-label="Loading tasks">${[60, 45, 55].map(width => `<div class="fsc_task"><span class="fsc_box"><span class="fsc_blank"></span></span><span class="fsc_bar"><span class="sketch-skeleton" style="width:${width}%"></span></span></div>`).join('')}</div>`;
-    else if (!total) body = '<div class="fsc_empty"><b>No setup tasks yet</b><p class="sketch-muted">An admin adds the first tasks. Check back later.</p></div>';
-    else if (!view.folded) body = `<div class="fsc_list">${todo.map(task => task_html(task)).join('')}
-      ${finished.length ? `<button class="fsc_done_row" type="button" aria-expanded="${view.list_open}" data-done-row data-key="done-row"><span>Completed</span><i data-icon="chevron-${view.list_open ? 'up' : 'down'}"></i></button>${view.list_open ? finished.map(task => task_html(task, true)).join('') : ''}` : ''}</div>
-      ${done === total ? '<div class="fsc_foot"><button class="sketch-button" type="button" data-sketch-toast="Closes the checklist (sample)">Close checklist</button></div>' : ''}`;
+    if (!view.folded) {
+      if (view.loading) body = `<div class="fsc_list" aria-busy="true" aria-label="Loading tasks">${[60, 45, 55].map(width => `<div class="fsc_task"><span class="fsc_box"><span class="fsc_blank"></span></span><span class="fsc_bar"><span class="sketch-skeleton" style="width:${width}%"></span></span></div>`).join('')}</div>`;
+      else if (!total) body = '<div class="fsc_empty"><b>No setup tasks yet</b><p class="sketch-muted">An admin adds the first tasks. Check back later.</p></div>';
+      else body = `<div class="fsc_list">${todo.map(task => task_html(task)).join('')}
+        ${finished.length ? `<button class="fsc_done_row" type="button" aria-expanded="${view.list_open}" data-done-row data-key="done-row"><span>Completed</span><i data-icon="chevron-${view.list_open ? 'up' : 'down'}"></i></button>${view.list_open ? finished.map(task => task_html(task, true)).join('') : ''}` : ''}</div>
+        ${done === total ? '<div class="fsc_foot"><button class="sketch-button" type="button" data-sketch-toast="Closes the checklist (sample)">Close checklist</button></div>' : ''}`;
+    }
     const title = view.loading ? '<span class="sketch-skeleton wide" style="width:70%;margin-bottom:10px"></span><span class="sketch-skeleton wide" style="width:35%"></span>' : `<h1>${view.title}</h1>${total ? `<p>${done} of ${total} done</p>` : ''}`;
     return `<section class="fsc_card${view.folded ? ' fsc_folded' : ''} sketch-panel sketch-frame" aria-label="Setup checklist"><div class="fsc_head">${ring_html(view.loading ? 0 : done, view.loading ? 1 : total)}<div class="fsc_title">${title}</div>
       <button class="fsc_fold" type="button" data-fold data-key="fold" aria-expanded="${!view.folded}">${view.folded ? 'Show' : 'Hide'}<i data-icon="chevron-${view.folded ? 'down' : 'up'}"></i></button></div>${body}</section>`;
@@ -183,7 +185,14 @@
     const key = root.contains(document.activeElement) ? document.activeElement.dataset.key : null;
     root.innerHTML = `<main class="fsc_page"><div class="fsc_stage">${card_html()}</div></main>`;
     initSketch();
-    if (key) root.querySelector(`[data-key="${key}"]`)?.focus({ preventScroll: true });
+    const target = key && root.querySelector(`[data-key="${key}"]`);
+    if (target) target.focus({ preventScroll: true });
+    else if (key && /^(check|open|action)-/.test(key)) {
+      const dash = key.indexOf('-'), kind = key.slice(0, dash), id = key.slice(dash + 1);
+      const next = view.tasks.slice(view.tasks.findIndex(task => task.id === id) + 1).find(task => !task.done);
+      const control = next && (root.querySelector(`[data-key="${kind}-${next.id}"]`) || root.querySelector(`[data-key="open-${next.id}"]`));
+      (control || root.querySelector('[data-key="done-row"]'))?.focus({ preventScroll: true });
+    }
     move();
   }
 
