@@ -21,9 +21,9 @@ Related: `communication/reaction-bar` counts the marks of many people, and this 
 
 ## Transitions
 
-- `default` to the pending button. Trigger: click on a button. Moves: the icon changes to a mark that turns with the kit loop `sketch-spin`, 800 ms for each turn, linear. The word changes to "Working…" with `label-fade`, 150 ms, ease-out. The button keeps its width. The pending time is 450 ms or more. estimated: the recording has 10 frames a second, and the names round gives 450 ms.
+- `default` to the pending button. Trigger: click on a button. Moves: the icon changes to a mark that turns with the kit loop `sketch-spin`, 800 ms for each turn, linear. The word changes to "Working…" with `label-fade`, 150 ms, ease-out. The button keeps its width. The pending time is 450 ms or more. estimated.
 - The pending button to `completed`. Trigger: the answer of the request. Moves: the check and the first word show with `label-fade`, and the result line shows the same way. 150 ms, ease-out. estimated, the designer's choice.
-- `completed` to `default`, for one button. Trigger: click on a pressed button. Moves: the button goes through the pending mark and shows its first icon again. estimated, the designer's choice.
+- `completed` to `default`, for one button. Trigger: click on a pressed button. Moves: the button resets at once, with no pending mark, and shows its first icon and first word again. The result line clears.
 - The pending button to `error`. Trigger: a failed request. Moves: the word "Retry" and the error line show with `label-fade`. estimated, the designer's choice.
 
 ## Hard cases
@@ -37,16 +37,16 @@ Related: `communication/reaction-bar` counts the marks of many people, and this 
 - Narrow screen: the name gets the space that the button leaves. At 320 px the name wraps.
 - Focus: `focus`. Each button has a focus ring. The focus stays on the button through the pending time.
 - Screen reader: the button has the action and the record as its name, such as "Follow Mira Chen". A pressed button says that it is pressed. The result line is a status line.
-- Take back: a click on a pressed button takes the action back, with the same pending time.
+- Take back: a click on a pressed button resets that button at once, with no pending mark, and clears the result line.
 - Reduced motion: `reduced-motion`. The mark does not turn, and the words show at once. The word "Working…" carries the state.
 - Loading and hover: the source shows no such state, and the designer drew none.
 
 ## Notes
 
 - The button that starts the action also shows its result. The person does not look at a different place of the page.
-- The owner chose the scope "Keep the label": a done button keeps its first word and gets a check. In the source, the word changes when the action is done, such as from the action to its past form.
+- A done button keeps its first word and gets a check. Its word does not change when the action is done.
 - One width for each button keeps the list still. Measure the longest word of a button and give the button that width.
 - The result line is above the rows, not under a button. This is the owner's rule for these sketches.
-- The source page has a switch that makes each request fail, as a demo control. The sketch has no such switch. The `error` state shows the result of a failed request.
+- The sketch has no switch that makes each request fail. The `error` state shows the result of a failed request.
 - The source shows a picture for each person. The sketch shows the first letters of the name.
 - Local components: the action button with its 4 phases.
