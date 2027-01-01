@@ -1,0 +1,221 @@
+<!doctype html>
+<!--
+  Best for: a person watches one video on a page, and controls the play, the sound, the place in the video and the captions with the pointer or the keyboard.
+  Row opens: no rows.
+  Related: marketing/alternating-feature-bands has a play button on a moving picture, and no other control.
+  One frame in the shape of the picture. The title is at the top left, and a link to the site of the video is at the top right.
+  The controls are at the lower edge: play, sound, the time, then the speed, the captions, the small player and the full screen at the right end. A seek bar of 6 chapter parts is below them.
+  While the video plays, the controls go after 3 s with no pointer move, and come back on a pointer move or on the focus.
+  Below 520 px of its own width, the frame keeps only play, the time and the full screen.
+  Transition values, from transitions.json: the icon of the play button changes (vp_swap 100 ms, cubic-bezier(0.35, 0, 0.5, 1)). The controls fade (opacity 300 ms, ease). estimated.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video player</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  [data-sketch] [data-state] { padding: 0 16px 32px; }
+  [data-sketch] .vp_wrap { width: min(720px, 100%); margin: 24px auto 0; }
+  [data-sketch] .vp_wrap[data-narrow] { width: min(360px, 100%); }
+  [data-sketch] .vp { position: relative; display: grid; grid-template-rows: auto 1fr auto; width: 100%; aspect-ratio: 16 / 9; min-height: 260px; padding: 16px; box-sizing: border-box; container-type: inline-size; }
+  [data-sketch] .vp_top { display: flex; align-items: start; justify-content: space-between; gap: 12px; min-height: 44px; }
+  [data-sketch] .vp_title { flex: 1; min-width: 0; margin: 0; padding-top: 10px; font-size: 18px; font-weight: 500; overflow-wrap: anywhere; }
+  [data-sketch] .vp_site { flex: none; min-height: 44px; margin-left: auto; }
+  [data-sketch] .vp_mid { display: grid; place-items: center; align-content: center; gap: 10px; min-height: 0; text-align: center; color: var(--sketch-muted); }
+  [data-sketch] .vp_mid :is(b, p) { margin: 0; }
+  [data-sketch] .vp_mid b { color: var(--sketch-ink); }
+  [data-sketch] .vp_mid .sketch-icon { width: 28px; height: 28px; }
+  [data-sketch] .vp_wait { display: grid; justify-items: center; gap: 6px; }
+  [data-sketch] .vp_ui { display: grid; gap: 8px; }
+  [data-sketch] .vp_caption { justify-self: center; max-width: 90%; margin: 0; padding: 6px 14px; border-radius: var(--sketch-wobble); background: var(--sketch-ink); color: var(--sketch-page); font-size: 16px; text-align: center; }
+  [data-sketch] .vp_row { display: flex; align-items: center; gap: 8px; }
+  [data-sketch] .vp_gap { flex: 1; min-width: 0; }
+  [data-sketch] .vp_button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 10px; box-sizing: border-box; border: 0; border-radius: var(--sketch-wobble); background: var(--sketch-wash); color: var(--sketch-ink); font: inherit; font-size: 14px; cursor: pointer; }
+  [data-sketch] .vp_button:hover:not(:disabled) { background: var(--sketch-fill-pressed); }
+  [data-sketch] .vp_button:active:not(:disabled) { transform: translateY(1px); }
+  [data-sketch] .vp_button:disabled { opacity: .4; cursor: not-allowed; }
+  [data-sketch] .vp_button[data-on] { background: var(--sketch-ink); color: var(--sketch-page); }
+  [data-sketch] .vp_button .sketch-icon { width: 20px; height: 20px; }
+  [data-sketch] .vp_time { font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  [data-sketch] .vp_seek { display: flex; align-items: center; gap: 3px; min-height: 22px; cursor: pointer; }
+  [data-sketch] .vp_seek[aria-disabled="true"] { opacity: .4; cursor: not-allowed; }
+  [data-sketch] .vp_seek span { position: relative; height: 6px; border-radius: 3px; background: var(--sketch-fill-pressed); overflow: hidden; }
+  [data-sketch] .vp_seek span i { position: absolute; inset: 0 auto 0 0; width: var(--fill, 0%); background: var(--sketch-ink); }
+  [data-sketch] .vp_tip .sketch-tooltip { bottom: calc(100% + 6px); }
+  /* While the video plays, the controls go when the pointer is idle and the focus is outside the frame. */
+  [data-sketch] .vp[data-playing]:not([data-awake]):not(:focus-within) .vp_ui { opacity: 0; }
+  @container (max-width: 520px) {
+    [data-sketch] .vp_extra, [data-sketch] .vp_site_words { display: none; }
+    [data-sketch] .vp_title { font-size: 16px; }
+  }
+  /* The states hover, focus and pressed draw the play button as it is under the pointer, with the focus and under a press. */
+  [data-sketch] [data-show="hover"] .vp_play { background: var(--sketch-fill-pressed); }
+  [data-sketch] [data-show="focus"] .vp_play { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
+  [data-sketch] [data-show="pressed"] .vp_play { background: var(--sketch-fill-pressed); transform: translateY(1px); }
+  /* Each value below comes from transitions.json. */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .vp_ui { transition: opacity 300ms ease; }
+    [data-sketch] .vp_play[data-changed] .sketch-icon { animation: vp_swap 100ms cubic-bezier(0.35, 0, 0.5, 1) both; }
+  }
+  @keyframes vp_swap { from { opacity: 0; } }
+  @media (max-width: 480px) { [data-sketch] .vp { padding: 12px; } [data-sketch] .vp_wrap { margin-top: 8px; } }
+</style>
+<body data-sketch>
+<!-- The page script draws the player of each state. -->
+<section data-state="paused"></section>
+<section data-state="playing"></section>
+<section data-state="controls-hidden"></section>
+<section data-state="empty"></section>
+<section data-state="error"></section>
+<section data-state="loading"></section>
+<section data-state="long-text"></section>
+<section data-state="narrow"></section>
+<section data-state="slow-network"></section>
+<section data-state="hover" data-show="hover"></section>
+<section data-state="focus" data-show="focus"></section>
+<section data-state="pressed" data-show="pressed"></section>
+<section data-state="captions"></section>
+
+<script>
+  // More icons than the kit has. The kit draws <i data-glyph="name"></i> from this list.
+  window.sketchGlyphs = {
+    'play': 'M8 5l11 7-11 7z', 'pause': 'M9 5v14M15 5v14',
+    'volume': 'M4 9h4l5-4v14l-5-4H4zM16.5 9a4 4 0 010 6M19 7a7 7 0 010 10', 'muted': 'M4 9h4l5-4v14l-5-4H4zM17 9l4 6M21 9l-4 6',
+    'cc': 'M4 6h16v12H4zM10.5 10a2 2 0 100 4M16.5 10a2 2 0 100 4', 'pip': 'M4 6h16v12H4zM12 12h6v4h-6z',
+    'fullscreen': 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', 'spinner': 'M12 3a9 9 0 109 9'
+  };
+</script>
+<script>
+  const video_seconds = 165, chapters = [1, 2, 2, 3, 4, 4], no_video = ['empty', 'error', 'loading'];
+  const clock = seconds => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+
+  // The seek bar has one part for each chapter. Each part fills from its left end.
+  function seek_parts(seconds) {
+    const total = chapters.reduce((sum, weight) => sum + weight, 0), part = seconds / video_seconds;
+    let before = 0;
+    return chapters.map(weight => {
+      const start = before / total;
+      before += weight;
+      const fill = Math.max(0, Math.min(1, (part - start) / (before / total - start)));
+      return `<span style="flex:${weight}"><i style="--fill:${fill * 100}%"></i></span>`;
+    }).join('');
+  }
+
+  function middle(state) {
+    if (state === 'empty') return `<b>No video available</b><p>This video has not been added yet.</p>`;
+    if (state === 'error') return `<b role="alert">The video could not load</b><button type="button" class="sketch-button" data-go="loading">Retry</button>`;
+    if (state === 'loading') return `<p class="vp_wait" role="status"><i data-glyph="spinner" class="sketch-spin"></i>Loading video</p>`;
+    if (state === 'slow-network') return `<p class="vp_wait" role="status"><i data-glyph="spinner" class="sketch-spin"></i>Buffering</p>`;
+    return `<span aria-hidden="true">Video frame</span>`;
+  }
+
+  function draw_player(section) {
+    const state = section.dataset.state, off = no_video.includes(state), dead = off ? ' disabled' : '';
+    const runs = ['playing', 'controls-hidden', 'slow-network'].includes(state), seconds = state === 'slow-network' ? 41 : 0;
+    const title = state === 'long-text' ? 'Turks and Caicos from above: a slow flight along the coast at sunrise' : 'Turks and Caicos';
+    const time = off ? `0:00 / ${state === 'empty' ? '0:00' : '–:––'}` : `${clock(seconds)} / ${clock(video_seconds)}`;
+    const captions = state === 'captions';
+    section.innerHTML = `<div class="vp_wrap"${state === 'narrow' ? ' data-narrow' : ''}><div class="vp sketch-panel sketch-frame" role="group" aria-label="Video player" data-seconds="${seconds}"${state === 'playing' ? ' data-awake' : ''}>
+      <div class="vp_top">${off ? '' : `<h2 class="vp_title">${title}</h2>`}${state === 'empty' ? '' : `<a class="sketch-button soft small vp_site" href="#${state}" aria-label="Watch on the video site" data-sketch-toast="Opens the video on its site (sample)"><span class="vp_site_words">Watch on the video site</span><i data-icon="external"></i></a>`}</div>
+      <div class="vp_mid">${middle(state)}</div>
+      <div class="vp_ui">
+        <p class="vp_caption" data-caption${captions ? '' : ' hidden'}>Welcome to the island.</p>
+        <div class="vp_row">
+          <span class="sketch-tooltip-anchor controlled vp_tip"><button type="button" class="vp_button vp_play" data-act="play" aria-label="${runs ? 'Pause' : 'Play'}"${dead}><i data-glyph="${runs ? 'pause' : 'play'}"></i></button><span class="sketch-tooltip start" role="tooltip"${section.dataset.show || state === 'playing' ? ' data-open' : ''}>${runs ? 'Pause' : 'Play'}</span></span>
+          <button type="button" class="vp_button vp_extra" data-act="mute" aria-label="Mute"${dead}><i data-glyph="volume"></i></button>
+          <span class="vp_time" data-time>${time}</span>
+          <span class="vp_gap"></span>
+          <button type="button" class="vp_button vp_extra" aria-label="Playback speed, 1×"${dead} data-sketch-toast="Opens the list of the speeds. The capture does not show it.">1×</button>
+          <button type="button" class="vp_button vp_extra" data-act="captions" aria-label="${captions ? 'Hide captions' : 'Show captions'}"${captions ? ' data-on' : ''}${dead}><i data-glyph="cc"></i></button>
+          <button type="button" class="vp_button vp_extra" aria-label="Miniplayer"${dead} data-sketch-toast="Opens the small player. The capture does not show it."><i data-glyph="pip"></i></button>
+          <button type="button" class="vp_button" aria-label="Fullscreen"${dead} data-sketch-toast="Fills the screen with the video. The capture does not show it."><i data-glyph="fullscreen"></i><span>Fullscreen</span></button>
+        </div>
+        <div class="vp_seek" role="slider" ${off ? 'aria-disabled="true"' : 'tabindex="0"'} aria-label="Seek" aria-valuemin="0" aria-valuemax="${video_seconds}" aria-valuenow="${seconds}" aria-valuetext="${clock(seconds)} of ${clock(video_seconds)}">${seek_parts(seconds)}</div>
+      </div>
+    </div></div>`;
+    if (state === 'playing' || state === 'controls-hidden') section.querySelector('.vp').setAttribute('data-playing', '');
+  }
+
+  function set_seconds(player, seconds) {
+    const bar = player.querySelector('.vp_seek');
+    seconds = Math.max(0, Math.min(video_seconds, Math.round(seconds)));
+    player.dataset.seconds = seconds;
+    player.querySelector('[data-time]').textContent = `${clock(seconds)} / ${clock(video_seconds)}`;
+    bar.setAttribute('aria-valuenow', seconds);
+    bar.setAttribute('aria-valuetext', `${clock(seconds)} of ${clock(video_seconds)}`);
+    bar.innerHTML = seek_parts(seconds);
+  }
+
+  function set_playing(player, playing, changed) {
+    const button = player.querySelector('[data-act="play"]');
+    player.toggleAttribute('data-playing', playing && !player.querySelector('.vp_wait'));
+    button.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+    button.toggleAttribute('data-changed', changed);
+    button.innerHTML = `<i data-glyph="${playing ? 'pause' : 'play'}"></i>`;
+    button.nextElementSibling.textContent = playing ? 'Pause' : 'Play';
+    // The pointer is on the button after a click, so its tooltip shows the new name.
+    if (changed) button.nextElementSibling.setAttribute('data-open', '');
+    if (window.initSketch) initSketch();
+  }
+
+  document.addEventListener('pointerout', event => { const tip = event.target.closest && event.target.closest('.vp_tip'); if (tip && !tip.closest('[data-show]')) tip.querySelector('.sketch-tooltip').removeAttribute('data-open'); });
+  // The controls stay for 3 s after the last pointer move.
+  let idle_timer = 0;
+  function wake(player) {
+    player.setAttribute('data-awake', '');
+    clearTimeout(idle_timer);
+    idle_timer = setTimeout(() => player.removeAttribute('data-awake'), 3000);
+  }
+
+  const sections = [...document.querySelectorAll('[data-state]')];
+  const draw_all = () => sections.forEach(draw_player);
+  draw_all();
+  // Each state starts in its own form.
+  addEventListener('hashchange', draw_all);
+  // The time of each player that plays goes on, one second in each second.
+  setInterval(() => {
+    const player = sections.find(section => !section.hidden).querySelector('.vp[data-playing]');
+    if (player && Number(player.dataset.seconds) < video_seconds) set_seconds(player, Number(player.dataset.seconds) + 1);
+  }, 1000);
+
+  document.addEventListener('click', event => {
+    const opener = event.target.closest('[data-go]');
+    if (opener) { location.hash = opener.dataset.go; return; }
+    const player = event.target.closest('.vp');
+    if (!player) return;
+    const bar = event.target.closest('.vp_seek[tabindex]'), button = event.target.closest('[data-act]');
+    if (bar) { const box = bar.getBoundingClientRect(); set_seconds(player, (event.clientX - box.left) / box.width * video_seconds); }
+    if (!button) return;
+    if (button.dataset.act === 'play') set_playing(player, button.getAttribute('aria-label') === 'Play', true);
+    if (button.dataset.act === 'mute') {
+      const muted = !button.hasAttribute('data-on');
+      button.toggleAttribute('data-on', muted);
+      button.setAttribute('aria-label', muted ? 'Unmute' : 'Mute');
+      button.innerHTML = `<i data-glyph="${muted ? 'muted' : 'volume'}"></i>`;
+      initSketch();
+    }
+    if (button.dataset.act === 'captions') {
+      const on = !button.hasAttribute('data-on');
+      button.toggleAttribute('data-on', on);
+      button.setAttribute('aria-label', on ? 'Hide captions' : 'Show captions');
+      player.querySelector('[data-caption]').hidden = !on;
+    }
+  });
+  // The arrow keys move the place in the video by 5 s. Home and End go to its start and its end.
+  document.addEventListener('keydown', event => {
+    const bar = event.target.closest('.vp_seek[tabindex]');
+    if (!bar) return;
+    const now = Number(bar.getAttribute('aria-valuenow'));
+    const next = { ArrowLeft: now - 5, ArrowDown: now - 5, ArrowRight: now + 5, ArrowUp: now + 5, Home: 0, End: video_seconds }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    set_seconds(bar.closest('.vp'), next);
+  });
+  ['pointermove', 'pointerdown'].forEach(kind => document.addEventListener(kind, event => {
+    const player = event.target.closest && event.target.closest('.vp');
+    if (player) wake(player);
+  }));
+</script>
+<script src="../../../assets/sketch.js"></script>
