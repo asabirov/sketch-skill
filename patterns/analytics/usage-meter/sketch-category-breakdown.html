@@ -58,12 +58,10 @@
   [data-sketch] .um_msg { display: grid; gap: 12px; justify-items: start; padding: 20px; background: color-mix(in srgb, var(--sketch-ink) 5%, var(--sketch-page)); border-radius: var(--sketch-wobble); }
   [data-sketch] .um_msg b { font-size: 16px; }
   [data-sketch] .um_wait { display: grid; gap: 12px; }
-  [data-sketch] .um_screen.show_focus li:first-child > .um_item { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
   @container um_screen (max-width: 500px) {
     [data-sketch] .um_card { padding: 16px; }
     [data-sketch] .um_key { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; }
   }
-  /* Each motion value below comes from transitions.json. */
   @media (prefers-reduced-motion: no-preference) {
     [data-sketch] .um_seg { transition: width 300ms ease-out, opacity 150ms ease; }
     [data-sketch] .um_swatch { transition: opacity 150ms ease; }
@@ -82,7 +80,6 @@
 <section data-state="category-breakdown-focus" data-focus></section>
 
 <script>
-  // Each press on Add files goes one step on. The amounts are in GB.
   const steps = [{d: 4.2, p: 5.1, b: 3.1}, {d: 4.2, p: 7.5, b: 3.1}, {d: 4.2, p: 7.5, b: 4.7}, {d: 5.8, p: 7.5, b: 4.7}, {d: 5.8, p: 9.1, b: 4.7}];
   const names = {d: 'Documents', p: 'Photos', b: 'Backups'};
   const keys = ['d', 'p', 'b'];
@@ -95,12 +92,11 @@
     const s = {...start};
     let shown = 0, count = 0;
     const amounts = () => { const t = s.empty ? {d: 0, p: 0, b: 0} : steps[s.step]; return {...t, sum: t.d + t.p + t.b}; };
-    const screen_class = `um_screen${'narrow' in ds ? ' narrow' : ''}${'focus' in ds ? ' show_focus' : ''}`;
+    const screen_class = `um_screen${'narrow' in ds ? ' narrow' : ''}`;
     const limit_control = () => `<div class="sketch-segmented soft" role="radiogroup" aria-label="Storage limit">${[15, 50].map(v => `<label><input type="radio" name="um_limit_${id}" value="${v}"${v === s.limit ? ' checked' : ''}>${v} GB</label>`).join('')}</div>`;
     const foot = off => `<div class="um_foot"><button type="button" class="sketch-button" data-add${off ? ' disabled' : ''}><i data-icon="upload"></i>Add files</button><button type="button" class="sketch-button soft" data-reset${off ? ' disabled' : ''}>Reset</button>${limit_control()}</div>`;
     const card = (pill, body) => `<main class="${screen_class}"><div class="um_card"><div class="um_top"><h1>Storage</h1>${pill}</div>${body}</div></main>`;
 
-    // Count the large number to its new value.
     function count_to(el, from, to) {
       const run = ++count, began = performance.now();
       const frame = now => {
@@ -123,7 +119,6 @@
         seg.classList.toggle('zero', !t[k]);
         q(`[data-v="${k}"]`).textContent = fmt(t[k]);
         q(`[data-cat="${k}"]`).setAttribute('aria-pressed', String(k === pick));
-        // A category with no amount has nothing to show, so it takes no press.
         q(`[data-cat="${k}"]`).disabled = !t[k];
       });
       const bar = q('[data-bar]');
@@ -170,7 +165,6 @@
           <div class="um_wait sketch-pulse" role="status" aria-label="Loading storage" tabindex="-1"><span class="sketch-skeleton" style="width:50%;height:36px"></span><span class="sketch-skeleton wide" style="height:16px"></span><span class="sketch-skeleton wide" style="height:48px"></span></div>
           ${foot(true)}`);
         section.querySelector('[role="status"]').focus();
-        // Try again is gone after the load, so the focus goes to Add files.
         setTimeout(() => { draw_meter(); section.querySelector('[data-add]').focus(); }, 1200);
       });
       if (window.initSketch) initSketch();
@@ -183,9 +177,14 @@
       if (cat) { s.pick = s.pick === cat.dataset.cat ? null : cat.dataset.cat; paint(true); }
     });
     section.addEventListener('change', event => {
-      if (event.target.type === 'radio' && section.querySelector('[data-bar]')) { s.limit = Number(event.target.value); paint(true); }
+      if (event.target.type !== 'radio') return;
+      s.limit = Number(event.target.value);
+      if (section.querySelector('[data-bar]')) paint(true);
     });
-    if ('error' in ds) draw_error(); else draw_meter();
+    if ('error' in ds) draw_error(); else {
+      draw_meter();
+      if ('focus' in ds) section.querySelector('[data-cat="d"]').focus();
+    }
   }
 
   document.querySelectorAll('[data-state]').forEach(fill);
