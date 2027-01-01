@@ -217,9 +217,9 @@ class ActionRowPhoneBrowserTest(unittest.TestCase):
         expect(started.get_by_role("heading", name="Amount", exact=True)).to_be_visible()
         expect(started.get_by_label("Lena Ortiz gets")).to_be_focused()
         expect(started.get_by_text("Lena Ortiz gets")).to_be_visible()
-        started.get_by_role("button", name="Back").click()
+        started.locator("[data-back]").click()
         expect(started.get_by_role("heading", name="Who do you want to pay?")).to_be_visible()
-        started.get_by_role("button", name="Back").click()
+        started.locator("[data-back]").click()
         expect(section.get_by_role("button", name="Send", exact=True)).to_be_focused()
 
     def test_request_asks_who_pays_and_ends_with_a_button_that_names_its_result(self):
@@ -260,11 +260,16 @@ class ActionRowPhoneBrowserTest(unittest.TestCase):
         started = page.locator('section[data-state="phone-upload-bill"]')
         started.get_by_role("button", name="Send the bill").click()
         expect(started.get_by_text("Error: Add the bill.")).to_be_visible()
-        started.get_by_role("button", name="Choose the bill", exact=True).click()
+        with page.expect_file_chooser() as chooser:
+            started.get_by_role("button", name="Choose the bill", exact=True).click()
+        chooser.value.set_files({"name": "bill.pdf", "mimeType": "application/pdf", "buffer": b"%PDF-1.4 bill"})
         expect(started.get_by_text("bill.pdf").first).to_be_visible()
         expect(started.get_by_text("Error: Add the bill.")).to_have_count(0)
         started.get_by_role("button", name="Send the bill").click()
-        expect(started.get_by_role("status")).to_contain_text("The bill is sent")
+        expect(started.get_by_text("Error: Wait until 1 file finishes uploading.")).to_be_visible()
+        expect(started.get_by_role("button", name="Replace")).to_be_visible(timeout=8000)
+        started.get_by_role("button", name="Send the bill").click()
+        expect(started.get_by_role("heading", name="Bill sent")).to_be_visible()
 
     def test_statements_open_as_the_document_library_and_a_group_filters_the_kinds(self):
         page, _ = self.open("phone-statements")
@@ -318,9 +323,9 @@ class ActionRowPhoneBrowserTest(unittest.TestCase):
         section.get_by_role("combobox", name="Recipient").fill("nor")
         section.get_by_role("option", name="Nordic Paper").click()
         expect(section.get_by_role("heading", level=1)).to_have_text("Amount")
-        section.get_by_role("button", name="Back", exact=True).click()
+        section.locator("[data-page-back]").click()
         expect(section.get_by_role("heading", level=1)).to_have_text("Who do you want to pay?")
-        section.get_by_role("button", name="Back", exact=True).click()
+        section.locator("[data-page-back]").click()
         expect(section.get_by_role("button", name="Send", exact=True)).to_be_focused()
 
     def test_each_job_opens_the_page_of_its_record_on_a_wide_screen(self):
@@ -330,7 +335,7 @@ class ActionRowPhoneBrowserTest(unittest.TestCase):
                 page, section = self.open("actions", 1280, 800)
                 section.get_by_role("button", name=job, exact=True).click()
                 expect(section.get_by_role("heading", level=1)).to_have_text(heading)
-                section.get_by_role("button", name="Back", exact=True).click()
+                section.locator("[data-page-back]").click()
                 expect(section.get_by_role("button", name=job, exact=True)).to_be_focused()
 
     def test_the_jobs_that_sit_in_more_open_from_the_menu(self):
