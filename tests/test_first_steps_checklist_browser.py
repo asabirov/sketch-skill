@@ -138,6 +138,28 @@ class FirstStepsChecklistBrowserTest(unittest.TestCase):
                 self.assert_page(page)
                 self.assertEqual(self.errors, [])
 
+    def test_the_whole_check_box_label_takes_the_press(self):
+        for name, options in (
+            ("390x844", {"viewport": {"width": 390, "height": 844}}),
+            ("1280x800", {"viewport": {"width": 1280, "height": 800}}),
+        ):
+            with self.subTest(screen=name):
+                page = self.open("default", options)
+                section = page.locator('section[data-state="default"]')
+                hits = section.evaluate("""section => [...section.querySelectorAll('.fsc_box')].map(box => {
+                    const r = box.getBoundingClientRect();
+                    const input = box.querySelector('input');
+                    return [r.left + 1, r.left + r.width / 2, r.right - 1].map(x => {
+                        const hit = document.elementFromPoint(x, r.top + r.height / 2);
+                        return hit === box ? 'label' : hit === input ? 'checkbox' : hit ? hit.className : 'none';
+                    });
+                })""")
+                for index, label_hits in enumerate(hits):
+                    for edge, hit in zip(("left", "middle", "right"), label_hits):
+                        self.assertIn(hit, ("label", "checkbox"), f"step {index} {edge}: {hit}")
+                self.assert_page(page)
+                self.assertEqual(self.errors, [])
+
 
 if __name__ == "__main__":
     unittest.main()

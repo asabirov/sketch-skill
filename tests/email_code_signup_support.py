@@ -1,13 +1,12 @@
 import os
 import pathlib
-import re
 import unittest
 
 try:
     from playwright.sync_api import Error as PlaywrightError
     from playwright.sync_api import expect, sync_playwright
 except ImportError:
-    sync_playwright = None
+    PlaywrightError = expect = sync_playwright = None
 
 from browser_fonts import GEIST_FONT_FACE, wait_for_geist
 
@@ -29,18 +28,7 @@ def skip_or_fail(reason):
     raise unittest.SkipTest(reason)
 
 
-class EmailCodeSignupRecordTest(unittest.TestCase):
-    def test_the_centered_variation_lists_its_seven_states(self):
-        record = (PATTERN / "pattern.md").read_text(encoding="utf-8")
-        section = record.split("### `centered`", 1)[1].split("\n## ", 1)[0]
-        states = section.split("#### States", 1)[1].split("#### Transitions", 1)[0]
-        listed = re.findall(r"^- `([a-z0-9-]+)`:", states, re.M)
-        self.assertEqual(tuple(listed), STATES)
-        sketch = (PATTERN / "sketch-centered.html").read_text(encoding="utf-8")
-        self.assertEqual(tuple(re.findall(r'data-state="([a-z0-9-]+)"', sketch)), STATES)
-
-
-class EmailCodeSignupBrowserTest(unittest.TestCase):
+class EmailCodeSignupBrowserCase(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         if sync_playwright is None:
@@ -77,28 +65,12 @@ class EmailCodeSignupBrowserTest(unittest.TestCase):
         return screens + [(f"iPhone Duo {w}x{h}", {"viewport": {"width": w, "height": h}, **touch})
                           for w, h in DUO]
 
-    def test_each_state_opens_without_a_script_error_or_sideways_scroll(self):
-        for width, height in ((390, 844), (1280, 800)):
-            for state in STATES:
-                with self.subTest(width=width, state=state):
-                    page, errors = self.open({"viewport": {"width": width, "height": height}}, state)
-                    self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
-                    self.assertEqual(errors, [])
 
-    def test_send_code_with_an_empty_field_opens_the_error_state(self):
-        for label, options in self.screens():
-            with self.subTest(screen=label):
-                page, errors = self.open(options, "centered-email")
-                section = page.locator('section[data-state="centered-email"]')
-                button = section.get_by_role("button", name="Send code", exact=True)
-                expect(button).to_be_enabled()
-                button.click()
-                error = page.locator('section[data-state="centered-error"]')
-                expect(error).to_be_visible()
-                expect(error.get_by_role("alert")).to_have_text("Error: Enter an address like name@example.com.")
-                expect(error.get_by_label("Email")).to_have_value("")
-                self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), page.evaluate("innerWidth"))
-                self.assertEqual(errors, [])
+class EmailCodeSignupAddressCase(EmailCodeSignupBrowserCase):
+    SCREEN_SLICE = slice(None)
+
+    def screens(self):
+        return super().screens()[self.SCREEN_SLICE]
 
     def test_a_typed_address_with_a_quote_and_an_angle_bracket_stays_text(self):
         address = '"team"<x>@example.com'
@@ -116,22 +88,3 @@ class EmailCodeSignupBrowserTest(unittest.TestCase):
                 expect(code.locator(".cen_sub")).to_have_text(f"We sent a six-digit code to {address}.")
                 expect(code.locator("x")).to_have_count(0)
                 self.assertEqual(errors, [])
-
-    def test_an_invalid_address_stays_in_the_error_field(self):
-        address = "misspelled@example"
-        for label, options in self.screens():
-            with self.subTest(screen=label):
-                page, errors = self.open(options, "centered-email")
-                section = page.locator('section[data-state="centered-email"]')
-                section.get_by_label("Email").fill(address)
-                section.get_by_role("button", name="Send code", exact=True).click()
-                error = page.locator('section[data-state="centered-error"]')
-                expect(error).to_be_visible()
-                expect(error.get_by_role("alert")).to_have_text("Error: Enter an address like name@example.com.")
-                expect(error.get_by_label("Email")).to_have_value(address)
-                expect(error.get_by_label("Email")).to_have_attribute("aria-invalid", "true")
-                self.assertEqual(errors, [])
-
-
-if __name__ == "__main__":
-    unittest.main()
