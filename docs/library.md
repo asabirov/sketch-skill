@@ -1,7 +1,7 @@
 # Pattern library
 
 
-The library has 176 patterns in 15 categories. A pattern is a part of a page. A whole page is a template, in [templates.md](templates.md). A whole recorded prototype is in [prototypes.md](prototypes.md). A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation. The `Patterns:` line of `pattern.md` names the patterns that the sketch uses, or says `none`. The `Platforms:` line of `pattern.md` names the platforms that the pattern fits: `mobile app`, `desktop app`, `web` or `all`.
+The library has 177 patterns in 15 categories. A pattern is a part of a page. A whole page is a template, in [templates.md](templates.md). A whole recorded prototype is in [prototypes.md](prototypes.md). A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation. The `Patterns:` line of `pattern.md` names the patterns that the sketch uses, or says `none`. The `Platforms:` line of `pattern.md` names the platforms that the pattern fits: `mobile app`, `desktop app`, `web` or `all`.
 
 
 Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits the screen. A pattern value is a proposal to the designer, not a design-system token.
@@ -240,6 +240,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | --- | --- | --- |
 | [`settings/account-rule`](../patterns/settings/account-rule/) | a product with a few safety rules for the whole account, where an admin sees for each rule if it is on, what it does now, and changes it with care. | all |
 | [`settings/add-ons`](../patterns/settings/add-ons/) | a person looks for an add-on for a product, searches and filters a large catalog, reads about one item and adds it to their account. | all |
+| [`settings/api-keys`](../patterns/settings/api-keys/) | a product with an API, where a signed-in person makes a key for a script or a tool, copies it once, sees each key with its permissions, and revokes a key that is not safe. | all |
 | [`settings/audit-log`](../patterns/settings/audit-log/) | a business product where an admin checks who did what and when, for a review or after a problem. A strip of days shows when the account was busy, and the list below gives each action as a sentence. | all |
 | [`settings/change-password`](../patterns/settings/change-password/) | a product with a password, where a signed-in person changes it in a small window: the old password, the new one 2 times, and one choice to log out the other devices. | all |
 | [`settings/coverage-status`](../patterns/settings/coverage-status/) | a product that keeps the money of a customer under a protection limit, where the customer checks how much of the balance is protected and what to do with the part above the limit. | all |

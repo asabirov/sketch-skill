@@ -71,7 +71,7 @@ Each root holds `{category}/` folders, and each category holds one folder for ea
 
 ## Pattern library
 
-The library has 176 patterns in 15 categories. Each pattern holds a record, its transitions and a sketch. See each pattern and its "Best for" line in [`docs/library.md`](docs/library.md).
+The library has 177 patterns in 15 categories. Each pattern holds a record, its transitions and a sketch. See each pattern and its "Best for" line in [`docs/library.md`](docs/library.md).
 
 | Category | Patterns | Holds |
 | --- | ---: | --- |
@@ -89,7 +89,7 @@ The library has 176 patterns in 15 categories. Each pattern holds a record, its 
 | Onboarding | 16 | Feature intro, tours, referrals, setup and first-run questions |
 | Pickers | 4 | Method choice and record picker |
 | Profile | 3 | Member page, profile card and character builder |
-| Settings | 19 | Settings page and its sections |
+| Settings | 20 | Settings page and its sections |
 
 ## Prototype library
 
