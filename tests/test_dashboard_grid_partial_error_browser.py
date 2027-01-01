@@ -1,0 +1,94 @@
+import os
+import pathlib
+import re
+import unittest
+
+try:
+    from playwright.sync_api import Error as PlaywrightError
+    from playwright.sync_api import expect, sync_playwright
+except ImportError:
+    sync_playwright = None
+
+ROOT = pathlib.Path(__file__).parents[1]
+SKETCH = (ROOT / "patterns" / "analytics" / "dashboard-grid" / "sketch.html").as_uri()
+REQUIRED = os.environ.get("REQUIRE_BROWSER_TESTS") == "1"
+SIZES = {390: 844, 1280: 800}
+
+
+def skip_or_fail(reason):
+    if REQUIRED:
+        raise RuntimeError(f"REQUIRE_BROWSER_TESTS=1, but {reason}")
+    raise unittest.SkipTest(reason)
+
+
+class DashboardGridPartialErrorBrowserTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        if sync_playwright is None:
+            skip_or_fail("Playwright is not installed. Run: pip install -r requirements-dev.txt")
+        cls.playwright = sync_playwright().start()
+        try:
+            cls.browser = cls.playwright.chromium.launch()
+        except PlaywrightError as error:
+            cls.playwright.stop()
+            skip_or_fail(f"the Playwright Chromium does not start. Run: python3 -m playwright install chromium ({error.message.splitlines()[0]})")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+        cls.playwright.stop()
+
+    def open(self, width):
+        context = self.browser.new_context(viewport={"width": width, "height": SIZES[width]}, timezone_id="UTC")
+        self.addCleanup(context.close)
+        page = context.new_page()
+        page.goto(f"{SKETCH}#partial-error")
+        section = page.locator('section[data-state="partial-error"]')
+        expect(section).to_be_visible()
+        return page, section
+
+    def test_partial_error_shows_the_failed_card_and_keeps_the_other_cards(self):
+        for width in SIZES:
+            with self.subTest(width=width):
+                page, section = self.open(width)
+                expect(section.get_by_role("heading", name="Home")).to_be_visible()
+                expect(section.get_by_role("button", name="Customize")).to_be_visible()
+                expect(section.locator("[data-key]")).to_have_count(6)
+                alert = section.get_by_role("alert")
+                expect(alert).to_contain_text("Actions could not load")
+                expect(alert).to_contain_text("The other cards are up to date.")
+                expect(alert.get_by_role("button", name="Try again")).to_be_visible()
+                actions = section.locator('[data-key="actions"]')
+                expect(actions.get_by_role("heading", name="Actions")).to_have_text("Actions")
+                expect(actions.get_by_role("link", name="Actions")).to_have_count(0)
+                expect(actions.locator(".cg_foot")).to_have_count(0)
+                expect(section.locator('[data-key="progress"]').get_by_text("62", exact=True)).to_be_visible()
+                expect(section.locator('[data-key="number"] .cg_foot')).to_contain_text("17 Dec, 05:00")
+                self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+
+    def test_try_again_loads_the_failed_card_with_the_keyboard_and_moves_focus(self):
+        for width, key in ((390, "Space"), (1280, "Enter")):
+            with self.subTest(width=width):
+                page, section = self.open(width)
+                retry = section.get_by_role("alert").get_by_role("button", name="Try again")
+                retry.focus()
+                expect(retry).to_be_focused()
+                page.keyboard.press(key)
+                loading = section.get_by_role("status", name="Actions loads")
+                expect(loading).to_be_focused()
+                expect(loading.locator(".cg_pulse span")).to_have_count(3)
+                expect(section.get_by_role("alert")).to_have_count(0)
+                link = section.get_by_role("link", name="Actions")
+                expect(link).to_be_focused(timeout=5000)
+                expect(loading).to_have_count(0)
+                expect(section.locator('[data-key="actions"]')).to_contain_text("Review the plan")
+                expect(section.locator('[data-key="actions"] .cg_foot')).to_contain_text("17 Dec, 05:00")
+                expect(section.locator("[data-note]")).to_have_text("Actions loaded.")
+                expect(section.locator("[data-toast]")).to_have_class(re.compile(r"\bcg_sr\b"))
+                page.keyboard.press("Tab")
+                expect(section.get_by_role("button", name="About Actions")).to_be_focused()
+                expect(section.get_by_role("button", name="Try again")).to_have_count(0)
+
+
+if __name__ == "__main__":
+    unittest.main()
