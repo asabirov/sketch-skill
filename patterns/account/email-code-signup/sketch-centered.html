@@ -3,7 +3,7 @@
   Best for: the sign-in with an emailed code in one card in the middle of the page, as the other way next to a passkey. The person types an address, gets a six-digit code and types the code in the same card.
   Row opens: no rows.
   Related: the base states of account/email-code-signup are in sketch.html. They sign up and make a workspace. account/passkey-sign-in#centered is the first card of this page, with the passkey button.
-  The page has the same bar and the same card as account/passkey-sign-in#centered. The card has a title, one grey line, the field "Email", the filled button "Send code" and the quiet button "Use a passkey instead". While the email form shows, one grey line at the lower left of the page says that a code comes by email. After "Send code", the card asks for the code in 6 boxes, with "Verify", "Send again" and "Use another email".
+  The page has the same bar and the same card as account/passkey-sign-in#centered. The card has a title, one grey line, the field "Email", the filled button "Send code" and the quiet button "Use a passkey instead". After "Send code", the card asks for the code in 6 boxes, with "Verify", "Send again" and "Use another email".
   Transition values, from transitions.json. Each value of this variation is estimated.
   - centered-code, the card: animation cen_show, 200 ms, ease-out.
   - centered-email, the card: animation cen_show, 200 ms, ease-out.
@@ -34,20 +34,10 @@
   [data-sketch] .cen_sub { margin-top: -8px; font-size: 17px; color: var(--sketch-muted); }
   [data-sketch] .cen_card .sketch-button:not(.small) { width: 100%; font-size: 16px; }
   [data-sketch] .cen_card .sketch-button .sketch-icon { width: 18px; height: 18px; }
-  [data-sketch] .cen_main { display: grid; gap: 8px; }
-  [data-sketch] .cen_or { display: flex; align-items: center; gap: 12px; font-size: 16px; color: var(--sketch-muted); }
-  [data-sketch] .cen_or::before, [data-sketch] .cen_or::after { content: ""; flex: 1; border-top: 1px solid var(--sketch-muted); }
-  [data-sketch] .cen_others { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  [data-sketch] .cen_others .sketch-button { padding-inline: 8px; font-size: 17px; white-space: nowrap; }
   @container (max-width: 520px) {
     [data-sketch] .cen_card { padding: 20px; }
-    [data-sketch] .cen_others { grid-template-columns: 1fr; }
   }
   @media (max-width: 599px) { [data-sketch] .cen_page { padding: 16px; } }
-  /* The state narrow in a wide window: a frame keeps the width of a phone. */
-  @media (min-width: 600px) {
-    [data-sketch] .cen_phone .cen_page { width: 390px; min-height: 720px; margin: 24px auto; padding: 16px; border: var(--sketch-stroke) solid var(--sketch-muted); border-radius: 28px; }
-  }
   [data-sketch] .cen_form { display: grid; gap: 16px; }
   [data-sketch] .cen_form .sketch-input { max-width: none; }
   [data-sketch] .cen_line { font-size: 14px; }
@@ -55,7 +45,6 @@
   [data-sketch] .cen_digits { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
   [data-sketch] .cen_digits input { width: 100%; min-width: 0; padding-inline: 0; text-align: center; }
   [data-sketch] .cen_wait { display: inline-block; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; }
-  [data-sketch] .cen_note { color: var(--sketch-muted); }
   @media (prefers-reduced-motion: no-preference) {
     [data-sketch] .cen_fresh .cen_card { animation: cen_show 200ms ease-out; }
   }
@@ -76,19 +65,18 @@
 <script>
   const state_sections = [...document.querySelectorAll('[data-state]')];
   const send_ms = 900;
-  const note = 'We will email you a sign in code';
   const long_name = '[Product with a very long name that wraps onto a second line]';
   const long_mail = 'first.name.with.a.long.local.part+newsletters@subdomain.example-organisation.test';
   let root, last_kind = '', from_send = false, run = 0, address = 'name@example.com';
   const top_html = `<header class="cen_top"><span class="cen_logo"><i data-glyph="arc"></i>[Product]</span><span>No account? <button class="sketch-link" type="button" data-sketch-toast="Opens the sign-up (sample)">Sign up</button></span></header>`;
-  const end_html = note => `<footer class="cen_end">${note ? `<span class="cen_note">${note}</span>` : ''}<span class="cen_links"><button class="sketch-link" type="button" data-sketch-toast="Opens the terms (sample)">Terms</button><button class="sketch-link" type="button" data-sketch-toast="Opens the privacy policy (sample)">Privacy</button></span></footer>`;
-  const page_html = (card, note) => `<div class="cen_page">${top_html}<main class="cen_middle"><section class="cen_card sketch-panel sketch-frame" aria-label="Sign in">${card}</section></main>${end_html(note)}</div>`;
+  const end_html = `<footer class="cen_end"><span class="cen_links"><button class="sketch-link" type="button" data-sketch-toast="Opens the terms (sample)">Terms</button><button class="sketch-link" type="button" data-sketch-toast="Opens the privacy policy (sample)">Privacy</button></span></footer>`;
+  const page_html = card => `<div class="cen_page">${top_html}<main class="cen_middle"><section class="cen_card sketch-panel sketch-frame" aria-label="Sign in">${card}</section></main>${end_html}</div>`;
 
   // The email form. Each message is directly above the button that it is about.
   function form_html(view) {
     const message = view.error ? `<p class="cen_line sketch-error" id="cen_error" role="alert">Error: ${view.error}</p>`
       : view.empty ? '<p class="cen_line sketch-muted" data-empty>Enter an email address to send a code.</p>'
-      : view.slow ? '<p class="cen_line" role="status">This takes longer than usual. Your address is kept. <button class="sketch-link" type="button" data-again>Try again</button></p>' : '';
+      : view.slow ? '<p class="cen_line" role="status">This takes longer than usual. <button class="sketch-link" type="button" data-again>Try again</button></p>' : '';
     return `<h1>Sign in with email${view.long ? ' for ' + long_name : ''}</h1><p class="cen_sub">Get a six-digit code by email.</p>
       <form class="cen_form" data-send novalidate><label class="sketch-field">Email<input class="sketch-input" type="email" name="email" placeholder="name@example.com" value="${view.value || ''}" autocomplete="email"${view.error ? ' aria-invalid="true" aria-describedby="cen_error"' : ''}${view.busy ? ' readonly' : ''}></label>
       ${message}<button class="sketch-button" type="submit"${view.busy || view.empty ? ' disabled' : ''}>${view.busy ? '<span class="cen_wait sketch-spin" aria-hidden="true"></span>Sending code…' : 'Send code'}</button></form>
@@ -108,7 +96,7 @@
   function card_of(state) {
     if (state === 'centered-code') return ['code', code_html()];
     if (state === 'centered-success') return ['done', done_html];
-    const view = { 'centered-empty': { empty: true }, 'centered-error': { value: 'name@example', error: 'Enter an address like name@example.com. What you typed is kept.' }, 'centered-loading': { value: address, busy: true },
+    const view = { 'centered-empty': { empty: true }, 'centered-error': { value: 'name@example', error: 'Enter an address like name@example.com.' }, 'centered-loading': { value: address, busy: true },
       'centered-slow-network': { value: 'name@example.com', slow: true }, 'centered-long-text': { long: true, value: long_mail } }[state] || {};
     return ['form', form_html(view)];
   }
@@ -144,7 +132,7 @@
     state_sections.forEach(section => { section.classList.remove('cen_fresh'); if (section !== root) section.innerHTML = ''; });
     root.classList.toggle('cen_fresh', last_kind !== '' && kind !== last_kind);
     last_kind = kind;
-    root.innerHTML = page_html(card, kind === 'form' ? note : '');
+    root.innerHTML = page_html(card);
     initSketch();
     // After "Send code", the code form opens by itself. The state centered-loading that opens from its address stays.
     if (state === 'centered-loading' && from_send) { const mine = run; setTimeout(() => { if (mine === run) go('centered-code'); }, send_ms); }

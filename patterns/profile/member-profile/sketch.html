@@ -4,7 +4,7 @@
   Row opens: no rows. The tab "Projects" changes the content below the tabs in place.
   Related: profile/profile-card is the small card of a member that opens this page. settings/members-list is the list of the members for the person who manages the account. data/activity-timeline is the list of changes to one record.
   From the top, the page has a banner picture, a round picture of the member that lies over the lower edge of the banner, and the buttons "Share" and "Edit profile" at the right. Below them are the name, the handle and the role in one grey line, a short text, 3 facts with an icon each, 3 counts, and 2 tabs with a grey count each.
-  The tab "Activity" lists what the member did, in groups by week. Each row has an icon, one line with the name of the thing in bold, an optional grey line, and the time at the right. The tab "Projects" shows the projects as cards in 2 columns, each with a cover, a name, a badge and one grey line.
+  The tab "Activity" lists what the member did, in groups by week. Each row has an icon, one line with the verb and the name of the thing in bold, an optional grey line, and the time at the right. The tab "Projects" shows the projects as cards in 2 columns, each with a cover, a name and one grey line. Only a private project has a badge.
   Transition values, from transitions.json. Each value is estimated.
   - projects, the content below the tabs: animation mp_show, 200 ms, ease-out.
   - default, the content below the tabs after a press on "Activity": the same animation.
@@ -20,7 +20,6 @@
 <script>window.sketchGlyphs = {
   share: 'M18 8a2.500 2.500 0 1 0 0-5a2.500 2.500 0 0 0 0 5zM6 14.500a2.500 2.500 0 1 0 0-5a2.500 2.500 0 0 0 0 5zM18 21a2.500 2.500 0 1 0 0-5a2.500 2.500 0 0 0 0 5zM8.200 10.800l7.600-4.300M8.200 13.200l7.600 4.300',
   pin: 'M12 21s6-5.500 6-10a6 6 0 1 0-12 0c0 4.500 6 10 6 10zM12 9a2 2 0 1 0 0 4a2 2 0 0 0 0-4',
-  lock: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3',
   thumb: 'M7 11v9H4v-9zM7 11l4-7a2 2 0 0 1 2 2v4h6l-1 8H7',
   ship: 'M5 19c0-6 4-12 14-14c-2 10-8 14-14 14zM9 15l4-4M5 19l-1 1'
 };</script>
@@ -69,7 +68,6 @@
   /* A message in the place of the content of a tab. */
   [data-sketch] .mp_message { display: grid; gap: 8px; justify-items: start; padding: 20px 0; }
   [data-sketch] .mp_message p { margin: 0; font-size: 16.5px; }
-  [data-sketch] .mp_message .mp_title { display: flex; align-items: center; gap: 8px; }
   [data-sketch] .mp_slow { margin: 8px 0 0; font-size: 14px; }
   [data-sketch] .mp_loading { display: grid; gap: 10px; margin-top: 10px; }
   @media (prefers-reduced-motion: no-preference) {
@@ -132,23 +130,22 @@
   }
 
   function activity_html() {
-    const first_name = view.name.split(' ')[0];
-    if (view.loading || view.slow) return `<div aria-busy="true" role="status" aria-label="Loading activity"><p class="mp_week">This week</p><ul class="mp_feed">${[1, 2, 3].map(() => `<li><span></span><div class="mp_lines">${bar('70%')}${bar('45%')}</div><span></span></li>`).join('')}</ul>${view.slow ? '<p class="mp_slow">Still loading the activity. This takes longer than usual. <button class="sketch-link" type="button" data-go="default">Try again</button></p>' : ''}</div>`;
-    if (view.error) return '<div class="mp_message" role="alert"><p class="sketch-error">Error: The activity did not load.</p><p class="sketch-muted">The profile above is kept. Check the connection and try again.</p><button class="sketch-button secondary small" type="button" data-go="default">Try again</button></div>';
-    if (view.empty) return '<div class="mp_message"><p><b>No activity this week</b></p><p class="sketch-muted">What this member ships, comments on or approves shows here.</p></div>';
+    if (view.loading || view.slow) return `<div aria-busy="true" role="status" aria-label="Loading activity"><p class="mp_week">This week</p><ul class="mp_feed">${[1, 2, 3].map(() => `<li><span></span><div class="mp_lines">${bar('70%')}${bar('45%')}</div><span></span></li>`).join('')}</ul>${view.slow ? '<p class="mp_slow">Still loading the activity. <button class="sketch-link" type="button" data-go="default">Try again</button></p>' : ''}</div>`;
+    if (view.error) return '<div class="mp_message" role="alert"><p class="sketch-error">Error: The activity did not load.</p><button class="sketch-button secondary small" type="button" data-go="default">Try again</button></div>';
+    if (view.empty) return '<div class="mp_message"><p><b>No activity this week</b></p></div>';
     return `<p class="mp_week">This week</p><ul class="mp_feed">
-      <li><span class="mp_icon">${icon('ship')}</span><div><div class="mp_what">${first_name} shipped <b>Tokens v4</b></div><p class="mp_more">New color and spacing tokens for dark mode.</p></div><time>2h</time></li>
-      <li><span class="mp_icon">${icon('comment')}</span><div><div class="mp_what">${first_name} commented on <b>Checkout empty states</b></div><p class="mp_more">Lead with the action.</p></div><time>Yesterday</time></li>
-      <li><span class="mp_icon">${icon('thumb')}</span><div><div class="mp_what">${first_name} approved <b>Table density toggle</b></div></div><time>Tue</time></li></ul>`;
+      <li><span class="mp_icon">${icon('ship')}</span><div><div class="mp_what">Shipped <b>Tokens v4</b></div><p class="mp_more">New color and spacing tokens for dark mode.</p></div><time>2h</time></li>
+      <li><span class="mp_icon">${icon('comment')}</span><div><div class="mp_what">Commented on <b>Checkout empty states</b></div><p class="mp_more">Lead with the action.</p></div><time>Yesterday</time></li>
+      <li><span class="mp_icon">${icon('thumb')}</span><div><div class="mp_what">Approved <b>Table density toggle</b></div></div><time>Tue</time></li></ul>`;
   }
 
   function projects_html() {
     const first_name = view.name.split(' ')[0];
-    if (view.hidden) return `<div class="mp_message"><p class="mp_title">${icon('lock')}<b>Projects are private</b></p><p class="sketch-muted">${first_name} shares projects with team members only. Ask to join the team to see them.</p></div>`;
+    if (view.hidden) return `<div class="mp_message"><p><b>Projects are private</b></p><p class="sketch-muted">${first_name} shares projects with team members only. Ask to join the team to see them.</p></div>`;
     if (view.loading) return `<div class="mp_lines" aria-busy="true" role="status" aria-label="Loading projects">${bar('70%')}${bar('45%')}</div>`;
-    if (view.empty) return '<div class="mp_message"><p><b>No projects yet</b></p><p class="sketch-muted">Projects of this member show here.</p></div>';
+    if (view.empty) return '<div class="mp_message"><p><b>No projects yet</b></p></div>';
     const cards = [['Design system', 'Public', 'Tokens, components and guidance that every product team uses.'], ['Onboarding audit', 'Private', 'Research notes and flows for the new first run experience.'], ['Checkout study', 'Public', 'Notes on empty states and the order of the fields.'], ['Release notes', 'Public', 'How the team writes and ships what changed.']];
-    return `<div class="mp_projects">${cards.slice(0, view.projects).map(([name, badge, text]) => `<article class="mp_project"><div class="mp_cover" role="img" aria-label="Cover of ${name}">Cover</div><header><b>${name}</b><span class="sketch-badge soft">${badge}</span></header><p>${text}</p></article>`).join('')}</div>`;
+    return `<div class="mp_projects">${cards.slice(0, view.projects).map(([name, badge, text]) => `<article class="mp_project"><div class="mp_cover" role="img" aria-label="Cover of ${name}">Cover</div><header><b>${name}</b>${badge === 'Private' ? '<span class="sketch-badge soft">Private</span>' : ''}</header><p>${text}</p></article>`).join('')}</div>`;
   }
 
   function page_html() {
@@ -163,8 +160,8 @@
       ${who}
       <dl class="mp_counts">${view.counts.map(([value, label]) => `<div><dt>${label}</dt><dd>${loading ? '—' : value}</dd></div>`).join('')}</dl>
       <div class="sketch-tabs" role="tablist" aria-label="Profile">
-        <button type="button" role="tab" id="mp_tab_activity" aria-controls="mp_activity" aria-selected="${on_activity}">Activity${loading ? '' : ` <span class="sketch-counter">${view.activity}</span>`}</button>
-        <button type="button" role="tab" id="mp_tab_projects" aria-controls="mp_projects" aria-selected="${!on_activity}">Projects${view.hidden || loading ? '' : ` <span class="sketch-counter">${view.projects}</span>`}</button></div>
+        <button type="button" role="tab" id="mp_tab_activity" aria-controls="mp_activity" aria-selected="${on_activity}">Activity${loading || !view.activity ? '' : ` <span class="sketch-counter">${view.activity}</span>`}</button>
+        <button type="button" role="tab" id="mp_tab_projects" aria-controls="mp_projects" aria-selected="${!on_activity}">Projects${view.hidden || loading || !view.projects ? '' : ` <span class="sketch-counter">${view.projects}</span>`}</button></div>
       <div role="tabpanel" id="mp_activity" aria-labelledby="mp_tab_activity"${on_activity ? '' : ' hidden'}>${activity_html()}</div>
       <div role="tabpanel" id="mp_projects" aria-labelledby="mp_tab_projects"${on_activity ? ' hidden' : ''}>${projects_html()}</div></div></main>`;
   }

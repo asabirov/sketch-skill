@@ -3,8 +3,8 @@
   Best for: the first tasks of a new workspace, in one card inside the app. The card lists a few steps. One step is open, with a note and its main button. A tick moves a step to a folded list of completed steps, and a ring with a count shows the progress until the workspace is ready.
   Row opens: in place. A press on the name of a step opens its note and its main button in the row, and the step that was open closes.
   Related: onboarding/setup-steps-card lists steps that wait for a provider over days or weeks. onboarding/workspace-setup-steps does the setup steps before the app.
-  From the top, the card has a head with a progress ring, the title, the count "1 of 4 done" and the button "Hide". Below it are the steps that are not done, each with a check box and its name. The open step has a light ground, a grey note and one small filled button. The row "1 completed" is the last row, and it opens the list of the ticked steps.
-  The main button of a step waits with a spinner, and then the step gets its tick. A press on a check box gives the tick at once. A ticked step stays in its place for a moment, then it folds shut and the count of the completed row grows. The next step opens.
+  From the top, the card has a head with a progress ring, the title, the count "1 of 4 done" and the button "Hide". Below it are the steps that are not done, each with a check box and its name. The open step has a light ground, a grey note and one small filled button. The row "Completed" is the last row, and it opens the list of the ticked steps.
+  The main button of a step waits with a spinner, and then the step gets its tick. A press on a check box gives the tick at once. A ticked step stays in its place for a moment, then it folds shut and goes to the completed list. The next step opens.
   Transition values, from transitions.json. Each value is estimated.
   - default, the note of a step that opens: height and opacity, 300 ms, cubic-bezier(0.2, 0, 0, 1).
   - checked, the check box: animation fsc_pop, 300 ms, cubic-bezier(0.2, 0, 0, 1).
@@ -12,8 +12,7 @@
   - checked, the progress ring: stroke-dasharray, 400 ms, cubic-bezier(0.2, 0, 0, 1).
   - checked, the ticked row: height and opacity, 360 ms after 720 ms, cubic-bezier(0.2, 0, 0, 1). The note of the next step opens with the same values.
   - default, a row that leaves the completed list: height and opacity, 400 ms, cubic-bezier(0.2, 0, 0, 1).
-  The button "Reset" below the card puts each step back to its start, and a toast says so.
-  The main button waits 850 ms with a spinner before the tick. The count, the button "Hide" and the completed row change at once.
+  The main button waits 850 ms with a spinner before the tick. The count and the button "Hide" change at once.
   With reduced motion, each change shows at once, and the main button gives the tick with no wait.
   No value in this file is a design-system token.
 -->
@@ -22,7 +21,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>First steps checklist</title>
 <link rel="stylesheet" href="../../../assets/sketch.css">
-<script>window.sketchGlyphs = { reset: 'M5 12a7 7 0 1 0 2.500-5.400M5 4.500v4h4' };</script>
 <style>
   /* The page holds only the card. The card is 548 px wide at most. */
   [data-sketch] .fsc_page { container-type: inline-size; }
@@ -68,9 +66,6 @@
   [data-sketch] .fsc_bar { display: flex; align-items: center; min-height: 44px; }
   [data-sketch] .fsc_foot { display: flex; justify-content: flex-end; padding: 0 20px 20px; }
   [data-sketch] .fsc_foot .sketch-button { font-size: 17px; }
-  /* The button below the card puts the checklist back to its start. */
-  [data-sketch] .fsc_reset { display: flex; width: min(100%, 548px); box-sizing: border-box; margin-top: 12px; padding-left: 8px; }
-  [data-sketch] .fsc_reset .sketch-button { font-size: 17px; }
   @media (prefers-reduced-motion: no-preference) {
     [data-sketch] .fsc_arc { transition: stroke-dasharray 400ms cubic-bezier(.2, 0, 0, 1); }
     [data-sketch] .fsc_task.just input:checked { animation: fsc_pop 300ms cubic-bezier(.2, 0, 0, 1); }
@@ -126,7 +121,7 @@
         { id: 'two', name: 'Enable two-factor sign-in', note: 'Protect admin access.', action: 'Turn on', done: false },
       ] };
     if (state === 'empty') { next.tasks = []; next.open = null; }
-    if (state === 'error') next.error = 'The invites were not sent. Check the addresses and try again.';
+    if (state === 'error') next.error = 'The invites were not sent. Check the addresses.';
     if (state === 'loading') next.loading = true;
     if (state === 'slow-network') next.busy = true;
     if (state === 'folded') next.folded = true;
@@ -157,12 +152,12 @@
     const settled = done && !held && !leaving;
     const classes = ['fsc_task', open ? 'open' : '', done ? 'done' : '', view.just === task.id ? 'just' : '', view.fresh === task.id ? 'fresh' : '', leaving || back ? 'leave' : ''].filter(Boolean).join(' ');
     const waiting = view.waiting === task.id;
-    const mark = held || leaving ? '<i data-icon="check"></i>' : (waiting ? '<span class="fsc_wait sketch-spin" aria-hidden="true"></span>' : '<i data-icon="arrow-right"></i>');
+    const mark = held || leaving ? '<i data-icon="check"></i>' : (waiting ? '<span class="fsc_wait sketch-spin" aria-hidden="true"></span>' : '');
     const label = view.busy ? '<span class="fsc_wait sketch-spin" aria-hidden="true"></span>Sending…' : (view.error ? 'Try again' : task.action) + mark;
     const name = settled ? `<span class="fsc_name">${task.name}</span>` : `<button class="fsc_name" type="button" aria-expanded="${open}" data-open="${task.id}" data-key="open-${task.id}">${task.name}</button>`;
     const note = !open ? '' : `<div class="fsc_note"><p>${task.note}</p>${view.error ? `<p class="sketch-error" role="alert">Error: ${view.error}</p>` : ''}
       <button class="sketch-button small${waiting ? ' wait' : ''}" type="button" data-action="${task.id}" data-key="action-${task.id}"${view.busy ? ' disabled' : ''}${waiting ? ' aria-busy="true"' : ''}>${label}</button>
-      ${view.busy ? '<p role="status">Still working. Your progress is kept. You can keep using the page.</p>' : ''}</div>`;
+      ${view.busy ? '<p role="status">Still working. You can keep using the page.</p>' : ''}</div>`;
     return `<div class="${classes}"${leaving ? ' data-leave="fold"' : back ? ' data-leave="back"' : ''}>
       <span class="fsc_box"><input type="checkbox" aria-label="${done ? 'Mark not done' : 'Mark done'}: ${task.name}"${done && !back ? ' checked' : ''} data-check="${task.id}" data-key="check-${task.id}"></span>
       ${name}${note}</div>`;
@@ -172,17 +167,15 @@
     const total = view.tasks.length, done = view.tasks.filter(task => task.done).length;
     const in_list = task => !task.done || view.held[task.id] || view.leave[task.id];
     const todo = view.tasks.filter(task => in_list(task) && !view.back[task.id]), finished = view.tasks.filter(task => !in_list(task) || view.back[task.id]);
-    const finished_count = finished.length - Object.keys(view.back).length;
     let body = '';
     if (view.loading) body = `<div class="fsc_list" aria-busy="true" aria-label="Loading tasks">${[60, 45, 55].map(width => `<div class="fsc_task"><span class="fsc_box"><span class="fsc_blank"></span></span><span class="fsc_bar"><span class="sketch-skeleton" style="width:${width}%"></span></span></div>`).join('')}</div>`;
     else if (!total) body = '<div class="fsc_empty"><b>No setup tasks yet</b><p class="sketch-muted">An admin adds the first tasks. Check back later.</p></div>';
     else if (!view.folded) body = `<div class="fsc_list">${todo.map(task => task_html(task)).join('')}
-      ${finished.length ? `<button class="fsc_done_row" type="button" aria-expanded="${view.list_open}" data-done-row data-key="done-row"><span>${finished_count} completed</span><i data-icon="chevron-${view.list_open ? 'up' : 'down'}"></i></button>${view.list_open ? finished.map(task => task_html(task, true)).join('') : ''}` : ''}</div>
+      ${finished.length ? `<button class="fsc_done_row" type="button" aria-expanded="${view.list_open}" data-done-row data-key="done-row"><span>Completed</span><i data-icon="chevron-${view.list_open ? 'up' : 'down'}"></i></button>${view.list_open ? finished.map(task => task_html(task, true)).join('') : ''}` : ''}</div>
       ${done === total ? '<div class="fsc_foot"><button class="sketch-button" type="button" data-sketch-toast="Closes the checklist (sample)">Close checklist</button></div>' : ''}`;
-    const title = view.loading ? '<span class="sketch-skeleton wide" style="width:70%;margin-bottom:10px"></span><span class="sketch-skeleton wide" style="width:35%"></span>' : `<h1>${view.title}</h1><p>${total ? `${done} of ${total} done` : 'No tasks'}</p>`;
+    const title = view.loading ? '<span class="sketch-skeleton wide" style="width:70%;margin-bottom:10px"></span><span class="sketch-skeleton wide" style="width:35%"></span>' : `<h1>${view.title}</h1>${total ? `<p>${done} of ${total} done</p>` : ''}`;
     return `<section class="fsc_card${view.folded ? ' fsc_folded' : ''} sketch-panel sketch-frame" aria-label="Setup checklist"><div class="fsc_head">${ring_html(view.loading ? 0 : done, view.loading ? 1 : total)}<div class="fsc_title">${title}</div>
-      <button class="fsc_fold" type="button" data-fold data-key="fold" aria-expanded="${!view.folded}">${view.folded ? 'Show' : 'Hide'}<i data-icon="chevron-${view.folded ? 'down' : 'up'}"></i></button></div>${body}</section>
-      <div class="fsc_reset"><button class="sketch-button quiet small" type="button" data-reset data-key="reset"><i data-glyph="reset"></i>Reset</button></div>`;
+      <button class="fsc_fold" type="button" data-fold data-key="fold" aria-expanded="${!view.folded}">${view.folded ? 'Show' : 'Hide'}<i data-icon="chevron-${view.folded ? 'down' : 'up'}"></i></button></div>${body}</section>`;
   }
 
   // Draw the card again after each change. The focus stays on the control that had it.
@@ -246,11 +239,6 @@
       later(wait_ms, () => { view.waiting = null; tick(task); });
     } else if (event.target.closest('[data-done-row]')) { view.list_open = !view.list_open; draw(); }
     else if (event.target.closest('[data-fold]')) { view.folded = !view.folded; draw(); }
-    else if (event.target.closest('[data-reset]')) {
-      // "Reset" puts each step back to its start and says so.
-      if (root.dataset.state === 'default') { run += 1; view = view_of('default'); draw(); } else location.hash = 'default';
-      sketchToast('Checklist reset');
-    }
   });
   document.addEventListener('change', event => {
     const box = event.target.closest('[data-check]');
