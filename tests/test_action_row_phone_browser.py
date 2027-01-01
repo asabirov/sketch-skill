@@ -144,7 +144,8 @@ class ActionRowPhoneBrowserTest(unittest.TestCase):
         expect(started.get_by_role("heading", name="Request money")).to_be_visible()
         expect(started.get_by_label("From", exact=True)).to_be_visible()
         expect(started.get_by_label("Amount")).to_be_visible()
-        expect(started.get_by_role("button", name="Send", exact=True)).to_be_visible()
+        expect(started.get_by_role("button", name="Send request", exact=True)).to_be_visible()
+        expect(started.get_by_role("button", name="Send", exact=True)).to_have_count(0)
         started.get_by_role("button", name="Back").click()
         expect(section).to_be_visible()
         expect(section.get_by_role("button", name="Request")).to_be_focused()
@@ -181,6 +182,29 @@ class ActionRowPhoneBrowserTest(unittest.TestCase):
         expect(section.get_by_role("heading", name="Transfer")).to_be_visible()
         expect(section.get_by_label("To", exact=True)).to_be_visible()
         expect(section.get_by_role("button", name="Review", exact=True)).to_be_visible()
+
+    def test_cancel_gives_the_focus_back_to_the_action_that_opened_the_form(self):
+        page, section = self.open("actions", 1280, 800)
+        section.get_by_role("button", name="Deposit").click()
+        expect(section.get_by_role("button", name="Review", exact=True)).to_be_visible()
+        section.get_by_role("button", name="Cancel").click()
+        expect(section.get_by_role("button", name="Deposit")).to_be_focused()
+        page, section = self.open("action-started", 1280, 800)
+        section.get_by_role("button", name="Cancel").click()
+        expect(section.get_by_role("button", name="Transfer")).to_be_focused()
+
+    def test_cancel_gives_the_focus_to_more_when_the_action_sits_in_more(self):
+        page, section = self.open("narrow", 1280, 800)
+        section.get_by_role("button", name="More").click()
+        section.get_by_role("menuitem", name="Transfer").click()
+        expect(section.get_by_role("button", name="Review", exact=True)).to_be_visible()
+        section.get_by_role("button", name="Cancel").click()
+        expect(section.get_by_role("button", name="More")).to_be_focused()
+
+    def test_the_desktop_request_form_has_a_button_that_names_its_result(self):
+        _, section = self.open("actions", 1280, 800)
+        section.get_by_role("button", name="Request").click()
+        expect(section.get_by_role("button", name="Send request", exact=True)).to_be_visible()
 
 
 if __name__ == "__main__":
