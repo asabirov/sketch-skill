@@ -101,6 +101,7 @@ class RowSwipeActionsBrowserTest(unittest.TestCase):
             window.__phase = 'wait';
             const loop = () => {
                 if (!window.__sampling) return;
+                if (row.closest('section').hidden || !row.getClientRects().length) { requestAnimationFrame(loop); return; }
                 const acts = row.querySelector(side === 'start' ? '.acts-start' : '.acts-end');
                 const face = row.querySelector('.row-face');
                 const rowBox = row.getBoundingClientRect();
@@ -110,14 +111,12 @@ class RowSwipeActionsBrowserTest(unittest.TestCase):
                 window.__frames.push({
                     phase: window.__phase,
                     full: row.classList.contains('full'),
+                    active: row.classList.contains('leaving') || row.classList.contains('returning'),
                     x: parseFloat(row.style.getPropertyValue('--x')) || 0,
-                    acts: { left: actsBox.left - rowBox.left, right: actsBox.right - rowBox.left, width: actsBox.width },
+                    acts: { left: actsBox.left - rowBox.left, right: actsBox.right - rowBox.left },
                     face: { left: faceBox.left - rowBox.left, right: faceBox.right - rowBox.left },
                     widths: buttons.map(button => button.getBoundingClientRect().width),
-                    bodies: buttons.map(button => {
-                        const body = button.querySelector('.act-body').getBoundingClientRect();
-                        return { left: body.left - rowBox.left, right: body.right - rowBox.left, width: body.width };
-                    }),
+                    bodies: buttons.map(button => button.querySelector('.act-body').getBoundingClientRect().left - rowBox.left),
                 });
                 requestAnimationFrame(loop);
             };
@@ -128,18 +127,31 @@ class RowSwipeActionsBrowserTest(unittest.TestCase):
         page.wait_for_function("() => document.getAnimations().every(animation => animation.playState !== 'running')")
         self.next_frame(page)
 
+    def assert_smooth_values(self, values, label, min_total):
+        total = max(values) - min(values)
+        if total < min_total:
+            return
+        steps = [abs(values[position + 1] - values[position]) for position in range(len(values) - 1)]
+        self.assertLess(max(steps), total * 0.85, f"{label} jumped {max(steps):.1f} px of {total:.1f} px")
+        middle = {round(value, 1) for value in values if min(values) + 1 < value < max(values) - 1}
+        self.assertGreaterEqual(len(middle), 2, f"{label} had no intermediate frame: {values}")
+
     def assert_smooth_widths(self, frames, label):
         self.assertGreaterEqual(len(frames), 4, label)
-        count = len(frames[0]["widths"])
-        for index in range(count):
-            widths = [frame["widths"][index] for frame in frames]
-            total = max(widths) - min(widths)
-            if total < 15:
+        for index in range(len(frames[0]["widths"])):
+            values = [frame["widths"][index] for frame in frames]
+            self.assert_smooth_values(values, f"{label}: action {index}", 15)
+
+    def assert_smooth_bodies(self, frames, label, row_width):
+        self.assertGreaterEqual(len(frames), 4, label)
+        for index in range(len(frames[0]["bodies"])):
+            values = [frame["bodies"][index] for frame in frames]
+            steps = [abs(values[position + 1] - values[position]) for position in range(len(values) - 1)]
+            self.assertLess(max(steps), row_width * 0.12, f"{label}: action {index} label jumped {max(steps):.1f} px")
+            if max(values) - min(values) < 2:
                 continue
-            steps = [abs(widths[position + 1] - widths[position]) for position in range(len(widths) - 1)]
-            self.assertLess(max(steps), total * 0.85, f"{label}: action {index} jumped {max(steps):.1f} px of {total:.1f} px")
-            middle = {round(width, 1) for width in widths if min(widths) + 2 < width < max(widths) - 2}
-            self.assertGreaterEqual(len(middle), 2, f"{label}: action {index} had no intermediate frame: {widths}")
+            middle = {round(value, 1) for value in values if min(values) + 1 < value < max(values) - 1}
+            self.assertGreaterEqual(len(middle), 2, f"{label}: action {index} label had no intermediate frame: {values}")
 
     def assert_no_gap(self, frames, side, label):
         for frame in frames:
@@ -288,6 +300,7 @@ class RowSwipeActionsBrowserTest(unittest.TestCase):
                 drag_frames = [frame for frame in frames if frame["phase"] == "drag"]
                 self.assertTrue(any(frame["full"] for frame in drag_frames))
                 self.assert_smooth_widths(drag_frames, f"{label} forward")
+                self.assert_smooth_bodies(drag_frames, f"{label} forward", width)
                 self.assert_no_gap(drag_frames, side, f"{label} forward")
                 bodies = page.evaluate("""([state, index, side]) => {
                     const row = document.querySelector(`section[data-state="${state}"]`).querySelectorAll('.swipe-row')[index];
@@ -322,36 +335,95 @@ class RowSwipeActionsBrowserTest(unittest.TestCase):
                 back_frames = [frame for frame in frames if frame["phase"] == "back"]
                 self.assertFalse(back_frames[-1]["full"])
                 self.assert_smooth_widths(back_frames, f"{label} reverse")
+                self.assert_smooth_bodies(back_frames, f"{label} reverse", width)
                 self.assert_no_gap(back_frames, side, f"{label} reverse")
                 self.check(page)
 
+    def actions_geometry(self, row, side):
+        return row.evaluate("""(row, side) => {
+            const acts = row.querySelector(side === 'start' ? '.acts-start' : '.acts-end');
+            const rowBox = row.getBoundingClientRect();
+            const actsBox = acts.getBoundingClientRect();
+            const buttons = [...acts.querySelectorAll('.act')];
+            return {
+                x: parseFloat(row.style.getPropertyValue('--x')) || 0,
+                full: row.classList.contains('full'),
+                acts: actsBox.width,
+                first: buttons.findIndex(button => button.classList.contains('first')),
+                widths: buttons.map(button => button.getBoundingClientRect().width),
+                bodies: buttons.map(button => {
+                    const body = button.querySelector('.act-body').getBoundingClientRect();
+                    return { left: body.left - rowBox.left, width: body.width };
+                }),
+            };
+        }""", side)
+
     def test_release_past_60_percent_continues_the_leave_motion(self):
-        page = self.open("revealed-end")
-        section = page.locator('section[data-state="revealed-end"]')
-        row = section.locator(".swipe-row").nth(1)
-        width = row.bounding_box()["width"]
-        x, y = self.start_point(row)
-        page.mouse.move(x, y)
-        page.mouse.down()
-        page.mouse.move(x - (width * 0.7 - 88), y, steps=4)
-        release_x = row.evaluate("el => parseFloat(el.style.getPropertyValue('--x'))")
-        self.assertLessEqual(release_x, -width * 0.6)
-        page.mouse.up()
-        page.wait_for_function("() => location.hash === '#deleted'")
-        deleted = page.locator('section[data-state="deleted"]')
-        expect(deleted).to_be_visible()
-        leaving = deleted.locator(".swipe-row").nth(1)
-        facts = leaving.evaluate("""el => ({
-            x: parseFloat(el.style.getPropertyValue('--x')),
-            to: parseFloat(el.style.getPropertyValue('--to')),
-            animation: getComputedStyle(el.querySelector('.row-face')).animationName,
-            leaving: el.classList.contains('leaving'),
-        })""")
-        self.assertAlmostEqual(facts["x"], release_x, delta=1)
-        self.assertAlmostEqual(facts["to"], -width, delta=1)
-        self.assertIn("row-out", facts["animation"])
-        self.assertTrue(facts["leaving"])
-        self.check(page)
+        cases = (
+            ("task start", "revealed", 1, "start", 1, 152, "#rest", "rest", "returning", "row-return"),
+            ("task end", "revealed-end", 1, "end", -1, -88, "#deleted", "deleted", "leaving", "row-out"),
+            ("inbox", "touch-revealed", 0, "end", -1, -152, "#touch", "touch", "leaving", "row-out"),
+        )
+        for label, state, index, side, direction, base, hash_id, dest_state, motion_class, animation_name in cases:
+            with self.subTest(case=label):
+                page = self.open(state)
+                section = page.locator(f'section[data-state="{state}"]')
+                row = section.locator(".swipe-row").nth(index)
+                width = row.bounding_box()["width"]
+                target_x = direction * (width * 0.7)
+                start_x, start_y = self.start_point(row)
+                self.start_sampling(page, dest_state, index, side)
+                page.evaluate("() => { window.__phase = 'leave'; }")
+                page.mouse.move(start_x, start_y)
+                page.mouse.down()
+                steps = 6
+                for step in range(1, steps + 1):
+                    page.mouse.move(start_x + (target_x - base) * step / steps, start_y)
+                    self.next_frame(page)
+                self.next_frame(page)
+                source = self.actions_geometry(row, side)
+                self.assertTrue(source["full"])
+                if len(source["widths"]) > 1:
+                    first_width = source["widths"][source["first"]]
+                    self.assertGreater(first_width, source["acts"] * 0.55)
+                    self.assertLess(first_width, source["acts"] - 5)
+                else:
+                    body = source["bodies"][source["first"]]
+                    self.assertLess(body["left"] + body["width"], width - 25)
+                page.mouse.up()
+                page.wait_for_function("""([hash_id, dest_state, index, motion_class]) => {
+                    const row = document.querySelector(`section[data-state="${dest_state}"]`).querySelectorAll('.swipe-row')[index];
+                    return location.hash === hash_id && row && row.classList.contains(motion_class);
+                }""", arg=[hash_id, dest_state, index, motion_class])
+                leaving = page.locator(f'section[data-state="{dest_state}"] .swipe-row').nth(index)
+                facts = leaving.evaluate("""el => ({
+                    x: parseFloat(el.style.getPropertyValue('--x')) || 0,
+                    from: parseFloat(el.style.getPropertyValue('--from')) || 0,
+                    to: parseFloat(el.style.getPropertyValue('--to')) || 0,
+                    animation: getComputedStyle(el.querySelector('.row-face')).animationName,
+                    motion: el.classList.contains('returning') ? 'returning' : el.classList.contains('leaving') ? 'leaving' : '',
+                    full: el.classList.contains('full'),
+                })""")
+                self.assertEqual(facts["motion"], motion_class)
+                self.assertIn(animation_name, facts["animation"])
+                if motion_class == "leaving":
+                    self.assertAlmostEqual(facts["x"], source["x"], delta=2)
+                    self.assertAlmostEqual(facts["to"], -width, delta=1)
+                    self.assertTrue(facts["full"])
+                else:
+                    self.assertAlmostEqual(facts["from"], source["x"], delta=2)
+                    self.assertAlmostEqual(facts["x"], 0, delta=1)
+                self.wait_for_transitions(page)
+                frames = page.evaluate("() => { window.__sampling = false; return window.__frames; }")
+                leave_frames = [frame for frame in frames if frame["phase"] == "leave" and frame["active"]]
+                self.assertGreaterEqual(len(leave_frames), 4, label)
+                for position, width_at_source in enumerate(source["widths"]):
+                    self.assertAlmostEqual(leave_frames[0]["widths"][position], width_at_source, delta=12, msg=f"{label}: action {position} width jumped at release")
+                for position, body_at_source in enumerate(source["bodies"]):
+                    self.assertAlmostEqual(leave_frames[0]["bodies"][position], body_at_source["left"], delta=12, msg=f"{label}: action {position} label jumped at release")
+                self.assert_smooth_widths(leave_frames, f"{label} release")
+                self.assert_smooth_bodies(leave_frames, f"{label} release", width)
+                self.check(page)
 
     def test_reduced_motion_has_no_action_animation(self):
         page = self.open("revealed", reduced_motion="reduce")

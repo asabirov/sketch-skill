@@ -74,7 +74,7 @@ No value in this file is a design-system value.
   [data-sketch] .swipe-row.full .act:not(.first) { flex-grow: 0; opacity: 0; visibility: hidden; transition: flex-grow var(--fill-time) var(--fill-ease), opacity var(--fill-time) var(--fill-ease), visibility 0s linear var(--fill-time); }
   [data-sketch] .swipe-row.full .acts-start .act.first .act-body { left: 24px; transform: translate(0, -50%); }
   [data-sketch] .swipe-row.full .acts-end .act.first .act-body { left: calc(100% - 24px); transform: translate(-100%, -50%); }
-  [data-sketch] .swipe-row.leaving .acts { width: 100%; }
+  [data-sketch] .swipe-row.leaving .acts { width: 100%; transition: width 200ms ease-in; }
 
   /* The menu of Later opens next to its action, and the message of Delete sits at the foot. */
   [data-sketch] .later-menu { position: fixed; z-index: 40; display: grid; width: min(240px, calc(100vw - 32px)); padding: 8px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); background: var(--sketch-page); transform-origin: var(--origin, 0 0); }
@@ -133,7 +133,7 @@ No value in this file is a design-system value.
 
   @media (prefers-reduced-motion: reduce) {
     [data-sketch] :is(.swipe-row, .row-face, .later-menu, .undo-toast) { animation: none !important; }
-    [data-sketch] :is(.act, .act-body) { transition: none !important; }
+    [data-sketch] :is(.act, .act-body, .acts) { transition: none !important; }
   }
 </style>
 <body data-sketch>
@@ -261,8 +261,65 @@ No value in this file is a design-system value.
     li.style.setProperty('--span', `${Math.min(Math.abs(x), li.clientWidth || Math.abs(x))}px`);
     if (x) li.dataset.side = x > 0 ? 'start' : 'end'; else delete li.dataset.side;
   };
+  const snapshot = li => {
+    if (!li || !li.classList.contains('full') || !li.dataset.side) return null;
+    const side = li.dataset.side;
+    const acts = li.querySelector(side === 'start' ? '.acts-start' : '.acts-end');
+    return {
+      side,
+      actsWidth: acts.getBoundingClientRect().width,
+      acts: [...acts.querySelectorAll('.act')].map(act => {
+        const body = act.querySelector('.act-body');
+        const actStyle = getComputedStyle(act);
+        const bodyStyle = getComputedStyle(body);
+        return {
+          flexGrow: actStyle.flexGrow,
+          opacity: actStyle.opacity,
+          visibility: actStyle.visibility,
+          left: bodyStyle.left,
+          transform: bodyStyle.transform,
+        };
+      }),
+    };
+  };
+  const carry = (li, geometry) => {
+    if (!geometry) { li.getBoundingClientRect(); return () => {}; }
+    const acts = li.querySelector(geometry.side === 'start' ? '.acts-start' : '.acts-end');
+    const buttons = [...acts.querySelectorAll('.act')];
+    acts.style.transition = 'none';
+    acts.style.width = `${geometry.actsWidth}px`;
+    buttons.forEach((button, index) => {
+      const saved = geometry.acts[index];
+      if (!saved) return;
+      const body = button.querySelector('.act-body');
+      button.style.transition = 'none';
+      body.style.transition = 'none';
+      button.style.flexGrow = saved.flexGrow;
+      button.style.opacity = saved.opacity;
+      button.style.visibility = saved.visibility;
+      body.style.left = saved.left;
+      body.style.transform = saved.transform;
+    });
+    li.getBoundingClientRect();
+    return () => {
+      acts.style.removeProperty('transition');
+      acts.style.removeProperty('width');
+      buttons.forEach(button => {
+        const body = button.querySelector('.act-body');
+        button.style.removeProperty('transition');
+        button.style.removeProperty('flex-grow');
+        button.style.removeProperty('opacity');
+        button.style.removeProperty('visibility');
+        body.style.removeProperty('transition');
+        body.style.removeProperty('left');
+        body.style.removeProperty('transform');
+      });
+    };
+  };
   const go = (id, kind, from) => {
-    enter = { kind, from };
+    const li = rows_of(current())[target];
+    const geometry = kind === 'leaving' || kind === 'returning' ? snapshot(li) : null;
+    enter = { kind, from, geometry };
     if (current().dataset.state === id) sync(true);
     else location.hash = id;
   };
@@ -409,7 +466,10 @@ No value in this file is a design-system value.
       if (move.kind === 'returning') place(li, move.from);
       li.style.setProperty('--from', `${move.from}px`);
       if (move.kind === 'returning') li.style.setProperty('--x', '0px');
+      const restore = carry(li, move.geometry);
       li.classList.add(move.kind);
+      if (move.geometry) li.classList.add('full');
+      restore();
     }
     if (move.kind === 'menu') state.querySelector('.later-menu').classList.add('opening');
     if (move.kind === 'leaving') {
@@ -417,8 +477,10 @@ No value in this file is a design-system value.
       li.style.setProperty('--h', `${li.offsetHeight}px`);
       place(li, move.from);
       li.style.setProperty('--to', `${-li.clientWidth}px`);
+      const restore = carry(li, move.geometry);
       li.classList.add('full', 'leaving');
       state.querySelector('.undo-toast').classList.add('coming');
+      restore();
     }
     if (move.kind === 'back') {
       li.style.setProperty('--h', `${li.offsetHeight}px`);
@@ -478,9 +540,64 @@ No value in this file is a design-system value.
     if (x) li.dataset.side = 'end'; else delete li.dataset.side;
   };
   const x_of = li => parseFloat(li.style.getPropertyValue('--x')) || 0;
+  const snapshot = li => {
+    if (!li || !li.classList.contains('full') || !li.dataset.side) return null;
+    const acts = li.querySelector('.acts-end');
+    return {
+      side: 'end',
+      actsWidth: acts.getBoundingClientRect().width,
+      acts: [...acts.querySelectorAll('.act')].map(act => {
+        const body = act.querySelector('.act-body');
+        const actStyle = getComputedStyle(act);
+        const bodyStyle = getComputedStyle(body);
+        return {
+          flexGrow: actStyle.flexGrow,
+          opacity: actStyle.opacity,
+          visibility: actStyle.visibility,
+          left: bodyStyle.left,
+          transform: bodyStyle.transform,
+        };
+      }),
+    };
+  };
+  const carry = (li, geometry) => {
+    if (!geometry) { li.getBoundingClientRect(); return () => {}; }
+    const acts = li.querySelector('.acts-end');
+    const buttons = [...acts.querySelectorAll('.act')];
+    acts.style.transition = 'none';
+    acts.style.width = `${geometry.actsWidth}px`;
+    buttons.forEach((button, index) => {
+      const saved = geometry.acts[index];
+      if (!saved) return;
+      const body = button.querySelector('.act-body');
+      button.style.transition = 'none';
+      body.style.transition = 'none';
+      button.style.flexGrow = saved.flexGrow;
+      button.style.opacity = saved.opacity;
+      button.style.visibility = saved.visibility;
+      body.style.left = saved.left;
+      body.style.transform = saved.transform;
+    });
+    li.getBoundingClientRect();
+    return () => {
+      acts.style.removeProperty('transition');
+      acts.style.removeProperty('width');
+      buttons.forEach(button => {
+        const body = button.querySelector('.act-body');
+        button.style.removeProperty('transition');
+        button.style.removeProperty('flex-grow');
+        button.style.removeProperty('opacity');
+        button.style.removeProperty('visibility');
+        body.style.removeProperty('transition');
+        body.style.removeProperty('left');
+        body.style.removeProperty('transform');
+      });
+    };
+  };
   // A result shows in the state of the device. The narrow column keeps its own state.
   const settle = (move, id) => {
     const here = current().dataset.state;
+    if (move && move.kind === 'leaving') move.geometry = snapshot(rows_of(current())[move.index]);
     const next = here === 'narrow-screen' ? here : id || (form === 'pointer' ? 'pointer' : open === null ? 'touch' : 'touch-revealed');
     enter = move;
     if (next === here) sync(true);
@@ -559,7 +676,9 @@ No value in this file is a design-system value.
       li.style.setProperty('--h', `${li.offsetHeight}px`);
       place(li, move.from || open_x);
       li.style.setProperty('--to', `${-li.clientWidth}px`);
+      const restore = carry(li, move.geometry);
       li.classList.add('full', 'leaving');
+      restore();
     }
     if (move.kind === 'back') {
       li.style.setProperty('--h', `${li.offsetHeight}px`);

@@ -45,7 +45,7 @@ class RowSwipeActionsTests(unittest.TestCase):
         self.assertIn("160 ms", self.record)
         self.assertIn(FILL_EASE, self.record)
         for prop, element in (
-            ("flex-grow", "the first action"),
+            ("flex-grow", "the other actions"),
             ("opacity", "the other actions"),
             ("left", "the icon and the word of the first action"),
             ("transform", "the icon and the word of the first action"),
