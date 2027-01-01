@@ -127,6 +127,65 @@ class ActionRowPhoneBrowserTest(unittest.TestCase):
         self.assertAlmostEqual(foot["y"] + foot["height"], 844, delta=1)
         self.assertGreater(button["y"], 844 - 50)
 
+    def test_the_message_of_a_main_button_does_not_cover_the_button(self):
+        for job, name in (("Add money", "Review"), ("Send", "Review"), ("Request", "Send request"), ("Spend limits", "Save")):
+            for zoom in (1, 0.5, 2):
+                with self.subTest(job=job, zoom=zoom):
+                    page, section = self.open("phone-actions", 390, 844)
+                    page.evaluate("zoom => { document.documentElement.style.zoom = zoom; }", zoom)
+                    if job == "Spend limits":
+                        section.get_by_role("button", name="More").click()
+                        section = page.locator('section[data-state="phone-more-open"]')
+                    section.get_by_role("button", name=job).click()
+                    button = page.locator("[data-cta]:visible")
+                    expect(button).to_have_text(name)
+                    button.click()
+                    message = page.locator(".sketch-toast")
+                    expect(message).to_be_visible()
+                    expect(message).to_contain_text("Nothing is sent")
+                    message_box, button_box = message.bounding_box(), button.bounding_box()
+                    self.assertGreaterEqual(message_box["y"], 0)
+                    self.assertLessEqual(message_box["y"] + message_box["height"], button_box["y"])
+
+    def test_browser_back_gives_the_focus_to_the_control_that_opened_the_screen(self):
+        page, section = self.open("phone-actions")
+        section.get_by_role("button", name="Request").click()
+        started = page.locator('section[data-state="phone-action-started"]')
+        expect(started.get_by_role("button", name="Back")).to_be_focused()
+        page.go_back()
+        expect(section.get_by_role("button", name="Request")).to_be_focused()
+
+    def test_browser_back_goes_through_the_sheet_to_more(self):
+        page, section = self.open("phone-actions")
+        section.get_by_role("button", name="More").click()
+        sheet = page.locator('section[data-state="phone-more-open"]')
+        sheet.get_by_role("button", name="Statements").click()
+        started = page.locator('section[data-state="phone-page-started"]')
+        expect(started.get_by_role("button", name="Back")).to_be_focused()
+        page.go_back()
+        expect(sheet.get_by_role("button", name="Statements")).to_be_focused()
+        page.go_back()
+        expect(section.get_by_role("button", name="More")).to_be_focused()
+
+    def test_browser_back_after_the_back_button_gives_the_focus_to_the_screen(self):
+        page, section = self.open("phone-actions")
+        section.get_by_role("button", name="Request").click()
+        started = page.locator('section[data-state="phone-action-started"]')
+        started.get_by_role("button", name="Back").click()
+        expect(section.get_by_role("button", name="Request")).to_be_focused()
+        page.go_back()
+        expect(started.get_by_role("button", name="Back")).to_be_focused()
+
+    def test_browser_back_after_a_tap_beside_the_sheet_gives_the_focus_to_close(self):
+        page, section = self.open("phone-actions")
+        section.get_by_role("button", name="More").click()
+        sheet = page.locator('section[data-state="phone-more-open"]')
+        expect(sheet.get_by_role("button", name="Close")).to_be_focused()
+        sheet.locator(".qa_scrim").click(position={"x": 20, "y": 20})
+        expect(section.get_by_role("button", name="More")).to_be_focused()
+        page.go_back()
+        expect(sheet.get_by_role("button", name="Close")).to_be_focused()
+
     def test_more_opens_a_sheet_and_escape_closes_it(self):
         page, section = self.open("phone-actions")
         section.get_by_role("button", name="More").click()

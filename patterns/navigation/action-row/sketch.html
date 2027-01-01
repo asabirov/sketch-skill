@@ -200,7 +200,7 @@
   </div>
 </template>
 <script>
-  window.sketchGlyphs = { 'arrow-up-right': 'M7 17L17 7M9 7h8v8', 'arrow-down-left': 'M17 7L7 17M7 9v8h8', 'doc': 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7', 'card': 'M3 6h18v12H3zM3 10h18', 'list': 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01' };
+  window.sketchGlyphs = { 'doc': 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7', 'card': 'M3 6h18v12H3zM3 10h18' };
 </script>
 <script>
 (() => {
@@ -233,7 +233,9 @@
   };
   const render = () => document.querySelectorAll('[data-screen="started"]').forEach(draw);
   let arrival = null, returnJob = '';
-  const go = (state, motion) => { arrival = motion; location.hash = state; };
+  const openers = {};
+  const go = (state, motion, control) => { arrival = motion; openers[state] = control; location.hash = state; };
+  const focusIsLost = () => document.activeElement === document.body || !document.activeElement?.checkVisibility();
   document.addEventListener('click', event => {
     const control = event.target.closest('[data-job], [data-go]');
     if (!control || control.matches(':disabled')) return;
@@ -244,13 +246,13 @@
       jobs[state] = job;
       returnJob = control.closest('.qa_sheet') ? '' : job;
       render();
-      go(state, 'move-in');
+      go(state, 'move-in', control);
       return;
     }
     if (control.closest('.qa_sheet, .qa_scrim')) returnJob = '';
-    go(control.dataset.go, control.dataset.motion || null);
+    go(control.dataset.go, control.dataset.motion || null, control);
   }, true);
-  addEventListener('hashchange', () => requestAnimationFrame(() => {
+  addEventListener('hashchange', event => requestAnimationFrame(() => {
     const block = visible();
     if (!block) return;
     if (arrival === 'move-in') sketch.motion(block.querySelector('.qa_phone'), 'move-in');
@@ -262,6 +264,12 @@
       const wanted = back ? [...block.querySelectorAll(`${returnJob ? `[data-job="${returnJob}"], ` : ''}[data-go="phone-more-open"]`)] : [...block.querySelectorAll('[data-focus]')];
       const target = wanted.find(node => node.checkVisibility());
       if (target) target.focus({preventScroll: true});
+    } else {
+      const opener = openers[new URL(event.oldURL).hash.slice(1)];
+      if (opener && block.contains(opener) && focusIsLost()) {
+        const target = opener.matches('button') ? opener : block.querySelector('.qa_sheet [data-focus]');
+        target.focus({preventScroll: true});
+      }
     }
     arrival = null;
   }));
