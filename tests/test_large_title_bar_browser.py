@@ -80,7 +80,7 @@ class LargeTitleBarHeaderTest(unittest.TestCase):
                     more = page.get_by_role("button", name="More").bounding_box()
                     icon = page.locator(".small-title > svg").bounding_box()
                     title = section.locator(".large-title").bounding_box()
-                    self.assertEqual(section.locator(".page-icon").count(), 0)
+                    self.assertEqual(section.locator(".title-block svg").count(), 0)
                     self.assertGreaterEqual(icon["x"], back["x"] + back["width"])
                     self.assertLessEqual(icon["x"] + icon["width"], more["x"])
                     self.assertGreaterEqual(icon["height"], 24)
@@ -99,9 +99,15 @@ class LargeTitleBarHeaderTest(unittest.TestCase):
         for state in ("large", "collapsed", "long-title"):
             for width in WIDTHS:
                 with self.subTest(state=state, width=width):
-                    _, section = self.open(state, width)
-                    self.assertTrue(section.locator(".page-scroll").evaluate("node => node.scrollHeight > node.clientHeight"))
-                    self.assertEqual(section.locator(".page-scroll").evaluate("node => node.offsetWidth - node.clientWidth"), 0)
+                    page, section = self.open(state, width)
+                    scroller = section.locator(".page-scroll")
+                    self.assertEqual(scroller.evaluate("node => node.offsetWidth - node.clientWidth"), 0)
+                    self.assertEqual(scroller.evaluate("node => getComputedStyle(node).scrollbarWidth"), "none")
+                    self.assertEqual(scroller.evaluate("node => getComputedStyle(node, '::-webkit-scrollbar').display"), "none")
+                    before = scroller.evaluate("node => node.scrollTop")
+                    scroller.hover()
+                    page.mouse.wheel(0, 120)
+                    page.wait_for_function("([node, top]) => node.scrollTop > top", arg=[scroller.element_handle(), before])
 
     def test_long_name_wraps_to_3_lines_and_does_not_scroll_sideways(self):
         for width in WIDTHS:
@@ -141,6 +147,23 @@ class LargeTitleBarHeaderTest(unittest.TestCase):
         expect(page.locator(".small-fade")).to_have_css("opacity", "0")
         page, _ = self.open("long-title-collapsed", 390)
         expect(page.locator(".small-fade")).to_have_css("opacity", "1")
+
+    def test_a_scroll_shows_the_name_and_a_scroll_back_hides_it(self):
+        for state in ("large", "long-title"):
+            for width in WIDTHS:
+                with self.subTest(state=state, width=width):
+                    page, section = self.open(state, width)
+                    icon = page.locator(".small-title > svg")
+                    fade = page.locator(".small-fade")
+                    at_rest = icon.bounding_box()
+                    expect(fade).to_have_css("opacity", "0")
+                    section.locator(".page-scroll").hover()
+                    page.mouse.wheel(0, 300)
+                    expect(fade).to_have_css("opacity", "1")
+                    self.assertEqual(icon.bounding_box(), at_rest)
+                    page.mouse.wheel(0, -300)
+                    expect(fade).to_have_css("opacity", "0")
+                    self.assertEqual(icon.bounding_box(), at_rest)
 
     def test_the_clear_mark_has_a_target_of_44_px(self):
         page, _ = self.open("results", 390)
