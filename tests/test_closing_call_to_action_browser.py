@@ -81,6 +81,10 @@ class ClosingCallToActionBrowserTest(unittest.TestCase):
                 expect(gone).to_be_visible()
                 expect(gone.locator(".cta_banner")).to_have_count(0)
 
+    def test_the_narrow_band_is_360_px_wide_in_a_wide_window(self):
+        _, section = self.open("sketch-banner.html", "banner-narrow")
+        self.assertEqual(section.locator(".cta_banner").bounding_box()["width"], 360)
+
     def test_the_narrow_forms_fit_a_phone(self):
         for form in ("centered", "split", "banner"):
             with self.subTest(form=form):

@@ -156,7 +156,7 @@ Related: `notices/inline-notice` gives a fact about the page itself, and it has 
 #### States
 
 - `banner-default`: one thin band above the page. At the left, a bold title and one quiet line below it. At the right, the main button with an arrow and a close button with an icon. Opens on: the page, when the person has not closed the band.
-- `banner-long-text`: the title and the line are long, and each goes to a second line. The button keeps its words in one line, and the band gets taller. The source shows no long text. Opens on: long words.
+- `banner-long-text`: the title and the line are long, and each goes to a second line. The button keeps its words in one line while they fit, and the band gets taller. The source shows no long text. Opens on: long words.
 - `banner-narrow`: the band is 360 px wide. The text takes the full width, and the 2 buttons go below it. The source shows no narrow band. Opens on: a band that is less than 520 px wide.
 - `banner-hover`: the main button has a lighter fill. The source shows no hover. Opens on: the pointer on the main button.
 - `banner-focus`: the main button has the focus outline of the kit. The source shows no focus. Opens on: Tab to the main button.
