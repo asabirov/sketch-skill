@@ -89,7 +89,7 @@ No value in this file belongs to a design system.
   [data-sketch] .search_scopes .sketch-chip { flex: none; }
   [data-sketch] .search_scope_row .sketch-icon-button { flex: none; border-color: transparent; }
   [data-sketch] .search_scope_row .sketch-icon-button[data-end] { visibility: hidden; }
-  [data-sketch] .search_list { display: grid; align-content: start; gap: 2px; height: min(296px, 46dvh); max-height: 100%; box-sizing: border-box; padding: 8px; overflow-y: auto; }
+  [data-sketch] .search_list { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 2px; height: min(296px, 46dvh); max-height: 100%; box-sizing: border-box; padding: 8px; overflow-y: auto; }
   [data-sketch] .search_list p { margin: 0; padding: 8px; }
   [data-sketch] .search_group { font-size: 13px; }
   [data-sketch] .search_row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0 8px; border: 0; border-radius: var(--sketch-wobble); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
@@ -211,12 +211,12 @@ No value in this file belongs to a design system.
       <div data-part="results" hidden>
         <div data-kind="pages"><p class="search_group sketch-muted">Pages</p></div>
         <div data-kind="recipes"><p class="search_group sketch-muted">Recipes</p></div>
-        <button type="button" class="search_row" role="option" data-sketch-toast="The full search opens in the built app (sample)"><span class="sketch-disc"><i data-icon="search"></i></span><span>Search in the text of each recipe</span></button>
+        <button type="button" class="search_row" role="option" data-leaves="The full search opens in the built app (sample)"><span class="sketch-disc"><i data-icon="search"></i></span><span>Search in the text of each recipe</span></button>
       </div>
       <div data-part="none" hidden>
         <p>No recipe and no page has "<span data-typed></span>" in its name.</p>
         <p class="sketch-muted">Check the spelling, or choose a different kind.</p>
-        <button class="sketch-button secondary" type="button" data-sketch-toast="The full search opens in the built app (sample)">Search in the text</button>
+        <button class="sketch-button secondary" type="button" data-leaves="The full search opens in the built app (sample)">Search in the text</button>
       </div>
     </div>
   </dialog>
@@ -271,7 +271,6 @@ No value in this file belongs to a design system.
   let pull = null;
   let chosen_scope = 'all';
   let carried_text = null;
-  let state_before = null;
   let loading_timer = 0;
   let words_at = 0;
   let kinds_scroll = 0;
@@ -472,6 +471,8 @@ No value in this file belongs to a design system.
       go('search', 'typed');
       return;
     }
+    const leaves = event.target.closest('[data-leaves]');
+    if (leaves) { close_find(); sketchToast(leaves.dataset.leaves, current().querySelector('.page-scroll')); return; }
     const result = event.target.closest('[data-result]');
     if (result) { close_find(`${result.dataset.name} opens on its own page in the built app`); return; }
     const row = event.target.closest('.am_row');
@@ -481,7 +482,7 @@ No value in this file belongs to a design system.
   // A window that the kit closes in place sends the sketch to the page.
   const sync_address = () => {
     const section = shown_search();
-    if (section && !section.querySelector('.search_window').open) location.hash = section.dataset.back;
+    if (section && !section.querySelector('.search_window').open) go(section.dataset.back, 'closed');
   };
   document.addEventListener('close', event => {
     if (event.target.matches('.search_window')) sync_address();

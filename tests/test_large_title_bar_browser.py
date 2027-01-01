@@ -185,6 +185,43 @@ class LargeTitleBarHeaderTest(unittest.TestCase):
         box = page.locator(".search_window[open]").bounding_box()
         self.assertLessEqual(box["width"], 430)
 
+    def test_search_in_the_text_closes_the_window_and_shows_its_message_above_the_page(self):
+        for state in ("results", "no-result"):
+            with self.subTest(state=state):
+                page, _ = self.open(state, 390)
+                page.locator(".search_window[open] [data-leaves]:visible, .search_window[open] [data-sketch-toast]:visible").first.click()
+                expect(page.locator(".search_window[open]")).to_have_count(0)
+                toast = page.locator(".sketch-toast")
+                expect(toast).to_be_visible()
+                expect(toast).to_contain_text("The full search opens in the built app")
+                box = toast.bounding_box()
+                on_top = page.evaluate(
+                    "([x, y]) => Boolean(document.elementFromPoint(x, y)?.closest('.sketch-toast'))",
+                    [box["x"] + box["width"] / 2, box["y"] + box["height"] / 2],
+                )
+                self.assertTrue(on_top)
+                self.assertEqual(page.evaluate("getComputedStyle(document.querySelector('.sketch-toast')).filter"), "none")
+
+    def test_escape_in_the_search_puts_the_focus_on_the_page_not_on_the_body(self):
+        page, _ = self.open("search", 390)
+        page.keyboard.press("Escape")
+        expect(page.locator("section[data-state=large]")).to_be_visible()
+        self.assertNotEqual(page.evaluate("document.activeElement.tagName"), "BODY")
+
+    def test_the_rows_of_the_search_stay_inside_the_window_at_320_px(self):
+        for state in ("search", "results", "no-result"):
+            with self.subTest(state=state):
+                page, _ = self.open(state, 320)
+                inside = page.evaluate(
+                    """() => {
+                        const window_box = document.querySelector('.search_window[open]').getBoundingClientRect();
+                        return [...document.querySelectorAll('.search_window[open] .search_row')]
+                            .filter(row => row.getClientRects().length)
+                            .every(row => row.getBoundingClientRect().right <= window_box.right - 8 + 0.5 && row.scrollWidth <= row.clientWidth + 1);
+                    }"""
+                )
+                self.assertTrue(inside)
+
     def test_more_and_the_small_name_open_the_sheet_of_the_action_menu(self):
         page, _ = self.open("large", 390)
         page.get_by_role("button", name="More", exact=True).click()
