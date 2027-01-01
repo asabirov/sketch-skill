@@ -1,7 +1,7 @@
 # Pattern library
 
 
-The library has 175 patterns in 15 categories. A pattern is a part of a page. A whole page is a template, in [templates.md](templates.md). A whole recorded prototype is in [prototypes.md](prototypes.md). A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation. The `Patterns:` line of `pattern.md` names the patterns that the sketch uses, or says `none`. The `Platforms:` line of `pattern.md` names the platforms that the pattern fits: `mobile app`, `desktop app`, `web` or `all`.
+The library has 176 patterns in 15 categories. A pattern is a part of a page. A whole page is a template, in [templates.md](templates.md). A whole recorded prototype is in [prototypes.md](prototypes.md). A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation. The `Patterns:` line of `pattern.md` names the patterns that the sketch uses, or says `none`. The `Platforms:` line of `pattern.md` names the platforms that the pattern fits: `mobile app`, `desktop app`, `web` or `all`.
 
 
 Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits the screen. A pattern value is a proposal to the designer, not a design-system token.
@@ -85,6 +85,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`data/filter-tabs`](../patterns/data/filter-tabs/) | people narrow a long list to one status with one click. | web |
 | [`data/filterable-list`](../patterns/data/filterable-list/) | a list that a person narrows with filters, puts in groups and sorts, such as the page of a business tool with each action that waits for this person: an approval, a missing receipt or a document to sign, each with its due date. The variation fixed-groups is a list of tickets in groups by who must act next. The variation stage-tabs is an inbox with one tab for each stage of a record, such as a bill. | all |
 | [`data/form-add-rows`](../patterns/data/form-add-rows/) | rows that a person adds and removes in a form, with a total below them. | all |
+| [`data/hold-to-confirm`](../patterns/data/hold-to-confirm/) | a product where one action is hard to take back, such as a delete, and a person confirms it with a hold on the button, and gets no dialog. | all |
 | [`data/image-upload-modal`](../patterns/data/image-upload-modal/) | a person adds or replaces one image of a record or a setting, such as a logo or a cover, and each step from the choice of the file to the end of the upload stays in one window over the page. | all |
 | [`data/kanban`](../patterns/data/kanban/) | a team product where a member compares the groups of its records, such as the stages, and then opens one record. | all |
 | [`data/key-value-editor`](../patterns/data/key-value-editor/) | an operator maintains free key and value pairs on one record. | web |
