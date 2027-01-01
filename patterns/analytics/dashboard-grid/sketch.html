@@ -331,13 +331,13 @@
     }
     section.openLibrary=()=>open_catalog();
 
+    const card_lines='<div class="cg_lines cg_pulse"><span style="width:80%;height:22px"></span><span style="width:60%"></span><span style="width:70%"></span></div>';
     function card_html([key,size],i) {
       const title=all_cards[key].title, span=Math.min(size,st.cols);
       const loading=ds.loading!==undefined;
-      const failed=key===st.failed, lines='<div class="cg_lines cg_pulse"><span style="width:80%;height:22px"></span><span style="width:60%"></span><span style="width:70%"></span></div>';
-      // Why: one card that fails says so in its own body, and the other cards stay as they are.
-      const fail=st.again?`<div role="status" aria-label="${title} loads" tabindex="-1" data-again>${lines}</div>`:`<div class="cg_fail" role="alert"><p><strong>${title} could not load</strong></p><p>The other cards are up to date.</p><button class="sketch-button soft" type="button" data-retry-card>Try again</button></div>`;
-      const body=loading?lines:failed?fail:body_html(key, filters_of(key));
+      const failed=key===st.failed;
+      const fail=st.again?`<div role="status" aria-label="${title} loads" tabindex="-1" data-again>${card_lines}</div>`:`<div class="cg_fail" role="alert"><p><strong>${title} could not load</strong></p><p>The other cards are up to date.</p><button class="sketch-button soft" type="button" data-retry-card>Try again</button></div>`;
+      const body=loading?card_lines:failed?fail:body_html(key, filters_of(key));
       const tools=st.edit?`<div class="cg_tools"><button type="button" class="sketch-icon-button quiet" aria-label="Settings for ${title}" data-sketch-popover="${settings_popover.id}" data-settings-button><i data-icon="sliders"></i></button><button type="button" class="sketch-icon-button quiet" aria-label="Remove ${title}" data-remove><i data-icon="close"></i></button></div>`:'';
       const link=!st.edit&&!loading&&!failed&&all_cards[key].kind!=='none';
       return `<section class="sketch-panel sketch-frame cg_card" data-key="${key}" style="grid-column:span ${span}" ${st.edit?'tabindex="0" role="group" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"':''} aria-label="${title}, place ${i+1} of ${st.cards.length}">${title_html(key,'h2','grid',link,tools)}<div class="cg_body">${body}</div>${loading||failed?'':`<p class="cg_foot">${updated_html(key)}</p>`}</section>`;
@@ -361,13 +361,24 @@
       }
       grid.querySelectorAll('[data-key]').forEach(el => {if(st.edit) wire(el);});
       grid.querySelector('[data-retry-card]')?.addEventListener('click',()=>{
-        const key=st.failed;
-        st.again=true;draw_cards();grid.querySelector('[data-again]').focus();
-        // Why: Try again is gone after the load, so the focus goes to the card title or to the card.
+        const key=st.failed, title=all_cards[key].title, card=grid.querySelector(`[data-key="${key}"]`);
+        card.style.minHeight=`${card.getBoundingClientRect().height}px`;
+        st.again=true;
+        const body=card.querySelector('.cg_body');
+        body.innerHTML=`<div role="status" aria-label="${title} loads" tabindex="-1" data-again>${card_lines}</div>`;
+        const loading=body.querySelector('[data-again]');
+        loading.focus();
         setTimeout(()=>{
-          st.failed=null;st.again=false;draw_cards();say(`${all_cards[key].title} loaded.`,false,true);
-          const card=grid.querySelector(`[data-key="${key}"]`);
-          (card?.querySelector('.cg_title a')||card)?.focus();
+          const focused=document.activeElement===loading;
+          st.failed=null;st.again=false;
+          const current=grid.querySelector(`[data-key="${key}"]`)||card;
+          const link=all_cards[key].kind!=='none'&&!st.edit;
+          current.querySelector('.cg_title h2').innerHTML=link?`<a class="sketch-link inherit" href="#detail">${title}</a>`:title;
+          current.querySelector('.cg_body').innerHTML=body_html(key, filters_of(key));
+          const foot=document.createElement('p');
+          foot.className='cg_foot';foot.innerHTML=updated_html(key);current.append(foot);
+          say(`${title} loaded.`,false,true);
+          if(focused) (current.querySelector('.cg_title a')||current).focus();
         },card_load_ms);
       });
       if (window.initSketch) initSketch();

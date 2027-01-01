@@ -89,6 +89,54 @@ class DashboardGridPartialErrorBrowserTest(unittest.TestCase):
                 expect(section.get_by_role("button", name="About Actions")).to_be_focused()
                 expect(section.get_by_role("button", name="Try again")).to_have_count(0)
 
+    def test_try_again_keeps_the_dom_nodes_of_the_other_cards(self):
+        page, section = self.open(390)
+        page.evaluate("""section => {
+            window.keptCards = [...section.querySelectorAll('[data-grid] [data-key]')].filter(card => card.dataset.key !== 'actions');
+        }""", section.element_handle())
+        section.get_by_role("alert").get_by_role("button", name="Try again").click()
+        expect(section.get_by_role("status", name="Actions loads")).to_be_focused()
+        kept = """() => {
+            const section = document.querySelector('section[data-state="partial-error"]');
+            const cards = [...section.querySelectorAll('[data-grid] [data-key]')].filter(card => card.dataset.key !== 'actions');
+            return cards.length === window.keptCards.length && cards.every(card => window.keptCards.includes(card));
+        }"""
+        self.assertTrue(page.evaluate(kept))
+        expect(section.get_by_role("link", name="Actions")).to_be_focused(timeout=5000)
+        self.assertTrue(page.evaluate(kept))
+
+    def test_try_again_keeps_focus_where_the_person_moved_it(self):
+        page, section = self.open(390)
+        retry = section.get_by_role("alert").get_by_role("button", name="Try again")
+        retry.focus()
+        page.keyboard.press("Enter")
+        expect(section.get_by_role("status", name="Actions loads")).to_be_focused()
+        moved = section.get_by_role("link", name="Progress")
+        moved.focus()
+        expect(moved).to_be_focused()
+        expect(section.get_by_role("link", name="Actions")).to_be_visible(timeout=5000)
+        expect(section.get_by_role("status", name="Actions loads")).to_have_count(0)
+        expect(moved).to_be_focused()
+        expect(section.locator('[data-key="actions"]')).to_contain_text("Review the plan")
+
+    def test_try_again_keeps_the_failed_card_height_and_the_next_card_position(self):
+        page, section = self.open(390)
+        actions = section.locator('[data-key="actions"]')
+        next_card = section.locator('[data-key="progress"]')
+        before = actions.bounding_box()
+        next_before = next_card.bounding_box()
+        section.get_by_role("alert").get_by_role("button", name="Try again").click()
+        expect(section.get_by_role("status", name="Actions loads")).to_be_focused()
+        loading = actions.bounding_box()
+        next_loading = next_card.bounding_box()
+        expect(section.get_by_role("link", name="Actions")).to_be_focused(timeout=5000)
+        after = actions.bounding_box()
+        next_after = next_card.bounding_box()
+        for state, box, next_box in (("loading", loading, next_loading), ("recovery", after, next_after)):
+            with self.subTest(state=state):
+                self.assertAlmostEqual(box["height"], before["height"], delta=0.5)
+                self.assertAlmostEqual(next_box["y"], next_before["y"], delta=0.5)
+
 
 if __name__ == "__main__":
     unittest.main()
