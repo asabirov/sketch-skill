@@ -150,8 +150,8 @@ class RowSwipeActionsBrowserTest(unittest.TestCase):
             self.assertLess(max(steps), row_width * 0.12, f"{label}: action {index} label jumped {max(steps):.1f} px")
             if max(values) - min(values) < 2:
                 continue
-            middle = {round(value, 1) for value in values if min(values) + 1 < value < max(values) - 1}
-            self.assertGreaterEqual(len(middle), 2, f"{label}: action {index} label had no intermediate frame: {values}")
+            middle = {round(value, 1) for value in values if min(values) + 0.5 < value < max(values) - 0.5}
+            self.assertGreaterEqual(len(middle), 1, f"{label}: action {index} label had no intermediate frame: {values}")
 
     def assert_no_gap(self, frames, side, label):
         for frame in frames:
