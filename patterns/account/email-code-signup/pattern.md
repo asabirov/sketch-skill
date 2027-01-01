@@ -44,3 +44,51 @@ Related: `account/live-preview-signup`, a sign-up with a live preview of the app
 - Use the wait in `building` as a brand moment. It is long (about 4 s), so use it only once, after the main commitment.
 - The wait ends with the open button, which continues into `onboarding/workspace-setup-steps`.
 - Not seen: the third-party sign-in, single sign-on, and the photo upload. The test did not subscribe.
+
+## Variations
+
+### `centered` — Sign-in with a code in a centered card
+File: sketch-centered.html
+
+Best for: the sign-in with an emailed code in one card in the middle of the page, as the other way next to a passkey. The person types an address, gets a six-digit code and types the code in the same card.
+
+Row opens: no rows.
+
+Related: `account/email-code-signup` in its base states signs up and makes a workspace. `account/passkey-sign-in#centered` is the first card of this page, with the passkey button.
+
+#### States
+
+The source shows the state `centered-email`. The agent drew each other state.
+
+- `centered-email`: the page has the same bar and the same card as `account/passkey-sign-in#centered`. The card has the title "Sign in with email", the grey line "Get a six-digit code by email.", the field "Email" with the example "name@example.com", the filled button "Send code", and the quiet button "Use a passkey instead" with a fingerprint icon in the middle. The grey line "We will email you a sign in code" is at the lower left of the page, next to the links "Terms" and "Privacy". Opens on: "Use email instead" in `account/passkey-sign-in#centered`.
+- `centered-empty`: the field is empty. The grey line "Enter an email address to send a code." is directly above the button "Send code", and the button is off. The button works when the field has text. The source does not show this state. Opens on: "Send code" with an empty field.
+- `centered-error`: the field keeps "name@example" and has a thick frame. The bold line "Error: Enter an address like name@example.com. What you typed is kept." is directly above the button. The source does not show this state. Opens on: "Send code" with text that is not an address.
+- `centered-loading`: the button reads "Sending code…" with a spinner and is off. The field keeps the address and takes no change. The source does not show this state. Opens on: "Send code" with an address.
+- `centered-slow-network`: the field keeps the address. The line "This takes longer than usual. Your address is kept." with the link "Try again" is directly above the button "Send code". The source does not show this state. Opens on: a request that takes longer than usual.
+- `centered-long-text`: the title has a long product name and goes to 3 lines. A long address stays in the field on one line, and the field scrolls. The source does not show this state. Opens on: long values.
+- `centered-code`: the card has the title "Enter your code", the grey line "We sent a six-digit code to name@example.com.", 6 boxes for the digits in one row, the filled button "Verify", and the quiet buttons "Send again" and "Use another email". The grey line at the lower left of the page is not there. The source does not show this state. Opens on: the end of `centered-loading`.
+- `centered-success`: the card has the title "You are signed in" and the filled button "Continue to [Product]". The source does not show this state. Opens on: "Verify".
+
+#### Transitions
+
+Each value of this variation is estimated. The agent read the value from the recording, which has 10 frames each second.
+
+- `centered-email` to `centered-loading` to `centered-code`. Trigger: "Send code" with an address. Moves: the button changes at once. Then the card with the code form fades in (animation `cen_show`, opacity). 200 ms, ease-out. estimated. In the sketch, the request takes 900 ms.
+- `centered-code` to `centered-email`. Trigger: "Use another email". Moves: the card with the email form fades in (animation `cen_show`, opacity). 200 ms, ease-out. estimated. The source shows this fade when the email form takes the place of the passkey choices.
+- `centered-code` to `centered-success`. Trigger: "Verify". Moves: the card fades in (animation `cen_show`, opacity). 200 ms, ease-out. estimated.
+- `centered-email` to `centered-empty` or `centered-error`. Trigger: "Send code". Moves: the message shows at once. 0 ms, none. estimated.
+- With reduced motion, each card shows at once.
+
+#### Hard Cases
+
+- An empty field: the button is off, and the line directly above it says why.
+- Text that is not an address: the text stays, and the error line gives an example.
+- A second press on "Send code" with the same fault: the focus goes to the field.
+- A slow request: the address stays, and the person can try again.
+- A long address: the field keeps one line and scrolls.
+- A wrong address after the code is sent: "Use another email" goes back to the email form.
+- No code arrives: "Send again" sends a new code.
+- The code: a digit moves the focus to the next box. The first box takes a code from the keyboard of a phone.
+- Narrow screen: the 6 boxes share the width of the card. The grey line at the lower left goes above the 2 links.
+- Sample words replace the names that only the source has: "[Product]" for the name of the product.
+- "Use a passkey instead" shows a toast that names `account/passkey-sign-in#centered`. "Send again", "Continue to [Product]", "Sign up", "Terms" and "Privacy" show a toast in the sketch. In the sketch, each code signs in.
