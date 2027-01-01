@@ -1,5 +1,5 @@
-<!-- Best for: A purchase of a small number of items, with the address, the payment and the order summary on one page. -->
-<!-- Patterns: data/new-item#form (sub-variation groups); data/form-add-rows -->
+<!-- Best for: A purchase of a plan with seats and add-ons, with the order, the billing details and the card on one page. -->
+<!-- Patterns: data/checkout-one-page -->
 <!-- Platforms: all -->
 <!doctype html>
 <html lang="en">
@@ -7,35 +7,84 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Checkout: One page</title>
 <link rel="stylesheet" href="../../../assets/sketch.css">
+<script>window.sketchGlyphs = { circ: 'M12 7a5 5 0 1 0 0 10a5 5 0 0 0 0-10z', sq: 'M7 7h10v10H7z', tri: 'M12 6l6 11H6z' };</script>
+<style>
+  [data-sketch] .cop_page { container-type: inline-size; max-width: 950px; margin: 0 auto; }
+  [data-sketch] .cop_body { display: grid; gap: 20px; padding: 24px 70px 32px; }
+  [data-sketch] .cop_body h2 { margin: 0; font-size: 16px; font-weight: 600; }
+  [data-sketch] .cop_cols, [data-sketch] .cop_form, [data-sketch] .cop_end { display: grid; gap: 20px; min-width: 0; }
+  /* The summary bar: one soft surface with the total. A press opens the lines of the order. */
+  [data-sketch] .cop_bar { border-radius: var(--sketch-wobble); background: color-mix(in srgb, var(--sketch-ink) 4%, transparent); }
+  [data-sketch] .cop_bar > button { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; padding: 0 16px; border: 0; border-radius: var(--sketch-wobble); background: none; color: var(--sketch-ink); font: inherit; font-size: 17px; cursor: pointer; }
+  [data-sketch] .cop_bar > button:hover { background: var(--sketch-wash); }
+  [data-sketch] .cop_bar > button:focus-visible { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: -4px; }
+  [data-sketch] .cop_bar > button b { font-weight: 500; }
+  [data-sketch] .cop_wallets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  [data-sketch] .cop_wallets .sketch-button { padding-inline: 8px; font-size: 16px; }
+  [data-sketch] .cop_or { display: flex; align-items: center; gap: 12px; margin-top: -8px; font-size: 15px; color: var(--sketch-muted); }
+  [data-sketch] .cop_or::before, [data-sketch] .cop_or::after { content: ""; flex: 1; border-top: 1px solid var(--sketch-muted); }
+  [data-sketch] .cop_group { display: grid; gap: 10px; }
+  [data-sketch] .cop_group.fields { gap: 14px; }
+  [data-sketch] .cop_head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  [data-sketch] .cop_head .sketch-link { font-size: 16px; }
+  [data-sketch] .cop_head:has(.sketch-link) { margin-bottom: -8px; }
+  /* A plan is a card with a thin frame. The chosen plan has a thick frame and a light fill. */
+  [data-sketch] .cop_plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  [data-sketch] .cop_plan { position: relative; display: grid; gap: 4px; align-content: center; min-height: 64px; padding: 12px 14px; border: 1px solid var(--sketch-muted); border-radius: var(--sketch-wobble); cursor: pointer; }
+  [data-sketch] .cop_plan input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  [data-sketch] .cop_plan b { font-size: 16px; font-weight: 500; }
+  [data-sketch] .cop_price { font-size: 17px; font-weight: 600; }
+  [data-sketch] .cop_price small { font-size: 14px; font-weight: 400; color: var(--sketch-muted); }
+  [data-sketch] .cop_plan:hover { background: var(--sketch-wash); }
+  [data-sketch] .cop_plan:has(input:checked) { padding: 10.5px 12.5px; border: 2.5px solid var(--sketch-ink); background: var(--sketch-wash); }
+  [data-sketch] .cop_plan:has(input:focus-visible) { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
+  [data-sketch] .cop_plan:has(input:disabled) { opacity: .4; cursor: not-allowed; }
+  [data-sketch] .cop_seats { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 17px; }
+  [data-sketch] .cop_stepper { display: flex; align-items: center; gap: 4px; margin-right: -12px; }
+  [data-sketch] .cop_stepper output { min-width: 36px; text-align: center; font-weight: 600; }
+  /* An add-on is one row: the name, the price and a check box at the right. */
+  [data-sketch] .cop_adds { display: grid; }
+  [data-sketch] .cop_add { display: flex; align-items: center; gap: 16px; min-height: 48px; margin-inline: -8px; padding: 4px 8px; border-radius: var(--sketch-wobble); cursor: pointer; }
+  [data-sketch] .cop_add:hover, [data-sketch] .cop_add:has(input:checked) { background: var(--sketch-wash); }
+  [data-sketch] .cop_add > span:first-child { flex: 1 1 auto; min-width: 0; font-size: 17px; overflow-wrap: anywhere; }
+  [data-sketch] .cop_add > span + span { font-size: 16px; white-space: nowrap; }
+  [data-sketch] .cop_add small { font-size: inherit; color: var(--sketch-muted); }
+  [data-sketch] .cop_add input { display: inline-grid; place-items: center; flex: none; }
+  [data-sketch] .cop_add input:checked::after { content: ""; width: 5px; height: 10px; border: solid var(--sketch-page); border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
+  [data-sketch] .cop_two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  [data-sketch] .cop_body .sketch-field { font-size: 14px; color: var(--sketch-muted); }
+  [data-sketch] .cop_body :is(.sketch-input, select) { font-size: 16px; color: var(--sketch-ink); }
+  [data-sketch] .cop_body .sketch-input-group { width: 100%; box-sizing: border-box; }
+  [data-sketch] .cop_pay { width: 100%; font-size: 16px; }
+  @container (max-width: 520px) {
+    [data-sketch] .cop_body { padding: 16px 16px 24px; }
+    [data-sketch] .cop_plans, [data-sketch] .cop_two { grid-template-columns: 1fr; }
+    [data-sketch] .cop_wallets .sketch-button { gap: 4px; font-size: 14px; }
+  }
+  [data-sketch] .cop_body h1 { margin: 0; font-size: 24px; }
+</style>
 <body data-sketch>
 <header class="sketch-bar"><strong>[Product]</strong></header>
-<main class="sketch-main">
-  <a href="#">Back to shop</a> <h1>Checkout</h1>
-  <div class="sketch-cols">
-    <form class="sketch-stack" id="pay" action="#">
-      <h2>Cart</h2>
-      <ul class="sketch-list">
-        <li>Desk lamp<span class="sketch-muted">Qty 1</span><span class="sketch-spacer"></span>$48.00</li>
-        <li>Notebook<span class="sketch-muted">Qty 2</span><span class="sketch-spacer"></span>$24.00</li>
-      </ul>
-      <h2>Billing address</h2>
-      <label class="sketch-field">Address<input class="sketch-input" autocomplete="street-address" required></label>
-      <div class="sketch-row" style="gap:16px">
-        <label class="sketch-field" style="flex:2 1 160px">City<input class="sketch-input" autocomplete="address-level2" required></label>
-        <label class="sketch-field" style="flex:1 1 120px">Postal code<input class="sketch-input" autocomplete="postal-code" required></label>
-      </div>
-      <label class="sketch-field">Country<select class="sketch-input" autocomplete="country" required><option>[Country]</option></select></label>
-      <h2>Payment</h2>
-      <label class="sketch-field">Name on card<input class="sketch-input" autocomplete="cc-name" required></label>
-      <label class="sketch-field">Card number<input class="sketch-input" inputmode="numeric" autocomplete="cc-number" required></label>
-      <div class="sketch-row" style="gap:16px">
-        <label class="sketch-field" style="flex:1 1 120px">Expiry<input class="sketch-input" autocomplete="cc-exp" placeholder="MM/YY" required></label>
-        <label class="sketch-field" style="flex:1 1 120px">CVC<input class="sketch-input" inputmode="numeric" autocomplete="cc-csc" required></label>
-      </div>
-    </form>
-    <aside class="sketch-panel sketch-frame sketch-stack" aria-label="Order summary"><h2>Order summary</h2>
-      <dl class="sketch-facts"><dt>Subtotal</dt><dd>$72.00</dd><dt>Shipping</dt><dd>$6.00</dd><dt>Total</dt><dd><b>$78.00</b></dd></dl>
-      <button class="sketch-button" form="pay">Pay $78.00</button></aside>
-  </div>
-</main>
+<main class="cop_page"><form class="cop_body" action="#">
+  <h1>Checkout</h1>
+  <section class="cop_bar" aria-label="Order summary"><button type="button" aria-expanded="false" data-sketch-toast="The lines of the order open (sample)">Show summary<i data-icon="chevron-down"></i><b>$2,753.18</b></button></section>
+  <div class="cop_cols"><div class="cop_form">
+    <div class="cop_wallets" role="group" aria-label="Pay with a wallet"><button class="sketch-button secondary" type="button" data-sketch-toast="The wallet of the device opens (sample)"><i data-glyph="circ"></i>Wallet A</button><button class="sketch-button secondary" type="button" data-sketch-toast="The wallet of the device opens (sample)"><i data-glyph="sq"></i>Wallet B</button><button class="sketch-button secondary" type="button" data-sketch-toast="The wallet of the device opens (sample)"><i data-glyph="tri"></i>Wallet C</button></div>
+    <div class="cop_or">Or pay with card</div>
+    <section class="cop_group" aria-label="Plan"><div class="cop_head"><h2>Plan</h2>
+      <div class="sketch-segmented light" role="radiogroup" aria-label="Billing period"><label><input type="radio" name="period" value="monthly">Monthly</label><label><input type="radio" name="period" value="yearly" checked>Yearly <span class="sketch-badge soft">−20%</span></label></div></div>
+      <div class="cop_plans" role="radiogroup" aria-label="Plan"><label class="cop_plan"><input type="radio" name="plan" value="starter"><b>Starter</b><span class="cop_price">$9.60 <small>per seat / mo</small></span></label><label class="cop_plan"><input type="radio" name="plan" value="team" checked><b>Team</b><span class="cop_price">$19.20 <small>per seat / mo</small></span></label><label class="cop_plan"><input type="radio" name="plan" value="business"><b>Business</b><span class="cop_price">$33.60 <small>per seat / mo</small></span></label></div>
+      <div class="cop_seats"><span>Seats</span><div class="cop_stepper"><button class="sketch-icon-button quiet" type="button" aria-label="Remove a seat" data-sketch-toast="The number of seats goes down (sample)"><i data-icon="minus"></i></button><output>8</output><button class="sketch-icon-button quiet" type="button" aria-label="Add a seat" data-sketch-toast="The number of seats goes up (sample)"><i data-icon="plus"></i></button></div></div></section>
+    <section class="cop_group" aria-label="Add-ons"><h2>Add-ons</h2><div class="cop_adds"><label class="cop_add"><span>Priority support</span><span><b>$49.00</b> <small>/ mo</small></span><input type="checkbox" aria-label="Priority support" checked></label><label class="cop_add"><span>SSO and SCIM</span><span>$99.00 <small>/ mo</small></span><input type="checkbox" aria-label="SSO and SCIM"></label><label class="cop_add"><span>Extended audit log</span><span>$29.00 <small>/ mo</small></span><input type="checkbox" aria-label="Extended audit log"></label></div></section>
+    <section class="cop_group fields" aria-label="Billing details"><h2>Billing details</h2>
+      <label class="sketch-field">Email<input class="sketch-input" type="email" autocomplete="email"></label><label class="sketch-field">Name on card<input class="sketch-input" autocomplete="cc-name"></label>
+      <label class="sketch-field">Country<select class="sketch-input" autocomplete="country"><option>[Country]</option></select></label>
+      <label class="sketch-field">Address<input class="sketch-input" autocomplete="street-address"></label>
+      <div class="cop_two"><label class="sketch-field">City<input class="sketch-input" autocomplete="address-level2"></label><label class="sketch-field">Postal code<input class="sketch-input" autocomplete="postal-code"></label></div></section>
+    <section class="cop_group fields" aria-label="Card"><div class="cop_head"><h2>Card</h2><button class="sketch-link" type="button" data-sketch-toast="The test card fills the fields (sample)">Use test card</button></div>
+      <label class="sketch-field">Card number<input class="sketch-input" inputmode="numeric" autocomplete="cc-number" placeholder="1234 1234 1234 1234"></label>
+      <div class="cop_two"><label class="sketch-field">Expiry<input class="sketch-input" autocomplete="cc-exp" placeholder="MM/YY"></label><label class="sketch-field">CVC<input class="sketch-input" inputmode="numeric" autocomplete="cc-csc" placeholder="123"></label></div></section>
+  </div><div class="cop_end">
+    <button class="sketch-button cop_pay" type="button" data-sketch-toast="The payment starts (sample)">Pay $2,753.18</button></div></div>
+</form></main>
 <script src="../../../assets/sketch.js"></script>
