@@ -29,6 +29,35 @@ PAGE = (RECORD / "sketch.html").as_uri()
 STATES = ("none-connected", "connecting", "connected", "disconnect-confirm", "disconnected", "error", "mixed", "long-name")
 REQUIRED = os.environ.get("REQUIRE_BROWSER_TESTS") == "1"
 PHONE, TABLET, LAPTOP = (390, 844), (820, 1180), (1280, 800)
+SIZES = ((390, 844), (844, 390), (820, 1180), (1280, 800), (1920, 1080), (360, 800), (466, 678), (984, 1016), (1536, 864), (2560, 1440))
+DEVICES = ("Galaxy Z Fold 7", "Galaxy Z Fold 7 Cover", "Galaxy Z Flip 7", "Galaxy Z Flip 7 Cover")
+DUO = ((466, 678), (890, 626))
+TOUCH = {"device_scale_factor": 3, "is_mobile": True, "has_touch": True}
+CLS_OBSERVER = """
+window.ca_cls = 0;
+new PerformanceObserver(list => {
+  for (const entry of list.getEntries()) if (!entry.hadRecentInput) window.ca_cls += entry.value;
+}).observe({ type: 'layout-shift', buffered: true });
+"""
+MEASURE = """() => {
+  const section = document.querySelector('[data-state]:not([hidden])');
+  const window_ = section.querySelector('.sc_window');
+  const box = window_.getBoundingClientRect();
+  const root = document.documentElement;
+  const bad = [...section.querySelectorAll('*')]
+    .filter(node => node.getClientRects().length && getComputedStyle(node).visibility !== 'hidden')
+    .filter(node => { const rect = node.getBoundingClientRect(); return rect.left < -0.5 || rect.right > innerWidth + 0.5; })
+    .map(node => `${node.tagName}.${node.className}`);
+  return {
+    state: section.dataset.state,
+    sideways: root.scrollWidth > root.clientWidth || document.body.scrollWidth > innerWidth,
+    cls: window.ca_cls || 0,
+    bad,
+    window: [box.left, box.top, box.width, box.height],
+    focus_hidden: !!document.activeElement?.closest('section[data-state][hidden]'),
+    focus_dialog: !!document.activeElement?.closest('dialog[open]'),
+  };
+}"""
 
 CARDS = """() => [...document.querySelectorAll('[data-state]:not([hidden]) .sc_card[data-row]')].map(card => {
   const box = card.getBoundingClientRect();
@@ -94,9 +123,11 @@ class ConnectedAccountsBrowserTest(unittest.TestCase):
         cls.browser.close()
         cls.playwright.stop()
 
-    def open(self, state, size, theme="light"):
-        context = self.browser.new_context(viewport={"width": size[0], "height": size[1]}, color_scheme=theme)
+    def open(self, state, size=None, theme="light", options=None):
+        options = dict(options or {"viewport": {"width": size[0], "height": size[1]}})
+        context = self.browser.new_context(color_scheme=theme, timezone_id="UTC", **options)
         self.addCleanup(context.close)
+        context.add_init_script(CLS_OBSERVER)
         context.add_init_script(GEIST_FONT_FACE)
         page = context.new_page()
         errors = []
@@ -107,6 +138,30 @@ class ConnectedAccountsBrowserTest(unittest.TestCase):
         expect(page.locator(f'section[data-state="{state}"]')).to_be_visible()
         self.addCleanup(lambda: self.assertEqual(errors, []))
         return page
+
+    def screens(self):
+        if os.environ.get("UI_MATRIX") != "full":
+            return [(label, {"viewport": {"width": size[0], "height": size[1]}}) for label, size in (("phone", PHONE), ("tablet", TABLET), ("laptop", LAPTOP))]
+        screens = [(f"{width}x{height}", {"viewport": {"width": width, "height": height}}) for width, height in SIZES]
+        screens += [(name, {key: value for key, value in self.playwright.devices[name].items() if key != "default_browser_type"}) for name in DEVICES]
+        screens += [(f"iPhone Duo {width}x{height}", {"viewport": {"width": width, "height": height}, **TOUCH}) for width, height in DUO]
+        return screens
+
+    def frames(self, page):
+        page.evaluate("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
+
+    def check_screen(self, page, state, window_box=None):
+        self.frames(page)
+        seen = page.evaluate(MEASURE)
+        self.assertEqual(seen["state"], state)
+        self.assertFalse(seen["sideways"], f"The {state} state scrolls sideways.")
+        self.assertLess(seen["cls"], 0.1, f"The {state} state has a layout shift of {seen['cls']}.")
+        self.assertEqual(seen["bad"], [], f"The {state} state has an element outside the screen.")
+        self.assertFalse(seen["focus_hidden"], f"The {state} state keeps focus in a hidden part.")
+        if window_box:
+            for before, after in zip(window_box, seen["window"]):
+                self.assertLessEqual(abs(after - before), 1, f"The {state} state moves the settings window.")
+        return seen
 
     def section(self, page, state):
         section = page.locator(f'section[data-state="{state}"]')
@@ -156,6 +211,95 @@ class ConnectedAccountsBrowserTest(unittest.TestCase):
                                 self.assertEqual((box["left"], box["top"], box["width"], box["height"]), (0, 0, PHONE[0], PHONE[1]))
                                 self.assertFalse(box["side_shown"])
                                 self.assertFalse(box["outline_shown"])
+
+    def test_each_state_and_interaction_fits_each_matrix_screen(self):
+        for label, options in self.screens():
+            with self.subTest(screen=label):
+                page = self.open("none-connected", options=options)
+
+                def reset(state):
+                    page.goto(f"{PAGE}?case={state}#{state}")
+                    wait_for_geist(page)
+                    self.section(page, state)
+                    page.evaluate("() => { window.ca_cls = 0; }")
+
+                page.evaluate("() => { window.ca_cls = 0; }")
+                window_box = self.check_screen(page, "none-connected")["window"]
+                for state in STATES:
+                    page.evaluate("state => { location.hash = state; }", state)
+                    self.section(page, state)
+                    self.check_screen(page, state, window_box)
+                reset("none-connected")
+                section = self.section(page, "none-connected")
+                row = section.locator("#row_none-connected_0")
+                connect = row.get_by_role("button", name="Connect Code host")
+                connect.click()
+                dialog = page.locator("#other_none-connected")
+                expect(dialog).to_be_visible()
+                self.assertTrue(self.check_screen(page, "none-connected", window_box)["focus_dialog"])
+                dialog.get_by_role("button", name="Cancel").click()
+                expect(dialog).to_be_hidden()
+                expect(row).to_have_attribute("data-form", "off")
+                expect(connect).to_be_focused()
+                self.check_screen(page, "none-connected", window_box)
+                connect.click()
+                expect(dialog).to_be_visible()
+                self.assertTrue(self.check_screen(page, "none-connected", window_box)["focus_dialog"])
+                page.keyboard.press("Escape")
+                expect(dialog).to_be_hidden()
+                expect(row).to_have_attribute("data-form", "waiting")
+                cancel = row.get_by_role("button", name="Cancel the connection of Code host")
+                expect(cancel).to_be_focused()
+                self.check_screen(page, "none-connected", window_box)
+                cancel.click()
+                expect(row).to_have_attribute("data-form", "off")
+                expect(connect).to_be_focused()
+                self.check_screen(page, "none-connected", window_box)
+
+                reset("mixed")
+                section = self.section(page, "mixed")
+                row = section.locator("#row_mixed_0")
+                disconnect = row.get_by_role("button", name="Disconnect Code host")
+                disconnect.click()
+                ask = page.locator("#ask_mixed")
+                expect(ask).to_be_visible()
+                self.assertTrue(self.check_screen(page, "mixed", window_box)["focus_dialog"])
+                ask.get_by_role("button", name="Cancel").click()
+                expect(ask).to_be_hidden()
+                expect(row).to_have_attribute("data-form", "on")
+                expect(disconnect).to_be_focused()
+                self.check_screen(page, "mixed", window_box)
+                disconnect.click()
+                expect(ask).to_be_visible()
+                page.keyboard.press("Escape")
+                expect(ask).to_be_hidden()
+                expect(row).to_have_attribute("data-form", "on")
+                expect(disconnect).to_be_focused()
+                self.check_screen(page, "mixed", window_box)
+                disconnect.click()
+                ask.get_by_role("button", name="Disconnect").click()
+                expect(ask).to_be_hidden()
+                expect(row).to_have_attribute("data-form", "off")
+                expect(row.get_by_role("button", name="Connect Code host")).to_be_focused()
+                self.check_screen(page, "mixed", window_box)
+
+                reset("error")
+                section = self.section(page, "error")
+                row = section.locator("#row_error_0")
+                row.get_by_role("button", name="Try again to connect Code host").click()
+                dialog = page.locator("#other_error")
+                expect(dialog).to_be_visible()
+                self.assertTrue(self.check_screen(page, "error", window_box)["focus_dialog"])
+                page.keyboard.press("Escape")
+                expect(dialog).to_be_hidden()
+                expect(row).to_have_attribute("data-form", "waiting")
+                cancel = row.get_by_role("button", name="Cancel the connection of Code host")
+                expect(cancel).to_be_focused()
+                self.check_screen(page, "error", window_box)
+                cancel.click()
+                expect(row).to_have_attribute("data-form", "off")
+                expect(row.get_by_role("button", name="Connect Code host")).to_be_focused()
+                self.check_screen(page, "error", window_box)
 
     def test_the_group_sits_in_the_wide_settings_window_on_a_laptop(self):
         box = self.open("none-connected", LAPTOP).evaluate(WINDOW)
