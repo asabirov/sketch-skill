@@ -64,38 +64,53 @@ The code has no transition, so the sketch has none, and `transitions.json` is em
 
 ## Variations
 
-### `fixed-weeks` — A fixed number of weeks that fits the block
+### `fixed-weeks` — A fixed number of weeks that fits the block on every screen
 File: sketch-fixed-weeks.html
 
-Scenario: a person looks at a small block of a dashboard to see which weekdays had the most activity in the last 12 weeks.
+Scenario: a person looks at a small block of a dashboard to see which weekdays had the most spending in the last 12 weeks.
 
 Captured: 2026-12-31
 
 #### States
 
-- `fixed-weeks`: a label, "Daily spending", and the total, "$4,390", with its change in a pale badge. A period select is at the top right. It has no frame at rest, its arrow ends on the right edge of the grid, and the keyboard focus shows the kit focus outline. A Tab to the grid shows the kit focus outline around the grid at once, and the first arrow key moves the outline to a day. The grid has 7 rows, Monday first, with the weekday at the left of each row, and 12 columns, with the number of the week below each column. The fill of a day is the ink at one of 4 steps, from a pale ground to full ink. Below the grid, "Week" is at the left, and a key with "Less", the 4 steps and "More" is at the right. The grid fits the width of the block, so it has no bar. Opens on: the address of the page.
-- `fixed-weeks-empty`: the total is a dash. A pale block in the place of the grid says "No data yet" and "Add a transaction to fill this chart." The key is gone. The period select stays. Opens on: a period with no day that has an amount.
-- `fixed-weeks-narrow`: the block in a column of 390 px. The days get smaller and keep their square shape. The labels, the week numbers and the key keep their places. Opens on: a narrow column.
+- `fixed-weeks`: a card with no frame. A label, "Daily spending", is above the total, "$4,390", with its change in a soft badge. The badge has the visible text "3.6%" and the accessible name and title "3.6% more than the 12 weeks before". The period stands at the top right as plain text, "Last 12 weeks", with no select. The block adapts to the width of its column. At 390 px the label, total, change and period take the top of the block, the 12 weeks are one grid with square days, and the key sits below the grid. At 820 px the block is one full-width column with a row height of 40 px, and the key sits right below the grid. At 1280 px the block has 2 columns: the label, total, change, period and key at the left, and the grid at the right with a row height of 40 px. The grid has 7 rows, Monday first, the weekday at the left of each row, and 12 columns. Below the columns, the first column has the date "14 Sep", the last column has the date "30 Nov", and every second column has its week number, 2, 4, 6, 8 and 10. The axis text is 12 px ink. The fill of a day is the ink at one of 4 steps, from a pale ground to full ink. The grid fits the width of the block, so it has no bar. Opens on: the address of the page.
+- `fixed-weeks-empty`: the total is a dash. A pale panel with the same width and height as the grid says "No spending yet" above an "Add transaction" button at the left. The period text stays, and the key is gone. Opens on: a period with no day that has an amount.
+- `fixed-weeks-loading`: the total is a dash. A pulsing panel with the same width and height as the grid holds the place of the grid, with the status "Loading spending". The key is gone. Opens on: a new period or the first load.
+- `fixed-weeks-error`: the total is a dash. A pale panel with the same width and height as the grid says "Could not load" above a soft "Try again" button at the left. The period text stays, and the key is gone. Opens on: a load that fails.
+- `fixed-weeks-tooltip`: the hint is pinned on one day, Friday of week 12, with the weekday, the week and the amount, such as "Fri, week 12: $79". On a touch screen the hint shows for a tap, moves to the next day for another tap, and stays until a tap outside the grid. Opens on: the pointer, a tap or the arrow keys.
+- `fixed-weeks-focus`: the grid has the keyboard focus and its kit outline, and the newest day has the ink outline and the hint. No other control shows an outline. Escape hides the hint and keeps the focus on the grid. Opens on: the Tab key.
+- `fixed-weeks-long-total`: a total with many digits, "$1,284,390", and the change "12.4% more than the 12 weeks before". The header wraps without sideways scroll at 320 px and 390 px. Opens on: a large total.
+- `fixed-weeks-narrow`: the block in a column of 390 px, with square days, the axis text of 12 px and the key below the grid. Opens on: a narrow column.
 
 #### Transitions
 
 The sketch has no transition.
 
-- `fixed-weeks` with a hint. Trigger: the pointer on a day, or an arrow key while the grid has the keyboard focus. Moves: nothing. A dark hint with the weekday, the week and the amount shows at once, such as "Fri, week 12: $79". estimated.
-- The hint hides at once when the pointer leaves the grid, when the focus leaves the grid, or on Escape. estimated.
-- A new period. Trigger: a choice in the period select. Moves: nothing in the sketch. It names the period in a toast.
+- `fixed-weeks` with a hint. Trigger: the pointer on a day, a tap on a day, or an arrow key on the focused grid. Moves: nothing. A dark hint with the weekday, the week and the amount shows at once, such as "Fri, week 12: $79". estimated.
+- The hint hides at once when the pointer leaves the grid, when the focus leaves the grid, on Escape, or on a tap outside the grid. A tap on another day moves the hint to that day and keeps it. estimated.
+- `fixed-weeks-error` to `fixed-weeks-loading`, and `fixed-weeks-empty` to `fixed-weeks-loading`. Trigger: Try again, or Add transaction. Moves: nothing in the hint. The loading block pulses over 1000 ms, ease-in-out, for 1200 ms. Then the grid shows and takes the focus. estimated.
+- `fixed-weeks-loading` to `fixed-weeks`. Trigger: the load ends. Moves: the grid appears at once. The first focus is on the grid. estimated.
 
 #### Hard Cases
 
-- More weeks than fit: at 390 px, 12 weeks give days of about 22 px. Do not put more than 16 weeks in a block of this width. For more weeks, use the base states, which scroll.
-- Touch screen: a day is smaller than a touch target, so a tap does nothing and no hint shows. The reader of a touch screen gets the amount of a day only from a screen reader.
+- More weeks than fit: never put more than 16 weeks in a block of 228 px. For more weeks, use the base states, which scroll.
+- Touch screen: a day is smaller than a 44 px target, so a tap shows the hint of the day and no cell takes the keyboard focus. The hint stays until a tap outside the grid, so the reader can move from day to day. The accessible name of each day gives the same date and amount.
 - Keyboard: the grid is one Tab stop. The first arrow key goes to the newest day, and each next arrow key moves one day or one week. The focused day has an ink outline.
 - No colour: the 4 steps are tones of one ink, and the key shows them in order.
 - A day with no amount: it has the palest step, and its hint says $0. It has no dashed edge.
 - Hint on the top row: the hint is below the day, so it does not cover the header of the block.
+- Empty, loading and error: each panel has the width and the height of the grid, so the block keeps its place. The key is hidden.
 - Reduced motion: no change, because nothing moves.
 
 #### Notes
+
+- Use this variation when the range is short and fixed, and the block is one of many on a page. Use the base states when the reader goes back through many weeks.
+- The header is the header of each block of the dashboard: a label, the total with its change, and the period as plain text.
+- The label column is 32 px, and the gap between 2 days is 4 px. A day takes the rest of the width in equal parts and keeps its square shape.
+- The key has 4 steps. The base states have 5 steps, with an empty step for a day without a count.
+- The amounts, the weeks and the period are sample content.
+
+## Notes
 
 - Use this variation when the range is short and fixed, and the block is one of many on a page. Use the base states when the reader goes back through many weeks.
 - The header is the header of each block of the dashboard: a label, the total with its change, and a period select.

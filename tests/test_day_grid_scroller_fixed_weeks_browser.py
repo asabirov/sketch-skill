@@ -10,12 +10,14 @@ except ImportError:
     sync_playwright = None
 
 from browser_fonts import GEIST_FONT_FACE, wait_for_geist
+from design_evidence import SIZES, assert_design, capture_hover_pressed
 
 ROOT = pathlib.Path(__file__).parents[1]
 SKETCH = (ROOT / "patterns" / "analytics" / "day-grid-scroller" / "sketch-fixed-weeks.html").as_uri()
 REQUIRED = os.environ.get("REQUIRE_BROWSER_TESTS") == "1"
 GRID_NAME = "Daily spending by weekday over 12 weeks. The arrow keys move from day to day."
-PERIOD = "Period of Daily spending"
+STATES = ("fixed-weeks", "fixed-weeks-empty", "fixed-weeks-narrow", "fixed-weeks-loading",
+          "fixed-weeks-error", "fixed-weeks-tooltip", "fixed-weeks-focus", "fixed-weeks-long-total")
 
 
 def skip_or_fail(reason):
@@ -56,13 +58,24 @@ class DayGridScrollerFixedWeeksBrowserTest(unittest.TestCase):
     def outline(self, locator):
         return locator.evaluate("el => { const s = getComputedStyle(el); return [s.outlineStyle, parseFloat(s.outlineWidth)]; }")
 
-    def test_fixed_weeks_shows_the_hint_on_hover_and_moves_the_focus_outline(self):
+    def assert_no_sideways(self, page, width):
+        self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+
+    def test_fixed_weeks_shows_dates_and_the_badge_and_moves_the_focus_outline(self):
         page, section = self.open("fixed-weeks")
         grid = section.get_by_role("group", name=GRID_NAME)
-        select = section.get_by_role("combobox", name=PERIOD)
         tip = section.locator(".fw_tip")
+        expect(section.get_by_role("combobox")).to_have_count(0)
+        expect(section.locator("[data-period]")).to_have_text("Last 12 weeks")
+        expect(section.locator(".fw_date.first")).to_have_text("14 Sep")
+        expect(section.locator(".fw_date.last")).to_have_text("30 Nov")
+        expect(section.locator(".fw_day")).to_have_text(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"])
+        badge = section.get_by_role("img", name="3.6% more than the 12 weeks before")
+        expect(badge).to_have_attribute("title", "3.6% more than the 12 weeks before")
+        expect(badge).to_contain_text("3.6%")
         expect(tip).to_be_hidden()
-        self.assertEqual(self.outline(select)[0], "none")
+        self.assertGreaterEqual(section.locator(".fw_day").first.evaluate("el => parseFloat(getComputedStyle(el).fontSize)"), 12)
+        self.assertGreaterEqual(section.locator(".fw_date.first").evaluate("el => parseFloat(getComputedStyle(el).fontSize)"), 12)
         day = section.get_by_role("img", name=re.compile(r"^Fri, week 12: \$"))
         day.hover()
         expect(tip).to_be_visible()
@@ -70,11 +83,7 @@ class DayGridScrollerFixedWeeksBrowserTest(unittest.TestCase):
         page.mouse.move(0, 0)
         expect(tip).to_be_hidden()
         page.keyboard.press("Tab")
-        expect(select).to_be_focused()
-        self.assertNotEqual(self.outline(select)[0], "none")
-        page.keyboard.press("Tab")
         expect(grid).to_be_focused()
-        self.assertEqual(self.outline(select)[0], "none")
         self.assertNotEqual(self.outline(grid)[0], "none")
         expect(section.locator(".fw_cell.on")).to_have_count(0)
         page.keyboard.press("ArrowLeft")
@@ -93,68 +102,139 @@ class DayGridScrollerFixedWeeksBrowserTest(unittest.TestCase):
         expect(tip).to_be_hidden()
         expect(section.locator(".fw_cell.on")).to_have_count(0)
         expect(grid).to_be_focused()
-        select.select_option("Last 4 weeks")
-        expect(page.get_by_role("status").filter(has_text="Last 4 weeks")).to_have_text("Daily spending: Last 4 weeks (sample)")
 
-    def test_fixed_weeks_shows_no_hint_on_a_tap(self):
-        page, section = self.open("fixed-weeks", has_touch=True, is_mobile=True)
+    def test_fixed_weeks_tap_hint_stays_until_a_tap_outside_the_grid(self):
+        page, section = self.open("fixed-weeks", 390, 844, has_touch=True, is_mobile=True)
         day = section.get_by_role("img", name=re.compile(r"^Fri, week 12: \$"))
+        other = section.get_by_role("img", name=re.compile(r"^Mon, week 1: \$"))
+        tip = section.locator(".fw_tip")
         before = page.evaluate("() => [location.href, scrollY]")
         day.tap()
-        expect(section.locator(".fw_tip")).to_be_hidden()
+        expect(tip).to_be_visible()
+        expect(tip).to_have_text(day.get_attribute("aria-label"))
+        other.tap()
+        expect(tip).to_be_visible()
+        expect(tip).to_have_text(other.get_attribute("aria-label"))
+        section.get_by_role("heading", name="Daily spending").tap()
+        expect(tip).to_be_hidden()
+        day.tap()
+        expect(tip).to_be_visible()
         expect(section.locator(".fw_cell.on")).to_have_count(0)
         self.assertEqual(self.outline(section.get_by_role("group", name=GRID_NAME))[0], "none")
         self.assertEqual(page.evaluate("() => [location.href, scrollY]"), before)
 
-    def test_fixed_weeks_empty_shows_the_empty_block_and_keeps_the_period_select(self):
-        page, section = self.open("fixed-weeks-empty")
-        select = section.get_by_role("combobox", name=PERIOD)
-        expect(section.get_by_role("heading", name="Daily spending")).to_be_visible()
-        expect(section.locator("[data-value]")).to_have_text("–")
-        expect(section.get_by_text("No data yet", exact=True)).to_be_visible()
-        expect(section.get_by_text("Add a transaction to fill this chart.", exact=True)).to_be_visible()
-        expect(section.get_by_role("img")).to_have_count(0)
-        expect(section.get_by_text("Less", exact=True)).to_have_count(0)
-        expect(section.locator(".fw_foot")).to_have_count(0)
-        expect(select).to_be_visible()
-        expect(select).to_have_value("Last 12 weeks")
-        self.assertEqual(self.outline(select)[0], "none")
-        page.keyboard.press("Tab")
-        expect(select).to_be_focused()
-        self.assertNotEqual(self.outline(select)[0], "none")
-        select.select_option("Last 4 weeks")
-        expect(page.get_by_role("status").filter(has_text="Last 4 weeks")).to_have_text("Daily spending: Last 4 weeks (sample)")
+    def test_fixed_weeks_adapts_at_phone_tablet_and_laptop(self):
+        for width, height in ((390, 844), (820, 1180), (1280, 800)):
+            with self.subTest(width=width):
+                page, section = self.open("fixed-weeks", width, height)
+                card = section.locator(".fw_card").bounding_box()
+                head = section.locator(".fw_head").bounding_box()
+                grid = section.locator(".fw_grid").bounding_box()
+                foot = section.locator(".fw_foot").bounding_box()
+                key = section.locator(".fw_key").bounding_box()
+                cell = section.locator(".fw_cell").first.bounding_box()
+                self.assert_no_sideways(page, width)
+                if width == 390:
+                    self.assertGreaterEqual(grid["y"], head["y"] + head["height"] - 1)
+                    self.assertAlmostEqual(cell["width"], cell["height"], delta=1)
+                    self.assertGreaterEqual(foot["y"], grid["y"] + grid["height"] - 1)
+                elif width == 820:
+                    self.assertAlmostEqual(grid["width"], card["width"], delta=2)
+                    self.assertAlmostEqual(cell["height"], 40, delta=1)
+                    self.assertGreaterEqual(foot["y"], grid["y"] + grid["height"] - 1)
+                    self.assertGreater(key["x"] + key["width"] / 2, card["x"] + card["width"] / 2)
+                else:
+                    self.assertGreater(grid["x"], head["x"] + head["width"])
+                    self.assertAlmostEqual(cell["height"], 40, delta=1)
+                    self.assertGreater(foot["y"], head["y"])
+                    self.assertAlmostEqual(key["x"], head["x"], delta=2)
+                capture_hover_pressed(page, section.locator(".fw_cell").first, "day-grid-fixed-weeks", "cell", width, height)
 
-    def test_fixed_weeks_narrow_keeps_square_days_and_the_key(self):
-        _, base = self.open("fixed-weeks", 1280, 800)
-        page, section = self.open("fixed-weeks-narrow", 1280, 800)
-        narrow_width = section.locator(".fw_card").bounding_box()["width"]
-        self.assertLess(narrow_width, base.locator(".fw_card").bounding_box()["width"])
-        self.assertLessEqual(narrow_width, 390)
-        expect(section.locator(".fw_cell")).to_have_count(84)
-        cell = section.locator(".fw_cell").first.bounding_box()
-        self.assertAlmostEqual(cell["width"], cell["height"], delta=1)
-        label = section.get_by_text("Mon", exact=True).bounding_box()
-        self.assertLess(label["x"], cell["x"])
-        expect(section.locator(".fw_week")).to_have_count(12)
-        expect(section.locator(".fw_week").last).to_have_text("12")
-        key = section.locator(".fw_key")
-        expect(key).to_contain_text("Less")
-        expect(key).to_contain_text("More")
-        self.assertLess(section.get_by_text("Week", exact=True).bounding_box()["x"], key.bounding_box()["x"])
-        self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), 1280)
+    def test_pages_do_not_scroll_sideways_from_320_to_1280(self):
+        for width, height in ((320, 800), (390, 844), (820, 1180), (1280, 800)):
+            for state in ("fixed-weeks", "fixed-weeks-long-total"):
+                with self.subTest(width=width, state=state):
+                    page, section = self.open(state, width, height)
+                    self.assert_no_sideways(page, width)
+                    if width == 320:
+                        period = section.locator("[data-period]").bounding_box()
+                        self.assertGreaterEqual(period["x"], 0)
+                        self.assertLessEqual(period["x"] + period["width"], width)
+
+    def test_fixed_weeks_empty_loading_and_error_match_the_grid_and_load_again(self):
+        for width, height in SIZES:
+            with self.subTest(width=width):
+                _, base = self.open("fixed-weeks", width, height)
+                grid = base.locator(".fw_grid").bounding_box()
+                for state, selector, name in (
+                    ("fixed-weeks-empty", ".fw_none", "No spending yet"),
+                    ("fixed-weeks-loading", ".fw_wait", "Loading spending"),
+                    ("fixed-weeks-error", ".fw_none", "Could not load"),
+                ):
+                    page, section = self.open(state, width, height)
+                    panel = section.locator(selector).bounding_box()
+                    self.assertAlmostEqual(panel["width"], grid["width"], delta=2)
+                    self.assertAlmostEqual(panel["height"], grid["height"], delta=2)
+                    expect(section.locator(".fw_foot")).to_be_hidden()
+                    expect(section.locator(".fw_grid")).to_have_count(0)
+                    if state == "fixed-weeks-loading":
+                        expect(section.get_by_role("status", name=name)).to_be_visible()
+                    else:
+                        expect(section.get_by_role("alert")).to_contain_text(name)
+                    if state == "fixed-weeks-empty":
+                        button = section.get_by_role("button", name="Add transaction")
+                        text = section.get_by_text("No spending yet", exact=True).bounding_box()
+                        button_box = button.bounding_box()
+                        self.assertAlmostEqual(button_box["x"], text["x"], delta=1)
+                        expect(button).to_be_visible()
+                    if state == "fixed-weeks-error":
+                        retry = section.get_by_role("button", name="Try again")
+                        self.assertIn("soft", retry.get_attribute("class"))
+                        expect(section.locator("[data-change]")).to_be_hidden()
+        page, section = self.open("fixed-weeks-error")
+        section.get_by_role("button", name="Try again").click()
+        expect(section.get_by_role("status", name="Loading spending")).to_be_focused()
+        expect(section.get_by_role("group", name=GRID_NAME)).to_be_focused(timeout=4000)
+        page, section = self.open("fixed-weeks-empty")
+        section.get_by_role("button", name="Add transaction").click()
+        expect(section.get_by_role("status", name="Loading spending")).to_be_focused()
+        expect(section.get_by_role("group", name=GRID_NAME)).to_be_focused(timeout=4000)
+
+    def test_fixed_weeks_tooltip_focus_and_long_total_states(self):
+        page, section = self.open("fixed-weeks-tooltip")
+        tip = section.locator(".fw_tip")
+        expect(tip).to_be_visible()
+        expect(tip).to_have_text(re.compile(r"^Sun, week 12: \$"))
+        box = section.locator("[data-box]").bounding_box()
+        tip_box = tip.bounding_box()
+        self.assertGreaterEqual(tip_box["x"], box["x"] - 1)
+        self.assertLessEqual(tip_box["x"] + tip_box["width"], box["x"] + box["width"] + 1)
+        page, section = self.open("fixed-weeks-focus")
         grid = section.get_by_role("group", name=GRID_NAME)
-        page.keyboard.press("Tab")
-        page.keyboard.press("Tab")
         expect(grid).to_be_focused()
-        self.assertNotEqual(self.outline(grid)[0], "none")
-        page.keyboard.press("ArrowLeft")
-        expect(grid).to_be_focused()
-        expect(section.locator(".fw_cell.on")).to_have_attribute("aria-label", re.compile(r"^Sun, week 12: \$"))
-        expect(section.locator(".fw_tip")).to_have_text(section.locator(".fw_cell.on").get_attribute("aria-label"))
-        page.keyboard.press("Escape")
-        expect(section.locator(".fw_tip")).to_be_hidden()
-        expect(grid).to_be_focused()
+        day = section.locator(".fw_cell.on")
+        expect(day).to_have_count(1)
+        expect(day).to_have_attribute("aria-label", re.compile(r"^Sun, week 12: \$"))
+        self.assertNotEqual(self.outline(day)[0], "none")
+        expect(section.locator(".fw_tip")).to_be_visible()
+        page, section = self.open("fixed-weeks-long-total")
+        expect(section.locator("[data-total]")).to_have_text("$1,284,390")
+        badge = section.get_by_role("img", name="12.4% more than the 12 weeks before")
+        expect(badge).to_have_attribute("title", "12.4% more than the 12 weeks before")
+        expect(badge).to_contain_text("12.4%")
+
+    def test_design_evidence_at_three_sizes(self):
+        for width, height in SIZES:
+            for state in STATES:
+                with self.subTest(width=width, state=state):
+                    page, section = self.open(state, width, height)
+                    assert_design(
+                        self, page, section, "day-grid-fixed-weeks", state, width, height,
+                        graphics=[
+                            {"name": "day cell", "selector": ".fw_cell", "prop": "background"},
+                            {"name": "key step", "selector": ".fw_step", "prop": "background"},
+                        ],
+                    )
 
 
 if __name__ == "__main__":
