@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.48.0 — 2027-01-01
+
+### Added
+
+- **Code block.** A new pattern that shows the code of one file, with the changed lines marked or as plain code. You copy or download the file from the head of the block. A long line scrolls inside the block. ([issue](https://github.com/asabirov/sketch-skill/issues/267), [PR](https://github.com/asabirov/sketch-skill/pull/283))
+
+### Changed
+
+- **Per-section save settings.** A new form, fields in the row, with 11 states. You change a value in its row, each change saves by itself, and a short message names it. ([issue](https://github.com/asabirov/sketch-skill/issues/264), [PR](https://github.com/asabirov/sketch-skill/pull/281))
+- **Loading state.** Two new states for a phone: a page that loads, and a page that could not load, with a Retry button. ([issue](https://github.com/asabirov/sketch-skill/issues/266), [PR](https://github.com/asabirov/sketch-skill/pull/282))
+- **Closing call to action.** Three new forms. Centered has one offer with 2 buttons and a line of proof. Split has the offer beside a small example of the product. Banner is a band at the top of a page that a person can dismiss. ([issue](https://github.com/asabirov/sketch-skill/issues/268), [PR](https://github.com/asabirov/sketch-skill/pull/284))
+
+### Fixed
+
+- **Day strip.** On the first day of a month, a strip of days now stands at its last day when the page opens. Before, it could stop a little before its end. ([issue](https://github.com/asabirov/sketch-skill/issues/274), [PR](https://github.com/asabirov/sketch-skill/pull/290))
+
 ## 0.47.0 — 2026-12-31
 
 ### Changed

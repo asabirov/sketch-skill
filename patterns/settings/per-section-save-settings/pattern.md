@@ -117,3 +117,55 @@ Use this rule for a row whose value is an image, such as a logo. The row shows t
 - In round 4, the owner said: "Make image edit in the same modal. Image upload with cool progress circular. I want to edit and zoom". So the Logo row opens the whole modal of `data/image-upload-modal`, and the page has no window of its own for the logo. In round 5, the owner gave two reference pictures: a round logo with "Edit >" below it, and an "Edit profile picture" window with the current image, Remove, the drop zone, and Cancel with a disabled Save. So the row shows the logo and an Edit link, and Edit opens the pick step with the current logo.
 - In round 3, the owner said about the Logo row: "show upload glyph on hover. no need for Undo. also no need to say Saved/Removed". About the settings, the owner said: "use notifications when something is changed on the settings (the same for in section settings)". So Remove has no Undo, and each save shows a toast in place of a save word on the row. Round 5 removed the hover glyph with the avatar control.
 - The toast words name the change with no "(sample)", because the owner's brief gives the words, such as "Logo removed.". The kit toast stands at the foot of the screen in the centre, as in the owner's reference. The done and failed marks come from `notices/toast`.
+
+## Variations
+
+### `fields-in-row` — Fields edited in the row
+File: sketch-fields-in-row.html
+
+Best for: a settings page of a workspace with a small number of values, where a person changes a value in its row. The page has no small window and no Save button. Each change saves by itself, and a toast names it.
+
+Row opens: no rows. A field in the row edits the value in place.
+
+Related: `settings/per-section-save-settings` in its base states shows each value as text, and the Edit link opens a small window. `settings/settings` is the frame with the list of pages, which this variation does not draw.
+
+#### States
+
+The source shows the state `fields-in-row-default`. The agent drew each other state.
+
+- `fields-in-row-default`: one column, 720 px wide at most, with no list of pages at the side. The quiet button "Settings" with an arrow to the left is at the top. Below it are the title "General" and the grey line "Set up the basics of your workspace.". The page has 3 sections. Each section has a small bold heading and one soft surface, with no frame and no line between its rows. A row has a bold name and one grey line at the left, and its control at the right, 320 px wide at most. The section "Workspace" has 3 rows: "Workspace icon" with a square with the first letter of the name and the button "Upload", "Workspace name" with a field, and "Workspace URL" with a field that has a fixed grey start. The section "Company context" has an expand button at the right of its heading, one grey paragraph, a large text field with a long example, and below it one grey paragraph and the count "0/2,000". The section "Danger zone" has the row "Delete workspace" with a button of the same name. Opens on: "General" in the list of settings.
+- `fields-in-row-saved`: the name field has "Acme Studio", and the letter of the icon and the line of the row "Delete workspace" follow the name. The toast "Workspace name updated." is at the foot of the screen, in the centre. The source does not show this state. Opens on: a change to the name, when the focus leaves the field.
+- `fields-in-row-empty`: a new workspace. The name field shows the example "Workspace name", the address field shows "your-workspace", and the square of the icon shows a dash. The row "Delete workspace" says "this workspace". The source does not show this state. Opens on: a workspace with no name.
+- `fields-in-row-loading`: grey bars are in the place of each control of the section "Workspace" and of the text field. The headings, the names of the rows and the grey lines show. The expand button is not there. The source does not show this state. Opens on: the page, while the values load.
+- `fields-in-row-error`: the address field keeps "acme-design" and has a thick frame. The bold line "Error: That address is taken. Choose another one. What you typed is kept." is below the field, as wide as the field. The source does not show this state. Opens on: a change that the server refuses.
+- `fields-in-row-slow-network`: one line with a spinner is below the title: "Saving. The connection is slow. Your change is kept.". The name field keeps the new value "Acme Studio". The source does not show this state. Opens on: a save that takes longer than usual.
+- `fields-in-row-long-text`: a long name stays in its field on one line. A long address stays in its field after the fixed start. The text field holds 2 long paragraphs and scrolls, and the count is "373/2,000". The row "Delete workspace" says "this workspace" in the place of a long name. The source does not show this state. Opens on: long values.
+- `fields-in-row-narrow`: each row is one column: the name and the grey line, then the control as wide as the surface. The button "Upload" takes the space next to the square. The text field is higher. In a wide window, the sketch draws this state in a frame with the width of a phone. The source does not show this state. Opens on: a page that is narrower than 560 px.
+- `fields-in-row-hover`: the look that a pointer gives to a control, drawn on each control at one time. Each button has a fill, and each field has a soft ring. The source does not show this state. Opens on: a pointer over a control.
+- `fields-in-row-focus`: the outline that the Tab key gives to a control, drawn on each control at one time. The source does not show this state. Opens on: the Tab key.
+- `fields-in-row-pressed`: the look of a button while a press is down, drawn on each button at one time. Each button is 1 px lower and has a darker fill. The source does not show this state. Opens on: a press on a button.
+
+#### Transitions
+
+The source has no recording. Each value is estimated.
+
+- `fields-in-row-default` to `fields-in-row-saved`. Trigger: the focus leaves a field with a changed value. Moves: the toast fades in with the kit motion `open` (opacity). 120 ms, cubic-bezier(0.23, 1, 0.32, 1). estimated. The letter of the icon changes at once with each character.
+- `fields-in-row-saved` to `fields-in-row-default`. Trigger: the end of the 4 s of the toast. Moves: the toast fades out with the kit motion `close` (opacity). 100 ms, cubic-bezier(0.4, 0, 1, 1). estimated.
+- Each other change shows at once. 0 ms, none. estimated.
+- With reduced motion, the toast shows and goes at once.
+
+#### Hard Cases
+
+- No Save button: a text field saves when the focus leaves it, and only when its value changed. The toast names the field, so the person knows which change was saved.
+- A refused value: the field keeps what the person typed, and the error line below it says what to do.
+- A slow save: one line below the title says that the change is kept. Each field stays in use.
+- The address: the fixed start of the address is grey and takes no change. The grey line of the row warns that a new address breaks saved links.
+- The text field: the count shows the characters in use and the limit, and the field takes no character after the limit.
+- The delete row: the button asks before the workspace goes. The base state `delete-confirm` has that question.
+- A long name: the line of the row "Delete workspace" says "this workspace".
+- Narrow screen: the control goes below its name and takes the width of the surface.
+- Keyboard: the Tab key goes down the page, control by control. Each field with no visible label has a name for a screen reader.
+- Sample words replace the names that only the source has: "[app]/" for the fixed start of the address.
+- "Settings", "Upload", the expand button and "Delete workspace" show a toast in the sketch. "Upload" opens `data/image-upload-modal`.
+- The parts that this variation shares with the settings records of the library: the column of 720 px, the title of 24 px, the section heading of 15 px, text of 14 px and controls of 44 px.
+- The source has a list of pages at the left side and a search field. The owner asked for no sidebar, so this variation has the back button "Settings".
