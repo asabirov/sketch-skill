@@ -58,6 +58,41 @@ class VideoPlayerBrowserTest(unittest.TestCase):
                 expect(section.locator(".vp > .sketch-outline")).to_have_count(1)
                 expect(section.locator("i[data-icon], i[data-glyph]")).to_have_count(0)
 
+    def test_small_player_is_16_by_9_and_shows_controls_over_the_picture(self):
+        for width, height, wide in [(1280, 800, 320), (390, 844, 250)]:
+            page = self.browser.new_page(viewport={"width": width, "height": height})
+            self.addCleanup(page.close)
+            page.goto(SKETCH + "#miniplayer")
+            frame = page.locator(".vp")
+            box = frame.bounding_box()
+            self.assertAlmostEqual(box["width"] / box["height"], 16 / 9, delta=0.02)
+            self.assertGreaterEqual(box["width"], 240)
+            self.assertLessEqual(box["width"], 320)
+            self.assertAlmostEqual(box["x"] + box["width"], width - 16, delta=1)
+            self.assertAlmostEqual(box["y"] + box["height"], height - 16, delta=1)
+            page.wait_for_function("!document.querySelector('.vp').hasAttribute('data-awake')")
+            expect(page.locator(".vp_row")).to_have_css("opacity", "0")
+            page.mouse.move(box["x"] + box["width"] / 2, box["y"] + 12)
+            for name in ("Back to page", "Close small player", "Pause"):
+                expect(page.locator(f'.vp [aria-label="{name}"]')).to_be_visible()
+            expect(page.locator(".vp_row")).to_have_css("opacity", "1")
+            expect(page.locator(".vp_dock")).to_contain_text("Playing in the small player")
+
+    def test_small_player_goes_back_to_the_page(self):
+        page = self.browser.new_page(viewport={"width": 1280, "height": 800})
+        self.addCleanup(page.close)
+        page.goto(SKETCH + "#miniplayer")
+        page.mouse.move(1100, 700)
+        page.locator('.vp [data-act="expand"]').click()
+        expect(page.locator('.vp_wrap[data-mode="page"]')).to_have_count(1)
+        page.keyboard.press("i")
+        expect(page.locator('.vp_wrap[data-mode="mini"]')).to_have_count(1)
+        box = page.locator(".vp").bounding_box()
+        spot = (box["x"] + box["width"] * 0.8, box["y"] + box["height"] * 0.7)
+        page.mouse.move(*spot)
+        page.mouse.dblclick(*spot)
+        expect(page.locator('.vp_wrap[data-mode="page"]')).to_have_count(1)
+
     def test_speed_list_has_a_panel_after_an_address_change(self):
         page = self.browser.new_page(viewport={"width": 1280, "height": 800})
         self.addCleanup(page.close)
@@ -68,7 +103,7 @@ class VideoPlayerBrowserTest(unittest.TestCase):
         expect(menu.locator(":scope > .sketch-outline")).to_be_visible()
 
 
-OPEN_TOOLTIPS = """() => [...document.querySelectorAll('[role="tooltip"], .sketch-tooltip')].filter(tip => {
+OPEN_TOOLTIPS = r"""() => [...document.querySelectorAll('[role="tooltip"], .sketch-tooltip')].filter(tip => {
     const style = getComputedStyle(tip), box = tip.getBoundingClientRect();
     return style.visibility !== 'hidden' && style.display !== 'none' && Number(style.opacity) > 0 && box.width > 0 && box.height > 0;
 }).map(tip => tip.textContent.trim().replace(/\s+/g, ' '))"""
@@ -125,6 +160,10 @@ class OneTooltipBrowserTest(unittest.TestCase):
         page.click('[data-speed-value="4"]')
         page.hover('[data-act="captions"]')
         self.assertEqual(self.tooltips(page), ["Show captions"])
+        tip, button = page.evaluate(TOOLTIP_BOX), page.locator('[data-act="captions"]').bounding_box()
+        self.assertLessEqual(tip[3], button["y"], "the tooltip sits above the captions button")
+        for other in page.evaluate(CONTROLS):
+            self.assertFalse(overlap(tip, other["box"]), f'the tooltip covers the control {other["name"]}')
 
     def test_the_pointer_opens_one_tooltip_for_each_control(self):
         for state, size in [("paused", (1280, 800)), ("narrow", (390, 844)), ("miniplayer", (1280, 800)), ("miniplayer", (390, 844)), ("fullscreen", (1280, 800)), ("fullscreen", (390, 844)), ("long-text", (390, 844))]:
