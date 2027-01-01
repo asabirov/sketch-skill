@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.49.0 — 2027-01-01
+
+### Added
+
+- **Checkout on one page.** A new pattern. A person buys a plan with seats and add-ons and pays by card on one page. Each change of the order changes the total in place. It has 9 states, and a second form with the summary of the order at the side has 9 states too. ([issue](https://github.com/asabirov/sketch-skill/issues/261), [PR](https://github.com/asabirov/sketch-skill/pull/287))
+
+### Changed
+
+- **Email code sign-up.** The pattern has a new form, `centered`, with 7 states. A person signs in with an emailed code in one centered card. The old states are the same. ([issue](https://github.com/asabirov/sketch-skill/issues/259), [PR](https://github.com/asabirov/sketch-skill/pull/285))
+- **Passkey sign-in.** The pattern has a new form, `centered`, with 3 states. The sign-in is one centered card. The old states are the same. ([issue](https://github.com/asabirov/sketch-skill/issues/260), [PR](https://github.com/asabirov/sketch-skill/pull/288))
+- **First steps checklist.** A new version replaces the old one. The first tasks of a workspace are in one card. One step is open at a time, a tick moves a step to a folded list, and a ring shows the progress. It has 11 states. ([issue](https://github.com/asabirov/sketch-skill/issues/262), [PR](https://github.com/asabirov/sketch-skill/pull/286))
+- **Member profile.** A new version replaces the old one. The page shows a member to the team, with the activity of the week and the projects. It has 10 states. The old public page with the sign-in wall for guests is gone. ([issue](https://github.com/asabirov/sketch-skill/issues/263), [PR](https://github.com/asabirov/sketch-skill/pull/289))
+
 ## 0.48.0 — 2027-01-01
 
 ### Added
