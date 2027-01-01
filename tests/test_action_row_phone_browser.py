@@ -106,6 +106,27 @@ class ActionRowPhoneBrowserTest(unittest.TestCase):
                     self.assertGreaterEqual(button["height"], 44)
                     self.assertGreater(button["y"], height - 100)
 
+    def test_each_phone_state_fills_a_frame_that_zooms_the_page(self):
+        for state in ("phone-actions", "phone-more-open", "phone-action-started", "phone-page-started"):
+            for zoom in (0.5, 2):
+                with self.subTest(state=state, zoom=zoom):
+                    page, section = self.open(state, 390, 844)
+                    page.evaluate("zoom => { document.documentElement.style.zoom = zoom; }", zoom)
+                    box = section.locator(".qa_phone").bounding_box()
+                    self.assertEqual((box["x"], box["y"]), (0, 0))
+                    self.assertAlmostEqual(box["width"], 390, delta=1)
+                    self.assertAlmostEqual(box["height"], 844, delta=1)
+
+    def test_the_main_button_sits_at_the_foot_of_a_frame_that_zooms_the_page(self):
+        page, section = self.open("phone-actions", 390, 844)
+        page.evaluate("document.documentElement.style.zoom = 0.5")
+        section.get_by_role("button", name="Request").click()
+        started = page.locator('section[data-state="phone-action-started"]')
+        button = started.get_by_role("button", name="Send request", exact=True).bounding_box()
+        foot = started.locator(".qa_foot").bounding_box()
+        self.assertAlmostEqual(foot["y"] + foot["height"], 844, delta=1)
+        self.assertGreater(button["y"], 844 - 50)
+
     def test_more_opens_a_sheet_and_escape_closes_it(self):
         page, section = self.open("phone-actions")
         section.get_by_role("button", name="More").click()
