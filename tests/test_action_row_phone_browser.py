@@ -299,6 +299,17 @@ class ActionRowPhoneBrowserTest(unittest.TestCase):
         section.get_by_role("button", name="Cancel").click()
         expect(section.get_by_role("button", name="More")).to_be_focused()
 
+    def test_the_focus_goes_to_the_action_when_the_window_widens_and_more_goes_away(self):
+        for close in ("Back", "Cancel"):
+            with self.subTest(close=close):
+                page, section = self.open("actions", 480, 800)
+                section.get_by_role("button", name="More").click()
+                section.get_by_role("menuitem", name="Upload bill").click()
+                page.set_viewport_size({"width": 1440, "height": 800})
+                section.get_by_role("button", name=close).click()
+                expect(section.get_by_role("button", name="More")).to_be_hidden()
+                expect(section.get_by_role("button", name="Upload bill")).to_be_focused()
+
     def test_the_desktop_request_form_has_a_button_that_names_its_result(self):
         _, section = self.open("actions", 1280, 800)
         section.get_by_role("button", name="Request").click()

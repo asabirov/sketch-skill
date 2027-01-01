@@ -296,8 +296,8 @@
     const hint = {Deposit: 'Account name or number'};
     const go = {'Send money': 'Review', Transfer: 'Review', Deposit: 'Review', Request: 'Send request', 'Upload bill': 'Upload'};
     let opener = null;
-    const start = (name, focus = true, from = null) => {
-      opener = from || actions.concat(section.querySelector('[data-main]')).find(a => a.dataset.action === name);
+    const start = (name, focus = true) => {
+      opener = actions.concat(section.querySelector('[data-main]')).find(a => a.dataset.action === name);
       overview.hidden = true;
       page.hidden = false;
       page.querySelector('[data-form-title]').textContent = name;
@@ -316,10 +316,10 @@
       page.hidden = true;
       overview.hidden = false;
       fit();
-      const back = opener && opener.getClientRects().length ? opener : more.querySelector('button');
+      const back = opener.getClientRects().length ? opener : more.querySelector('button');
       back.focus();
     }));
-    [...actions, section.querySelector('[data-main]')].forEach(a => a.addEventListener('click', () => start(a.dataset.action, true, a)));
+    [...actions, section.querySelector('[data-main]')].forEach(a => a.addEventListener('click', () => start(a.dataset.action)));
 
     // Show every action, then move the last ones into More until the row fits.
     // The items sit in a child of the menu, so the outline that the kit drew stays. They change only when the moved set changes.
@@ -339,7 +339,7 @@
       menu.querySelector('[data-items]').innerHTML = moved.map(a => `<button class="sketch-menu-item" type="button" role="menuitem" data-moved="${a.dataset.action}"><i data-icon="${icons[a.dataset.action]}"></i>${a.dataset.action}</button>`).join('');
       if (window.initSketch) initSketch();
     }
-    menu.addEventListener('click', e => { const item = e.target.closest('[data-moved]'); if (item) start(item.dataset.moved, true, more.querySelector('button')); });
+    menu.addEventListener('click', e => { const item = e.target.closest('[data-moved]'); if (item) start(item.dataset.moved); });
     let frame = 0;
     new ResizeObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(fit); }).observe(row);
     fit();
