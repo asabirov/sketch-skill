@@ -214,6 +214,8 @@ class ScatterChartBrowserTest(unittest.TestCase):
         page.keyboard.press("Escape")
         expect(tip).to_be_hidden()
         expect(funds).to_be_focused()
+        expect(funds.locator(".ring")).not_to_have_css("stroke", "none")
+        expect(stocks.locator(".ring")).to_have_css("stroke", "none")
         self.check(page, "chart", anchor)
 
         period = section.get_by_role("combobox", name="Period of Portfolio")

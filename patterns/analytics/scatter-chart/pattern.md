@@ -18,7 +18,7 @@ Related: `analytics/time-chart` shows one value over the periods of a range. `an
 The sketch has no transition, and `transitions.json` is empty.
 
 - `chart` with a hint. Trigger: the pointer on a dot, or the keyboard focus on a dot. Moves: nothing. A ring shows around the dot, and a dark hint with the set and the 2 numbers shows at once. estimated.
-- The hint hides at once when the pointer leaves the dot, when the focus leaves the dot, or on Escape. Escape also hides the hint when the focus is on the page body. estimated.
+- The hint hides at once when the pointer leaves the dot, when the focus leaves the dot, or on Escape. Escape also hides the hint when the focus is on the page body. After Escape, a dot with the keyboard focus keeps its ring. estimated.
 - A new period. Trigger: a choice in the period select. Moves: nothing in the sketch. It names the period in a toast.
 - A change of width. Trigger: the column gets wider or narrower. Moves: nothing. The chart draws again at the new width at once. estimated.
 
