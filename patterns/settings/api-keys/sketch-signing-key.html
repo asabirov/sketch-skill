@@ -1,0 +1,102 @@
+<!doctype html>
+<!--
+  Best for: a product with an API, where a signed-in person makes a key for a script or a tool, copies it once, sees each key with its permissions, and revokes a key that is not safe.
+  Row opens: no rows. A key has "Revoke" at the end of its row, and the row does not open.
+  Variation signing-key: the person has one public key and no secret to copy. The product stores the public half of a key that the person made on their computer.
+  Transition values, from transitions.json: the window over the page shows in 120 ms and goes in 100 ms, with opacity and an 8px move. Each value is the default of the kit. estimated.
+  New components, for a later kit issue: the tone behind the cards. A scrolling area that shows no scroll bar.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API keys: signing key</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* The one light tone. It lies behind the cards and on the navigation side. */
+  [data-sketch] { --sc-tone: color-mix(in srgb, var(--sketch-ink) 3%, var(--sketch-page)); --sc-line: color-mix(in srgb, var(--sketch-ink) 16%, transparent); --sc-gutter: clamp(12px, 4vw, 48px); }
+  /* The space at the foot of the page is a border of the scrolling area and no padding. So the page does not scroll when each card is in view. */
+  [data-sketch] .sc_sheet { height: 100dvh; padding: 48px var(--sc-gutter) 0 var(--sc-gutter); border-bottom: 24px solid transparent; background: var(--sc-tone); }
+  /* While an answer shows at the foot of the screen, the page has room at its foot, so the last card can move clear of the answer. */
+  [data-sketch]:has(> .sketch-toast:not([hidden])) .sc_sheet { padding-bottom: 72px; }
+  /* A scrolling area of content shows no scroll bar, at each size. It scrolls with the wheel, a touch and the keys, and its edge cuts the content that goes on below it. */
+  [data-sketch] .sc_scroller { overflow-y: auto; scrollbar-width: none; }
+  [data-sketch] .sc_scroller::-webkit-scrollbar { display: none; }
+  /* A small window that is taller than the screen scrolls with the wheel, a touch and the keys, and it shows no scroll bar. The edge of the window cuts the content that goes on below it. */
+  [data-sketch] .sketch-dialog { scrollbar-width: none; }
+  [data-sketch] .sketch-dialog::-webkit-scrollbar { display: none; }
+  [data-sketch] .sc_col { display: grid; gap: 48px; align-content: start; width: 100%; max-width: 640px; margin: 0 auto; }
+  /* One group: a heading, one grey help line and the card. The card is 16px wider than the text at each side. */
+  [data-sketch] .sc_set { display: grid; gap: 12px; min-width: 0; }
+  [data-sketch] .sc_head { display: grid; gap: 2px; padding-inline: 16px; }
+  /* The name of the group is the one heading of level 1 of the page. It keeps the letter spacing of a kit heading of level 2. */
+  [data-sketch] .sc_head_title { margin: 0; font-size: 16px; line-height: 1.4; font-weight: 600; letter-spacing: -.3px; }
+  [data-sketch] .sc_head_text { margin: 0; color: var(--sketch-muted); }
+  [data-sketch] .sc_cards { display: grid; gap: 12px; }
+  /* The card keeps the drawn outline of the kit. The page colour fills the outline, so the card lies above the tone. */
+  [data-sketch] .sc_card { display: grid; min-width: 0; padding: 0 16px; }
+  [data-sketch] .sc_card > .sketch-outline path { fill: var(--sketch-page); }
+  [data-sketch] .sc_row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; min-width: 0; min-height: 64px; padding: 10px 0; }
+  [data-sketch] .sc_row_next { border-top: 1px solid var(--sc-line); }
+  /* An icon before a name is 1em, as the kit rule for an icon in a line of words. */
+  [data-sketch] .sc_icon { display: inline-grid; place-items: center; flex: none; width: 1em; height: 1em; }
+  [data-sketch] .sc_icon > .sketch-icon { width: 100%; height: 100%; }
+  [data-sketch] .sc_tile { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: var(--sketch-wobble); background: var(--sketch-wash); }
+  /* An icon that stands alone in a tile has the 20px of the kit. */
+  [data-sketch] .sc_fact { display: grid; gap: 1px; flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
+  [data-sketch] .sc_name { font-weight: 600; }
+  [data-sketch] .sc_meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; font-size: 13px; color: var(--sketch-muted); }
+  [data-sketch] .sc_meta_wide { gap: 0 16px; }
+  [data-sketch] .sc_meta_flow { display: block; }
+  [data-sketch] .sc_now { display: inline-flex; align-items: center; gap: 6px; color: var(--sketch-ink); }
+  [data-sketch] .sc_empty { flex: 1 1 160px; margin: 0; color: var(--sketch-muted); }
+  [data-sketch] .sc_count { flex: 1 1 100px; margin: 0; font-weight: 600; }
+  [data-sketch] .sc_acts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-left: auto; }
+  [data-sketch] .sc_last { margin-left: auto; }
+  [data-sketch] .sc_list { display: grid; margin: 0; padding: 0; list-style: none; }
+
+  /* The parts of a small window over the page. */
+  [data-sketch] .sc_end { justify-content: end; }
+  [data-sketch] .sc_perms { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); padding-left: 28px; }
+  [data-sketch] textarea.sc_area { field-sizing: content; min-height: 88px; resize: vertical; font-family: ui-monospace, monospace; font-size: 13px; overflow-wrap: anywhere; }
+  [data-sketch] .sc_secret { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; padding: 4px 4px 4px 12px; border-radius: var(--sketch-wobble); background: var(--sketch-wash); }
+  [data-sketch] .sc_secret_value { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; font-family: ui-monospace, monospace; font-size: 13px; }
+  [data-sketch] .sc_mono { font-family: ui-monospace, monospace; font-size: 13px; }
+</style>
+<body data-sketch>
+<section class="sc_sheet sc_scroller" data-state="signing-key-empty"><main class="sc_col"><section class="sc_set"><div class="sc_head"><h1 class="sc_head_title">Commit signing key</h1><p class="sc_head_text">The app uses this key to sign your commits</p></div><div class="sketch-frame sc_card"><div class="sc_row"><p class="sc_empty">No signing key added</p><button type="button" class="sketch-button quiet sc_last" data-sketch-open="add_signing-key-empty">Add key</button></div></div></section></main>
+  <dialog class="sketch-dialog" id="add_signing-key-empty" aria-labelledby="add_signing-key-empty_title"><h2 id="add_signing-key-empty_title">Add signing key</h2><label class="sketch-field">Public key <textarea class="sketch-input sc_area" spellcheck="false">ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAISampleKeyOnlyForTheSketch7Qm2xV9rT4k sample</textarea></label><p class="sketch-muted">The private half of the key stays on your computer.</p><div class="sketch-row sc_end"><button type="button" class="sketch-button secondary" data-sketch-close>Cancel</button><button type="button" class="sketch-button" data-go="signing-key-added">Add</button></div></dialog>
+</section>
+<section class="sc_sheet sc_scroller" data-state="signing-key-add" data-back="signing-key-empty"><main class="sc_col"><section class="sc_set"><div class="sc_head"><h1 class="sc_head_title">Commit signing key</h1><p class="sc_head_text">The app uses this key to sign your commits</p></div><div class="sketch-frame sc_card"><div class="sc_row"><p class="sc_empty">No signing key added</p><button type="button" class="sketch-button quiet sc_last" data-sketch-open="add_signing-key-add">Add key</button></div></div></section></main>
+  <dialog class="sketch-dialog" id="add_signing-key-add" data-open aria-labelledby="add_signing-key-add_title"><h2 id="add_signing-key-add_title">Add signing key</h2><label class="sketch-field">Public key <textarea class="sketch-input sc_area" spellcheck="false">ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAISampleKeyOnlyForTheSketch7Qm2xV9rT4k sample</textarea></label><p class="sketch-muted">The private half of the key stays on your computer.</p><div class="sketch-row sc_end"><button type="button" class="sketch-button secondary" data-sketch-close>Cancel</button><button type="button" class="sketch-button" data-go="signing-key-added">Add</button></div></dialog>
+</section>
+<section class="sc_sheet sc_scroller" data-state="signing-key-added"><main class="sc_col"><section class="sc_set"><div class="sc_head"><h1 class="sc_head_title">Commit signing key</h1><p class="sc_head_text">The app uses this key to sign your commits</p></div><div class="sketch-frame sc_card"><div class="sc_row"><div class="sc_fact"><span class="sc_name sc_mono">SHA256:sample4Hq9Zt2LmX7cVb1NpR8w</span><span class="sc_meta sc_meta_wide"><span>ed25519</span><span>Added today</span></span></div><button type="button" class="sketch-button quiet" data-go="signing-key-empty">Remove</button></div></div></section></main>
+</section>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+  const state_sections = [...document.querySelectorAll('[data-state]')];
+  const shown_section = () => state_sections.find(section => !section.hidden);
+  // A state with data-toast shows the answer of the product when it opens.
+  function show_answer() {
+    const section = shown_section();
+    if (section.dataset.toast) sketchToast(section.dataset.toast);
+  }
+  function go(state) {
+    if (location.hash.slice(1) !== state) { location.hash = state; return; }
+    shown_section().querySelectorAll('dialog[open]').forEach(layer => layer.close());
+    show_answer();
+  }
+  // A window that closes in place sends the sketch to the state in data-back.
+  function go_back() {
+    const section = shown_section();
+    if (section.dataset.back && [...section.querySelectorAll('dialog[data-open]')].some(layer => !layer.open)) location.hash = section.dataset.back;
+  }
+  document.addEventListener('click', event => {
+    const opener = event.target.closest('[data-go]');
+    if (opener) go(opener.dataset.go);
+  });
+  document.addEventListener('close', go_back, true);
+  addEventListener('hashchange', show_answer);
+  show_answer();
+</script>
