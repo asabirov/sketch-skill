@@ -169,7 +169,6 @@ Each duration is estimated.
 - The name at the end of each line replaces the key. A summary also names its series, so the reader finds a line from its number.
 - The chart has 3 pale grid lines, at 100, 200 and 300. A fill below a line is not used, because 4 fills lie on each other and make the bottom of the chart dark.
 - The hover point is a small dot. A square point looks like a control.
-- The template `analytics/chart-summary-lines` is the start page of this variation.
 - The series, the values and the times are sample content.
 
 ## Notes
