@@ -10,12 +10,13 @@ except ImportError:
     sync_playwright = None
 
 from browser_fonts import GEIST_FONT_FACE, wait_for_geist
+from design_evidence import assert_design, capture_hover_pressed
 
 ROOT = pathlib.Path(__file__).parents[1]
 SKETCH_PATH = ROOT / "patterns" / "analytics" / "usage-meter" / "sketch-category-breakdown.html"
 SKETCH = SKETCH_PATH.as_uri()
 REQUIRED = os.environ.get("REQUIRE_BROWSER_TESTS") == "1"
-SIZES = {390: 844, 1280: 800}
+SIZES = {390: 844, 820: 1180, 1280: 800}
 STATES = re.findall(r'data-state="([^"]+)"', SKETCH_PATH.read_text(encoding="utf-8"))
 EXPECTED_STATES = [
     "category-breakdown",
@@ -25,6 +26,8 @@ EXPECTED_STATES = [
     "category-breakdown-larger-limit",
     "category-breakdown-empty",
     "category-breakdown-error",
+    "category-breakdown-loading",
+    "category-breakdown-long-values",
     "category-breakdown-narrow",
     "category-breakdown-focus",
 ]
@@ -74,15 +77,15 @@ class UsageMeterCategoryBreakdownBrowserTest(unittest.TestCase):
             return s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0;
         }).length""")
 
-    def test_the_file_holds_all_nine_states_of_the_issue(self):
+    def test_the_file_holds_all_eleven_states_of_the_issue(self):
         self.assertEqual(STATES, EXPECTED_STATES)
 
     def test_category_breakdown_at_rest_has_the_split_key_and_aligned_controls(self):
-        for width in SIZES:
+        for width, height in SIZES.items():
             with self.subTest(width=width):
                 page, section = self.open("category-breakdown", width)
                 expect(section.get_by_role("heading", name="Storage")).to_be_visible()
-                expect(section.locator("[data-pill]")).to_have_text("2.6 GB free")
+                expect(section.locator("[data-pill]")).to_have_count(0)
                 expect(section.locator("[data-num]")).to_have_text("12.4")
                 expect(section.locator("[data-unit]")).to_have_text("GB of 15 GB used")
                 for category, name, amount in (("d", "Documents", "4.2"), ("p", "Photos", "5.1"), ("b", "Backups", "3.1")):
@@ -93,6 +96,10 @@ class UsageMeterCategoryBreakdownBrowserTest(unittest.TestCase):
                 expect(section.locator("[data-free]")).to_contain_text("Free")
                 expect(section.locator("[data-free]")).to_contain_text("2.6")
                 expect(section.locator(".um_key > li")).to_have_count(4)
+                expect(section.get_by_text("Plan", exact=True)).to_be_visible()
+                expect(section.get_by_role("radiogroup", name="Plan")).to_be_visible()
+                expect(section.get_by_role("button", name="Reset")).to_have_count(0)
+                expect(section.locator("[data-reset]")).to_have_count(0)
 
                 found = section.evaluate("""section => {
                     const box = part => part.getBoundingClientRect();
@@ -124,9 +131,11 @@ class UsageMeterCategoryBreakdownBrowserTest(unittest.TestCase):
                 used_width = sum(segment["width"] for segment in found["segments"])
                 self.assertAlmostEqual(used_width, found["barWidth"] * 12.4 / 15, delta=2)
                 self.assertLessEqual(found["pageWidth"], width)
-                for selector in ("[data-add]", "[data-reset]", ".sketch-segmented label"):
+                for selector in ("[data-add]", ".sketch-segmented label"):
                     self.assertEqual(self.outline(section.locator(selector).first)[0], "none", selector)
                 self.assertEqual(self.visible_outline_count(section), 0)
+                capture_hover_pressed(page, section.get_by_role("button", name="Add files"), "usage-meter-category-breakdown", "add-files", width, height)
+                capture_hover_pressed(page, section.locator('[data-cat="p"]'), "usage-meter-category-breakdown", "category", width, height)
 
     def test_a_category_press_shows_its_amount_and_a_second_press_returns(self):
         for width in SIZES:
@@ -141,29 +150,49 @@ class UsageMeterCategoryBreakdownBrowserTest(unittest.TestCase):
                     const parts = [...section.querySelectorAll('.um_seg')].map(seg => parseFloat(getComputedStyle(seg).opacity));
                     const chosen = getComputedStyle(section.querySelector('[data-cat="p"] .um_label')).color;
                     const other = getComputedStyle(section.querySelector('[data-cat="d"] .um_label')).color;
-                    const line = getComputedStyle(section.querySelector('[data-cat="p"]'), '::after');
-                    return {parts, chosen, other, line: [line.content, parseFloat(line.height)]};
+                    const pressed = section.querySelector('[data-cat="p"]');
+                    const line = getComputedStyle(pressed, '::after');
+                    return {
+                        parts, chosen, other, line: line.content,
+                        background: getComputedStyle(pressed).backgroundColor,
+                        page: getComputedStyle(document.body).backgroundColor,
+                        underline: getComputedStyle(pressed.querySelector('.um_label')).textDecorationLine,
+                    };
                 }""")
                 self.assertEqual(dimmed["parts"], [0.25, 1, 0.25])
                 self.assertNotEqual(dimmed["chosen"], dimmed["other"])
-                self.assertNotEqual(dimmed["line"][0], "none")
-                self.assertAlmostEqual(dimmed["line"][1], 2, delta=0.5)
+                self.assertEqual(dimmed["line"], "none")
+                self.assertEqual(dimmed["underline"], "none")
+                self.assertNotEqual(dimmed["background"], dimmed["page"])
+                self.assertNotEqual(dimmed["background"], "rgba(0, 0, 0, 0)")
 
                 photos.click()
                 expect(photos).to_have_attribute("aria-pressed", "false")
                 expect(section.locator("[data-num]")).to_have_text("12.4")
                 expect(section.locator("[data-unit]")).to_have_text("GB of 15 GB used")
                 self.assertEqual(section.locator(".um_seg").evaluate_all("parts => parts.map(part => parseFloat(getComputedStyle(part).opacity))"), [1, 1, 1])
-                self.assertEqual(section.locator('[data-cat="p"]').evaluate("el => getComputedStyle(el, '::after').content"), "none")
+                self.assertEqual(photos.evaluate("el => getComputedStyle(el).backgroundColor"), "rgba(0, 0, 0, 0)")
 
                 section.get_by_role("button", name="Add files").click()
                 expect(section.locator("[data-num]")).to_have_text("14.8")
                 expect(section.locator("[data-pill]")).to_have_text("Almost full")
-                section.get_by_role("button", name="Reset").click()
-                expect(section.locator("[data-num]")).to_have_text("12.4")
-                expect(section.locator("[data-pill]")).to_have_text("2.6 GB free")
+                section.get_by_role("button", name="Add files").click()
+                expect(section.locator("[data-num]")).to_have_text("16.4")
+                expect(section.locator("[data-pill]")).to_have_text("Over limit")
+                expect(section.get_by_role("button", name="Reset")).to_have_count(0)
 
-    def test_near_and_over_limit_states_scale_the_bar_and_move_the_switch_to_50_gb(self):
+    def test_last_add_files_step_has_the_note_and_no_reset(self):
+        page, section = self.open("category-breakdown")
+        add = section.get_by_role("button", name="Add files")
+        for _ in range(4):
+            add.click()
+        expect(section.locator("[data-note]")).to_have_text("All sample files added")
+        expect(add).to_be_disabled()
+        expect(section.locator("[data-num]")).to_have_text("19.6")
+        expect(section.locator("[data-pill]")).to_have_text("Over limit")
+        expect(section.get_by_role("button", name="Reset")).to_have_count(0)
+
+    def test_badges_are_filled_with_no_outline_and_show_no_amount(self):
         for width in SIZES:
             with self.subTest(width=width):
                 page, section = self.open("category-breakdown-near-limit", width)
@@ -172,19 +201,24 @@ class UsageMeterCategoryBreakdownBrowserTest(unittest.TestCase):
                 expect(pill).to_have_text("Almost full")
                 expect(pill.locator("[data-icon='warning'], svg")).to_have_count(1)
                 expect(section.locator("[data-free]")).to_contain_text("0.2")
-                frame = pill.evaluate("el => { const s = getComputedStyle(el); return [s.borderStyle, parseFloat(s.borderWidth), s.gap]; }")
-                self.assertEqual(frame[0], "solid")
-                self.assertGreater(frame[1], 0)
-                self.assertEqual(frame[2], "6px")
+                frame = pill.evaluate("""el => {
+                    const s = getComputedStyle(el);
+                    return {border: parseFloat(s.borderTopWidth), gap: s.gap, bg: s.backgroundColor, page: getComputedStyle(document.body).backgroundColor};
+                }""")
+                self.assertEqual(frame["border"], 0)
+                self.assertEqual(frame["gap"], "6px")
+                self.assertNotEqual(frame["bg"], frame["page"])
+                self.assertNotEqual(frame["bg"], "rgba(0, 0, 0, 0)")
                 section.get_by_role("button", name="Add files").click()
                 expect(section.locator("[data-num]")).to_have_text("16.4")
-                expect(pill).to_have_text("1.4 GB over")
+                expect(pill).to_have_text("Over limit")
+                expect(pill).not_to_contain_text("1.4")
                 expect(section.locator(".um_limit")).to_be_visible()
 
                 page, section = self.open("category-breakdown-over-limit", width)
                 pill = section.locator("[data-pill]")
                 expect(section.locator("[data-num]")).to_have_text("16.4")
-                expect(pill).to_have_text("1.4 GB over")
+                expect(pill).to_have_text("Over limit")
                 expect(section.locator("[data-free]")).to_contain_text("Over limit")
                 expect(section.locator("[data-free]")).to_contain_text("1.4")
                 scaled = section.evaluate("""section => {
@@ -196,15 +230,17 @@ class UsageMeterCategoryBreakdownBrowserTest(unittest.TestCase):
                         limit: limit.left + limit.width / 2 - bar.left,
                         pill: getComputedStyle(section.querySelector('[data-pill]')).backgroundColor,
                         page: getComputedStyle(document.body).backgroundColor,
+                        border: parseFloat(getComputedStyle(section.querySelector('[data-pill]')).borderTopWidth),
                     };
                 }""")
                 self.assertAlmostEqual(scaled["used"], scaled["bar"], delta=2)
                 self.assertAlmostEqual(scaled["limit"], scaled["bar"] * 15 / 16.4, delta=2)
                 self.assertNotEqual(scaled["pill"], scaled["page"])
+                self.assertEqual(scaled["border"], 0)
 
                 section.locator('.sketch-segmented label:has(input[value="50"])').click()
                 expect(section.get_by_role("radio", name="50 GB")).to_be_checked()
-                expect(pill).to_have_text("33.6 GB free")
+                expect(section.locator("[data-pill]")).to_have_count(0)
                 expect(section.locator("[data-num]")).to_have_text("16.4")
                 expect(section.locator("[data-unit]")).to_have_text("GB of 50 GB used")
                 expect(section.locator("[data-free]")).to_contain_text("33.6")
@@ -214,17 +250,17 @@ class UsageMeterCategoryBreakdownBrowserTest(unittest.TestCase):
                 self.assertAlmostEqual(larger, bar_width * 16.4 / 50, delta=2)
                 section.locator('.sketch-segmented label:has(input[value="15"])').click()
                 expect(section.get_by_role("radio", name="15 GB")).to_be_checked()
-                expect(pill).to_have_text("1.4 GB over")
+                expect(section.locator("[data-pill]")).to_have_text("Over limit")
 
                 page, section = self.open("category-breakdown-larger-limit", width)
                 expect(section.get_by_role("radio", name="50 GB")).to_be_checked()
                 expect(section.locator("[data-num]")).to_have_text("16.4")
-                expect(section.locator("[data-pill]")).to_have_text("33.6 GB free")
+                expect(section.locator("[data-pill]")).to_have_count(0)
                 expect(section.locator("[data-unit]")).to_have_text("GB of 50 GB used")
                 expect(section.locator("[data-free]")).to_contain_text("33.6")
                 expect(section.locator(".um_limit")).to_be_hidden()
 
-    def test_selected_state_dims_the_other_categories_and_a_second_press_returns(self):
+    def test_selected_state_uses_a_pale_ground_with_no_underline(self):
         for width in SIZES:
             with self.subTest(width=width):
                 page, section = self.open("category-breakdown-selected", width)
@@ -242,15 +278,20 @@ class UsageMeterCategoryBreakdownBrowserTest(unittest.TestCase):
                         marks: [...section.querySelectorAll('.um_swatch')].map(mark => parseFloat(getComputedStyle(mark).opacity)),
                         chosen: getComputedStyle(photos.querySelector('.um_label')).color,
                         other: getComputedStyle(other.querySelector('.um_label')).color,
-                        line: [line.content, line.backgroundColor, line.height],
+                        line: line.content,
+                        background: getComputedStyle(photos).backgroundColor,
+                        page: getComputedStyle(document.body).backgroundColor,
+                        underline: getComputedStyle(photos.querySelector('.um_label')).textDecorationLine,
                     };
                 }""")
                 self.assertEqual(changed["parts"], [0.25, 1, 0.25])
                 self.assertEqual(changed["marks"][0], 0.45)
                 self.assertEqual(changed["marks"][2], 0.45)
                 self.assertNotEqual(changed["chosen"], changed["other"])
-                self.assertNotEqual(changed["line"][0], "none")
-                self.assertEqual(changed["line"][2], "2px")
+                self.assertEqual(changed["line"], "none")
+                self.assertEqual(changed["underline"], "none")
+                self.assertNotEqual(changed["background"], changed["page"])
+                self.assertNotEqual(changed["background"], "rgba(0, 0, 0, 0)")
 
                 photos.click()
                 expect(photos).to_have_attribute("aria-pressed", "false")
@@ -258,15 +299,19 @@ class UsageMeterCategoryBreakdownBrowserTest(unittest.TestCase):
                 expect(section.locator("[data-unit]")).to_have_text("GB of 15 GB used")
                 self.assertEqual(section.locator(".um_seg").evaluate_all("parts => parts.map(part => parseFloat(getComputedStyle(part).opacity))"), [1, 1, 1])
 
-    def test_empty_state_draws_no_parts_and_add_files_fills_the_split(self):
+    def test_empty_state_shows_only_no_files_yet_above_the_action_row(self):
         for width in SIZES:
             with self.subTest(width=width):
                 page, section = self.open("category-breakdown-empty", width)
                 expect(section.locator("[data-num]")).to_have_text("0.0")
                 expect(section.locator("[data-unit]")).to_have_text("GB of 15 GB used")
-                expect(section.locator("[data-pill]")).to_have_text("15.0 GB free")
+                expect(section.locator("[data-pill]")).to_have_count(0)
                 expect(section.locator("[data-free]")).to_contain_text("15.0")
-                expect(section.locator("[data-note]")).to_have_text("No files yet. Add files to see the split.")
+                expect(section.locator("[data-note]")).to_have_text("No files yet")
+                note = section.locator("[data-note]").bounding_box()
+                foot = section.locator(".um_foot").bounding_box()
+                self.assertLessEqual(note["y"] + note["height"], foot["y"] + 1)
+                self.assertAlmostEqual(note["x"], section.get_by_role("heading", name="Storage").bounding_box()["x"], delta=1)
                 for category in ("d", "p", "b"):
                     cell = section.locator(f'[data-cat="{category}"]')
                     expect(cell).to_be_disabled()
@@ -276,25 +321,27 @@ class UsageMeterCategoryBreakdownBrowserTest(unittest.TestCase):
 
                 section.get_by_role("button", name="Add files").click()
                 expect(section.locator("[data-num]")).to_have_text("12.4")
-                expect(section.locator("[data-pill]")).to_have_text("2.6 GB free")
+                expect(section.locator("[data-pill]")).to_have_count(0)
                 expect(section.locator("[data-note]")).to_have_text("")
                 expect(section.locator('[data-cat="d"]')).to_be_enabled()
 
-    def test_error_state_disables_add_and_reset_and_try_again_loads_with_focus(self):
-        for width, key in ((390, "Space"), (1280, "Enter")):
+    def test_error_state_has_one_line_disabled_controls_and_no_badge(self):
+        for width, key in ((390, "Space"), (820, "Enter"), (1280, "Enter")):
             with self.subTest(width=width, key=key):
                 page, section = self.open("category-breakdown-error", width)
-                expect(section.locator(".um_pill")).to_have_text("Not loaded")
-                expect(section.locator(".um_pill [data-icon='warning'], .um_pill svg")).to_have_count(1)
+                expect(section.locator("[data-pill]")).to_have_count(0)
                 alert = section.get_by_role("alert")
                 expect(alert).to_contain_text("Storage could not load")
-                expect(alert).to_contain_text("Your limit stays at 15 GB. Nothing was changed.")
-                add = section.get_by_role("button", name="Add files")
-                reset = section.get_by_role("button", name="Reset")
-                expect(add).to_be_disabled()
-                expect(reset).to_be_disabled()
-                expect(section.get_by_role("radio", name="50 GB")).to_be_enabled()
+                expect(alert.locator("b")).to_have_text("Storage could not load")
+                expect(alert.locator("p")).to_have_count(0)
                 retry = alert.get_by_role("button", name="Try again")
+                self.assertIn("soft", retry.get_attribute("class"))
+                adding = section.get_by_role("button", name="Add files")
+                expect(adding).to_be_disabled()
+                expect(section.get_by_role("radio", name="15 GB")).to_be_disabled()
+                expect(section.get_by_role("radio", name="50 GB")).to_be_disabled()
+                expect(section.get_by_role("button", name="Reset")).to_have_count(0)
+                self.assertAlmostEqual(alert.bounding_box()["x"], section.get_by_role("heading", name="Storage").bounding_box()["x"], delta=1)
                 retry.focus()
                 expect(retry).to_be_focused()
                 page.keyboard.press(key)
@@ -302,32 +349,49 @@ class UsageMeterCategoryBreakdownBrowserTest(unittest.TestCase):
                 expect(loading).to_be_focused()
                 expect(loading.locator(".sketch-skeleton")).to_have_count(3)
                 expect(loading).to_have_class(re.compile(r"\bsketch-pulse\b"))
+                expect(section.locator("[data-pill]")).to_have_count(0)
+                expect(section.get_by_role("button", name="Add files")).to_be_disabled()
+                expect(section.get_by_role("radio", name="15 GB")).to_be_disabled()
                 expect(section.get_by_role("alert")).to_have_count(0)
-                add = section.get_by_role("button", name="Add files")
-                expect(add).to_be_focused(timeout=5000)
+                expect(section.get_by_role("button", name="Add files")).to_be_focused(timeout=5000)
                 expect(loading).to_have_count(0)
                 expect(section.locator("[data-num]")).to_have_text("12.4")
                 expect(section.locator("[data-unit]")).to_have_text("GB of 15 GB used")
-                expect(section.locator("[data-pill]")).to_have_text("2.6 GB free")
+                expect(section.locator("[data-pill]")).to_have_count(0)
 
-    def test_limit_chosen_while_retry_loads_stays_selected_after_load(self):
+    def test_loading_state_shows_skeleton_shape_with_disabled_controls(self):
         for width in SIZES:
             with self.subTest(width=width):
-                page, section = self.open("category-breakdown-error", width)
-                section.get_by_role("button", name="Try again").click()
+                page, section = self.open("category-breakdown-loading", width)
                 loading = section.get_by_role("status", name="Loading storage")
-                expect(loading).to_be_focused()
-                fifty = section.get_by_role("radio", name="50 GB")
-                expect(fifty).to_be_enabled()
-                section.locator('.sketch-segmented label:has(input[value="50"])').click()
-                expect(fifty).to_be_checked()
-                add = section.get_by_role("button", name="Add files")
-                expect(add).to_be_focused(timeout=5000)
-                expect(fifty).to_be_checked()
-                expect(section.locator("[data-unit]")).to_have_text("GB of 50 GB used")
-                expect(section.locator("[data-pill]")).to_have_text("37.6 GB free")
+                expect(loading).to_be_visible()
+                expect(loading.locator(".sketch-skeleton")).to_have_count(3)
+                expect(loading).to_have_class(re.compile(r"\bsketch-pulse\b"))
+                expect(section.locator("[data-pill]")).to_have_count(0)
+                expect(section.get_by_role("button", name="Add files")).to_be_disabled()
+                expect(section.get_by_role("radio", name="15 GB")).to_be_disabled()
+                expect(section.get_by_role("radio", name="50 GB")).to_be_disabled()
+                self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
 
-    def test_narrow_state_uses_two_key_columns_and_puts_the_switch_on_the_right_edge(self):
+    def test_long_values_state_wraps_names_and_does_not_scroll_sideways(self):
+        for width in SIZES:
+            with self.subTest(width=width):
+                page, section = self.open("category-breakdown-long-values", width)
+                expect(section.locator("[data-num]")).to_have_text("1024.5")
+                expect(section.locator("[data-unit]")).to_have_text("GB of 50 GB used")
+                expect(section.locator("[data-pill]")).to_have_text("Over limit")
+                expect(section.locator(".um_seg")).to_have_count(5)
+                expect(section.locator(".um_key > li")).to_have_count(6)
+                expect(section.locator('[data-cat="d"]')).to_contain_text("Documents and archives")
+                fits = section.locator(".um_label").evaluate_all("""labels => labels.every(label => {
+                    const box = label.getBoundingClientRect();
+                    const cell = label.closest('.um_item').getBoundingClientRect();
+                    return box.left >= cell.left - 1 && box.right <= cell.right + 1;
+                })""")
+                self.assertTrue(fits)
+                self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+
+    def test_narrow_state_uses_two_key_columns_and_puts_the_plan_switch_on_the_right_edge(self):
         for width in SIZES:
             with self.subTest(width=width):
                 page, section = self.open("category-breakdown-narrow", width)
@@ -336,7 +400,7 @@ class UsageMeterCategoryBreakdownBrowserTest(unittest.TestCase):
                     const key = section.querySelector('.um_key');
                     const switchBox = section.querySelector('.sketch-segmented');
                     const add = section.querySelector('[data-add]');
-                    const reset = section.querySelector('[data-reset]');
+                    const plan = section.querySelector('.um_plan');
                     const cardRect = card.getBoundingClientRect();
                     const padding = parseFloat(getComputedStyle(card).paddingRight);
                     return {
@@ -348,7 +412,7 @@ class UsageMeterCategoryBreakdownBrowserTest(unittest.TestCase):
                         cardRight: cardRect.right - padding,
                         switchCenter: switchBox.getBoundingClientRect().top + switchBox.getBoundingClientRect().height / 2,
                         addCenter: add.getBoundingClientRect().top + add.getBoundingClientRect().height / 2,
-                        resetCenter: reset.getBoundingClientRect().top + reset.getBoundingClientRect().height / 2,
+                        planVisible: plan.getBoundingClientRect().width > 0,
                         pageWidth: document.documentElement.scrollWidth,
                     };
                 }""")
@@ -356,7 +420,7 @@ class UsageMeterCategoryBreakdownBrowserTest(unittest.TestCase):
                 self.assertEqual((found["columns"], found["rows"], found["cells"]), (2, 2, 4))
                 self.assertAlmostEqual(found["switchRight"], found["cardRight"], delta=1)
                 self.assertAlmostEqual(found["switchCenter"], found["addCenter"], delta=1)
-                self.assertAlmostEqual(found["switchCenter"], found["resetCenter"], delta=1)
+                self.assertTrue(found["planVisible"])
                 self.assertLessEqual(found["pageWidth"], width)
 
     def test_focus_state_shows_one_outline_and_tab_order_works_the_controls(self):
@@ -390,8 +454,6 @@ class UsageMeterCategoryBreakdownBrowserTest(unittest.TestCase):
                 page.keyboard.press("Tab")
                 expect(section.get_by_role("button", name="Add files")).to_be_focused()
                 page.keyboard.press("Tab")
-                expect(section.get_by_role("button", name="Reset")).to_be_focused()
-                page.keyboard.press("Tab")
                 first_limit = section.get_by_role("radio", name="15 GB")
                 second_limit = section.get_by_role("radio", name="50 GB")
                 expect(first_limit).to_be_focused()
@@ -400,13 +462,24 @@ class UsageMeterCategoryBreakdownBrowserTest(unittest.TestCase):
                 page.keyboard.press("ArrowRight")
                 expect(second_limit).to_be_focused()
                 expect(second_limit).to_be_checked()
-                expect(section.locator("[data-pill]")).to_have_text("37.6 GB free")
+                expect(section.locator("[data-pill]")).to_have_count(0)
                 expect(section.locator("[data-unit]")).to_have_text("GB of 50 GB used")
                 page.keyboard.press("ArrowLeft")
                 expect(first_limit).to_be_focused()
                 expect(first_limit).to_be_checked()
-                expect(section.locator("[data-pill]")).to_have_text("2.6 GB free")
+                expect(section.locator("[data-pill]")).to_have_count(0)
                 expect(section.locator("[data-unit]")).to_have_text("GB of 15 GB used")
+
+    def test_design_evidence_at_three_sizes(self):
+        for width, height in SIZES.items():
+            for state in EXPECTED_STATES:
+                with self.subTest(width=width, state=state):
+                    page, section = self.open(state, width, height)
+                    graphics = [{"name": "category part", "selector": ".um_seg.on" if state == "category-breakdown-selected" else ".um_seg", "prop": "background"}]
+                    assert_design(
+                        self, page, section, "usage-meter-category-breakdown", state, width, height,
+                        graphics=graphics,
+                    )
 
 
 if __name__ == "__main__":
