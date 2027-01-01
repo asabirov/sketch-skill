@@ -1,6 +1,7 @@
-import os
 import pathlib
 import unittest
+
+from test_image_upload_modal_browser import CLS_OBSERVER, screens, skip_or_fail
 
 try:
     from playwright.sync_api import Error as PlaywrightError
@@ -12,30 +13,7 @@ from browser_fonts import GEIST_FONT_FACE, wait_for_geist
 
 ROOT = pathlib.Path(__file__).parents[1]
 SKETCH = (ROOT / "patterns" / "settings" / "plans-and-billing" / "sketch.html").as_uri()
-REQUIRED = os.environ.get("REQUIRE_BROWSER_TESTS") == "1"
 STATES = ("overview", "empty", "error", "narrow", "focus", "payment-edit")
-PHONE = [
-    ("phone 390x844", {"viewport": {"width": 390, "height": 844}}),
-    ("phone landscape 844x390", {"viewport": {"width": 844, "height": 390}}),
-]
-SIZES = ["820x1180", "1280x800", "1920x1080", "360x800", "466x678", "984x1016", "1536x864", "2560x1440"]
-DEVICES = ["Galaxy Z Fold 7", "Galaxy Z Fold 7 Cover", "Galaxy Z Flip 7", "Galaxy Z Flip 7 Cover"]
-DUO = [
-    (f"iPhone Duo {width}x{height}", {"viewport": {"width": width, "height": height}, "device_scale_factor": 3, "is_mobile": True, "has_touch": True})
-    for width, height in ((466, 678), (890, 626))
-]
-SHIFTS = """
-window.pb_shift = 0;
-new PerformanceObserver(list => {
-  for (const entry of list.getEntries()) if (!entry.hadRecentInput) window.pb_shift += entry.value;
-}).observe({ type: 'layout-shift', buffered: true });
-"""
-
-
-def skip_or_fail(reason):
-    if REQUIRED:
-        raise RuntimeError(f"REQUIRE_BROWSER_TESTS=1, but {reason}")
-    raise unittest.SkipTest(reason)
 
 
 class PlansAndBillingBrowserTest(unittest.TestCase):
@@ -55,21 +33,10 @@ class PlansAndBillingBrowserTest(unittest.TestCase):
         cls.browser.close()
         cls.playwright.stop()
 
-    def targets(self):
-        targets = list(PHONE)
-        if os.environ.get("UI_FULL") == "1":
-            targets += [
-                (size, {"viewport": dict(zip(("width", "height"), map(int, size.split("x"))))})
-                for size in SIZES
-            ]
-            targets += [(name, self.playwright.devices[name]) for name in DEVICES]
-            targets += DUO
-        return targets
-
     def open(self, state, options, clock=False):
         context = self.browser.new_context(**options, reduced_motion="reduce", timezone_id="UTC")
         self.addCleanup(context.close)
-        context.add_init_script(SHIFTS)
+        context.add_init_script(CLS_OBSERVER)
         context.add_init_script(GEIST_FONT_FACE)
         page = context.new_page()
         if clock:
@@ -84,13 +51,13 @@ class PlansAndBillingBrowserTest(unittest.TestCase):
         page.evaluate("""() => document.fonts.ready
           .then(() => new Promise(requestAnimationFrame))
           .then(() => new Promise(requestAnimationFrame))
-          .then(() => { window.pb_shift = 0; })""")
+          .then(() => { window.um_cls = 0; })""")
         return page, section
 
     def assert_steady(self, page, box=None):
         facts = page.evaluate("""() => ({
           sideways: document.documentElement.scrollWidth - innerWidth,
-          shift: window.pb_shift,
+          shift: window.um_cls,
           dialog: !!document.querySelector('dialog[open]'),
           focus_inside: !document.querySelector('dialog[open]') || !!document.activeElement?.closest('dialog[open]'),
           fixed: [...document.querySelectorAll('*')]
@@ -115,7 +82,7 @@ class PlansAndBillingBrowserTest(unittest.TestCase):
         self.assertEqual(self.errors, [])
 
     def test_each_state_keeps_the_page_within_the_screen(self):
-        for name, options in self.targets():
+        for name, options in screens(self.playwright.devices):
             for state in STATES:
                 with self.subTest(target=name, state=state):
                     page, section = self.open(state, options)
@@ -123,7 +90,7 @@ class PlansAndBillingBrowserTest(unittest.TestCase):
                     self.assert_steady(page)
 
     def test_old_states_are_gone(self):
-        page, _ = self.open("overview", PHONE[0][1])
+        page, _ = self.open("overview", {"viewport": {"width": 390, "height": 844}})
         found = page.locator("section[data-state]").evaluate_all("sections => sections.map(section => section.dataset.state)")
         self.assertEqual(found, list(STATES))
         expect(page.locator('[data-state="plans"], [data-state="trial-started"]')).to_have_count(0)
@@ -133,7 +100,7 @@ class PlansAndBillingBrowserTest(unittest.TestCase):
                 expect(page.locator('section[data-state="overview"]')).to_be_visible()
 
     def test_pay_now_dialog_pays_the_failed_invoice(self):
-        for name, options in self.targets():
+        for name, options in screens(self.playwright.devices):
             with self.subTest(target=name):
                 page, section = self.open("overview", options)
                 pay = section.get_by_role("button", name="Pay now")
@@ -175,9 +142,13 @@ class PlansAndBillingBrowserTest(unittest.TestCase):
                 self.assert_steady(page)
 
     def test_update_changes_the_card_label_and_cancel_keeps_it(self):
-        for name, options in self.targets():
+        long_label = "CompanyTravelExpensesCardSeptember2026CompanyTravelExpensesCardSeptember2026"
+        for name, options in screens(self.playwright.devices):
             with self.subTest(target=name):
                 page, section = self.open("overview", options)
+                pay = section.locator(".pb_pay")
+                expect(pay).to_have_accessible_name("Card label: Business")
+                self.assertIn("Card label: Business", " ".join(section.aria_snapshot().split()))
                 section.get_by_role("button", name="Update").click()
                 field = section.get_by_label("Card label")
                 expect(field).to_be_focused()
@@ -185,6 +156,8 @@ class PlansAndBillingBrowserTest(unittest.TestCase):
                 field.fill("Team card")
                 section.get_by_role("button", name="Save").click()
                 expect(section.locator("[data-card-label]")).to_have_text("Team card")
+                expect(pay).to_have_accessible_name("Card label: Team card")
+                self.assertIn("Card label: Team card", " ".join(section.aria_snapshot().split()))
                 expect(section.get_by_role("button", name="Update")).to_be_focused()
                 expect(page.locator(".sketch-toast")).to_contain_text("Card label saved (sample)")
                 self.assert_steady(page)
@@ -198,8 +171,34 @@ class PlansAndBillingBrowserTest(unittest.TestCase):
                 expect(section.get_by_role("button", name="Update")).to_be_focused()
                 self.assert_steady(page)
 
+                section.get_by_role("button", name="Update").click()
+                section.get_by_label("Card label").fill(long_label)
+                section.get_by_role("button", name="Save").click()
+                expect(section.locator("[data-card-label]")).to_have_text(long_label)
+                expect(pay).to_have_accessible_name(f"Card label: {long_label}")
+                self.assert_steady(page)
+
+    def test_keyboard_payment_focuses_the_download_button(self):
+        for name, options in screens(self.playwright.devices):
+            with self.subTest(target=name):
+                page, section = self.open("overview", options)
+                pay = section.get_by_role("button", name="Pay now")
+                pay.focus()
+                page.keyboard.press("Enter")
+                dialog = page.get_by_role("dialog", name="Review payment")
+                expect(dialog).to_be_visible()
+                expect(dialog.get_by_role("button", name="Cancel")).to_be_focused()
+                page.keyboard.press("Tab")
+                expect(dialog.get_by_role("button", name="Confirm sample")).to_be_focused()
+                page.keyboard.press("Enter")
+                expect(page.locator("dialog[open]")).to_have_count(0)
+                failed = section.locator(".pb_row", has_text="Log retention add-on")
+                expect(failed.get_by_text("Paid", exact=True)).to_be_visible()
+                expect(failed.get_by_role("button", name="Download Sep 3")).to_be_focused()
+                self.assert_steady(page)
+
     def test_empty_add_card_saves_a_card(self):
-        for name, options in self.targets():
+        for name, options in screens(self.playwright.devices):
             with self.subTest(target=name):
                 page, section = self.open("empty", options)
                 section.get_by_role("button", name="Add card").click()
@@ -213,7 +212,7 @@ class PlansAndBillingBrowserTest(unittest.TestCase):
                 self.assert_steady(page)
 
     def test_download_names_the_invoice_and_retry_loads_the_page(self):
-        for name, options in self.targets():
+        for name, options in screens(self.playwright.devices):
             with self.subTest(target=name):
                 page, section = self.open("overview", options)
                 download = section.get_by_role("button", name="Download Sep 14")

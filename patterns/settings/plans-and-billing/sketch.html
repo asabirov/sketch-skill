@@ -38,7 +38,8 @@
   [data-sketch] .pb_plan .limits { grid-column: 1; }
   [data-sketch] .pb_plan .sketch-button { grid-column: 2; grid-row: 2 / span 2; align-self: end; margin-top: 16px; }
   [data-sketch] .pb_pay { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
-  [data-sketch] .pb_card { display: grid; grid-template-rows: auto 1fr auto; flex: none; width: 176px; height: 108px; padding: 12px; border-radius: 12px; background: var(--sketch-wash); font-size: 12px; }
+  [data-sketch] .pb_card { display: grid; grid-template-rows: auto 1fr auto; flex: none; width: 176px; min-height: 108px; padding: 12px; border-radius: 12px; background: var(--sketch-wash); font-size: 12px; }
+  [data-sketch] .pb_card [data-card-label] { min-width: 0; overflow-wrap: anywhere; }
   [data-sketch] .pb_card .name { align-self: end; color: var(--sketch-muted); }
   [data-sketch] .pb_card .num { display: flex; justify-content: space-between; font-size: 13px; font-variant-numeric: tabular-nums; }
   [data-sketch] .pb_nocard { display: grid; place-content: center; flex: none; width: 176px; height: 108px; padding: 12px; border-radius: 12px; background: color-mix(in srgb, var(--sketch-ink) 5%, var(--sketch-page)); font-size: 13px; color: var(--sketch-muted); text-align: center; }
@@ -137,7 +138,7 @@
     function payment_html() {
       if (s.editing) return `<form class="pb_form" data-form><label class="sketch-field">Card label<input class="sketch-input" name="label" autocomplete="off"></label><div class="acts"><button type="submit" class="sketch-button">Save</button><button type="button" class="sketch-button soft" data-cancel>Cancel</button></div></form>`;
       if (s.empty && !s.card) return '<div class="pb_pay"><div class="pb_nocard">No card on file</div><div class="pb_cardinfo"><b>Add a card to pay invoices</b><button type="button" class="sketch-button soft" data-edit>Add card</button></div></div>';
-      return `<div class="pb_pay"><div class="pb_card" aria-hidden="true"><span data-card-label></span><span class="name">[Company]</span><div class="num"><span>Ending 7719</span><span>04/28</span></div></div><div class="pb_cardinfo"><b>Card ending 7719</b><span class="pb_muted">Expires 04/28</span><button type="button" class="sketch-button soft" data-edit>Update</button></div></div>`;
+      return `<div class="pb_pay" role="group"><div class="pb_card" aria-hidden="true"><span data-card-label></span><span class="name">[Company]</span><div class="num"><span>Ending 7719</span><span>04/28</span></div></div><div class="pb_cardinfo"><b>Card ending 7719</b><span class="pb_muted">Expires 04/28</span><button type="button" class="sketch-button soft" data-edit>Update</button></div></div>`;
     }
     function use_html() {
       const list = s.empty ? limits.map(one => ({...one, value: '0', of: one.free, pct: 0, left: '', near: false})) : limits;
@@ -166,7 +167,10 @@
         + sec('Usage this period', 'Sep 14 \u2013 Oct 13', use_html())
         + sec('Invoices', '[Person]', invoices_html());
       const label = q('[data-card-label]');
-      if (label) label.textContent = s.label;
+      if (label) {
+        label.textContent = s.label;
+        q('.pb_pay').setAttribute('aria-label', `Card label: ${s.label}`);
+      }
       const field = q('[name="label"]');
       if (field) field.value = s.label;
       if (window.initSketch) initSketch();
@@ -179,7 +183,12 @@
       if (on('[data-upgrade]')) sketchToast('Upgrade opens the plans (sample)', on('[data-upgrade]'));
       const download = on('[data-download]');
       if (download) sketchToast(`Invoice of ${download.dataset.download} downloaded (sample)`, download);
-      if (on('[data-confirm]')) { s.paid = true; paint(); sketchToast(`Payment of ${usd(failed.amount)} confirmed (sample)`); }
+      if (on('[data-confirm]')) {
+        s.paid = true;
+        paint();
+        sketchToast(`Payment of ${usd(failed.amount)} confirmed (sample)`);
+        q('.pb_dialog').sketchOpener = q(`[data-download="${failed.date}"]`);
+      }
       if (on('[data-retry]')) {
         s.mode = 'loading';
         paint();
