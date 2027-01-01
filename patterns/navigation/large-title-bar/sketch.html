@@ -41,16 +41,22 @@ No value in this file belongs to a design system.
   @media (min-width: 600px) { [data-sketch] .phone { border-inline: var(--sketch-stroke) solid var(--sketch-muted); } }
   [data-sketch] .title-bar { position: relative; z-index: 2; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 4px; padding: 0 8px; background: var(--sketch-page); }
   [data-sketch] .title-bar::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 16px; background: linear-gradient(var(--sketch-page), transparent); pointer-events: none; }
-  [data-sketch] .small-title { overflow: hidden; font-weight: 600; text-align: center; text-overflow: ellipsis; white-space: nowrap; opacity: 0; }
+  /* The small title: the page icon, the name and a small arrow, in one line at the centre of the bar. The icon and the arrow keep their size. A long name ends with 3 dots. */
+  [data-sketch] .small-title { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; font-weight: 600; opacity: 0; }
   [data-sketch] .phone.under .small-title { opacity: 1; }
-  /* A long name keeps one line in the bar and ends with 3 dots. The 2 icons of the small title keep their place. */
-  [data-sketch] .phone.long .small-name { display: inline-block; max-width: calc(100% - 56px); overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+  [data-sketch] .small-title .sketch-icon { flex: none; width: 16px; height: 16px; }
+  [data-sketch] .small-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   [data-sketch] .page { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
   [data-sketch] .page-scroll { position: relative; overflow-x: clip; overflow-y: auto; overscroll-behavior: contain; }
   [data-sketch] .page-scroll:focus-visible { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: -4px; }
   [data-sketch] .page-body { padding: 8px 16px 32px; transform: translateY(var(--y, 0px)); }
   [data-sketch] .page.dragging { user-select: none; cursor: grabbing; }
-  [data-sketch] .large-title { display: flex; align-items: center; gap: 10px; margin: 8px 0 16px; font-size: 30px; line-height: 1.15; overflow-wrap: anywhere; }
+  /* The page icon sits above the title, on the left line of the list. The title starts at the same left line, so a name of any length has no indent.
+     A name that needs more than 4 lines ends with 3 dots. */
+  [data-sketch] .title-block { display: grid; justify-items: start; gap: 8px; margin: 8px 0 20px; }
+  [data-sketch] .page-icon { display: flex; }
+  [data-sketch] .page-icon .sketch-icon { width: 36px; height: 36px; }
+  [data-sketch] .large-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; max-width: 100%; margin: 0; overflow: hidden; font-size: 30px; line-height: 1.15; overflow-wrap: anywhere; text-wrap: balance; }
   [data-sketch] .row-words { flex: 1; min-width: 0; display: grid; gap: 2px; }
   [data-sketch] .row-words b { font-weight: 500; overflow-wrap: anywhere; }
   [data-sketch] .row-words small { color: var(--sketch-muted); font-size: 13px; }
@@ -116,7 +122,9 @@ No value in this file belongs to a design system.
 
   <section data-state="collapsed" class="page" data-page aria-label="Recipes, the title is in the bar"></section>
 
-  <section data-state="long-title" class="page" data-page data-title="Recipes for a week of dinners with what is in the house" aria-label="A page with a long name, the title is in the bar"></section>
+  <section data-state="long-title" class="page" data-page data-title="Recipes for a week of dinners with what is in the house" aria-label="A page with a long name, at the top"></section>
+
+  <section data-state="long-title-collapsed" class="page" data-page data-title="Recipes for a week of dinners with what is in the house" aria-label="A page with a long name, the title is in the bar"></section>
 
   <section data-state="pull-short" class="page" data-page aria-label="Recipes, a short pull"></section>
 
@@ -172,11 +180,11 @@ No value in this file belongs to a design system.
   const page = `<div class="page-scroll" tabindex="0" role="region" aria-label="Recipes">
     <div class="pull-find" aria-hidden="true"><svg class="ring" viewBox="0 0 44 44"><circle class="ring-back" cx="22" cy="22" r="20"/><circle class="ring-part" cx="22" cy="22" r="20" pathLength="100"/></svg><span class="before"><i data-icon="chevron-down"></i></span><span class="at-point"><i data-icon="search"></i></span></div>
     <div class="page-body">
-      <h1 class="large-title"><i data-icon="box"></i><span>Recipes</span></h1>
+      <div class="title-block"><span class="page-icon" aria-hidden="true"><i data-icon="box"></i></span><h1 class="large-title">Recipes</h1></div>
       <ul class="sketch-list">${recipes.map(([name, time]) => `<li><span class="row-words"><b>${name}</b><small>${time}</small></span></li>`).join('')}</ul>
     </div>
   </div>`;
-  document.querySelectorAll('[data-page]').forEach(section => section.insertAdjacentHTML('afterbegin', page.replace('<span>Recipes</span>', `<span>${section.dataset.title || 'Recipes'}</span>`)));
+  document.querySelectorAll('[data-page]').forEach(section => section.insertAdjacentHTML('afterbegin', page.replace('>Recipes</h1>', `>${section.dataset.title || 'Recipes'}</h1>`)));
   window.sample_recipes = recipes.map(([name]) => name);
 })();
 </script>
@@ -314,10 +322,10 @@ No value in this file belongs to a design system.
     });
     const still = { 'pull-short': 50, 'pull-ready': 110 }[id];
     if (still) place(state, still);
-    // The state long-title has a long name. Its large title has more lines, so the page scrolls further.
-    phone.classList.toggle('long', id === 'long-title');
+    // The states with a long name have a large title of more lines, so the page scrolls further.
+    phone.classList.toggle('long', id.startsWith('long-title'));
     title.querySelector('.small-name').textContent = state.dataset.title || 'Recipes';
-    if (!moved || !enter || finding.includes(id) || still) scroller.scrollTop = { collapsed: 160, 'long-title': 260 }[id] || 0;
+    if (!moved || !enter || finding.includes(id) || still) scroller.scrollTop = { collapsed: 160, 'long-title-collapsed': 260 }[id] || 0;
     const query = input.value.trim();
     clear.hidden = !query;
     const list = state.querySelector('[data-results]');
