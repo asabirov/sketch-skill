@@ -464,6 +464,24 @@ class FlowChartFigureButtonsBrowserTest(unittest.TestCase):
         self.assertAlmostEqual(float(section.locator(".fb_plot svg").get_attribute("height")), before, delta=1)
         self.assert_steady(page)
 
+    def test_a_figure_press_clears_a_box_hint_and_redraws_the_chart(self):
+        page, section = self.open("figure-buttons", {"viewport": {"width": 390, "height": 844}})
+        tip = section.locator(".fb_tip")
+        base_height = float(section.locator(".fb_plot svg").get_attribute("height"))
+        self.click(page, section.locator('rect.node[data-node="bo"]'))
+        expect(tip).to_be_visible()
+        expect(tip).to_have_class(re.compile(r"\blist\b"))
+        self.assertGreater(float(section.locator(".fb_plot svg").get_attribute("height")), base_height)
+        positions = self.figure(section, "Open positions")
+        self.click(page, positions)
+        expect(positions).to_have_attribute("aria-pressed", "true")
+        expect(tip).to_be_hidden()
+        self.assertAlmostEqual(float(section.locator(".fb_plot svg").get_attribute("height")), base_height, delta=1)
+        page.set_viewport_size({"width": 400, "height": 844})
+        expect(tip).to_be_hidden()
+        self.assertAlmostEqual(float(section.locator(".fb_plot svg").get_attribute("height")), base_height, delta=1)
+        self.assert_steady(page)
+
     def test_long_values_state_wraps_box_names_and_fits_every_width(self):
         for width, height in SIZES:
             with self.subTest(width=width):
