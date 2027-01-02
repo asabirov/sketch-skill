@@ -94,6 +94,7 @@
   const names = {d: 'Documents', p: 'Photos', b: 'Backups', v: 'Videos', s: 'Scans'};
   const long_names = {d: 'Documents and archives', p: 'Photos', b: 'Backups', v: 'Videos', s: 'Scans'};
   const long_amounts = {d: 612.4, p: 280.1, b: 92.0, v: 39.6, s: 0.4};
+  const long_add = {d: 120.5, p: 45.3, b: 12.3, v: 8.2, s: 0.1};
   const fmt = v => (Math.round(v * 10) / 10).toFixed(1);
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const load_ms = 1200;
@@ -107,7 +108,10 @@
     const keys_now = () => s.long ? ['d', 'p', 'b', 'v', 's'] : ['d', 'p', 'b'];
     const name_of = k => (s.long ? long_names : names)[k];
     const amounts = () => {
-      if (s.long) return {...long_amounts, sum: Object.values(long_amounts).reduce((a, b) => a + b, 0)};
+      if (s.long) {
+        const t = Object.fromEntries(Object.keys(long_amounts).map(k => [k, long_amounts[k] + s.step * long_add[k]]));
+        return {...t, sum: Object.values(t).reduce((a, b) => a + b, 0)};
+      }
       const t = s.empty ? {d: 0, p: 0, b: 0} : steps[s.step];
       return {...t, sum: t.d + t.p + t.b};
     };
