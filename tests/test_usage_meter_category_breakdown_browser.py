@@ -522,6 +522,10 @@ class UsageMeterCategoryBreakdownBrowserTest(unittest.TestCase):
                         self, page, "usage-meter-category-breakdown", state, width, height,
                         graphics=graphics,
                     )
+                    if os.environ.get("EVIDENCE_DIR") and state == "category-breakdown":
+                        capture_hover_pressed(page, section.locator(".sketch-segmented label").nth(1), "usage-meter-category-breakdown", "plan", width, height)
+                    if os.environ.get("EVIDENCE_DIR") and state == "category-breakdown-error":
+                        capture_hover_pressed(page, section.get_by_role("button", name="Try again"), "usage-meter-category-breakdown", "try-again", width, height)
 
 
 if __name__ == "__main__":

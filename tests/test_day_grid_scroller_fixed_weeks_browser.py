@@ -285,6 +285,10 @@ class DayGridScrollerFixedWeeksBrowserTest(unittest.TestCase):
                             {"name": "key step", "selector": ".fw_step", "prop": "background"},
                         ],
                     )
+                    if os.environ.get("EVIDENCE_DIR") and state == "fixed-weeks-empty":
+                        capture_hover_pressed(page, section.get_by_role("button", name="Add transaction"), "day-grid-fixed-weeks", "add-transaction", width, height)
+                    if os.environ.get("EVIDENCE_DIR") and state == "fixed-weeks-error":
+                        capture_hover_pressed(page, section.get_by_role("button", name="Try again"), "day-grid-fixed-weeks", "try-again", width, height)
 
 
 if __name__ == "__main__":

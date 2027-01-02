@@ -545,6 +545,10 @@ class FlowChartFigureButtonsBrowserTest(unittest.TestCase):
                     )
                     if state == "figure-buttons":
                         capture_hover_pressed(page, self.figure(section, "Open positions"), "flow-chart-figure-buttons", "figure", width, height)
+                    if os.environ.get("EVIDENCE_DIR") and state == "figure-buttons-error":
+                        capture_hover_pressed(page, section.get_by_role("button", name="Try again"), "flow-chart-figure-buttons", "try-again", width, height)
+                    if os.environ.get("EVIDENCE_DIR") and state == "figure-buttons-many-items":
+                        capture_hover_pressed(page, section.get_by_role("button", name="Expand Other"), "flow-chart-figure-buttons", "expand-other", width, height)
 
 
 if __name__ == "__main__":
