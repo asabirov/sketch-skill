@@ -5,7 +5,7 @@ Best for: a person buys a plan with seats and add-ons and pays by card on one pa
 Platforms: all
 Row opens: no rows. The summary bar at the top opens the lines of the order in place.
 Patterns: none
-Related: `marketing/pricing-plan-columns` compares the plans before this page. `settings/plans-and-billing` shows the plans that an account pays for, after this page. `data/new-item` is a form that makes one record.
+Related: `marketing/pricing-plan-columns` compares the plans before this page. `settings/plans-and-billing` shows the plan, payment card, usage and invoices of an account, and pays a failed invoice, after this page. `data/new-item` is a form that makes one record.
 
 ## States
 
