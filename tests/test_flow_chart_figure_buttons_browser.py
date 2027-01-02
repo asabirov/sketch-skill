@@ -141,6 +141,14 @@ class FlowChartFigureButtonsBrowserTest(unittest.TestCase):
             expect(button).to_be_enabled()
             expect(button.locator("b")).to_have_text(value)
         expect(section.locator(".fb_stat span")).to_have_text(["Open positions", "Assets", "Hedged"])
+        line_count = """elements => elements.map(el => {
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            return new Set([...range.getClientRects()].map(r => Math.round(r.top))).size;
+        })"""
+        self.assertEqual(section.locator(".fb_stat span").evaluate_all(line_count), [1, 1, 1])
+        label_tops = section.locator(".fb_stat span").evaluate_all("labels => labels.map(label => Math.round(label.getBoundingClientRect().top))")
+        self.assertEqual(len(set(label_tops)), 1)
         self.focus_page(page)
         self.press(page, "Tab")
         first = section.get_by_role("img", name="Inflow to Equities, $78,000")
@@ -359,7 +367,7 @@ class FlowChartFigureButtonsBrowserTest(unittest.TestCase):
         self.assertEqual(widths, ["72"])
         self.assertEqual(section.locator(".fb_plot svg").get_attribute("height"), "344")
         whitespace = section.locator(".fb_stat span").evaluate_all("labels => labels.map(label => getComputedStyle(label).whiteSpace)")
-        self.assertEqual(whitespace, ["normal", "normal", "normal"])
+        self.assertEqual(whitespace, ["nowrap", "nowrap", "nowrap"])
         expect(section.locator(".fb_stat span")).to_have_text(["Open positions", "Assets", "Hedged"])
         tops = section.locator(".fb_stat b").evaluate_all("numbers => numbers.map(number => Math.round(number.getBoundingClientRect().top))")
         self.assertEqual(len(set(tops)), 1)
@@ -461,6 +469,12 @@ class FlowChartFigureButtonsBrowserTest(unittest.TestCase):
             with self.subTest(width=width):
                 page, section = self.open("figure-buttons-long-values", {"viewport": {"width": width, "height": height}})
                 expect(section.locator(".fb_stat b")).to_have_text(["$960,000", "$1,148,000", "$327,000"])
+                line_count = """elements => elements.map(el => {
+                    const range = document.createRange();
+                    range.selectNodeContents(el);
+                    return new Set([...range.getClientRects()].map(r => Math.round(r.top))).size;
+                })"""
+                self.assertEqual(section.locator(".fb_stat b").evaluate_all(line_count), [1, 1, 1])
                 names = section.locator(".fb_plot text").evaluate_all("""texts => texts.map(text => {
                     const lines = [...text.querySelectorAll('tspan')];
                     return lines.length ? lines.map(line => line.textContent).join(' ') : text.textContent;
