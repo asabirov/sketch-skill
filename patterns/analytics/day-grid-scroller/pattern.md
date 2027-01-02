@@ -94,7 +94,7 @@ The sketch has no transition other than the loading pulse.
 #### Hard Cases
 
 - More weeks than fit: never put more than 16 weeks in a block of 228 px. For more weeks, use the base states, which scroll.
-- Touch screen: a day is smaller than a 44 px target, so a tap shows the hint of the day and no cell takes the keyboard focus. The hint stays until a tap outside the grid, so the reader can move from day to day. The accessible name of each day gives the same date and amount.
+- Touch screen: a day is smaller than a 44 px target: at 320 px the smallest day is 17.3 × 17.3 px, and at 390 px it is 23.2 × 23.2 px. A tap shows the hint of the day, and no cell takes the keyboard focus. The hint stays until a tap outside the grid, so the reader can move from day to day. The accessible name of each day gives the same date and amount.
 - Keyboard: the grid is one Tab stop. The first arrow key goes to the newest day, and each next arrow key moves one day or one week. The focused day has an ink outline.
 - No colour: the 4 steps are tones of one ink, and the key shows them in order.
 - A day with no amount: it has the palest step, and its hint says $0. It has no dashed edge.
