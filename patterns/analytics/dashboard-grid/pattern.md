@@ -66,7 +66,7 @@ Related: the template `data/list-card-grid` shows records that people find by pi
 - The sketch simulates saving. A reload restores the sample layout. A product needs its own persistence.
 - The remove button removes its card at once. It asks no question, and it shows no Undo and no toast. Add cards puts a removed card back. A screen reader announces the removal.
 - The settings button opens a kit popover next to it. The popover is not modal: the page is not dimmed, and the other cards stay in view. The popover title is the card title.
-- The popover is at most 360 px wide and stays inside the window. On a phone, it leaves 8 px at each side.
+- The popover is at most 360 px wide and stays inside the window. On a phone, it takes the edges of the card column, 16 px from each side of the window.
 - A second click on the settings button closes the popover. The settings button of another card moves the popover to that card.
 - Size is a select with the 3 named options Small, Medium and Large, with no picture. Small spans one column, Medium spans two and Large spans four, limited by available columns.
 - A line card (optional) has 3 filters in the popover: Period, Region and a Compare with previous period checkbox. The other card kinds show only the sizes.

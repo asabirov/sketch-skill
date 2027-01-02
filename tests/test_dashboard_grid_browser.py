@@ -141,6 +141,11 @@ class DashboardGridBrowserTest(unittest.TestCase):
                 expect(popover.get_by_role("combobox", name="Size")).to_be_focused()
                 expect(button).to_have_attribute("aria-expanded", "true")
                 self.assert_next_to_its_button(page, popover, button, width)
+                if width == 390:
+                    card = page.locator('section[data-state="card-settings"] [data-key="number"]')
+                    pop_box, card_box = popover.bounding_box(), card.bounding_box()
+                    self.assertAlmostEqual(pop_box["x"], card_box["x"], delta=1)
+                    self.assertAlmostEqual(pop_box["x"] + pop_box["width"], card_box["x"] + card_box["width"], delta=1)
                 self.assertEqual(popover.evaluate("el => el.tagName"), "DIV")
                 expect(page.locator("dialog[open]")).to_have_count(0)
                 expect(page.get_by_role("button", name="Done")).to_be_visible()
@@ -225,6 +230,11 @@ class DashboardGridBrowserTest(unittest.TestCase):
                 page.evaluate(NEXT_FRAMES)
                 expect(dialog).to_be_visible()
                 self.assert_next_to_its_button(page, dialog, button, width)
+                if width == 390:
+                    card = section.locator('[data-key="number"]')
+                    pop_box, card_box = dialog.bounding_box(), card.bounding_box()
+                    self.assertAlmostEqual(pop_box["x"], card_box["x"], delta=1)
+                    self.assertAlmostEqual(pop_box["x"] + pop_box["width"], card_box["x"] + card_box["width"], delta=1)
                 expect(dialog.get_by_role("combobox", name="Size")).to_have_value("4")
                 expect(dialog.get_by_role("combobox", name="Period")).to_have_value("4")
                 expect(dialog.get_by_label("Region")).to_have_value("north")
