@@ -379,11 +379,18 @@ class TimeChartSummaryLinesBrowserTest(unittest.TestCase):
                         self, page, "time-chart-summary-lines", state, width, height,
                         graphics=graphics,
                     )
-                    if state == "summary-lines":
-                        capture_hover_pressed(page, section.locator(".sl_stat").nth(1), "time-chart-summary-lines", "summary", width, height)
-                        capture_hover_pressed(page, self.plot(section), "time-chart-summary-lines", "plot", width, height)
-                    if os.environ.get("EVIDENCE_DIR") and state == "summary-lines-error":
-                        capture_hover_pressed(page, section.get_by_role("button", name="Try again"), "time-chart-summary-lines", "try-again", width, height)
+                    if os.environ.get("EVIDENCE_DIR"):
+                        if state == "summary-lines":
+                            page.reload()
+                            expect(section).to_be_visible()
+                            capture_hover_pressed(page, section.locator(".sl_stat").nth(1), "time-chart-summary-lines", "summary", width, height)
+                            page.reload()
+                            expect(section).to_be_visible()
+                            capture_hover_pressed(page, self.plot(section), "time-chart-summary-lines", "plot", width, height)
+                        if state == "summary-lines-empty":
+                            capture_hover_pressed(page, section.get_by_role("button", name="Show last 30 minutes"), "time-chart-summary-lines", "show-last-30-minutes", width, height)
+                        if state == "summary-lines-error":
+                            capture_hover_pressed(page, section.get_by_role("button", name="Try again"), "time-chart-summary-lines", "try-again", width, height)
 
 
 if __name__ == "__main__":

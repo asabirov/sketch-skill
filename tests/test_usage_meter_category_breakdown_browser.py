@@ -150,8 +150,6 @@ class UsageMeterCategoryBreakdownBrowserTest(unittest.TestCase):
                 for selector in ("[data-add]", ".sketch-segmented label"):
                     self.assertEqual(self.outline(section.locator(selector).first)[0], "none", selector)
                 self.assertEqual(self.visible_outline_count(section), 0)
-                capture_hover_pressed(page, section.get_by_role("button", name="Add files"), "usage-meter-category-breakdown", "add-files", width, height)
-                capture_hover_pressed(page, section.locator('[data-cat="p"]'), "usage-meter-category-breakdown", "category", width, height)
 
     def test_a_category_press_shows_its_amount_and_a_second_press_returns(self):
         for width in SIZES:
@@ -523,6 +521,17 @@ class UsageMeterCategoryBreakdownBrowserTest(unittest.TestCase):
                         graphics=graphics,
                     )
                     if os.environ.get("EVIDENCE_DIR") and state == "category-breakdown":
+                        page.reload()
+                        wait_for_geist(page)
+                        expect(section).to_be_visible()
+                        capture_hover_pressed(page, section.get_by_role("button", name="Add files"), "usage-meter-category-breakdown", "add-files", width, height)
+                        page.reload()
+                        wait_for_geist(page)
+                        expect(section).to_be_visible()
+                        capture_hover_pressed(page, section.locator('[data-cat="p"]'), "usage-meter-category-breakdown", "category", width, height)
+                        page.reload()
+                        wait_for_geist(page)
+                        expect(section).to_be_visible()
                         capture_hover_pressed(page, section.locator(".sketch-segmented label").nth(1), "usage-meter-category-breakdown", "plan", width, height)
                     if os.environ.get("EVIDENCE_DIR") and state == "category-breakdown-error":
                         capture_hover_pressed(page, section.get_by_role("button", name="Try again"), "usage-meter-category-breakdown", "try-again", width, height)
