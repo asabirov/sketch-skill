@@ -4,8 +4,7 @@
   Row opens: no rows.
   Related: analytics/usage-overview holds this meter.
   Variation category-breakdown: one bar shows the used amount split into its categories, and a key below the bar gives the amount of each category and the free amount. Nothing opens.
-  The bar is thin and calm. It has one soft tone of the ink for each category, with a small gap between the parts. The key has no frames and starts on the left edge of the title. The controls below it have no frames at rest, and the chosen part of the limit switch has a ground and no line. The free part is the ground of the bar. There is no badge at rest. A badge shows only when the plan is almost full or over the limit, and it says "Almost full" or "Over limit" with no amount and no icon.
-  Over the limit, the bar scales to the used amount, and a thin ink line marks where the limit is. The last cell of the key changes from Free to Over by, with a short line in the place of the swatch.
+  The bar is thin and calm. It has one soft tone of the ink for each category, with a small gap between the parts. The key has no frames and starts on the left edge of the title. The controls below it have no frames at rest, and the limit control is a select labeled Plan with a pale fill and no border. The free part is the ground of the bar. There is no badge at rest. A badge shows only when the plan is almost full, and it says "Almost full" with no amount and no icon. Over the limit there is no badge. The header gives the amount over the limit, the bar scales to the used amount, and a thin ink line marks where the limit is. The last cell of the key changes from Free to Over by, with a short line in the place of the swatch.
   A press on a category of the key makes the large number the amount of that category, thins the other parts of the bar, makes the text of the other categories lighter, and puts a pale ground on the category. A second press goes back to the total. There is no Reset. At the last step the note says "All sample files added" and Add files is off.
   Transition values, from transitions.json: a part of the bar changes its width in 300 ms, ease-out. The other parts of the bar and of the key thin in 150 ms, ease. The large number counts to its new value in 400 ms, drawn by the page script. All estimated.
   No value in this file is a design-system token.
@@ -56,14 +55,14 @@
   [data-sketch] .um_val small { color: var(--sketch-muted); font-size: 12px; }
   [data-sketch] .um_foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 8px; }
   [data-sketch] .um_limit_choice { display: flex; align-items: center; gap: 8px; margin-left: auto; }
-  [data-sketch] .um_plan { font-size: 13px; color: var(--sketch-muted); white-space: nowrap; }
-  [data-sketch] .um_foot .sketch-segmented.soft label:has(input:checked) { box-shadow: none; }
+  [data-sketch] .um_plan { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--sketch-muted); white-space: nowrap; }
+  [data-sketch] .um_select.sketch-input { width: auto; max-width: none; min-height: 44px; padding: 10px 36px 10px 12px; border: 0; background-color: var(--sketch-wash); font-size: 13px; line-height: 1.3; }
+  [data-sketch] .um_select.sketch-input:hover:not(:disabled) { background-color: var(--sketch-fill-pressed); }
   [data-sketch] .um_foot .sketch-button:disabled { opacity: 1; color: var(--sketch-muted); background: var(--sketch-wash); border-color: transparent; }
-  [data-sketch] .um_foot .sketch-segmented label:has(input:disabled) { opacity: 1; color: var(--sketch-muted); }
-  [data-sketch] .um_foot .sketch-segmented input:disabled { opacity: 0; }
+  [data-sketch] .um_body { font-size: 14px; line-height: 1.5; color: var(--sketch-ink); }
   [data-sketch] .um_note { font-size: 13px; color: var(--sketch-muted); }
   [data-sketch] .um_note:empty { display: none; }
-  [data-sketch] .um_msg { display: grid; gap: 12px; justify-content: start; justify-items: start; padding: 20px; background: color-mix(in srgb, var(--sketch-ink) 5%, var(--sketch-page)); border-radius: var(--sketch-wobble); }
+  [data-sketch] .um_msg { display: grid; align-content: center; justify-content: center; justify-items: center; gap: 12px; min-height: 210px; padding: 24px; background: color-mix(in srgb, var(--sketch-ink) 5%, var(--sketch-page)); border-radius: 12px; text-align: center; }
   [data-sketch] .um_msg b { font-size: 16px; }
   [data-sketch] .um_wait { display: grid; gap: 12px; }
   @container um_screen (max-width: 500px) {
@@ -95,7 +94,7 @@
   const long_names = {d: 'Documents and archives', p: 'Photos', b: 'Backups', v: 'Videos', s: 'Scans'};
   const long_amounts = {d: 612.4, p: 280.1, b: 92.0, v: 39.6, s: 0.4};
   const long_add = {d: 120.5, p: 45.3, b: 12.3, v: 8.2, s: 0.1};
-  const fmt = v => (Math.round(v * 10) / 10).toFixed(1);
+  const fmt = v => { const [whole, part] = (Math.round(v * 10) / 10).toFixed(1).split('.'); return `${whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}.${part}`; };
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const load_ms = 1200;
 
@@ -116,8 +115,8 @@
       return {...t, sum: t.d + t.p + t.b};
     };
     const screen_class = `um_screen${'narrow' in ds ? ' narrow' : ''}${'focus' in ds ? ' show_focus' : ''}`;
-    const limit_control = off => `<div class="sketch-segmented soft" role="radiogroup" aria-labelledby="um_plan_${id}">${[15, 50].map(v => `<label><input type="radio" name="um_limit_${id}" value="${v}"${v === s.limit ? ' checked' : ''}${off ? ' disabled' : ''}>${v} GB</label>`).join('')}</div>`;
-    const foot = off => `<div class="um_foot"><button type="button" class="sketch-button" data-add${off ? ' disabled' : ''}>Add files</button><div class="um_limit_choice"><span class="um_plan" id="um_plan_${id}">Plan</span>${limit_control(off)}</div></div>`;
+    const limit_control = off => `<select class="sketch-input um_select" data-plan${off ? ' disabled' : ''}>${[15, 50].map(v => `<option value="${v}"${v === s.limit ? ' selected' : ''}>${v} GB</option>`).join('')}</select>`;
+    const foot = off => `<div class="um_foot"><button type="button" class="sketch-button" data-add${off ? ' disabled' : ''}>Add files</button><div class="um_limit_choice"><label class="um_plan"><span>Plan</span>${limit_control(off)}</label></div></div>`;
     const card = (pill, body) => `<main class="${screen_class}"><div class="um_card"><div class="um_top"><h1>Storage</h1>${pill}</div>${body}</div></main>`;
 
     function count_to(el, from, to) {
@@ -140,43 +139,45 @@
         seg.style.setProperty('--w', `${t[k] / scale * 100}%`);
         seg.classList.toggle('on', k === pick);
         seg.classList.toggle('zero', !t[k]);
-        q(`[data-v="${k}"]`).textContent = fmt(t[k]);
-        q(`[data-cat="${k}"]`).setAttribute('aria-pressed', String(k === pick));
-        q(`[data-cat="${k}"]`).disabled = !t[k];
       });
       const bar = q('[data-bar]');
       bar.dataset.over = String(over);
       bar.classList.toggle('pick', !!pick);
       bar.style.setProperty('--from', `${s.limit / scale * 100}%`);
       bar.setAttribute('aria-label', `${fmt(t.sum)} GB of ${s.limit} GB used: ${keys_now().map(k => `${name_of(k)} ${fmt(t[k])} GB`).join(', ')}${over ? `, ${fmt(t.sum - s.limit)} GB over the limit` : ''}`);
-      q('[data-key]').classList.toggle('pick', !!pick);
-      q('[data-free]').innerHTML = over
-        ? `<div class="um_item"><span class="um_label"><i class="um_swatch limit"></i><span>Over by</span></span><span class="um_val"><b>${fmt(t.sum - s.limit)}</b> <small>GB</small></span></div>`
-        : `<div class="um_item"><span class="um_label"><i class="um_swatch free"></i><span>Free</span></span><span class="um_val"><b>${fmt(s.limit - t.sum)}</b> <small>GB</small></span></div>`;
+      if (!s.empty) {
+        keys_now().forEach(k => {
+          q(`[data-v="${k}"]`).textContent = fmt(t[k]);
+          q(`[data-cat="${k}"]`).setAttribute('aria-pressed', String(k === pick));
+          q(`[data-cat="${k}"]`).disabled = !t[k];
+        });
+        q('[data-key]').classList.toggle('pick', !!pick);
+        q('[data-free]').innerHTML = over
+          ? `<div class="um_item"><span class="um_label"><i class="um_swatch limit"></i><span>Over by</span></span><span class="um_val"><b>${fmt(t.sum - s.limit)}</b> <small>GB</small></span></div>`
+          : `<div class="um_item"><span class="um_label"><i class="um_swatch free"></i><span>Free</span></span><span class="um_val"><b>${fmt(s.limit - t.sum)}</b> <small>GB</small></span></div>`;
+      }
       const near = !over && t.sum / s.limit >= .95;
-      q('[data-pill-slot]').innerHTML = over
-        ? '<span class="sketch-badge strong um_pill" data-pill>Over limit</span>'
-        : near ? '<span class="sketch-badge soft um_pill" data-pill>Almost full</span>' : '';
-      q('[data-unit]').textContent = pick ? `GB in ${name_of(pick)}, ${Math.round(t[pick] / s.limit * 100)}% of plan` : `GB of ${s.limit} GB used`;
+      q('[data-pill-slot]').innerHTML = !over && near ? '<span class="sketch-badge soft um_pill" data-pill>Almost full</span>' : '';
+      q('[data-unit]').textContent = pick ? `GB in ${name_of(pick)}, ${Math.round(t[pick] / s.limit * 100)}% of plan` : over ? `GB used, ${fmt(t.sum - s.limit)} GB over the limit` : 'GB used';
       const target = pick ? t[pick] : t.sum;
       if (animate && !reduced()) count_to(q('[data-num]'), shown, target); else q('[data-num]').textContent = fmt(target);
       shown = target;
-      q('[data-note]').textContent = s.empty ? 'No files yet' : s.step === 4 ? 'All sample files added' : '';
+      q('[data-note]').textContent = s.step === 4 ? 'All sample files added' : '';
       q('[data-add]').disabled = s.step >= 4 && !s.empty;
-      section.querySelectorAll('input[type="radio"]').forEach(r => { r.checked = Number(r.value) === s.limit; });
+      q('[data-plan]').value = String(s.limit);
       if (window.initSketch) initSketch();
     }
 
-    function draw_meter() {
+    function draw_meter(animate = false) {
       const items = keys_now().map(k => `<li><button type="button" class="um_item" data-cat="${k}" aria-pressed="false"><span class="um_label"><i class="um_swatch um_${k}"></i><span>${name_of(k)}</span></span><span class="um_val"><b data-v="${k}"></b> <small>GB</small></span></button></li>`).join('');
       section.innerHTML = card('<div data-pill-slot></div>', `
         <p class="um_head"><b class="um_num" data-num>0</b><span class="um_unit" data-unit></span></p>
         <div class="um_bar" data-bar role="img">${keys_now().map(k => `<i class="um_seg um_${k}" data-seg="${k}"></i>`).join('')}<i class="um_limit"></i></div>
-        <ul class="um_key" data-key>${items}<li data-free></li></ul>
+        ${s.empty ? '<p class="um_body">No files yet</p>' : `<ul class="um_key" data-key>${items}<li data-free></li></ul>`}
         <p class="um_note" role="status" data-note></p>
         ${foot(false)}`);
       shown = 0;
-      paint(false);
+      paint(animate);
     }
 
     function draw_loading(focus = false) {
@@ -189,7 +190,7 @@
 
     function draw_error() {
       section.innerHTML = card('', `
-        <div class="um_msg" role="alert"><b>Storage could not load</b><button type="button" class="sketch-button soft" data-retry>Try again</button></div>
+        <div class="um_msg" role="alert"><b>Could not load</b><button type="button" class="sketch-button soft" data-retry>Try again</button></div>
         ${foot(true)}`);
       section.querySelector('[data-retry]').addEventListener('click', () => {
         draw_loading(true);
@@ -200,11 +201,12 @@
 
     section.addEventListener('click', event => {
       const add = event.target.closest('[data-add]'), cat = event.target.closest('[data-cat]');
-      if (add) { if (s.empty) { s.empty = false; s.step = 0; } else s.step = Math.min(4, s.step + 1); s.pick = null; paint(true); }
+      if (add && s.empty) { s.empty = false; s.step = 0; s.pick = null; draw_meter(true); }
+      else if (add) { s.step = Math.min(4, s.step + 1); s.pick = null; paint(true); }
       if (cat) { s.pick = s.pick === cat.dataset.cat ? null : cat.dataset.cat; paint(true); }
     });
     section.addEventListener('change', event => {
-      if (event.target.type !== 'radio') return;
+      if (!event.target.matches('[data-plan]')) return;
       s.limit = Number(event.target.value);
       if (section.querySelector('[data-bar]')) paint(true);
     });
