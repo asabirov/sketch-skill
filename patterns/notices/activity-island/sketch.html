@@ -1,0 +1,243 @@
+<!doctype html>
+<!--
+Best for: a product that keeps one live activity in view while a person does other work, such
+as a call, a timer or a track that plays.
+Row opens: no rows.
+Related: notices/toast says the result of one action and goes away. This pattern stays while
+the activity runs, and it has the controls of the activity.
+One pill at the top of a dark area shows the activity. The pill changes its size to fit the
+content of each activity: the time only, an incoming call with 2 round buttons, a timer that
+counts down, or a track with moving bars. The 4 buttons under the area stand for the page that
+starts an activity.
+Two activities show as 2 small pills. A tap on one opens it.
+Transitions, with the values of transitions.json. Each value is estimated.
+- A change of the activity: the pill changes its size with island-size, 800ms with the kit
+  spring. The new content comes in with island-pop, 800ms with the kit spring, and island-show,
+  320ms ease-out.
+- A new digit of the timer: digit-roll 500ms cubic-bezier(0.2, 0.8, 0.2, 1).
+- The bars of the track: bar-beat 1100ms ease-in-out, with no end.
+Reduced motion: the pill gets its new size at once, the content fades in 150ms, and the bars
+and the digits do not move.
+No value in this file is a design-system value.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Activity island</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  [data-sketch] .hidden-words { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* The area is ink and the pill is page colour. Each of the 2 swaps the ink and the page of
+     the kit for the parts in it, so a kit button and a focus ring keep their contrast. */
+  [data-sketch] .scene { --scene-ink: var(--sketch-ink); --scene-page: var(--sketch-page); width: min(100%, 764px); margin: 0 auto; border-radius: 14px; background: var(--sketch-ink); }
+  [data-sketch] .scene.narrow { width: min(100%, 320px); }
+  [data-sketch] .scene-in, [data-sketch] .island {
+    --sketch-muted: color-mix(in srgb, var(--sketch-ink) 72%, transparent);
+    --sketch-wash: color-mix(in srgb, var(--sketch-ink) 14%, transparent);
+    --sketch-fill-pressed: color-mix(in srgb, var(--sketch-ink) 24%, transparent);
+    --sketch-fill-hover: color-mix(in srgb, var(--sketch-ink) 84%, transparent);
+    color: var(--sketch-ink);
+  }
+  [data-sketch] .scene-in { --sketch-ink: var(--scene-page); --sketch-page: var(--scene-ink); display: grid; justify-items: center; gap: 24px; min-height: 344px; padding: 96px 16px 24px; align-content: start; }
+  [data-sketch] .zone { display: flex; justify-content: center; align-items: flex-start; gap: 8px; width: 100%; min-height: 108px; }
+  [data-sketch] .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+
+  [data-sketch] .island { --sketch-ink: var(--scene-ink); --sketch-page: var(--scene-page); display: grid; place-items: center; max-width: 100%; overflow: hidden; border: 0; border-radius: 32px; background: var(--sketch-page); }
+  [data-sketch] .island:focus { outline: 0; }
+  [data-sketch] button.island { min-height: 44px; padding: 0; cursor: pointer; }
+  [data-sketch] button.island:focus-visible { outline: var(--sketch-stroke) solid var(--scene-page); outline-offset: 3px; }
+  [data-sketch] .island-view { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 14px 24px; white-space: nowrap; }
+  [data-sketch] .island-view.compact { min-width: 126px; min-height: 37px; justify-content: center; padding: 0 16px; }
+  [data-sketch] .island-view.timer { min-height: 52px; padding-block: 0; }
+  [data-sketch] .island-view.music { min-height: 64px; padding-block: 0; }
+  [data-sketch] .island-view.mini { gap: 8px; padding: 0 16px; }
+  [data-sketch] .island-view.wraps { white-space: normal; }
+  [data-sketch] .island:has(.wraps) { max-width: min(320px, 100%); }
+  [data-sketch] .island-words { display: grid; gap: 2px; min-width: 0; }
+  [data-sketch] .island-label { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--sketch-muted); }
+  [data-sketch] .island-title { font-weight: 500; overflow-wrap: anywhere; }
+  [data-sketch] .island-sub { font-size: 13px; color: var(--sketch-muted); }
+  [data-sketch] .island-time, [data-sketch] .digits { font-weight: 600; font-variant-numeric: tabular-nums; }
+  [data-sketch] .digits { display: inline-flex; }
+  [data-sketch] .digits span { display: inline-block; }
+  [data-sketch] .island .sketch-icon { width: 18px; height: 18px; flex: none; }
+  [data-sketch] .round { position: relative; display: grid; place-items: center; flex: none; width: 32px; height: 32px; padding: 0; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 50%; background: none; color: var(--sketch-ink); cursor: pointer; }
+  [data-sketch] .round::after { content: ""; position: absolute; inset: -6px; }
+  [data-sketch] .round:hover { background: var(--sketch-wash); }
+  [data-sketch] .round.accept { background: var(--sketch-ink); color: var(--sketch-page); }
+  [data-sketch] .round.accept:hover { background: var(--sketch-fill-hover); }
+  [data-sketch] .round.ring { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
+  [data-sketch] .art { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: 6px; }
+  [data-sketch] .bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
+  [data-sketch] .bars i { display: block; width: 2px; height: 100%; background: var(--sketch-ink); transform-origin: bottom; transform: scaleY(.3); }
+  [data-sketch] .bars i:nth-child(2) { transform: scaleY(.9); animation-delay: 180ms; }
+  [data-sketch] .bars i:nth-child(3) { transform: scaleY(.6); animation-delay: 90ms; }
+  [data-sketch] .bars i:nth-child(4) { transform: scaleY(1); animation-delay: 270ms; }
+
+  /* These motions are custom because none of the seven kit motions fits. island-size changes the
+     width and the height of the pill, and no kit motion changes a size. island-pop and
+     island-show bring the new content in from a smaller size inside the pill, but open only
+     fades. digit-roll and bar-beat move a part of the content, with no change of state. */
+  @keyframes island-size { from { width: var(--w0); height: var(--h0); } to { width: var(--w1); height: var(--h1); } }
+  @keyframes island-pop { from { transform: translateY(-8px) scale(.9); } }
+  @keyframes island-show { from { opacity: 0; filter: blur(4px); } }
+  @keyframes island-fade { from { opacity: 0; } }
+  @keyframes digit-roll { from { transform: translateY(60%); opacity: 0; } }
+  @keyframes bar-beat { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
+  [data-sketch] .island.morphing { animation: island-size 800ms var(--sketch-motion-spring-easing) both; }
+  [data-sketch] .island.morphing .island-view { flex: none; width: var(--w1); height: var(--h1); animation: island-pop 800ms var(--sketch-motion-spring-easing) both, island-show 320ms ease-out both; }
+  [data-sketch] .island.fading .island-view { animation: island-fade 150ms ease-out both; }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .scene:not(.calm) .bars i { animation-name: bar-beat; animation-duration: 1100ms; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+    [data-sketch] .scene:not(.calm) .digits .rolling { animation: digit-roll 500ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  }
+</style>
+<body data-sketch>
+
+<main class="sketch-main">
+  <h1 class="hidden-words">Activity island</h1>
+  <p class="hidden-words" role="status" id="live"></p>
+
+  <section data-state="default" class="scene" aria-label="An incoming call"></section>
+  <section data-state="compact" class="scene" aria-label="No activity"></section>
+  <section data-state="timer" class="scene" aria-label="A timer"></section>
+  <section data-state="music" class="scene" aria-label="A track plays"></section>
+  <section data-state="error" class="scene" aria-label="A call failed"></section>
+  <section data-state="long-text" class="scene" aria-label="An incoming call, a long name"></section>
+  <section data-state="narrow-screen" class="scene narrow" aria-label="An incoming call, a narrow screen"></section>
+  <section data-state="focus" class="scene" aria-label="An incoming call, keyboard focus"></section>
+  <section data-state="reduced-motion" class="scene calm" aria-label="A track plays, reduced motion"></section>
+  <section data-state="second-activity" class="scene" aria-label="A timer and a track"></section>
+</main>
+
+<script>
+window.sketchGlyphs = {
+  accept: 'M6 4h3l1.500 4-2 1.500a10 10 0 0 0 5 5L15 12.500l4 1.500v3a2 2 0 0 1-2 2A13 13 0 0 1 4 6a2 2 0 0 1 2-2z',
+  decline: 'M6 4h3l1.500 4-2 1.500a10 10 0 0 0 5 5L15 12.500l4 1.500v3a2 2 0 0 1-2 2A13 13 0 0 1 4 6a2 2 0 0 1 2-2zM3 3l18 18',
+  timer: 'M9 3h6M12 8v4l2.500 2M12 5a8 8 0 1 0 0 16a8 8 0 1 0 0-16',
+  note: 'M9 18V6l10-2v12M9 18a2.500 2.500 0 1 1-5 0a2.500 2.500 0 0 1 5 0zM19 16a2.500 2.500 0 1 1-5 0a2.500 2.500 0 0 1 5 0z',
+};
+document.querySelectorAll('.scene').forEach(scene => {
+  scene.innerHTML = `<div class="scene-in">
+    <div class="zone"></div>
+    <div class="chips">
+      <button class="sketch-button soft pill small" type="button" data-go="default">Call</button>
+      <button class="sketch-button soft pill small" type="button" data-go="timer">Timer</button>
+      <button class="sketch-button soft pill small" type="button" data-go="music">Music</button>
+      <button class="sketch-button quiet pill small" type="button" data-go="compact">Dismiss</button>
+    </div>
+  </div>`;
+});
+</script>
+<script src="../../../assets/sketch.js"></script>
+<script>
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const live = document.getElementById('live');
+  const caller = 'Mira Chen';
+  const long_caller = 'Mira Chen from the international accessibility research group';
+  const timer_from = 154;
+  // The pills of each state. A state with 2 activities shows each as a small pill.
+  const pictures = {
+    'default': ['call'],
+    'compact': ['compact'],
+    'timer': ['timer'],
+    'music': ['music'],
+    'error': ['failed'],
+    'long-text': ['long-call'],
+    'narrow-screen': ['long-call'],
+    'focus': ['focus-call'],
+    'reduced-motion': ['music'],
+    'second-activity': ['mini-timer', 'mini-music'],
+  };
+  const said = { 'default': `Incoming call from ${caller}`, 'compact': 'No activity', 'timer': 'Timer', 'music': 'Morning walk plays' };
+  const call = (name, extra = '', ring = '') => `<div class="island" role="group" aria-label="Incoming call" tabindex="-1"><div class="island-view${extra}">
+    <span class="island-words"><span class="island-label">Incoming call</span><b class="island-title">${name}</b></span>
+    <button class="round" type="button" data-go="compact" aria-label="Decline"><i data-glyph="decline"></i></button>
+    <button class="round accept${ring}" type="button" data-go="compact" aria-label="Accept"><i data-glyph="accept"></i></button>
+  </div></div>`;
+  const bars = '<span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
+  const pills = {
+    'compact': () => '<div class="island" role="group" aria-label="The time" tabindex="-1"><div class="island-view compact"><span class="island-time">9:41</span></div></div>',
+    'call': () => call(caller),
+    'long-call': () => call(long_caller, ' wraps'),
+    'focus-call': () => call(caller, '', ' ring'),
+    'failed': () => `<div class="island" role="group" aria-label="Call failed" tabindex="-1"><div class="island-view">
+      <span class="island-words"><span class="island-label">Call failed</span><b class="island-title">${caller}</b></span>
+      <button class="sketch-button secondary pill small" type="button" data-go="default">Retry</button>
+    </div></div>`,
+    'timer': () => '<div class="island" role="group" aria-label="Timer" tabindex="-1"><div class="island-view timer"><i data-glyph="timer"></i><span class="island-label">Timer</span><span class="digits" data-digits aria-hidden="true"></span></div></div>',
+    'music': () => `<div class="island" role="group" aria-label="Music" tabindex="-1"><div class="island-view music">
+      <span class="art"><i data-glyph="note"></i></span>
+      <span class="island-words"><b class="island-title">Morning walk</b><span class="island-sub">Quiet Hours</span></span>${bars}
+    </div></div>`,
+    'mini-timer': () => '<button class="island" type="button" data-go="timer" aria-label="Open the timer"><span class="island-view mini"><i data-glyph="timer"></i><span class="digits" data-digits aria-hidden="true"></span></span></button>',
+    'mini-music': () => `<button class="island" type="button" data-go="music" aria-label="Open the track"><span class="island-view mini"><i data-glyph="note"></i>${bars}</span></button>`,
+  };
+  const state_of = id => document.querySelector(`[data-state="${id}"]`);
+  const current = () => state_of(location.hash.slice(1)) || document.querySelector('[data-state]');
+  // The seconds of the timer, the move that the next state plays, and the choice of the
+  // reduced-motion state, which stays until a person opens a state by its address.
+  let seconds = timer_from;
+  let enter = null;
+  let calm = false;
+  let shown = '';
+
+  const paint_digits = () => {
+    const text = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+    current().querySelectorAll('[data-digits]').forEach(digits => {
+      digits.innerHTML = [...text].map((sign, n) => `<span${shown && shown[n] !== sign ? ' class="rolling"' : ''}>${sign}</span>`).join('');
+    });
+    shown = text;
+  };
+  setInterval(() => {
+    if (!current().querySelector('[data-digits]')) return;
+    seconds = seconds > 0 ? seconds - 1 : timer_from;
+    paint_digits();
+  }, 1000);
+
+  document.addEventListener('click', event => {
+    const control = event.target.closest('[data-go]');
+    if (!control) return;
+    const from = (control.closest('.island') || current().querySelector('.island')).getBoundingClientRect();
+    enter = { width: from.width, height: from.height, chip: Boolean(control.closest('.chips')) };
+    if (current().dataset.state === control.dataset.go) sync(true);
+    else location.hash = control.dataset.go;
+  });
+
+  const sync = moved => {
+    const state = current();
+    const id = state.dataset.state;
+    const move = moved && enter ? enter : null;
+    enter = null;
+    if (!move) { seconds = timer_from; calm = id === 'reduced-motion'; }
+    document.querySelectorAll('.scene').forEach(scene => scene.classList.toggle('calm', calm));
+    state.querySelector('.zone').innerHTML = pictures[id].map(kind => pills[kind]()).join('');
+    window.sketch.init();
+    shown = '';
+    paint_digits();
+    if (!move) return;
+    const island = state.querySelector('.island');
+    const to = island.getBoundingClientRect();
+    if (calm || reduced.matches) island.classList.add('fading');
+    else {
+      [['--w0', move.width], ['--h0', move.height], ['--w1', to.width], ['--h1', to.height]].forEach(([name, value]) => island.style.setProperty(name, `${value}px`));
+      island.classList.add('morphing');
+    }
+    live.textContent = said[id] || '';
+    const chip = move.chip && state.querySelector(`.chips [data-go="${id}"]`);
+    (chip || island).focus({ preventScroll: true });
+  };
+  document.addEventListener('animationend', event => {
+    if (event.animationName !== 'island-size' && event.animationName !== 'island-fade') return;
+    const island = event.target.closest('.island');
+    island.classList.remove('morphing', 'fading');
+    ['--w0', '--h0', '--w1', '--h1'].forEach(name => island.style.removeProperty(name));
+  });
+  addEventListener('hashchange', () => sync(true));
+  sync(false);
+})();
+</script>
+</body>
+</html>
