@@ -290,5 +290,48 @@ class ActionRowFixBrowserTest(unittest.TestCase):
         expect(section.locator("[data-count]").first).to_have_text("1 selected")
 
 
+    def test_the_toast_of_an_applied_selection_goes_when_the_settings_of_a_card_open(self):
+        page, section, errors = self.open("actions", 1280, 800)
+        section.get_by_role("button", name="Customize the page").click()
+        root = page.locator("section[data-state]").filter(visible=True)
+        root.get_by_role("button", name="Add Card", exact=True).first.click()
+        dialog = page.get_by_role("dialog", name="Add cards")
+        dialog.get_by_role("button", name="Remove Count").click()
+        dialog.get_by_role("button", name="Apply").click()
+        expect(page.get_by_text("Card selection applied.")).to_be_visible()
+        root.get_by_role("button", name="Settings for Actions").click()
+        popover = page.get_by_role("dialog", name="Actions settings")
+        expect(popover).to_be_visible()
+        toast = root.locator(".cg_toast:not(.cg_sr)")
+        if toast.is_visible():
+            tip = toast.bounding_box()
+            for name in ("Apply", "Cancel"):
+                button = popover.get_by_role("button", name=name).bounding_box()
+                self.assertFalse(min(tip["x"] + tip["width"], button["x"] + button["width"]) > max(tip["x"], button["x"]) and min(tip["y"] + tip["height"], button["y"] + button["height"]) > max(tip["y"], button["y"]), f"the toast covers {name}")
+        self.assertEqual(errors, [])
+
+
+    def open_upload(self):
+        page, section, errors = self.open("actions", 1280, 800)
+        section.get_by_role("button", name="Upload bill", exact=True).click()
+        return page, page.locator("section[data-state]").filter(visible=True), errors
+
+    def test_send_the_bill_during_an_upload_keeps_the_focus_on_its_button(self):
+        page, root, errors = self.open_upload()
+        root.locator('input[type="file"]').set_input_files({"name": "bill.pdf", "mimeType": "application/pdf", "buffer": b"x" * 2048})
+        expect(root.get_by_role("progressbar", name="bill.pdf")).to_be_visible()
+        root.get_by_role("button", name="Send the bill").click()
+        expect(root.get_by_text("Error: Wait until 1 file finishes uploading.")).to_be_visible()
+        expect(root.get_by_role("button", name="Send the bill")).to_be_focused()
+        self.assertEqual(errors, [])
+
+    def test_a_removed_bill_shows_its_message_once(self):
+        page, root, errors = self.open_upload()
+        root.locator('input[type="file"]').set_input_files({"name": "bill.pdf", "mimeType": "application/pdf", "buffer": b"x" * 2048})
+        root.get_by_role("button", name="Cancel upload of bill.pdf").click()
+        expect(root.get_by_text("bill.pdf removed.")).to_have_count(1)
+        self.assertEqual(errors, [])
+
+
 if __name__ == "__main__":
     unittest.main()

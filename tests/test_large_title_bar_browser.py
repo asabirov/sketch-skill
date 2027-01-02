@@ -19,7 +19,7 @@ except ImportError:
 from browser_fonts import GEIST_FONT_FACE, wait_for_geist
 
 ROOT = pathlib.Path(__file__).parents[1]
-SKETCH = (ROOT / "patterns" / "navigation" / "large-title-bar" / "sketch.html").as_uri()
+SKETCH = pathlib.Path(os.environ.get("LARGE_TITLE_BAR_SKETCH", ROOT / "patterns" / "navigation" / "large-title-bar" / "sketch.html")).as_uri()
 REQUIRED = os.environ.get("REQUIRE_BROWSER_TESTS") == "1"
 WIDTHS = (320, 390, 430)
 
@@ -221,6 +221,17 @@ class LargeTitleBarHeaderTest(unittest.TestCase):
                     }"""
                 )
                 self.assertTrue(inside)
+
+    def test_the_kind_of_a_result_shows_whole_and_the_long_name_gives_way_at_320_px(self):
+        page, _ = self.open("results", 320)
+        cut = page.evaluate(
+            """() => [...document.querySelectorAll('.search_window[open] .search_row > .sketch-muted')]
+                .filter(note => note.getClientRects().length && note.scrollWidth > note.clientWidth + 0.5)
+                .map(note => note.textContent)"""
+        )
+        self.assertEqual(cut, [])
+        long_row = page.locator('.search_window[open] .search_row[data-name^="Carrot and ginger"]')
+        expect(long_row.locator(".sketch-muted")).to_have_text("Recipe")
 
     def test_more_and_the_small_name_open_the_sheet_of_the_action_menu(self):
         page, _ = self.open("large", 390)
