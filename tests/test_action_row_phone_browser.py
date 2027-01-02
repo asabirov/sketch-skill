@@ -389,6 +389,237 @@ class ActionRowPhoneBrowserTest(unittest.TestCase):
         self.assertEqual(items, hidden)
         self.assertEqual(hidden, ALL_JOBS[-len(hidden):])
 
+    def open_watched(self, state, width=1280, height=800):
+        context = self.browser.new_context(viewport={"width": width, "height": height}, reduced_motion="reduce", timezone_id="UTC")
+        self.addCleanup(context.close)
+        context.add_init_script(GEIST_FONT_FACE)
+        page = context.new_page()
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.goto(f"{SKETCH}#{state}")
+        wait_for_geist(page)
+        return page, page.locator(f'section[data-state="{state}"]'), errors
+
+    def send_from(self, root):
+        return root.locator('[data-field="Send from"]')
+
+    def start_send(self, state):
+        page, section, errors = self.open_watched(state, 1280 if state == "actions" else 390, 800 if state == "actions" else 844)
+        section.get_by_role("button", name="Send", exact=True).click()
+        root = page.locator("section[data-state]").filter(visible=True) if state == "actions" else page.locator('section[data-state="phone-send"]')
+        return page, section, root, errors
+
+    def test_the_old_listeners_go_away_when_the_body_of_a_job_changes(self):
+        for state in ("actions", "phone-actions"):
+            with self.subTest(state=state):
+                page, _, root, errors = self.start_send(state)
+                root.get_by_role("combobox", name="Recipient").fill("lena")
+                root.get_by_role("option", name="Lena Ortiz").click()
+                expect(root.get_by_label("Lena Ortiz gets")).to_be_visible()
+                self.assertEqual(errors, [])
+                self.send_from(root).click()
+                expect(root.get_by_role("listbox", name="Send from")).to_be_visible()
+                page.keyboard.press("Escape")
+                expect(root.get_by_role("listbox", name="Send from")).to_be_hidden()
+                expect(self.send_from(root)).to_be_focused()
+                self.assertEqual(errors, [])
+
+    def test_a_recipient_of_each_job_opens_the_amount_step_and_throws_no_error(self):
+        for job in ("Send", "Request"):
+            with self.subTest(job=job):
+                page, section, errors = self.open_watched("actions")
+                section.get_by_role("button", name=job, exact=True).click()
+                page.get_by_role("combobox", name="Recipient").click()
+                page.get_by_role("option").first.click()
+                expect(page.get_by_role("heading", level=1)).to_have_text("Amount")
+                self.assertEqual(errors, [])
+
+    def walk_the_send_steps(self, root):
+        root.get_by_role("combobox", name="Recipient").fill("nor")
+        root.get_by_role("option", name="Nordic Paper").click()
+        root.get_by_label("Nordic Paper gets").fill("910.00")
+        self.send_from(root).click()
+        root.get_by_role("option", name="Savings").click()
+        root.get_by_role("button", name="Next", exact=True).click()
+        expect(root.get_by_role("heading", level=1)).to_have_text("Purpose")
+        root.get_by_role("button", name="Supplier").click()
+        root.get_by_role("option", name="Landlord").click()
+        root.get_by_role("button", name="Next", exact=True).click()
+        expect(root.get_by_role("heading", level=1)).to_have_text("Details")
+        root.get_by_label("Memo (optional)").fill("Rent for January")
+        expect(root.get_by_text("16/127 characters")).to_be_visible()
+        root.get_by_role("button", name="Remove accounts at Northwind Supply").click()
+        root.get_by_role("button", name="Next", exact=True).click()
+        expect(root.get_by_role("heading", level=1)).to_have_text("Review")
+
+    def test_the_send_steps_run_from_the_recipient_to_the_review_and_the_review_shows_each_choice(self):
+        for state in ("actions", "phone-actions"):
+            with self.subTest(state=state):
+                page, _, root, errors = self.start_send(state)
+                self.walk_the_send_steps(root)
+                expect(root.get_by_role("status", name="The review loads")).to_be_hidden()
+                for fact in ("Nordic Paper", "$910.00", "Savings", "Landlord", "Rent for January"):
+                    expect(root.get_by_text(fact).first).to_be_visible()
+                root.get_by_role("button", name="Send wire").click()
+                expect(page.get_by_text("The wire to Nordic Paper is sent (sample)")).to_be_visible()
+                self.assertEqual(errors, [])
+
+    def test_back_and_the_list_of_steps_return_through_the_steps_and_keep_each_value(self):
+        page, section, root, _ = self.start_send("actions")
+        self.walk_the_send_steps(root)
+        root.locator("[data-step-back]").click()
+        expect(root.get_by_role("heading", level=1)).to_have_text("Details")
+        expect(root.get_by_label("Memo (optional)")).to_have_value("Rent for January")
+        root.get_by_role("button", name="Amount", exact=True).click()
+        expect(root.get_by_role("heading", level=1)).to_have_text("Amount")
+        expect(root.get_by_label("Nordic Paper gets")).to_have_value("910.00")
+        expect(self.send_from(root)).to_contain_text("Savings")
+        root.locator("[data-page-back]").click()
+        expect(root.get_by_role("heading", level=1)).to_have_text("Who do you want to pay?")
+        root.locator("[data-page-back]").click()
+        expect(section.get_by_role("button", name="Send", exact=True)).to_be_focused()
+
+    def test_the_review_shows_its_loader_before_its_facts(self):
+        context = self.browser.new_context(viewport={"width": 1280, "height": 800}, timezone_id="UTC")
+        self.addCleanup(context.close)
+        page = context.new_page()
+        page.goto(f"{SKETCH}#actions")
+        page.get_by_role("button", name="Send", exact=True).click()
+        root = page.locator("section[data-state]").filter(visible=True)
+        self.walk_the_send_steps(root)
+        expect(root.get_by_text("With a click on Send wire")).to_be_visible(timeout=3000)
+
+    def open_upload(self, state="upload-bill"):
+        page, section, errors = self.open_watched("actions" if state == "upload-bill" else state)
+        if state == "upload-bill":
+            section.get_by_role("button", name="Upload bill", exact=True).click()
+        return page, page.locator("section[data-state]").filter(visible=True), errors
+
+    def test_the_bill_field_takes_only_its_types_and_its_size(self):
+        page, root, _ = self.open_upload()
+        field = root.locator('input[type="file"]')
+        field.set_input_files({"name": "setup.exe", "mimeType": "application/octet-stream", "buffer": b"x"})
+        expect(root.get_by_text("Error: setup.exe is not a PDF or a picture.")).to_be_visible()
+        expect(root.get_by_role("button", name="Choose the bill", exact=True)).to_be_visible()
+        field.set_input_files({"name": "scan.png", "mimeType": "image/png", "buffer": b"x" * (5 * 1024 * 1024 + 1)})
+        expect(root.get_by_text("Error: scan.png is larger than 5 MB.")).to_be_visible()
+
+    def test_a_chosen_bill_uploads_with_a_bar_and_a_cancel_button_and_then_offers_replace(self):
+        page, root, _ = self.open_upload()
+        field = root.locator('input[type="file"]')
+        field.set_input_files({"name": "bill.pdf", "mimeType": "application/pdf", "buffer": b"x" * 2048})
+        expect(root.get_by_role("progressbar", name="bill.pdf")).to_be_visible()
+        expect(root.get_by_role("button", name="Replace")).to_be_visible(timeout=8000)
+        field.set_input_files({"name": "bill-2.pdf", "mimeType": "application/pdf", "buffer": b"x" * 2048})
+        expect(root.get_by_text("Replaces bill.pdf")).to_be_visible()
+        root.get_by_role("button", name="Cancel upload of bill-2.pdf").click()
+        expect(root.get_by_role("button", name="Choose the bill", exact=True)).to_be_visible()
+        expect(root.locator("[data-zone]")).to_be_focused()
+
+    def test_a_drag_over_the_zone_changes_the_look_and_a_drop_adds_the_bill(self):
+        page, root, _ = self.open_upload()
+        data = page.evaluate_handle("() => { const data = new DataTransfer(); data.items.add(new File(['x'], 'dropped.pdf', {type: 'application/pdf'})); return data; }")
+        zone = root.locator("[data-zone]")
+        zone.dispatch_event("dragover", {"dataTransfer": data})
+        expect(zone).to_have_attribute("data-dragging", "")
+        expect(root.get_by_text("Drop to add the bill")).to_be_visible()
+        zone.dispatch_event("drop", {"dataTransfer": data})
+        expect(root.get_by_text("dropped.pdf").first).to_be_visible()
+        expect(root.locator("[data-dragging]")).to_have_count(0)
+
+    def test_a_failed_upload_keeps_its_row_and_retry_starts_it_again(self):
+        page, root, _ = self.open_upload("upload-bill-failed")
+        expect(root.get_by_text("Error: Upload failed.")).to_be_visible()
+        root.get_by_role("button", name="Send the bill").click()
+        expect(root.get_by_text("Error: 1 file did not upload. Retry it or remove it.")).to_be_visible()
+        root.get_by_role("button", name="Retry").click()
+        expect(root.get_by_role("progressbar", name="bill.pdf")).to_be_visible()
+
+    def open_dashboard(self):
+        page, section, errors = self.open_watched("actions")
+        section.get_by_role("button", name="Customize the page").click()
+        return page, page.locator("section[data-state]").filter(visible=True), errors
+
+    def test_the_dashed_card_control_and_add_card_open_the_library_dialog_and_apply_removes_a_card(self):
+        for opener in ("header", "slot"):
+            with self.subTest(opener=opener):
+                page, root, errors = self.open_dashboard()
+                if opener == "header":
+                    root.get_by_role("button", name="Add Card", exact=True).first.click()
+                else:
+                    root.locator(".empty_slot").click()
+                dialog = page.get_by_role("dialog", name="Add cards")
+                expect(dialog).to_be_visible()
+                dialog.get_by_role("button", name="Remove Count").click()
+                dialog.get_by_role("button", name="Apply").click()
+                expect(dialog).to_be_hidden()
+                expect(root.locator('.cg_card[data-key="count"]')).to_have_count(0)
+                expect(root.locator(".cg_card")).to_have_count(5)
+                self.assertEqual(errors, [])
+
+    def test_cancel_and_escape_close_the_library_dialog_without_a_change(self):
+        page, root, _ = self.open_dashboard()
+        opener = root.get_by_role("button", name="Add Card", exact=True).first
+        opener.click()
+        dialog = page.get_by_role("dialog", name="Add cards")
+        dialog.get_by_role("button", name="Remove Count").click()
+        dialog.get_by_role("button", name="Cancel").click()
+        expect(dialog).to_be_hidden()
+        expect(root.locator(".cg_card")).to_have_count(6)
+        expect(opener).to_be_focused()
+        opener.click()
+        page.keyboard.press("Escape")
+        expect(dialog).to_be_hidden()
+        expect(opener).to_be_focused()
+
+    def test_card_settings_open_next_to_the_card_and_apply_resizes_it(self):
+        page, root, _ = self.open_dashboard()
+        root.get_by_role("button", name="Settings for Actions").click()
+        popover = page.get_by_role("dialog", name="Actions settings")
+        expect(popover).to_be_visible()
+        popover.get_by_text("Medium").click()
+        popover.get_by_role("button", name="Apply").click()
+        expect(popover).to_be_hidden()
+        self.assertEqual(root.locator('[data-key="actions"]').evaluate("node => node.style.gridColumn"), "span 2")
+
+    def test_a_card_moves_with_alt_and_an_arrow_key(self):
+        page, root, _ = self.open_dashboard()
+        root.locator('.cg_card[data-key="number"]').focus()
+        page.keyboard.press("Alt+ArrowDown")
+        expect(root.locator(".cg_card").nth(1)).to_have_attribute("data-key", "number")
+        expect(root.locator('.cg_card[data-key="number"]')).to_be_focused()
+
+    def test_a_card_moves_when_its_title_is_dragged_over_another_card(self):
+        page, root, _ = self.open_dashboard()
+        source = root.locator('.cg_card[data-key="actions"] .cg_title').bounding_box()
+        target = root.locator('.cg_card[data-key="number"]').bounding_box()
+        page.mouse.move(source["x"] + 40, source["y"] + 10)
+        page.mouse.down()
+        page.mouse.move(target["x"] + target["width"] / 2, target["y"] + target["height"] / 2, steps=15)
+        page.mouse.up()
+        expect(root.locator(".cg_card").first).to_have_attribute("data-key", "actions")
+        expect(root.locator('.cg_card[data-key="actions"]')).to_be_focused()
+
+    def test_done_in_the_dashboard_returns_to_the_overview(self):
+        page, section, _ = self.open_dashboard()
+        section.get_by_role("button", name="Done").click()
+        expect(page.locator('section[data-state="actions"]').get_by_role("heading", level=1)).to_have_text("Good morning, Rosa")
+        expect(page.get_by_role("button", name="Customize the page")).to_be_focused()
+
+    def test_the_states_of_the_new_steps_and_dialogs_open_from_their_address(self):
+        cases = (("send-purpose", "Purpose"), ("send-details", "Details"), ("send-review", "Review"), ("upload-bill-uploading", "Upload a bill"), ("customize", "Home"))
+        for state, heading in cases:
+            with self.subTest(state=state):
+                page, section, errors = self.open_watched(state)
+                expect(section.get_by_role("heading", level=1)).to_have_text(heading)
+                self.assertEqual(errors, [])
+        page, _, _ = self.open_watched("customize-add")
+        expect(page.get_by_role("dialog", name="Add cards")).to_be_visible()
+        page, _, _ = self.open_watched("customize-settings")
+        expect(page.get_by_role("dialog", name="Key number settings")).to_be_visible()
+        page, section, _ = self.open_watched("phone-send-review", 390, 844)
+        expect(section.get_by_role("heading", level=1)).to_have_text("Review")
+
 
 if __name__ == "__main__":
     unittest.main()
