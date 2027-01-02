@@ -76,7 +76,7 @@ Captured: 2026-12-31
 
 #### Notes
 
-- The key is always on the screen, so this variation has no box that opens. Use the base states when the details are for a few people only.
+- The key is on the screen in each state except the empty state, so this variation has no box that opens. Use the base states when the details are for a few people only.
 - The badge shows at rest only when the plan is almost full, and it names that state with no amount. The pill is filled and has no outline. Over the limit there is no badge, because the header and the Over by key cell give the amount.
 - The sketch uses 3 soft tones of one ink and a name for each tone.
 - The bar is 10 px high. A bar of full ink is heavy next to the words, so no part of the bar is full ink.
