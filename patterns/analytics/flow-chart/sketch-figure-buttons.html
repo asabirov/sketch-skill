@@ -133,7 +133,12 @@
     const name_of = (D, key) => [...D.left, ...D.mid, ...D.right].find(n => n.id === key).name;
     const flows_for = (nodeId, D) => [...D.f1, ...D.f2].filter(([a, b]) => a === nodeId || b === nodeId).map(([a, b, v]) => ({a, b, v}));
     const figure_def = key => figure_defs.find(def => def.id === key);
-    const figure_value = (key, D) => [...D.f1, ...D.f2].filter(([a, b, v]) => figure_def(key).match({a, b, v})).reduce((sum, [, , v]) => sum + v, 0);
+    const figure_value = (key, D) => {
+      const def = figure_def(key);
+      const values = Object.fromEntries([...D.left, ...D.mid, ...D.right].map(n => [n.id, n.v]));
+      const boxes = new Set([...D.f1, ...D.f2].filter(([a, b]) => def.match({a, b})).map(([, b]) => b));
+      return [...boxes].reduce((sum, id) => sum + (values[id] || 0), 0);
+    };
 
     function wrap_lines(text, max_chars) {
       const lines = [];

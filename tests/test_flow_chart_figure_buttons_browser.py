@@ -203,10 +203,10 @@ class FlowChartFigureButtonsBrowserTest(unittest.TestCase):
         self.assert_steady(page)
 
     def test_figure_buttons_cover_at_least_two_boxes_and_equal_the_sum_of_their_boxes(self):
-        page, section = self.open("figure-buttons", self.targets()[0][1])
-        rows = self.table_rows(section)
         def parse(amount):
             return int(amount.replace("$", "").replace(",", ""))
+        page, section = self.open("figure-buttons", self.targets()[0][1])
+        rows = self.table_rows(section)
         into = {}
         for a, b, v in rows:
             into[b] = into.get(b, 0) + parse(v)
@@ -218,7 +218,7 @@ class FlowChartFigureButtonsBrowserTest(unittest.TestCase):
         for name, boxes, match, bands in cases:
             self.assertGreaterEqual(len(boxes), 2)
             expected = sum(into[box] for box in boxes)
-            shown = int(self.figure(section, name).locator("b").inner_text().replace("$", "").replace(",", ""))
+            shown = parse(self.figure(section, name).locator("b").inner_text())
             self.assertEqual(shown, expected)
             self.assertEqual(sum(parse(v) for a, b, v in rows if match(a, b)), expected)
             button = self.figure(section, name)
@@ -230,6 +230,23 @@ class FlowChartFigureButtonsBrowserTest(unittest.TestCase):
             self.click(page, button)
             expect(button).to_have_attribute("aria-pressed", "false")
             expect(section.locator(".band.fig")).to_have_count(0)
+
+        for expanded in (False, True):
+            with self.subTest(expanded=expanded):
+                page, section = self.open("figure-buttons-many-items", self.targets()[0][1])
+                if expanded:
+                    section.get_by_role("button", name="Expand Other").click()
+                    expect(section.get_by_role("button", name="Group small")).to_be_visible()
+                boxes = dict(section.locator("rect.node").evaluate_all("""nodes => nodes.map(rect => {
+                    const nameText = rect.nextElementSibling;
+                    const lines = [...nameText.querySelectorAll('tspan')];
+                    const name = lines.length ? lines.map(line => line.textContent).join(' ') : nameText.textContent;
+                    return [name.trim(), nameText.nextElementSibling.textContent.trim()];
+                })"""))
+                for name, covered in (("Open positions", ("Equities", "Bonds")), ("Income and reserve", ("Income", "Reserve"))):
+                    expected = sum(parse(boxes[box]) for box in covered)
+                    shown = parse(self.figure(section, name).locator("b").inner_text())
+                    self.assertEqual(shown, expected, f"{name} expanded={expanded}: figure {shown}, boxes {boxes}")
 
     def test_pressed_state_counts_the_bands_of_its_figure(self):
         page, section = self.open("figure-buttons-pressed", self.targets()[0][1])
