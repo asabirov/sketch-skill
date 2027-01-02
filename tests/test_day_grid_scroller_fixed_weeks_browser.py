@@ -97,14 +97,13 @@ class DayGridScrollerFixedWeeksBrowserTest(unittest.TestCase):
         on = section.locator(".fw_cell.on")
         expect(on).to_have_count(1)
         expect(on).to_have_attribute("aria-label", cell.get_attribute("aria-label"))
-        style = on.evaluate("el => { const s = getComputedStyle(el); return [s.outlineStyle, parseFloat(s.outlineWidth), parseFloat(s.outlineOffset), s.outlineColor, getComputedStyle(el.parentElement).columnGap]; }")
-        self.assertEqual(style[0], "solid")
-        self.assertGreaterEqual(style[1], 2)
-        self.assertGreaterEqual(style[2], 1)
-        self.assertLess(style[1] + style[2], float(style[4].replace("px", "")))
+        style = on.evaluate("el => { const s = getComputedStyle(el); return [s.outlineStyle, s.boxShadow, getComputedStyle(el.parentElement).columnGap]; }")
+        self.assertEqual(style[0], "none")
+        self.assertEqual(style[1], "rgb(251, 251, 248) 0px 0px 0px 2px, rgb(27, 27, 25) 0px 0px 0px 4px")
+        self.assertGreaterEqual(float(style[2].replace("px", "")), 4)
         sequence = self.ring_sequence(page, on)
         level = on.get_attribute("class")
-        self.assertIn("LDL" if "l3" not in level else "DLDL", sequence, f"{cell.get_attribute('aria-label')} {level}: {sequence}")
+        self.assertIn("LD" if "l3" not in level else "DLD", sequence, f"{cell.get_attribute('aria-label')} {level}: {sequence}")
 
     def test_the_block_is_only_the_grid_with_a_name(self):
         for state in STATES:
@@ -357,7 +356,7 @@ class DayGridScrollerFixedWeeksBrowserTest(unittest.TestCase):
         expect(section.get_by_role("group", name=grid_name(12))).to_be_focused()
         day = section.locator(".fw_cell.on")
         expect(day).to_have_attribute("aria-label", re.compile(r"^Sun 6 Dec: \$"))
-        self.assertNotEqual(self.outline(day)[0], "none")
+        self.assertNotEqual(day.evaluate("el => getComputedStyle(el).boxShadow"), "none")
         expect(section.locator(".fw_tip")).to_be_visible()
 
     def test_design_evidence_at_three_sizes(self):
