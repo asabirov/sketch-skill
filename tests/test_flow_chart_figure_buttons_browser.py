@@ -137,7 +137,7 @@ class FlowChartFigureButtonsBrowserTest(unittest.TestCase):
                 self.assertTrue(title.evaluate("el => el.parentElement.firstElementChild === el && el.nextElementSibling.tagName !== 'SPAN'"))
                 text = section.inner_text()
                 for gone in ("Quarter to date", "Last 12 months", "1 July"):
-                    self.assertNotIn(gone, text if gone != "Last 12 months" else text.replace("Show last 12 months", ""))
+                    self.assertNotIn(gone, text)
                 expect(section.locator(".fb_top")).to_have_count(0)
         page, section = self.open("figure-buttons", PHONE[0][1])
         self.figure(section, "Assets").click()
@@ -301,30 +301,24 @@ class FlowChartFigureButtonsBrowserTest(unittest.TestCase):
         expect(second).to_be_focused()
         self.assert_steady(page)
 
-    def test_empty_state_names_the_result_and_moves_focus(self):
+    def test_empty_state_names_the_result_and_has_no_period_button(self):
         for name, options in self.targets():
             with self.subTest(target=name):
-                self.run_empty_state_names_the_result_and_moves_focus(options)
+                self.run_empty_state_names_the_result_and_has_no_period_button(options)
 
-    def run_empty_state_names_the_result_and_moves_focus(self, options):
+    def run_empty_state_names_the_result_and_has_no_period_button(self, options):
         page, section = self.open("figure-buttons-empty", options)
         panel = section.locator(".fb_panel")
-        expect(panel).to_contain_text("No flows in this quarter")
+        expect(panel).to_contain_text("No flows yet")
         expect(panel).not_to_contain_text("No money moved between these holdings from 1 July to today.")
         expect(section.locator(".fb_stat:disabled")).to_have_count(3)
         expect(section.locator(".fb_stat b")).to_have_text(["\u2013", "\u2013", "\u2013"])
-        show = panel.get_by_role("button", name="Show last 12 months")
-        expect(panel.get_by_role("button", name="Reset period")).to_have_count(0)
+        expect(section.get_by_role("button", name=re.compile("Show last|Reset"))).to_have_count(0)
+        expect(section.locator("button:enabled")).to_have_count(0)
+        expect(section.locator(".fb_plot")).to_have_count(0)
         self.focus_page(page)
         self.press(page, "Tab")
-        expect(show).to_be_focused()
-        self.press(page, "Enter")
-        expect(section.get_by_role("status", name="Loading flows")).to_be_visible()
-        first = self.figure(section, "Open positions")
-        expect(first).to_be_focused()
-        expect(first).to_be_enabled()
-        expect(first.locator("b")).to_have_text("$124,000")
-        expect(self.chart(section)).to_be_visible()
+        self.assertFalse(section.evaluate("section => section.contains(document.activeElement)"))
         self.assert_steady(page)
 
     def test_error_state_has_one_line_soft_retry_and_moves_focus(self):
@@ -585,8 +579,6 @@ class FlowChartFigureButtonsBrowserTest(unittest.TestCase):
                             capture_hover_pressed(page, section.locator("path.band").first, "flow-chart-figure-buttons", "band", width, height)
                             reopen(page, section, state)
                             capture_hover_pressed(page, section.locator("rect.node").first, "flow-chart-figure-buttons", "node", width, height)
-                        if state == "figure-buttons-empty":
-                            capture_hover_pressed(page, section.get_by_role("button", name="Show last 12 months"), "flow-chart-figure-buttons", "show-last-12-months", width, height)
                         if state == "figure-buttons-error":
                             capture_hover_pressed(page, section.get_by_role("button", name="Try again"), "flow-chart-figure-buttons", "try-again", width, height)
                         if state == "figure-buttons-many-items":

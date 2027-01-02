@@ -186,33 +186,20 @@ class TimeChartSummaryLinesBrowserTest(unittest.TestCase):
         expect(section.locator("g.series.on")).to_have_count(0)
         expect(section.locator('g.series[data-line="p95"] .line')).to_have_css("stroke-width", "1.5px")
 
-    def test_empty_state_names_the_result_and_loads_through_the_chart_shape(self):
+    def test_empty_state_names_the_result_and_has_no_period_button(self):
         page, section = self.open("summary-lines-empty")
         buttons = self.buttons(section)
         for index in range(4):
             expect(buttons.nth(index)).to_be_disabled()
             expect(buttons.nth(index)).to_contain_text("–")
         panel = section.locator(".sl_panel")
-        expect(panel).to_contain_text("No response times from 13:06 to 13:34")
+        expect(panel).to_contain_text("No response times yet")
         expect(panel).not_to_contain_text("The service sent no values in this period.")
-        show = section.get_by_role("button", name="Show last 30 minutes")
-        expect(section.get_by_role("button", name="Reset period")).to_have_count(0)
+        expect(section.get_by_role("button", name=re.compile("Show last|Reset"))).to_have_count(0)
+        expect(section.locator("button:enabled")).to_have_count(0)
+        expect(self.plot(section)).to_have_count(0)
         page.keyboard.press("Tab")
-        expect(show).to_be_focused()
-        expect(show).to_have_css("outline-style", "solid")
-        page.keyboard.press("Enter")
-        status = section.get_by_role("status", name="Loading response times")
-        expect(status).to_be_visible()
-        expect(status).to_be_focused()
-        expect(status.locator(".sl_wait_band")).to_have_count(1)
-        expect(status.locator(".sl_wait_axis")).to_have_count(1)
-        plot = self.plot(section)
-        expect(plot).to_be_visible(timeout=5000)
-        expect(plot).to_be_focused()
-        expect(plot).to_have_css("outline-style", "solid")
-        expect(buttons.nth(0)).to_be_enabled()
-        page.keyboard.press("ArrowRight")
-        expect(self.tip(section)).to_contain_text("13:06 UTC")
+        self.assertFalse(section.evaluate("section => section.contains(document.activeElement)"))
 
     def test_error_state_has_one_line_soft_retry_and_keeps_the_selection(self):
         page, section = self.open("summary-lines-error")
@@ -416,8 +403,6 @@ class TimeChartSummaryLinesBrowserTest(unittest.TestCase):
                             page.reload()
                             expect(section).to_be_visible()
                             capture_hover_pressed(page, self.plot(section), "time-chart-summary-lines", "plot", width, height)
-                        if state == "summary-lines-empty":
-                            capture_hover_pressed(page, section.get_by_role("button", name="Show last 30 minutes"), "time-chart-summary-lines", "show-last-30-minutes", width, height)
                         if state == "summary-lines-error":
                             capture_hover_pressed(page, section.get_by_role("button", name="Try again"), "time-chart-summary-lines", "try-again", width, height)
 
