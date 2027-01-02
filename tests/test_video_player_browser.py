@@ -18,7 +18,7 @@ except ImportError:
     sync_playwright = None
 
 ROOT = pathlib.Path(__file__).parents[1]
-SKETCH = (ROOT / "patterns" / "media" / "video-player" / "sketch.html").as_uri()
+SKETCH = pathlib.Path(os.environ.get("VIDEO_PLAYER_SKETCH", ROOT / "patterns" / "media" / "video-player" / "sketch.html")).as_uri()
 REQUIRED = os.environ.get("REQUIRE_BROWSER_TESTS") == "1"
 
 
@@ -670,6 +670,39 @@ class VideoPlayerPhoneBrowserTest(unittest.TestCase):
         wait = page.locator(".vp_wait").bounding_box()
         time = page.locator(".vp_time").bounding_box()
         self.assertFalse(overlap([wait["x"], wait["y"], wait["x"] + wait["width"], wait["y"] + wait["height"]], [time["x"], time["y"], time["x"] + time["width"], time["y"] + time["height"]]))
+
+
+    def test_all_6_speeds_show_in_one_row_in_a_phone_window_under_500_px_high(self):
+        for width, height in ((568, 320), (844, 390)):
+            with self.subTest(width=width):
+                page = self.open_state("phone-speed", width, height)
+                chips = page.locator(".vp_chip")
+                self.assertEqual(chips.count(), 6)
+                boxes = [chips.nth(at).bounding_box() for at in range(6)]
+                for box in boxes:
+                    self.assertAlmostEqual(box["y"], boxes[0]["y"], delta=1)
+                    self.assertGreaterEqual(box["height"], 44)
+                    self.assertLessEqual(box["y"] + box["height"], height)
+                    self.assertLessEqual(box["x"] + box["width"], width)
+
+    def test_the_info_row_starts_below_a_landscape_window_and_shows_no_sliver(self):
+        for width, height in ((568, 320), (844, 390)):
+            with self.subTest(width=width):
+                page = self.open_state("paused", width, height)
+                for selector in (".vp_info .vp_title", ".vp_info .vp_site"):
+                    box = page.locator(selector).first.bounding_box()
+                    self.assertGreaterEqual(box["y"], height, f"{selector} shows at the lower edge of the window")
+
+    def test_the_toast_of_the_site_link_covers_no_part_of_the_seek_bar_in_landscape(self):
+        for width, height in ((568, 320), (844, 390)):
+            with self.subTest(width=width):
+                page = self.open_state("paused", width, height)
+                page.locator(".vp_info .vp_site").first.evaluate("node => node.click()")
+                toast = page.locator(".sketch-toast")
+                expect(toast).to_be_visible()
+                tip = toast.bounding_box()
+                seek = page.locator(".vp_seek").bounding_box()
+                self.assertFalse(overlap([tip["x"], tip["y"], tip["x"] + tip["width"], tip["y"] + tip["height"]], [seek["x"], seek["y"], seek["x"] + seek["width"], seek["y"] + seek["height"]]), "the toast covers the seek bar")
 
 
 if __name__ == "__main__":
