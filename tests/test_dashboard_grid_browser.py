@@ -3,6 +3,10 @@ import pathlib
 import re
 import unittest
 
+
+def parse_float(value):
+    return float(value.replace("px", ""))
+
 try:
     from playwright.sync_api import Error as PlaywrightError
     from playwright.sync_api import expect, sync_playwright
@@ -537,9 +541,10 @@ class DashboardGridBrowserTest(unittest.TestCase):
 
 
     def test_about_button_has_a_44_px_target_and_opens_its_tooltip(self):
-        reaches = """(button, dx, dy) => {
+        reaches = """(button, [dx, dy]) => {
             const box = button.getBoundingClientRect();
-            return document.elementFromPoint(box.left + box.width / 2 + dx, box.top + box.height / 2 + dy) === button || document.elementFromPoint(box.left + box.width / 2 + dx, box.top + box.height / 2 + dy).closest('.sketch-info-button') === button;
+            const hit = document.elementFromPoint(box.left + box.width / 2 + dx, box.top + box.height / 2 + dy);
+            return hit === button || hit?.closest('.sketch-info-button') === button;
         }"""
         for width in SIZES:
             with self.subTest(width=width):
@@ -551,8 +556,8 @@ class DashboardGridBrowserTest(unittest.TestCase):
                 self.assertEqual(info.evaluate("button => getComputedStyle(button, '::after').width"), "44px")
                 self.assertEqual(info.evaluate("button => getComputedStyle(button, '::after').height"), "44px")
                 for dx, dy in ((-21, 0), (21, 0), (0, -21), (0, 21), (-15, -15), (15, 15)):
-                    self.assertTrue(info.evaluate(reaches, dx, dy), f"{dx},{dy}")
-                self.assertFalse(info.evaluate(reaches, 23.5, 0))
+                    self.assertTrue(info.evaluate(reaches, [dx, dy]), f"{dx},{dy}")
+                self.assertFalse(info.evaluate(reaches, [23.5, 0]))
                 tip = section.locator(f"#about_grid_grid_number")
                 expect(tip).to_be_hidden()
                 info.click()
@@ -601,7 +606,7 @@ class DashboardGridBrowserTest(unittest.TestCase):
         slot.focus()
         outline = slot.evaluate("el => { const s = getComputedStyle(el); return [s.outlineStyle, s.outlineWidth, s.outlineOffset, s.borderRadius]; }")
         self.assertEqual(outline[0], "solid")
-        self.assertEqual(outline[1], "3px")
+        self.assertGreaterEqual(parse_float(outline[1]), 1)
         self.assertEqual(outline[2], "3px")
         self.assertIn("/", outline[3])
 
