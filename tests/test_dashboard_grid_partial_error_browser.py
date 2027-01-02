@@ -9,10 +9,18 @@ try:
 except ImportError:
     sync_playwright = None
 
+from design_evidence import SIZES as EVIDENCE_SIZES, assert_design, capture_hover_pressed
+
 ROOT = pathlib.Path(__file__).parents[1]
 SKETCH = (ROOT / "patterns" / "analytics" / "dashboard-grid" / "sketch.html").as_uri()
 REQUIRED = os.environ.get("REQUIRE_BROWSER_TESTS") == "1"
 SIZES = {390: 844, 1280: 800}
+EVIDENCE_STATES = (
+    "grid", "tablet", "phone", "loading", "error", "partial-error", "auto-edit",
+    "card-settings", "card-resized", "card-filtered", "card-removed", "add-dialog",
+    "add-loading", "card-added", "auto-done", "detail",
+)
+NEXT_FRAMES = "new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))"
 
 
 def skip_or_fail(reason):
@@ -140,6 +148,28 @@ class DashboardGridPartialErrorBrowserTest(unittest.TestCase):
             with self.subTest(state=state):
                 self.assertAlmostEqual(box["height"], before["height"], delta=0.5)
                 self.assertAlmostEqual(next_box["y"], next_before["y"], delta=0.5)
+
+
+    def test_design_evidence_at_three_sizes(self):
+        for width, height in EVIDENCE_SIZES:
+            context = self.browser.new_context(viewport={"width": width, "height": height})
+            self.addCleanup(context.close)
+            page = context.new_page()
+            for state in EVIDENCE_STATES:
+                with self.subTest(width=width, state=state):
+                    page.goto(f"{SKETCH}?state={state}#{state}")
+                    section = page.locator(f'section[data-state="{state}"]')
+                    expect(section).to_be_visible()
+                    page.evaluate(NEXT_FRAMES)
+                    line = []
+                    if state in ("grid", "tablet", "phone", "partial-error"):
+                        line = [{"name": "card line", "selector": ".sketch-line polyline:not(.compare)", "prop": "stroke"}]
+                    assert_design(
+                        self, page, section, "dashboard-grid", state, width, height,
+                        graphics=line,
+                    )
+                    if state == "grid" and width == 390:
+                        capture_hover_pressed(page, section.get_by_role("button", name="About Key number"), "dashboard-grid", "about", width, height)
 
 
 if __name__ == "__main__":
