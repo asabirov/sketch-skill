@@ -186,7 +186,7 @@ MEASURE = r"""(params) => {
 }"""
 
 
-def _record(sketch, width, height, state, result):
+def _update_report(sketch, width, height, state, update):
     folder = os.environ.get("EVIDENCE_DIR")
     if not folder:
         return
@@ -196,15 +196,20 @@ def _record(sketch, width, height, state, result):
     lock_path = root / ".report.lock"
     with open(lock_path, "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
+        data = {}
         if path.exists():
             try:
                 data = json.loads(path.read_text(encoding="utf-8"))
             except Exception:
                 data = {}
-        else:
-            data = {}
         bucket = data.setdefault(sketch, {}).setdefault(f"{width}x{height}", {})
         entry = bucket.setdefault(state, {})
+        update(entry)
+        path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def _record(sketch, width, height, state, result):
+    def update(entry):
         entry["targets"] = [
             {"label": t["label"], "width": round(t["width"], 1), "height": round(t["height"], 1)}
             for t in result["targets"]
@@ -216,31 +221,14 @@ def _record(sketch, width, height, state, result):
         entry["graphics"] = [
             {"name": g["name"], "ratio": round(g["ratio"], 2)} for g in result["graphics"]
         ]
-        path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    _update_report(sketch, width, height, state, update)
 
 
 def record_measurement(sketch, width, height, state, name, value):
     """Write one extra measured value to report.json when EVIDENCE_DIR is set."""
-    folder = os.environ.get("EVIDENCE_DIR")
-    if not folder:
-        return
-    root = pathlib.Path(folder)
-    root.mkdir(parents=True, exist_ok=True)
-    path = root / "report.json"
-    lock_path = root / ".report.lock"
-    with open(lock_path, "w") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
-        if path.exists():
-            try:
-                data = json.loads(path.read_text(encoding="utf-8"))
-            except Exception:
-                data = {}
-        else:
-            data = {}
-        bucket = data.setdefault(sketch, {}).setdefault(f"{width}x{height}", {})
-        entry = bucket.setdefault(state, {})
+    def update(entry):
         entry.setdefault("measurements", {})[name] = value
-        path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    _update_report(sketch, width, height, state, update)
 
 
 def assert_design(test, page, sketch, state, width, height, *, targets=True,
