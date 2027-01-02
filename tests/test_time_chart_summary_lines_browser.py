@@ -245,6 +245,18 @@ class TimeChartSummaryLinesBrowserTest(unittest.TestCase):
         expect(section.locator(".sketch-pulse")).to_have_count(1)
         expect(self.plot(section)).to_have_count(0)
         expect(section.locator("button:enabled, [tabindex='0']")).to_have_count(0)
+        geometry = status.evaluate("""wait => {
+            const r = wait.getBoundingClientRect(), band = wait.querySelector('.sl_wait_band'), b = band.getBoundingClientRect();
+            const s = getComputedStyle(band);
+            return {x: b.left - r.left, y: b.top - r.top, right: r.right - b.right, bottom: r.bottom - b.bottom,
+                width: r.width, height: r.height, radius: s.borderRadius, background: s.backgroundColor};
+        }""")
+        self.assertAlmostEqual(geometry["x"], 36, delta=1)
+        self.assertAlmostEqual(geometry["right"], 40, delta=1)
+        self.assertAlmostEqual(geometry["y"], 22, delta=1)
+        self.assertAlmostEqual(geometry["bottom"], 30, delta=1)
+        self.assertEqual(geometry["radius"], "0px")
+        self.assertEqual(geometry["background"], "color(srgb 0.914039 0.914039 0.902588)")
         page.keyboard.press("Tab")
         self.assertFalse(section.evaluate("section => section.contains(document.activeElement)"))
 
