@@ -373,7 +373,7 @@ class TimeChartSummaryLinesBrowserTest(unittest.TestCase):
                     selected = state in ("summary-lines-series-selected", "summary-lines-error")
                     graphics = [{"name": "series line", "selector": "g.series.on .line" if selected else "g.series .line", "prop": "stroke"}]
                     assert_design(
-                        self, page, section, "time-chart-summary-lines", state, width, height,
+                        self, page, "time-chart-summary-lines", state, width, height,
                         graphics=graphics,
                     )
                     if state == "summary-lines":

@@ -519,7 +519,7 @@ class UsageMeterCategoryBreakdownBrowserTest(unittest.TestCase):
                     page, section = self.open(state, width, height)
                     graphics = [{"name": "category part", "selector": ".um_seg.on" if state == "category-breakdown-selected" else ".um_seg", "prop": "background"}]
                     assert_design(
-                        self, page, section, "usage-meter-category-breakdown", state, width, height,
+                        self, page, "usage-meter-category-breakdown", state, width, height,
                         graphics=graphics,
                     )
 

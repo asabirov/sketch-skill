@@ -183,7 +183,7 @@ class DashboardGridPartialErrorBrowserTest(unittest.TestCase):
                     if state in ("grid", "tablet", "phone", "partial-error"):
                         line = [{"name": "card line", "selector": ".sketch-line polyline:not(.compare)", "prop": "stroke"}]
                     assert_design(
-                        self, page, section, "dashboard-grid", state, width, height,
+                        self, page, "dashboard-grid", state, width, height,
                         graphics=line,
                     )
                     if state == "grid" and width == 390:

@@ -536,7 +536,7 @@ class FlowChartFigureButtonsBrowserTest(unittest.TestCase):
                     else:
                         band_selector = ".band"
                     assert_design(
-                        self, page, section, "flow-chart-figure-buttons", state, width, height,
+                        self, page, "flow-chart-figure-buttons", state, width, height,
                         graphics=[
                             {"name": "band edge", "selector": band_selector, "prop": "stroke"},
                             {"name": "box edge", "selector": "rect.node", "prop": "stroke"},

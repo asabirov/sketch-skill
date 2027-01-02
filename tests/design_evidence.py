@@ -10,7 +10,6 @@ import fcntl
 import json
 import os
 import pathlib
-import re
 
 SIZES = ((390, 844), (820, 1180), (1280, 800))
 
@@ -79,9 +78,7 @@ MEASURE = r"""(params) => {
       const s = getComputedStyle(a);
       if (s.clipPath && s.clipPath.includes('inset(50%)')) return true;
       if (a.classList && a.classList.contains('sketch-chart-data')) return true;
-      if (a.getAttribute('aria-hidden') === 'true' && a.tagName !== 'svg' && !a.closest('.sketch-tooltip')) {
-        // Tooltips are drawn, so keep them. Other hidden drawings stay out of text.
-      }
+
     }
     const r = el.getBoundingClientRect();
     return r.width <= 1 || r.height <= 1;
@@ -246,9 +243,9 @@ def record_measurement(sketch, width, height, state, name, value):
         path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def assert_design(test, page, section, sketch, state, width, height, *, targets=True,
+def assert_design(test, page, sketch, state, width, height, *, targets=True,
                   graphics=(), target_selectors=(), skip_targets=(), min_text=4.5,
-                  min_graphic=3.0, no_sideways=True, tabs=None):
+                  min_graphic=3.0, no_sideways=True):
     """Measure one state at one size and assert the review values.
 
     `graphics` is a list of {name, selector, prop}; `prop` is fill, stroke,
