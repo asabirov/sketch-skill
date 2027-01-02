@@ -30,7 +30,6 @@ BOXES = """popover => {
         }),
         selects: [...popover.querySelectorAll('select')].map(rect),
         switch: popover.querySelector('input[role=switch]') && rect(popover.querySelector('input[role=switch]')),
-        chips: [...popover.querySelectorAll('.cg_size')].map(rect),
     };
 }"""
 PAINT = """el => { const s = getComputedStyle(el); return {border: ['Top', 'Right', 'Bottom', 'Left'].map(side => parseFloat(s['border' + side + 'Width'])), outline: s.outlineStyle, background: s.backgroundColor}; }"""
@@ -82,7 +81,7 @@ class DashboardGridSettingsBrowserTest(unittest.TestCase):
                 self.assertEqual(len(box["groups"]), 4)
                 left = box["groups"][0]["left"]
                 edges = [box["title"]["left"], box["buttons"]["left"], *[group["left"] for group in box["groups"]],
-                         *[select["left"] for select in box["selects"]], box["switch"]["left"], box["chips"][0]["left"]]
+                         *[select["left"] for select in box["selects"]], box["switch"]["left"]]
                 for edge in edges:
                     self.assertAlmostEqual(edge, left, delta=1)
                 gaps = [round(b["top"] - a["bottom"], 1) for a, b in zip(box["groups"], box["groups"][1:] + [box["buttons"]])]
@@ -99,7 +98,7 @@ class DashboardGridSettingsBrowserTest(unittest.TestCase):
 
     def test_the_controls_have_no_outline_at_rest_and_a_pale_fill(self):
         page, dialog = self.open("card-settings", 1280, 800, "Key number settings")
-        controls = [dialog.locator("select").nth(0), dialog.locator("select").nth(1), dialog.get_by_role("radio", name="Small").locator("xpath=..")]
+        controls = [dialog.locator("select").nth(0), dialog.locator("select").nth(1), dialog.locator("select").nth(2)]
         for control in controls + [dialog.get_by_role("switch")]:
             paint = control.evaluate(PAINT)
             self.assertEqual(paint["border"], [0, 0, 0, 0])
@@ -107,16 +106,17 @@ class DashboardGridSettingsBrowserTest(unittest.TestCase):
         expect(dialog.locator(".cg_span, .sketch-choice-card, .sketch-field, .quiet")).to_have_count(0)
         expect(dialog.locator("fieldset, legend")).to_have_count(0)
 
-    def test_the_switch_names_what_it_does_and_the_size_is_a_named_group(self):
+    def test_the_switch_names_what_it_does_and_the_size_is_a_named_select(self):
         page, dialog = self.open("card-settings", 390, 844, "Key number settings")
         switch = dialog.get_by_role("switch", name="Compare with previous period")
         expect(switch).to_be_checked()
         expect(dialog.get_by_role("switch", name="Previous period", exact=True)).to_have_count(0)
-        expect(dialog.get_by_role("radiogroup", name="Size")).to_be_visible()
-        expect(dialog.get_by_role("radio")).to_have_count(3)
+        size = dialog.get_by_role("combobox", name="Size")
+        expect(size).to_have_value("2")
+        expect(size.locator("option")).to_have_text(["Small", "Medium", "Large"])
+        expect(dialog.get_by_role("radiogroup")).to_have_count(0)
+        expect(dialog.locator(".cg_size, .cg_sizes")).to_have_count(0)
         self.assertGreaterEqual(switch.locator("xpath=..").bounding_box()["height"], 44)
-        for chip in dialog.get_by_role("radio").locator("xpath=..").all():
-            self.assertGreaterEqual(chip.bounding_box()["height"], 44)
         for select in dialog.get_by_role("combobox").all():
             self.assertGreaterEqual(select.bounding_box()["height"], 44)
 

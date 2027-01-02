@@ -3,7 +3,7 @@
   Best for: a dashboard where each person adds, removes and reorders cards across screen widths.
   Row opens: no rows. The title of a card is a link that opens the detail page of that card.
   A card has one of four kinds: a line chart with the previous period, a list, a breakdown bar or "No data". The library preview of a card shows the same body.
-  In edit mode, the title line of each card ends with 2 icon buttons: settings and remove. A drag, or Alt and an arrow key on the focused card, changes the order. During a drag, the card lifts with a deeper shadow and a scale of 1.02, and a dashed box marks the place where the card lands. With touch or a pen, the title line is the handle, and the card body scrolls the page. The settings button opens a popover next to it, with no dimmed page. The popover shows the size as named choices with a pale fill, and it holds the filters of a line card. The remove button removes its card at once, with no Undo and no toast. A move, a settings change and a library change show a toast, so no status line takes room above the cards.
+  In edit mode, the title line of each card ends with 2 icon buttons: settings and remove. A drag, or Alt and an arrow key on the focused card, changes the order. During a drag, the card lifts with a deeper shadow and a scale of 1.02, and a dashed box marks the place where the card lands. With touch or a pen, the title line is the handle, and the card body scrolls the page. The settings button opens a popover next to it, with no dimmed page. The popover shows Size as a select with a pale fill, and it holds the filters of a line card. The remove button removes its card at once, with no Undo and no toast. A move, a settings change and a library change show a toast, so no status line takes room above the cards.
   Add cards shows its first 2 groups at once. Each later group loads when the person scrolls near the end, with kit skeleton bars in the place of its cards.
   One card can fail while the other cards stay. The card says "Could not load" in its own body, with Try again. Its title is plain text, and it has no updated time. The error block of the page also says "Could not load", with Try again.
   The About mark of each card has a 44 by 44 px target. A press keeps its tooltip open, and a press outside closes it.
@@ -24,11 +24,6 @@
 [data-sketch] .cg_form {display:grid;gap:16px}
 [data-sketch] .cg_field {display:grid;gap:8px;justify-items:start;min-width:0}
 [data-sketch] .cg_label {font-size:14px;line-height:1.3;font-weight:600;color:var(--sketch-ink)}
-[data-sketch] .cg_sizes {display:flex;flex-wrap:wrap;gap:8px}
-[data-sketch] .cg_size {position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:var(--sketch-wobble);background:var(--sketch-wash);font-size:14px;cursor:pointer}
-[data-sketch] .cg_size:hover {background:var(--sketch-fill-pressed)}
-[data-sketch] .cg_size:has(input:checked) {background:var(--sketch-ink);color:var(--sketch-page)}
-[data-sketch] .cg_size:has(input:focus-visible) {outline:var(--sketch-stroke) solid var(--sketch-ink);outline-offset:3px}
 [data-sketch] .cg_select.sketch-input {width:50%;max-width:none;border:0;background-color:var(--sketch-wash)}
 [data-sketch] .cg_select.sketch-input:hover:not(:disabled) {background-color:var(--sketch-fill-pressed)}
 [data-sketch] .cg_switch {display:inline-flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
@@ -212,7 +207,7 @@
       const shown=!settings_popover.hidden;
       if(shown&&!settings_shown) {
         sketch.motion(settings_popover,'open');
-        settings_popover.querySelector('input:checked').focus();
+        settings_popover.querySelector('select, input:not([type="hidden"]), button').focus();
       }
       settings_shown=shown;
     }).observe(settings_popover,{attributes:true,attributeFilter:['hidden']});
@@ -430,13 +425,11 @@
 
     function open_settings(key) {
       const card=st.cards.find(([k])=>k===key), title=all_cards[key].title, filters=filters_of(key), line=all_cards[key].kind==='line';
-      const name=`cg_size_${ds.state}`;
       // Why: a click on the button of the open popover closes it, so the popover keeps its content for that click.
       if(!settings_popover.hidden&&settings_key===key) return;
       settings_key=key;settings_shown=false;
-      const size_id=`cg_size_label_${ds.state}`;
       settings_popover.innerHTML=`<h2 id="cg_settings_title_${ds.state}">${title}<span class="cg_sr"> settings</span></h2>
-        <div class="cg_form"><div class="cg_field" role="radiogroup" aria-labelledby="${size_id}"><span class="cg_label" id="${size_id}">Size</span><div class="cg_sizes">${sizes.map(([value,label])=>`<label class="cg_size"><input class="cg_sr" type="radio" name="${name}" value="${value}" ${card[1]===value?'checked':''}>${label}</label>`).join('')}</div></div>
+        <div class="cg_form"><label class="cg_field"><span class="cg_label">Size</span><select class="sketch-input cg_select" data-size>${sizes.map(([value,label])=>`<option value="${value}" ${card[1]===value?'selected':''}>${label}</option>`).join('')}</select></label>
         ${line?`<label class="cg_field"><span class="cg_label">Period</span><select class="sketch-input cg_select" data-weeks>${[4,6].map(count=>`<option value="${count}" ${filters.weeks===count?'selected':''}>${count} weeks</option>`).join('')}</select></label>
         <label class="cg_field"><span class="cg_label">Region</span><select class="sketch-input cg_select" data-region>${Object.entries(regions).map(([value,[label]])=>`<option value="${value}" ${filters.region===value?'selected':''}>${label}</option>`).join('')}</select></label>
         <label class="cg_switch"><input type="checkbox" role="switch" data-compare ${filters.compare?'checked':''}><span class="cg_label">Compare with previous period</span></label>`:''}</div>
@@ -444,7 +437,7 @@
       settings_popover.querySelector('[data-apply]').addEventListener('click',()=>{
         const pick=sel=>settings_popover.querySelector(sel);
         flip(()=>{
-          card[1]=Number(pick('input[type="radio"]:checked').value);
+          card[1]=Number(pick('[data-size]').value);
           if(line) st.filters[key]={weeks:Number(pick('[data-weeks]').value), region:pick('[data-region]').value, compare:pick('[data-compare]').checked};
           draw_cards();
         });
