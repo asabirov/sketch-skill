@@ -482,6 +482,12 @@ class FlowChartFigureButtonsBrowserTest(unittest.TestCase):
         self.assertAlmostEqual(float(section.locator(".fb_plot svg").get_attribute("height")), base_height, delta=1)
         self.assert_steady(page)
 
+    def test_pages_do_not_scroll_sideways_at_320_px(self):
+        for state in STATES:
+            with self.subTest(state=state):
+                page, _ = self.open(state, {"viewport": {"width": 320, "height": 800}})
+                self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), 320)
+
     def test_long_values_state_wraps_box_names_and_fits_every_width(self):
         for width, height in SIZES:
             with self.subTest(width=width):

@@ -427,6 +427,12 @@ class UsageMeterCategoryBreakdownBrowserTest(unittest.TestCase):
                 self.assertGreaterEqual(scans["visible"], 0.9)
                 self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
 
+    def test_pages_do_not_scroll_sideways_at_320_px(self):
+        for state in EXPECTED_STATES:
+            with self.subTest(state=state):
+                page, _ = self.open(state, 320, 800)
+                self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), 320)
+
     def test_narrow_state_uses_two_key_columns_and_puts_the_plan_switch_on_the_right_edge(self):
         for width in SIZES:
             with self.subTest(width=width):

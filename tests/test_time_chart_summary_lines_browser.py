@@ -14,7 +14,7 @@ from design_evidence import SIZES, assert_design, capture_hover_pressed
 ROOT = pathlib.Path(__file__).parents[1]
 SKETCH = (ROOT / "patterns" / "analytics" / "time-chart" / "sketch-summary-lines.html").as_uri()
 REQUIRED = os.environ.get("REQUIRE_BROWSER_TESTS") == "1"
-VIEWPORTS = {390: 844, 820: 1180, 1280: 800}
+VIEWPORTS = {320: 800, 390: 844, 820: 1180, 1280: 800}
 STATES = (
     "summary-lines", "summary-lines-tooltip", "summary-lines-series-selected",
     "summary-lines-empty", "summary-lines-error", "summary-lines-loading",
@@ -330,6 +330,12 @@ class TimeChartSummaryLinesBrowserTest(unittest.TestCase):
         expect(section.locator("[data-live]")).to_have_text("13:16: no values")
         expect(section.locator(".dot")).to_have_count(0)
         expect(plot).to_be_focused()
+
+    def test_pages_do_not_scroll_sideways_at_320_px(self):
+        for state in STATES:
+            with self.subTest(state=state):
+                page, _ = self.open(state, 320)
+                self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), 320)
 
     def test_long_values_state_fits_narrow_columns_and_the_plot_grows_with_width(self):
         for width in (390, 820, 1280):
