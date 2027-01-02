@@ -186,8 +186,10 @@ class DashboardGridPartialErrorBrowserTest(unittest.TestCase):
                         self, page, "dashboard-grid", state, width, height,
                         graphics=line,
                     )
-                    if state == "grid" and width == 390:
+                    if os.environ.get("EVIDENCE_DIR") and state == "grid":
                         capture_hover_pressed(page, section.get_by_role("button", name="About Key number"), "dashboard-grid", "about", width, height)
+                    if os.environ.get("EVIDENCE_DIR") and state == "partial-error":
+                        capture_hover_pressed(page, section.get_by_role("alert").get_by_role("button", name="Try again"), "dashboard-grid", "try-again", width, height)
 
     def test_a_drag_moves_a_card_on_each_device(self):
         for device, (width, kind) in DEVICES.items():

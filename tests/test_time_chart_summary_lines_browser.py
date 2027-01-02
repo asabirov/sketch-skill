@@ -379,6 +379,8 @@ class TimeChartSummaryLinesBrowserTest(unittest.TestCase):
                     if state == "summary-lines":
                         capture_hover_pressed(page, section.locator(".sl_stat").nth(1), "time-chart-summary-lines", "summary", width, height)
                         capture_hover_pressed(page, self.plot(section), "time-chart-summary-lines", "plot", width, height)
+                    if os.environ.get("EVIDENCE_DIR") and state == "summary-lines-error":
+                        capture_hover_pressed(page, section.get_by_role("button", name="Try again"), "time-chart-summary-lines", "try-again", width, height)
 
 
 if __name__ == "__main__":
