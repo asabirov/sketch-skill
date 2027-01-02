@@ -91,7 +91,7 @@ class DashboardGridBrowserTest(unittest.TestCase):
         cls.playwright.stop()
 
     def open(self, state, width):
-        context = self.browser.new_context(viewport={"width": width, "height": SIZES[width]})
+        context = self.browser.new_context(viewport={"width": width, "height": SIZES.get(width, 800)})
         self.addCleanup(context.close)
         page = context.new_page()
         page.goto(f"{SKETCH}#{state}")
@@ -110,6 +110,15 @@ class DashboardGridBrowserTest(unittest.TestCase):
         expect(section).to_be_visible()
         page.evaluate(NEXT_FRAMES)
         return page, section, Pointer(page, kind)
+
+    def test_pages_do_not_scroll_sideways_at_320_px(self):
+        states = ("grid", "tablet", "phone", "loading", "error", "partial-error", "auto-edit",
+                  "card-settings", "card-resized", "card-filtered", "card-removed", "add-dialog",
+                  "add-loading", "card-added", "auto-done", "detail")
+        for state in states:
+            with self.subTest(state=state):
+                page = self.open(state, 320)
+                self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), 320)
 
     def assert_next_to_its_button(self, page, popover, button, width):
         box, opener = popover.bounding_box(), button.bounding_box()
