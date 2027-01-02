@@ -806,32 +806,28 @@
     player.removeAttribute('data-awake');
   }
 
-  /* Why: the kit puts the toast at the lower centre of the window. In a small window or beside a tall frame that covers a control, so the script moves the toast to the first place that covers none. */
-  const seen = node => {
-    let opacity = 1;
-    for (let up = node; up; up = up.parentElement) opacity *= Number(getComputedStyle(up).opacity);
-    return node.getClientRects().length > 0 && getComputedStyle(node).visibility !== 'hidden' && opacity > 0.05;
-  };
+  /* Why: the kit puts the toast at the lower centre of the window. In a small window or beside a tall frame that covers a control, so the script moves the toast to the first place that covers none. A control that is now faded out counts, because a tap shows it again. */
   const overlap_area = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
 
   function place_toast(toast) {
     for (const name of ['left', 'top', 'bottom', 'transform', 'max-width']) toast.style.removeProperty(name);
     const wrap = document.querySelector('.vp_wrap');
     if (toast.hidden || !wrap || wrap.dataset.mode === 'mini') return;
-    const blockers = [...wrap.querySelectorAll('button, a[href], [role="slider"]')].filter(node => !node.closest('.vp_layer') && (seen(node) || node.matches('.vp_seek'))).map(node => node.getBoundingClientRect());
+    const blockers = [...wrap.querySelectorAll('button, a[href], [role="slider"]')].filter(node => !node.closest('.vp_layer') && node.getClientRects().length > 0).map(node => node.getBoundingClientRect());
     const frame = wrap.querySelector('.vp').getBoundingClientRect(), edge = 8, gap = 8;
     const fit = (left, top, room) => {
-      toast.style.maxWidth = `${Math.max(120, Math.min(room, innerWidth - 2 * edge))}px`;
+      Object.assign(toast.style, { left: '0px', top: '0px', bottom: 'auto', transform: 'none', maxWidth: `${Math.max(120, Math.min(room, innerWidth - 2 * edge))}px` });
       const box = toast.getBoundingClientRect(), width = box.width, height = box.height;
       const at = { left: clamp(left(width), edge, innerWidth - edge - width), top: clamp(top(height), edge, innerHeight - edge - height) };
       const rect = { left: at.left, top: at.top, right: at.left + width, bottom: at.top + height };
-      return { ...at, cost: blockers.reduce((sum, other) => sum + overlap_area(rect, other), 0) };
+      return { ...at, max: toast.style.maxWidth, cost: blockers.reduce((sum, other) => sum + overlap_area(rect, other), 0) };
     };
     const wide = innerWidth - 2 * edge, left_room = frame.left - 2 * edge, right_room = innerWidth - frame.right - 2 * edge;
     const middle = width => (innerWidth - width) / 2;
     const choices = [
       fit(middle, () => frame.bottom + gap, wide),
       fit(middle, height => innerHeight - 24 - height, wide),
+      fit(() => frame.left + edge, () => frame.top + 64, frame.width - 2 * edge),
       fit(width => frame.left - edge - width, () => frame.top + edge, left_room),
       fit(() => frame.right + edge, () => frame.top + edge, right_room),
       fit(() => frame.left + edge, () => frame.top + edge, frame.width - 2 * edge),
@@ -839,6 +835,7 @@
       fit(middle, () => edge, wide)
     ];
     const best = choices.find(choice => choice.cost === 0) || choices.reduce((a, b) => (b.cost < a.cost ? b : a));
+    toast.style.maxWidth = best.max;
     toast.style.left = `${best.left}px`;
     toast.style.top = `${best.top}px`;
     toast.style.bottom = 'auto';
@@ -973,7 +970,7 @@
       const box = player.getBoundingClientRect();
       set_seconds(player, Number(player.dataset.seconds) + (event.clientX < box.left + box.width / 2 ? -10 : 10));
       wake(player);
-    } else toggle_full(player);
+    } else if (!player.closest('.vp_wrap').hasAttribute('data-tall')) toggle_full(player);
   });
 
   document.addEventListener('pointerdown', event => {
