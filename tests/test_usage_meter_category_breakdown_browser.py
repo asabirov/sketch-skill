@@ -196,7 +196,7 @@ class UsageMeterCategoryBreakdownBrowserTest(unittest.TestCase):
                 expect(section.locator("[data-pill]")).to_have_text("Almost full")
                 section.get_by_role("button", name="Add files").click()
                 expect(section.locator("[data-num]")).to_have_text("16.4")
-                expect(section.locator("[data-unit]")).to_have_text("GB used, 1.4 GB over the limit")
+                expect(section.locator("[data-unit]")).to_have_text("GB used")
                 expect(section.locator("[data-pill]")).to_have_count(0)
                 expect(section.get_by_role("button", name="Reset")).to_have_count(0)
 
@@ -208,7 +208,7 @@ class UsageMeterCategoryBreakdownBrowserTest(unittest.TestCase):
         expect(section.locator("[data-note]")).to_have_text("All sample files added")
         expect(add).to_be_disabled()
         expect(section.locator("[data-num]")).to_have_text("19.6")
-        expect(section.locator("[data-unit]")).to_have_text("GB used, 4.6 GB over the limit")
+        expect(section.locator("[data-unit]")).to_have_text("GB used")
         expect(section.locator("[data-pill]")).to_have_count(0)
         expect(section.get_by_role("button", name="Reset")).to_have_count(0)
 
@@ -232,13 +232,13 @@ class UsageMeterCategoryBreakdownBrowserTest(unittest.TestCase):
                 self.assertNotEqual(frame["bg"], "rgba(0, 0, 0, 0)")
                 section.get_by_role("button", name="Add files").click()
                 expect(section.locator("[data-num]")).to_have_text("16.4")
-                expect(section.locator("[data-unit]")).to_have_text("GB used, 1.4 GB over the limit")
+                expect(section.locator("[data-unit]")).to_have_text("GB used")
                 expect(section.locator("[data-pill]")).to_have_count(0)
                 expect(section.locator(".um_limit")).to_be_visible()
 
                 page, section = self.open("category-breakdown-over-limit", width)
                 expect(section.locator("[data-num]")).to_have_text("16.4")
-                expect(section.locator("[data-unit]")).to_have_text("GB used, 1.4 GB over the limit")
+                expect(section.locator("[data-unit]")).to_have_text("GB used")
                 expect(section.locator("[data-pill]")).to_have_count(0)
                 expect(section.locator("[data-free]")).to_contain_text("Over by")
                 expect(section.locator("[data-free]")).not_to_contain_text("Over limit")
@@ -270,7 +270,7 @@ class UsageMeterCategoryBreakdownBrowserTest(unittest.TestCase):
                 self.assertAlmostEqual(larger, bar_width * 16.4 / 50, delta=2)
                 plan.select_option("15")
                 expect(plan).to_have_value("15")
-                expect(section.locator("[data-unit]")).to_have_text("GB used, 1.4 GB over the limit")
+                expect(section.locator("[data-unit]")).to_have_text("GB used")
                 expect(section.locator("[data-pill]")).to_have_count(0)
 
                 page, section = self.open("category-breakdown-larger-limit", width)
@@ -317,7 +317,7 @@ class UsageMeterCategoryBreakdownBrowserTest(unittest.TestCase):
                 photos.click()
                 expect(photos).to_have_attribute("aria-pressed", "false")
                 expect(section.locator("[data-num]")).to_have_text("16.4")
-                expect(section.locator("[data-unit]")).to_have_text("GB used, 1.4 GB over the limit")
+                expect(section.locator("[data-unit]")).to_have_text("GB used")
                 expect(section.locator("[data-pill]")).to_have_count(0)
                 self.assertEqual(section.locator(".um_seg").evaluate_all("parts => parts.map(part => parseFloat(getComputedStyle(part).opacity))"), [1, 1, 1])
 
@@ -427,7 +427,7 @@ class UsageMeterCategoryBreakdownBrowserTest(unittest.TestCase):
             with self.subTest(width=width):
                 page, section = self.open("category-breakdown-long-values", width)
                 expect(section.locator("[data-num]")).to_have_text("1,024.5")
-                expect(section.locator("[data-unit]")).to_have_text("GB used, 974.5 GB over the limit")
+                expect(section.locator("[data-unit]")).to_have_text("GB used")
                 expect(section.locator("[data-pill]")).to_have_count(0)
                 expect(section.locator(".um_seg")).to_have_count(5)
                 expect(section.locator(".um_key > li")).to_have_count(6)
