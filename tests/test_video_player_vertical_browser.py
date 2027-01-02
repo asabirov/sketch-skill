@@ -2,6 +2,7 @@
 
 The tall frame shows a video whose picture is 9:16. Its picture keeps that shape at each size, and no control or word leaves the frame.
 The link to the site of the video ends in a toast. The toast covers no control, in a small window and beside a tall frame.
+With a mouse, the title and the link stay above the time and the seek bar while the controls show. The sound button is in the layer.
 
 Install: pip install -r requirements-dev.txt && python3 -m playwright install chromium
 Without Playwright or its browser, these tests skip. With REQUIRE_BROWSER_TESTS=1, they fail instead.
@@ -30,6 +31,11 @@ SHOWN_CONTROLS = """() => [...document.querySelectorAll('.vp_wrap :is(button, a[
     const shown = box.width > 0 && box.height > 0 && style.visibility !== 'hidden' && opacity > 0.05 && !node.closest('[hidden]');
     return { shown, name: node.getAttribute('aria-label') || node.textContent.trim(), box: [box.left, box.top, box.right, box.bottom] };
 }).filter(control => control.shown)"""
+
+LINK_SPOT = """() => {
+    const box = document.querySelector('.vp_info .vp_site').getBoundingClientRect();
+    return { x: box.left + box.width / 2, y: box.top + box.height / 2, hit: document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2).closest('.vp_site') !== null };
+}"""
 
 WORDS = """() => [...document.querySelectorAll('.vp_wrap :is(.vp_title, .vp_time, [data-caption], .vp_wait)')].filter(node => node.getClientRects().length && !node.closest('[hidden]') && getComputedStyle(node).visibility !== 'hidden').map(node => {
     const box = node.getBoundingClientRect();
@@ -153,18 +159,17 @@ class VerticalVideoPlayerBrowserTest(unittest.TestCase):
         page.touchscreen.tap(frame["x"] + frame["width"] / 2, frame["y"] + frame["height"] / 3)
         expect(page.locator(".vp")).to_have_attribute("data-awake", "")
         names = sorted(control["name"] for control in page.evaluate(SHOWN_CONTROLS))
-        self.assertEqual(names, ["Play", "Seek", "Settings", "Show captions"])
+        self.assertEqual(names, ["Mute", "Play", "Seek", "Settings", "Show captions"])
         expect(page.locator(".vp_info")).to_be_hidden()
         expect(page.locator(".vp_line")).to_be_hidden()
-        page.wait_for_timeout(700)
-        page.touchscreen.tap(frame["x"] + frame["width"] / 2, frame["y"] + frame["height"] / 3)
+        page.touchscreen.tap(frame["x"] + frame["width"] / 2, frame["y"] + frame["height"] * 0.8)
         expect(page.locator(".vp")).not_to_have_attribute("data-awake", "")
         expect(page.locator(".vp_info .vp_title")).to_be_visible()
 
     def test_the_tall_frame_has_no_full_screen_and_no_small_player(self):
         page = self.open_state("vertical-controls", 1280, 800, touch=False)
         names = [control["name"] for control in page.evaluate(SHOWN_CONTROLS)]
-        for name in ("Fullscreen", "Small player", "Mute", "Unmute"):
+        for name in ("Fullscreen", "Small player"):
             self.assertNotIn(name, names)
         page.locator(".vp").focus()
         page.keyboard.press("f")
@@ -215,7 +220,11 @@ class VerticalVideoPlayerBrowserTest(unittest.TestCase):
         outline = page.evaluate("getComputedStyle(document.activeElement).outlineStyle")
         self.assertNotEqual(outline, "none")
         expect(page.locator(".vp")).to_be_visible()
-        self.assertEqual(page.locator(".vp_info").evaluate("node => getComputedStyle(node).visibility"), "hidden")
+        self.assertEqual(page.locator(".vp_info").evaluate("node => getComputedStyle(node).visibility"), "visible")
+        title = page.locator(".vp_info .vp_title").bounding_box()
+        for control in page.evaluate(SHOWN_CONTROLS):
+            if control["name"] != "Watch on the video site":
+                self.assertFalse(overlap([title["x"], title["y"], title["x"] + title["width"], title["y"] + title["height"]], control["box"]), f"the title lies under {control['name']}")
 
     def test_a_control_shows_one_tooltip_inside_the_frame(self):
         page = self.open_state("vertical-controls", 1280, 800, touch=False)
@@ -232,7 +241,7 @@ class VerticalVideoPlayerBrowserTest(unittest.TestCase):
         for selector in (".vp_info", ".vp_ui"):
             self.assertEqual(page.locator(selector).evaluate("node => getComputedStyle(node).transitionDuration"), "0s")
         page = self.open_state("vertical-paused", 390, 844, reduced=False)
-        self.assertEqual(page.locator(".vp_info").evaluate("node => getComputedStyle(node).transitionDuration"), "0.3s, 0s")
+        self.assertEqual(page.locator(".vp_info").evaluate("node => getComputedStyle(node).transitionDuration"), "0.3s, 0.3s, 0s")
 
     def test_the_sheets_of_the_tall_frame_come_from_the_library_record(self):
         for width, height in ((390, 844), (844, 390), (1280, 800)):
@@ -276,7 +285,7 @@ class VerticalVideoPlayerBrowserTest(unittest.TestCase):
                         page.locator(".vp_site").first.evaluate("node => node.click()")
                     else:
                         page.get_by_role("button", name="Settings").click()
-                        page.get_by_role("link", name="Watch on the video site").click()
+                        page.locator(".vp_sheet").get_by_role("link", name="Watch on the video site").click()
                     toast = page.locator(".sketch-toast")
                     expect(toast).to_be_visible()
                     tip = toast.bounding_box()
@@ -288,6 +297,139 @@ class VerticalVideoPlayerBrowserTest(unittest.TestCase):
                         page.locator(".vp").evaluate("node => node.setAttribute('data-awake', '')")
                         for control in page.evaluate(SHOWN_CONTROLS):
                             self.assertFalse(overlap(tip_box, control["box"]), f"the message covers {control['name']} after a tap")
+
+    def box_of(self, locator):
+        box = locator.bounding_box()
+        return [box["x"], box["y"], box["x"] + box["width"], box["y"] + box["height"]]
+
+    def wake_with_mouse(self, page):
+        frame = page.locator(".vp").bounding_box()
+        spot = (frame["x"] + frame["width"] / 2, frame["y"] + frame["height"] / 3)
+        page.mouse.move(*spot)
+        page.mouse.move(spot[0] + 6, spot[1] + 6)
+        expect(page.locator(".vp")).to_have_attribute("data-awake", "")
+        return spot
+
+    def test_with_a_mouse_the_title_and_the_link_stay_above_the_time_and_the_seek_bar(self):
+        for width, height in ((1280, 800), (1440, 900)):
+            for state in ("vertical-paused", "vertical-playing", "vertical-long-text"):
+                with self.subTest(state=state, width=width):
+                    page = self.open_state(state, width, height, touch=False)
+                    self.wake_with_mouse(page)
+                    expect(page.locator(".vp_info .vp_title")).to_be_visible()
+                    link = page.locator(".vp_info .vp_site")
+                    expect(link).to_be_visible()
+                    self.assertEqual(page.locator(".vp_info").evaluate("node => getComputedStyle(node).visibility"), "visible")
+                    link_box, time_box, seek_box = self.box_of(link), self.box_of(page.locator(".vp_time")), self.box_of(page.locator(".vp_seek"))
+                    title_box = self.box_of(page.locator(".vp_info .vp_title"))
+                    self.assertLessEqual(link_box[3], time_box[1], "the link is not above the time")
+                    self.assertLessEqual(title_box[3], time_box[1], "the title is not above the time")
+                    self.assertLessEqual(link_box[3], seek_box[1], "the link is not above the seek bar")
+                    for control in page.evaluate(SHOWN_CONTROLS):
+                        if control["name"] != "Watch on the video site":
+                            self.assertFalse(overlap(link_box, control["box"]), f"the link lies on {control['name']}")
+                            self.assertFalse(overlap(title_box, control["box"]), f"the title lies on {control['name']}")
+                    spot = page.evaluate(LINK_SPOT)
+                    self.assertTrue(spot["hit"], "a click at the link does not reach the link")
+                    page.mouse.click(spot["x"], spot["y"])
+                    expect(page.locator(".sketch-toast")).to_be_visible()
+                    self.assertLess(float(page.locator(".vp").get_attribute("data-seconds")), 100, "the click jumped the video")
+                    self.assertEqual(page.locator(".vp[data-dragging]").count(), 0)
+
+    def test_the_sound_button_is_in_the_layer_and_shows_the_key_m(self):
+        for state, width, height, touch in (("vertical-controls", 1280, 800, False), ("vertical-controls", 768, 1024, True), ("vertical-controls", 390, 844, True), ("vertical-paused", 1440, 900, False)):
+            with self.subTest(state=state, width=width, touch=touch):
+                page = self.open_state(state, width, height, touch)
+                if state == "vertical-paused":
+                    self.wake_with_mouse(page)
+                sound = page.get_by_role("button", name="Mute")
+                expect(sound).to_be_visible()
+                frame = self.box_of(page.locator(".vp"))
+                sound_box = self.box_of(sound)
+                self.assertTrue(inside(sound_box, frame))
+                self.assertGreaterEqual(sound_box[2] - sound_box[0], 43.5)
+                self.assertGreaterEqual(sound_box[3] - sound_box[1], 43.5)
+                self.assertLess(sound_box[1] - frame[1], 12, "the sound button is not at the top")
+                for control in page.evaluate(SHOWN_CONTROLS):
+                    if control["name"] != "Mute":
+                        self.assertFalse(overlap(sound_box, control["box"]), f"the sound button lies on {control['name']}")
+                page.locator(".vp").focus()
+                page.keyboard.press("m")
+                expect(page.get_by_role("button", name="Unmute")).to_be_visible()
+                self.assertEqual(page.locator(".vp").get_attribute("data-volume"), "0")
+                page.get_by_role("button", name="Unmute").click()
+                expect(page.get_by_role("button", name="Mute")).to_be_visible()
+                self.assertEqual(page.locator(".vp").get_attribute("data-volume"), "60")
+
+    def test_the_seek_tooltip_sits_directly_above_the_bar(self):
+        for width, height in ((1280, 800), (1440, 900), (1024, 768)):
+            with self.subTest(width=width):
+                page = self.open_state("vertical-controls", width, height, touch=False)
+                seek = page.locator(".vp_seek").bounding_box()
+                page.mouse.move(seek["x"] + seek["width"] * 0.5, seek["y"] + seek["height"] / 2)
+                page.mouse.move(seek["x"] + seek["width"] * 0.5 + 2, seek["y"] + seek["height"] / 2)
+                tip = page.locator(".vp_tooltip[data-open]")
+                expect(tip).to_have_count(1)
+                tip_box = self.box_of(tip)
+                thumb = self.box_of(page.locator(".vp_seek .vp_thumb"))
+                self.assertGreaterEqual(thumb[1] - tip_box[3], 0, "the tooltip lies on the mark")
+                self.assertLessEqual(thumb[1] - tip_box[3], 16, "the tooltip is far above the bar")
+                self.assertLessEqual(tip_box[1], thumb[1])
+                self.assertTrue(inside(tip_box, self.box_of(page.locator(".vp"))))
+
+    def test_the_message_of_the_link_moves_after_a_rotation(self):
+        for state in ("vertical-controls", "vertical-paused"):
+            for first, second in (((390, 844), (844, 390)), ((844, 390), (390, 844)), ((1280, 800), (568, 320))):
+                with self.subTest(state=state, first=first, second=second):
+                    page = self.open_state(state, first[0], first[1], touch=first[0] < 1280)
+                    if state == "vertical-paused":
+                        page.locator(".vp_site").first.evaluate("node => node.click()")
+                    else:
+                        page.get_by_role("button", name="Settings").click()
+                        page.locator(".vp_sheet").get_by_role("link", name="Watch on the video site").click()
+                    expect(page.locator(".sketch-toast")).to_be_visible()
+                    page.set_viewport_size({"width": second[0], "height": second[1]})
+                    page.wait_for_function("(size) => innerWidth === size[0] && innerHeight === size[1]", arg=list(second))
+                    page.wait_for_function("""(size) => {
+                        const box = document.querySelector('.sketch-toast').getBoundingClientRect();
+                        return box.top >= 7.5 && box.bottom <= size[1] - 7.5 && box.left >= 7.5 && box.right <= size[0] - 7.5;
+                    }""", arg=list(second))
+                    tip_box = self.box_of(page.locator(".sketch-toast"))
+                    self.assertTrue(inside(tip_box, [0, 0, second[0], second[1]], 0.5), "the message leaves the window")
+                    for control in page.evaluate(SHOWN_CONTROLS):
+                        self.assertFalse(overlap(tip_box, control["box"]), f"the message covers {control['name']}")
+
+    def test_the_message_of_the_link_sits_beside_a_tall_frame_when_there_is_room(self):
+        for width, height in ((568, 320), (667, 375), (844, 390), (932, 430), (1024, 768), (1280, 800), (1440, 900)):
+            for state in ("vertical-paused", "vertical-controls", "vertical-long-text"):
+                with self.subTest(state=state, width=width, height=height):
+                    page = self.open_state(state, width, height, touch=width < 1280)
+                    if state == "vertical-controls":
+                        page.get_by_role("button", name="Settings").click()
+                        page.locator(".vp_sheet").get_by_role("link", name="Watch on the video site").click()
+                    else:
+                        page.locator(".vp_site").first.evaluate("node => node.click()")
+                    toast = page.locator(".sketch-toast")
+                    expect(toast).to_be_visible()
+                    tip_box = self.box_of(toast)
+                    self.assertFalse(overlap(tip_box, self.box_of(page.locator(".vp"))), "the message lies on the picture")
+                    self.assertTrue(inside(tip_box, [0, 0, width, height], 0.5))
+
+    def test_the_message_of_the_link_covers_no_title_in_the_phone_layout(self):
+        for width, height in ((844, 390), (932, 430), (667, 375), (568, 320)):
+            with self.subTest(width=width):
+                page = self.open_state("phone-paused", width, height)
+                frame = page.locator(".vp").bounding_box()
+                page.touchscreen.tap(frame["x"] + frame["width"] / 2, frame["y"] + frame["height"] / 2)
+                expect(page.locator(".vp")).to_have_attribute("data-awake", "")
+                page.locator(".vp_site").first.evaluate("node => node.click()")
+                toast = page.locator(".sketch-toast")
+                expect(toast).to_be_visible()
+                tip_box = self.box_of(toast)
+                for word in page.evaluate(WORDS):
+                    self.assertFalse(overlap(tip_box, word["box"]), f"the message covers {word['text']}")
+                for control in page.evaluate(SHOWN_CONTROLS):
+                    self.assertFalse(overlap(tip_box, control["box"]), f"the message covers {control['name']}")
 
 
 if __name__ == "__main__":

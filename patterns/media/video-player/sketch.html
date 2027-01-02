@@ -237,15 +237,27 @@
   [data-sketch] .vp_wrap[data-tall]:not([data-mode="mini"]) .vp_info .vp_title { padding: 0; margin: 0 0 12px; font-size: 16px; }
   [data-sketch] .vp_wrap[data-tall]:not([data-mode="mini"]) .vp_info .vp_site { margin-bottom: 0; }
   [data-sketch] .vp_wrap[data-tall]:not([data-mode="mini"]) .vp_info:not(:has(.vp_title)) { padding-left: 4px; justify-content: flex-end; }
-  [data-sketch] .vp_wrap[data-tall]:not([data-mode="mini"]) .vp[data-awake] ~ .vp_info, [data-sketch] .vp_wrap[data-tall]:not([data-mode="mini"]) .vp:has(:focus-visible) ~ .vp_info { visibility: hidden; opacity: 0; }
+  [data-sketch] .vp_wrap[data-tall]:not([data-mode="mini"]) .vp_info { pointer-events: none; }
+  [data-sketch] .vp_wrap[data-tall]:not([data-mode="mini"]) .vp_info .vp_site { pointer-events: auto; }
+  /* Why: a touch layer has no room for the title under its controls, so the title and the link go. A mouse keeps them above the time and the seek bar, as the short-video pages do. */
+  @media not ((hover: hover) and (pointer: fine)) {
+    [data-sketch] .vp_wrap[data-tall]:not([data-mode="mini"]) .vp[data-awake] ~ .vp_info, [data-sketch] .vp_wrap[data-tall]:not([data-mode="mini"]) .vp:has(:focus-visible) ~ .vp_info { visibility: hidden; opacity: 0; }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    [data-sketch] .vp_wrap[data-tall]:not([data-mode="mini"]) .vp[data-awake] ~ .vp_info, [data-sketch] .vp_wrap[data-tall]:not([data-mode="mini"]) .vp:has(:focus-visible) ~ .vp_info { bottom: 76px; }
+  }
+  @media (hover: hover) and (pointer: fine) and (min-height: 520px) {
+    [data-sketch] .vp_wrap[data-tall]:not([data-mode="mini"]) .vp[data-awake] ~ .vp_info, [data-sketch] .vp_wrap[data-tall]:not([data-mode="mini"]) .vp:has(:focus-visible) ~ .vp_info { bottom: 104px; }
+  }
+  [data-sketch] .vp_wrap[data-tall]:not([data-mode="mini"]) .vp_row > .vp_volume { display: inline-flex; top: 4px; right: 100px; }
+  [data-sketch] .vp_wrap[data-tall] .vp_vol { display: none; }
   [data-sketch] .vp_wrap[data-tall]:not([data-mode="mini"]) .vp_caption { bottom: 96px; }
   [data-sketch] .vp_wrap[data-tall]:not([data-mode="mini"]) .vp_line { position: absolute; right: 0; bottom: 0; left: 0; display: flex; gap: 2px; padding: 0 2px 2px; pointer-events: none; }
   [data-sketch] .vp_wrap[data-tall]:not([data-mode="mini"]) .vp_line .vp_part { height: 3px; }
   [data-sketch] .vp_wrap[data-tall]:not([data-mode="mini"]) .vp[data-awake] .vp_line, [data-sketch] .vp_wrap[data-tall]:not([data-mode="mini"]) .vp:has(:focus-visible) .vp_line { display: none; }
-  [data-sketch] .vp_wrap[data-tall] .vp[data-off] ~ .vp_info { background: none; padding-top: 4px; }
   @media (prefers-reduced-motion: no-preference) {
-    [data-sketch] .vp_wrap[data-tall] .vp_info { transition: opacity 300ms ease, visibility 0s; }
-    [data-sketch] .vp_wrap[data-tall] .vp[data-awake] ~ .vp_info { transition: opacity 300ms ease, visibility 0s 300ms; }
+    [data-sketch] .vp_wrap[data-tall] .vp_info { transition: opacity 300ms ease, bottom 300ms ease, visibility 0s; }
+    [data-sketch] .vp_wrap[data-tall] .vp[data-awake] ~ .vp_info { transition: opacity 300ms ease, bottom 300ms ease, visibility 0s 300ms; }
   }
   [data-sketch] .vp_wrap[data-mode="mini"] .vp_dock .vp_note { justify-items: start; }
   @media (min-width: 560px) and (max-height: 560px) {
@@ -566,8 +578,8 @@
     const wrap = player.closest('.vp_wrap'), frame = (wrap.hasAttribute('data-tall') ? player : owner.closest('.vp, .vp_dock, .vp_info')).getBoundingClientRect(), own = owner.getBoundingClientRect();
     let anchor = own;
     if (seek) {
-      const thumb = owner.querySelector('.vp_thumb').getBoundingClientRect(), row = player.querySelector('.vp_row').getBoundingClientRect();
-      anchor = { left: thumb.left + thumb.width / 2, right: thumb.left + thumb.width / 2, top: row.top, bottom: own.bottom, width: 0, height: own.bottom - row.top };
+      const thumb = owner.querySelector('.vp_thumb').getBoundingClientRect(), row = wrap.hasAttribute('data-tall') ? thumb : player.querySelector('.vp_row').getBoundingClientRect();
+      anchor = { left: thumb.left + thumb.width / 2, right: thumb.left + thumb.width / 2, top: row.top, bottom: wrap.hasAttribute('data-tall') ? thumb.bottom : own.bottom, width: 0, height: (wrap.hasAttribute('data-tall') ? thumb.bottom : own.bottom) - row.top };
     }
     const width = tip.offsetWidth, height = tip.offsetHeight, gap = 8, margin = 6;
     const others = [...wrap.querySelectorAll('button, a, .vp_seek, .vp_vol')].filter(node => !node.closest('.sketch-menu') && node !== owner && !node.contains(owner) && !owner.contains(node) && shown(node)).map(node => node.getBoundingClientRect());
@@ -720,6 +732,7 @@
     wrap.pending_menu = false;
     if (view) open_sheet(player, view, null);
     else if (!phone) close_sheet(player, false);
+    replace_toast();
   }
 
   const settings_sheet = wrap => wrap.querySelector('.vp_sheet[data-level="settings"]');
@@ -806,21 +819,26 @@
     player.removeAttribute('data-awake');
   }
 
-  /* Why: the kit puts the toast at the lower centre of the window. In a small window or beside a tall frame that covers a control, so the script moves the toast to the first place that covers none. A control that is now faded out counts, because a tap shows it again. */
+  /* Why: the kit puts the toast at the lower centre of the window. In a small window or beside a tall frame that covers a control, so the script moves the toast to the first place that covers no control and no word, and beside a tall frame when there is room. A control that is now faded out counts, because a tap shows it again. */
   const overlap_area = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+  const side_room = 160;
 
   function place_toast(toast) {
     for (const name of ['left', 'top', 'bottom', 'transform', 'max-width']) toast.style.removeProperty(name);
     const wrap = document.querySelector('.vp_wrap');
     if (toast.hidden || !wrap || wrap.dataset.mode === 'mini') return;
-    const blockers = [...wrap.querySelectorAll('button, a[href], [role="slider"]')].filter(node => !node.closest('.vp_layer') && node.getClientRects().length > 0).map(node => node.getBoundingClientRect());
-    const frame = wrap.querySelector('.vp').getBoundingClientRect(), edge = 8, gap = 8;
-    const fit = (left, top, room) => {
+    const rect_of = node => node.getBoundingClientRect();
+    const blockers = [...wrap.querySelectorAll('button, a[href], [role="slider"]')].filter(node => !node.closest('.vp_layer') && node.getClientRects().length > 0).map(rect_of);
+    const words = [...wrap.querySelectorAll('.vp_title, .vp_time')].filter(node => node.getClientRects().length > 0 && getComputedStyle(node).visibility !== 'hidden').map(rect_of);
+    const tall = wrap.hasAttribute('data-tall'), frame = rect_of(wrap.querySelector('.vp')), edge = 8, gap = 8;
+    const fit = (left, top, room, beside = false) => {
       Object.assign(toast.style, { left: '0px', top: '0px', bottom: 'auto', transform: 'none', maxWidth: `${Math.max(120, Math.min(room, innerWidth - 2 * edge))}px` });
       const box = toast.getBoundingClientRect(), width = box.width, height = box.height;
       const at = { left: clamp(left(width), edge, innerWidth - edge - width), top: clamp(top(height), edge, innerHeight - edge - height) };
       const rect = { left: at.left, top: at.top, right: at.left + width, bottom: at.top + height };
-      return { ...at, max: toast.style.maxWidth, cost: blockers.reduce((sum, other) => sum + overlap_area(rect, other), 0) };
+      const sum = others => others.reduce((total, other) => total + overlap_area(rect, other), 0);
+      const cost = [sum(blockers), sum(words), tall ? (beside && room < side_room ? Infinity : overlap_area(rect, frame)) : 0];
+      return { ...at, max: toast.style.maxWidth, cost };
     };
     const wide = innerWidth - 2 * edge, left_room = frame.left - 2 * edge, right_room = innerWidth - frame.right - 2 * edge;
     const middle = width => (innerWidth - width) / 2;
@@ -828,19 +846,26 @@
       fit(middle, () => frame.bottom + gap, wide),
       fit(middle, height => innerHeight - 24 - height, wide),
       fit(() => frame.left + edge, () => frame.top + 64, frame.width - 2 * edge),
-      fit(width => frame.left - edge - width, () => frame.top + edge, left_room),
-      fit(() => frame.right + edge, () => frame.top + edge, right_room),
+      fit(width => frame.left - edge - width, () => frame.top + edge, left_room, true),
+      fit(() => frame.right + edge, () => frame.top + edge, right_room, true),
       fit(() => frame.left + edge, () => frame.top + edge, frame.width - 2 * edge),
       fit(() => frame.left + edge, height => frame.bottom - edge - height - 96, frame.width - 2 * edge),
       fit(middle, () => edge, wide)
     ];
-    const best = choices.find(choice => choice.cost === 0) || choices.reduce((a, b) => (b.cost < a.cost ? b : a));
+    const worse = (a, b) => { const at = a.findIndex((value, index) => value !== b[index]); return at >= 0 && a[at] > b[at]; };
+    const best = choices.reduce((chosen, choice) => (worse(chosen.cost, choice.cost) ? choice : chosen));
     toast.style.maxWidth = best.max;
     toast.style.left = `${best.left}px`;
     toast.style.top = `${best.top}px`;
     toast.style.bottom = 'auto';
     toast.style.transform = 'none';
   }
+
+  function replace_toast() {
+    const toast = document.querySelector('.sketch-toast');
+    if (toast && !toast.hidden) place_toast(toast);
+  }
+  addEventListener('resize', replace_toast);
   new MutationObserver(records => {
     const toast = document.querySelector('.sketch-toast');
     if (toast && records.some(record => toast.contains(record.target))) place_toast(toast);
@@ -907,6 +932,15 @@
     const mini = player.closest('.vp_wrap').dataset.mode === 'mini';
     return getComputedStyle(player.querySelector(mini ? '.vp_row' : '.vp_ui')).pointerEvents === 'none';
   }
+
+  /* Why: in a tall frame the title and the link lie over the picture but sit outside the player element, so the pointer on them still counts as the pointer on the player. */
+  function player_of(node) {
+    const own = node.closest && node.closest('.vp');
+    if (own) return own;
+    const info = node.closest && node.closest('.vp_wrap[data-tall] .vp_info');
+    return info ? info.closest('.vp_wrap').querySelector('.vp') : null;
+  }
+  const holds = (player, node) => Boolean(node) && (player.contains(node) || (player.closest('.vp_wrap').hasAttribute('data-tall') && player.closest('.vp_wrap').querySelector('.vp_info').contains(node)));
 
   let drag = null;
   /* Why: the first tap wakes the controls, and the click of that tap lands on the control that the wake brought back. The capture listener drops that click. */
@@ -988,7 +1022,7 @@
     else { const box = vol.querySelector('.vp_vol_bar').getBoundingClientRect(); set_volume(player, (event.clientX - box.left) / box.width * 100); }
   });
   document.addEventListener('pointermove', event => {
-    const player = event.target.closest('.vp');
+    const player = player_of(event.target);
     if (player) { if (event.pointerType !== 'touch' && !touch_layer(player)) wake(player); }
     if (drag && drag.id === event.pointerId) {
       if (drag.bar) set_seconds(drag.player, seconds_at(drag.bar, event.clientX));
@@ -1022,13 +1056,13 @@
     if (bar && !bar.contains(event.relatedTarget) && !drag) { bar.removeAttribute('data-over'); delete bar.dataset.preview; refresh(bar.closest('.vp')); }
     const group = event.target.closest && event.target.closest('.vp_volume');
     if (group && !group.contains(event.relatedTarget)) group.removeAttribute('data-over');
-    const player = event.target.closest && event.target.closest('.vp');
+    const player = event.target.closest && player_of(event.target);
     const target = tip_target(event.target);
     if (target && target === tips.pointer && !target.contains(event.relatedTarget)) {
       tips.pointer = null;
       update_tip(target.closest('.vp_wrap').querySelector('.vp'));
     }
-    if (player && event.pointerType !== 'touch' && !touch_layer(player) && (!phone_layout(player) || player.hasAttribute('data-run')) && !player.contains(event.relatedTarget)) sleep(player);
+    if (player && event.pointerType !== 'touch' && !touch_layer(player) && (!phone_layout(player) || player.hasAttribute('data-run')) && !holds(player, event.relatedTarget)) sleep(player);
   });
 
   document.addEventListener('input', event => {
