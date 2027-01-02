@@ -407,6 +407,8 @@ class ActionRowPhoneBrowserTest(unittest.TestCase):
         page, section, errors = self.open_watched(state, 1280 if state == "actions" else 390, 800 if state == "actions" else 844)
         section.get_by_role("button", name="Send", exact=True).click()
         root = page.locator("section[data-state]").filter(visible=True) if state == "actions" else page.locator('section[data-state="phone-send"]')
+        if state == "phone-actions":
+            expect(root.get_by_role("button", name="Back", exact=True)).to_be_focused()
         return page, section, root, errors
 
     def test_the_old_listeners_go_away_when_the_body_of_a_job_changes(self):
