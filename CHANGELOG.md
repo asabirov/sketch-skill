@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.57.0 — 2027-01-02
+
+### Added
+
+- **Action feedback.** A new pattern for a small action on a record, such as follow, save or invite. The same button shows that the action is pending, and then that it is done. It has 8 states. ([issue](https://github.com/asabirov/sketch-skill/issues/254), [PR](https://github.com/asabirov/sketch-skill/pull/276))
+- **Decision stack.** A new pattern for a short queue of records. You go through the cards one at a time and give each card one of 2 answers, such as skip or shortlist. You can undo an answer. It has 8 states. ([issue](https://github.com/asabirov/sketch-skill/issues/255), [PR](https://github.com/asabirov/sketch-skill/pull/279))
+- **Hold to confirm.** A new pattern for an action that needs a clear intent, such as a delete. You hold the button until it fills, and a release before the end cancels the action. It has 8 states. ([issue](https://github.com/asabirov/sketch-skill/issues/256), [PR](https://github.com/asabirov/sketch-skill/pull/277))
+- **Activity island.** A new pattern that keeps one live activity in view while you do other work, such as a call, a timer or a track that plays. It has 10 states. ([issue](https://github.com/asabirov/sketch-skill/issues/258), [PR](https://github.com/asabirov/sketch-skill/pull/278))
+
+### Changed
+
+- **Row swipe actions.** When you swipe a row far, the first action now grows smoothly over the other actions. The pattern now also covers a device with a mouse, where a menu on the row holds the actions. It has 15 states. ([issue](https://github.com/asabirov/sketch-skill/issues/257), [PR](https://github.com/asabirov/sketch-skill/pull/280))
+
 ## 0.55.0 — 2027-01-02
 
 ### Added
