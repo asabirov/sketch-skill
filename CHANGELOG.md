@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.60.0 — 2027-01-02
+
+### Added
+
+- **Active sessions.** A new pattern. A person sees each device that is signed in to the account, reads where and when it was used, and signs out one device or all other devices. It has 9 states. ([issue](https://github.com/asabirov/sketch-skill/issues/296), [PR](https://github.com/asabirov/sketch-skill/pull/312))
+- **API keys.** A new pattern with 8 states for the keys of an account. A second form, for signing keys, has 3 states. ([issue](https://github.com/asabirov/sketch-skill/issues/297), [PR](https://github.com/asabirov/sketch-skill/pull/311))
+- **Connected accounts.** A new pattern. A signed-in person links and removes their own account in another product. It has 8 states. ([issue](https://github.com/asabirov/sketch-skill/issues/299), [PR](https://github.com/asabirov/sketch-skill/pull/317))
+
+### Changed
+
+- **Settings.** A new form, `dialog`, shows the settings in a wide window, with a search and 6 states. The old states are still there. ([issue](https://github.com/asabirov/sketch-skill/issues/295), [PR](https://github.com/asabirov/sketch-skill/pull/313))
+- **Passkey setup.** A new state shows an account with no passkey. The page and its windows hide their scroll bars and still scroll with the wheel, touch and the keys. The old states are still there. ([issue](https://github.com/asabirov/sketch-skill/issues/298), [PR](https://github.com/asabirov/sketch-skill/pull/314))
+- **Drawing rules.** A new sketch can put a group of settings cards on one light tone. It can hide the scroll bar of an area that the wheel, touch and the keys all scroll. It can also use a wide settings window. ([issue](https://github.com/asabirov/sketch-skill/issues/295), [PR](https://github.com/asabirov/sketch-skill/pull/313))
+
+### Fixed
+
+- **Passkey setup.** When you close a window of the passkey setup, the focus goes back to the button that opened it. Before, the page lost the focus. ([issue](https://github.com/asabirov/sketch-skill/issues/298), [PR](https://github.com/asabirov/sketch-skill/pull/320))
+- **Settings links.** A press on the section that is already open now moves the focus to the title of that section. Before, the press did nothing. ([issue](https://github.com/asabirov/sketch-skill/issues/295), [PR](https://github.com/asabirov/sketch-skill/pull/313))
+
 ## 0.57.0 — 2027-01-02
 
 ### Added

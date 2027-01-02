@@ -7,7 +7,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 
 try:
     from playwright.sync_api import Error as PlaywrightError
-    from playwright.sync_api import sync_playwright
+    from playwright.sync_api import expect, sync_playwright
 except ImportError:
     sync_playwright = None
 
@@ -15,9 +15,11 @@ from browser_fonts import GEIST_FONT_FACE, wait_for_geist
 
 ROOT = pathlib.Path(__file__).parents[1]
 EDIT = (ROOT / "patterns" / "data" / "edit-dialog" / "sketch.html").as_uri()
+SETTINGS = (ROOT / "patterns" / "settings" / "settings" / "sketch.html").as_uri()
+SETTINGS_DIALOG = (ROOT / "patterns" / "settings" / "settings" / "sketch-dialog.html").as_uri()
 WINDOWS = (
     (EDIT, "open", "edit_open"),
-    ((ROOT / "patterns" / "settings" / "settings" / "sketch.html").as_uri(), "sign-out-confirm", "fw_confirm"),
+    (SETTINGS, "sign-out-confirm", "fw_confirm"),
     ((ROOT / "templates" / "navigation" / "menu-command-palette" / "sketch.html").as_uri(), "palette", "palette"),
 )
 LIBRARY = tuple((ROOT / path).as_uri() + "#" + state for path, state in (
@@ -100,6 +102,12 @@ FRAME_DRAWN = "() => new Promise(requestAnimationFrame).then(() => new Promise(r
 
 OPEN_EASING = "cubic-bezier(0.23, 1, 0.32, 1)"
 CLOSE_EASING = "cubic-bezier(0.4, 0, 1, 1)"
+ANIMATION = """id => document.getAnimations()
+  .filter(animation => animation.effect.target === document.getElementById(id))
+  .map(animation => {
+    const style = getComputedStyle(animation.effect.target, animation.effect.pseudoElement || undefined);
+    return [animation.animationName, animation.effect.pseudoElement || 'box', animation.effect.getTiming().duration, style.animationTimingFunction];
+  })"""
 MOTION = """id => document.getAnimations()
   .filter(animation => animation.effect.target === document.getElementById(id))
   .map(animation => {
@@ -183,6 +191,32 @@ class KitDialogBrowserTest(unittest.TestCase):
                 self.assertTrue(dialog["outline_shown"])
                 self.assertEqual(dialog["backdrop"], [PAGE_40, BLUR])
                 self.assertFalse(dialog["sideways"])
+
+    def test_the_settings_confirmation_takes_the_kit_motion_values(self):
+        page = self.open("sign-out-confirm", width=1280, height=800, url=SETTINGS)
+        page.wait_for_function("() => document.getElementById('fw_confirm').open")
+        opening = page.evaluate(ANIMATION, "fw_confirm")
+        self.assertEqual(opening, [
+            ["enter", "box", 120, OPEN_EASING],
+            ["sketch-motion-open", "::backdrop", 120, OPEN_EASING],
+        ])
+        page.wait_for_function("() => !document.getAnimations().length")
+        page.keyboard.press("Escape")
+        closing = page.evaluate(ANIMATION, "fw_confirm")
+        self.assertEqual(closing, [
+            ["exit", "box", 100, CLOSE_EASING],
+            ["sketch-motion-close", "::backdrop", 100, CLOSE_EASING],
+        ])
+
+    def test_the_row_of_the_open_settings_section_focuses_its_title(self):
+        page = self.open("general", width=1280, height=800, url=SETTINGS)
+        page.get_by_role("link", name="General").click()
+        self.assertTrue(page.evaluate("() => document.activeElement.matches('.fw_head h1')"))
+        self.assertEqual(page.evaluate("() => location.hash"), "#general")
+        self.assertEqual(page.evaluate("() => document.querySelector('.fw_head h1').textContent"), "General")
+        page.get_by_role("link", name="Appearance").click()
+        page.wait_for_function("() => document.querySelector('.fw_head h1').textContent === 'Appearance'")
+        self.assertEqual(page.evaluate("() => location.hash"), "#appearance")
 
     def test_a_confirm_window_keeps_32_px_from_each_side_of_a_phone(self):
         for width, height, box in ((390, 844, [32, 358]), (360, 800, [24, 336]), (1280, 800, [400, 880])):
@@ -364,6 +398,70 @@ class KitDialogBrowserTest(unittest.TestCase):
                 page.keyboard.press("Escape")
                 self.assertFalse(self.check_step(page)["open"])
                 self.assertTrue(trigger.evaluate("button => button === document.activeElement"))
+
+    def test_the_settings_dialog_variation_keeps_its_place_on_each_screen(self):
+        states = ("dialog", "dialog-search-results", "dialog-search-empty", "dialog-narrow-sections", "dialog-row-focus", "dialog-long-name")
+        for name, options in screens(self.playwright.devices):
+            for theme in ("light", "dark"):
+                for state in states:
+                    with self.subTest(screen=name, theme=theme, state=state):
+                        context = self.browser.new_context(**options, reduced_motion="reduce")
+                        self.addCleanup(context.close)
+                        context.add_init_script(CLS_OBSERVER)
+                        context.add_init_script(GEIST_FONT_FACE)
+                        page = context.new_page()
+                        errors = []
+                        page.on("pageerror", lambda error: errors.append(str(error)))
+                        page.goto(f"{SETTINGS_DIALOG}?theme={theme}#{state}")
+                        wait_for_geist(page)
+                        page.evaluate("() => document.fonts.ready.then(() => new Promise(requestAnimationFrame)).then(() => new Promise(requestAnimationFrame))")
+                        facts = page.evaluate("""() => ({
+                          open: !!document.querySelector('dialog[open]'),
+                          theme: document.documentElement.dataset.theme,
+                          sideways: document.documentElement.scrollWidth > innerWidth,
+                          cls: window.kit_cls,
+                        })""")
+                        self.assertTrue(facts["open"])
+                        self.assertEqual(facts["theme"], theme)
+                        self.assertFalse(facts["sideways"])
+                        self.assertLess(facts["cls"], 0.1)
+                        self.assertEqual(errors, [])
+                        page.keyboard.press("Escape")
+                        page.wait_for_function("() => !document.querySelector('dialog[open]')")
+                        trigger = page.get_by_role("button", name="Settings").first
+                        expect(trigger).to_be_focused()
+
+    def test_the_settings_dialog_window_keeps_focus_and_place(self):
+        for name, options in screens(self.playwright.devices):
+            with self.subTest(screen=name):
+                context = self.browser.new_context(**options, reduced_motion="reduce")
+                self.addCleanup(context.close)
+                context.add_init_script(CLS_OBSERVER)
+                context.add_init_script(GEIST_FONT_FACE)
+                page = context.new_page()
+                page.goto(f"{SETTINGS_DIALOG}#dialog")
+                wait_for_geist(page)
+                page.evaluate("() => document.fonts.ready.then(() => new Promise(requestAnimationFrame)).then(() => new Promise(requestAnimationFrame)).then(() => { window.kit_cls = 0; })")
+                page.keyboard.press("Escape")
+                page.wait_for_function("() => !document.querySelector('dialog[open]')")
+                trigger = page.get_by_role("button", name="Settings").first
+                trigger.click()
+                page.wait_for_function("() => document.querySelector('dialog[open]')?.id === 'window_dialog'")
+                self.check_step(page)
+                box = page.locator("dialog[open]").bounding_box()
+                close_box = page.locator("#window_dialog .sc_close").bounding_box()
+                profile = page.get_by_role("button", name="Profile")
+                if not profile.is_visible():
+                    page.locator("#window_dialog .sc_back").click()
+                profile.click()
+                self.check_step(page, box)
+                close_now = page.locator("#window_dialog .sc_close").bounding_box()
+                for key in ("x", "y", "width", "height"):
+                    self.assertLessEqual(abs(close_now[key] - close_box[key]), 1, key)
+                self.assertEqual(page.locator("#window_dialog .sc_title").text_content(), "Profile")
+                page.keyboard.press("Escape")
+                self.assertFalse(self.check_step(page)["open"])
+                expect(trigger).to_be_focused()
 
 
 class KitDialogHeightBrowserTest(unittest.TestCase):
