@@ -224,7 +224,7 @@ class DashboardGridPartialErrorBrowserTest(unittest.TestCase):
                     elif state == "card-settings":
                         popover = lambda s: s.locator("[data-settings-popover]")
                         controls = [
-                            ("size", lambda s: popover(s).locator(".cg_size label").first),
+                            ("size", lambda s: popover(s).locator(".cg_size").first),
                             ("period-select", lambda s: popover(s).locator("[data-weeks]")),
                             ("region-select", lambda s: popover(s).locator("[data-region]")),
                             ("compare-switch", lambda s: popover(s).locator("[data-compare]")),
