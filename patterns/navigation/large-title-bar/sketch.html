@@ -6,14 +6,15 @@ Row opens: on the record's own page. A result of the search closes the search an
 page. The rows of the page are sample content, and the sketch opens nothing.
 Related: navigation/top-bar is the bar of a signed-in product on each platform, with a search
 field that always shows. navigation/global-search is the search window itself.
-The page starts with a large title in its content. The bar above holds Back and a More button.
-When the title goes under the bar, a small title fades in at the centre of the bar. The bar has
-no line, and the content fades under it. A pull down at the top of the page shows a circle that
+The page starts with a large title in its content. The bar above holds Back, the page icon and a
+More button. When the title goes under the bar, the name fades in to the right of the icon. A long
+name keeps one line there and ends with 3 dots. The bar has no line, and the content fades under
+it after the page has moved. A pull down at the top of the page shows a circle that
 fills with the pull. After 100 px the circle is dark and shows the search icon, and a release
 opens the search card.
 Transitions, with the values of transitions.json. Each value is estimated.
 - The scroll and the pull: the content follows the finger. These moves have no duration.
-- The small title fades with the kit motion `open` or `close`.
+- The name in the bar fades with the kit motion `open` or `close`.
 - The search opens: the card and the dim layer fade in with `open`, and the content settles back
   with `layout` after a pull.
 - The search closes: the card and the dim layer fade out with `close`.
@@ -36,18 +37,27 @@ No value in this file belongs to a design system.
      voice-message sketch. The frame fills the window height, and the page scrolls inside it. */
   html { height: 100%; }
   body[data-sketch] { height: 100%; overflow: hidden; }
-  [data-sketch] .phone { position: relative; isolation: isolate; width: min(100%, 430px); height: 100%; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 56px minmax(0, 1fr); overflow: hidden; }
+  [data-sketch] .phone { position: relative; isolation: isolate; width: min(100%, 430px); height: 100%; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--bar) minmax(0, 1fr); overflow: hidden; --bar: 52px; }
   @media (min-width: 600px) { [data-sketch] .phone { border-inline: var(--sketch-stroke) solid var(--sketch-muted); } }
   [data-sketch] .title-bar { position: relative; z-index: 2; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 4px; padding: 0 8px; background: var(--sketch-page); }
   [data-sketch] .title-bar::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 16px; background: linear-gradient(var(--sketch-page), transparent); pointer-events: none; }
-  [data-sketch] .small-title { overflow: hidden; font-weight: 600; text-align: center; text-overflow: ellipsis; white-space: nowrap; opacity: 0; }
-  [data-sketch] .phone.under .small-title { opacity: 1; }
+  /* The page icon sits in the bar next to Back. When the large title is under the bar, the name and a small arrow fade in to its right. The icon and the arrow keep their size. A long name ends with 3 dots. */
+  [data-sketch] .small-title { display: flex; align-items: center; gap: 6px; min-width: 0; font-weight: 600; }
+  [data-sketch] .small-fade { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; opacity: 0; }
+  [data-sketch] .small-fade:focus-visible { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 2px; }
+  [data-sketch] .phone.under .small-fade { opacity: 1; }
+  [data-sketch] .small-title .sketch-icon { flex: none; width: 28px; height: 28px; }
+  [data-sketch] .small-fade .sketch-icon { width: 16px; height: 16px; }
+  [data-sketch] .small-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   [data-sketch] .page { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
   [data-sketch] .page-scroll { position: relative; overflow-x: clip; overflow-y: auto; overscroll-behavior: contain; }
   [data-sketch] .page-scroll:focus-visible { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: -4px; }
-  [data-sketch] .page-body { padding: 8px 16px 32px; transform: translateY(var(--y, 0px)); }
+  [data-sketch] .page-body { padding: 0 16px 32px; transform: translateY(var(--y, 0px)); }
   [data-sketch] .page.dragging { user-select: none; cursor: grabbing; }
-  [data-sketch] .large-title { display: flex; align-items: center; gap: 10px; margin: 8px 0 16px; font-size: 30px; line-height: 1.15; overflow-wrap: anywhere; }
+  /* The title starts on the left line of the list, so a name of any length has no indent.
+     A name that needs more than 4 lines ends with 3 dots. */
+  [data-sketch] .title-block { display: grid; justify-items: start; gap: 8px; margin: 4px 0 16px; }
+  [data-sketch] .large-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; max-width: 100%; margin: 0; overflow: hidden; font-size: 30px; line-height: 1.15; overflow-wrap: anywhere; text-wrap: balance; }
   [data-sketch] .row-words { flex: 1; min-width: 0; display: grid; gap: 2px; }
   [data-sketch] .row-words b { font-weight: 500; overflow-wrap: anywhere; }
   [data-sketch] .row-words small { color: var(--sketch-muted); font-size: 13px; }
@@ -61,93 +71,157 @@ No value in this file belongs to a design system.
   [data-sketch] .page.ready .pull-find .before, [data-sketch] .page:not(.ready) .pull-find .at-point { display: none; }
   [data-sketch] .pull-find span { display: flex; }
 
-  /* The search card: the field stays in one place, and each search state gives the list under it. */
-  [data-sketch] .find-scrim { position: absolute; inset: 0; z-index: 42; }
-  [data-sketch] .finder-head { position: absolute; top: 8px; left: 8px; right: 8px; z-index: 44; display: grid; grid-template-columns: 24px minmax(0, 1fr) 44px; align-items: center; gap: 4px; height: 56px; padding: 0 4px 0 14px; border: var(--sketch-stroke) solid var(--sketch-ink); border-bottom: 0; border-radius: 18px 18px 0 0; background: var(--sketch-page); }
-  [data-sketch] .finder-head .sketch-input { width: 100%; min-width: 0; }
-  [data-sketch] .finder-head .field-box { position: relative; min-width: 0; display: flex; align-items: center; }
-  [data-sketch] .finder-head .field-box .sketch-input { padding-right: 32px; }
-  /* The clear mark: a cross in a filled circle, inside the field at the right. It shows only when
-     the field holds text, and its hit area is bigger than the circle. */
-  [data-sketch] .finder-head .clear-button { position: absolute; right: 4px; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: var(--sketch-muted); color: var(--sketch-page); cursor: pointer; }
-  [data-sketch] .finder-head .clear-button::after { content: ""; position: absolute; inset: -5px; }
-  [data-sketch] .finder-head .clear-button .sketch-icon { width: 12px; height: 12px; }
-  /* The focused field shows only the text cursor, as the source does. The ring appears only when
-     the keyboard moves the focus (Tab), and it is the kit focus style. */
-  [data-sketch] .finder-head .sketch-input.quiet:focus-visible { outline: 0; }
-  [data-sketch].keyboard .finder-head .sketch-input.quiet:focus-visible { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
-  [data-sketch] .finder-body { position: absolute; top: 8px; left: 8px; right: 8px; z-index: 44; display: grid; align-content: start; max-height: calc(100% - 24px); padding: 8px; border: var(--sketch-stroke) solid var(--sketch-ink); border-top: 1px solid var(--sketch-wash); border-radius: 0 0 18px 18px; background: var(--sketch-page); overflow-y: auto; }
-  [data-sketch] .finder-body .sketch-menu-item { min-height: 44px; justify-content: space-between; gap: 12px; text-align: left; }
-  [data-sketch] .finder-body .sketch-menu-item small { flex: none; color: var(--sketch-muted); font-size: 13px; font-weight: 400; }
-  [data-sketch] .finder-body .sketch-menu-item span { min-width: 0; overflow-wrap: anywhere; }
-  [data-sketch] .finder-body .first-result { background: var(--sketch-wash); font-weight: 600; }
-  [data-sketch] .finder-label { padding: 8px 12px 4px; color: var(--sketch-muted); font-size: 13px; }
-  [data-sketch] .finder-list { display: grid; margin: 0; padding: 0; list-style: none; }
-  [data-sketch] .finder-body .row-end { flex: none; display: inline-flex; align-items: center; gap: 8px; }
-  [data-sketch] .finder-hint { margin: 0; padding: 10px 12px 12px; color: var(--sketch-muted); font-size: 13px; }
-  [data-sketch] .finder-empty { display: grid; gap: 8px; justify-items: start; padding: 12px; }
-  [data-sketch] .finder-empty b { overflow-wrap: anywhere; }
-  [data-sketch] .finder-empty .sketch-button { min-height: 44px; }
+  /* The search window of navigation/global-search, in the width of the phone frame. The clear mark is the only addition. */
+  [data-sketch] .search_window { width: min(414px, var(--sketch-dialog-room)); max-height: calc(100dvh - 16px); margin-top: 8px; padding: 0; gap: 0; overflow: hidden; }
+  [data-sketch] .search_window[open] { grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+  [data-sketch] .search_bar { position: relative; display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: var(--sketch-stroke) solid color-mix(in srgb, var(--sketch-ink) 25%, transparent); }
+  [data-sketch] .search_bar.is_focus { border-bottom-color: var(--sketch-ink); }
+  [data-sketch] .search_input { flex: 1; min-width: 0; min-height: 44px; border: 0; outline: 0; background: none; color: inherit; font: inherit; }
+  [data-sketch] .search_hint { position: absolute; left: 52px; right: 16px; top: 50%; translate: 0 -50%; display: flex; overflow: hidden; white-space: nowrap; color: var(--sketch-muted); pointer-events: none; }
+  [data-sketch] .search_bar:has(.search_input:not(:placeholder-shown)) .search_hint { display: none; }
+  [data-sketch] .search_slot { display: inline-grid; overflow: hidden; }
+  [data-sketch] .search_slot_item { grid-area: 1 / 1; }
+  [data-sketch] .search_slot_item.is_below { transform: translateY(100%); opacity: 0; }
+  [data-sketch] .search_slot_item.is_above { transform: translateY(-100%); opacity: 0; }
+  [data-sketch] .search_scope_row { display: flex; align-items: center; gap: 4px; padding: 12px 8px 4px 16px; }
+  [data-sketch] .search_scopes { display: flex; flex: 1; gap: 8px; min-width: 0; padding: 4px 0; overflow-x: auto; scrollbar-width: none; }
+  [data-sketch] .search_scopes.has_more { mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent); }
+  [data-sketch] .search_scopes .sketch-chip { flex: none; }
+  [data-sketch] .search_scope_row .sketch-icon-button { flex: none; border-color: transparent; }
+  [data-sketch] .search_scope_row .sketch-icon-button[data-end] { visibility: hidden; }
+  [data-sketch] .search_list { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 2px; height: min(296px, 46dvh); max-height: 100%; box-sizing: border-box; padding: 8px; overflow-y: auto; }
+  [data-sketch] .search_list p { margin: 0; padding: 8px; }
+  [data-sketch] .search_group { font-size: 13px; }
+  [data-sketch] .search_row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0 8px; border: 0; border-radius: var(--sketch-wobble); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  [data-sketch] .search_row > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  [data-sketch] .search_row > .sketch-muted { flex: none; }
+  [data-sketch] .search_row > .search_action { flex: none; visibility: hidden; font-size: 13px; }
+  [data-sketch] .search_row:is([aria-selected="true"], :hover) { background: var(--sketch-wash); }
+  [data-sketch] .search_row[aria-selected="true"] > .search_action { visibility: visible; }
+  [data-sketch] .search_loading { display: grid; gap: 2px; }
+  [data-sketch] .search_loading > div { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 8px; }
+  [data-sketch] .search_loading i { display: block; height: 12px; width: 48%; border-radius: 6px; background: var(--sketch-wash); }
+  [data-sketch] .search_loading i:first-child { flex: none; width: 24px; height: 24px; border-radius: 50%; }
+  [data-sketch] .search_bar .clear-button { position: relative; flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -12px; padding: 0; border: 0; background: none; color: var(--sketch-page); cursor: pointer; }
+  [data-sketch] .search_bar .clear-button::before { content: ""; position: absolute; width: 22px; height: 22px; border-radius: 50%; background: var(--sketch-muted); }
+  [data-sketch] .search_bar .clear-button .sketch-icon { position: relative; width: 12px; height: 12px; }
+  @keyframes search-card-enter { from { opacity: 0; transform: translateY(-8px); } }
+  @keyframes search-pulse { 50% { opacity: .35; } }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .search_window.search_enter { animation: search-card-enter 180ms cubic-bezier(0.2, 0, 0, 1); }
+    [data-sketch] .search_window.search_enter::backdrop { animation: sketch-motion-open 180ms cubic-bezier(0.16, 1, 0.3, 1); }
+    [data-sketch] .search_bar { transition: border-bottom-color 160ms ease-out; }
+    [data-sketch] .search_loading i { animation: search-pulse 1000ms ease infinite; }
+    [data-sketch] .search_slot_item { transition: transform 300ms ease-out, opacity 300ms ease-out; }
+    [data-sketch] .search_slot_item.no_motion { transition: none; }
+  }
+  /* The More sheet of navigation/action-menu#phone-sheet. */
+  [data-sketch] .am_sheet[open] { gap: 0; }
+  [data-sketch] .am_sheet { width: min(430px, 100%); max-width: 100%; max-height: calc(100dvh - 48px); margin: auto auto 0; padding: 0 8px 16px; background: var(--sketch-page); border: var(--sketch-stroke) solid var(--sketch-ink); border-bottom: 0; border-radius: 24px 20px 0 0 / 20px 24px 0 0; overflow-y: auto; }
+  [data-sketch] .am_sheet > .sketch-outline { display: none; }
+  [data-sketch] .am_sheet_head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 0 0 4px 12px; }
+  [data-sketch] .am_sheet_head h2 { margin: 0; font-size: 18px; overflow-wrap: anywhere; }
+  [data-sketch] .am_grab { grid-column: 1 / -1; justify-self: center; width: 36px; height: 4px; margin: 8px 0 4px; border-radius: 2px; background: var(--sketch-ink); }
+  [data-sketch] .am_sheet_rows { position: relative; display: grid; }
+  [data-sketch] .am_row > .sketch-icon { flex: none; }
+  [data-sketch] .am_line { height: 0; margin: 4px 0; border-top: 1px solid var(--sketch-muted); }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .am_sheet.am_from { translate: 0 100%; }
+    [data-sketch] .am_sheet.am_rise { transition: translate 240ms cubic-bezier(0.22, 1, 0.36, 1); }
+  }
 
+  /* The content fades under the bar only after the page has moved. At the top the title sits close under the bar. */
+  [data-sketch] .title-bar::after { opacity: 0; }
+  [data-sketch] .phone.moved .title-bar::after { opacity: 1; }
+  /* The frame shows no scrollbar of the desktop. The page still scrolls by touch, wheel and keys. */
+  [data-sketch] .page-scroll { scrollbar-width: none; }
+  [data-sketch] .page-scroll::-webkit-scrollbar { display: none; }
+  /* The two buttons of the bar are round, 44 px for the touch and a 36 px disc for the eye. */
+  [data-sketch] .title-bar .sketch-icon-button { position: relative; border-radius: 50%; }
+  [data-sketch] .title-bar .sketch-icon-button::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--sketch-wash); }
+  [data-sketch] .title-bar .sketch-icon-button:hover:not(:disabled) { background: none; }
+  [data-sketch] .title-bar .sketch-icon-button:hover:not(:disabled)::before { background: var(--sketch-fill-pressed); }
+  [data-sketch] .title-bar .sketch-icon-button .sketch-icon { position: relative; width: 22px; height: 22px; stroke-width: 2.2; }
 </style>
 <body data-sketch>
 
 <main class="phone">
   <header class="title-bar">
     <button class="sketch-icon-button quiet" type="button" aria-label="Back" data-sketch-toast="The page before this one opens in the built app (sample)"><i data-icon="chevron-left"></i></button>
-    <p class="small-title" aria-hidden="true"><i data-icon="box"></i>Recipes<i data-icon="chevron-down"></i></p>
-    <button class="sketch-icon-button quiet" type="button" aria-label="More" data-sketch-toast="More opens a menu in the built app (sample)"><i data-icon="more"></i></button>
+    <p class="small-title"><i data-icon="box" aria-hidden="true"></i><button class="small-fade" type="button" aria-label="Page actions" data-go="more-open" inert><span class="small-name" aria-hidden="true">Recipes</span><i data-icon="chevron-down" aria-hidden="true"></i></button></p>
+    <button class="sketch-icon-button quiet" type="button" aria-label="More" data-go="more-open"><i data-icon="more"></i></button>
   </header>
   <p class="hidden-words" role="status" id="live"></p>
-
-  <div class="finder-head" role="search" hidden>
-    <i data-icon="search"></i>
-    <span class="field-box">
-      <input class="sketch-input quiet" id="find" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Search" aria-label="Search for a recipe or a page">
-      <button class="clear-button" type="button" aria-label="Clear the search" data-clear hidden><i data-icon="close"></i></button>
-    </span>
-    <button class="sketch-icon-button quiet" type="button" aria-label="Close the search" data-close><i data-icon="close"></i></button>
-  </div>
 
   <section data-state="large" class="page" data-page aria-label="Recipes, at the top"></section>
 
   <section data-state="collapsed" class="page" data-page aria-label="Recipes, the title is in the bar"></section>
 
+  <section data-state="long-title" class="page" data-page data-title="Recipes for a week of dinners with what is in the house" aria-label="A page with a long name, at the top"></section>
+
+  <section data-state="long-title-collapsed" class="page" data-page data-title="Recipes for a week of dinners with what is in the house" aria-label="A page with a long name, the title is in the bar"></section>
+
   <section data-state="pull-short" class="page" data-page aria-label="Recipes, a short pull"></section>
 
   <section data-state="pull-ready" class="page" data-page aria-label="Recipes, a pull that opens the search"></section>
 
-  <section data-state="search" class="page" data-page aria-label="Recipes, the search is open">
-    <div class="sketch-scrim find-scrim" data-close></div>
-    <div class="finder-body">
-      <p class="finder-label">Recent</p>
-      <ul class="finder-list">
-        <li><button class="sketch-menu-item" type="button" data-close aria-current="page"><span>Recipes</span><span class="row-end"><small>Page</small><i data-icon="check"></i></span></button></li>
-        <li><button class="sketch-menu-item" type="button" data-result><span>Tomato soup</span><small>Recipe</small></button></li>
-        <li><button class="sketch-menu-item" type="button" data-result><span>Pancakes</span><small>Recipe</small></button></li>
-        <li><button class="sketch-menu-item" type="button" data-result><span>Shopping list</span><small>Page</small></button></li>
-      </ul>
-      <p class="finder-hint">Switch pages, find recipes, search the text.</p>
-    </div>
-  </section>
+  <section data-state="search" class="page" data-page data-search data-back="large" aria-label="Recipes, the search is open"></section>
 
-  <section data-state="results" class="page" data-page aria-label="Recipes, the results of the search">
-    <div class="sketch-scrim find-scrim" data-close></div>
-    <div class="finder-body">
-      <ul class="finder-list" data-results aria-label="Results"></ul>
-    </div>
-  </section>
+  <section data-state="results" class="page" data-page data-search data-back="large" aria-label="Recipes, the results of the search"></section>
 
-  <section data-state="no-result" class="page" data-page aria-label="Recipes, a search with no result">
-    <div class="sketch-scrim find-scrim" data-close></div>
-    <div class="finder-body">
-      <div class="finder-empty">
-        <p>No recipe and no page has <b data-query></b> in its name.</p>
-        <p class="sketch-muted">Check the spelling, or search in the text of each recipe.</p>
-        <button class="sketch-button secondary" type="button" data-sketch-toast="The full search opens in the built app (sample)">Search in the text</button>
+  <section data-state="no-result" class="page" data-page data-search data-back="large" aria-label="Recipes, a search with no result"></section>
+
+<section data-state="more-open" class="page" data-page data-sheet data-back="large" aria-label="Recipes, the page actions are open"></section>
+
+<template id="sheet">
+  <dialog class="sketch-dialog am_sheet" data-open id="more-sheet" aria-labelledby="more-sheet-title">
+    <div class="am_sheet_head">
+      <span class="am_grab" aria-hidden="true"></span>
+      <h2 id="more-sheet-title">Page actions</h2>
+      <button class="sketch-icon-button" type="button" aria-label="Close" data-sketch-close><i data-icon="close"></i></button>
+    </div>
+    <div class="am_sheet_rows">
+      <button class="sketch-menu-item am_row" type="button" data-ran="Edit recipes"><i data-icon="edit"></i><span class="am_words"><span>Edit recipes</span></span></button>
+      <button class="sketch-menu-item am_row" type="button" data-ran="Download recipes"><i data-icon="download"></i><span class="am_words"><span>Download recipes</span></span></button>
+      <div class="am_line" role="separator"></div>
+      <button class="sketch-menu-item am_row" type="button" data-ran="Archive"><i data-icon="archive"></i><span class="am_words"><span>Archive</span></span></button>
+    </div>
+  </dialog>
+</template>
+<template id="window">
+  <dialog class="sketch-dialog search_window" data-open aria-label="Search">
+    <div class="search_bar">
+      <i data-icon="search"></i>
+      <input class="search_input" id="find" type="text" role="combobox" aria-expanded="true" aria-controls="find-list" aria-label="Search for a recipe or a page" placeholder=" " autocomplete="off" enterkeyhint="search">
+      <span class="search_hint" aria-hidden="true"><span class="search_slot"><span class="search_slot_item">Soups under 30 minutes</span><span class="search_slot_item is_below"></span></span></span>
+      <button class="clear-button" type="button" aria-label="Clear the search" data-clear hidden><i data-icon="close"></i></button>
+    </div>
+    <div class="search_scope_row"><div class="search_scopes" role="group" aria-label="Kind of result">
+      <button type="button" class="sketch-chip" data-scope="all">All</button>
+      <button type="button" class="sketch-chip" data-scope="pages">Pages</button>
+      <button type="button" class="sketch-chip" data-scope="recipes">Recipes</button>
+    </div><button type="button" class="sketch-icon-button" aria-label="Next kinds" data-next_kinds><i data-icon="arrow-right"></i></button></div>
+    <div class="search_list" id="find-list" role="listbox" aria-label="Results">
+      <div class="search_loading" data-part="loading" aria-hidden="true" hidden><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div></div>
+      <div data-part="examples" hidden>
+        <p class="search_group sketch-muted">Examples</p>
+        <button type="button" class="search_row" role="option" data-result data-name="Soups"><span class="sketch-disc"><i data-icon="home"></i></span><span>Soups</span><span class="sketch-spacer"></span><span class="search_action">Open</span></button>
+        <button type="button" class="search_row" role="option" data-result data-name="Recipes under 30 minutes"><span class="sketch-disc"><i data-icon="calendar"></i></span><span>Recipes under 30 minutes</span><span class="sketch-spacer"></span><span class="search_action">View all</span></button>
+        <button type="button" class="search_row" role="option" data-result data-name="Shopping list"><span class="sketch-disc"><i data-icon="copy"></i></span><span>Shopping list</span><span class="sketch-spacer"></span><span class="search_action">Open</span></button>
+      </div>
+      <div data-part="results" hidden>
+        <div data-kind="pages"><p class="search_group sketch-muted">Pages</p></div>
+        <div data-kind="recipes"><p class="search_group sketch-muted">Recipes</p></div>
+        <button type="button" class="search_row" role="option" data-leaves="The full search opens in the built app (sample)"><span class="sketch-disc"><i data-icon="search"></i></span><span>Search in the text of each recipe</span></button>
+      </div>
+      <div data-part="none" hidden>
+        <p>No recipe and no page has "<span data-typed></span>" in its name.</p>
+        <p class="sketch-muted">Check the spelling, or choose a different kind.</p>
+        <button class="sketch-button secondary" type="button" data-leaves="The full search opens in the built app (sample)">Search in the text</button>
       </div>
     </div>
-  </section>
+  </dialog>
+</template>
 </main>
 
 <script>
@@ -167,11 +241,11 @@ No value in this file belongs to a design system.
   const page = `<div class="page-scroll" tabindex="0" role="region" aria-label="Recipes">
     <div class="pull-find" aria-hidden="true"><svg class="ring" viewBox="0 0 44 44"><circle class="ring-back" cx="22" cy="22" r="20"/><circle class="ring-part" cx="22" cy="22" r="20" pathLength="100"/></svg><span class="before"><i data-icon="chevron-down"></i></span><span class="at-point"><i data-icon="search"></i></span></div>
     <div class="page-body">
-      <h1 class="large-title"><i data-icon="box"></i><span>Recipes</span></h1>
+      <div class="title-block"><h1 class="large-title">Recipes</h1></div>
       <ul class="sketch-list">${recipes.map(([name, time]) => `<li><span class="row-words"><b>${name}</b><small>${time}</small></span></li>`).join('')}</ul>
     </div>
   </div>`;
-  document.querySelectorAll('[data-page]').forEach(section => section.insertAdjacentHTML('afterbegin', page));
+  document.querySelectorAll('[data-page]').forEach(section => section.insertAdjacentHTML('afterbegin', page.replace('>Recipes</h1>', `>${section.dataset.title || 'Recipes'}</h1>`)));
   window.sample_recipes = recipes.map(([name]) => name);
 })();
 </script>
@@ -181,19 +255,38 @@ No value in this file belongs to a design system.
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const state_of = id => document.querySelector(`[data-state="${id}"]`);
   const phone = document.querySelector('.phone');
-  const head = document.querySelector('.finder-head');
-  const title = document.querySelector('.small-title');
-  const input = document.getElementById('find');
-  const clear = document.querySelector('[data-clear]');
+  const title = document.querySelector('.small-title .small-fade');
   const live = document.getElementById('live');
   const finding = ['search', 'results', 'no-result'];
   const moves = ['dragging', 'ready'];
-  const places = [['Shopping list', 'Page'], ['Meal plan', 'Page'], ['Soups', 'Page'], ...window.sample_recipes.map(name => [name, 'Recipe'])];
   const point = 100;
   const limit = 140;
+  const loading_ms = 500;
+  const words_ms = 3000;
+  const example_words = ['Soups under 30 minutes', 'Recipes with beans', 'Shopping list'];
+  const records = [
+    ...['Recipes', 'Meal plan', 'Shopping list', 'Soups'].map(name => ({ kind: 'pages', icon: 'home', name, note: name === 'Recipes' ? 'Current page' : 'Page' })),
+    ...window.sample_recipes.map(name => ({ kind: 'recipes', icon: 'calendar', name, note: 'Recipe' })),
+  ];
   let enter = null;
   let pull = null;
-  let was_finding = false;
+  let chosen_scope = 'all';
+  let carried_text = null;
+  let loading_timer = 0;
+  let words_at = 0;
+  let kinds_scroll = 0;
+
+  const template = document.getElementById('window').innerHTML;
+  const sheet_template = document.getElementById('sheet').innerHTML;
+  document.querySelectorAll('[data-sheet]').forEach(section => section.insertAdjacentHTML('beforeend', sheet_template));
+  document.querySelectorAll('[data-search]').forEach(section => {
+    section.insertAdjacentHTML('beforeend', template);
+    section.querySelectorAll('[data-kind]').forEach(group => {
+      records.filter(record => record.kind === group.dataset.kind).forEach(record => {
+        group.insertAdjacentHTML('beforeend', `<button type="button" class="search_row" role="option" data-result data-name="${record.name}" data-words="${(record.name + ' ' + record.note).toLowerCase()}"><span class="sketch-disc"><i data-icon="${record.icon}"></i></span><span>${record.name}</span><span class="sketch-spacer"></span><span class="sketch-muted">${record.note}</span></button>`);
+      });
+    });
+  });
 
   const current = () => state_of(location.hash.slice(1)) || document.querySelector('[data-state]');
   const id_now = () => current().dataset.state;
@@ -208,32 +301,97 @@ No value in this file belongs to a design system.
     page.style.setProperty('--shown', y >= 20 ? 1 : 0);
     page.classList.toggle('ready', y >= point);
   };
-  // The small title shows when the large title is under the bar. Its fade is the kit motion.
   const set_under = (animate = false) => {
     const box = current().querySelector('.large-title').getBoundingClientRect();
     if (!box.height) return;
-    const under = box.bottom <= phone.getBoundingClientRect().top + 56;
+    phone.classList.toggle('moved', current().querySelector('.page-scroll').scrollTop > 0);
+    const under = box.bottom <= phone.getBoundingClientRect().top + document.querySelector('.title-bar').offsetHeight;
     const was = phone.classList.contains('under');
     phone.classList.toggle('under', under);
+    title.inert = !under;
     if (under === was) return;
     if (!animate || reduced.matches) { title.sketchMotion?.cancel(); return; }
     sketch.motion(title, under ? 'open' : 'close');
   };
-  const matches = query => places.filter(([name]) => name.toLowerCase().includes(query.toLowerCase()));
-  const search = () => {
-    const query = input.value.trim();
-    go(!query ? 'search' : matches(query).length ? 'results' : 'no-result', 'typed');
-  };
-  const open_find = () => { input.value = ''; go('search', 'open'); };
+
+  const fits = (record, text) => (chosen_scope === 'all' || record.kind === chosen_scope) && (record.name + ' ' + record.note).toLowerCase().includes(text.trim().toLowerCase());
+  const state_for = text => !text.trim() ? 'search' : records.some(record => fits(record, text)) ? 'results' : 'no-result';
+  const visible_rows = section => [...section.querySelectorAll('.search_row')].filter(row => !row.closest('[hidden]'));
+  const input_of = section => section.querySelector('.search_input');
+  const shown_search = () => finding.includes(id_now()) ? current() : null;
+
+  function mark_row(section, marked) {
+    section.querySelectorAll('.search_row').forEach((row, at) => {
+      row.id = `${section.dataset.state}-row-${at}`;
+      row.setAttribute('aria-selected', String(row === marked));
+    });
+    const input = input_of(section);
+    if (marked) input.setAttribute('aria-activedescendant', marked.id); else input.removeAttribute('aria-activedescendant');
+  }
+  function draw_list(section, loading) {
+    const input = input_of(section);
+    const state = section.dataset.state, text = input.value.trim().toLowerCase();
+    section.querySelectorAll('[data-scope]').forEach(chip => chip.setAttribute('aria-pressed', String(chip.dataset.scope === chosen_scope)));
+    section.querySelector('[data-part="loading"]').hidden = !loading;
+    section.querySelector('[data-part="examples"]').hidden = loading || state !== 'search';
+    section.querySelector('[data-part="results"]').hidden = state !== 'results';
+    section.querySelector('[data-part="none"]').hidden = state !== 'no-result';
+    section.querySelector('[data-typed]').textContent = input.value.trim();
+    section.querySelector('[data-clear]').hidden = !text;
+    section.querySelectorAll('[data-kind]').forEach(group => {
+      const in_scope = chosen_scope === 'all' || group.dataset.kind === chosen_scope;
+      group.querySelectorAll('.search_row').forEach(row => { row.hidden = !in_scope || !row.dataset.words.includes(text); });
+      group.hidden = !group.querySelector('.search_row:not([hidden])');
+    });
+    mark_row(section, visible_rows(section)[0]);
+    const found = section.querySelectorAll('[data-kind] .search_row:not([hidden])').length;
+    if (state === 'results') live.textContent = `${found} ${found === 1 ? 'result' : 'results'}`;
+    if (state === 'no-result') live.textContent = 'No result';
+  }
+  function mark_kinds(row) {
+    if (row.closest('[data-state]') === current()) kinds_scroll = row.scrollLeft;
+    const at_end = row.scrollLeft + row.clientWidth >= row.scrollWidth - 2;
+    row.classList.toggle('has_more', !at_end);
+    row.nextElementSibling.toggleAttribute('data-end', at_end);
+  }
+  function enter_search(section) {
+    const state = section.dataset.state, input = input_of(section);
+    const from_page = !was_finding;
+    clearTimeout(loading_timer);
+    input.value = carried_text ?? { results: 'soup', 'no-result': 'pizza' }[state] ?? '';
+    input.focus();
+    input.setSelectionRange(input.value.length, input.value.length);
+    section.querySelector('.search_window').classList.toggle('search_enter', from_page && !reduced.matches);
+    const loading = state === 'search' && from_page && !reduced.matches;
+    draw_list(section, loading);
+    if (loading) loading_timer = setTimeout(() => draw_list(section, false), loading_ms);
+    section.querySelector('.search_scopes').scrollLeft = from_page ? 0 : kinds_scroll;
+    mark_kinds(section.querySelector('.search_scopes'));
+    const bar = section.querySelector('.search_bar');
+    bar.classList.remove('is_focus');
+    requestAnimationFrame(() => requestAnimationFrame(() => bar.classList.toggle('is_focus', bar.contains(document.activeElement))));
+    carried_text = null;
+  }
+  let was_finding = false;
+
+  setInterval(() => {
+    const section = shown_search();
+    if (!section || section.dataset.state !== 'search' || reduced.matches || input_of(section).value) return;
+    const items = [...section.querySelectorAll('.search_slot_item')];
+    const leaving = items.find(item => !item.matches('.is_below, .is_above')) || items[0];
+    const entering = items.find(item => item !== leaving);
+    words_at = (words_at + 1) % example_words.length;
+    entering.textContent = example_words[words_at];
+    entering.className = 'search_slot_item no_motion is_below';
+    entering.getBoundingClientRect();
+    entering.className = 'search_slot_item';
+    leaving.className = 'search_slot_item is_above';
+  }, words_ms);
+
+  const open_find = () => { carried_text = ''; go('search', 'open'); };
   const close_find = words => {
-    const done = () => { input.value = ''; if (words) live.textContent = words; go('large', 'closed'); };
-    if (reduced.matches) { done(); return; }
-    const state = current();
-    Promise.all([
-      sketch.motion(head, 'close'),
-      sketch.motion(state.querySelector('.finder-body'), 'close'),
-      sketch.motion(state.querySelector('.find-scrim'), 'close'),
-    ]).then(done);
+    if (words) live.textContent = words;
+    go('large', 'closed');
   };
 
   // The pull: a finger on a touch screen only. It starts at the top of the page, after 12 px down.
@@ -258,7 +416,6 @@ No value in this file belongs to a design system.
   };
   const pull_end = () => {
     if (!pull) return;
-    // A tap on a page that a state holds down is a release at that place.
     const y = pull.on ? pull.y : pull.base;
     const held = pull.on || pull.base;
     pull = null;
@@ -266,95 +423,114 @@ No value in this file belongs to a design system.
     if (y >= point) open_find();
     else go('large', 'return');
   };
-  // A finger starts the pull with its first move down, before the browser starts a scroll of its own.
   document.addEventListener('touchstart', event => pull_start(event.touches[0].clientY, event.target), { passive: true });
   document.addEventListener('touchmove', event => pull_move(event.touches[0].clientY, event), { passive: false });
   document.addEventListener('touchend', pull_end);
   document.addEventListener('touchcancel', pull_end);
-  document.addEventListener('scroll', event => { if (event.target.matches && event.target.matches('.page-scroll')) set_under(true); }, true);
-  // A focus ring shows only when the keyboard moves the focus, not for a touch, a mouse or a script focus.
+  document.addEventListener('scroll', event => {
+    if (event.target.matches?.('.page-scroll')) set_under(true);
+    if (event.target.matches?.('.search_scopes')) mark_kinds(event.target);
+  }, true);
   document.addEventListener('keydown', event => { if (event.key === 'Tab') document.body.classList.add('keyboard'); });
   document.addEventListener('pointerdown', () => document.body.classList.remove('keyboard'));
 
-  input.addEventListener('input', search);
-  clear.addEventListener('click', () => {
-    input.value = '';
-    go('search', 'typed');
-    input.focus({ preventScroll: true });
-  });
-  document.addEventListener('click', event => {
-    if (event.target.closest('[data-result]')) close_find(`${event.target.closest('[data-result]').querySelector('span').textContent} opens on its own page in the built app`);
-    else if (event.target.closest('[data-close]')) close_find();
+  document.addEventListener('input', event => {
+    if (!event.target.matches('.search_input')) return;
+    const section = current(), next = state_for(event.target.value);
+    if (next === section.dataset.state) { draw_list(section, false); return; }
+    carried_text = event.target.value;
+    go(next, 'typed');
   });
   document.addEventListener('keydown', event => {
-    if (!finding.includes(id_now())) return;
-    if (event.key === 'Escape') close_find();
-    if (event.key === 'Enter' && event.target === input) { const first = current().querySelector('[data-result]'); if (first) first.click(); }
+    if (!event.target.matches?.('.search_input')) return;
+    const section = current(), rows = visible_rows(section);
+    const at = rows.findIndex(row => row.getAttribute('aria-selected') === 'true');
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      mark_row(section, rows[(at + (event.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length]);
+      event.preventDefault();
+    } else if (event.key === 'Enter' && rows[at]) rows[at].click();
   });
+  document.addEventListener('focusin', event => event.target.closest('.search_bar')?.classList.add('is_focus'));
+  document.addEventListener('focusout', event => event.target.closest('.search_bar')?.classList.remove('is_focus'));
+  document.addEventListener('click', event => {
+    const section = current();
+    const chip = event.target.closest('[data-scope]');
+    const next_button = event.target.closest('[data-next_kinds]');
+    if (next_button) {
+      next_button.previousElementSibling.scrollBy({ left: 240, behavior: reduced.matches ? 'auto' : 'smooth' });
+      return;
+    }
+    if (chip) {
+      chosen_scope = chip.dataset.scope;
+      const input = input_of(section), next = state_for(input.value);
+      input.focus();
+      if (next === section.dataset.state) draw_list(section, false); else { carried_text = input.value; go(next, 'typed'); }
+      return;
+    }
+    if (event.target.closest('[data-clear]')) {
+      carried_text = '';
+      go('search', 'typed');
+      return;
+    }
+    const leaves = event.target.closest('[data-leaves]');
+    if (leaves) { close_find(); sketchToast(leaves.dataset.leaves, current().querySelector('.page-scroll')); return; }
+    const result = event.target.closest('[data-result]');
+    if (result) { close_find(`${result.dataset.name} opens on its own page in the built app`); return; }
+    const row = event.target.closest('.am_row');
+    if (row) { row.closest('dialog').close(); sketchToast(`${row.dataset.ran} (sample)`); return; }
+    if (event.target.closest('[data-go]')) { enter = { kind: 'sheet' }; location.hash = event.target.closest('[data-go]').dataset.go; }
+  });
+  // A window that the kit closes in place sends the sketch to the page.
+  const sync_address = () => {
+    const section = shown_search();
+    if (section && !section.querySelector('.search_window').open) go(section.dataset.back, 'closed');
+  };
+  document.addEventListener('close', event => {
+    if (event.target.matches('.search_window')) sync_address();
+    if (event.target.matches('.am_sheet') && id_now() === 'more-open') {
+      enter = { kind: 'closed-sheet' };
+      location.hash = 'large';
+    }
+  }, true);
+
   const sync = moved => {
     const state = current();
     const id = state.dataset.state;
     const scroller = state.querySelector('.page-scroll');
-    const typed = moved && enter && enter.kind === 'typed';
-    if (!moved || !enter) input.value = { results: 'soup', 'no-result': 'pizza' }[id] || '';
-    head.hidden = !finding.includes(id);
-    // The page behind the open search takes no touch, no focus and no screen reader.
-    document.querySelector('.title-bar').inert = finding.includes(id);
-    document.querySelectorAll('.page-scroll').forEach(el => { el.inert = finding.includes(id); });
-    head.classList.remove(...moves);
+    const kind = enter && enter.kind;
     document.querySelectorAll('.page').forEach(page => {
       page.classList.remove(...moves);
-      page.querySelectorAll('.finder-body, .find-scrim').forEach(el => el.classList.remove(...moves));
       ['--y', '--p', '--shown'].forEach(name => page.style.removeProperty(name));
     });
     const still = { 'pull-short': 50, 'pull-ready': 110 }[id];
     if (still) place(state, still);
-    if (!moved || !enter || finding.includes(id) || still) scroller.scrollTop = id === 'collapsed' ? 160 : 0;
-    const query = input.value.trim();
-    clear.hidden = !query;
-    const list = state.querySelector('[data-results]');
-    if (list) {
-      const found = matches(query);
-      list.innerHTML = found.map(([name, kind], index) => `<li><button class="sketch-menu-item${index ? '' : ' first-result'}" type="button" data-result><span>${name}</span><small>${kind}</small></button></li>`).join('')
-        + '<li><button class="sketch-menu-item" type="button" data-sketch-toast="The full search opens in the built app (sample)"><span>Search in the text of each recipe</span></button></li>';
-      live.textContent = `${found.length} ${found.length === 1 ? 'result' : 'results'}`;
-    }
-    state.querySelectorAll('[data-query]').forEach(el => { el.textContent = `"${query}"`; });
-    if (id === 'no-result') live.textContent = 'No result';
+    title.querySelector('.small-name').textContent = state.dataset.title || 'Recipes';
+    if (!moved || !enter || finding.includes(id) || still) scroller.scrollTop = { collapsed: 160, 'long-title-collapsed': 260 }[id] || 0;
     set_under();
     const move = moved && enter && !reduced.matches ? enter : {};
-    const kind = enter && enter.kind;
     enter = null;
-    const opening = finding.includes(id) && !was_finding;
-    let opened = null;
-    if (opening && !reduced.matches) {
-      opened = Promise.all([
-        sketch.motion(head, 'open'),
-        sketch.motion(state.querySelector('.finder-body'), 'open'),
-        sketch.motion(state.querySelector('.find-scrim'), 'open'),
-      ]);
-    } else if (finding.includes(id) && !opening) {
-      // The card that typed text changes shows at once: end any lingering motion.
-      state.querySelectorAll('.finder-body, .find-scrim').forEach(el => el.sketchMotion?.cancel());
-    }
-    if (head.hidden) head.sketchMotion?.cancel();
-    if (move.kind === 'open' || move.kind === 'return') {
-      sketch.motion(state.querySelector('.page-body'), 'layout');
-    }
-    // The field takes the focus after the card's open motion ends, when the field is fully visible.
-    // If the motion is cut, the field takes no focus.
     if (finding.includes(id)) {
-      if (!typed) {
-        if (opened) opened.then(() => { if (!head.hidden) input.focus({ preventScroll: true }); }).catch(() => {});
-        else input.focus({ preventScroll: true });
+      if (kind !== 'typed' || !was_finding) enter_search(state);
+      else { input_of(state).value = carried_text ?? input_of(state).value; enter_search(state); }
+    }
+    if (move.kind === 'open' || move.kind === 'return') sketch.motion(state.querySelector('.page-body'), 'layout');
+    if (moved && kind === 'closed') scroller.focus({ preventScroll: true });
+    if (moved && kind === 'closed-sheet') document.querySelector('.title-bar [aria-label="More"]').focus({ preventScroll: true });
+    if (moved && kind === 'sheet') {
+      const sheet = state.querySelector('.am_sheet');
+      sheet.querySelector('.am_row').focus({ preventScroll: true });
+      if (!reduced.matches) {
+        sheet.classList.add('am_from');
+        sheet.getBoundingClientRect();
+        sheet.classList.add('am_rise');
+        sheet.classList.remove('am_from');
       }
-    } else if (moved && kind === 'closed') {
-      state.querySelector('.page-scroll').focus({ preventScroll: true });
     }
     was_finding = finding.includes(id);
   };
   addEventListener('hashchange', () => sync(true));
-  addEventListener('resize', () => set_under(false));
+  addEventListener('resize', () => { set_under(false); document.querySelectorAll('.search_scopes').forEach(mark_kinds); });
+  initSketch();
   sync(false);
 })();
 </script>
