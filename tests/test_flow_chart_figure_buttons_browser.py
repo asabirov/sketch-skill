@@ -352,6 +352,21 @@ class FlowChartFigureButtonsBrowserTest(unittest.TestCase):
         expect(self.chart(section)).to_be_visible()
         self.assert_steady(page)
 
+    def test_empty_and_error_panels_center_their_message_and_button(self):
+        for state in ("figure-buttons-empty", "figure-buttons-error"):
+            for width, height in ((390, 844), (820, 1180), (1280, 800)):
+                with self.subTest(state=state, width=width):
+                    _, section = self.open(state, {"viewport": {"width": width, "height": height}})
+                    panel = section.locator(".fb_panel")
+                    panel_box = panel.bounding_box()
+                    group = panel.evaluate("""panel => {
+                        const parts = [...panel.children].map(el => el.getBoundingClientRect());
+                        return [Math.min(...parts.map(r => r.left)), Math.max(...parts.map(r => r.right)),
+                            Math.min(...parts.map(r => r.top)), Math.max(...parts.map(r => r.bottom))];
+                    }""")
+                    self.assertAlmostEqual((group[0] + group[1]) / 2, panel_box["x"] + panel_box["width"] / 2, delta=1.5)
+                    self.assertAlmostEqual((group[2] + group[3]) / 2, panel_box["y"] + panel_box["height"] / 2, delta=1.5)
+
     def test_loading_state_shows_the_chart_shape_with_no_enabled_control(self):
         for name, options in self.targets():
             with self.subTest(target=name):
