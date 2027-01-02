@@ -98,18 +98,17 @@
   const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], weeks = 12, total = 4390;
   const first_date = '14 Sep', last_date = '30 Nov';
   // Why: the fixed seed draws the same grid on each load, and the amounts add up to the total.
-  const amounts = (() => {
+  const build_amounts = sum_total => {
     const weight = [1, 1, 2, 2, 3, 3, 1];
     let seed = 7;
     const next = () => (seed = seed * 16807 % 2147483647) / 2147483647;
     const raw = days.map((_, d) => Array.from({length: weeks}, () => Math.max(0, weight[d] + (next() - .5) * 1.6)));
     const sum = raw.flat().reduce((a, b) => a + b, 0);
-    const out = raw.map(row => row.map(v => Math.round(v / sum * total)));
-    out[6][weeks - 1] += total - out.flat().reduce((a, b) => a + b, 0);
+    const out = raw.map(row => row.map(v => Math.round(v / sum * sum_total)));
+    out[6][weeks - 1] += sum_total - out.flat().reduce((a, b) => a + b, 0);
     return out;
-  })();
-  const most = Math.max(...amounts.flat());
-  const level = v => Math.min(3, Math.floor(v / most * 4));
+  };
+  const amounts = build_amounts(total);
   const load_ms = 1200;
 
   function fill(section) {
@@ -119,6 +118,9 @@
     if ('narrow' in ds) q('.fw_screen').classList.add('narrow');
     const head_total = q('[data-total]'), change = q('[data-change]'), box = q('[data-box]');
     const long_total = 'longTotal' in ds || 'long-total' in ds;
+    const grid_amounts = long_total ? build_amounts(1284390) : amounts;
+    const most = Math.max(...grid_amounts.flat());
+    const level = v => Math.min(3, Math.floor(v / most * 4));
     let tap = null, at = null, keys = false, timer = null;
 
     function header(mode) {
@@ -143,8 +145,8 @@
       box.innerHTML = `<div class="fw_grid" data-grid role="group" tabindex="0" aria-label="Daily spending by weekday over 12 weeks. The arrow keys move from day to day."></div><p class="fw_tip" hidden data-tip aria-hidden="true"></p>`;
       const grid = q('[data-grid]'), tip = q('[data-tip]');
       grid.style.setProperty('--weeks', weeks);
-      const name = (d, w) => `${days[d]}, week ${w + 1}: $${amounts[d][w]}`;
-      grid.innerHTML = days.map((day, d) => `<span class="fw_day" aria-hidden="true">${day}</span>${amounts[d].map((v, w) => `<i class="fw_cell l${level(v)}" role="img" data-d="${d}" data-w="${w}" aria-label="${name(d, w)}"></i>`).join('')}`).join('')
+      const name = (d, w) => `${days[d]}, week ${w + 1}: $${grid_amounts[d][w]}`;
+      grid.innerHTML = days.map((day, d) => `<span class="fw_day" aria-hidden="true">${day}</span>${grid_amounts[d].map((v, w) => `<i class="fw_cell l${level(v)}" role="img" data-d="${d}" data-w="${w}" aria-label="${name(d, w)}"></i>`).join('')}`).join('')
         + `<span></span>${Array.from({length: weeks}, (_, w) => `<span class="fw_date${w === 0 ? ' first' : w === weeks - 1 ? ' last' : ''}" aria-hidden="true">${w === 0 ? first_date : w === weeks - 1 ? last_date : ''}</span>`).join('')}`;
       tap = null; at = null; keys = false;
 

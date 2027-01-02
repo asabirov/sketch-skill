@@ -267,6 +267,11 @@ class DayGridScrollerFixedWeeksBrowserTest(unittest.TestCase):
         badge = section.get_by_role("img", name="12.4% more than the 12 weeks before")
         expect(badge).to_have_attribute("title", "12.4% more than the 12 weeks before")
         expect(badge).to_contain_text("12.4%")
+        labels = section.locator(".fw_cell").evaluate_all("cells => cells.map(cell => cell.getAttribute('aria-label'))")
+        day_sum = sum(int(re.search(r"\$([\d,]+)$", label).group(1).replace(",", "")) for label in labels)
+        shown_total = int(section.locator("[data-total]").inner_text().replace("$", "").replace(",", ""))
+        self.assertEqual(day_sum, 1284390)
+        self.assertEqual(day_sum, shown_total)
 
     def test_design_evidence_at_three_sizes(self):
         for width, height in SIZES:
