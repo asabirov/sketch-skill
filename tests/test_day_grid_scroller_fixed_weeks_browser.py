@@ -218,7 +218,7 @@ class DayGridScrollerFixedWeeksBrowserTest(unittest.TestCase):
         page, section = self.open("fixed-weeks", 390, 844)
         self.assertEqual(self.weeks(section), 12)
         page.set_viewport_size({"width": 1280, "height": 800})
-        page.wait_for_function("() => document.querySelectorAll('.fw_cell').length > 7 * 40 * 0 + 7 * 40")
+        page.wait_for_function("() => document.querySelectorAll('section[data-state=\"fixed-weeks\"] .fw_cell').length >= 7 * 40")
         self.assertGreaterEqual(self.weeks(section), 40)
         self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), 1280)
 
