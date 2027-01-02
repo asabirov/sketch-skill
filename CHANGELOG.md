@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.57.1 — 2027-01-02
+
+### Changed
+
+- **What's new card.** The quiet card now always shows the same picture, title and short text, for each release. The pictures of the news are in the window that the card opens. ([issue](https://github.com/asabirov/sketch-skill/issues/332))
+
 ## 0.57.0 — 2027-01-02
 
 ### Added
