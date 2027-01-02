@@ -1,3 +1,4 @@
+import base64
 import os
 import pathlib
 import re
@@ -31,6 +32,26 @@ EXPECTED_STATES = [
     "category-breakdown-narrow",
     "category-breakdown-focus",
 ]
+
+INK_CENTER = """async b64 => {
+    const img = new Image();
+    img.src = 'data:image/png;base64,' + b64;
+    await img.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = img.width; canvas.height = img.height;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0);
+    const data = ctx.getImageData(0, 0, img.width, img.height).data;
+    const rows = [];
+    for (let y = 0; y < img.height; y++) {
+        for (let x = 0; x < img.width; x++) {
+            const i = (y * img.width + x) * 4;
+            const lum = 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
+            if (lum < 170) { rows.push(y); break; }
+        }
+    }
+    return rows.length ? (rows[0] + rows[rows.length - 1]) / 2 : null;
+}"""
 
 
 def skip_or_fail(reason):
@@ -88,6 +109,63 @@ class UsageMeterCategoryBreakdownBrowserTest(unittest.TestCase):
             const s = getComputedStyle(el);
             return s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0;
         }).length""")
+
+    def ink_center(self, page, box):
+        png = page.screenshot(clip=box)
+        center = page.evaluate(INK_CENTER, base64.b64encode(png).decode())
+        self.assertIsNotNone(center)
+        return box["y"] + center
+
+    def disabled_select_contrast(self, section):
+        return section.evaluate(r"""section => {
+            const el = section.querySelector('[data-plan]');
+            const s = getComputedStyle(el);
+            const parse = value => {
+                let m = value.match(/^rgba?\(([^)]+)\)$/);
+                if (m) {
+                    const p = m[1].split(/[ ,\/]+/).filter(Boolean);
+                    return [...p.slice(0, 3).map(Number), p.length > 3 ? Number(p[3]) : 1];
+                }
+                m = value.match(/^color\(srgb\s+([^)]+)\)$/);
+                if (!m) throw new Error('color ' + value);
+                const p = m[1].split(/[ \/]+/).filter(Boolean);
+                return [...p.slice(0, 3).map(v => Number(v) * 255), p.length > 3 ? Number(p[3]) : 1];
+            };
+            const blend = (fg, bg) => {
+                const a = fg[3] + bg[3] * (1 - fg[3]);
+                if (!a) return [0, 0, 0, 0];
+                return [
+                    (fg[0] * fg[3] + bg[0] * bg[3] * (1 - fg[3])) / a,
+                    (fg[1] * fg[3] + bg[1] * bg[3] * (1 - fg[3])) / a,
+                    (fg[2] * fg[3] + bg[2] * bg[3] * (1 - fg[3])) / a,
+                    a,
+                ];
+            };
+            const lum = c => {
+                const f = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+                return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
+            };
+            const ratio = (a, b) => {
+                const l1 = lum(a), l2 = lum(b);
+                return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+            };
+            let parent = parse(getComputedStyle(document.body).backgroundColor);
+            for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+                const c = parse(getComputedStyle(a).backgroundColor);
+                if (c[3] > 0) parent = blend(c, parent);
+            }
+            const opacity = parseFloat(s.opacity);
+            const background = blend(parse(s.backgroundColor), parent);
+            const text = blend(parse(s.color), background);
+            const shownBg = blend([...background.slice(0, 3), opacity], parent);
+            const shownText = blend([...text.slice(0, 3), opacity], parent);
+            return {opacity, ratio: ratio(shownText, shownBg), color: s.color, background: s.backgroundColor};
+        }""")
+
+    def assert_disabled_plan_contrast(self, section):
+        found = self.disabled_select_contrast(section)
+        self.assertGreaterEqual(found["ratio"], 4.5, found)
+        self.assertEqual(found["opacity"], 1)
 
     def test_the_file_holds_all_eleven_states_of_the_issue(self):
         self.assertEqual(STATES, EXPECTED_STATES)
@@ -153,6 +231,18 @@ class UsageMeterCategoryBreakdownBrowserTest(unittest.TestCase):
                 self.assertNotEqual(select_style["background"], "rgba(0, 0, 0, 0)")
                 self.assertNotEqual(select_style["background"], select_style["page"])
                 self.assertEqual(self.visible_outline_count(section), 0)
+                label = section.locator(".um_plan > span")
+                select_box, label_box = plan.bounding_box(), label.bounding_box()
+                self.assertAlmostEqual(select_box["height"], 44, delta=1)
+                box_center = select_box["y"] + select_box["height"] / 2
+                value_box = {**select_box, "width": select_box["width"] - 30}
+                arrow_box = {**select_box, "x": select_box["x"] + select_box["width"] - 30, "width": 30}
+                for edge, center in (
+                    ("value", self.ink_center(page, value_box)),
+                    ("arrow", self.ink_center(page, arrow_box)),
+                    ("label", self.ink_center(page, label_box)),
+                ):
+                    self.assertAlmostEqual(center, box_center, delta=1.5, msg=edge)
 
     def test_a_category_press_shows_its_amount_and_a_second_press_returns(self):
         for width in SIZES:
@@ -368,7 +458,7 @@ class UsageMeterCategoryBreakdownBrowserTest(unittest.TestCase):
                 plan = section.get_by_role("combobox", name="Plan")
                 expect(plan).to_be_disabled()
                 expect(plan).to_have_value("15")
-                self.assertEqual(plan.evaluate("el => getComputedStyle(el).opacity"), "0.4")
+                self.assert_disabled_plan_contrast(section)
                 _, rest_section = self.open("category-breakdown", width)
                 self.assertEqual(self.plan_shape(section), self.plan_shape(rest_section))
                 expect(section.get_by_role("button", name="Reset")).to_have_count(0)
@@ -417,7 +507,7 @@ class UsageMeterCategoryBreakdownBrowserTest(unittest.TestCase):
                 plan = section.get_by_role("combobox", name="Plan")
                 expect(plan).to_be_disabled()
                 expect(plan).to_have_value("15")
-                self.assertEqual(plan.evaluate("el => getComputedStyle(el).opacity"), "0.4")
+                self.assert_disabled_plan_contrast(section)
                 _, rest_section = self.open("category-breakdown", width)
                 self.assertEqual(self.plan_shape(section), self.plan_shape(rest_section))
                 self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
