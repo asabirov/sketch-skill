@@ -164,6 +164,20 @@ class DayGridScrollerFixedWeeksBrowserTest(unittest.TestCase):
                 })
                 capture_hover_pressed(page, section.locator(".fw_cell").first, "day-grid-fixed-weeks", "cell", width, height)
 
+    def test_fixed_weeks_narrow_keeps_a_390_px_column_at_a_wide_viewport(self):
+        page, section = self.open("fixed-weeks-narrow", 1280, 800)
+        screen = section.locator(".fw_screen")
+        expect(screen).to_have_class(re.compile(r"\bnarrow\b"))
+        screen_box = screen.bounding_box()
+        head = section.locator(".fw_head").bounding_box()
+        grid = section.locator(".fw_grid").bounding_box()
+        foot = section.locator(".fw_foot").bounding_box()
+        self.assertAlmostEqual(screen_box["width"], 390, delta=1)
+        self.assertAlmostEqual(grid["x"], head["x"], delta=1)
+        self.assertGreaterEqual(grid["y"], head["y"] + head["height"] - 1)
+        self.assertGreaterEqual(foot["y"], grid["y"] + grid["height"] - 1)
+        self.assert_no_sideways(page, 1280)
+
     def test_pages_do_not_scroll_sideways_from_320_to_1280(self):
         for width, height in ((320, 800), (390, 844), (820, 1180), (1280, 800)):
             for state in ("fixed-weeks", "fixed-weeks-long-total"):
