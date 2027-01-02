@@ -342,6 +342,9 @@ class TimeChartSummaryLinesBrowserTest(unittest.TestCase):
             with self.subTest(width=width):
                 page, section = self.open("summary-lines-long-values", width)
                 expect(self.buttons(section).nth(0)).to_contain_text("12,480 ms")
+                axis_numbers = section.locator(".sl_plot svg text").evaluate_all(r"texts => texts.map(text => text.textContent).filter(text => /^[\d,]+$/.test(text))")
+                for label in ("0", "4,000", "8,000", "12,000"):
+                    self.assertIn(label, axis_numbers)
                 self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"))
         page, narrow = self.open("summary-lines-long-values", 390)
         self.assertTrue(narrow.locator(".sl_plot svg").get_attribute("height") in ("230",))

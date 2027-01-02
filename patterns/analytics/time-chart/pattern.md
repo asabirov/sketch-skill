@@ -148,7 +148,7 @@ Each duration is estimated.
 - `summary-lines` to `summary-lines-tooltip`. Trigger: the pointer on the chart or an arrow key. Moves: nothing. The line, the dots and the hint show at once, and they follow the pointer from minute to minute. estimated.
 - `summary-lines-tooltip` to `summary-lines`. Trigger: the pointer leaves the chart, the focus leaves the chart, a tap outside the chart, or Escape. The hint hides at once.
 - `summary-lines-loading`: the grey bars and the chart block pulse (opacity) over 1000 ms, ease-in-out. estimated.
-- `summary-lines-error` to `summary-lines-loading`. Trigger: Try again. Moves: the loading block pulses. The sketch holds the load for 1200 ms. Then the chart shows with the selection, and the focus goes to the first summary.
+- `summary-lines-error` to `summary-lines-loading`. Trigger: Try again. Moves: the loading block pulses. The sketch holds the load for 1200 ms. Then the chart shows with the selection, and the focus goes to the plot.
 - `summary-lines-empty` to `summary-lines-loading`. Trigger: Show last 30 minutes. Moves: the same load.
 - With reduced motion, the lines and the summaries change at once, and the loading bars do not pulse.
 
