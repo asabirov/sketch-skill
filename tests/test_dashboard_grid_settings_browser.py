@@ -24,12 +24,12 @@ BOXES = """popover => {
         groups: [...form.children].map(rect),
         buttons: rect(popover.querySelector('.sketch-row')),
         first_button: rect(popover.querySelector('[data-apply]')),
-        labels: [...popover.querySelectorAll('.cg_label')].map(el => {
+        labels: [...popover.querySelectorAll('.cg_label, .cg_check_label')].map(el => {
             const s = getComputedStyle(el);
             return [el.textContent.trim(), s.fontSize, s.fontWeight, s.color, s.lineHeight, s.textTransform, s.letterSpacing];
         }),
         selects: [...popover.querySelectorAll('select')].map(rect),
-        switch: popover.querySelector('input[role=switch]') && rect(popover.querySelector('input[role=switch]')),
+        option: popover.querySelector('input[data-compare]') && rect(popover.querySelector('input[data-compare]')),
     };
 }"""
 PAINT = """el => { const s = getComputedStyle(el); return {border: ['Top', 'Right', 'Bottom', 'Left'].map(side => parseFloat(s['border' + side + 'Width'])), outline: s.outlineStyle, background: s.backgroundColor}; }"""
@@ -77,11 +77,16 @@ class DashboardGridSettingsBrowserTest(unittest.TestCase):
                 page, dialog = self.open("card-settings", width, height, "Key number settings")
                 box = dialog.evaluate(BOXES)
                 self.assertEqual([label[0] for label in box["labels"]], list(LABELS))
-                self.assertEqual(len({tuple(label[1:]) for label in box["labels"]}), 1, box["labels"])
+                fields, option = box["labels"][:3], box["labels"][3]
+                self.assertEqual(len({tuple(label[1:]) for label in fields}), 1, fields)
+                self.assertEqual(option[1], fields[0][1])
+                self.assertEqual(option[2], "400")
+                self.assertEqual(fields[0][2], "600")
+                self.assertEqual(option[3:], fields[0][3:])
                 self.assertEqual(len(box["groups"]), 4)
                 left = box["groups"][0]["left"]
                 edges = [box["title"]["left"], box["buttons"]["left"], *[group["left"] for group in box["groups"]],
-                         *[select["left"] for select in box["selects"]], box["switch"]["left"]]
+                         *[select["left"] for select in box["selects"]], box["option"]["left"]]
                 for edge in edges:
                     self.assertAlmostEqual(edge, left, delta=1)
                 gaps = [round(b["top"] - a["bottom"], 1) for a, b in zip(box["groups"], box["groups"][1:] + [box["buttons"]])]
@@ -98,25 +103,31 @@ class DashboardGridSettingsBrowserTest(unittest.TestCase):
 
     def test_the_controls_have_no_outline_at_rest_and_a_pale_fill(self):
         page, dialog = self.open("card-settings", 1280, 800, "Key number settings")
+        page.evaluate("document.activeElement && document.activeElement.blur()")
         controls = [dialog.locator("select").nth(0), dialog.locator("select").nth(1), dialog.locator("select").nth(2)]
-        for control in controls + [dialog.get_by_role("switch")]:
+        for control in controls:
             paint = control.evaluate(PAINT)
             self.assertEqual(paint["border"], [0, 0, 0, 0])
+            self.assertEqual(paint["outline"], "none")
             self.assertNotEqual(paint["background"], "rgba(0, 0, 0, 0)")
+        checkbox = dialog.get_by_role("checkbox", name="Compare with previous period")
+        self.assertEqual(checkbox.evaluate(PAINT)["outline"], "none")
         expect(dialog.locator(".cg_span, .sketch-choice-card, .sketch-field, .quiet")).to_have_count(0)
         expect(dialog.locator("fieldset, legend")).to_have_count(0)
 
-    def test_the_switch_names_what_it_does_and_the_size_is_a_named_select(self):
+    def test_the_checkbox_names_what_it_does_and_the_size_is_a_named_select(self):
         page, dialog = self.open("card-settings", 390, 844, "Key number settings")
-        switch = dialog.get_by_role("switch", name="Compare with previous period")
-        expect(switch).to_be_checked()
-        expect(dialog.get_by_role("switch", name="Previous period", exact=True)).to_have_count(0)
+        option = dialog.get_by_role("checkbox", name="Compare with previous period")
+        expect(option).to_be_checked()
+        expect(dialog.get_by_role("switch")).to_have_count(0)
+        expect(dialog.get_by_role("checkbox", name="Previous period", exact=True)).to_have_count(0)
         size = dialog.get_by_role("combobox", name="Size")
         expect(size).to_have_value("2")
         expect(size.locator("option")).to_have_text(["Small", "Medium", "Large"])
         expect(dialog.get_by_role("radiogroup")).to_have_count(0)
-        expect(dialog.locator(".cg_size, .cg_sizes")).to_have_count(0)
-        self.assertGreaterEqual(switch.locator("xpath=..").bounding_box()["height"], 44)
+        expect(dialog.locator(".cg_size, .cg_sizes, .cg_switch")).to_have_count(0)
+        self.assertEqual(option.locator("xpath=..").evaluate("el => getComputedStyle(el.querySelector('.cg_check_label')).fontWeight"), "400")
+        self.assertGreaterEqual(option.locator("xpath=..").bounding_box()["height"], 44)
         for select in dialog.get_by_role("combobox").all():
             self.assertGreaterEqual(select.bounding_box()["height"], 44)
 

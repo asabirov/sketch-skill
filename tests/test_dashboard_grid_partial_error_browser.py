@@ -227,7 +227,7 @@ class DashboardGridPartialErrorBrowserTest(unittest.TestCase):
                             ("size", lambda s: popover(s).locator("[data-size]")),
                             ("period-select", lambda s: popover(s).locator("[data-weeks]")),
                             ("region-select", lambda s: popover(s).locator("[data-region]")),
-                            ("compare-switch", lambda s: popover(s).locator("[data-compare]")),
+                            ("compare-checkbox", lambda s: popover(s).locator("[data-compare]")),
                             ("settings-apply", lambda s: popover(s).get_by_role("button", name="Apply")),
                             ("settings-cancel", lambda s: popover(s).get_by_role("button", name="Cancel")),
                         ]
