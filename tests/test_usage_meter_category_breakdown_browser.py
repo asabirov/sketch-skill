@@ -171,6 +171,7 @@ class UsageMeterCategoryBreakdownBrowserTest(unittest.TestCase):
                 expect(section.locator("[data-num]")).to_have_text("12.4")
                 expect(section.locator("[data-unit]")).to_have_text("GB of 15 GB used")
                 self.assertEqual(section.locator(".um_seg").evaluate_all("parts => parts.map(part => parseFloat(getComputedStyle(part).opacity))"), [1, 1, 1])
+                page.mouse.move(0, 0)
                 self.assertEqual(photos.evaluate("el => getComputedStyle(el).backgroundColor"), "rgba(0, 0, 0, 0)")
 
                 section.get_by_role("button", name="Add files").click()
