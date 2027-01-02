@@ -51,7 +51,7 @@ Captured: 2026-12-31
 - `category-breakdown-error`: there is no badge. A pale block in the place of the number, the bar and the key says only "Storage could not load" above a soft Try again button. Add files is off and the limit switch is off. Opens on: a load that fails.
 - `category-breakdown-loading`: there is no badge. A pulsing block in the place of the number, the bar and the key gives the status "Loading storage". Add files is off and the limit switch is off. Opens on: the first load and a new period.
 - `category-breakdown-long-values`: 5 categories with long names and large amounts, such as "Documents and archives" with 612.4 GB, at a 50 GB limit. The names wrap, the key keeps its columns and the foot wraps without sideways scroll on every screen. Opens on: a plan with many categories and large amounts.
-- `category-breakdown-narrow`: the card in a column of 390 px. The key has 2 columns and 3 rows, and the Plan switch ends on the right edge of its row, or wraps below Add files when it does not fit. Opens on: a column of 500 px or less.
+- `category-breakdown-narrow`: the card in a column of 390 px. The key has 2 columns and 2 rows, with 4 cells, and the Plan switch ends on the right edge of its row, or wraps below Add files when it does not fit. Opens on: a column of 500 px or less.
 - `category-breakdown-focus`: the focus outline is on one control, the first category of the key, Documents. It is the first Tab stop. No other control shows an outline. The outline is an ink line around the cell. Opens on: the Tab key. The next Tab stops are the other categories, Add files and the 2 choices of the limit switch.
 
 #### Transitions
@@ -69,7 +69,7 @@ Captured: 2026-12-31
 - Above the limit: the bar never grows past its box. It scales to the used amount, and the limit line shows where the limit is. The pill and the key give the amount above the limit in words.
 - No colour: the categories differ in the tone of one ink, and the key names each tone. The lightest tone is darker than the ground of the bar, so the part is still visible. Use at most 3 categories in one bar. For more, group the smallest into one part named "Other".
 - A category with no amount: its cell stays in the key with 0.0 GB, and it takes no press.
-- A small part: a part below 2% of the bar keeps a width of 2%, so a person can see it. The sketch has no such part in the base state.
+- A small part: a part with an amount keeps a width of at least 3 px, so a person can see it. When the parts almost fill the bar, the other parts make room for that 3 px. The sketch has no such part in the base state.
 - Narrow column: the key goes to 2 columns. A long category name wraps in its cell.
 - Keyboard: each category is a button with a pressed state. The switch of the limit is one group of 2 choices. A screen reader gets the bar as one image, with the amounts in words.
 - Reduced motion: the bar and the number change at once.
