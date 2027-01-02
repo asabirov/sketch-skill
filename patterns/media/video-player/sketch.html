@@ -161,10 +161,10 @@
   [data-sketch] .vp_wrap[data-forced] { width: min(390px, 100%); }
   /* Why: in a window under 500 px high, the frame of 16:9 must stay whole in the window, so its width follows the height. A frame under 520 px wide gets the phone layout, so a mouse keeps 520 px. */
   @media (max-height: 500px) {
-    [data-sketch] .vp_wrap:not([data-mode="mini"], [data-forced], [data-narrow]) { width: min(100%, 720px, max(520px, calc((100dvh - 40px) * 16 / 9))); }
+    [data-sketch] .vp_wrap:not([data-mode="mini"], [data-forced], [data-narrow], [data-tall]) { width: min(100%, 720px, max(520px, calc((100dvh - 40px) * 16 / 9))); }
   }
   @media (max-height: 500px) and (pointer: coarse) {
-    [data-sketch] .vp_wrap:not([data-mode="mini"], [data-forced], [data-narrow]) { width: min(100%, 720px, calc((100dvh - 40px) * 16 / 9)); }
+    [data-sketch] .vp_wrap:not([data-mode="mini"], [data-forced], [data-narrow], [data-tall]) { width: min(100%, 720px, calc((100dvh - 40px) * 16 / 9)); }
   }
   [data-sketch] .vp[data-off] .vp_ui { display: none; }
   [data-sketch] .vp .loading_centre { min-height: 0; }
@@ -217,15 +217,36 @@
   [data-sketch] .vp_chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   [data-sketch] .vp_chip { display: grid; justify-items: center; align-content: center; gap: 0; min-height: 56px; line-height: 1.2; }
   [data-sketch] .vp_chip small { font-size: 14px; color: inherit; }
-  /* Why: a window under 500 px high has no room for a second row of speeds, and its phone frame keeps the whole frame in the window, so the info row starts below the window and the toast leaves the seek bar free. */
+  /* Why: a window under 500 px high has no room for a second row of speeds, and its phone frame keeps the whole frame in the window, so the info row starts below the window. */
   @media (max-height: 500px) {
     [data-sketch] .vp_chips { grid-template-columns: repeat(6, minmax(0, 1fr)); }
     [data-sketch] .vp_chip { min-height: 44px; }
     [data-sketch] .vp_wrap[data-phone]:not([data-mode="mini"]) .vp_info { padding-top: 28px; }
-    [data-sketch]:has(.vp_wrap[data-phone]:not([data-mode="mini"])) .sketch-toast { top: 16px; bottom: auto; }
   }
   [data-sketch] .vp_chip[aria-pressed="true"], [data-sketch] .vp_chip[aria-pressed="true"]:hover:not(:disabled) { background: var(--sketch-ink); color: var(--sketch-page); }
   [data-sketch] .vp_wrap[data-mode="mini"] .vp_info { display: none; }
+
+  /* The tall frame: a picture of 9:16. Its height follows the window and its width follows its height, so the picture is never cropped or stretched. */
+  [data-sketch] .vp_wrap[data-tall] { position: relative; width: min(100%, calc((100dvh - 56px) * 9 / 16)); }
+  [data-sketch] .vp_wrap[data-tall] .vp { aspect-ratio: 9 / 16; }
+  @media (max-height: 500px) {
+    [data-sketch] .vp_wrap[data-tall] { width: min(100%, calc((100dvh - 16px) * 9 / 16)); margin-top: 8px; }
+    [data-sketch]:has(.vp_wrap[data-tall]) [data-state] { padding-bottom: 0; }
+  }
+  [data-sketch] .vp_wrap[data-tall]:not([data-mode="mini"]) .vp_info { position: absolute; inset: auto 0 0; z-index: 2; align-items: flex-end; gap: 8px; padding: 48px 4px 4px 12px; background: linear-gradient(to top, color-mix(in srgb, var(--sketch-page) 85%, transparent) 55%, transparent); border-radius: 0 0 var(--sketch-wobble) var(--sketch-wobble); }
+  [data-sketch] .vp_wrap[data-tall]:not([data-mode="mini"]) .vp_info .vp_title { padding: 0; margin: 0 0 12px; font-size: 16px; }
+  [data-sketch] .vp_wrap[data-tall]:not([data-mode="mini"]) .vp_info .vp_site { margin-bottom: 0; }
+  [data-sketch] .vp_wrap[data-tall]:not([data-mode="mini"]) .vp_info:not(:has(.vp_title)) { padding-left: 4px; justify-content: flex-end; }
+  [data-sketch] .vp_wrap[data-tall]:not([data-mode="mini"]) .vp[data-awake] ~ .vp_info, [data-sketch] .vp_wrap[data-tall]:not([data-mode="mini"]) .vp:has(:focus-visible) ~ .vp_info { visibility: hidden; opacity: 0; }
+  [data-sketch] .vp_wrap[data-tall]:not([data-mode="mini"]) .vp_caption { bottom: 96px; }
+  [data-sketch] .vp_wrap[data-tall]:not([data-mode="mini"]) .vp_line { position: absolute; right: 0; bottom: 0; left: 0; display: flex; gap: 2px; padding: 0 2px 2px; pointer-events: none; }
+  [data-sketch] .vp_wrap[data-tall]:not([data-mode="mini"]) .vp_line .vp_part { height: 3px; }
+  [data-sketch] .vp_wrap[data-tall]:not([data-mode="mini"]) .vp[data-awake] .vp_line, [data-sketch] .vp_wrap[data-tall]:not([data-mode="mini"]) .vp:has(:focus-visible) .vp_line { display: none; }
+  [data-sketch] .vp_wrap[data-tall] .vp[data-off] ~ .vp_info { background: none; padding-top: 4px; }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .vp_wrap[data-tall] .vp_info { transition: opacity 300ms ease, visibility 0s; }
+    [data-sketch] .vp_wrap[data-tall] .vp[data-awake] ~ .vp_info { transition: opacity 300ms ease, visibility 0s 300ms; }
+  }
   [data-sketch] .vp_wrap[data-mode="mini"] .vp_dock .vp_note { justify-items: start; }
   @media (min-width: 560px) and (max-height: 560px) {
     [data-sketch] .vp_wrap[data-mode="mini"] .vp_dock .vp_note { align-self: start; justify-self: start; padding: 0; max-width: calc(100% - clamp(240px, 64vw, 320px) - 40px); }
@@ -273,6 +294,14 @@
 <section data-state="phone-loading"></section>
 <section data-state="phone-failed"></section>
 <section data-state="phone-empty"></section>
+<section data-state="vertical-paused"></section>
+<section data-state="vertical-controls"></section>
+<section data-state="vertical-playing"></section>
+<section data-state="vertical-captions"></section>
+<section data-state="vertical-settings"></section>
+<section data-state="vertical-speed"></section>
+<section data-state="vertical-long-text"></section>
+<section data-state="vertical-buffering"></section>
 </main>
 
 <script>
@@ -286,6 +315,8 @@
   };
   const icon = name => `<svg class="sketch-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${glyphs[name]}"></path></svg>`;
   const scene = '<svg class="vp_picture" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect class="vp_edge" x="0" y="0" width="160" height="90" stroke="none"></rect><circle class="vp_sun" cx="112" cy="37" r="6"></circle><path d="M0 44H160"></path><path d="M0 44Q16 36 34 40T62 44"></path><path d="M122 44Q132 40 146 42T160 42"></path><path d="M22 51q6-3 12 0t12 0t12 0M96 52q6-3 12 0t12 0t12 0"></path></svg>';
+
+  const scene_tall = '<svg class="vp_picture" viewBox="0 0 90 160" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect class="vp_edge" x="0" y="0" width="90" height="160" stroke="none"></rect><circle class="vp_sun" cx="62" cy="52" r="7"></circle><path d="M0 84H90"></path><path d="M0 84Q12 76 24 80T46 84"></path><path d="M66 84Q76 80 90 82"></path><path d="M10 96q5-3 10 0t10 0t10 0M52 98q5-3 10 0t10 0"></path><path d="M0 118Q20 108 40 116T90 112"></path></svg>';
 
   const video_seconds = 165, speeds = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2], normal_speed = 2;
   const chapter_list = [['Arrival', 1], ['The reef', 2], ['Old town', 2], ['Salt flats', 3], ['Cliffs at noon', 4], ['Sunset walk', 4]];
@@ -305,7 +336,10 @@
     hover: { tip: 'pointer' }, focus: { tip: 'focus' }, pressed: { tip: 'pointer' },
     'phone-controls': { seconds: 42, run: true, awake: true }, 'phone-settings': { seconds: 42, run: true, awake: true, sheet: 'settings' },
     'phone-speed': { seconds: 42, run: true, awake: true, sheet: 'speed' }, 'phone-captions': { seconds: 42, run: true, captions: true },
-    'phone-buffering': { seconds: 41, run: true, buffering: true }
+    'phone-buffering': { seconds: 41, run: true, buffering: true },
+    'vertical-playing': { seconds: 42, run: true }, 'vertical-controls': { seconds: 42, awake: true },
+    'vertical-captions': { seconds: 42, run: true, captions: true }, 'vertical-settings': { seconds: 42, awake: true, sheet: 'settings' },
+    'vertical-speed': { seconds: 42, awake: true, sheet: 'speed' }, 'vertical-buffering': { seconds: 41, run: true, buffering: true }
   };
   const phone_speeds = [0, 2, 3, 4, 5, 6];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -331,7 +365,7 @@
   }
 
   function draw_player(section) {
-    const state = section.dataset.state, base = state.replace(/^phone-/, ''), forced = base !== state, prefix = forced ? 'phone-' : '';
+    const state = section.dataset.state, tall = state.startsWith('vertical-'), base = state.replace(/^(phone|vertical)-/, ''), forced = base !== state && !tall, prefix = forced ? 'phone-' : tall ? 'vertical-' : '';
     const kind = base === 'failed' ? 'error' : base, off = no_video.includes(kind), dead = off ? ' disabled' : '';
     const o = { seconds: 0, volume: 60, ...presets[state] };
     const title = kind === 'long-text' ? 'Turks and Caicos from above: a slow flight along the coast at sunrise' : 'Turks and Caicos';
@@ -341,8 +375,8 @@
     const menu = speeds.map((speed, at) => `<button type="button" class="sketch-menu-item" role="option" data-speed-value="${at}" aria-selected="${at === normal_speed}">${speed}×</button>`).join('');
     const parts = chapters.map(chapter => `<span class="vp_part" style="flex:${chapter.weight}"><i></i></span>`).join('');
     const top = `<div class="vp_top">${off ? '' : `<h2 class="vp_title">${title}</h2>`}${site_link(state)}</div>`;
-    section.innerHTML = `<div class="vp_wrap"${kind === 'narrow' ? ' data-narrow' : ''}${forced ? ' data-forced' : ''} data-mode="${o.mode || 'page'}"><div class="vp sketch-panel sketch-frame" role="group" aria-label="Video player" tabindex="-1" data-seconds="${o.seconds}" data-volume="${o.volume}" data-last="${o.volume}" data-speed="${normal_speed}"${off ? ' data-off' : ''}${running ? ' data-run' : ''}${o.buffering ? ' data-buffering' : ''}${o.ended ? ' data-ended' : ''}${o.captions ? ' data-captions' : ''}>
-      ${off ? '' : scene}
+    section.innerHTML = `<div class="vp_wrap"${kind === 'narrow' ? ' data-narrow' : ''}${forced ? ' data-forced' : ''}${tall ? ' data-tall' : ''} data-mode="${o.mode || 'page'}"><div class="vp sketch-panel sketch-frame" role="group" aria-label="Video player" tabindex="-1" data-seconds="${o.seconds}" data-volume="${o.volume}" data-last="${o.volume}" data-speed="${normal_speed}"${off ? ' data-off' : ''}${running ? ' data-run' : ''}${o.buffering ? ' data-buffering' : ''}${o.ended ? ' data-ended' : ''}${o.captions ? ' data-captions' : ''}>
+      ${off ? '' : tall ? scene_tall : scene}
       ${top}
       <div class="vp_mid"${off ? '' : ' data-picture'}>${o.buffering ? waiting : middle(kind, prefix)}</div>
       <p class="vp_caption" data-caption${o.captions ? '' : ' hidden'}>Welcome to the island.</p>
@@ -529,7 +563,7 @@
   }
 
   function place_tip(player, tip, owner, seek) {
-    const wrap = player.closest('.vp_wrap'), frame = owner.closest('.vp, .vp_dock, .vp_info').getBoundingClientRect(), own = owner.getBoundingClientRect();
+    const wrap = player.closest('.vp_wrap'), frame = (wrap.hasAttribute('data-tall') ? player : owner.closest('.vp, .vp_dock, .vp_info')).getBoundingClientRect(), own = owner.getBoundingClientRect();
     let anchor = own;
     if (seek) {
       const thumb = owner.querySelector('.vp_thumb').getBoundingClientRect(), row = player.querySelector('.vp_row').getBoundingClientRect();
@@ -650,7 +684,10 @@
 
   /* A frame under 520 px wide, and the frame of a phone in landscape, get the phone layout. A small window with a mouse keeps the wide layout. */
   const landscape_phone = matchMedia('(pointer: coarse) and (max-height: 500px)');
-  const narrow_frame = wrap => wrap.clientWidth > 0 && (wrap.clientWidth < 520 || landscape_phone.matches);
+  const narrow_frame = wrap => wrap.clientWidth > 0 && (wrap.hasAttribute('data-tall') || wrap.clientWidth < 520 || landscape_phone.matches);
+  /* Why: a tall frame on a device with a mouse follows the short-video pages. The pointer shows the controls, and a click plays and pauses. A touch follows the phone layout. */
+  const fine_pointer = matchMedia('(hover: hover) and (pointer: fine)');
+  const touch_layer = player => phone_layout(player) && !(player.closest('.vp_wrap').hasAttribute('data-tall') && fine_pointer.matches);
   const phone_layout = player => { const wrap = player.closest('.vp_wrap'); return narrow_frame(wrap) && wrap.dataset.mode !== 'mini'; };
 
   function wake(player) {
@@ -769,6 +806,49 @@
     player.removeAttribute('data-awake');
   }
 
+  /* Why: the kit puts the toast at the lower centre of the window. In a small window or beside a tall frame that covers a control, so the script moves the toast to the first place that covers none. */
+  const seen = node => {
+    let opacity = 1;
+    for (let up = node; up; up = up.parentElement) opacity *= Number(getComputedStyle(up).opacity);
+    return node.getClientRects().length > 0 && getComputedStyle(node).visibility !== 'hidden' && opacity > 0.05;
+  };
+  const overlap_area = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+
+  function place_toast(toast) {
+    for (const name of ['left', 'top', 'bottom', 'transform', 'max-width']) toast.style.removeProperty(name);
+    const wrap = document.querySelector('.vp_wrap');
+    if (toast.hidden || !wrap || wrap.dataset.mode === 'mini') return;
+    const blockers = [...wrap.querySelectorAll('button, a[href], [role="slider"]')].filter(node => !node.closest('.vp_layer') && (seen(node) || node.matches('.vp_seek'))).map(node => node.getBoundingClientRect());
+    const frame = wrap.querySelector('.vp').getBoundingClientRect(), edge = 8, gap = 8;
+    const fit = (left, top, room) => {
+      toast.style.maxWidth = `${Math.max(120, Math.min(room, innerWidth - 2 * edge))}px`;
+      const box = toast.getBoundingClientRect(), width = box.width, height = box.height;
+      const at = { left: clamp(left(width), edge, innerWidth - edge - width), top: clamp(top(height), edge, innerHeight - edge - height) };
+      const rect = { left: at.left, top: at.top, right: at.left + width, bottom: at.top + height };
+      return { ...at, cost: blockers.reduce((sum, other) => sum + overlap_area(rect, other), 0) };
+    };
+    const wide = innerWidth - 2 * edge, left_room = frame.left - 2 * edge, right_room = innerWidth - frame.right - 2 * edge;
+    const middle = width => (innerWidth - width) / 2;
+    const choices = [
+      fit(middle, () => frame.bottom + gap, wide),
+      fit(middle, height => innerHeight - 24 - height, wide),
+      fit(width => frame.left - edge - width, () => frame.top + edge, left_room),
+      fit(() => frame.right + edge, () => frame.top + edge, right_room),
+      fit(() => frame.left + edge, () => frame.top + edge, frame.width - 2 * edge),
+      fit(() => frame.left + edge, height => frame.bottom - edge - height - 96, frame.width - 2 * edge),
+      fit(middle, () => edge, wide)
+    ];
+    const best = choices.find(choice => choice.cost === 0) || choices.reduce((a, b) => (b.cost < a.cost ? b : a));
+    toast.style.left = `${best.left}px`;
+    toast.style.top = `${best.top}px`;
+    toast.style.bottom = 'auto';
+    toast.style.transform = 'none';
+  }
+  new MutationObserver(records => {
+    const toast = document.querySelector('.sketch-toast');
+    if (toast && records.some(record => toast.contains(record.target))) place_toast(toast);
+  }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+
   let retrying = false;
   const sections = [...document.querySelectorAll('[data-state]')];
   const panels = new MutationObserver(() => {
@@ -880,7 +960,7 @@
       return;
     }
     const small = wrap.dataset.mode === 'mini' && event.target.closest('.vp');
-    if (phone_layout(player) && event.target.closest('.vp_mid[data-picture]')) {
+    if (touch_layer(player) && event.target.closest('.vp_mid[data-picture]')) {
       if (!player.touch_hidden) sleep(player);
     } else if ((event.target.closest('.vp_mid[data-picture]') || small) && !event.target.closest('button, a') && !(player.touch_hidden)) toggle_play(player);
     player.touch_hidden = false;
@@ -889,7 +969,7 @@
     const player = event.target.closest('.vp_mid[data-picture], .vp_wrap[data-mode="mini"] .vp') && event.target.closest('.vp');
     if (!player || event.target.closest('button, a')) return;
     if (player.closest('.vp_wrap').dataset.mode === 'mini') { set_mode(player, 'page'); frame_focus(player); }
-    else if (phone_layout(player)) {
+    else if (touch_layer(player)) {
       const box = player.getBoundingClientRect();
       set_seconds(player, Number(player.dataset.seconds) + (event.clientX < box.left + box.width / 2 ? -10 : 10));
       wake(player);
@@ -899,7 +979,7 @@
   document.addEventListener('pointerdown', event => {
     const player = event.target.closest('.vp');
     if (player) {
-      player.touch_hidden = !event.target.closest('.vp_mid button, .vp_mid a') && (event.pointerType === 'touch' || phone_layout(player)) && controls_hidden(player);
+      player.touch_hidden = !event.target.closest('.vp_mid button, .vp_mid a') && (event.pointerType === 'touch' || touch_layer(player)) && controls_hidden(player);
       wake(player);
     }
     const bar = event.target.closest('.vp_seek[tabindex]'), vol = event.target.closest('.vp_vol[tabindex]');
@@ -912,7 +992,7 @@
   });
   document.addEventListener('pointermove', event => {
     const player = event.target.closest('.vp');
-    if (player) { if (event.pointerType !== 'touch' && !phone_layout(player)) wake(player); }
+    if (player) { if (event.pointerType !== 'touch' && !touch_layer(player)) wake(player); }
     if (drag && drag.id === event.pointerId) {
       if (drag.bar) set_seconds(drag.player, seconds_at(drag.bar, event.clientX));
       else { const box = drag.vol.querySelector('.vp_vol_bar').getBoundingClientRect(); set_volume(drag.player, (event.clientX - box.left) / box.width * 100); }
@@ -951,7 +1031,7 @@
       tips.pointer = null;
       update_tip(target.closest('.vp_wrap').querySelector('.vp'));
     }
-    if (player && event.pointerType !== 'touch' && !phone_layout(player) && !player.contains(event.relatedTarget)) sleep(player);
+    if (player && event.pointerType !== 'touch' && !touch_layer(player) && (!phone_layout(player) || player.hasAttribute('data-run')) && !player.contains(event.relatedTarget)) sleep(player);
   });
 
   document.addEventListener('input', event => {
