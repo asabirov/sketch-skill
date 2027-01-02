@@ -152,8 +152,8 @@ class DayGridScrollerFixedWeeksBrowserTest(unittest.TestCase):
                 else:
                     self.assertGreater(grid["x"], head["x"] + head["width"])
                     self.assertAlmostEqual(cell["height"], 40, delta=1)
-                    self.assertGreater(foot["y"], head["y"])
-                    self.assertAlmostEqual(key["x"], head["x"], delta=2)
+                    self.assertGreaterEqual(foot["y"], grid["y"] + grid["height"] - 1)
+                    self.assertAlmostEqual(key["x"], grid["x"], delta=2)
                 capture_hover_pressed(page, section.locator(".fw_cell").first, "day-grid-fixed-weeks", "cell", width, height)
 
     def test_pages_do_not_scroll_sideways_from_320_to_1280(self):
