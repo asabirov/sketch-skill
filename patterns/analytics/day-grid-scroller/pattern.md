@@ -19,7 +19,7 @@ The grid opens scrolled to the newest end, at the right. Its own scrollbar under
 
 ## Transitions
 
-The code has no transition, so the sketch has none, and `transitions.json` is empty.
+The base sketch has no transition, so `sketch.html` has none. The only entry in `transitions.json` is the pulse of the loading panel in `fixed-weeks-loading`.
 
 - Each scroll is at once: a drag, a press on the track, a wheel and a key.
 - The thumb changes its fill at once on hover and during a drag.
@@ -84,7 +84,7 @@ Captured: 2026-12-31
 
 #### Transitions
 
-The sketch has no transition.
+The sketch has no transition other than the loading pulse.
 
 - `fixed-weeks` with a hint. Trigger: the pointer on a day, a tap on a day, or an arrow key on the focused grid. Moves: nothing. A dark hint with the weekday, the week and the amount shows at once, such as "Fri, week 12: $79". estimated.
 - The hint hides at once when the pointer leaves the grid, when the focus leaves the grid, on Escape, or on a tap outside the grid. A tap on another day moves the hint to that day and keeps it. estimated.
