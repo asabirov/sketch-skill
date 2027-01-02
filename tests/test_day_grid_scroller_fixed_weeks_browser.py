@@ -11,7 +11,7 @@ except ImportError:
     sync_playwright = None
 
 from browser_fonts import GEIST_FONT_FACE, wait_for_geist
-from design_evidence import SIZES, assert_design, capture_hover_pressed, record_measurement
+from design_evidence import SIZES, assert_design, capture_hover_pressed, capture_state_picture, record_measurement
 
 ROOT = pathlib.Path(__file__).parents[1]
 SKETCH = (ROOT / "patterns" / "analytics" / "day-grid-scroller" / "sketch-fixed-weeks.html").as_uri()
@@ -369,7 +369,19 @@ class DayGridScrollerFixedWeeksBrowserTest(unittest.TestCase):
                         graphics=[{"name": "day cell", "selector": ".fw_cell[role=img]", "prop": "background"}],
                     )
                     if os.environ.get("EVIDENCE_DIR") and state == "fixed-weeks":
+                        full_ink = section.locator(".fw_cell.l3").nth(section.locator(".fw_cell.l3").count() // 2)
+                        full_ink.scroll_into_view_if_needed()
+                        full_ink.hover()
+                        expect(full_ink).to_have_class(re.compile(r"\bon\b"))
+                        capture_state_picture(page, "day-grid-fixed-weeks", "pointer-full-ink", width, height)
+                        page.mouse.move(0, 0)
                         capture_hover_pressed(page, section.locator(".fw_cell").nth(40), "day-grid-fixed-weeks", "cell", width, height)
+                        if width == 390:
+                            tap_page, tap_section = self.open("fixed-weeks", width, height, has_touch=True, is_mobile=True)
+                            tap_day = tap_section.locator(".fw_cell.l3").nth(tap_section.locator(".fw_cell.l3").count() // 2)
+                            tap_day.tap()
+                            expect(tap_section.locator(".fw_cell.on")).to_have_count(1)
+                            capture_state_picture(tap_page, "day-grid-fixed-weeks", "tap-full-ink", width, height)
                     if os.environ.get("EVIDENCE_DIR") and state == "fixed-weeks-empty":
                         capture_hover_pressed(page, section.get_by_role("button", name="Add transaction"), "day-grid-fixed-weeks", "add-transaction", width, height)
                     if os.environ.get("EVIDENCE_DIR") and state == "fixed-weeks-error":

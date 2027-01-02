@@ -271,6 +271,16 @@ def assert_design(test, page, sketch, state, width, height, *, targets=True,
     return result
 
 
+def capture_state_picture(page, sketch, name, width, height):
+    """Save one state picture when EVIDENCE_DIR is set."""
+    folder = os.environ.get("EVIDENCE_DIR")
+    if not folder:
+        return
+    root = pathlib.Path(folder)
+    root.mkdir(parents=True, exist_ok=True)
+    page.screenshot(path=str(root / f"{sketch}-{name}-{width}x{height}.png"))
+
+
 def capture_hover_pressed(page, locator, sketch, name, width, height):
     """Save hover and pressed pictures when EVIDENCE_DIR is set."""
     folder = os.environ.get("EVIDENCE_DIR")
