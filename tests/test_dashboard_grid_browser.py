@@ -424,6 +424,17 @@ class DashboardGridBrowserTest(unittest.TestCase):
         page.locator('section[data-state="auto-edit"]').get_by_role("button", name="Add Card").first.click()
         expect(page.get_by_role("dialog", name="Add cards")).to_be_visible()
 
+    def test_library_previews_have_no_info_button_and_no_more_details_link(self):
+        for width in SIZES:
+            with self.subTest(width=width):
+                page = self.open("add-dialog", width)
+                dialog = page.get_by_role("dialog", name="Add cards")
+                expect(dialog.locator(".preview_card").first).to_be_visible()
+                expect(dialog.get_by_role("button", name=re.compile("^About "))).to_have_count(0)
+                expect(dialog.get_by_role("link", name=re.compile("^More details"))).to_have_count(0)
+                expect(dialog.locator(".preview_card .sketch-tooltip")).to_have_count(0)
+                expect(dialog.locator(".preview_card .cg_foot .sketch-link")).to_have_count(0)
+
     def test_with_reduced_motion_a_dragged_card_gets_the_shadow_and_keeps_its_size(self):
         for device in ("phone, touch", "desktop, mouse"):
             with self.subTest(device=device):

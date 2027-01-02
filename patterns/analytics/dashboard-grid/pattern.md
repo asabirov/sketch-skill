@@ -27,7 +27,7 @@ Related: the template `data/list-card-grid` shows records that people find by pi
 - `card-resized`: The first card spans the full row. Opens on: Large and Apply in card settings. Drawn.
 - `card-filtered`: The first card shows the values of 4 weeks for the North region. A soft badge names each filter that is not the default. Opens on: a filter and Apply in card settings. Drawn.
 - `card-removed`: The Progress card is gone, and the next cards took its place. No toast shows. Opens on: the remove button of a card. Drawn.
-- `add-dialog`: Add cards shows grouped previews and round selection buttons. Apply is the first button, at the left, and Cancel follows it. Each preview shows the body of its card kind, the updated time and a More details link. The first 2 groups show at once. Opens on: + Card. Drawn.
+- `add-dialog`: Add cards shows grouped previews and round selection buttons. Apply is the first button, at the left, and Cancel follows it. Each preview shows the title, the body of its card kind and the updated time. It has no info button and no More details link. The first 2 groups show at once. Opens on: + Card. Drawn.
 - `add-loading`: The library is near the end of its loaded cards. Skeleton bars in 3 card frames hold the place of the next group. This state holds the load. Opens on: a scroll near the end of the library. Drawn.
 - `card-added`: The added card has a filled circle with a check in the library. Further selection changes wait for Apply. Drawn.
 - `auto-done`: Done ends edit mode and keeps the added card. No question appears on leave. Drawn.
@@ -39,8 +39,8 @@ Related: the template `data/list-card-grid` shows records that people find by pi
 - A line card shows the total, the change in percent and the total of the previous period. Its chart has a line for the current period and a thin line for the previous period. A key names the two lines.
 - A list card shows three rows, each with a name and a value.
 - A breakdown card shows a bar for the share of the first part, and one row for each part.
-- A card with no data shows a dashed box with "No data". Its title is not a link, and it has no More details link.
-- An info button follows each card title. It shows one line about the card on hover, on focus and on a press; a press outside the button or Escape closes it. Its mark is 20 px, and its invisible target is 44 by 44 px.
+- A card with no data shows a dashed box with "No data". Its title is not a link.
+- An info button follows each dashboard card title. It shows one line about the card on hover, on focus and on a press; a press outside the button or Escape closes it. Its mark is 20 px, and its invisible target is 44 by 44 px. Library previews have no info button.
 - The updated time is the last line of each card.
 - A card whose data did not load keeps its place and its size. Its body says only "Could not load" with a soft Try again button at its left edge, and its title is plain text with no updated time. Try again loads only that card. A screen reader announces the failure, and then the loaded card.
 - On the dashboard, the title of a card is a link to its detail page. In edit mode, the title is plain text, and the settings button and the remove button are at the right end of the title line.
@@ -82,11 +82,10 @@ Related: the template `data/list-card-grid` shows records that people find by pi
 ## Card library
 
 - + Card opens Add cards. The library uses 3 preview columns on a laptop, 2 on a tablet and 1 on a phone.
-- Each preview has the same title, info button and body as its dashboard card.
+- Each preview has the same title and body as its dashboard card, with no info button.
 - A round button shows a pale circle with a plus for an unselected card. It shows a filled circle with a check for a selected card. The circle has no outline.
 - The round button is the kit `soft` icon button. Its circle is 32 px wide, and its target is 44 by 44 px. The part of the target outside the circle is invisible.
-- The last line of a preview shows the updated time and a More details link.
-- More details opens `detail` and closes the library. It discards pending selections, as Cancel does.
+- The last line of a preview shows the updated time.
 - The library has no search box.
 - The library loads its cards in groups. The first 2 groups show at once.
 - When the person scrolls to 160 px or less before the end, the next group loads. The same occurs when the keyboard focus moves there.

@@ -6,7 +6,7 @@
   In edit mode, the title line of each card ends with 2 icon buttons: settings and remove. A drag, or Alt and an arrow key on the focused card, changes the order. During a drag, the card lifts with a deeper shadow and a scale of 1.02, and a dashed box marks the place where the card lands. With touch or a pen, the title line is the handle, and the card body scrolls the page. The settings button opens a popover next to it, with no dimmed page. The popover shows Size as a select with a pale fill, and it holds the filters of a line card. The remove button removes its card at once, with no Undo and no toast. A move, a settings change and a library change show a toast, so no status line takes room above the cards.
   Add cards shows its first 2 groups at once. Each later group loads when the person scrolls near the end, with kit skeleton bars in the place of its cards.
   One card can fail while the other cards stay. The card says "Could not load" in its own body, with Try again. Its title is plain text, and it has no updated time. The error block of the page also says "Could not load", with Try again.
-  The About mark of each card has a 44 by 44 px target. A press keeps its tooltip open, and a press outside closes it.
+  The About mark of each dashboard card has a 44 by 44 px target. A press keeps its tooltip open, and a press outside closes it. Library previews have no About mark and no More details link.
   The preview grid of Add cards has 3 columns at laptop, 2 at tablet and 1 at phone.
   Transition values, from transitions.json: cards move into place with the kit layout motion, 300 ms. The settings popover opens with the kit open motion, 120 ms. A dragged card lifts and drops with the time and the curve of the kit push motion, 120 ms. The loading pulse takes 1000 ms, ease. The sketch holds each library load for 1000 ms, and the load of one card after Try again for 1200 ms.
   No value in this file is a design-system token.
@@ -44,8 +44,6 @@
 [data-sketch] .cg_big {font-size:26px;line-height:1.2;font-weight:600;font-variant-numeric:tabular-nums}
 [data-sketch] :is(.cg_small,.cg_foot) {font-size:12px}
 [data-sketch] .cg_foot {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;min-height:20px}
-[data-sketch] .cg_foot .sketch-link {font-size:12px}
-[data-sketch] .preview_card .cg_foot {min-height:44px}
 [data-sketch] .cg_nodata {display:grid;place-items:center;min-height:96px;height:100%;border:1px dashed var(--sketch-ink);border-radius:var(--sketch-wobble)}
 [data-sketch] .cg_bar {display:flex;gap:8px}
 [data-sketch] .cg_title :is(h2,h3) {min-width:0}
@@ -265,7 +263,8 @@
 
     function title_html(key, tag, place, link=false, tools='') {
       const {title,about}=all_cards[key], id=`about_${ds.state}_${place}_${key}`;
-      return `<div class="cg_title"><${tag}>${link?`<a class="sketch-link inherit" href="#detail">${title}</a>`:title}</${tag}><span class="sketch-tooltip-anchor"><button type="button" class="sketch-info-button" aria-label="About ${title}" aria-describedby="${id}" aria-expanded="false"><i data-icon="info"></i></button><span class="sketch-tooltip below" id="${id}" role="tooltip">${about}</span></span>${tools}</div>`;
+      const info=place==='library'?'':`<span class="sketch-tooltip-anchor"><button type="button" class="sketch-info-button" aria-label="About ${title}" aria-describedby="${id}" aria-expanded="false"><i data-icon="info"></i></button><span class="sketch-tooltip below" id="${id}" role="tooltip">${about}</span></span>`;
+      return `<div class="cg_title"><${tag}>${link?`<a class="sketch-link inherit" href="#detail">${title}</a>`:title}</${tag}>${info}${tools}</div>`;
     }
     function rows_html(rows) {
       return `<dl class="sketch-facts">${rows.map(([name,value])=>`<dt>${name}</dt><dd>${value}</dd>`).join('')}</dl>`;
@@ -308,7 +307,7 @@
       const wait_html=(keys,at)=>`<section class="sketch-stack cg_pulse" data-wait="${at}" aria-hidden="true" hidden><h3><span class="sketch-skeleton"></span></h3><div class="preview_grid">${keys.map(()=>'<div class="sketch-panel sketch-frame preview_card preview_wait"><span class="sketch-skeleton"></span><span class="sketch-skeleton wide"></span><span class="sketch-skeleton wide"></span><span class="sketch-skeleton"></span></div>').join('')}</div></section>`;
       results.innerHTML=library.map(([name,keys],at)=>`${at<first_groups?'':wait_html(keys,at)}<section class="sketch-stack" data-group="${at}" ${at<first_groups?'':'hidden'}><h3>${name}</h3><div class="preview_grid">${keys.map(k=>{
         const added=pending.some(([key])=>key===k);
-        return `<article class="sketch-panel sketch-frame preview_card">${title_html(k,'h3','library')}<button type="button" class="sketch-icon-button soft library_toggle" data-pick="${k}" aria-label="${added?'Remove':'Add'} ${all_cards[k].title}" aria-pressed="${added}"><span data-on><i data-icon="check"></i></span><span data-off><i data-icon="plus"></i></span></button><div class="cg_body">${body_html(k)}</div><div class="cg_foot">${updated_html(k)}${all_cards[k].kind==='none'?'':`<a class="sketch-link" href="#detail" aria-label="More details of ${all_cards[k].title}">More details</a>`}</div></article>`;
+        return `<article class="sketch-panel sketch-frame preview_card">${title_html(k,'h3','library')}<button type="button" class="sketch-icon-button soft library_toggle" data-pick="${k}" aria-label="${added?'Remove':'Add'} ${all_cards[k].title}" aria-pressed="${added}"><span data-on><i data-icon="check"></i></span><span data-off><i data-icon="plus"></i></span></button><div class="cg_body">${body_html(k)}</div><div class="cg_foot">${updated_html(k)}</div></article>`;
       }).join('')}</div></section>`).join('')+'<div data-end></div>';
       let loaded=first_groups, busy=false;
       const end=results.querySelector('[data-end]');

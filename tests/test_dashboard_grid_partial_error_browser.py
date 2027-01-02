@@ -237,7 +237,6 @@ class DashboardGridPartialErrorBrowserTest(unittest.TestCase):
                             ("library-close", lambda s: dialog(s).get_by_role("button", name="Close library")),
                             ("library-add", lambda s: dialog(s).get_by_role("button", name="Add Table")),
                             ("library-remove", lambda s: dialog(s).get_by_role("button", name="Remove Key number")),
-                            ("library-more-details", lambda s: dialog(s).get_by_role("link", name="More details of Key number")),
                             ("library-apply", lambda s: dialog(s).get_by_role("button", name="Apply")),
                             ("library-cancel", lambda s: dialog(s).get_by_role("button", name="Cancel")),
                         ]
