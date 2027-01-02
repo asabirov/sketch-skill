@@ -222,6 +222,22 @@ class DayGridScrollerFixedWeeksBrowserTest(unittest.TestCase):
         self.assertGreaterEqual(self.weeks(section), 40)
         self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), 1280)
 
+    def test_a_resize_that_removes_the_tapped_day_clears_its_ring_and_hint(self):
+        page, section = self.open("fixed-weeks", 1280, 800, has_touch=True, is_mobile=True)
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        day = section.locator('.fw_cell[data-d="0"][data-age="20"]')
+        day.tap()
+        expect(section.locator(".fw_cell.on")).to_have_attribute("aria-label", day.get_attribute("aria-label"))
+        expect(section.locator(".fw_tip")).to_be_visible()
+        page.set_viewport_size({"width": 390, "height": 844})
+        page.wait_for_function("() => { const s = document.querySelector('section[data-state=\"fixed-weeks\"]'); return s && s.querySelectorAll('.fw_cell').length === 7 * 12; }")
+        self.assertEqual(self.weeks(section), 12)
+        expect(section.locator(".fw_cell.on")).to_have_count(0)
+        expect(section.locator(".fw_tip")).to_be_hidden()
+        self.assertEqual(errors, [])
+        self.assert_no_sideways(page, 390)
+
     def test_the_axis_has_even_date_labels_that_never_overlap(self):
         for width, height in WIDTHS:
             with self.subTest(width=width):
