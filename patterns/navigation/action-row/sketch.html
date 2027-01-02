@@ -738,7 +738,18 @@
   const focus_target = {picker: '[data-search]', amount: '[data-amount]', transfer: '[data-amount]'};
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const toast = (text, anchor) => window.sketchToast && sketchToast(text, anchor);
-  const refresh = () => window.initSketch && initSketch();
+  let want = '';
+  const open_wanted = () => {
+    const current = document.querySelector('[data-state]:not([hidden])'), grid = current?.querySelector('.qa_part[data-key]');
+    if (!want || !grid?.openLibrary || current.querySelector('dialog[open], [data-sketch-popover][aria-expanded="true"]')) return;
+    if (want === 'add') grid.openLibrary(); else grid.openSettings();
+  };
+  const refresh = () => {
+    if (!window.initSketch) return;
+    initSketch();
+    open_wanted();
+  };
+  ['pointerdown', 'keydown'].forEach(type => document.addEventListener(type, () => { want = ''; }, true));
   let count = 0, limit = '$400.00';
 
   const unique = (root, key) => {
@@ -946,7 +957,7 @@
       add.addEventListener('click',()=>open_catalog(add));
       grid.append(add);
       grid.querySelectorAll('[data-key]').forEach(wire);
-      if (window.initSketch) initSketch();
+      refresh();
     }
 
     // Why: a new column count changes only the span of each card, so the cards, an open dialog and the open popover stay.
@@ -1619,7 +1630,7 @@
     const overview = section.querySelector('[data-overview]'), page = section.querySelector('[data-action-page]'), host = section.querySelector('[data-job-body]');
     let opener = null, last = null;
     const fit = () => {
-      if (overview.hidden) return;
+      if (overview.hidden || !row.clientWidth) return;
       actions.forEach(action => { action.hidden = false; });
       more.hidden = true;
       const fits = () => row.scrollWidth <= row.clientWidth;
@@ -1660,10 +1671,8 @@
   const show_dialogs = () => requestAnimationFrame(() => {
     const current = document.querySelector('[data-state]:not([hidden])');
     document.querySelectorAll('[data-state] dialog[open]:not(.am_sheet)').forEach(dialog => { if (!current?.contains(dialog)) dialog.close(); });
-    const grid = current?.querySelector('.qa_part[data-key]');
-    if (!grid?.openLibrary || current.querySelector('dialog[open]')) return;
-    if (current.dataset.step === 'add') grid.openLibrary();
-    if (current.dataset.step === 'settings') grid.openSettings();
+    want = ['add', 'settings'].includes(current?.dataset.step) && current.dataset.state.startsWith('customize') ? current.dataset.step : '';
+    open_wanted();
   });
   addEventListener('hashchange', show_dialogs);
   addEventListener('load', show_dialogs);
