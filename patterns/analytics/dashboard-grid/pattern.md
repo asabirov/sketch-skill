@@ -31,7 +31,7 @@ Related: the template `data/list-card-grid` shows records that people find by pi
 - `add-loading`: The library is near the end of its loaded cards. Skeleton bars in 3 card frames hold the place of the next group. This state holds the load. Opens on: a scroll near the end of the library. Drawn.
 - `card-added`: The added card has a filled circle with a check in the library. Further selection changes wait for Apply. Drawn.
 - `auto-done`: Done ends edit mode and keeps the added card. No question appears on leave. Drawn.
-- `detail`: A sample detail page has a short line at the left and a soft Home button below it at the same left edge, which opens `grid`. Opens on: the title of a card, or More details in the library. Drawn.
+- `detail`: A sample detail page has the title "Card details", a short line below it and a soft Home button below the line. The line and the Home button start on the left edge of the title. Home opens `grid`. Opens on: the title of a card. Drawn.
 
 ## Cards
 
