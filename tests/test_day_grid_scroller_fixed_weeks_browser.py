@@ -262,6 +262,19 @@ class DayGridScrollerFixedWeeksBrowserTest(unittest.TestCase):
         expect(section.locator(".fw_cell.on")).to_have_attribute("aria-label", re.compile(r"^Sat 5 Dec: \$"))
         expect(section.locator(".fw_tip")).to_be_visible()
 
+    def test_weekdays_follow_monday_to_sunday_and_all_axis_text_is_at_least_12_px(self):
+        days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+        for width, height in WIDTHS:
+            for state in STATES:
+                with self.subTest(width=width, state=state):
+                    _, section = self.open(state, width, height)
+                    expect(section.locator(".fw_day")).to_have_text(days)
+                    sizes = section.locator(".fw_day, .fw_date").evaluate_all(
+                        "els => els.map(el => parseFloat(getComputedStyle(el).fontSize))"
+                    )
+                    self.assertGreaterEqual(len(sizes), 7)
+                    self.assertTrue(all(size >= 12 for size in sizes), sizes)
+
     def test_the_axis_has_even_date_labels_that_never_overlap(self):
         for width, height in WIDTHS:
             with self.subTest(width=width):
