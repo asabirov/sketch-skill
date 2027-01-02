@@ -101,6 +101,8 @@ class ActionRowFixBrowserTest(unittest.TestCase):
         page, section, errors = self.open(state, 390 if phone else 1280, 844 if phone else 800)
         section.get_by_role("button", name="Send", exact=True).click()
         root = page.locator('section[data-state="phone-send"]') if phone else page.locator("section[data-state]").filter(visible=True)
+        if phone:
+            expect(root.get_by_role("button", name="Back", exact=True)).to_be_focused()
         return page, root, errors
 
     def back_in_header(self, root):
