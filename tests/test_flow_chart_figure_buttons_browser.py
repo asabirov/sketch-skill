@@ -128,6 +128,22 @@ class FlowChartFigureButtonsBrowserTest(unittest.TestCase):
         return section.evaluate("""section => [...section.querySelectorAll('table.sketch-chart-data tbody tr')].map(row =>
             [...row.children].map(cell => cell.textContent.trim()))""")
 
+    def test_no_state_shows_a_period_text_or_a_toast(self):
+        for state in STATES:
+            with self.subTest(state=state):
+                page, section = self.open(state, PHONE[0][1])
+                title = section.get_by_role("heading", name="Where the fund flows")
+                expect(title).to_be_visible()
+                self.assertTrue(title.evaluate("el => el.parentElement.firstElementChild === el && el.nextElementSibling.tagName !== 'SPAN'"))
+                text = section.inner_text()
+                for gone in ("Quarter to date", "Last 12 months", "1 July"):
+                    self.assertNotIn(gone, text if gone != "Last 12 months" else text.replace("Show last 12 months", ""))
+                expect(section.locator(".fb_top")).to_have_count(0)
+        page, section = self.open("figure-buttons", PHONE[0][1])
+        self.figure(section, "Assets").click()
+        expect(self.figure(section, "Assets")).to_have_attribute("aria-pressed", "true")
+        expect(page.locator(".sketch-toast")).to_have_count(0)
+
     def test_base_state_click_and_keyboard_navigation(self):
         for name, options in self.targets():
             with self.subTest(target=name):
@@ -177,7 +193,6 @@ class FlowChartFigureButtonsBrowserTest(unittest.TestCase):
         self.click(page, positions)
         expect(positions).to_have_attribute("aria-pressed", "true")
         expect(self.figure(section, "Assets")).to_have_attribute("aria-pressed", "false")
-        expect(page.get_by_role("status")).to_have_text("Open positions selected (sample)")
         expect(positions).to_be_focused()
         expect(section.locator(".fb_plot")).to_have_class(re.compile(r"\bpick\b"))
         expect(section.locator(".band.fig")).to_have_count(2)
@@ -295,7 +310,7 @@ class FlowChartFigureButtonsBrowserTest(unittest.TestCase):
         page, section = self.open("figure-buttons-empty", options)
         panel = section.locator(".fb_panel")
         expect(panel).to_contain_text("No flows in this quarter")
-        expect(panel).to_contain_text("No money moved between these holdings from 1 July to today.")
+        expect(panel).not_to_contain_text("No money moved between these holdings from 1 July to today.")
         expect(section.locator(".fb_stat:disabled")).to_have_count(3)
         expect(section.locator(".fb_stat b")).to_have_text(["\u2013", "\u2013", "\u2013"])
         show = panel.get_by_role("button", name="Show last 12 months")
@@ -309,7 +324,6 @@ class FlowChartFigureButtonsBrowserTest(unittest.TestCase):
         expect(first).to_be_focused()
         expect(first).to_be_enabled()
         expect(first.locator("b")).to_have_text("$124,000")
-        expect(section.locator(".fb_top span")).to_have_text("Last 12 months")
         expect(self.chart(section)).to_be_visible()
         self.assert_steady(page)
 
@@ -335,7 +349,6 @@ class FlowChartFigureButtonsBrowserTest(unittest.TestCase):
         first = self.figure(section, "Open positions")
         expect(first).to_be_focused()
         expect(first).to_be_enabled()
-        expect(section.locator(".fb_top span")).to_have_text("Quarter to date")
         expect(self.chart(section)).to_be_visible()
         self.assert_steady(page)
 

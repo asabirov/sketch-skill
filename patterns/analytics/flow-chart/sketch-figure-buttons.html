@@ -21,9 +21,7 @@
   [data-sketch] .fb_screen.narrow { max-width: calc(390px + 2 * 12px); padding: 24px 12px; }
   [data-sketch] .fb_screen :is(h1, p) { margin: 0; }
   [data-sketch] .fb_card { display: grid; gap: 14px; max-width: 980px; width: 100%; min-width: 0; margin: 0 auto; padding: 0 8px; }
-  [data-sketch] .fb_top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
-  [data-sketch] .fb_top h1 { font-size: 18px; font-weight: 600; }
-  [data-sketch] .fb_top span { font-size: 14px; color: var(--sketch-muted); }
+  [data-sketch] .fb_card h1 { font-size: 18px; font-weight: 600; }
   [data-sketch] .fb_sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   [data-sketch] .fb_wrap { position: relative; min-width: 0; }
   /* Why: the svg keeps an old width until the next draw, so the plot takes its width from its container and the observer draws again. */
@@ -120,7 +118,7 @@
 
   function fill(section) {
     const ds = section.dataset, id = ds.state;
-    const s = {mode: ds.mode || 'data', pin: 'pin' in ds ? Number(ds.pin) : null, ring: 'focus' in ds ? 0 : null, held: null, many: 'many' in ds, long: 'longValues' in ds, expand: false, period: 'Quarter to date', at: 0, figure: ds.pressed || null, box: null};
+    const s = {mode: ds.mode || 'data', pin: 'pin' in ds ? Number(ds.pin) : null, ring: 'focus' in ds ? 0 : null, held: null, many: 'many' in ds, long: 'longValues' in ds, expand: false, at: 0, figure: ds.pressed || null, box: null};
     const screen_class = `fb_screen${'narrow' in ds ? ' narrow' : ''}`;
     section.innerHTML = `<main class="sketch-main ${screen_class}"><div class="fb_card" data-card></div></main>`;
     const card = section.querySelector('[data-card]');
@@ -319,7 +317,7 @@
       return `<table class="sketch-chart-data"><caption>Flows of the period</caption><thead><tr><th scope="col">From</th><th scope="col">To</th><th scope="col">Amount</th></tr></thead><tbody>${table_body_html()}</tbody></table>`;
     }
     function body_html() {
-      if (s.mode === 'empty') return '<div class="fb_panel"><b>No flows in this quarter</b><p>No money moved between these holdings from 1 July to today.</p><button type="button" class="sketch-button" data-reset>Show last 12 months</button></div>';
+      if (s.mode === 'empty') return '<div class="fb_panel"><b>No flows in this quarter</b><button type="button" class="sketch-button" data-reset>Show last 12 months</button></div>';
       if (s.mode === 'error') return '<div class="fb_panel" role="alert"><b>Could not load</b><button type="button" class="sketch-button soft" data-retry>Try again</button></div>';
       if (s.mode === 'loading') return `<div class="fb_wait sketch-pulse" role="status" aria-label="Loading flows" tabindex="-1" data-wait>${[1, 3, 3].map(n => `<div>${Array.from({length: n}, () => `<span class="sketch-skeleton wide" style="height:${n === 1 ? 140 : 44}px"></span>`).join('')}</div>`).join('')}</div>`;
       return `<div class="fb_wrap"><div class="fb_plot" data-plot></div><p class="fb_tip" data-tip hidden aria-hidden="true"></p><p class="fb_sr" data-live aria-live="polite"></p>${table_html()}</div>`;
@@ -334,7 +332,7 @@
       if (watch) watch.disconnect();
       card.setAttribute('aria-labelledby', `fb_title_${id}`);
       card.setAttribute('role', 'region');
-      card.innerHTML = `<div class="fb_top"><h1 id="fb_title_${id}">Where the fund flows</h1><span>${s.period}</span></div>${body_html()}${s.many && s.mode === 'data' ? `<button type="button" class="sketch-button soft fb_more" data-more>${more_text()}</button>` : ''}${figures_html()}`;
+      card.innerHTML = `<h1 id="fb_title_${id}">Where the fund flows</h1>${body_html()}${s.many && s.mode === 'data' ? `<button type="button" class="sketch-button soft fb_more" data-more>${more_text()}</button>` : ''}${figures_html()}`;
       const plot = q('[data-plot]');
       if (plot) {
         draw_plot();
@@ -390,8 +388,8 @@
       }
       if (window.initSketch) initSketch();
     }
-    function load(period) {
-      Object.assign(s, {mode: 'loading', period});
+    function load() {
+      s.mode = 'loading';
       paint();
       q('[data-wait]').focus();
       setTimeout(() => { s.mode = 'data'; paint(); q('[data-figure]').focus(); }, load_ms);
@@ -414,12 +412,10 @@
         card.querySelectorAll('[data-figure]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.figure === s.figure)));
         hide_tip();
         if (had_box) draw_plot(); else apply_figure();
-        const label = figure_def(key).label;
-        sketchToast(s.figure ? `${label} selected (sample)` : `${label} cleared (sample)`, figure);
         return;
       }
-      if (event.target.closest('[data-retry]')) load(s.period);
-      if (event.target.closest('[data-reset]')) load('Last 12 months');
+      if (event.target.closest('[data-retry]')) load();
+      if (event.target.closest('[data-reset]')) load();
       const more = event.target.closest('[data-more]');
       if (more) {
         s.expand = !s.expand;
