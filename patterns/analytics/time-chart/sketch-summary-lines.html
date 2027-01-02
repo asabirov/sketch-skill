@@ -3,11 +3,11 @@
   Best for: a monitoring block that shows a few series of one measure over a short range, with the latest value of each series above the chart.
   Row opens: no rows.
   Related: analytics/summary-card shows one number with its change. analytics/dashboard-grid holds blocks such as this one.
-  The card has a visible title, "Response time", with the period as text at its right, and "ms" on the value axis.
+  The card has a visible title, "Response time", and "ms" on the value axis. It shows no period text.
   A row of summaries stands above the chart. Each summary is a button with the name of one series and its latest value. A press makes its line stand out, the other lines fade, and the text of the other summaries gets lighter.
   The chart has one thin line for each series, with no fill below it. The 4 lines differ in the tone of the ink, from full ink for the top line to half ink for the bottom line, and the name of a series stands at the right end of its line, so the chart has no key. Three pale grid lines mark 100, 200 and 300.
-  The chart has one axis line, at zero. The values of the scale stand at the left, and the times stand below the line with the name of the axis.
-  The pointer or an arrow key shows a line at one minute, a small dot on each series, and a hint with the time and each value in milliseconds, P99 first. On a narrow block the hint stands in its own row below the plot.
+  The chart has one axis line, at zero. The values of the scale stand at the left, and the times stand below the line, with no axis title.
+  The pointer or an arrow key shows a line at one minute, a small dot on each series, and a hint with the time in UTC and each value in milliseconds, P99 first. On a narrow block the hint stands in its own row below the plot.
   A period with no values is 2 pale vertical lines with the words "No values" above them, and no fill. The lines stop at the first line and start again after the second line.
   The chart draws at the real pixel width of the block, draws again when the width changes, and the plot height grows with the width at laptop sizes.
   The loading block holds the shape of the chart: the axis line and one pale band, with the text only as its accessible name.
@@ -25,9 +25,7 @@
   [data-sketch] .sl_screen :is(h1, p, ul) { margin: 0; }
   [data-sketch] .sl_screen ul { padding: 0; list-style: none; }
   [data-sketch] .sl_card { display: grid; gap: 16px; max-width: 1120px; width: 100%; min-width: 0; margin: 0 auto; padding: 0 8px; }
-  [data-sketch] .sl_top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
-  [data-sketch] .sl_top h1 { font-size: 18px; font-weight: 600; }
-  [data-sketch] .sl_top span { font-size: 14px; color: var(--sketch-muted); }
+  [data-sketch] .sl_card h1 { font-size: 18px; font-weight: 600; }
   [data-sketch] .sl_sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   [data-sketch] .sl_sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 0; }
   [data-sketch] .sl_stat { display: grid; gap: 4px; align-content: start; justify-items: start; min-width: 0; min-height: 44px; margin: 0; padding: 6px 16px; border: 0; border-radius: var(--sketch-wobble); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
@@ -54,7 +52,6 @@
   [data-sketch] .sl_plot .end { fill: var(--sketch-ink); font-size: 12px; font-weight: 600; }
   [data-sketch] .sl_plot .gap_edge { stroke: color-mix(in srgb, var(--sketch-ink) 25%, transparent); stroke-width: 1; }
   [data-sketch] .sl_plot .gap_text { fill: var(--sketch-muted); font-size: 12px; }
-  [data-sketch] .sl_plot .axis_title { fill: var(--sketch-ink); font-size: 12px; }
   [data-sketch] .sl_plot .unit_title { fill: var(--sketch-ink); font-size: 12px; }
   [data-sketch] .sl_plot.pick g.series:not(.on) .line { opacity: .18; }
   [data-sketch] .sl_plot.pick g.series:not(.on) .end { fill: color-mix(in srgb, var(--sketch-ink) 62%, var(--sketch-page)); }
@@ -70,8 +67,8 @@
   [data-sketch] .sl_wait { display: grid; min-height: 270px; }
   [data-sketch] .sl_wait:focus { outline: none; }
   [data-sketch] .sl_wait_plot { position: relative; min-height: inherit; }
-  [data-sketch] .sl_wait_band { position: absolute; top: 10px; bottom: 46px; left: 12%; right: 12%; background: color-mix(in srgb, var(--sketch-ink) 8%, var(--sketch-page)); border-radius: 4px; }
-  [data-sketch] .sl_wait_axis { position: absolute; left: 36px; right: 40px; bottom: 46px; height: 1px; background: var(--sketch-muted); }
+  [data-sketch] .sl_wait_band { position: absolute; top: 10px; bottom: 30px; left: 12%; right: 12%; background: color-mix(in srgb, var(--sketch-ink) 8%, var(--sketch-page)); border-radius: 4px; }
+  [data-sketch] .sl_wait_axis { position: absolute; left: 36px; right: 40px; bottom: 30px; height: 1px; background: var(--sketch-muted); }
   [data-sketch] .sl_screen.show_focus:not(:has(:focus-visible)) .sl_stat:first-child { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
   @media (prefers-reduced-motion: no-preference) {
     [data-sketch] :is(.sl_name, .sl_val, .sl_val small) { transition: color 200ms ease; }
@@ -111,7 +108,7 @@
     {id: 'p50', name: 'P50', v: [21, 22, 20, 21, 22, 20, 20, 21, 22, 21, 21, 22, 23, 24, 25, 24, 23, 22, 21, 20, 20, 21, 22, 21, 20, 21, 22, 21, 21]}
   ];
   const tone = {p99: 1, p95: .78, p75: .62, p50: .5};
-  const count = 29, missing = [10, 11], load_ms = 1200, period = 'Last 30 minutes';
+  const count = 29, missing = [10, 11], load_ms = 1200;
   const long_last = {p99: 12480, p95: 6400, p75: 2400, p50: 2400};
   const long_series = series.map(one => ({...one, v: one.v.map((v, i) => i === count - 1 ? long_last[one.id] : Math.round(v * (one.id === 'p50' ? 80 : 40)))}));
   const time = i => `13:${String(6 + i).padStart(2, '0')}`;
@@ -131,8 +128,7 @@
     const values = i => data().map(one => s.gap && missing.includes(i) ? null : one.v[i]);
 
     function top_html() {
-      const shown_period = s.mode === 'empty' ? '13:06 to 13:34' : period;
-      return `<div class="sl_top"><h1 id="sl_title_${id}">Response time</h1><span>${shown_period}</span></div>`;
+      return `<h1 id="sl_title_${id}">Response time</h1>`;
     }
     function summary_html() {
       const blank = s.mode === 'empty' || s.mode === 'error', wait = s.mode === 'loading';
@@ -146,7 +142,7 @@
       return `<div class="sl_sr"><table class="sketch-chart-data"><caption>Response time in milliseconds, each minute from 13:06 to 13:34 UTC</caption><thead><tr><th scope="col">Time</th>${data().map(one => `<th scope="col">${one.name}</th>`).join('')}</tr></thead><tbody>${Array.from({length: count}, (_, i) => `<tr><th scope="row">${time(i)}</th>${values(i).map(v => `<td>${v === null ? 'no value' : v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
     }
     function body_html() {
-      if (s.mode === 'empty') return `<div class="sl_panel"><b>No response times from 13:06 to 13:34</b><p>The service sent no values in this period.</p><button type="button" class="sketch-button" data-reset>Show last 30 minutes</button></div>`;
+      if (s.mode === 'empty') return `<div class="sl_panel"><b>No response times from 13:06 to 13:34</b><button type="button" class="sketch-button" data-reset>Show last 30 minutes</button></div>`;
       if (s.mode === 'error') return `<div class="sl_panel" role="alert"><b>Could not load</b><button type="button" class="sketch-button soft" data-retry>Try again</button></div>`;
       if (s.mode === 'loading') return '<div class="sl_wait sketch-pulse" role="status" aria-label="Loading response times" tabindex="-1" data-wait><div class="sl_wait_plot"><span class="sl_wait_band"></span><span class="sl_wait_axis"></span></div></div>';
       return `<div class="sl_wrap"><div class="sl_tip" data-tip hidden aria-hidden="true"></div><div class="sl_plot${s.pick ? ' pick' : ''}" tabindex="0" role="group" aria-label="Response time lines. The left and right arrow keys read each minute." data-plot></div><p class="sl_sr" data-live aria-live="polite"></p>${table_html()}</div>`;
@@ -157,7 +153,7 @@
       if (!plot) return;
       const D = data(), top = top_value(), tick_values = ticks();
       const w = Math.max(240, Math.floor(plot.clientWidth)), h = plot_height(w);
-      const m = {l: 36, r: 40, t: s.gap ? 32 : 22, b: 46};
+      const m = {l: 36, r: 40, t: s.gap ? 32 : 22, b: 30};
       const x = i => m.l + (w - m.l - m.r) * i / (count - 1);
       const y = v => m.t + (h - m.t - m.b) * (1 - v / top);
       const per = (w - m.l - m.r) / (count - 1);
@@ -167,8 +163,7 @@
       svg += `<text class="unit_title" x="${m.l - 8}" y="${m.t - 8}" text-anchor="end">ms</text>`;
       tick_values.slice(1).forEach(tick => { svg += `<line class="grid" x1="${m.l}" x2="${w - m.r}" y1="${y(tick)}" y2="${y(tick)}"/>`; });
       svg += `<line class="zero" x1="${m.l}" x2="${w - m.r}" y1="${y(0)}" y2="${y(0)}"/>`;
-      for (let i = 0; i < count; i += step) svg += `<text x="${x(i)}" y="${h - 24}" text-anchor="middle">${time(i)}</text>`;
-      svg += `<text class="axis_title" x="${(m.l + w - m.r) / 2}" y="${h - 4}" text-anchor="middle">Time (UTC)</text>`;
+      for (let i = 0; i < count; i += step) svg += `<text x="${x(i)}" y="${h - 8}" text-anchor="middle">${time(i)}</text>`;
       if (s.gap) svg += [x(missing[0]) - per / 2, x(missing[missing.length - 1]) + per / 2].map(edge => `<line class="gap_edge" x1="${edge}" x2="${edge}" y1="${m.t - 8}" y2="${y(0)}"/>`).join('');
       // Why: the names at the line ends keep 18 px between them, so 2 close lines leave clear space between their names.
       const ends = D.map(one => ({one, y: y(one.v[count - 1])})).sort((a, b) => a.y - b.y);
@@ -198,21 +193,21 @@
       if (s.gap && missing.includes(i)) {
         tip.hidden = true;
         plot.querySelector('[data-hover]').innerHTML = '';
-        q('[data-live]').textContent = `${time(i)}: no values`;
+        q('[data-live]').textContent = `${time(i)} UTC: no values`;
         s.pin = i;
         return;
       }
       s.pin = i;
       const now = values(i);
       plot.querySelector('[data-hover]').innerHTML = `<line class="guide" x1="${x(i)}" x2="${x(i)}" y1="${m.t}" y2="${y(0)}"/>` + D.map((one, k) => s.pick && s.pick !== one.id ? '' : `<circle class="dot" cx="${x(i)}" cy="${y(now[k])}" r="4"/>`).join('');
-      tip.innerHTML = `<b>Today ${time(i)}</b><ul>${D.map(one => `<li class="${s.pick === one.id ? 'on' : ''}"><span>${one.name}</span><span>${now[D.indexOf(one)].toLocaleString('en-US')} ms</span></li>`).join('')}</ul>`;
+      tip.innerHTML = `<b>${time(i)} UTC</b><ul>${D.map(one => `<li class="${s.pick === one.id ? 'on' : ''}"><span>${one.name}</span><span>${now[D.indexOf(one)].toLocaleString('en-US')} ms</span></li>`).join('')}</ul>`;
       tip.hidden = false;
       const tw = tip.offsetWidth, th = tip.offsetHeight;
       let left = x(i) + 14;
       if (left + tw > w - 4) left = x(i) - 14 - tw;
       tip.style.left = Math.max(4, left) + 'px';
       tip.style.top = Math.max(4, Math.min(h - m.b - th, m.t + (h - m.t - m.b) * 0.38)) + 'px';
-      q('[data-live]').textContent = `${time(i)}: ${D.map((one, k) => `${one.name} ${now[k].toLocaleString('en-US')} milliseconds`).join(', ')}`;
+      q('[data-live]').textContent = `${time(i)} UTC: ${D.map((one, k) => `${one.name} ${now[k].toLocaleString('en-US')} milliseconds`).join(', ')}`;
     }
     function hide_minute() {
       const plot = q('[data-plot]');
