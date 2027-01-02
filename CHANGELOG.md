@@ -1,5 +1,53 @@
 # Changelog
 
+## 0.58.0 — 2027-01-02
+
+### Migration
+
+1. If you use the pattern `marketing/inline-film-controls`, use `media/video-player` in its place. (See **Inline film controls**.)
+
+### Added
+
+- **Video player.** A new pattern in the new category "media". A person watches one video on a page and controls the play, the sound, the place in the video, the speed and the captions with the pointer or the keyboard. It has 28 states, with a small player, a full screen on a wide window and a layout for a phone. ([issue](https://github.com/asabirov/sketch-skill/issues/269), [PR](https://github.com/asabirov/sketch-skill/pull/293))
+
+### Changed
+
+- **Large title bar.** The page icon is now in the bar, so the large title starts on the same line as the list. The pattern has 3 new states: two for a long title and one for the open More menu. ([issue](https://github.com/asabirov/sketch-skill/issues/271), [PR](https://github.com/asabirov/sketch-skill/pull/294))
+
+### Removed
+
+- **Inline film controls.** The video player replaces this pattern. ([issue](https://github.com/asabirov/sketch-skill/issues/269), [PR](https://github.com/asabirov/sketch-skill/pull/293))
+
+## 0.57.0 — 2027-01-02
+
+### Added
+
+- **Action feedback.** A new pattern for a small action on a record, such as follow, save or invite. The same button shows that the action is pending, and then that it is done. It has 8 states. ([issue](https://github.com/asabirov/sketch-skill/issues/254), [PR](https://github.com/asabirov/sketch-skill/pull/276))
+- **Decision stack.** A new pattern for a short queue of records. You go through the cards one at a time and give each card one of 2 answers, such as skip or shortlist. You can undo an answer. It has 8 states. ([issue](https://github.com/asabirov/sketch-skill/issues/255), [PR](https://github.com/asabirov/sketch-skill/pull/279))
+- **Hold to confirm.** A new pattern for an action that needs a clear intent, such as a delete. You hold the button until it fills, and a release before the end cancels the action. It has 8 states. ([issue](https://github.com/asabirov/sketch-skill/issues/256), [PR](https://github.com/asabirov/sketch-skill/pull/277))
+- **Activity island.** A new pattern that keeps one live activity in view while you do other work, such as a call, a timer or a track that plays. It has 10 states. ([issue](https://github.com/asabirov/sketch-skill/issues/258), [PR](https://github.com/asabirov/sketch-skill/pull/278))
+
+### Changed
+
+- **Row swipe actions.** When you swipe a row far, the first action now grows smoothly over the other actions. The pattern now also covers a device with a mouse, where a menu on the row holds the actions. It has 15 states. ([issue](https://github.com/asabirov/sketch-skill/issues/257), [PR](https://github.com/asabirov/sketch-skill/pull/280))
+
+## 0.55.0 — 2027-01-02
+
+### Added
+
+- **Scatter chart.** A new pattern compares two numbers of each item, such as the risk and the return of each holding. Each item is one small dot, and each axis has its name in words. ([issue](https://github.com/asabirov/sketch-skill/issues/308), [PR](https://github.com/asabirov/sketch-skill/pull/327))
+
+### Changed
+
+- **Plans and billing.** A new drawing replaces the old page. It shows the plan, the payment card, the use of each limit and the invoices of one paid account on one page. You can pay a failed invoice in a small window, change the label of the card and download an invoice. It has 6 states. The old page for an account with more than one product is gone. ([issue](https://github.com/asabirov/sketch-skill/issues/309), [PR](https://github.com/asabirov/sketch-skill/pull/328))
+
+## 0.52.0 — 2027-01-01
+
+### Changed
+
+- **What's new card.** Two new quiet forms with 36 states in total. In the first, the news of a big release waits at the foot of the side list as a small card with no buttons, and a click opens a window with all the news. In the second, for a product with no side list, the same card floats at the bottom left corner of the window. The old states are the same. ([issue](https://github.com/asabirov/sketch-skill/issues/302), [PR](https://github.com/asabirov/sketch-skill/pull/315))
+- **Per-section save page.** A new drawing replaces the old page. Each row shows its value as text, and an Edit link opens a small window for that one value. A short message names each saved change. On a phone, you tap a row and its editor opens as a sheet from the bottom edge. ([issue](https://github.com/asabirov/sketch-skill/issues/301), [PR](https://github.com/asabirov/sketch-skill/pull/319))
+
 ## 0.49.0 — 2027-01-01
 
 ### Added

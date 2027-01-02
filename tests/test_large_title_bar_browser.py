@@ -19,7 +19,7 @@ except ImportError:
 from browser_fonts import GEIST_FONT_FACE, wait_for_geist
 
 ROOT = pathlib.Path(__file__).parents[1]
-SKETCH = (ROOT / "patterns" / "navigation" / "large-title-bar" / "sketch.html").as_uri()
+SKETCH = pathlib.Path(os.environ.get("LARGE_TITLE_BAR_SKETCH", ROOT / "patterns" / "navigation" / "large-title-bar" / "sketch.html")).as_uri()
 REQUIRED = os.environ.get("REQUIRE_BROWSER_TESTS") == "1"
 WIDTHS = (320, 390, 430)
 
@@ -170,6 +170,87 @@ class LargeTitleBarHeaderTest(unittest.TestCase):
         box = page.get_by_role("button", name="Clear the search").bounding_box()
         self.assertGreaterEqual(box["width"], 44)
         self.assertGreaterEqual(box["height"], 44)
+
+    def test_the_search_is_the_window_of_global_search_inside_the_frame(self):
+        for width in WIDTHS:
+            with self.subTest(width=width):
+                page, _ = self.open("search", width)
+                window = page.locator(".search_window[open]")
+                expect(window).to_be_visible()
+                box = window.bounding_box()
+                self.assertLessEqual(box["x"] + box["width"], width)
+                self.assertGreaterEqual(box["x"], 0)
+                self.assertEqual(page.locator(".search_window[open] .sketch-chip").count(), 3)
+        page, _ = self.open("search", 1280)
+        box = page.locator(".search_window[open]").bounding_box()
+        self.assertLessEqual(box["width"], 430)
+
+    def test_search_in_the_text_closes_the_window_and_shows_its_message_above_the_page(self):
+        for state in ("results", "no-result"):
+            with self.subTest(state=state):
+                page, _ = self.open(state, 390)
+                page.locator(".search_window[open] [data-leaves]:visible, .search_window[open] [data-sketch-toast]:visible").first.click()
+                expect(page.locator(".search_window[open]")).to_have_count(0)
+                toast = page.locator(".sketch-toast")
+                expect(toast).to_be_visible()
+                expect(toast).to_contain_text("The full search opens in the built app")
+                box = toast.bounding_box()
+                on_top = page.evaluate(
+                    "([x, y]) => Boolean(document.elementFromPoint(x, y)?.closest('.sketch-toast'))",
+                    [box["x"] + box["width"] / 2, box["y"] + box["height"] / 2],
+                )
+                self.assertTrue(on_top)
+                self.assertEqual(page.evaluate("getComputedStyle(document.querySelector('.sketch-toast')).filter"), "none")
+
+    def test_escape_in_the_search_puts_the_focus_on_the_page_not_on_the_body(self):
+        page, _ = self.open("search", 390)
+        page.keyboard.press("Escape")
+        expect(page.locator("section[data-state=large]")).to_be_visible()
+        self.assertNotEqual(page.evaluate("document.activeElement.tagName"), "BODY")
+
+    def test_the_rows_of_the_search_stay_inside_the_window_at_320_px(self):
+        for state in ("search", "results", "no-result"):
+            with self.subTest(state=state):
+                page, _ = self.open(state, 320)
+                inside = page.evaluate(
+                    """() => {
+                        const window_box = document.querySelector('.search_window[open]').getBoundingClientRect();
+                        return [...document.querySelectorAll('.search_window[open] .search_row')]
+                            .filter(row => row.getClientRects().length)
+                            .every(row => row.getBoundingClientRect().right <= window_box.right - 8 + 0.5 && row.scrollWidth <= row.clientWidth + 1);
+                    }"""
+                )
+                self.assertTrue(inside)
+
+    def test_the_kind_of_a_result_shows_whole_and_the_long_name_gives_way_at_320_px(self):
+        page, _ = self.open("results", 320)
+        cut = page.evaluate(
+            """() => [...document.querySelectorAll('.search_window[open] .search_row > .sketch-muted')]
+                .filter(note => note.getClientRects().length && note.scrollWidth > note.clientWidth + 0.5)
+                .map(note => note.textContent)"""
+        )
+        self.assertEqual(cut, [])
+        long_row = page.locator('.search_window[open] .search_row[data-name^="Carrot and ginger"]')
+        expect(long_row.locator(".sketch-muted")).to_have_text("Recipe")
+
+    def test_more_and_the_small_name_open_the_sheet_of_the_action_menu(self):
+        page, _ = self.open("large", 390)
+        page.get_by_role("button", name="More", exact=True).click()
+        sheet = page.get_by_role("dialog", name="Page actions")
+        expect(sheet).to_be_visible()
+        self.assertEqual(sheet.locator(".am_row").count(), 3)
+        page.keyboard.press("Escape")
+        expect(sheet).to_be_hidden()
+        expect(page.get_by_role("button", name="More", exact=True)).to_be_focused()
+        page, _ = self.open("collapsed", 390)
+        page.get_by_role("button", name="Page actions").click()
+        expect(page.get_by_role("dialog", name="Page actions")).to_be_visible()
+
+    def test_the_small_name_takes_no_focus_while_the_large_title_shows(self):
+        page, _ = self.open("large", 390)
+        expect(page.locator("button.small-fade")).to_have_js_property("inert", True)
+        page, _ = self.open("collapsed", 390)
+        expect(page.locator("button.small-fade")).to_have_js_property("inert", False)
 
 
 if __name__ == "__main__":
