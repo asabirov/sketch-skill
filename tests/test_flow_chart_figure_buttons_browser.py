@@ -368,6 +368,28 @@ class FlowChartFigureButtonsBrowserTest(unittest.TestCase):
                     self.assertAlmostEqual((group[0] + group[1]) / 2, panel_box["x"] + panel_box["width"] / 2, delta=1.5)
                     self.assertAlmostEqual((group[2] + group[3]) / 2, panel_box["y"] + panel_box["height"] / 2, delta=1.5)
 
+    def test_all_boxes_have_the_same_fill_and_loading_columns_sit_on_the_box_columns(self):
+        for width, height in SIZES:
+            with self.subTest(width=width):
+                page, section = self.open("figure-buttons", {"viewport": {"width": width, "height": height}})
+                fills = section.locator("rect.node").evaluate_all("nodes => nodes.map(node => getComputedStyle(node).fill)")
+                self.assertEqual(len(fills), 7)
+                self.assertEqual(len(set(fills)), 1)
+                columns = section.locator("rect.node").evaluate_all("""nodes => {
+                    const seen = new Map();
+                    nodes.forEach(node => {
+                        const r = node.getBoundingClientRect();
+                        seen.set(Math.round(r.left), Math.round(r.width));
+                    });
+                    return [...seen.entries()].sort((a, b) => a[0] - b[0]);
+                }""")
+                page, loading = self.open("figure-buttons-loading", {"viewport": {"width": width, "height": height}})
+                blocks = loading.locator(".fb_wait > div").evaluate_all("""blocks => blocks.map(block => {
+                    const r = block.getBoundingClientRect();
+                    return [Math.round(r.left), Math.round(r.width)];
+                }).sort((a, b) => a[0] - b[0])""")
+                self.assertEqual(blocks, columns)
+
     def test_loading_state_shows_the_chart_shape_with_no_enabled_control(self):
         for name, options in self.targets():
             with self.subTest(target=name):
