@@ -1,4 +1,5 @@
 import base64
+import math
 import os
 import pathlib
 import re
@@ -33,7 +34,7 @@ EXPECTED_STATES = [
     "category-breakdown-focus",
 ]
 
-INK_CENTER = """async b64 => {
+INK_CENTERS = """async ({b64, top, regions}) => {
     const img = new Image();
     img.src = 'data:image/png;base64,' + b64;
     await img.decode();
@@ -42,15 +43,22 @@ INK_CENTER = """async b64 => {
     const ctx = canvas.getContext('2d');
     ctx.drawImage(img, 0, 0);
     const data = ctx.getImageData(0, 0, img.width, img.height).data;
-    const rows = [];
-    for (let y = 0; y < img.height; y++) {
-        for (let x = 0; x < img.width; x++) {
-            const i = (y * img.width + x) * 4;
-            const lum = 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
-            if (lum < 170) { rows.push(y); break; }
+    const center = (x0, x1) => {
+        const rows = [];
+        const first = Math.max(0, Math.floor(x0));
+        const last = Math.min(img.width, Math.ceil(x1));
+        for (let y = 0; y < img.height; y++) {
+            for (let x = first; x < last; x++) {
+                const i = (y * img.width + x) * 4;
+                const lum = 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
+                if (lum < 170) { rows.push(y); break; }
+            }
         }
-    }
-    return rows.length ? (rows[0] + rows[rows.length - 1]) / 2 : null;
+        return rows.length ? top + (rows[0] + rows[rows.length - 1]) / 2 : null;
+    };
+    const out = {};
+    for (const [name, range] of Object.entries(regions)) out[name] = center(range[0], range[1]);
+    return out;
 }"""
 
 
@@ -110,11 +118,21 @@ class UsageMeterCategoryBreakdownBrowserTest(unittest.TestCase):
             return s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0;
         }).length""")
 
-    def ink_center(self, page, box):
-        png = page.screenshot(clip=box)
-        center = page.evaluate(INK_CENTER, base64.b64encode(png).decode())
-        self.assertIsNotNone(center)
-        return box["y"] + center
+    def ink_centers(self, page, select_box, label_box):
+        left = math.floor(min(select_box["x"], label_box["x"]))
+        top = math.floor(min(select_box["y"], label_box["y"]))
+        right = math.ceil(max(select_box["x"] + select_box["width"], label_box["x"] + label_box["width"]))
+        bottom = math.ceil(max(select_box["y"] + select_box["height"], label_box["y"] + label_box["height"]))
+        png = page.screenshot(clip={"x": left, "y": top, "width": right - left, "height": bottom - top})
+        regions = {
+            "value": [select_box["x"] - left, select_box["x"] + select_box["width"] - 30 - left],
+            "arrow": [select_box["x"] + select_box["width"] - 30 - left, select_box["x"] + select_box["width"] - left],
+            "label": [label_box["x"] - left, label_box["x"] + label_box["width"] - left],
+        }
+        centers = page.evaluate(INK_CENTERS, {"b64": base64.b64encode(png).decode(), "top": top, "regions": regions})
+        for edge, center in centers.items():
+            self.assertIsNotNone(center, edge)
+        return centers
 
     def disabled_select_contrast(self, section):
         return section.evaluate(r"""section => {
@@ -235,13 +253,7 @@ class UsageMeterCategoryBreakdownBrowserTest(unittest.TestCase):
                 select_box, label_box = plan.bounding_box(), label.bounding_box()
                 self.assertAlmostEqual(select_box["height"], 44, delta=1)
                 box_center = select_box["y"] + select_box["height"] / 2
-                value_box = {**select_box, "width": select_box["width"] - 30}
-                arrow_box = {**select_box, "x": select_box["x"] + select_box["width"] - 30, "width": 30}
-                for edge, center in (
-                    ("value", self.ink_center(page, value_box)),
-                    ("arrow", self.ink_center(page, arrow_box)),
-                    ("label", self.ink_center(page, label_box)),
-                ):
+                for edge, center in self.ink_centers(page, select_box, label_box).items():
                     self.assertAlmostEqual(center, box_center, delta=1.5, msg=edge)
 
     def test_a_category_press_shows_its_amount_and_a_second_press_returns(self):

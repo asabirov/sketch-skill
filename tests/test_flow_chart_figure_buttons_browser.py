@@ -231,9 +231,9 @@ class FlowChartFigureButtonsBrowserTest(unittest.TestCase):
             expect(button).to_have_attribute("aria-pressed", "false")
             expect(section.locator(".band.fig")).to_have_count(0)
 
+        page, section = self.open("figure-buttons-many-items", self.targets()[0][1])
         for expanded in (False, True):
             with self.subTest(expanded=expanded):
-                page, section = self.open("figure-buttons-many-items", self.targets()[0][1])
                 if expanded:
                     section.get_by_role("button", name="Expand Other").click()
                     expect(section.get_by_role("button", name="Group small")).to_be_visible()
