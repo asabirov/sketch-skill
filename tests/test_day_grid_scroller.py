@@ -59,7 +59,7 @@ class DayGridScrollerTest(unittest.TestCase):
             json.loads((SCROLLER / "transitions.json").read_text(encoding="utf-8")),
             [{
                 "label": "fixed-weeks-loading",
-                "element": "the loading panel",
+                "element": "the loading grid",
                 "animation": "sketch-pulse",
                 "duration": 1000,
                 "delay": 0,
