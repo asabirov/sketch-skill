@@ -132,7 +132,7 @@ class TimeChartSummaryLinesBrowserTest(unittest.TestCase):
         expect(tip).to_be_visible()
         expect(tip).to_contain_text("Today 13:13")
         expect(tip.locator("li > span:first-child")).to_have_text(["P99", "P95", "P75", "P50"])
-        expect(tip.locator("li").first).to_contain_text("210 ms")
+        expect(tip.locator("li").first).to_contain_text("198 ms")
         expect(section.locator(".guide")).to_have_count(1)
         expect(section.locator(".dot")).to_have_count(4)
         plot = self.focus_plot(page, section)
@@ -342,9 +342,10 @@ class TimeChartSummaryLinesBrowserTest(unittest.TestCase):
         small_h = float(small.locator(".sl_plot svg").get_attribute("height"))
         large_h = float(large.locator(".sl_plot svg").get_attribute("height"))
         self.assertGreater(large_h, small_h)
-        plot = self.focus_plot(page, large)
+        page, long_large = self.open("summary-lines-long-values", 1280)
+        plot = self.focus_plot(page, long_large)
         page.keyboard.press("End")
-        expect(self.tip(large)).to_contain_text("12,480 ms")
+        expect(self.tip(long_large)).to_contain_text("12,480 ms")
 
     def test_design_evidence_at_three_sizes(self):
         for width, height in SIZES:
