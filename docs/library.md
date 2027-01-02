@@ -1,7 +1,7 @@
 # Pattern library
 
 
-The library has 177 patterns in 15 categories. A pattern is a part of a page. A whole page is a template, in [templates.md](templates.md). A whole recorded prototype is in [prototypes.md](prototypes.md). A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation. The `Patterns:` line of `pattern.md` names the patterns that the sketch uses, or says `none`. The `Platforms:` line of `pattern.md` names the platforms that the pattern fits: `mobile app`, `desktop app`, `web` or `all`.
+The library has 182 patterns in 15 categories. A pattern is a part of a page. A whole page is a template, in [templates.md](templates.md). A whole recorded prototype is in [prototypes.md](prototypes.md). A category names a job of the interface, not a product area. Each pattern folder holds `pattern.md`, `transitions.json` and `sketch.html`. A pattern with variations holds one more file per variation, named `sketch-<variation>.html`. The `## Variations` section of `pattern.md` names the file of each variation. The `Patterns:` line of `pattern.md` names the patterns that the sketch uses, or says `none`. The `Platforms:` line of `pattern.md` names the platforms that the pattern fits: `mobile app`, `desktop app`, `web` or `all`.
 
 
 Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits the screen. A pattern value is a proposal to the designer, not a design-system token.
@@ -46,6 +46,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`analytics/summary-card`](../patterns/analytics/summary-card/) | a small card on an overview page that answers one question about one part of the product, such as "how much of the limit is used" or "how many bills are late", and links to the full page. | all |
 | [`analytics/table-summary-graphs`](../patterns/analytics/table-summary-graphs/) | a long table of money records, where a person first wants the totals of the rows on show, and sometimes wants to see them as charts without leaving the table. | all |
 | [`analytics/time-chart`](../patterns/analytics/time-chart/) | a report that shows how one value, or 2 values and their difference, moved over the periods of a range, with the totals of the range above the chart. | all |
+| [`analytics/scatter-chart`](../patterns/analytics/scatter-chart/) | a small block of a dashboard or a report that compares 2 numbers of each item, such as return against risk, in a few named sets. | all |
 | [`analytics/usage-meter`](../patterns/analytics/usage-meter/) | a meter of a used amount against a limit, with a box of details that opens. | all |
 | [`analytics/usage-overview`](../patterns/analytics/usage-overview/) | a product that gives a business a credit line for its cards, where an admin checks how much of the limit is in use, when the next repayment leaves, and what changed the balance each month. | all |
 | [`analytics/written-insights`](../patterns/analytics/written-insights/) | any page with data where a program writes its few most useful facts in plain sentences, next to a chart, a table or a list, for a reader who does not read the data. | all |
@@ -71,11 +72,13 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 
 | Pattern | Best for | Platforms |
 | --- | --- | --- |
+| [`data/action-feedback`](../patterns/data/action-feedback/) | a product where a person does a small action on a record, such as follow, save or invite, and sees on the same button that the action is pending and then done. | all |
 | [`data/activity-timeline`](../patterns/data/activity-timeline/) | an operator checks the order of changes to one record and adds context. | web |
 | [`data/bulk-action-bar`](../patterns/data/bulk-action-bar/) | a work tool where a person gives many records of a list the same change, such as a status, an owner or a date, in one step, and then goes on with the same records. | all |
 | [`data/catalog`](../patterns/data/catalog/) | a product with one set of records that people scan by picture, compare by field and follow by status. | all |
 | [`data/checkout-one-page`](../patterns/data/checkout-one-page/) | a person buys a plan with seats and add-ons and pays by card on one page. The person sees the total from the first line to the button "Pay", and each change of the order changes the total in place. | all |
 | [`data/date-range-picker`](../patterns/data/date-range-picker/) | a popover or a strip that sets a start date and an end date, in months or in days. | all |
+| [`data/decision-stack`](../patterns/data/decision-stack/) | a product where a person goes through a short queue of records one at a time and gives each record one of 2 answers, such as skip or shortlist. | all |
 | [`data/document-library`](../patterns/data/document-library/) | a business product that makes many documents for a customer over the years, such as statements, tax forms, agreements and letters. The customer comes a few times a year to get one file fast. | all |
 | [`data/document-match`](../patterns/data/document-match/) | a finance product where a person matches a bank transaction with an invoice, and checks the data read from the invoice against the document, one decision at a time. | all |
 | [`data/edit-dialog`](../patterns/data/edit-dialog/) | a small window that changes one value, with one field, Cancel, Save and one error line. | all |
@@ -86,6 +89,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`data/filter-tabs`](../patterns/data/filter-tabs/) | people narrow a long list to one status with one click. | web |
 | [`data/filterable-list`](../patterns/data/filterable-list/) | a list that a person narrows with filters, puts in groups and sorts, such as the page of a business tool with each action that waits for this person: an approval, a missing receipt or a document to sign, each with its due date. The variation fixed-groups is a list of tickets in groups by who must act next. The variation stage-tabs is an inbox with one tab for each stage of a record, such as a bill. | all |
 | [`data/form-add-rows`](../patterns/data/form-add-rows/) | rows that a person adds and removes in a form, with a total below them. | all |
+| [`data/hold-to-confirm`](../patterns/data/hold-to-confirm/) | a product where one action is hard to take back, such as a delete, and a person confirms it with a hold on the button, and gets no dialog. | all |
 | [`data/image-upload-modal`](../patterns/data/image-upload-modal/) | a person adds or replaces one image of a record or a setting, such as a logo or a cover, and each step from the choice of the file to the end of the upload stays in one window over the page. | all |
 | [`data/kanban`](../patterns/data/kanban/) | a team product where a member compares the groups of its records, such as the stages, and then opens one record. | all |
 | [`data/key-value-editor`](../patterns/data/key-value-editor/) | an operator maintains free key and value pairs on one record. | web |
@@ -100,7 +104,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`data/record-page`](../patterns/data/record-page/) | a money product where a person opens one account to see what it holds, to get the numbers that a sender needs, and to check the last payments. | all |
 | [`data/record-summary`](../patterns/data/record-summary/) | a team product where a member reads the main numbers of one record, then the course of one number, and then the facts. | all |
 | [`data/record-table`](../patterns/data/record-table/) | a money product where a business has a few accounts, and a person checks the balance of each, moves money between them, and sets rules that move money on a schedule. | all |
-| [`data/row-swipe-actions`](../patterns/data/row-swipe-actions/) | a phone app with a list of records, where a person does the most frequent action on one record with one move of the thumb, and does not open the record. | mobile app |
+| [`data/row-swipe-actions`](../patterns/data/row-swipe-actions/) | a product with a list of records, where a person does the most frequent action on one record with one move of the thumb on a touch device, or from a menu on the row on a pointer device, and does not open the record. | all |
 | [`data/table-cell-edit`](../patterns/data/table-cell-edit/) | a money product where a person reads each payment in and out, and sorts each payment into a category without leaving the list. | all |
 | [`data/table-pager`](../patterns/data/table-pager/) | a money product where a person reads a long list of records, such as transactions or an audit log, pages forward and back, and must know how many records the list has and where it ends. | all |
 | [`data/table-settings`](../patterns/data/table-settings/) | a table reader changes visible columns and text wrapping without leaving the table. | all |
@@ -180,6 +184,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 
 | Pattern | Best for | Platforms |
 | --- | --- | --- |
+| [`notices/activity-island`](../patterns/notices/activity-island/) | a product that keeps one live activity in view while a person does other work, such as a call, a timer or a track that plays. | all |
 | [`notices/cookie-consent-bar`](../patterns/notices/cookie-consent-bar/) | a visitor of a public site accepts, refuses or chooses the purposes for which the site stores data, without leaving the page. | web |
 | [`notices/full-page-notice`](../patterns/notices/full-page-notice/) | a product that changes something that each account must act on before a date, such as a move to a new provider. After the sign-in, one page with only the notice stands before the product. It gives the date, what the tool does, what happens without it, and one action to start. | all |
 | [`notices/inline-notice`](../patterns/notices/inline-notice/) | a page that tells the person one fact about this page, with at most one action. The fact helps, and the page works without it. Do not use it for an error that stops the work, or for the result of an action. | all |
@@ -251,7 +256,7 @@ Start a sketch from the `sketch.html` of a pattern whose "Best for" line fits th
 | [`settings/notification-settings`](../patterns/settings/notification-settings/) | a product that sends events on more than one channel and has more than 15 kinds of event. A member chooses which events notify them on each channel, and turns a channel off without losing the choices for its events. | all |
 | [`settings/passkey-setup`](../patterns/settings/passkey-setup/) | a product that holds money or private data, where a signed-in person adds a passkey of this device or of a phone, so that the next sign-in needs no password and no code. | all |
 | [`settings/per-section-save-settings`](../patterns/settings/per-section-save-settings/) | a settings page of a product where a person keeps their own settings. The page shows only the current values as text, and each change saves for its row, with no Save button on the page. A toast names each saved change. The page has many kinds of value: one-part text, parts, a list, a theme, a web address, check boxes, a radio group, switches, a fixed value, a secret and a danger row. | all |
-| [`settings/plans-and-billing`](../patterns/settings/plans-and-billing/) | a product family where one account can pay for more than one product, and an admin checks which plans are active, what each costs, and which other product can start. | all |
+| [`settings/plans-and-billing`](../patterns/settings/plans-and-billing/) | an admin of a paid account who checks the plan, the payment card, the use of the period against the plan limits and the invoices on one page, and pays a failed invoice. | all |
 | [`settings/recovery-codes`](../patterns/settings/recovery-codes/) | a product with a second sign-in step, where a person gets a set of one-time backup codes, saves them, replaces them, and signs in with one code when the phone or the passkey is not there. | all |
 | [`settings/rule-list`](../patterns/settings/rule-list/) | a product where the people of a business spend company money, and an admin decides which rules each payment must follow, such as a receipt, a note or a category. | all |
 | [`settings/settings`](../patterns/settings/settings/) | a desktop work app with many groups of settings, where a person leaves the work for a time to find, change and check settings, then goes back to the work. | desktop app |

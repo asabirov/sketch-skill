@@ -1,0 +1,181 @@
+<!doctype html>
+<!--
+Best for: a product where a person does a small action on a record, such as follow, save or
+invite, and sees on the same button that the action is pending and then done.
+Row opens: on the record's own page. This is the designer's choice. The sketch opens nothing.
+Related: communication/reaction-bar counts the marks of many people. This pattern shows the
+result of one action of one person.
+Each row has one action button. A click makes the button pending: a mark turns and the button
+says "Working…". Then the button shows a check and its first word, and it stays pressed. A line
+above the rows says the last result. Each button keeps one width, so no row moves.
+A failed action shows "Retry" on its button and one error line above the rows.
+Transitions, with the values of transitions.json.
+- The pending mark: the kit loop sketch-spin, 800ms linear, for 450ms or more. The 450ms is estimated.
+- The new words of the button and the result line: label-fade 150ms ease-out. estimated.
+Reduced motion: the mark does not turn, and the words show at once.
+No value in this file is a design-system value.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Action feedback</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  [data-sketch] h1 { margin: 0; font-size: 20px; line-height: 1.2; }
+  [data-sketch] h2 { margin: 0; font-size: 16px; }
+  [data-sketch] p { margin: 0; }
+  [data-sketch] .feedback { display: grid; gap: 16px; }
+  [data-sketch] .feedback-line { min-height: 24px; color: var(--sketch-muted); }
+  [data-sketch] .feedback-line.sketch-error { color: var(--sketch-ink); }
+  [data-sketch] .feedback-rows > li { flex-wrap: nowrap; }
+  [data-sketch] .feedback-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  [data-sketch] .feedback-empty { display: grid; gap: 12px; justify-items: start; }
+
+  /* One width for each button and each of its words, so a change of the words moves no row. */
+  [data-sketch] .act-button { flex: none; width: 136px; }
+  [data-sketch] .act-button[aria-pressed="true"] { background: var(--sketch-wash); color: var(--sketch-ink); border-color: transparent; }
+  [data-sketch] .act-button[aria-pressed="true"]:hover { background: var(--sketch-fill-pressed); }
+  [data-sketch] .act-button[aria-busy="true"] { cursor: progress; }
+  [data-sketch] .act-button[aria-busy="true"]:disabled { opacity: 1; }
+  [data-sketch] .act-button.ring { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
+  [data-sketch] .act-mark { display: inline-grid; }
+  [data-sketch] .calm .act-mark { animation: none; }
+
+  /* label-fade is custom because no kit motion fades the words of a control in place. */
+  @keyframes label-fade { from { opacity: 0; } }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .feedback:not(.calm) .fresh { animation: label-fade 150ms ease-out both; }
+  }
+</style>
+<body data-sketch>
+
+<main class="sketch-narrow">
+  <h1>Reading group</h1>
+  <section data-state="default" class="feedback" aria-label="Reading group"></section>
+  <section data-state="completed" class="feedback" aria-label="Reading group, each action is done"></section>
+  <section data-state="empty" class="feedback" aria-label="Reading group, no items"></section>
+  <section data-state="error" class="feedback" aria-label="Reading group, the actions failed"></section>
+  <section data-state="long-text" class="feedback" aria-label="Reading group, a long name"></section>
+  <section data-state="slow-network" class="feedback" aria-label="Reading group, a slow network"></section>
+  <section data-state="focus" class="feedback" aria-label="Reading group, keyboard focus"></section>
+  <section data-state="reduced-motion" class="feedback calm" aria-label="Reading group, reduced motion"></section>
+</main>
+
+<script>window.sketchGlyphs = { turn: 'M12 4a8 8 0 1 0 8 8' };</script>
+<script src="../../../assets/sketch.js"></script>
+<script>
+(() => {
+  const pending_ms = 450;
+  const long_name = 'A practical guide to accessible interfaces for teams with several working languages';
+  // Each row: the name, the initials of a person, the word and the icon of the action, the fill
+  // of the button, and the line that says the result.
+  const rows = [
+    { name: 'Mira Chen', initials: 'MC', word: 'Follow', icon: 'user', said: 'You follow Mira Chen.' },
+    { name: 'Interface notes', word: 'Save', icon: 'plus', light: true, said: 'Saved to your library.' },
+    { name: 'Jon Bell', initials: 'JB', word: 'Invite', icon: 'send', said: 'Invite sent to Jon Bell.' },
+  ];
+  // The first picture of each state: the phase of each button, and the line above the rows. A
+  // button is "pending" in a picture and "working" after a click, so it keeps the focus.
+  const pictures = {
+    'default': {},
+    'completed': { phases: ['done', 'done', 'done'] },
+    'empty': {},
+    'error': { phases: ['failed', 'failed', 'failed'], error: 'The changes were not saved. Try each action again.' },
+    'long-text': {},
+    'slow-network': { phases: ['pending', 'pending', 'pending'], line: 'The connection is slow. Each action is still pending.' },
+    'focus': { ring: 0 },
+    'reduced-motion': { phases: ['rest', 'pending', 'rest'] },
+  };
+  const state_of = id => document.querySelector(`[data-state="${id}"]`);
+  const current = () => state_of(location.hash.slice(1)) || document.querySelector('[data-state]');
+  // The model of the sample: the phase of each button, the last line, and the timers of the
+  // pending actions. A move to a next state keeps the model. An address makes it new.
+  let phases = [];
+  let line = '';
+  let error = '';
+  let calm = false;
+  let fresh = null;
+  let enter = false;
+  let timers = [];
+
+  const button = (row, index, phase, ring) => {
+    const pending = phase === 'pending' || phase === 'working';
+    const done = phase === 'done';
+    const mark = pending ? '<span class="act-mark sketch-spin"><i data-glyph="turn"></i></span>'
+      : phase === 'failed' ? '' : `<i data-icon="${done ? 'check' : row.icon}"></i>`;
+    const word = pending ? 'Working…' : phase === 'failed' ? 'Retry' : row.word;
+    const name = phase === 'failed' ? `Retry: ${row.word} ${row.name}` : `${row.word} ${row.name}`;
+    return `<button class="sketch-button pill act-button${row.light && !done ? ' secondary' : ''}${ring ? ' ring' : ''}${fresh === index ? ' fresh' : ''}" type="button" data-act="${index}" aria-label="${name}"${done ? ' aria-pressed="true"' : phase === 'rest' ? ' aria-pressed="false"' : ''}${pending ? ' aria-busy="true"' : ''}${phase === 'working' ? ' aria-disabled="true"' : phase === 'pending' ? ' disabled' : ''}>${mark}<span>${word}</span></button>`;
+  };
+  const draw = () => {
+    const state = current();
+    const id = state.dataset.state;
+    state.classList.toggle('calm', calm);
+    if (id === 'empty') {
+      state.innerHTML = '<div class="feedback-empty"><h2>No saved items</h2><button class="sketch-button secondary" type="button" data-browse>Browse items</button></div>';
+      return;
+    }
+    const said = error ? `<p class="feedback-line sketch-error" role="alert">${error}</p>`
+      : `<p class="feedback-line${fresh === null ? '' : ' fresh'}" role="status">${line}</p>`;
+    state.innerHTML = `${said}<ul class="sketch-list feedback-rows">${rows.map((row, index) => `<li>
+      ${row.initials ? `<span class="sketch-avatar" aria-hidden="true">${row.initials}</span>` : ''}
+      <span class="feedback-name">${index === 1 && id === 'long-text' ? long_name : row.name}</span>
+      ${button(row, index, phases[index], pictures[id].ring === index && !enter)}
+    </li>`).join('')}</ul>`;
+    window.sketch.init();
+  };
+  const focus_on = index => {
+    const next = current().querySelector(`[data-act="${index}"]`);
+    if (next && !next.disabled && (document.activeElement === document.body || document.activeElement.closest('[data-act]'))) next.focus({ preventScroll: true });
+  };
+  const settle = index => {
+    phases[index] = 'done';
+    line = rows[index].said;
+    error = phases.includes('failed') ? error : '';
+    fresh = index;
+    enter = true;
+    if (current().dataset.state === 'completed') sync(true);
+    else location.hash = 'completed';
+  };
+  document.addEventListener('click', event => {
+    if (event.target.closest('[data-browse]')) { location.hash = 'default'; return; }
+    const act = event.target.closest('[data-act]');
+    if (!act) return;
+    const index = Number(act.dataset.act);
+    if (phases[index] === 'pending' || phases[index] === 'working') return;
+    fresh = index;
+    if (phases[index] === 'done') {
+      phases[index] = 'rest';
+      line = '';
+    } else {
+      phases[index] = 'working';
+      timers.push(setTimeout(() => settle(index), pending_ms));
+    }
+    draw();
+    focus_on(index);
+    fresh = null;
+  });
+
+  const sync = moved => {
+    const id = current().dataset.state;
+    if (!moved || !enter) {
+      timers.forEach(clearTimeout);
+      timers = [];
+      const picture = pictures[id];
+      phases = picture.phases ? picture.phases.slice() : ['rest', 'rest', 'rest'];
+      line = picture.line || '';
+      error = picture.error || '';
+      calm = id === 'reduced-motion';
+      fresh = null;
+    }
+    draw();
+    if (enter && fresh !== null) focus_on(fresh);
+    enter = false;
+    fresh = null;
+  };
+  addEventListener('hashchange', () => sync(true));
+  sync(false);
+})();
+</script>
+</body>
+</html>

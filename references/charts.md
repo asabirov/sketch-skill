@@ -13,6 +13,8 @@ Use this page to choose a chart template and to draw a chart in a sketch. The pr
 
 A level over time, such as a balance, has no template. Start from the pattern sketch `patterns/analytics/time-chart/sketch-level-line.html`. Its rule page is [charts/line-over-time.md](charts/line-over-time.md).
 
+A comparison of 2 numbers of each item, such as return against risk, starts from the pattern sketch `patterns/analytics/scatter-chart/sketch.html`.
+
 ## Rules for every chart
 
 - Put time on the horizontal axis, from left to right.
