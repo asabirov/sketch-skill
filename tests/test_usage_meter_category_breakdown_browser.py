@@ -71,6 +71,22 @@ class UsageMeterCategoryBreakdownBrowserTest(unittest.TestCase):
     def outline(self, locator):
         return locator.evaluate("el => { const s = getComputedStyle(el); return [s.outlineStyle, parseFloat(s.outlineWidth)]; }")
 
+    def switch_shape(self, section):
+        return section.evaluate("""section => {
+            const box = section.querySelector('.sketch-segmented');
+            const checked = section.querySelector('.sketch-segmented label:has(input:checked)');
+            const boxStyle = getComputedStyle(box), checkedStyle = getComputedStyle(checked);
+            return {
+                background: boxStyle.backgroundColor,
+                border: boxStyle.borderTopWidth,
+                radius: boxStyle.borderRadius,
+                height: Math.round(box.getBoundingClientRect().height),
+                checkedBackground: checkedStyle.backgroundColor,
+                checkedShadow: checkedStyle.boxShadow,
+                checkedRadius: checkedStyle.borderRadius,
+            };
+        }""")
+
     def visible_outline_count(self, section):
         return section.evaluate("""section => [...section.querySelectorAll('*')].filter(el => {
             const s = getComputedStyle(el);
@@ -341,6 +357,9 @@ class UsageMeterCategoryBreakdownBrowserTest(unittest.TestCase):
                 expect(adding).to_be_disabled()
                 expect(section.get_by_role("radio", name="15 GB")).to_be_disabled()
                 expect(section.get_by_role("radio", name="50 GB")).to_be_disabled()
+                self.assertEqual(section.locator('input[type="radio"]').evaluate_all("inputs => inputs.map(input => getComputedStyle(input).opacity)"), ["0", "0"])
+                _, rest_section = self.open("category-breakdown", width)
+                self.assertEqual(self.switch_shape(section), self.switch_shape(rest_section))
                 expect(section.get_by_role("button", name="Reset")).to_have_count(0)
                 self.assertAlmostEqual(alert.bounding_box()["x"], section.get_by_role("heading", name="Storage").bounding_box()["x"], delta=1)
                 retry.focus()
@@ -372,6 +391,9 @@ class UsageMeterCategoryBreakdownBrowserTest(unittest.TestCase):
                 expect(section.get_by_role("button", name="Add files")).to_be_disabled()
                 expect(section.get_by_role("radio", name="15 GB")).to_be_disabled()
                 expect(section.get_by_role("radio", name="50 GB")).to_be_disabled()
+                self.assertEqual(section.locator('input[type="radio"]').evaluate_all("inputs => inputs.map(input => getComputedStyle(input).opacity)"), ["0", "0"])
+                _, rest_section = self.open("category-breakdown", width)
+                self.assertEqual(self.switch_shape(section), self.switch_shape(rest_section))
                 self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
 
     def test_long_values_state_wraps_names_and_does_not_scroll_sideways(self):
