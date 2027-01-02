@@ -96,5 +96,199 @@ class ActionRowFixBrowserTest(unittest.TestCase):
         expect(page.get_by_role("dialog", name="Add cards")).to_be_hidden()
 
 
+    def start_send(self, state):
+        phone = state == "phone-actions"
+        page, section, errors = self.open(state, 390 if phone else 1280, 844 if phone else 800)
+        section.get_by_role("button", name="Send", exact=True).click()
+        root = page.locator('section[data-state="phone-send"]') if phone else page.locator("section[data-state]").filter(visible=True)
+        return page, root, errors
+
+    def back_in_header(self, root):
+        root.locator("[data-back], [data-page-back]").first.click()
+
+    def fill_the_steps(self, page, root):
+        root.get_by_role("combobox", name="Recipient").fill("nor")
+        root.get_by_role("option", name="Nordic Paper").click()
+        root.get_by_label("Nordic Paper gets").fill("910.00")
+        root.locator('[data-field="Send from"]').click()
+        root.get_by_role("option", name="Savings").click()
+        root.locator('[data-field="Send on"]').click()
+        root.get_by_role("button", name="3 December", exact=True).click()
+        page.keyboard.press("Escape")
+        root.get_by_role("button", name="Next", exact=True).click()
+        root.get_by_role("button", name="Supplier").click()
+        root.get_by_role("option", name="Landlord").click()
+        root.get_by_label("Description of the goods or services").fill("Rent for January")
+        root.get_by_label("Add more information about this payment").check()
+        root.get_by_role("button", name="Next", exact=True).click()
+        expect(root.get_by_role("heading", level=1)).to_have_text("Details")
+        root.get_by_label("Memo (optional)").fill("Memo for the landlord")
+        root.get_by_text("Bill details", exact=False).first.click()
+        root.get_by_label("Invoice number").fill("INV-7")
+        root.get_by_label("Due date").fill("9 January")
+        root.get_by_label("Internal note (optional)").fill("Paid by Rosa")
+        root.get_by_label("Include attachments").check()
+        root.get_by_role("button", name="Choose who gets the receipt").click()
+        root.get_by_label("billing at Northwind Supply").check()
+        page.keyboard.press("Escape")
+        root.locator('input[type="file"]').set_input_files({"name": "lease.pdf", "mimeType": "application/pdf", "buffer": b"x" * 2048})
+        expect(root.get_by_role("button", name="Replace")).to_be_visible(timeout=8000)
+
+    def check_the_details(self, root):
+        expect(root.get_by_label("Memo (optional)")).to_have_value("Memo for the landlord")
+        expect(root.get_by_label("Invoice number")).to_have_value("INV-7")
+        expect(root.get_by_label("Due date")).to_have_value("9 January")
+        expect(root.get_by_label("Internal note (optional)")).to_have_value("Paid by Rosa")
+        expect(root.get_by_label("Include attachments")).to_be_checked()
+        expect(root.get_by_role("button", name="Remove accounts at Northwind Supply")).to_be_visible()
+        expect(root.get_by_role("button", name="Remove billing at Northwind Supply")).to_be_visible()
+        expect(root.get_by_text("lease.pdf").first).to_be_visible()
+
+    def test_each_step_keeps_each_value_after_the_header_back_and_after_the_step_back(self):
+        for state in ("actions", "phone-actions"):
+            for way in ("header", "step"):
+                with self.subTest(state=state, way=way):
+                    page, root, errors = self.start_send(state)
+                    self.fill_the_steps(page, root)
+                    go_back = (lambda: self.back_in_header(root)) if way == "header" else (lambda: root.locator("[data-step-back]").click())
+                    go_back()
+                    expect(root.get_by_role("heading", level=1)).to_have_text("Purpose")
+                    expect(root.get_by_label("Description of the goods or services")).to_have_value("Rent for January")
+                    expect(root.get_by_label("Add more information about this payment")).to_be_checked()
+                    expect(root.get_by_role("button", name="Landlord")).to_be_visible()
+                    root.get_by_role("button", name="Next", exact=True).click()
+                    self.check_the_details(root)
+                    go_back()
+                    go_back()
+                    expect(root.get_by_role("heading", level=1)).to_have_text("Amount")
+                    expect(root.get_by_label("Nordic Paper gets")).to_have_value("910.00")
+                    expect(root.locator('[data-field="Send from"]')).to_contain_text("Savings")
+                    expect(root.locator('[data-field="Send on"]')).to_contain_text("3 December 2026")
+                    root.get_by_role("button", name="Next", exact=True).click()
+                    root.get_by_role("button", name="Next", exact=True).click()
+                    self.check_the_details(root)
+                    root.get_by_role("button", name="Next", exact=True).click()
+                    for fact in ("Memo for the landlord", "accounts at Northwind Supply, billing at Northwind Supply", "lease.pdf", "Landlord", "Savings", "3 December 2026"):
+                        expect(root.get_by_text(fact).first).to_be_visible()
+                    self.assertEqual(errors, [])
+
+    def test_the_review_shows_a_removed_value_as_removed(self):
+        for state in ("actions", "phone-actions"):
+            with self.subTest(state=state):
+                page, root, errors = self.start_send(state)
+                self.fill_the_steps(page, root)
+                root.get_by_label("Memo (optional)").fill("")
+                root.get_by_role("button", name="Remove accounts at Northwind Supply").click()
+                root.get_by_role("button", name="Remove billing at Northwind Supply").click()
+                expect(root.get_by_text("No one")).to_be_visible()
+                root.get_by_role("button", name="Remove lease.pdf").click()
+                self.back_in_header(root)
+                root.get_by_role("button", name="Next", exact=True).click()
+                expect(root.get_by_label("Memo (optional)")).to_have_value("")
+                expect(root.get_by_text("No one")).to_be_visible()
+                root.get_by_role("button", name="Next", exact=True).click()
+                expect(root.get_by_role("heading", level=1)).to_have_text("Review")
+                facts = root.locator(".sp_facts")
+                expect(facts.filter(has_text="Memo for the recipient")).to_contain_text("None")
+                expect(facts.filter(has_text="Receipt to")).to_contain_text("No one")
+                expect(facts.filter(has_text="Attachment")).to_contain_text("None")
+                self.assertEqual(errors, [])
+
+
+    def open_details(self, state):
+        page, root, errors = self.start_send(state)
+        root.get_by_role("combobox", name="Recipient").fill("nor")
+        root.get_by_role("option", name="Nordic Paper").click()
+        for _ in range(2):
+            root.get_by_role("button", name="Next", exact=True).click()
+        expect(root.get_by_role("heading", level=1)).to_have_text("Details")
+        return page, root, errors
+
+    def test_choose_who_gets_the_receipt_opens_a_list_of_addresses_and_shows_no_toast(self):
+        for state in ("actions", "phone-actions"):
+            with self.subTest(state=state):
+                page, root, errors = self.open_details(state)
+                opener = root.get_by_role("button", name="Choose who gets the receipt")
+                opener.click()
+                list_ = page.get_by_role("dialog", name="Who gets the receipt")
+                expect(list_).to_be_visible()
+                expect(list_.get_by_role("checkbox")).to_have_count(3)
+                expect(list_.get_by_label("accounts at Northwind Supply")).to_be_checked()
+                list_.get_by_label("finance at [Company]").check()
+                expect(list_).to_be_visible()
+                expect(root.get_by_role("button", name="Remove finance at [Company]")).to_be_visible()
+                list_.get_by_label("accounts at Northwind Supply").uncheck()
+                expect(root.get_by_role("button", name="Remove accounts at Northwind Supply")).to_have_count(0)
+                page.keyboard.press("Escape")
+                expect(list_).to_be_hidden()
+                expect(opener).to_be_focused()
+                root.get_by_role("button", name="Remove finance at [Company]").click()
+                expect(root.get_by_text("No one")).to_be_visible()
+                expect(page.locator(".sketch-toast:visible")).to_have_count(0)
+                self.assertEqual(errors, [])
+
+    def test_the_attachment_control_takes_a_file_by_choice_and_by_drop_and_shows_no_toast(self):
+        for state in ("actions", "phone-actions"):
+            with self.subTest(state=state):
+                page, root, errors = self.open_details(state)
+                attach = root.locator("[data-attach]")
+                zone = attach.locator("[data-zone]")
+                expect(attach.get_by_text("Attachments (optional)")).to_be_visible()
+                zone.click()
+                expect(page.locator(".sketch-toast:visible")).to_have_count(0)
+                field = attach.locator('input[type="file"]')
+                field.set_input_files({"name": "setup.exe", "mimeType": "application/octet-stream", "buffer": b"x"})
+                expect(attach.get_by_text("Error: setup.exe is not a PDF or a picture.")).to_be_visible()
+                data = page.evaluate_handle("() => { const data = new DataTransfer(); data.items.add(new File(['x'], 'dropped.pdf', {type: 'application/pdf'})); return data; }")
+                zone.dispatch_event("dragover", {"dataTransfer": data})
+                expect(zone).to_have_attribute("data-dragging", "")
+                zone.dispatch_event("drop", {"dataTransfer": data})
+                expect(attach.get_by_role("progressbar", name="dropped.pdf")).to_be_visible()
+                expect(attach.get_by_role("button", name="Replace")).to_be_visible(timeout=8000)
+                attach.get_by_role("button", name="Remove dropped.pdf").click()
+                expect(attach.get_by_role("button", name="Choose a file", exact=True)).to_be_visible()
+                expect(attach.get_by_text("dropped.pdf removed.")).to_have_count(1)
+                self.assertEqual(errors, [])
+
+    def test_the_review_shows_its_loader_while_the_facts_are_hidden_and_the_facts_replace_it(self):
+        context = self.browser.new_context(viewport={"width": 1280, "height": 800}, timezone_id="UTC", reduced_motion="reduce")
+        self.addCleanup(context.close)
+        context.add_init_script(GEIST_FONT_FACE)
+        page = context.new_page()
+        page.clock.install()
+        page.goto(f"{SKETCH}#actions")
+        root = page.locator('section[data-state="actions"]')
+        root.get_by_role("button", name="Send", exact=True).click()
+        root.get_by_role("combobox", name="Recipient").fill("nor")
+        root.get_by_role("option", name="Nordic Paper").click()
+        for _ in range(3):
+            root.get_by_role("button", name="Next", exact=True).click()
+        expect(root.get_by_role("heading", level=1)).to_have_text("Review")
+        loader = root.get_by_role("status", name="The review loads")
+        facts = root.locator("[data-loaded]")
+        expect(loader).to_be_visible()
+        expect(facts).to_be_hidden()
+        page.clock.run_for(700)
+        expect(loader).to_be_hidden()
+        expect(facts).to_be_visible()
+
+    def test_each_statement_row_checkbox_has_a_target_of_44_px_at_390(self):
+        page, section, _ = self.open("phone-statements", 390, 844)
+        boxes = section.locator("[data-row], [data-all]")
+        self.assertGreaterEqual(boxes.count(), 9)
+        for at in range(boxes.count()):
+            box = boxes.nth(at)
+            if not box.is_visible():
+                continue
+            target = box.locator("xpath=ancestor::label[1]").bounding_box()
+            self.assertGreaterEqual(target["width"], 44, at)
+            self.assertGreaterEqual(target["height"], 44, at)
+        first = section.locator("[data-row]").first
+        target = first.locator("xpath=ancestor::label[1]").bounding_box()
+        page.mouse.click(target["x"] + 2, target["y"] + 2)
+        expect(first).to_be_checked()
+        expect(section.locator("[data-count]").first).to_have_text("1 selected")
+
+
 if __name__ == "__main__":
     unittest.main()
