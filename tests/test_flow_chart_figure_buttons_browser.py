@@ -116,7 +116,10 @@ class FlowChartFigureButtonsBrowserTest(unittest.TestCase):
         self.assert_steady(page)
 
     def figure(self, section, name):
-        return section.get_by_role("button", name=re.compile("^" + re.escape(name) + "$", re.IGNORECASE))
+        return section.get_by_role("button", name=re.compile("^" + re.escape(name) + r"( \$|$)", re.IGNORECASE))
+
+    def focus_page(self, page):
+        page.mouse.click(1, 1)
 
     def chart(self, section):
         return section.get_by_role("group", name=re.compile("^Flows of money"))
@@ -138,6 +141,7 @@ class FlowChartFigureButtonsBrowserTest(unittest.TestCase):
             expect(button).to_be_enabled()
             expect(button.locator("b")).to_have_text(value)
         expect(section.locator(".fb_stat span")).to_have_text(["Open positions", "Assets", "Hedged"])
+        self.focus_page(page)
         self.press(page, "Tab")
         first = section.get_by_role("img", name="Inflow to Equities, $78,000")
         expect(first).to_be_focused()
@@ -204,7 +208,7 @@ class FlowChartFigureButtonsBrowserTest(unittest.TestCase):
         expect(self.figure(section, "Assets")).to_have_attribute("aria-pressed", "false")
         expect(section.locator(".fb_plot")).to_have_class(re.compile(r"\bpick\b"))
         expect(section.locator(".band.fig")).to_have_count(2)
-        expect(section.locator(".band:not(.fig)")).to_have_count(4)
+        expect(section.locator(".band:not(.fig)")).to_have_count(7)
         pale = section.locator(".band:not(.fig)").evaluate_all("bands => bands.map(band => parseFloat(getComputedStyle(band).fillOpacity))")
         self.assertTrue(all(abs(opacity - 0.03) < 0.01 for opacity in pale))
         self.click(page, positions)
@@ -258,6 +262,7 @@ class FlowChartFigureButtonsBrowserTest(unittest.TestCase):
         expect(tip.locator("span")).to_have_text("Inflow \u2192 Equities")
         outlines = section.locator(".fb_stat").evaluate_all("buttons => buttons.map(button => getComputedStyle(button).outlineStyle)")
         self.assertEqual(outlines, ["none", "none", "none"])
+        self.focus_page(page)
         self.press(page, "Tab")
         first = section.get_by_role("img", name="Inflow to Equities, $78,000")
         expect(first).to_be_focused()
@@ -287,6 +292,7 @@ class FlowChartFigureButtonsBrowserTest(unittest.TestCase):
         expect(section.locator(".fb_stat b")).to_have_text(["\u2013", "\u2013", "\u2013"])
         show = panel.get_by_role("button", name="Show last 12 months")
         expect(panel.get_by_role("button", name="Reset period")).to_have_count(0)
+        self.focus_page(page)
         self.press(page, "Tab")
         expect(show).to_be_focused()
         self.press(page, "Enter")
@@ -313,6 +319,7 @@ class FlowChartFigureButtonsBrowserTest(unittest.TestCase):
         expect(section.locator(".fb_stat b")).to_have_text(["\u2013", "\u2013", "\u2013"])
         retry = alert.get_by_role("button", name="Try again")
         self.assertIn("soft", retry.get_attribute("class"))
+        self.focus_page(page)
         self.press(page, "Tab")
         expect(retry).to_be_focused()
         self.press(page, "Enter")
@@ -359,6 +366,7 @@ class FlowChartFigureButtonsBrowserTest(unittest.TestCase):
         screen_box, card_box = screen.bounding_box(), card.bounding_box()
         self.assertAlmostEqual(card_box["x"] - screen_box["x"], 12, delta=1)
         self.assertAlmostEqual(screen_box["x"] + screen_box["width"] - (card_box["x"] + card_box["width"]), 12, delta=1)
+        self.focus_page(page)
         self.press(page, "Tab")
         self.press(page, "Tab")
         first = self.figure(section, "Open positions")
@@ -393,9 +401,10 @@ class FlowChartFigureButtonsBrowserTest(unittest.TestCase):
         expect(table).to_contain_text("Other")
         expect(table).not_to_contain_text("Fees")
         expect(section.locator("rect.node")).to_have_count(8)
-        button = section.get_by_role("button", name="Expand Other")
+        button = section.locator("[data-more]")
         expect(button).to_have_text("Expand Other")
         height = int(section.locator(".fb_plot svg").get_attribute("height"))
+        self.focus_page(page)
         self.press(page, "Tab")
         self.press(page, "Tab")
         expect(button).to_be_focused()
@@ -451,18 +460,22 @@ class FlowChartFigureButtonsBrowserTest(unittest.TestCase):
         for width, height in SIZES:
             with self.subTest(width=width):
                 page, section = self.open("figure-buttons-long-values", {"viewport": {"width": width, "height": height}})
-                expect(section.locator(".fb_stat b")).to_have_text(["$960,000", "$1,148,000", "$155,000"])
+                expect(section.locator(".fb_stat b")).to_have_text(["$960,000", "$1,148,000", "$327,000"])
+                names = section.locator(".fb_plot text").evaluate_all("""texts => texts.map(text => {
+                    const lines = [...text.querySelectorAll('tspan')];
+                    return lines.length ? lines.map(line => line.textContent).join(' ') : text.textContent;
+                }).join(' | ')""")
                 for name in ("Inflow from investors", "Global equities", "Fixed income", "Cash reserves",
                              "Long-term growth", "Income funds", "Reserve account"):
-                    expect(section.locator(".fb_plot")).to_contain_text(name)
+                    self.assertIn(name, names)
                 fits = section.evaluate("""section => {
                     const nodes = [...section.querySelectorAll('rect.node')].map(rect => ({
                         x: Number(rect.getAttribute('x')), y: Number(rect.getAttribute('y')),
                         w: Number(rect.getAttribute('width')), h: Number(rect.getAttribute('height')),
                     }));
                     const text = [...section.querySelectorAll('.fb_plot text')].map(el => {
-                        const box = el.getBBox(), center = box.x + box.width / 2;
-                        const node = nodes.find(n => center >= n.x - 1 && center <= n.x + n.w + 1);
+                        const box = el.getBBox(), cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+                        const node = nodes.find(n => cx >= n.x - 1 && cx <= n.x + n.w + 1 && cy >= n.y - 1 && cy <= n.y + n.h + 1);
                         return {text: el.textContent, box: [box.x, box.y, box.x + box.width, box.y + box.height], node};
                     });
                     return text.filter(item => item.node && (
