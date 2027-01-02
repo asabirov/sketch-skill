@@ -55,7 +55,7 @@ Captured: 2026-12-31
 - `figure-buttons-empty`: a pale block in the place of the chart says "No flows in this quarter" and "No money moved between these holdings from 1 July to today.", with a "Show last 12 months" button. The 3 figures show a dash and take no press. Opens on: a period in which no money moved.
 - `figure-buttons-error`: the pale block says only "Could not load", above a soft Try again button. The 3 figures show a dash and take no press. Opens on: a failed load.
 - `figure-buttons-loading`: the 3 figures show a dash and take no press. A pulsing block in the place of the chart holds its shape with skeleton boxes and the status "Loading flows". Opens on: the first load or a new period.
-- `figure-buttons-narrow`: the card in a column of 390 px. The chart is 300 px high, and the boxes are 72 px wide. The label of a figure wraps, and the 3 numbers stay on one line. In a window of 390 px, the column keeps 12 px at each side, so the press area and the focus outline of a figure stay whole. Opens on: a narrow column.
+- `figure-buttons-narrow`: the card in a column of 390 px. The chart is 300 px high, and the boxes are 72 px wide. The 3 figure labels and the 3 numbers stay on one line. In a window of 390 px, the column keeps 12 px at each side, so the press area and the focus outline of a figure stay whole. Opens on: a narrow column.
 - `figure-buttons-focus`: the keyboard focus is on the chart. Its band from Inflow to Equities is darker and has a 3 px ink focus ring in the shape of the band, and its hint shows in the row above the chart. No figure button shows an outline. Opens on: the Tab key.
 - `figure-buttons-many-items`: the third column has 3 destinations and a pale box, Other, with its amount "$11,000" and "4 items". A button below the chart, "Expand Other", gives each small destination its own box, Fees, Tax, Travel and Gifts. The same button then says "Group small". The chart gets higher and the table lists each small destination. Opens on: a period with more destinations than fit.
 - `figure-buttons-long-values`: long box names such as "Inflow from investors", "Global equities" and "Reserve account", and large amounts such as "$1,148,000". The names wrap inside their boxes, the figures show $960,000, $1,148,000 and $155,000, and the card does not scroll sideways at 390, 820 or 1280 px. Opens on: a period with long names and large amounts.
@@ -80,7 +80,7 @@ Each duration is estimated.
 - Hint near an edge: the hint stays inside the width of the chart. It stands in the fixed row above the boxes, so it covers no box.
 - A small destination: a box is never lower than its 2 lines of text. The scale of the bands comes from the boxes that are higher than that.
 - Many destinations: the destinations that are too small for a box of their own go into Other. The button below the chart shows them, and the chart gets higher.
-- Narrow screen: a long figure label wraps to 3 lines, and the numbers stay on one line at the bottom of the row.
+- Narrow screen: the 3 figure labels stay on one line at 390 px, and the numbers stay on one line at the bottom of the row. At 320 px a long label can wrap.
 - Long values: box names wrap inside their boxes, and the figures use thousands separators.
 - No data and failed load: the figures show a dash, because a figure of an empty period misleads.
 
