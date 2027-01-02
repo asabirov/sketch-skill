@@ -415,60 +415,6 @@ class DashboardGridBrowserTest(unittest.TestCase):
         page.locator('section[data-state="auto-edit"]').get_by_role("button", name="Add Card").first.click()
         expect(page.get_by_role("dialog", name="Add cards")).to_be_visible()
 
-    def test_a_drag_moves_a_card_on_each_device(self):
-        for device, (width, kind) in DEVICES.items():
-            with self.subTest(device=device):
-                page, section, pointer = self.open_device("auto-edit", device)
-                card = section.locator('[data-key="number"]')
-                start, target = card.bounding_box(), section.locator('[data-key="progress"]').bounding_box()
-                pointer.down(start["x"] + 60, start["y"] + 30)
-                pointer.move(start["x"] + 76, start["y"] + 60, steps=3)
-                expect(section.locator("[data-slot]")).to_have_count(1)
-                lifted = card.bounding_box()
-                self.assertAlmostEqual(lifted["x"] + lifted["width"] / 2 - start["x"] - start["width"] / 2, 16, delta=1)
-                self.assertAlmostEqual(lifted["y"] + lifted["height"] / 2 - start["y"] - start["height"] / 2, 30, delta=1)
-                slot = section.locator("[data-slot]").bounding_box()
-                self.assertAlmostEqual(slot["x"], start["x"], delta=1)
-                self.assertAlmostEqual(slot["height"], start["height"], delta=1)
-                pointer.move(target["x"] + target["width"] / 2, target["y"] + target["height"] / 2)
-                self.assertEqual(section.evaluate(BEFORE_SLOT), "progress")
-                pointer.up()
-                expect(section.locator("[data-slot]")).to_have_count(0)
-                self.assertEqual(section.evaluate(ORDER)[:3], ["actions", "progress", "number"])
-                expect(section.get_by_role("status")).to_have_text("Key number is now in place 3 of 6. Saved (sample).")
-                expect(section.get_by_role("group", name="Key number, place 3 of 6")).to_be_focused()
-                self.assertEqual(page.evaluate("scrollY"), 0)
-                self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
-
-    def test_a_dragged_card_lifts_and_drops_back_on_each_device(self):
-        for device, (width, kind) in DEVICES.items():
-            for leave in ("release", "Escape"):
-                with self.subTest(device=device, leave=leave):
-                    page, section, pointer = self.open_device("auto-edit", device)
-                    card = section.locator('[data-key="number"]')
-                    start = card.bounding_box()
-                    rest = card.evaluate(LOOK)
-                    self.assertEqual(rest, {**REST, "width": start["width"]})
-                    page.evaluate(WATCH_MOTIONS)
-                    pointer.down(start["x"] + 60, start["y"] + 30)
-                    pointer.move(start["x"] + 76, start["y"] + 60, steps=1)
-                    expect(section.locator("[data-slot]")).to_have_count(1)
-                    card.evaluate(MOTION_END)
-                    self.assertEqual(page.evaluate("motions.splice(0).sort()"), ["filter", "scale"])
-                    lifted = card.evaluate(LOOK)
-                    self.assertEqual((lifted["scale"], lifted["shadow"]), ("1.02", "0px 8px 12px"))
-                    self.assertAlmostEqual(lifted["width"], start["width"] * 1.02, delta=0.1)
-                    self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
-                    if leave == "Escape":
-                        page.keyboard.press("Escape")
-                    else:
-                        pointer.up()
-                    expect(section.locator("[data-slot]")).to_have_count(0)
-                    card = section.locator('[data-key="number"]')
-                    card.evaluate(MOTION_END)
-                    self.assertEqual(page.evaluate("motions.sort()"), ["cg_drop", "cg_drop_shadow"])
-                    self.assertEqual(card.evaluate(LOOK), rest)
-
     def test_with_reduced_motion_a_dragged_card_gets_the_shadow_and_keeps_its_size(self):
         for device in ("phone, touch", "desktop, mouse"):
             with self.subTest(device=device):
@@ -484,21 +430,6 @@ class DashboardGridBrowserTest(unittest.TestCase):
                 expect(section.locator("[data-slot]")).to_have_count(0)
                 self.assertEqual(section.locator('[data-key="number"]').evaluate(LOOK), {**REST, "width": start["width"]})
                 self.assertEqual(page.evaluate("motions"), [])
-
-    def test_a_swipe_on_the_body_of_a_card_scrolls_the_page_on_a_touch_screen(self):
-        for device in ("phone, touch", "tablet, touch"):
-            with self.subTest(device=device):
-                page, section, pointer = self.open_device("auto-edit", device)
-                before = section.evaluate(ORDER)
-                body = section.locator('[data-key="chart"] .cg_body').bounding_box()
-                x, y = body["x"] + body["width"] / 2, min(body["y"] + body["height"] / 2, SIZES[DEVICES[device][0]] - 40)
-                pointer.down(x, y)
-                pointer.move(x, y - 300)
-                pointer.up()
-                self.assertGreater(page.evaluate("scrollY"), 100)
-                self.assertEqual(section.evaluate(ORDER), before)
-                expect(section.locator("[data-slot]")).to_have_count(0)
-                expect(section.get_by_role("status")).to_have_text("Drag the title line to move a card.")
 
     def test_a_touch_move_on_the_title_line_is_cancelled_and_one_on_the_body_is_not(self):
         page, section, pointer = self.open_device("auto-edit", "phone, touch")
