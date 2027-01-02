@@ -69,7 +69,11 @@ class DayGridScrollerFixedWeeksBrowserTest(unittest.TestCase):
         expect(section.locator("[data-period]")).to_have_text("Last 12 weeks")
         expect(section.locator(".fw_date.first")).to_have_text("14 Sep")
         expect(section.locator(".fw_date.last")).to_have_text("30 Nov")
-        expect(section.locator(".fw_date.mid")).to_have_text(["2", "4", "6", "8", "10"])
+        expect(section.locator(".fw_date.mid")).to_have_count(0)
+        self.assertEqual(
+            section.locator(".fw_date").evaluate_all("els => els.map(el => el.textContent.trim()).filter(Boolean)"),
+            ["14 Sep", "30 Nov"],
+        )
         expect(section.locator(".fw_day")).to_have_text(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"])
         badge = section.get_by_role("img", name="3.6% more than the 12 weeks before")
         expect(badge).to_have_attribute("title", "3.6% more than the 12 weeks before")
@@ -158,6 +162,12 @@ class DayGridScrollerFixedWeeksBrowserTest(unittest.TestCase):
                 with self.subTest(width=width, state=state):
                     page, section = self.open(state, width, height)
                     self.assert_no_sideways(page, width)
+                    dates = section.locator(".fw_date").evaluate_all("""els => els
+                        .filter(el => el.textContent.trim())
+                        .map(el => { const r = el.getBoundingClientRect(); return [el.textContent.trim(), r.left, r.right]; })""")
+                    self.assertEqual([entry[0] for entry in dates], ["14 Sep", "30 Nov"])
+                    for first, second in zip(dates, dates[1:]):
+                        self.assertLess(first[2], second[1])
                     if width == 320:
                         period = section.locator("[data-period]").bounding_box()
                         self.assertGreaterEqual(period["x"], 0)
