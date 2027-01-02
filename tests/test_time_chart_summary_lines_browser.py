@@ -85,7 +85,8 @@ class TimeChartSummaryLinesBrowserTest(unittest.TestCase):
                 page, section = self.open(state)
                 title = section.get_by_role("heading", name="Response time")
                 expect(title).to_be_visible()
-                self.assertEqual(title.evaluate("el => el.parentElement.firstElementChild === el && el.nextElementSibling.classList.contains('sl_sum')"), True)
+                has_summary = state not in ("summary-lines-empty", "summary-lines-error")
+                self.assertEqual(title.evaluate("(el, has) => el.parentElement.firstElementChild === el && (has ? !!el.nextElementSibling?.classList.contains('sl_sum') : !el.parentElement.querySelector('.sl_sum'))", has_summary), True)
                 text = section.inner_text()
                 self.assertNotIn("Last 30 minutes", text)
                 self.assertNotIn("Today", text)
@@ -186,12 +187,9 @@ class TimeChartSummaryLinesBrowserTest(unittest.TestCase):
         expect(section.locator("g.series.on")).to_have_count(0)
         expect(section.locator('g.series[data-line="p95"] .line')).to_have_css("stroke-width", "1.5px")
 
-    def test_empty_state_names_the_result_and_has_no_period_button(self):
+    def test_empty_state_names_the_result_and_has_no_summary_row_or_period_button(self):
         page, section = self.open("summary-lines-empty")
-        buttons = self.buttons(section)
-        for index in range(4):
-            expect(buttons.nth(index)).to_be_disabled()
-            expect(buttons.nth(index)).to_contain_text("–")
+        expect(section.locator(".sl_sum, .sl_stat, .sl_sum.pick")).to_have_count(0)
         panel = section.locator(".sl_panel")
         expect(panel).to_contain_text("No response times yet")
         expect(panel).not_to_contain_text("The service sent no values in this period.")
@@ -201,15 +199,9 @@ class TimeChartSummaryLinesBrowserTest(unittest.TestCase):
         page.keyboard.press("Tab")
         self.assertFalse(section.evaluate("section => section.contains(document.activeElement)"))
 
-    def test_error_state_has_one_line_soft_retry_and_keeps_the_selection(self):
+    def test_error_state_has_one_line_soft_retry_no_summary_row_and_keeps_the_selection(self):
         page, section = self.open("summary-lines-error")
-        buttons = self.buttons(section)
-        for index in range(4):
-            expect(buttons.nth(index)).to_be_disabled()
-            expect(buttons.nth(index)).to_contain_text("–")
-        p95 = self.summary(section).get_by_role("button", name=re.compile("^P95"))
-        expect(p95).to_have_attribute("aria-pressed", "true")
-        expect(self.summary(section)).to_have_class(re.compile(r"\bpick\b"))
+        expect(section.locator(".sl_sum, .sl_stat, .sl_sum.pick, [aria-pressed='true']")).to_have_count(0)
         alert = section.get_by_role("alert")
         expect(alert.locator("b")).to_have_text("Could not load")
         expect(alert.locator("p")).to_have_count(0)
@@ -226,6 +218,7 @@ class TimeChartSummaryLinesBrowserTest(unittest.TestCase):
         expect(plot).to_be_visible(timeout=5000)
         expect(plot).to_be_focused()
         expect(plot).to_have_css("outline-style", "solid")
+        p95 = self.summary(section).get_by_role("button", name=re.compile("^P95"))
         expect(p95).to_have_attribute("aria-pressed", "true")
         expect(plot).to_have_class(re.compile(r"\bpick\b"))
         page.keyboard.press("ArrowRight")
@@ -401,7 +394,7 @@ class TimeChartSummaryLinesBrowserTest(unittest.TestCase):
             for state in STATES:
                 with self.subTest(width=width, state=state):
                     page, section = self.open(state, width)
-                    selected = state in ("summary-lines-series-selected", "summary-lines-error")
+                    selected = state == "summary-lines-series-selected"
                     graphics = [{"name": "series line", "selector": "g.series.on .line" if selected else "g.series .line", "prop": "stroke"}]
                     assert_design(
                         self, page, "time-chart-summary-lines", state, width, height,
