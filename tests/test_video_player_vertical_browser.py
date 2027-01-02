@@ -2,7 +2,7 @@
 
 The tall frame shows a video whose picture is 9:16. Its picture keeps that shape at each size, and no control or word leaves the frame.
 The link to the site of the video ends in a toast. The toast covers no control, in a small window and beside a tall frame.
-With a mouse, the title and the link stay above the time and the seek bar while the controls show. The sound button is in the layer.
+With a mouse, the title and the link keep one place above the time and the seek bar, at rest, while the controls show and after they go. The seek tooltip sits above the time. The sound button is in the layer.
 
 Install: pip install -r requirements-dev.txt && python3 -m playwright install chromium
 Without Playwright or its browser, these tests skip. With REQUIRE_BROWSER_TESTS=1, they fail instead.
@@ -23,6 +23,10 @@ REQUIRED = os.environ.get("REQUIRE_BROWSER_TESTS") == "1"
 
 SIZES = ((320, 568), (390, 844), (430, 932), (844, 390), (768, 1024), (1024, 768), (1280, 800), (1440, 900))
 TALL_STATES = ("vertical-paused", "vertical-controls", "vertical-playing", "vertical-captions", "vertical-long-text")
+HIDDEN_LAYER_STATES = ("vertical-paused", "vertical-playing", "vertical-captions", "vertical-long-text", "vertical-buffering")
+VERTICAL_STATES = HIDDEN_LAYER_STATES + ("vertical-controls",)
+MOUSE_SIZES = ((390, 844), (844, 390), (768, 1024), (1280, 800), (1440, 900))
+TOUCH_SIZES = ((390, 844), (844, 390), (768, 1024))
 
 SHOWN_CONTROLS = """() => [...document.querySelectorAll('.vp_wrap :is(button, a[href], [role="slider"])')].filter(node => !node.closest('.vp_layer')).map(node => {
     const box = node.getBoundingClientRect(), style = getComputedStyle(node);
@@ -241,7 +245,7 @@ class VerticalVideoPlayerBrowserTest(unittest.TestCase):
         for selector in (".vp_info", ".vp_ui"):
             self.assertEqual(page.locator(selector).evaluate("node => getComputedStyle(node).transitionDuration"), "0s")
         page = self.open_state("vertical-paused", 390, 844, reduced=False)
-        self.assertEqual(page.locator(".vp_info").evaluate("node => getComputedStyle(node).transitionDuration"), "0.3s, 0.3s, 0s")
+        self.assertEqual(page.locator(".vp_info").evaluate("node => getComputedStyle(node).transitionDuration"), "0.3s, 0s")
 
     def test_the_sheets_of_the_tall_frame_come_from_the_library_record(self):
         for width, height in ((390, 844), (844, 390), (1280, 800)):
@@ -336,6 +340,49 @@ class VerticalVideoPlayerBrowserTest(unittest.TestCase):
                     self.assertLess(float(page.locator(".vp").get_attribute("data-seconds")), 100, "the click jumped the video")
                     self.assertEqual(page.locator(".vp[data-dragging]").count(), 0)
 
+    def test_with_a_mouse_the_link_keeps_one_place_and_a_click_on_it_does_not_seek(self):
+        for width, height in ((1280, 800), (1440, 900)):
+            for reduced in (True, False):
+                for state in HIDDEN_LAYER_STATES:
+                    with self.subTest(state=state, width=width, reduced=reduced):
+                        page = self.open_state(state, width, height, touch=False, reduced=reduced)
+                        link = page.locator(".vp_info .vp_site")
+                        at_rest = self.box_of(link)
+                        expect(page.locator(".vp")).not_to_have_attribute("data-awake", "")
+                        x, y = (at_rest[0] + at_rest[2]) / 2, (at_rest[1] + at_rest[3]) / 2
+                        self.assertTrue(page.evaluate("([x, y]) => document.elementFromPoint(x, y).closest('.vp_site') !== null", [x, y]), "the link is not at its place at rest")
+                        page.mouse.move(x, y)
+                        expect(page.locator(".vp")).to_have_attribute("data-awake", "")
+                        self.finish_transitions(page)
+                        self.assertEqual(self.box_of(link), at_rest, "the link moved when the pointer came")
+                        self.assertTrue(page.evaluate("([x, y]) => document.elementFromPoint(x, y).closest('.vp_site') !== null", [x, y]), "the link is not under the pointer")
+                        page.mouse.click(x, y)
+                        expect(page.locator(".sketch-toast")).to_be_visible()
+                        self.assertEqual(self.box_of(link), at_rest, "the link moved after the click")
+                        self.assertLess(float(page.locator(".vp").get_attribute("data-seconds")), 100, "the click moved the video")
+                        self.assertEqual(page.locator(".vp[data-dragging]").count(), 0)
+                        if state == "vertical-playing":
+                            expect(page.locator(".vp")).not_to_have_attribute("data-awake", "", timeout=6000)
+                            self.finish_transitions(page)
+                            self.assertEqual(self.box_of(link), at_rest, "the link moved when the layer went")
+                            self.assertEqual(page.locator(".vp_info").evaluate("node => getComputedStyle(node).visibility"), "visible")
+
+    def test_with_a_mouse_the_title_keeps_its_place_when_the_layer_shows_and_goes(self):
+        for width, height in ((1280, 800), (1440, 900)):
+            for state in ("vertical-paused", "vertical-long-text", "vertical-playing"):
+                with self.subTest(state=state, width=width):
+                    page = self.open_state(state, width, height, touch=False)
+                    title = page.locator(".vp_info .vp_title")
+                    at_rest = self.box_of(title)
+                    self.wake_with_mouse(page)
+                    self.finish_transitions(page)
+                    self.assertEqual(self.box_of(title), at_rest)
+                    if state == "vertical-playing":
+                        page.mouse.move(width - 5, 5)
+                        page.mouse.move(width - 3, 6)
+                        expect(page.locator(".vp")).not_to_have_attribute("data-awake", "")
+                        self.assertEqual(self.box_of(title), at_rest)
+
     def test_the_sound_button_is_in_the_layer_and_shows_the_key_m(self):
         for state, width, height, touch in (("vertical-controls", 1280, 800, False), ("vertical-controls", 768, 1024, True), ("vertical-controls", 390, 844, True), ("vertical-paused", 1440, 900, False)):
             with self.subTest(state=state, width=width, touch=touch):
@@ -361,21 +408,86 @@ class VerticalVideoPlayerBrowserTest(unittest.TestCase):
                 expect(page.get_by_role("button", name="Mute")).to_be_visible()
                 self.assertEqual(page.locator(".vp").get_attribute("data-volume"), "60")
 
-    def test_the_seek_tooltip_sits_directly_above_the_bar(self):
-        for width, height in ((1280, 800), (1440, 900), (1024, 768)):
-            with self.subTest(width=width):
-                page = self.open_state("vertical-controls", width, height, touch=False)
+    def finish_transitions(self, page):
+        page.evaluate("Promise.all(document.getAnimations().filter(animation => animation instanceof CSSTransition).map(animation => animation.finished))")
+
+    def words_and_controls(self, page):
+        boxes = {}
+        for name, selector in (("title", ".vp_info .vp_title"), ("link", ".vp_info .vp_site"), ("time", ".vp_time"), ("seek", ".vp_seek")):
+            boxes[name] = self.box_of(page.locator(selector))
+        return boxes
+
+    def hover_bar(self, page, fraction):
+        seek = page.locator(".vp_seek").bounding_box()
+        x, y = seek["x"] + seek["width"] * fraction, seek["y"] + seek["height"] / 2
+        page.mouse.move(x, y)
+        page.mouse.move(min(x + 1, seek["x"] + seek["width"] - 0.5), y)
+        return x, y
+
+    def test_with_a_mouse_the_seek_tooltip_sits_above_the_time_and_covers_nothing(self):
+        for width, height in MOUSE_SIZES:
+            for state in ("vertical-paused", "vertical-controls", "vertical-playing", "vertical-captions", "vertical-long-text"):
+                with self.subTest(state=state, width=width, height=height):
+                    page = self.open_state(state, width, height, touch=False)
+                    self.wake_with_mouse(page)
+                    frame = self.box_of(page.locator(".vp"))
+                    for fraction in (0, 0.02, 0.05, 0.1, 0.3, 0.5, 0.9, 0.95, 0.98, 1):
+                        with self.subTest(fraction=fraction):
+                            self.hover_bar(page, fraction)
+                            tip = page.locator(".vp_tooltip[data-open]")
+                            expect(tip).to_have_count(1)
+                            tip_box = self.box_of(tip)
+                            boxes = self.words_and_controls(page)
+                            thumb = self.box_of(page.locator(".vp_seek .vp_thumb"))
+                            self.assertLessEqual(tip_box[3], boxes["time"][1], "the tooltip is not above the time")
+                            self.assertTrue(inside(tip_box, frame), "the tooltip leaves the frame")
+                            for name in ("title", "link", "time", "seek"):
+                                self.assertFalse(overlap(tip_box, boxes[name]), f"the tooltip covers the {name}")
+                            self.assertFalse(overlap(tip_box, thumb), "the tooltip covers the pointer")
+                            for control in page.evaluate(SHOWN_CONTROLS):
+                                self.assertFalse(overlap(tip_box, control["box"]), f"the tooltip covers {control['name']}")
+
+    def test_a_touch_drag_on_the_seek_bar_shows_the_tooltip_above_the_time(self):
+        for width, height in TOUCH_SIZES:
+            with self.subTest(width=width, height=height):
+                page = self.open_state("vertical-controls", width, height, touch=True)
+                session = page.context.new_cdp_session(page)
                 seek = page.locator(".vp_seek").bounding_box()
-                page.mouse.move(seek["x"] + seek["width"] * 0.5, seek["y"] + seek["height"] / 2)
-                page.mouse.move(seek["x"] + seek["width"] * 0.5 + 2, seek["y"] + seek["height"] / 2)
-                tip = page.locator(".vp_tooltip[data-open]")
-                expect(tip).to_have_count(1)
-                tip_box = self.box_of(tip)
-                thumb = self.box_of(page.locator(".vp_seek .vp_thumb"))
-                self.assertGreaterEqual(thumb[1] - tip_box[3], 0, "the tooltip lies on the mark")
-                self.assertLessEqual(thumb[1] - tip_box[3], 16, "the tooltip is far above the bar")
-                self.assertLessEqual(tip_box[1], thumb[1])
-                self.assertTrue(inside(tip_box, self.box_of(page.locator(".vp"))))
+                y = seek["y"] + seek["height"] / 2
+                for fraction in (0.03, 0.5, 0.97):
+                    x = seek["x"] + seek["width"] * fraction
+                    session.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x, "y": y}]})
+                    tip = page.locator(".vp_tooltip[data-open]")
+                    expect(tip).to_have_count(1)
+                    tip_box = self.box_of(tip)
+                    boxes = self.words_and_controls(page)
+                    self.assertLessEqual(tip_box[3], boxes["time"][1], "the tooltip is not above the time")
+                    self.assertFalse(overlap(tip_box, boxes["time"]), "the tooltip covers the time")
+                    self.assertFalse(overlap(tip_box, boxes["seek"]), "the tooltip covers the bar")
+                    self.assertTrue(inside(tip_box, self.box_of(page.locator(".vp"))), "the tooltip leaves the frame")
+                    session.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+                    expect(page.locator(".vp_tooltip[data-open]")).to_have_count(0)
+
+    def test_with_a_mouse_the_tooltip_of_the_link_sits_at_its_side_and_covers_no_word_and_no_control(self):
+        for width, height in MOUSE_SIZES:
+            for state in VERTICAL_STATES:
+                with self.subTest(state=state, width=width, height=height):
+                    page = self.open_state(state, width, height, touch=False)
+                    link = page.locator(".vp_info .vp_site")
+                    link.hover()
+                    tip = page.locator(".vp_tooltip[data-open]")
+                    expect(tip).to_have_count(1)
+                    expect(tip).to_contain_text("Watch on the video site")
+                    tip_box, link_box = self.box_of(tip), self.box_of(link)
+                    boxes = self.words_and_controls(page)
+                    for name in ("title", "time"):
+                        self.assertFalse(overlap(tip_box, boxes[name]), f"the tooltip covers the {name}")
+                    self.assertFalse(overlap(tip_box, link_box), "the tooltip covers the link")
+                    for control in page.evaluate(SHOWN_CONTROLS):
+                        self.assertFalse(overlap(tip_box, control["box"]), f"the tooltip covers {control['name']}")
+                    if width >= 1024:
+                        self.assertGreaterEqual(tip_box[0], link_box[2], "the tooltip is not at the side of the link")
+                        self.assertAlmostEqual((tip_box[1] + tip_box[3]) / 2, (link_box[1] + link_box[3]) / 2, delta=12)
 
     def test_the_message_of_the_link_moves_after_a_rotation(self):
         for state in ("vertical-controls", "vertical-paused"):
