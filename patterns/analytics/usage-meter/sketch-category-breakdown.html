@@ -4,8 +4,8 @@
   Row opens: no rows.
   Related: analytics/usage-overview holds this meter.
   Variation category-breakdown: one bar shows the used amount split into its categories, and a key below the bar gives the amount of each category and the free amount. Nothing opens.
-  The bar is thin and calm. It has one soft tone of the ink for each category, with a small gap between the parts. The key has no frames and starts on the left edge of the title. The controls below it have no frames at rest, and the chosen part of the limit switch has a ground and no line. The free part is the ground of the bar. There is no badge at rest. A badge shows only when the plan is almost full or over the limit, and it says "Almost full" or "Over limit" with no amount.
-  Over the limit, the bar scales to the used amount, and a thin ink line marks where the limit is. The last cell of the key changes from Free to Over limit.
+  The bar is thin and calm. It has one soft tone of the ink for each category, with a small gap between the parts. The key has no frames and starts on the left edge of the title. The controls below it have no frames at rest, and the chosen part of the limit switch has a ground and no line. The free part is the ground of the bar. There is no badge at rest. A badge shows only when the plan is almost full or over the limit, and it says "Almost full" or "Over limit" with no amount and no icon.
+  Over the limit, the bar scales to the used amount, and a thin ink line marks where the limit is. The last cell of the key changes from Free to Over by, with a short line in the place of the swatch.
   A press on a category of the key makes the large number the amount of that category, thins the other parts of the bar, makes the text of the other categories lighter, and puts a pale ground on the category. A second press goes back to the total. There is no Reset. At the last step the note says "All sample files added" and Add files is off.
   Transition values, from transitions.json: a part of the bar changes its width in 300 ms, ease-out. The other parts of the bar and of the key thin in 150 ms, ease. The large number counts to its new value in 400 ms, drawn by the page script. All estimated.
   No value in this file is a design-system token.
@@ -25,7 +25,6 @@
   [data-sketch] .um_top h1 { font-size: 16px; font-weight: 600; }
   [data-sketch] .um_pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px; border: 0; border-radius: var(--sketch-radius-pill); font-size: 13px; font-weight: 500; white-space: nowrap; }
   [data-sketch] .um_pill.soft { background: var(--sketch-wash); color: var(--sketch-ink); }
-  [data-sketch] .um_pill .sketch-icon { width: 14px; height: 14px; }
   [data-sketch] .um_head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; min-height: 36px; }
   [data-sketch] .um_num { font-size: 32px; line-height: 1.1; font-variant-numeric: tabular-nums; }
   [data-sketch] .um_unit { color: var(--sketch-muted); font-size: 14px; }
@@ -50,9 +49,9 @@
   [data-sketch] .um_key.pick .um_item[aria-pressed="false"] :is(.um_label, .um_val, .um_val small) { color: color-mix(in srgb, var(--sketch-ink) 62%, var(--sketch-page)); }
   [data-sketch] .um_key.pick .um_item[aria-pressed="false"] .um_swatch { opacity: .45; }
   [data-sketch] .um_label { display: inline-flex; align-items: flex-start; gap: 8px; color: var(--sketch-muted); font-size: 13px; overflow-wrap: anywhere; }
-  [data-sketch] .um_label .sketch-icon { flex: none; width: 14px; height: 14px; margin-top: 2px; }
   [data-sketch] .um_swatch { flex: none; width: 12px; height: 12px; margin-top: 3px; border-radius: 2px; }
   [data-sketch] .um_swatch.free { background: var(--sketch-wash); }
+  [data-sketch] .um_swatch.limit { background: linear-gradient(to right, transparent 5px, var(--sketch-ink) 5px 7px, transparent 7px); }
   [data-sketch] .um_val { padding-left: 20px; font-size: 14px; font-variant-numeric: tabular-nums; }
   [data-sketch] .um_val small { color: var(--sketch-muted); font-size: 12px; }
   [data-sketch] .um_foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 8px; }
@@ -118,7 +117,7 @@
     };
     const screen_class = `um_screen${'narrow' in ds ? ' narrow' : ''}${'focus' in ds ? ' show_focus' : ''}`;
     const limit_control = off => `<div class="sketch-segmented soft" role="radiogroup" aria-labelledby="um_plan_${id}">${[15, 50].map(v => `<label><input type="radio" name="um_limit_${id}" value="${v}"${v === s.limit ? ' checked' : ''}${off ? ' disabled' : ''}>${v} GB</label>`).join('')}</div>`;
-    const foot = off => `<div class="um_foot"><button type="button" class="sketch-button" data-add${off ? ' disabled' : ''}><i data-icon="upload"></i>Add files</button><div class="um_limit_choice"><span class="um_plan" id="um_plan_${id}">Plan</span>${limit_control(off)}</div></div>`;
+    const foot = off => `<div class="um_foot"><button type="button" class="sketch-button" data-add${off ? ' disabled' : ''}>Add files</button><div class="um_limit_choice"><span class="um_plan" id="um_plan_${id}">Plan</span>${limit_control(off)}</div></div>`;
     const card = (pill, body) => `<main class="${screen_class}"><div class="um_card"><div class="um_top"><h1>Storage</h1>${pill}</div>${body}</div></main>`;
 
     function count_to(el, from, to) {
@@ -152,12 +151,12 @@
       bar.setAttribute('aria-label', `${fmt(t.sum)} GB of ${s.limit} GB used: ${keys_now().map(k => `${name_of(k)} ${fmt(t[k])} GB`).join(', ')}${over ? `, ${fmt(t.sum - s.limit)} GB over the limit` : ''}`);
       q('[data-key]').classList.toggle('pick', !!pick);
       q('[data-free]').innerHTML = over
-        ? `<div class="um_item"><span class="um_label"><i data-icon="warning"></i><span>Over limit</span></span><span class="um_val"><b>${fmt(t.sum - s.limit)}</b> <small>GB</small></span></div>`
+        ? `<div class="um_item"><span class="um_label"><i class="um_swatch limit"></i><span>Over by</span></span><span class="um_val"><b>${fmt(t.sum - s.limit)}</b> <small>GB</small></span></div>`
         : `<div class="um_item"><span class="um_label"><i class="um_swatch free"></i><span>Free</span></span><span class="um_val"><b>${fmt(s.limit - t.sum)}</b> <small>GB</small></span></div>`;
       const near = !over && t.sum / s.limit >= .95;
       q('[data-pill-slot]').innerHTML = over
-        ? '<span class="sketch-badge strong um_pill" data-pill><i data-icon="warning"></i>Over limit</span>'
-        : near ? '<span class="sketch-badge soft um_pill" data-pill><i data-icon="warning"></i>Almost full</span>' : '';
+        ? '<span class="sketch-badge strong um_pill" data-pill>Over limit</span>'
+        : near ? '<span class="sketch-badge soft um_pill" data-pill>Almost full</span>' : '';
       q('[data-unit]').textContent = pick ? `GB in ${name_of(pick)}, ${Math.round(t[pick] / s.limit * 100)}% of plan` : `GB of ${s.limit} GB used`;
       const target = pick ? t[pick] : t.sum;
       if (animate && !reduced()) count_to(q('[data-num]'), shown, target); else q('[data-num]').textContent = fmt(target);

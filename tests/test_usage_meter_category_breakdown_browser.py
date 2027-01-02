@@ -214,7 +214,8 @@ class UsageMeterCategoryBreakdownBrowserTest(unittest.TestCase):
                 expect(section.locator("[data-num]")).to_have_text("14.8")
                 pill = section.locator("[data-pill]")
                 expect(pill).to_have_text("Almost full")
-                expect(pill.locator("[data-icon='warning'], svg")).to_have_count(1)
+                expect(pill.locator("[data-icon], svg")).to_have_count(0)
+                expect(section.get_by_role("button", name="Add files").locator("[data-icon], svg")).to_have_count(0)
                 expect(section.locator("[data-free]")).to_contain_text("0.2")
                 frame = pill.evaluate("""el => {
                     const s = getComputedStyle(el);
@@ -234,8 +235,10 @@ class UsageMeterCategoryBreakdownBrowserTest(unittest.TestCase):
                 pill = section.locator("[data-pill]")
                 expect(section.locator("[data-num]")).to_have_text("16.4")
                 expect(pill).to_have_text("Over limit")
-                expect(section.locator("[data-free]")).to_contain_text("Over limit")
+                expect(section.locator("[data-free]")).to_contain_text("Over by")
+                expect(section.locator("[data-free]")).not_to_contain_text("Over limit")
                 expect(section.locator("[data-free]")).to_contain_text("1.4")
+                expect(section.locator("[data-free] [data-icon], [data-free] svg")).to_have_count(0)
                 scaled = section.evaluate("""section => {
                     const bar = section.querySelector('[data-bar]').getBoundingClientRect();
                     const limit = section.querySelector('.um_limit').getBoundingClientRect();
@@ -283,7 +286,7 @@ class UsageMeterCategoryBreakdownBrowserTest(unittest.TestCase):
                 expect(photos).to_have_attribute("aria-pressed", "true")
                 expect(section.locator("[data-num]")).to_have_text("7.5")
                 expect(section.locator("[data-unit]")).to_have_text("GB in Photos, 50% of plan")
-                expect(section.locator("[data-free]")).to_contain_text("Over limit")
+                expect(section.locator("[data-free]")).to_contain_text("Over by")
                 changed = section.evaluate("""section => {
                     const photos = section.querySelector('[data-cat="p"]');
                     const other = section.querySelector('[data-cat="d"]');
