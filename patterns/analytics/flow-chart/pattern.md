@@ -52,8 +52,8 @@ Captured: 2026-12-31
 - `figure-buttons`: a card with no frame, with the title "Where the fund flows" and no period text. The chart has 3 columns of boxes. The first column is one box, Inflow, on a pale ground. The second column has 3 holdings, and the third column has 3 destinations. Each box holds its name and its amount. A pale band joins 2 boxes, and the width of a band is its amount. Below the chart, 2 figures stand in one row: "Open positions" at the left and "Income and reserve" at the right. Each figure is a button with a small label above a large number, covers at least 2 boxes, and its amount equals the sum of the boxes it covers: $124,000 and $87,000. The text of the first figure starts on the left edge of the title and the boxes, and the text of the last figure ends on their right edge. The press area of a figure is 8 px wider than its text on each side. Opens on: the address of the page.
 - `figure-buttons-tooltip`: the band from Inflow to Equities is darker, and the other bands fade. A dark hint in a row above the chart says "Inflow → Equities" and "$78,000", so it covers no box. After a click or a tap, the band has a stronger fill in its own curved shape and no outline. A tap on a box lists the flows of that box in the hint row, and a second tap on the box clears the list. Opens on: the pointer, a click or the keyboard focus on a band, or a tap on a box.
 - `figure-buttons-pressed`: the "Open positions" figure has a pale ground and is pressed. The 2 bands it counts have a stronger fill, and the other 7 bands are pale. The amount of the figure is $124,000. A second press clears the press and shows each band again. Opens on: a press on a figure.
-- `figure-buttons-empty`: a pale block in the place of the chart holds the centred message "No flows yet". The 2 figures show a dash and take no press. Opens on: a period in which no money moved.
-- `figure-buttons-error`: the pale block says only "Could not load", above a soft Try again button. The 2 figures show a dash and take no press. Opens on: a failed load.
+- `figure-buttons-empty`: a pale block in the place of the chart holds the centred message "No flows yet". The figure row is absent. Opens on: a period in which no money moved.
+- `figure-buttons-error`: the pale block says only "Could not load", above a soft Try again button. The figure row is absent. Opens on: a failed load.
 - `figure-buttons-loading`: the 2 figures show a dash and take no press. A pulsing block in the place of the chart holds its shape with skeleton boxes and the status "Loading flows". Opens on: the first load or a new period.
 - `figure-buttons-narrow`: the card in a column of 390 px. The chart is 300 px high, and the boxes are 72 px wide. The 2 figure labels and the 2 numbers stay on one line. In a window of 390 px, the column keeps 12 px at each side, so the press area and the focus outline of a figure stay whole. Opens on: a narrow column.
 - `figure-buttons-focus`: the keyboard focus is on the chart. Its band from Inflow to Equities is darker and has a 3 px ink focus ring in the shape of the band, and its hint shows in the row above the chart. No figure button shows an outline. Opens on: the Tab key.
@@ -80,9 +80,9 @@ Each duration is estimated.
 - Hint near an edge: the hint stays inside the width of the chart. It stands in the fixed row above the boxes, so it covers no box.
 - A small destination: a box is never lower than its 2 lines of text. The scale of the bands comes from the boxes that are higher than that.
 - Many destinations: the destinations that are too small for a box of their own go into Other. The button below the chart shows them, and the chart gets higher.
-- Narrow screen: the 3 figure labels stay on one line at 390 px, and the numbers stay on one line at the bottom of the row. At 320 px a long label can wrap.
+- Narrow screen: the 2 figure labels stay on one line at 390 px, and the numbers stay on one line at the bottom of the row. At 320 px a long label can wrap.
 - Long values: box names wrap inside their boxes, and the figures use thousands separators.
-- No data and failed load: the figures show a dash, because a figure of an empty period misleads.
+- No data and failed load: the figure row is absent, because a figure of an empty period misleads. While loading, the 2 figures stay in place with a dash, so the card keeps its height.
 
 #### Notes
 
