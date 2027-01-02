@@ -412,6 +412,19 @@ class UsageMeterCategoryBreakdownBrowserTest(unittest.TestCase):
                     return box.left >= cell.left - 1 && box.right <= cell.right + 1;
                 })""")
                 self.assertTrue(fits)
+                parts = section.evaluate("""section => {
+                    const bar = section.querySelector('.um_bar').getBoundingClientRect();
+                    return [...section.querySelectorAll('.um_seg')].map(seg => {
+                        const box = seg.getBoundingClientRect(), style = getComputedStyle(seg);
+                        const inside = box.left >= bar.left - 0.5 && box.right <= bar.right + 0.5;
+                        const visible = Math.max(0, Math.min(box.right, bar.right) - Math.max(box.left, bar.left)) - parseFloat(style.borderRightWidth);
+                        return {key: seg.dataset.seg, width: box.width, visible, inside};
+                    });
+                }""")
+                self.assertTrue(all(part["inside"] for part in parts), parts)
+                scans = next(part for part in parts if part["key"] == "s")
+                self.assertGreaterEqual(scans["width"], 3)
+                self.assertGreaterEqual(scans["visible"], 0.9)
                 self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
 
     def test_narrow_state_uses_two_key_columns_and_puts_the_plan_switch_on_the_right_edge(self):
