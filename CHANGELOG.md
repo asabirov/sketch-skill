@@ -12,7 +12,6 @@
 
 ### Changed
 
-- **Action row.** On a phone, the pattern now has a row of four round buttons under the balance, and a sheet with more actions. Each action opens its own page with a Back button, on a phone and on a wide window. It has 37 states. ([issue](https://github.com/asabirov/sketch-skill/issues/270), [PR](https://github.com/asabirov/sketch-skill/pull/316))
 - **Large title bar.** The page icon is now in the bar, so the large title starts on the same line as the list. The pattern has 3 new states: two for a long title and one for the open More menu. ([issue](https://github.com/asabirov/sketch-skill/issues/271), [PR](https://github.com/asabirov/sketch-skill/pull/294))
 
 ### Removed
