@@ -342,6 +342,24 @@ class TimeChartSummaryLinesBrowserTest(unittest.TestCase):
         expect(section.locator(".dot")).to_have_count(0)
         expect(plot).to_be_focused()
 
+    def test_empty_and_error_panels_center_their_message_and_button(self):
+        for state in ("summary-lines-empty", "summary-lines-error"):
+            for width in VIEWPORTS:
+                with self.subTest(state=state, width=width):
+                    _, section = self.open(state, width)
+                    panel = section.locator(".sl_panel")
+                    panel_box = panel.bounding_box()
+                    group = panel.evaluate("""panel => {
+                        const parts = [...panel.children].map(el => el.getBoundingClientRect());
+                        const left = Math.min(...parts.map(r => r.left));
+                        const right = Math.max(...parts.map(r => r.right));
+                        const top = Math.min(...parts.map(r => r.top));
+                        const bottom = Math.max(...parts.map(r => r.bottom));
+                        return [left, right, top, bottom];
+                    }""")
+                    self.assertAlmostEqual((group[0] + group[1]) / 2, panel_box["x"] + panel_box["width"] / 2, delta=1.5)
+                    self.assertAlmostEqual((group[2] + group[3]) / 2, panel_box["y"] + panel_box["height"] / 2, delta=1.5)
+
     def test_pages_do_not_scroll_sideways_at_320_px(self):
         for state in STATES:
             with self.subTest(state=state):
