@@ -140,8 +140,8 @@ class FlowChartFigureButtonsBrowserTest(unittest.TestCase):
                     self.assertNotIn(gone, text)
                 expect(section.locator(".fb_top")).to_have_count(0)
         page, section = self.open("figure-buttons", PHONE[0][1])
-        self.figure(section, "Assets").click()
-        expect(self.figure(section, "Assets")).to_have_attribute("aria-pressed", "true")
+        self.figure(section, "Open positions").click()
+        expect(self.figure(section, "Open positions")).to_have_attribute("aria-pressed", "true")
         expect(page.locator(".sketch-toast")).to_have_count(0)
 
     def test_base_state_click_and_keyboard_navigation(self):
@@ -152,17 +152,17 @@ class FlowChartFigureButtonsBrowserTest(unittest.TestCase):
     def run_base_state_click_and_keyboard_navigation(self, options):
         page, section = self.open("figure-buttons", options)
         expect(self.chart(section)).to_be_visible()
-        for name, value in (("Open positions", "$124,000"), ("Assets", "$148,000"), ("Hedged", "$42,000")):
+        for name, value in (("Open positions", "$124,000"), ("Income and reserve", "$87,000")):
             button = self.figure(section, name)
             expect(button).to_be_enabled()
             expect(button.locator("b")).to_have_text(value)
-        expect(section.locator(".fb_stat span")).to_have_text(["Open positions", "Assets", "Hedged"])
+        expect(section.locator(".fb_stat span")).to_have_text(["Open positions", "Income and reserve"])
         line_count = """elements => elements.map(el => {
             const range = document.createRange();
             range.selectNodeContents(el);
             return new Set([...range.getClientRects()].map(r => Math.round(r.top))).size;
         })"""
-        self.assertEqual(section.locator(".fb_stat span").evaluate_all(line_count), [1, 1, 1])
+        self.assertEqual(section.locator(".fb_stat span").evaluate_all(line_count), [1, 1])
         label_tops = section.locator(".fb_stat span").evaluate_all("labels => labels.map(label => Math.round(label.getBoundingClientRect().top))")
         self.assertEqual(len(set(label_tops)), 1)
         self.focus_page(page)
@@ -192,7 +192,7 @@ class FlowChartFigureButtonsBrowserTest(unittest.TestCase):
         positions = self.figure(section, "Open positions")
         self.click(page, positions)
         expect(positions).to_have_attribute("aria-pressed", "true")
-        expect(self.figure(section, "Assets")).to_have_attribute("aria-pressed", "false")
+        expect(self.figure(section, "Income and reserve")).to_have_attribute("aria-pressed", "false")
         expect(positions).to_be_focused()
         expect(section.locator(".fb_plot")).to_have_class(re.compile(r"\bpick\b"))
         expect(section.locator(".band.fig")).to_have_count(2)
@@ -202,22 +202,29 @@ class FlowChartFigureButtonsBrowserTest(unittest.TestCase):
         expect(section.locator(".band.fig")).to_have_count(0)
         self.assert_steady(page)
 
-    def test_figure_values_equal_the_sum_of_the_bands_they_count(self):
+    def test_figure_buttons_cover_at_least_two_boxes_and_equal_the_sum_of_their_boxes(self):
         page, section = self.open("figure-buttons", self.targets()[0][1])
         rows = self.table_rows(section)
         def parse(amount):
             return int(amount.replace("$", "").replace(",", ""))
-        positions = sum(parse(v) for (a, b, v) in rows if a == "Inflow" and b in ("Equities", "Bonds"))
-        assets = sum(parse(v) for (a, b, v) in rows if a == "Inflow")
-        hedged = sum(parse(v) for (a, b, v) in rows if b == "Reserve")
-        for name, expected in (("Open positions", positions), ("Assets", assets), ("Hedged", hedged)):
+        into = {}
+        for a, b, v in rows:
+            into[b] = into.get(b, 0) + parse(v)
+        expect(section.locator(".fb_stat")).to_have_count(2)
+        cases = (
+            ("Open positions", ("Equities", "Bonds"), lambda a, b: a == "Inflow" and b in ("Equities", "Bonds"), 2),
+            ("Income and reserve", ("Income", "Reserve"), lambda a, b: b in ("Income", "Reserve"), 4),
+        )
+        for name, boxes, match, bands in cases:
+            self.assertGreaterEqual(len(boxes), 2)
+            expected = sum(into[box] for box in boxes)
             shown = int(self.figure(section, name).locator("b").inner_text().replace("$", "").replace(",", ""))
             self.assertEqual(shown, expected)
-        for name, count in (("Open positions", 2), ("Assets", 3), ("Hedged", 2)):
+            self.assertEqual(sum(parse(v) for a, b, v in rows if match(a, b)), expected)
             button = self.figure(section, name)
             self.click(page, button)
             expect(button).to_have_attribute("aria-pressed", "true")
-            expect(section.locator(".band.fig")).to_have_count(count)
+            expect(section.locator(".band.fig")).to_have_count(bands)
             pale = section.locator(".band:not(.fig)").evaluate_all("bands => bands.map(band => parseFloat(getComputedStyle(band).fillOpacity))")
             self.assertTrue(all(abs(opacity - 0.03) < 0.01 for opacity in pale))
             self.click(page, button)
@@ -228,7 +235,7 @@ class FlowChartFigureButtonsBrowserTest(unittest.TestCase):
         page, section = self.open("figure-buttons-pressed", self.targets()[0][1])
         positions = self.figure(section, "Open positions")
         expect(positions).to_have_attribute("aria-pressed", "true")
-        expect(self.figure(section, "Assets")).to_have_attribute("aria-pressed", "false")
+        expect(self.figure(section, "Income and reserve")).to_have_attribute("aria-pressed", "false")
         expect(section.locator(".fb_plot")).to_have_class(re.compile(r"\bpick\b"))
         expect(section.locator(".band.fig")).to_have_count(2)
         expect(section.locator(".band:not(.fig)")).to_have_count(7)
@@ -284,7 +291,7 @@ class FlowChartFigureButtonsBrowserTest(unittest.TestCase):
         expect(section.locator("[data-ring] path")).to_have_count(2)
         expect(tip.locator("span")).to_have_text("Inflow \u2192 Equities")
         outlines = section.locator(".fb_stat").evaluate_all("buttons => buttons.map(button => getComputedStyle(button).outlineStyle)")
-        self.assertEqual(outlines, ["none", "none", "none"])
+        self.assertEqual(outlines, ["none", "none"])
         self.focus_page(page)
         self.press(page, "Tab")
         first = section.get_by_role("img", name="Inflow to Equities, $78,000")
@@ -311,8 +318,8 @@ class FlowChartFigureButtonsBrowserTest(unittest.TestCase):
         panel = section.locator(".fb_panel")
         expect(panel).to_contain_text("No flows yet")
         expect(panel).not_to_contain_text("No money moved between these holdings from 1 July to today.")
-        expect(section.locator(".fb_stat:disabled")).to_have_count(3)
-        expect(section.locator(".fb_stat b")).to_have_text(["\u2013", "\u2013", "\u2013"])
+        expect(section.locator(".fb_stat:disabled")).to_have_count(2)
+        expect(section.locator(".fb_stat b")).to_have_text(["\u2013", "\u2013"])
         expect(section.get_by_role("button", name=re.compile("Show last|Reset"))).to_have_count(0)
         expect(section.locator("button:enabled")).to_have_count(0)
         expect(section.locator(".fb_plot")).to_have_count(0)
@@ -331,8 +338,8 @@ class FlowChartFigureButtonsBrowserTest(unittest.TestCase):
         alert = section.get_by_role("alert")
         expect(alert.locator("b")).to_have_text("Could not load")
         expect(alert.locator("p")).to_have_count(0)
-        expect(section.locator(".fb_stat:disabled")).to_have_count(3)
-        expect(section.locator(".fb_stat b")).to_have_text(["\u2013", "\u2013", "\u2013"])
+        expect(section.locator(".fb_stat:disabled")).to_have_count(2)
+        expect(section.locator(".fb_stat b")).to_have_text(["\u2013", "\u2013"])
         retry = alert.get_by_role("button", name="Try again")
         self.assertIn("soft", retry.get_attribute("class"))
         self.focus_page(page)
@@ -369,8 +376,8 @@ class FlowChartFigureButtonsBrowserTest(unittest.TestCase):
                 expect(status).to_be_visible()
                 expect(status.locator(".sketch-skeleton")).to_have_count(7)
                 expect(status).to_have_class(re.compile(r"\bsketch-pulse\b"))
-                expect(section.locator(".fb_stat:disabled")).to_have_count(3)
-                expect(section.locator(".fb_stat b")).to_have_text(["\u2013", "\u2013", "\u2013"])
+                expect(section.locator(".fb_stat:disabled")).to_have_count(2)
+                expect(section.locator(".fb_stat b")).to_have_text(["\u2013", "\u2013"])
                 expect(section.locator(".fb_plot")).to_have_count(0)
                 expect(section.locator("button:enabled, [tabindex='0']")).to_have_count(0)
                 self.assert_steady(page)
@@ -389,8 +396,8 @@ class FlowChartFigureButtonsBrowserTest(unittest.TestCase):
         self.assertEqual(widths, ["72"])
         self.assertEqual(section.locator(".fb_plot svg").get_attribute("height"), "344")
         whitespace = section.locator(".fb_stat span").evaluate_all("labels => labels.map(label => getComputedStyle(label).whiteSpace)")
-        self.assertEqual(whitespace, ["nowrap", "nowrap", "nowrap"])
-        expect(section.locator(".fb_stat span")).to_have_text(["Open positions", "Assets", "Hedged"])
+        self.assertEqual(whitespace, ["nowrap", "nowrap"])
+        expect(section.locator(".fb_stat span")).to_have_text(["Open positions", "Income and reserve"])
         tops = section.locator(".fb_stat b").evaluate_all("numbers => numbers.map(number => Math.round(number.getBoundingClientRect().top))")
         self.assertEqual(len(set(tops)), 1)
         screen_box, card_box = screen.bounding_box(), card.bounding_box()
@@ -514,13 +521,13 @@ class FlowChartFigureButtonsBrowserTest(unittest.TestCase):
         for width, height in SIZES:
             with self.subTest(width=width):
                 page, section = self.open("figure-buttons-long-values", {"viewport": {"width": width, "height": height}})
-                expect(section.locator(".fb_stat b")).to_have_text(["$960,000", "$1,148,000", "$327,000"])
+                expect(section.locator(".fb_stat b")).to_have_text(["$960,000", "$676,000"])
                 line_count = """elements => elements.map(el => {
                     const range = document.createRange();
                     range.selectNodeContents(el);
                     return new Set([...range.getClientRects()].map(r => Math.round(r.top))).size;
                 })"""
-                self.assertEqual(section.locator(".fb_stat b").evaluate_all(line_count), [1, 1, 1])
+                self.assertEqual(section.locator(".fb_stat b").evaluate_all(line_count), [1, 1])
                 names = section.locator(".fb_plot text").evaluate_all("""texts => texts.map(text => {
                     const lines = [...text.querySelectorAll('tspan')];
                     return lines.length ? lines.map(line => line.textContent).join(' ') : text.textContent;
