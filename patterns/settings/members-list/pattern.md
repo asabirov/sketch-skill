@@ -5,7 +5,7 @@ Best for: a person who manages a shared account, such as a family or a small tea
 Platforms: all
 Row opens: on the record's own page. Each row of the source ends with a chevron and opens the page of the person. The help text of the source says that this page shows the join date and the action that made the person join.
 Patterns: none
-Related: `profile/member-profile`, the public page of a member. `settings/settings`, a settings window that can hold this list for a shared workspace.
+Related: `profile/member-profile`, the page of a member that the team reads. `settings/settings`, a settings window that can hold this list for a shared workspace.
 
 ## States
 

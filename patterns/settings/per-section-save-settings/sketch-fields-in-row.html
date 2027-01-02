@@ -1,0 +1,157 @@
+<!doctype html>
+<!--
+  Best for: a settings page of a workspace with a small number of values, where a person changes a value in its row. The page has no small window and no Save button. Each change saves by itself, and a toast names it.
+  Row opens: no rows. A field in the row edits the value in place.
+  Related: the base states of settings/per-section-save-settings are in sketch.html. There, a row shows its value as text, and the Edit link opens a small window.
+  The page is one column, 720 px wide at most, with a back button to the list of settings and no list of pages at the side. Each section has a small bold heading and one soft surface with no frame and no line between its rows. A row has a bold name and one grey line at the left, and the field or the button at the right.
+  Transition values, from transitions.json. The value of this variation is estimated.
+  - fields-in-row-saved, the toast: opacity, 120 ms, cubic-bezier(0.23, 1, 0.32, 1), the kit motion open.
+  Each other change shows at once.
+  With reduced motion, the toast shows at once.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Per-section save settings: fields in the row</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<script>window.sketchGlyphs = { expand: 'M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7' };</script>
+<style>
+  /* The page: one column with the shared values of the settings pages. */
+  [data-sketch] .fir_page { container-type: inline-size; display: grid; justify-items: center; align-content: start; max-width: 880px; margin: 0 auto; padding: 24px 32px 48px; font-size: 14px; }
+  [data-sketch] .fir_col { display: grid; gap: 24px; width: min(100%, 720px); }
+  [data-sketch] .fir_back { margin-left: -12px; }
+  [data-sketch] .fir_col h1 { margin: 0; font-size: 24px; }
+  [data-sketch] .fir_sub { margin: 4px 0 0; color: var(--sketch-muted); }
+  [data-sketch] .fir_status { display: flex; align-items: center; gap: 10px; margin: 0; }
+  [data-sketch] .fir_wait { display: inline-block; flex: none; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; }
+  [data-sketch] .fir_group { display: grid; gap: 8px; }
+  [data-sketch] .fir_group h2 { margin: 0; font-size: 15px; font-weight: 700; }
+  [data-sketch] .fir_head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  [data-sketch] .fir_head .sketch-icon-button { margin: -8px -8px -8px 0; }
+  /* A section is one soft surface. It has no frame, and no line is between its rows. */
+  [data-sketch] .fir_panel { display: grid; gap: 16px; padding: 16px; border-radius: var(--sketch-wobble); background: color-mix(in srgb, var(--sketch-ink) 6%, var(--sketch-page)); }
+  [data-sketch] .fir_panel :is(.sketch-input, .sketch-input-group) { background: var(--sketch-page); }
+  [data-sketch] .fir_panel .sketch-input-group > .sketch-input { background: none; }
+  [data-sketch] .fir_panel p { margin: 0; }
+  /* A row: the name and one grey line at the left, the field or the button at the right. */
+  [data-sketch] .fir_row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 320px); align-items: center; gap: 16px; min-height: 44px; }
+  [data-sketch] .fir_row.fit { grid-template-columns: minmax(0, 1fr) auto; }
+  [data-sketch] .fir_row b { display: block; font-weight: 700; }
+  [data-sketch] .fir_help { display: block; color: var(--sketch-muted); overflow-wrap: anywhere; }
+  [data-sketch] .fir_control { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; }
+  [data-sketch] .fir_control > :is(.sketch-input, .sketch-input-group) { width: 100%; max-width: none; box-sizing: border-box; }
+  [data-sketch] .fir_control .sketch-button { flex: none; white-space: nowrap; }
+  [data-sketch] .fir_letter { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: var(--sketch-wobble); background: var(--sketch-fill-pressed); font-weight: 700; }
+  [data-sketch] .fir_error { justify-self: end; width: min(100%, 320px); margin-top: -8px; }
+  [data-sketch] .fir_context { gap: 8px; }
+  [data-sketch] .fir_context p { color: var(--sketch-muted); }
+  [data-sketch] .fir_context textarea { width: 100%; max-width: none; min-height: 120px; box-sizing: border-box; }
+  [data-sketch] .fir_foot { display: flex; align-items: start; justify-content: space-between; gap: 16px; }
+  [data-sketch] .fir_foot .sketch-counter { white-space: nowrap; }
+  [data-sketch] .fir_lines { display: grid; gap: 8px; width: 100%; }
+  @container (max-width: 560px) {
+    [data-sketch] .fir_row, [data-sketch] .fir_row.fit { grid-template-columns: 1fr; gap: 8px; }
+    [data-sketch] .fir_control { justify-content: flex-start; }
+    [data-sketch] .fir_control > .sketch-button { flex: 1; }
+    [data-sketch] .fir_error { justify-self: stretch; width: auto; }
+    [data-sketch] .fir_panel { padding: 14px; }
+    [data-sketch] .fir_context textarea { min-height: 176px; }
+  }
+  @media (max-width: 599px) { [data-sketch] .fir_page { padding: 16px 16px 32px; } }
+  /* The states hover, focus and pressed: the look of each control in that state, drawn without a pointer or a keyboard. */
+  [data-sketch] .fir_hover :is(.sketch-button, .sketch-icon-button) { background: var(--sketch-wash); }
+  [data-sketch] .fir_hover .fir_panel .sketch-button { background: var(--sketch-fill-pressed); }
+  [data-sketch] .fir_hover :is(.sketch-input:not(.sketch-input-group > *), .sketch-input-group) { box-shadow: 0 0 0 3px var(--sketch-fill-pressed); }
+  [data-sketch] .fir_focus :is(.sketch-button, .sketch-icon-button, .sketch-input:not(.sketch-input-group > *), .sketch-input-group) { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
+  [data-sketch] .fir_pressed :is(.sketch-button, .sketch-icon-button) { transform: translateY(1px); background: var(--sketch-fill-pressed); }
+  /* The state narrow in a wide window: a frame keeps the width of a phone. */
+  @media (min-width: 600px) {
+    [data-sketch] .fir_phone .fir_page { width: 390px; box-sizing: border-box; margin: 24px auto; padding: 16px 16px 32px; border: var(--sketch-stroke) solid var(--sketch-muted); border-radius: 28px; }
+  }
+</style>
+<body data-sketch>
+<!-- The page script draws the page of each state. -->
+<section data-state="fields-in-row-default"></section>
+<section data-state="fields-in-row-saved"></section>
+<section data-state="fields-in-row-empty"></section>
+<section data-state="fields-in-row-loading"></section>
+<section data-state="fields-in-row-error"></section>
+<section data-state="fields-in-row-slow-network"></section>
+<section data-state="fields-in-row-long-text"></section>
+<section data-state="fields-in-row-narrow" class="fir_phone"></section>
+<section data-state="fields-in-row-hover" class="fir_hover"></section>
+<section data-state="fields-in-row-focus" class="fir_focus"></section>
+<section data-state="fields-in-row-pressed" class="fir_pressed"></section>
+
+<script src="../../../assets/sketch.js"></script>
+<script>
+  const state_sections = [...document.querySelectorAll('[data-state]')];
+  const context_hint = 'E.g. We have three business units: Sales, Operations and Finance. Common terms: CRM (customer relationship management), SLA (service level agreement). Regional leads escalate to the COO.';
+  const long_name = 'Acme Studio for design systems, research and the long list of regional teams';
+  const address_start = '[app]/';
+  const count_of = text => `${text.length.toLocaleString('en')}/2,000`;
+  const safe = text => String(text).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  const bar = width => `<span class="sketch-skeleton wide" style="width:${width};height:12px"></span>`;
+  let root;
+
+  // The values of a state. Each state starts from the same workspace.
+  function view_of(state) {
+    const next = { name: 'Acme', address: 'acme', context: '', loading: false, error: '', slow: false, toast: '' };
+    if (state === 'empty') { next.name = ''; next.address = ''; }
+    if (state === 'error') { next.address = 'acme-design'; next.error = 'That address is taken. Choose another one. What you typed is kept.'; }
+    if (state === 'loading') next.loading = true;
+    if (state === 'long-text') { next.name = long_name; next.address = 'acme-studio-for-design-systems-research-and-the-long-list-of-regional-teams'; next.context = context_hint + ' ' + context_hint; }
+    if (state === 'slow-network') { next.name = 'Acme Studio'; next.slow = true; }
+    if (state === 'saved') { next.name = 'Acme Studio'; next.toast = 'Workspace name updated.'; }
+    return next;
+  }
+
+  const row_html = (name, help, control, fit) => `<div class="fir_row${fit ? ' fit' : ''}"><div><b>${name}</b><span class="fir_help">${help}</span></div><div class="fir_control">${control}</div></div>`;
+
+  function page_html(view) {
+    const loading = view.loading;
+    const whose = view.name && view.name.length <= 20 ? safe(view.name) : 'this workspace';
+    return `<main class="fir_page"><div class="fir_col">
+      <div class="fir_back"><button class="sketch-button quiet" type="button" data-sketch-toast="Goes back to the list of settings (sample)"><i data-icon="chevron-left"></i>Settings</button></div>
+      <header><h1>General</h1><p class="fir_sub">Set up the basics of your workspace.</p></header>
+      ${view.slow ? '<p class="fir_status" role="status"><span class="fir_wait sketch-spin" aria-hidden="true"></span>Saving. The connection is slow. Your change is kept.</p>' : ''}
+      <section class="fir_group" aria-label="Workspace"><h2>Workspace</h2><div class="fir_panel">
+        ${row_html('Workspace icon', 'Square, PNG or JPEG, up to 512 KB', loading ? bar('60%') : `<span class="fir_letter" aria-hidden="true">${safe(view.name.slice(0, 1) || '–')}</span><button class="sketch-button secondary" type="button" data-sketch-toast="Opens the image upload. Pattern: data/image-upload-modal"><i data-icon="upload"></i>Upload</button>`)}
+        ${row_html('Workspace name', 'Shown in the sidebar and in invites', loading ? bar('100%') : `<input class="sketch-input" aria-label="Workspace name" value="${safe(view.name)}" placeholder="Workspace name" data-name data-saved="Workspace name updated.">`)}
+        ${row_html('Workspace URL', 'Changing it breaks links people have saved', loading ? bar('100%') : `<div class="sketch-input-group"><span class="sketch-addon prefix">${address_start}</span><input class="sketch-input" aria-label="Workspace URL" value="${safe(view.address)}" placeholder="your-workspace"${view.error ? ' aria-invalid="true" aria-describedby="fir_error"' : ''} data-saved="Workspace URL updated."></div>`)}
+        ${view.error ? `<p class="fir_error sketch-error" id="fir_error" role="alert">Error: ${view.error}</p>` : ''}
+      </div></section>
+      <section class="fir_group" aria-label="Company context"><div class="fir_head"><h2>Company context</h2>${loading ? '' : '<button class="sketch-icon-button quiet" type="button" aria-label="Expand the company context" data-sketch-toast="Opens the text in a large window (sample)"><i data-glyph="expand"></i></button>'}</div>
+        <div class="fir_panel fir_context"><p>Added to every chat in this workspace, so the assistant already knows how your company works. Keep it short: it counts toward every message.</p>
+        ${loading ? `<div class="fir_lines">${bar('100%')}${bar('90%')}${bar('40%')}</div>` : `<textarea class="sketch-input" aria-label="Company context" placeholder="${safe(context_hint)}" maxlength="2000" data-context data-saved="Company context updated.">${safe(view.context)}</textarea>`}
+        <div class="fir_foot"><p>Two or three short paragraphs work best: what the company does, how it is organised and the terms people use. Leave out slogans and history.</p><span class="sketch-counter" data-count>${count_of(view.context)}</span></div></div></section>
+      <section class="fir_group" aria-label="Danger zone"><h2>Danger zone</h2><div class="fir_panel">
+        ${row_html('Delete workspace', `All chats, files and agents of ${whose} go for good, for every member.`, '<button class="sketch-button secondary" type="button" data-sketch-toast="Asks before the workspace goes (sample)"><i data-icon="trash"></i>Delete workspace</button>', true)}
+      </div></section></div></main>
+      ${view.toast ? `<div class="sketch-toast" role="status" data-kept><span>${view.toast}</span></div>` : ''}`;
+  }
+
+  // The letter of the icon follows the name, and the count follows the text.
+  document.addEventListener('input', event => {
+    if (event.target.matches('[data-name]')) root.querySelector('.fir_letter').textContent = event.target.value.slice(0, 1) || '–';
+    if (event.target.matches('[data-context]')) root.querySelector('[data-count]').textContent = count_of(event.target.value);
+  });
+  // Each change saves by itself. A toast names the change.
+  document.addEventListener('change', event => {
+    const saved = event.target.dataset.saved;
+    if (!saved) return;
+    root.querySelector('[data-kept]')?.remove();
+    sketchToast(saved);
+  });
+
+  // The address names the state. Each state opens from its own start.
+  function show() {
+    root = state_sections.find(section => !section.hidden);
+    state_sections.forEach(section => { if (section !== root) section.innerHTML = ''; });
+    root.innerHTML = page_html(view_of(root.dataset.state.replace('fields-in-row-', '')));
+    initSketch();
+  }
+  addEventListener('hashchange', show);
+  show();
+</script>

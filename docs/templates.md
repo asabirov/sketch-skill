@@ -187,7 +187,7 @@ Run `python3 docs/render.py` from the repository root to refresh these pictures 
 </tr>
 <tr>
 <td width="460"><a href="templates/settings/per-section-save.png"><img src="templates/settings/per-section-save.png" width="440" alt="Settings: Per-section save"></a></td>
-<td><b>Per-section save</b><br>A settings page with no Save button, where each row saves by itself and a toast names the change, or the failed save with a retry.<br>Platforms: all<br><a href="../templates/settings/per-section-save/sketch.html"><code>templates/settings/per-section-save/sketch.html</code></a></td>
+<td><b>Per-section save</b><br>A settings page with no Save button, where each row shows its value as text, an Edit link opens a small window for that one value, and a toast names each saved change. On a phone, each row is one tap target that opens its editor as a sheet from the bottom edge.<br>Platforms: all<br><a href="../templates/settings/per-section-save/sketch.html"><code>templates/settings/per-section-save/sketch.html</code></a></td>
 </tr>
 <tr>
 <td width="460"><a href="templates/settings/sliders.png"><img src="templates/settings/sliders.png" width="440" alt="Settings: Sliders"></a></td>

@@ -1,279 +1,269 @@
 <!doctype html>
 <!--
-  Best for: a product where a new workspace needs a few first tasks before it is useful. A card inside the app lists the tasks. The person does them one by one, each task in its own dialog, and each done task gives a small reward.
-  Row opens: no rows. The card holds tasks, and a task opens its own dialog.
-  Related: onboarding/workspace-setup-steps is the setup before the app. layouts/app-frame is the frame around the card. data/new-item is the full form of a new record.
-  Slots: the side list, the top bar and the page are plain boxes with their names. The card and the dialog are real, because this pattern owns them.
-  Screen sizes: below 1000 px the card stands above the page and takes its width. From 600 px to 999 px its tasks are in 2 columns. From 1000 px the card stands at the foot of the side column of 248 px.
-  Transition values, from transitions.json:
-  - Field focus: border-color and box-shadow 80ms ease-out (task-dialog).
-  - Tick: check-pop 240ms linear. Old progress mark: mark-fade-out 200ms linear. New progress mark: mark-grow 240ms linear, 80ms delay (task-done).
-  - Box of the task: background-color and border-color 160ms cubic-bezier(0.36, 0.19, 0.29, 1) (task-done).
-  - The dialog shows at once, 0 ms. measured. The fold, the error and the removal show at once, 0 ms. estimated.
-  Reduced motion: the tick and the progress mark change at once.
+  Best for: the first tasks of a new workspace, in one card inside the app. The card lists a few steps. One step is open, with a note and its main button. A tick moves a step to a folded list of completed steps, and a ring with a count shows the progress until the workspace is ready.
+  Row opens: in place. A press on the name of a step opens its note and its main button in the row, and the step that was open closes.
+  Related: onboarding/setup-steps-card lists steps that wait for a provider over days or weeks. onboarding/workspace-setup-steps does the setup steps before the app.
+  From the top, the card has a head with a progress ring, the title, the count "1 of 4 done" and the button "Hide". Below it are the steps that are not done, each with a check box and its name. The open step has a light ground, a grey note and one small filled button. The row "Completed" is the last row, and it opens the list of the ticked steps.
+  The main button of a step waits with a spinner, and then the step gets its tick. A press on a check box gives the tick at once. A ticked step stays in its place for a moment, then it folds shut and goes to the completed list. The next step opens.
+  Transition values, from transitions.json. Each value is estimated.
+  - default, the note of a step that opens: height and opacity, 300 ms, cubic-bezier(0.2, 0, 0, 1).
+  - checked, the check box: animation fsc_pop, 300 ms, cubic-bezier(0.2, 0, 0, 1).
+  - checked, the name of the step: animation fsc_grey, 200 ms, ease-out.
+  - checked, the progress ring: stroke-dasharray, 400 ms, cubic-bezier(0.2, 0, 0, 1).
+  - checked, the ticked row: height and opacity, 360 ms after 720 ms, cubic-bezier(0.2, 0, 0, 1). The note of the next step opens with the same values.
+  - default, a row that leaves the completed list: height and opacity, 400 ms, cubic-bezier(0.2, 0, 0, 1).
+  The main button waits 850 ms with a spinner before the tick. The count and the button "Hide" change at once.
+  With reduced motion, each change shows at once, and the main button gives the tick with no wait.
   No value in this file is a design-system token.
 -->
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>First steps checklist</title>
-<script>
-  // This prototype opens at the dialog of the first task when the address has no state.
-  if (!location.hash) { history.replaceState(null, '', '#task-dialog'); }
-</script>
 <link rel="stylesheet" href="../../../assets/sketch.css">
 <style>
-  [data-sketch] { --ease-btn: cubic-bezier(0.36, 0.19, 0.29, 1); }
-  [data-sketch] .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  [data-sketch] :is(h1, h2, p) { margin: 0; }
-  /* A heading takes focus only to move the reading place. It is not a control. */
-  [data-sketch] [tabindex="-1"]:focus { outline: 0; }
-
-  /* Feedback: a field answers in 80ms. */
-  [data-sketch] .sketch-input { border-color: var(--sketch-muted); box-shadow: 0 0 0 0 transparent; transition: border-color 80ms ease-out, box-shadow 80ms ease-out; }
-  [data-sketch] .sketch-input:focus { outline: 0; border-color: var(--sketch-ink); box-shadow: 0 0 0 var(--sketch-stroke) var(--sketch-ink); }
-  [data-sketch] .sketch-input[aria-invalid="true"] { border-color: var(--sketch-ink); }
-
-  /* The app: plain boxes with their names. Below 1000 px the card stands above the page. */
-  [data-sketch] .first_app { display: flex; flex-direction: column; gap: 16px; min-height: 100vh; padding: 16px; }
-  /* A state that changes the card keeps the app under it on the page. The error keeps the dialog. */
-  [data-sketch]:has([data-over]:not([hidden])) .first_app { display: flex !important; }
-  [data-sketch]:has([data-state="task-dialog-error"]:not([hidden])) [data-state="task-dialog"] { display: block !important; }
-  [data-sketch] .first_app .sketch-placeholder { padding: 8px; text-align: center; overflow-wrap: anywhere; }
-  [data-sketch] .first_column { display: contents; }
-  [data-sketch] .first_side { display: none; }
-  [data-sketch] .first_top { order: -1; min-height: 44px; }
-  [data-sketch] .first_page { display: grid; grid-template-rows: auto 1fr; gap: 16px; flex: 1; min-width: 0; }
-  [data-sketch] .first_page > .sketch-placeholder { min-height: 240px; }
-  @media (min-width: 1000px) {
-    /* The card stands at the foot of the side column. */
-    [data-sketch] .first_app { display: grid; grid-template: auto 1fr / 248px minmax(0, 1fr); }
-    [data-sketch]:has([data-over]:not([hidden])) .first_app { display: grid !important; }
-    [data-sketch] .first_column { display: grid; grid-template-rows: 1fr auto; gap: 16px; grid-row: 1 / span 2; min-width: 0; }
-    [data-sketch] .first_side { display: grid; }
-  }
-
-  /* The card: a head with the progress mark, the count and the fold button, then the tasks. */
-  [data-sketch] .first_card { display: grid; gap: 8px; padding: 16px; background: var(--sketch-page); }
-  [data-sketch] .first_head { display: flex; align-items: center; gap: 12px; }
-  [data-sketch] .first_head > div { display: grid; gap: 2px; flex: 1; min-width: 0; }
-  [data-sketch] .first_head h2 { font-size: 18px; }
-  [data-sketch] #card_fold[aria-expanded="true"] .sketch-icon:last-of-type, [data-sketch] #card_fold[aria-expanded="false"] .sketch-icon:first-of-type { display: none; }
-  /* The fold button is quiet while the tasks show. */
-  [data-sketch] #card_fold[aria-expanded="true"]:not(:hover) { background: none; }
-  [data-sketch] .first_body { display: grid; gap: 12px; }
-  [data-sketch] #card_remove { justify-self: start; }
-  [data-sketch] .first_tasks { display: grid; margin: 0; padding: 0; list-style: none; }
-  @media (min-width: 600px) and (max-width: 999px) { [data-sketch] .first_tasks { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; } }
-  [data-sketch] .first_task { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; margin: 0; padding: 6px 4px; text-align: left; font: inherit; color: inherit; background: none; border: 0; border-radius: var(--sketch-wobble); cursor: pointer; }
-  [data-sketch] .first_task:hover:not(:disabled) { background: var(--sketch-wash); }
-  [data-sketch] .first_task > span:nth-child(2) { flex: 1; min-width: 0; }
-  [data-sketch] .first_task > .sketch-icon { flex: none; width: 16px; height: 16px; color: var(--sketch-muted); }
-  [data-sketch] .first_box { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border: var(--sketch-stroke) solid var(--sketch-muted); border-radius: 5px 7px 5px 6px; transition: background-color 160ms var(--ease-btn), border-color 160ms var(--ease-btn); }
-  [data-sketch] .first_tick { width: 16px; height: 16px; opacity: 0; color: var(--sketch-page); }
-  /* A done task is not a control. It keeps its place, with a tick and a line through its words. */
-  [data-sketch] .first_task:disabled { cursor: default; color: var(--sketch-muted); text-decoration: line-through; }
-  [data-sketch] .first_task:disabled .first_box { background: var(--sketch-ink); border-color: var(--sketch-ink); }
-  [data-sketch] .first_task:disabled .first_tick { opacity: 1; }
-  [data-sketch] .first_task:disabled > .sketch-icon { visibility: hidden; }
-
-  /* The progress mark: a circle that fills by one part for each done task. The old mark and the new mark share one place. */
-  [data-sketch] .first_mark { display: grid; flex: none; width: 40px; height: 40px; }
-  [data-sketch] .first_mark svg { grid-area: 1 / 1; width: 40px; height: 40px; fill: none; stroke: currentColor; stroke-width: 1.8; }
-  [data-sketch] .first_part { stroke-width: 14; transform: rotate(-90deg); transform-origin: 20px 20px; }
-  [data-sketch] .first_mark_old { opacity: 0; }
-
-  /* The reward: the state changes always happen. Only their movement waits for the motion check. */
-  @keyframes check-pop { 0% { opacity: 0; transform: scale(.4); } 70% { transform: scale(1.25); } 100% { opacity: 1; transform: scale(1); } }
-  @keyframes mark-fade-out { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(.8); } }
-  @keyframes mark-grow { 0% { opacity: 0; transform: scale(.7); } 60% { transform: scale(1.15); } 100% { opacity: 1; transform: scale(1); } }
+  /* The page holds only the card. The card is 548 px wide at most. */
+  [data-sketch] .fsc_page { container-type: inline-size; }
+  [data-sketch] .fsc_stage { display: grid; justify-items: center; align-content: start; padding: 64px 24px 40px; }
+  [data-sketch] .fsc_card { width: min(100%, 548px); box-sizing: border-box; padding: 0; }
+  [data-sketch] .fsc_head { display: flex; align-items: center; gap: 14px; padding: 16px 20px; border-bottom: 1px solid var(--sketch-muted); }
+  [data-sketch] .fsc_folded .fsc_head { border-bottom: 0; }
+  [data-sketch] .fsc_title { flex: 1 1 auto; min-width: 0; }
+  [data-sketch] .fsc_title h1 { margin: 0; font-size: 21px; font-weight: 500; line-height: 1.25; overflow-wrap: anywhere; }
+  [data-sketch] .fsc_title p { margin: 0; font-size: 17.5px; color: var(--sketch-muted); }
+  /* The progress ring: a pale track, an ink arc for the done part, and a tick when each step is done. */
+  [data-sketch] .fsc_ring { flex: none; width: 44px; height: 44px; }
+  [data-sketch] .fsc_ring circle { fill: none; stroke-width: 4; }
+  [data-sketch] .fsc_track { stroke: var(--sketch-muted); opacity: .35; }
+  [data-sketch] .fsc_arc { stroke: var(--sketch-ink); stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; }
+  [data-sketch] .fsc_ok { fill: none; stroke: var(--sketch-ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  /* The button "Hide" and the completed row are plain rows that take a press. */
+  [data-sketch] .fsc_fold { flex: none; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--sketch-wobble); background: none; font-size: 17px; cursor: pointer; }
+  [data-sketch] .fsc_done_row { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 0 12px 0 44px; border: 0; border-radius: var(--sketch-wobble); background: none; font-size: 17.5px; cursor: pointer; }
+  [data-sketch] :is(.fsc_fold, .fsc_done_row):hover { background: var(--sketch-wash); }
+  [data-sketch] .fsc_list { display: grid; gap: 4px; padding: 8px; }
+  /* One step: the check box, the name, and the note with the main button when the step is open. */
+  [data-sketch] .fsc_task { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: start; border-radius: var(--sketch-wobble); }
+  [data-sketch] .fsc_task.open { padding-bottom: 14px; background: var(--sketch-wash); }
+  [data-sketch] .fsc_box { display: grid; place-items: center; min-height: 44px; }
+  [data-sketch] .fsc_box input { display: inline-grid; place-items: center; }
+  [data-sketch] .fsc_box input:checked::after { content: ""; width: 5px; height: 9px; border: solid var(--sketch-page); border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
+  [data-sketch] .fsc_blank { width: 18px; height: 18px; border: var(--sketch-stroke) solid var(--sketch-muted); border-radius: 4px; opacity: .5; }
+  [data-sketch] .fsc_name { display: flex; align-items: center; min-height: 44px; padding: 0 12px 0 0; border: 0; border-radius: var(--sketch-wobble); background: none; font-size: 18.8px; font-weight: 500; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+  [data-sketch] button.fsc_name:hover { background: var(--sketch-wash); }
+  [data-sketch] .fsc_task.open button.fsc_name:hover { background: none; }
+  [data-sketch] span.fsc_name { cursor: default; }
+  [data-sketch] .fsc_task.done .fsc_name { color: var(--sketch-muted); text-decoration: line-through; }
+  [data-sketch] .fsc_note { grid-column: 2; display: grid; gap: 10px; justify-items: start; padding-right: 14px; }
+  [data-sketch] .fsc_note p { margin: 0; font-size: 17.5px; color: var(--sketch-muted); }
+  [data-sketch] .fsc_note :is(.sketch-error, [role="status"]) { color: var(--sketch-ink); }
+  [data-sketch] .fsc_note .sketch-button { font-size: 17px; }
+  [data-sketch] .fsc_note .sketch-button.wait { pointer-events: none; }
+  [data-sketch] :is(.fsc_task.leave, .fsc_task.fresh .fsc_note) { overflow: hidden; }
+  [data-sketch] .fsc_wait { display: inline-block; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; }
+  [data-sketch] .fsc_empty { display: grid; gap: 4px; padding: 20px; }
+  [data-sketch] .fsc_empty p { margin: 0; font-size: 17.5px; }
+  [data-sketch] .fsc_bar { display: flex; align-items: center; min-height: 44px; }
+  [data-sketch] .fsc_foot { display: flex; justify-content: flex-end; padding: 0 20px 20px; }
+  [data-sketch] .fsc_foot .sketch-button { font-size: 17px; }
   @media (prefers-reduced-motion: no-preference) {
-    [data-sketch] .first_task.just_done .first_tick { animation: check-pop 240ms linear; }
-    [data-sketch] .first_card.rewarding .first_mark_old { animation: mark-fade-out 200ms linear; }
-    [data-sketch] .first_card.rewarding .first_mark_new { animation: mark-grow 240ms linear 80ms backwards; }
+    [data-sketch] .fsc_arc { transition: stroke-dasharray 400ms cubic-bezier(.2, 0, 0, 1); }
+    [data-sketch] .fsc_task.just input:checked { animation: fsc_pop 300ms cubic-bezier(.2, 0, 0, 1); }
+    [data-sketch] .fsc_task.just .fsc_name { animation: fsc_grey 200ms ease-out; }
   }
-  @media (prefers-reduced-motion: reduce) {
-    [data-sketch] :is(.first_box, .sketch-input) { transition: none !important; }
+  @keyframes fsc_pop { from { transform: scale(.6); } }
+  @keyframes fsc_grey { from { color: var(--sketch-ink); text-decoration-color: transparent; } }
+  @container (max-width: 520px) {
+    [data-sketch] .fsc_stage { padding: 24px 12px; }
+    [data-sketch] .fsc_head { padding: 12px; }
+    [data-sketch] .fsc_title h1 { font-size: 20px; }
   }
-
-  /* The dialog: the help line and the error share one place, so the error moves nothing. */
-  [data-sketch] #space_name { height: 48px; }
-  [data-sketch] .first_note { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; }
-  [data-sketch] .first_note > :is(#space_help, #space_error) { grid-area: 1 / 1; }
-  [data-sketch] #space_error, [data-sketch][data-at="task-dialog-error"] #space_help { visibility: hidden; }
-  [data-sketch][data-at="task-dialog-error"] #space_error { visibility: visible; }
-  [data-sketch] .first_count { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  /* The state focus: the outline of the Tab key, drawn without a keyboard. */
+  [data-sketch] .fsc_focus :is(.sketch-button, .fsc_fold, .fsc_done_row, button.fsc_name, .fsc_box input) { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
+  [data-sketch] .fsc_focus :is(.fsc_done_row, button.fsc_name) { outline-offset: -3px; }
+  /* The state narrow in a wide window: a frame keeps the width of a phone. */
+  @media (min-width: 600px) {
+    [data-sketch] .fsc_phone .fsc_page { width: 390px; min-height: 720px; margin: 24px auto; border: var(--sketch-stroke) solid var(--sketch-muted); border-radius: 28px; }
+  }
 </style>
 <body data-sketch>
-
-<section data-state="first-task" class="first_app">
-  <div class="first_column">
-    <div class="sketch-placeholder first_side">side: navigation/side-list</div>
-    <aside class="first_card sketch-frame" id="first_card" aria-labelledby="h_card">
-      <div class="first_head">
-        <span class="first_mark" aria-hidden="true">
-          <svg class="first_mark_old" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16"/><circle class="first_part" cx="20" cy="20" r="7" stroke-dasharray="0 44"/></svg>
-          <svg class="first_mark_new" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16"/><circle class="first_part" cx="20" cy="20" r="7" stroke-dasharray="0 44"/></svg>
-        </span>
-        <div><h2 id="h_card" tabindex="-1">First steps</h2><span id="card_count" class="sketch-muted">4 tasks left</span></div>
-        <button class="sketch-icon-button" type="button" id="card_fold" aria-expanded="true" aria-controls="card_body" aria-label="Tasks"><i data-icon="chevron-up"></i><i data-icon="chevron-down"></i></button>
-      </div>
-      <div class="first_body" id="card_body">
-        <ul class="first_tasks">
-          <li><button class="first_task" type="button"><span class="first_box"><svg class="first_tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></span><span>Make your first space</span><i data-icon="chevron-right"></i></button></li>
-          <li><button class="first_task" type="button" data-toast="Teammate invited (sample)"><span class="first_box"><svg class="first_tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></span><span>Invite a teammate</span><i data-icon="chevron-right"></i></button></li>
-          <li><button class="first_task" type="button" data-toast="Tool connected (sample)"><span class="first_box"><svg class="first_tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></span><span>Connect a tool</span><i data-icon="chevron-right"></i></button></li>
-          <li><button class="first_task" type="button" data-toast="Phone app linked (sample)"><span class="first_box"><svg class="first_tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></span><span>Get the phone app</span><i data-icon="chevron-right"></i></button></li>
-        </ul>
-        <button class="sketch-button secondary" type="button" id="card_remove" hidden>Hide the checklist</button>
-      </div>
-      <p class="sr-only" role="status" id="card_status"></p>
-    </aside>
-  </div>
-  <div class="sketch-placeholder first_top">top: navigation/top-bar</div>
-  <main class="first_page">
-    <h1 id="h_page" tabindex="-1">Home</h1>
-    <div class="sketch-placeholder">main: the first page of the app</div>
-  </main>
-</section>
-
-<section data-state="task-dialog" data-over="first-task">
-  <dialog class="sketch-dialog" id="space_dialog" data-open aria-labelledby="h_space">
-    <h2 id="h_space">New [item]</h2>
-    <div class="sketch-stack" style="gap:6px">
-      <label class="sketch-field">Name <input id="space_name" class="sketch-input" maxlength="80" autocomplete="off" aria-describedby="space_help" placeholder="Team plans" autofocus></label>
-      <div class="first_note">
-        <p id="space_help" class="sketch-muted">Your teammates see this name.</p>
-        <p id="space_error" class="sketch-error">Error: Enter a name for the space.</p>
-        <span class="first_count sketch-muted"><span id="space_left">80</span> characters left</span>
-      </div>
-    </div>
-    <label class="sketch-field">Description (optional) <textarea id="space_about" class="sketch-input" placeholder="What this space is for"></textarea></label>
-    <div class="sketch-row"><span class="sketch-spacer"></span>
-      <button class="sketch-button secondary" type="button" id="space_cancel">Cancel</button>
-      <button class="sketch-button" type="button" id="space_create">Create</button>
-    </div>
-  </dialog>
-</section>
-
-<!-- The states below change the card of the first state. They have no content of their own. -->
-<section data-state="task-dialog-error" data-over="task-dialog"></section>
-<section data-state="task-done" data-over="first-task"></section>
-<section data-state="folded" data-over="first-task"></section>
-<section data-state="all-done" data-over="first-task"></section>
-<section data-state="removed" data-over="first-task"></section>
+<!-- The page script draws the card of each state. -->
+<section data-state="default"></section>
+<section data-state="checked"></section>
+<section data-state="folded"></section>
+<section data-state="complete"></section>
+<section data-state="empty"></section>
+<section data-state="loading"></section>
+<section data-state="error"></section>
+<section data-state="slow-network"></section>
+<section data-state="long-text"></section>
+<section data-state="narrow" class="fsc_phone"></section>
+<section data-state="focus" class="fsc_focus"></section>
 
 <script src="../../../assets/sketch.js"></script>
 <script>
-(() => {
-  const body = document.body;
-  const state_of = id => document.querySelector(`[data-state="${id}"]`);
-  const card = document.getElementById('first_card');
-  const fold = document.getElementById('card_fold');
-  const heading = document.getElementById('h_card');
-  const dialog = document.getElementById('space_dialog');
-  const name = document.getElementById('space_name');
-  const tasks = [...document.querySelectorAll('.first_task')];
+  const state_sections = [...document.querySelectorAll('[data-state]')];
+  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // The times of the card, in ms: the wait of the main button, the stay of a ticked row, its fold, the fold of a row that leaves the completed list, and the opening of a note.
+  const wait_ms = 850, stay_ms = 720, fold_ms = 360, leave_ms = 400, open_ms = 300;
+  const ease = 'cubic-bezier(.2, 0, 0, 1)';
+  const ring_length = 2 * Math.PI * 18;
+  const workspace = '[Workspace]';
+  let view, root, run = 0;
 
-  // The done tasks. A link to a state shows the card as it is at that point.
-  const done = new Set();
-  const seeds = {'task-done': [0], folded: [0], 'all-done': [0, 1, 2, 3], removed: [0, 1, 2, 3]};
-  // The state of the open card follows the count of the done tasks.
-  const card_state = () => done.size === 0 ? 'first-task' : done.size < tasks.length ? 'task-done' : 'all-done';
-  const in_dialog = id => id === 'task-dialog' || id === 'task-dialog-error';
-  // The progress mark has one part for each task. The dash of the inner circle fills the parts.
-  const fill = (mark, count) => {
-    mark.querySelector('.first_part').setAttribute('stroke-dasharray', `${(count / tasks.length * 43.98).toFixed(2)} 44`);
-  };
-  const left_words = () => {
-    const left = tasks.length - done.size;
-    return left === 0 ? `All ${tasks.length} tasks are done` : left === 1 ? '1 task left' : `${left} tasks left`;
-  };
+  // The card of a state. Each state starts from the same 4 steps.
+  function view_of(state) {
+    const next = { title: 'Set up ' + workspace, folded: false, list_open: false, open: 'invite', error: '', busy: false, loading: false, held: {}, leave: {}, back: {}, waiting: null, fresh: null, just: null, ring_from: null,
+      tasks: [
+        { id: 'space', name: 'Create your workspace', note: 'Name the workspace and choose its address.', action: 'Create', done: true },
+        { id: 'invite', name: 'Invite your team', note: 'Two teammates are waiting.', action: 'Send invites', done: false },
+        { id: 'repo', name: 'Connect a repository', note: 'Link the repository of your product.', action: 'Connect', done: false },
+        { id: 'two', name: 'Enable two-factor sign-in', note: 'Protect admin access.', action: 'Turn on', done: false },
+      ] };
+    if (state === 'empty') { next.tasks = []; next.open = null; }
+    if (state === 'error') next.error = 'The invites were not sent. Check the addresses.';
+    if (state === 'loading') next.loading = true;
+    if (state === 'slow-network') next.busy = true;
+    if (state === 'folded') next.folded = true;
+    if (state === 'checked') { next.tasks[1].done = true; next.open = 'repo'; next.list_open = true; }
+    if (state === 'complete') { next.tasks.forEach(task => { task.done = true; }); next.open = null; next.list_open = true; next.title = workspace + ' is ready'; }
+    if (state === 'long-text') {
+      next.title = 'Set up ' + workspace + ' for the product team, with its long working name';
+      next.tasks[1].name = 'Invite the people on your team who review designs, write specs or run the release';
+      next.tasks[1].note = 'Two teammates, a contractor and a reviewer from another company are waiting for an invite.';
+      next.tasks[2].name = 'Connect the repository of your product and its long list of branches';
+      next.tasks[3].name = 'Enable two-factor sign-in for every admin of the workspace';
+    }
+    return next;
+  }
 
-  const render = () => {
-    const at = body.dataset.at;
-    tasks.forEach((task, index) => { task.disabled = done.has(index); });
-    document.getElementById('card_count').textContent = left_words();
-    fill(card.querySelector('.first_mark_new'), done.size);
-    fold.setAttribute('aria-expanded', String(at !== 'folded'));
-    document.getElementById('card_body').hidden = at === 'folded';
-    document.getElementById('card_remove').hidden = done.size < tasks.length;
-    card.hidden = at === 'removed';
-    const wrong = at === 'task-dialog-error';
-    name.setAttribute('aria-invalid', String(wrong));
-    name.setAttribute('aria-describedby', wrong ? 'space_error' : 'space_help');
-    document.getElementById('space_left').textContent = name.maxLength - name.value.length;
-  };
+  function ring_html(done, total) {
+    const part = total ? done / total : 0;
+    const from = view.ring_from == null ? part : view.ring_from;
+    view.ring_to = part;
+    const tick = total && done === total ? '<path class="fsc_ok" d="M14 23l6 6 11-13"/>' : '';
+    return `<svg class="fsc_ring" viewBox="0 0 44 44" aria-hidden="true"><circle class="fsc_track" cx="22" cy="22" r="18"/><circle class="fsc_arc" cx="22" cy="22" r="18" stroke-dasharray="${(ring_length * from).toFixed(1)} ${ring_length.toFixed(1)}" data-to="${(ring_length * part).toFixed(1)}"/>${tick}</svg>`;
+  }
 
-  // The reward of a done task: the tick comes in, and the progress mark grows by one part.
-  const reward = index => {
-    fill(card.querySelector('.first_mark_old'), done.size - 1);
-    tasks.forEach(task => task.classList.remove('just_done'));
-    card.classList.remove('rewarding');
-    void card.offsetWidth;
-    tasks[index].classList.add('just_done');
-    card.classList.add('rewarding');
-  };
-  const finish = (index, words) => {
-    done.add(index);
-    render();
-    reward(index);
-    document.getElementById('card_status').textContent = `Task done. ${left_words()}.`;
-    sketchToast(words);
-    const to = card_state();
-    if (to === body.dataset.at) heading.focus({preventScroll: true}); else location.hash = to;
-  };
+  function task_html(task, in_done_list) {
+    const held = !!view.held[task.id], leaving = !!view.leave[task.id], back = !!view.back[task.id];
+    const done = in_done_list || task.done;
+    const open = view.open === task.id && (!task.done || held || leaving);
+    const settled = done && !held && !leaving;
+    const classes = ['fsc_task', open ? 'open' : '', done ? 'done' : '', view.just === task.id ? 'just' : '', view.fresh === task.id ? 'fresh' : '', leaving || back ? 'leave' : ''].filter(Boolean).join(' ');
+    const waiting = view.waiting === task.id;
+    const mark = held || leaving ? '<i data-icon="check"></i>' : (waiting ? '<span class="fsc_wait sketch-spin" aria-hidden="true"></span>' : '');
+    const label = view.busy ? '<span class="fsc_wait sketch-spin" aria-hidden="true"></span>Sending…' : (view.error ? 'Try again' : task.action) + mark;
+    const name = settled ? `<span class="fsc_name">${task.name}</span>` : `<button class="fsc_name" type="button" aria-expanded="${open}" data-open="${task.id}" data-key="open-${task.id}">${task.name}</button>`;
+    const note = !open ? '' : `<div class="fsc_note"><p>${task.note}</p>${view.error ? `<p class="sketch-error" role="alert">Error: ${view.error}</p>` : ''}
+      <button class="sketch-button small${waiting ? ' wait' : ''}" type="button" data-action="${task.id}" data-key="action-${task.id}"${view.busy ? ' disabled' : ''}${waiting ? ' aria-busy="true"' : ''}>${label}</button>
+      ${view.busy ? '<p role="status">Still working. You can keep using the page.</p>' : ''}</div>`;
+    return `<div class="${classes}"${leaving ? ' data-leave="fold"' : back ? ' data-leave="back"' : ''}>
+      <label class="fsc_box"><input type="checkbox" aria-label="${done ? 'Mark not done' : 'Mark done'}: ${task.name}"${done && !back ? ' checked' : ''} data-check="${task.id}" data-key="check-${task.id}"></label>
+      ${name}${note}</div>`;
+  }
 
-  // The kit shows one state. A state that changes the card also shows the state under it.
-  const sync = moved => {
-    const previous = body.dataset.at;
-    const state = state_of(location.hash.slice(1)) || document.querySelector('[data-state]');
-    const id = state.dataset.state;
-    body.dataset.at = id;
-    for (let under = state; under.dataset.over;) { under = state_of(under.dataset.over); under.hidden = false; }
-    render();
-    // The error keeps the dialog open.
-    if (id === 'task-dialog-error' && !dialog.open) dialog.showModal();
-    if (!moved || in_dialog(id) || id === 'folded' || previous === 'folded') return;
-    // The reading place follows the change. A closed dialog gives the focus back to its task.
-    const target = id === 'removed' ? document.getElementById('h_page') : in_dialog(previous) && !done.has(0) ? tasks[0] : heading;
-    requestAnimationFrame(() => target.focus({preventScroll: true}));
-  };
+  function card_html() {
+    const total = view.tasks.length, done = view.tasks.filter(task => task.done).length;
+    const in_list = task => !task.done || view.held[task.id] || view.leave[task.id];
+    const todo = view.tasks.filter(task => in_list(task) && !view.back[task.id]), finished = view.tasks.filter(task => !in_list(task) || view.back[task.id]);
+    let body = '';
+    if (!view.folded) {
+      if (view.loading) body = `<div class="fsc_list" aria-busy="true" aria-label="Loading tasks">${[60, 45, 55].map(width => `<div class="fsc_task"><span class="fsc_box"><span class="fsc_blank"></span></span><span class="fsc_bar"><span class="sketch-skeleton" style="width:${width}%"></span></span></div>`).join('')}</div>`;
+      else if (!total) body = '<div class="fsc_empty"><b>No setup tasks yet</b><p class="sketch-muted">An admin adds the first tasks. Check back later.</p></div>';
+      else body = `<div class="fsc_list">${todo.map(task => task_html(task)).join('')}
+        ${finished.length ? `<button class="fsc_done_row" type="button" aria-expanded="${view.list_open}" data-done-row data-key="done-row"><span>Completed</span><i data-icon="chevron-${view.list_open ? 'up' : 'down'}"></i></button>${view.list_open ? finished.map(task => task_html(task, true)).join('') : ''}` : ''}</div>
+        ${done === total ? '<div class="fsc_foot"><button class="sketch-button" type="button" data-sketch-toast="Closes the checklist (sample)">Close checklist</button></div>' : ''}`;
+    }
+    const title = view.loading ? '<span class="sketch-skeleton wide" style="width:70%;margin-bottom:10px"></span><span class="sketch-skeleton wide" style="width:35%"></span>' : `<h1>${view.title}</h1>${total ? `<p>${done} of ${total} done</p>` : ''}`;
+    return `<section class="fsc_card${view.folded ? ' fsc_folded' : ''} sketch-panel sketch-frame" aria-label="Setup checklist"><div class="fsc_head">${ring_html(view.loading ? 0 : done, view.loading ? 1 : total)}<div class="fsc_title">${title}</div>
+      <button class="fsc_fold" type="button" data-fold data-key="fold" aria-expanded="${!view.folded}">${view.folded ? 'Show' : 'Hide'}<i data-icon="chevron-${view.folded ? 'down' : 'up'}"></i></button></div>${body}</section>`;
+  }
+
+  // Draw the card again after each change. The focus stays on the control that had it.
+  function draw() {
+    const key = root.contains(document.activeElement) ? document.activeElement.dataset.key : null;
+    root.innerHTML = `<main class="fsc_page"><div class="fsc_stage">${card_html()}</div></main>`;
+    initSketch();
+    const target = key && root.querySelector(`[data-key="${key}"]`);
+    if (target) target.focus({ preventScroll: true });
+    else if (key && /^(check|open|action)-/.test(key)) {
+      const dash = key.indexOf('-'), kind = key.slice(0, dash), id = key.slice(dash + 1);
+      const next = view.tasks.slice(view.tasks.findIndex(task => task.id === id) + 1).find(task => !task.done);
+      const control = next && (root.querySelector(`[data-key="${kind}-${next.id}"]`) || root.querySelector(`[data-key="open-${next.id}"]`));
+      (control || root.querySelector('[data-key="done-row"]'))?.focus({ preventScroll: true });
+    }
+    move();
+  }
+
+  // The ring grows to its new part. A row that leaves folds shut, and a note that opens grows.
+  function move() {
+    view.ring_from = view.ring_to;
+    root.querySelectorAll('.fsc_arc').forEach(arc => requestAnimationFrame(() => arc.setAttribute('stroke-dasharray', arc.dataset.to + ' ' + ring_length.toFixed(1))));
+    if (reduced()) return;
+    root.querySelectorAll('[data-leave]').forEach(row => row.animate([{ height: row.offsetHeight + 'px', opacity: 1 }, { height: '0px', opacity: 0 }], { duration: row.dataset.leave === 'fold' ? fold_ms : leave_ms, easing: ease, fill: 'forwards' }));
+    root.querySelectorAll('.fsc_task.fresh .fsc_note').forEach(note => note.animate([{ height: '0px', opacity: 0 }, { height: note.offsetHeight + 'px', opacity: 1 }], { duration: view.fresh_ms, easing: ease }));
+  }
+
+  // A step by time stops when a different state opens.
+  function later(ms, step) { const started = run; setTimeout(() => { if (started === run) step(); }, ms); }
+  const first_open = () => (view.tasks.find(task => !task.done) || {}).id || null;
+
+  // A tick: the box and the name change, the row stays, then it folds into the completed list and the next step opens.
+  function tick(task) {
+    if (task.done) return;
+    task.done = true;
+    if (view.tasks.every(each => each.done)) view.title = workspace + ' is ready';
+    if (reduced()) { if (view.open === task.id) view.open = first_open(); return draw(); }
+    view.held[task.id] = true; view.just = task.id; draw(); view.just = null;
+    later(stay_ms, () => {
+      delete view.held[task.id]; view.leave[task.id] = true;
+      if (view.open === task.id) { view.open = first_open(); view.fresh = view.open; view.fresh_ms = fold_ms; }
+      draw(); view.fresh = null;
+      later(fold_ms, () => { delete view.leave[task.id]; draw(); });
+    });
+  }
+
+  // A tick that a person takes back: the row leaves the completed list and shows with the open steps, closed.
+  function untick(task) {
+    task.done = false;
+    view.title = 'Set up ' + workspace;
+    if (reduced()) return draw();
+    view.back[task.id] = true; draw();
+    later(leave_ms, () => { delete view.back[task.id]; draw(); });
+  }
 
   document.addEventListener('click', event => {
-    const task = event.target.closest('.first_task');
-    if (task) {
-      // The first task opens its dialog. The other tasks open their own dialogs in the built app.
-      if (task === tasks[0]) location.hash = 'task-dialog'; else finish(tasks.indexOf(task), task.dataset.toast);
-      return;
-    }
-    const button = event.target.closest('button');
-    if (!button) return;
-    if (button.id === 'space_create') {
-      if (name.value.trim()) finish(0, 'Space created (sample)');
-      else if (body.dataset.at === 'task-dialog-error') name.focus();
-      else location.hash = 'task-dialog-error';
-    }
-    if (button.id === 'space_cancel') location.hash = card_state();
-    if (button.id === 'card_fold') location.hash = body.dataset.at === 'folded' ? card_state() : 'folded';
-    if (button.id === 'card_remove') { location.hash = 'removed'; sketchToast('Card removed (sample)'); }
+    const task_of = id => view.tasks.find(task => task.id === id);
+    const opener = event.target.closest('[data-open]'), action = event.target.closest('[data-action]');
+    if (opener) {
+      const id = opener.dataset.open;
+      view.open = view.open === id ? null : id; view.error = '';
+      view.fresh = view.open; view.fresh_ms = open_ms; draw(); view.fresh = null;
+    } else if (action) {
+      const task = task_of(action.dataset.action);
+      view.error = '';
+      if (reduced()) return tick(task);
+      view.waiting = task.id; draw();
+      later(wait_ms, () => { view.waiting = null; tick(task); });
+    } else if (event.target.closest('[data-done-row]')) { view.list_open = !view.list_open; draw(); }
+    else if (event.target.closest('[data-fold]')) { view.folded = !view.folded; draw(); }
   });
-  name.addEventListener('input', () => {
-    // The error goes away in place when the person writes a name.
-    if (body.dataset.at === 'task-dialog-error') { history.replaceState(null, '', '#task-dialog'); sync(false); }
-    else render();
+  document.addEventListener('change', event => {
+    const box = event.target.closest('[data-check]');
+    if (!box) return;
+    const task = view.tasks.find(each => each.id === box.dataset.check);
+    if (box.checked) tick(task); else untick(task);
   });
-  // Escape or a click on the backdrop closes the dialog. The address then goes back to the card.
-  dialog.addEventListener('close', () => {
-    if (!dialog.open && in_dialog(body.dataset.at)) location.hash = card_state();
-  });
-  addEventListener('hashchange', () => sync(true));
 
-  const first = (state_of(location.hash.slice(1)) || {dataset: {}}).dataset.state;
-  (seeds[first] || []).forEach(index => done.add(index));
-  sync(false);
-  if (first === 'task-done') reward(0);
-})();
+  // The address names the state. Each state opens from its own start.
+  function show() {
+    run += 1;
+    root = state_sections.find(section => !section.hidden);
+    state_sections.forEach(section => { if (section !== root) section.innerHTML = ''; });
+    view = view_of(root.dataset.state);
+    draw();
+  }
+  addEventListener('hashchange', show);
+  show();
 </script>
-</body>
-</html>

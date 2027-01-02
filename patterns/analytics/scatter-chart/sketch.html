@@ -1,0 +1,157 @@
+<!doctype html>
+<!--
+  Best for: a small block of a dashboard or a report that compares 2 numbers of each item, such as return against risk, in a few named sets.
+  Row opens: no rows.
+  Related: analytics/time-chart shows one value over the periods of a range. analytics/dashboard-grid holds blocks such as this one.
+  The block has a label, the main number with its change, and a period select. Below them, each item is one small dot. Its place from left to right is the first number, and its height is the second number.
+  The sets differ in the mark, not in a colour: a full dot, an open dot and an open dot with a point in it. A key below the chart names each mark.
+  The chart has one line, at zero. The values of the 2 axes stand at the left and below the line, and each axis has its name in words.
+  The pointer or the keyboard focus on a dot shows a hint with its set and its 2 numbers.
+  The chart draws at the real pixel width of the block, and draws again when the width changes.
+  Transition values, from transitions.json: none. The hint shows at once.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scatter chart</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  [data-sketch] .sc_screen { width: 100%; min-width: 0; margin: 0 auto; padding: 24px 16px; }
+  [data-sketch] .sc_screen.narrow { max-width: 390px; }
+  [data-sketch] .sc_screen :is(h1, p) { margin: 0; }
+  [data-sketch] .sc_card { display: grid; gap: 12px; align-content: start; max-width: 440px; width: 100%; min-width: 0; margin: 0 auto; }
+  [data-sketch] .sc_head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 6px 12px; }
+  [data-sketch] .sc_head > div { display: grid; gap: 2px; flex: 1 1 110px; min-width: 0; }
+  [data-sketch] .sc_head h1 { font-size: 13px; font-weight: 400; color: var(--sketch-muted); }
+  [data-sketch] .sc_value { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  [data-sketch] .sc_change { padding: 1px 8px; border-radius: 6px; font-size: 12px; font-weight: 500; }
+  [data-sketch] .sc_head .sketch-input { width: auto; min-width: 124px; max-width: 100%; font-size: 13px; }
+  [data-sketch] .sc_head select.sketch-input.quiet { padding-right: 20px; background-image: conic-gradient(from -45deg at 50% 100%, currentColor 0 90deg, transparent 0); background-position: right center; background-size: 10px 5px; background-repeat: no-repeat; }
+  [data-sketch] .sc_sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  [data-sketch] .sc_box { position: relative; }
+  [data-sketch] [data-chart] { contain: inline-size; }
+  [data-sketch] .sc_svg { display: block; overflow: visible; }
+  [data-sketch] .sc_svg text { fill: var(--sketch-muted); font-size: 11px; }
+  [data-sketch] .sc_svg .zero { stroke: var(--sketch-ink); stroke-width: 1; }
+  [data-sketch] .sc_svg .full { fill: var(--sketch-ink); }
+  [data-sketch] .sc_svg .open { fill: var(--sketch-page); stroke: var(--sketch-ink); stroke-width: 1.5; }
+  [data-sketch] .sc_point { cursor: default; }
+  [data-sketch] .sc_point:focus { outline: none; }
+  [data-sketch] .sc_point .hit { fill: transparent; }
+  [data-sketch] .sc_point .ring { fill: none; stroke: none; stroke-width: 1.5; }
+  [data-sketch] .sc_point.on .ring, [data-sketch] .sc_point:focus-visible .ring { stroke: var(--sketch-ink); }
+  [data-sketch] .sc_names { display: flex; justify-content: flex-end; font-size: 11px; color: var(--sketch-muted); }
+  [data-sketch] .sc_key { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 0; list-style: none; font-size: 12px; color: var(--sketch-muted); }
+  [data-sketch] .sc_key li { display: inline-flex; align-items: center; gap: 6px; }
+  [data-sketch] .sc_key svg { flex: none; }
+  [data-sketch] .sc_tip { position: absolute; z-index: 3; display: grid; grid-template-columns: auto auto; gap: 2px 16px; margin: 0; padding: 8px 12px; border-radius: 6px; background: var(--sketch-ink); color: var(--sketch-page); font-size: 13px; white-space: nowrap; pointer-events: none; }
+  [data-sketch] .sc_tip dt:first-child { grid-column: 1 / -1; font-weight: 600; }
+  [data-sketch] .sc_tip dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+  [data-sketch] .sc_tip[hidden] { display: none; }
+  [data-sketch] .sc_none { display: grid; place-content: center; justify-items: start; gap: 8px; min-height: 220px; padding: 16px; border-radius: var(--sketch-wobble); background: color-mix(in srgb, var(--sketch-ink) 5%, var(--sketch-page)); font-size: 14px; }
+  [data-sketch] .sc_none b { font-size: 15px; }
+</style>
+<body data-sketch>
+<section data-state="chart"></section>
+<section data-state="empty" data-empty></section>
+<section data-state="narrow" data-narrow></section>
+
+<template id="page">
+  <main class="sc_screen">
+    <div class="sc_card">
+      <div class="sc_head">
+        <div><h1>Portfolio</h1><p class="sc_value" data-value>7%<span class="sketch-badge soft sc_change"><span aria-hidden="true">▲ </span>6.2%<span class="sc_sr">, up</span></span></p></div>
+        <select class="sketch-input quiet" aria-label="Period of Portfolio" data-period><option>Year to date</option><option>Last year</option></select>
+      </div>
+      <div class="sc_box" data-box>
+        <div data-chart></div>
+        <dl class="sc_tip" hidden data-tip aria-hidden="true"></dl>
+      </div>
+      <div class="sc_names" data-names><span>Risk score</span></div>
+      <ul class="sc_key" data-key></ul>
+      <table class="sketch-chart-data" data-table></table>
+    </div>
+  </main>
+</template>
+
+<script>
+  const sets = [
+    {name: 'Stocks', mark: 'full', total: '8%', points: [[24, 5], [30, 6.5], [36, 8], [42, 10], [47, 12]]},
+    {name: 'Funds', mark: 'open', total: '3%', points: [[6, 2], [9, 3], [13, 3.5]]},
+    {name: 'Crypto', mark: 'point', total: '12%', points: [[60, 14], [82, 10]]}
+  ];
+  const points = sets.flatMap(set => set.points.map(([risk, gain]) => ({set, risk, gain})));
+  const mark = (kind, x, y) => kind === 'full' ? `<circle class="full" cx="${x}" cy="${y}" r="5"/>`
+    : kind === 'open' ? `<circle class="open" cx="${x}" cy="${y}" r="4.25"/>`
+    : `<circle class="open" cx="${x}" cy="${y}" r="5.25"/><circle class="full" cx="${x}" cy="${y}" r="2"/>`;
+
+  function draw_svg(w) {
+    const h = 220, left = 28, right = 12, top = 24, bottom = 26;
+    const x = v => left + (w - left - right) * v / 88, y = v => top + (h - top - bottom) * (1 - v / 15);
+    let out = `<text x="0" y="10">Return</text>`;
+    [0, 5, 10, 15].forEach(t => { out += `<text x="${left - 6}" y="${y(t) + 4}" text-anchor="end">${t}</text>`; });
+    [0, 20, 40, 60, 80].forEach(t => { out += `<text x="${x(t)}" y="${h - 8}" text-anchor="middle">${t}</text>`; });
+    out += `<line class="zero" x1="${left}" x2="${w - right}" y1="${y(0)}" y2="${y(0)}"/>`;
+    points.forEach((p, i) => {
+      const cx = x(p.risk).toFixed(1), cy = y(p.gain).toFixed(1);
+      out += `<g class="sc_point" tabindex="0" role="img" data-i="${i}" data-x="${cx}" data-y="${cy}" aria-label="${p.set.name}: risk score ${p.risk}, return ${p.gain}%"><circle class="hit" cx="${cx}" cy="${cy}" r="12"/><circle class="ring" cx="${cx}" cy="${cy}" r="9.5"/>${mark(p.set.mark, cx, cy)}</g>`;
+    });
+    return `<svg class="sc_svg" width="${w}" height="${h}" role="group" aria-label="Return against risk score, ${points.length} holdings in ${sets.length} sets">${out}</svg>`;
+  }
+
+  function fill(section) {
+    const ds = section.dataset;
+    section.innerHTML = document.getElementById('page').innerHTML;
+    const q = sel => section.querySelector(sel);
+    if ('narrow' in ds) q('.sc_screen').classList.add('narrow');
+    q('[data-period]').addEventListener('change', event => sketchToast(`Portfolio: ${event.target.value} (sample)`, event.target));
+    if ('empty' in ds) {
+      q('[data-value]').textContent = '–';
+      q('[data-box]').innerHTML = '<div class="sc_none"><b>No data yet</b><p>Add a transaction to fill this chart.</p></div>';
+      ['[data-names]', '[data-key]', '[data-table]'].forEach(sel => q(sel).remove());
+      return;
+    }
+    const chart = q('[data-chart]'), tip = q('[data-tip]'), box = q('[data-box]');
+    q('[data-key]').innerHTML = sets.map(set => `<li><svg width="14" height="14" aria-hidden="true" class="sc_svg">${mark(set.mark, 7, 7)}</svg>${set.name} ${set.total}</li>`).join('');
+    q('[data-table]').innerHTML = `<caption>Data</caption><thead><tr><th>Set</th><th>Risk score</th><th>Return</th></tr></thead><tbody>${points.map(p => `<tr><td>${p.set.name}</td><td>${p.risk}</td><td>${p.gain}%</td></tr>`).join('')}</tbody>`;
+    let focused = null;
+
+    function show(i) {
+      chart.querySelectorAll('.sc_point').forEach(g => g.classList.toggle('on', g.dataset.i === String(i)));
+      if (i === null) { tip.hidden = true; return; }
+      const p = points[i], g = chart.querySelector(`[data-i="${i}"]`);
+      tip.innerHTML = `<dt>${p.set.name}</dt><dt>Return</dt><dd>${p.gain}%</dd><dt>Risk score</dt><dd>${p.risk}</dd>`;
+      tip.hidden = false;
+      const cx = Number(g.dataset.x), cy = Number(g.dataset.y), w = box.clientWidth;
+      tip.style.left = `${Math.min(w - tip.offsetWidth, Math.max(0, cx - tip.offsetWidth / 2))}px`;
+      tip.style.top = cy - tip.offsetHeight - 14 < 0 ? `${cy + 14}px` : `${cy - tip.offsetHeight - 14}px`;
+    }
+
+    function draw() {
+      const w = Math.max(240, chart.clientWidth || 240);
+      chart.innerHTML = draw_svg(w);
+      chart.dataset.width = w;
+      chart.querySelectorAll('.sc_point').forEach(g => {
+        const i = Number(g.dataset.i);
+        g.addEventListener('pointerenter', () => show(i));
+        g.addEventListener('pointerleave', () => show(focused));
+        g.addEventListener('focus', () => { focused = i; show(i); });
+        g.addEventListener('blur', () => { focused = null; show(null); });
+      });
+      if (focused !== null) chart.querySelector(`[data-i="${focused}"]`)?.focus();
+    }
+    draw();
+    document.addEventListener('keydown', event => { if (!section.hidden && event.key === 'Escape') { focused = null; show(null); } });
+    let frame = 0;
+    new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => { if (chart.clientWidth && Number(chart.dataset.width) !== Math.max(240, chart.clientWidth)) draw(); });
+    }).observe(chart);
+  }
+
+  document.querySelectorAll('[data-state]').forEach(fill);
+</script>
+<script src="../../../assets/sketch.js"></script>
+</body>
+</html>

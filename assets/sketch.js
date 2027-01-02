@@ -570,8 +570,9 @@
       months.append(month);
     });
     months.style.gridTemplateColumns = `repeat(${days.length}, minmax(44px, 1fr))`;
-    let from = null, to = null, anchor = null, focus = days.length - 1, dragging = false;
+    let from = null, to = null, anchor = null, focus = days.length - 1, dragging = false, atEnd = false;
     const paint = () => {
+      if (from !== null) atEnd = false;
       buttons.forEach((button, at) => {
         const inside = from !== null && at >= from && at <= to;
         button.setAttribute('aria-pressed', String(inside));
@@ -657,7 +658,14 @@
     paint();
     const position = () => {
       if (!scroll.clientWidth || root.dataset.positioned) return;
-      if (from === null) scroll.scrollLeft = scroll.scrollWidth;
+      if (from === null) {
+        scroll.scrollLeft = scroll.scrollWidth;
+        const end = scroll.scrollLeft;
+        atEnd = true;
+        scroll.addEventListener('scroll', () => { if (scroll.scrollLeft !== end) atEnd = false; });
+        // Why: a last month with 1 day has a label wider than its column, so the loaded font changes the scroll width.
+        document.fonts.ready.then(() => { if (atEnd) scroll.scrollLeft = scroll.scrollWidth; });
+      }
       else {
         const left = scroll.getBoundingClientRect().left;
         const start = buttons[from].getBoundingClientRect().left - left + scroll.scrollLeft;
