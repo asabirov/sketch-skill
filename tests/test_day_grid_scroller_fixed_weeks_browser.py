@@ -10,7 +10,7 @@ except ImportError:
     sync_playwright = None
 
 from browser_fonts import GEIST_FONT_FACE, wait_for_geist
-from design_evidence import SIZES, assert_design, capture_hover_pressed
+from design_evidence import SIZES, assert_design, capture_hover_pressed, record_measurement
 
 ROOT = pathlib.Path(__file__).parents[1]
 SKETCH = (ROOT / "patterns" / "analytics" / "day-grid-scroller" / "sketch-fixed-weeks.html").as_uri()
@@ -154,6 +154,14 @@ class DayGridScrollerFixedWeeksBrowserTest(unittest.TestCase):
                     self.assertAlmostEqual(cell["height"], 40, delta=1)
                     self.assertGreaterEqual(foot["y"], grid["y"] + grid["height"] - 1)
                     self.assertAlmostEqual(key["x"], grid["x"], delta=2)
+                cells = section.locator(".fw_cell").evaluate_all("""cells => cells.map(cell => {
+                    const box = cell.getBoundingClientRect();
+                    return [box.width, box.height];
+                })""")
+                record_measurement("day-grid-fixed-weeks", width, height, "fixed-weeks", "tap_target", {
+                    "width": round(min(cell[0] for cell in cells), 1),
+                    "height": round(min(cell[1] for cell in cells), 1),
+                })
                 capture_hover_pressed(page, section.locator(".fw_cell").first, "day-grid-fixed-weeks", "cell", width, height)
 
     def test_pages_do_not_scroll_sideways_from_320_to_1280(self):
@@ -168,6 +176,15 @@ class DayGridScrollerFixedWeeksBrowserTest(unittest.TestCase):
                     self.assertEqual([entry[0] for entry in dates], ["14 Sep", "30 Nov"])
                     for first, second in zip(dates, dates[1:]):
                         self.assertLess(first[2], second[1])
+                    if width == 320 and state == "fixed-weeks":
+                        cells = section.locator(".fw_cell").evaluate_all("""cells => cells.map(cell => {
+                            const box = cell.getBoundingClientRect();
+                            return [box.width, box.height];
+                        })""")
+                        record_measurement("day-grid-fixed-weeks", width, height, state, "tap_target", {
+                            "width": round(min(cell[0] for cell in cells), 1),
+                            "height": round(min(cell[1] for cell in cells), 1),
+                        })
                     if width == 320:
                         period = section.locator("[data-period]").bounding_box()
                         self.assertGreaterEqual(period["x"], 0)

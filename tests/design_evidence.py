@@ -222,6 +222,30 @@ def _record(sketch, width, height, state, result):
         path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
+def record_measurement(sketch, width, height, state, name, value):
+    """Write one extra measured value to report.json when EVIDENCE_DIR is set."""
+    folder = os.environ.get("EVIDENCE_DIR")
+    if not folder:
+        return
+    root = pathlib.Path(folder)
+    root.mkdir(parents=True, exist_ok=True)
+    path = root / "report.json"
+    lock_path = root / ".report.lock"
+    with open(lock_path, "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if path.exists():
+            try:
+                data = json.loads(path.read_text(encoding="utf-8"))
+            except Exception:
+                data = {}
+        else:
+            data = {}
+        bucket = data.setdefault(sketch, {}).setdefault(f"{width}x{height}", {})
+        entry = bucket.setdefault(state, {})
+        entry.setdefault("measurements", {})[name] = value
+        path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
 def assert_design(test, page, section, sketch, state, width, height, *, targets=True,
                   graphics=(), target_selectors=(), skip_targets=(), min_text=4.5,
                   min_graphic=3.0, no_sideways=True, tabs=None):
