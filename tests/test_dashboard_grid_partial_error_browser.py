@@ -177,6 +177,8 @@ class DashboardGridPartialErrorBrowserTest(unittest.TestCase):
                     section = page.locator(f'section[data-state="{state}"]')
                     expect(section).to_be_visible()
                     page.evaluate(NEXT_FRAMES)
+                    # Why: the card settings fade in, and a measure during the fade reads a low contrast.
+                    section.evaluate("section => Promise.all(section.getAnimations({subtree: true}).filter(motion => motion.effect.getComputedTiming().endTime !== Infinity).map(motion => motion.finished)).then(() => true)")
                     line = []
                     if state in ("grid", "tablet", "phone", "partial-error"):
                         line = [{"name": "card line", "selector": ".sketch-line polyline:not(.compare)", "prop": "stroke"}]

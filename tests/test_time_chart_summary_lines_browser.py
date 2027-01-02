@@ -248,7 +248,7 @@ class TimeChartSummaryLinesBrowserTest(unittest.TestCase):
         page.keyboard.press("Tab")
         self.assertFalse(section.evaluate("section => section.contains(document.activeElement)"))
 
-    def test_narrow_state_puts_summaries_in_two_rows_and_the_hint_above_the_plot(self):
+    def test_narrow_state_puts_summaries_in_two_rows_and_the_hint_below_the_plot(self):
         page, section = self.open("summary-lines-narrow", width=390)
         expect(section.locator(".sl_screen")).to_have_class(re.compile(r"\bnarrow\b"))
         buttons = self.buttons(section)
@@ -279,7 +279,7 @@ class TimeChartSummaryLinesBrowserTest(unittest.TestCase):
         plot_box = plot.bounding_box()
         self.assertGreaterEqual(box["x"], -1)
         self.assertLessEqual(box["x"] + box["width"], 391)
-        self.assertLessEqual(box["y"] + box["height"], plot_box["y"] + 1)
+        self.assertGreaterEqual(box["y"], plot_box["y"] + plot_box["height"] - 1)
         expect(plot).to_be_focused()
 
     def test_focus_state_outlines_only_the_first_summary_and_tabs_to_the_chart(self):
@@ -346,6 +346,16 @@ class TimeChartSummaryLinesBrowserTest(unittest.TestCase):
         plot = self.focus_plot(page, long_large)
         page.keyboard.press("End")
         expect(self.tip(long_large)).to_contain_text("12,480 ms")
+
+    def test_the_plot_does_not_move_when_the_hint_opens(self):
+        for width in (390, 820, 1280):
+            with self.subTest(width=width):
+                page, section = self.open("summary-lines", width)
+                plot = self.plot(section)
+                before = plot.bounding_box()
+                page.mouse.move(before["x"] + before["width"] / 2, before["y"] + before["height"] / 2)
+                expect(self.tip(section)).to_be_visible()
+                self.assertEqual(plot.bounding_box(), before)
 
     def test_design_evidence_at_three_sizes(self):
         for width, height in SIZES:

@@ -135,7 +135,7 @@ Captured: 2026-12-31
 - `summary-lines-empty`: each summary shows a dash and takes no press. A pale block in the place of the chart says "No response times from 13:06 to 13:34" and "The service sent no values in this period.", with a "Show last 30 minutes" button. Opens on: a period with no values.
 - `summary-lines-error`: each summary shows a dash, and the summary of P95 keeps its pale ground. The pale block says only "Could not load", above a soft Try again button. The selection of P95 is kept. Opens on: a failed load.
 - `summary-lines-loading`: each summary shows its name and a grey bar in the place of its value. A pulsing block in the place of the chart holds its shape, with an axis line and a pale band, and gives the status "Loading response times". No control takes a press. Opens on: the first load or a new period.
-- `summary-lines-narrow`: the block in a column of 390 px. The summaries stand in 2 rows of 2. The chart is 230 px high, and a time stands below each fourth minute or less. The hint stands in its own row above the chart, so it covers no line. Opens on: a narrow column.
+- `summary-lines-narrow`: the block in a column of 390 px. The summaries stand in 2 rows of 2. The chart is 230 px high, and a time stands below each fourth minute or less. The hint stands in its own row below the chart, so it covers no line and the chart does not move. Opens on: a narrow column.
 - `summary-lines-focus`: the first summary, P99, shows the focus outline. No other control shows an outline. The chart is the next Tab stop, after the 4 summaries. Opens on: the Tab key.
 - `summary-lines-missing-period`: 2 pale vertical lines mark 2 minutes, with the words "No values" above them and no fill between them. Each line stops before the first vertical line and starts again after the second one. The hint gives no values for those minutes. Opens on: a period in which the service sent no values.
 - `summary-lines-long-values`: large values with thousands separators, such as "12,480 ms", and the value axis in ms with marks 0, 4,000, 8,000 and 12,000. The summaries wrap, and the plot grows taller as the column gets wider at a laptop width. Opens on: a slow service with large response times.
@@ -163,7 +163,7 @@ Each duration is estimated.
 - Touch screen: a tap on the chart shows the hint of that minute. A tap outside the chart hides it. A vertical swipe scrolls the page.
 - No colour: each line has one ink in its own tone, and the names at the line ends tell the series apart. The lines never cross in the sample, so their order from top to bottom is also the order of the names. The lightest tone is half ink, so a line keeps a contrast of 3 to 1 against the page. If the lines cross, give each one a second sign, such as a round mark at its end.
 - Failed load: the selection stays, and the block says only "Could not load" with Try again.
-- Narrow column: the hint takes its own row above the plot, so it covers no line.
+- Narrow column: the hint takes its own row below the plot, so it covers no line and the plot does not move.
 - Large values: the value axis keeps 3 marks above zero, and the numbers use thousands separators.
 
 #### Notes
