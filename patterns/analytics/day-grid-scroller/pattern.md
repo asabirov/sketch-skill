@@ -77,8 +77,8 @@ Captured: 2026-12-31
 - `fixed-weeks-empty`: the total is a dash. A pale panel with the same width and height as the grid says "No spending yet" above an "Add transaction" button at the left. The period text stays, and the key is gone. Opens on: a period with no day that has an amount.
 - `fixed-weeks-loading`: the total is a dash. A pulsing panel with the same width and height as the grid holds the place of the grid, with the status "Loading spending". The key is gone. Opens on: a new period or the first load.
 - `fixed-weeks-error`: the total is a dash. A pale panel with the same width and height as the grid says "Could not load" above a soft "Try again" button at the left. The period text stays, and the key is gone. Opens on: a load that fails.
-- `fixed-weeks-tooltip`: the hint is pinned on one day, Friday of week 12, with the weekday, the week and the amount, such as "Fri, week 12: $79". On a touch screen the hint shows for a tap, moves to the next day for another tap, and stays until a tap outside the grid. Opens on: the pointer, a tap or the arrow keys.
-- `fixed-weeks-focus`: the grid has the keyboard focus and its kit outline, and the newest day has the ink outline and the hint. No other control shows an outline. Escape hides the hint and keeps the focus on the grid. Opens on: the Tab key.
+- `fixed-weeks-tooltip`: the hint is pinned on one day, Sunday of week 12, with the weekday, the week and the amount, such as "Sun, week 12: $41". On a touch screen the hint shows for a tap, moves to the next day for another tap, and stays until a tap outside the grid. Opens on: the pointer, a tap or the arrow keys.
+- `fixed-weeks-focus`: the grid has the keyboard focus. The newest day has the ink outline and the hint, and the grid outline is removed while that day has the outline. No other control shows an outline. Escape hides the hint, removes the day outline and shows the grid outline again, and keeps the focus on the grid. Opens on: the Tab key.
 - `fixed-weeks-long-total`: a total with many digits, "$1,284,390", and the change "12.4% more than the 12 weeks before". The header wraps without sideways scroll at 320 px and 390 px. Opens on: a large total.
 - `fixed-weeks-narrow`: the block in a column of 390 px, with square days, the axis text of 12 px and the key below the grid. Opens on: a narrow column.
 
@@ -86,7 +86,7 @@ Captured: 2026-12-31
 
 The sketch has no transition other than the loading pulse.
 
-- `fixed-weeks` with a hint. Trigger: the pointer on a day, a tap on a day, or an arrow key on the focused grid. Moves: nothing. A dark hint with the weekday, the week and the amount shows at once, such as "Fri, week 12: $79". estimated.
+- `fixed-weeks` with a hint. Trigger: the pointer on a day, a tap on a day, or an arrow key on the focused grid. Moves: nothing. A dark hint with the weekday, the week and the amount shows at once, such as "Sun, week 12: $41". estimated.
 - The hint hides at once when the pointer leaves the grid, when the focus leaves the grid, on Escape, or on a tap outside the grid. A tap on another day moves the hint to that day and keeps it. estimated.
 - `fixed-weeks-error` to `fixed-weeks-loading`, and `fixed-weeks-empty` to `fixed-weeks-loading`. Trigger: Try again, or Add transaction. Moves: nothing in the hint. The loading block pulses over 1000 ms, ease-in-out, for 1200 ms. Then the grid shows and takes the focus. estimated.
 - `fixed-weeks-loading` to `fixed-weeks`. Trigger: the load ends. Moves: the grid appears at once. The first focus is on the grid. estimated.
@@ -113,8 +113,8 @@ The sketch has no transition other than the loading pulse.
 ## Notes
 
 - Use this variation when the range is short and fixed, and the block is one of many on a page. Use the base states when the reader goes back through many weeks.
-- The header is the header of each block of the dashboard: a label, the total with its change, and a period select.
-- The period select is the kit quiet select (`sketch-input quiet`), the same as in the other chart patterns.
+- The header is the header of each block of the dashboard: a label, the total with its change, and the period as plain text.
+- The period is plain text, not a select.
 - The key has 4 steps. The base states have 5 steps, with an empty step for a day without a count.
 - The label column is 32 px, and the gap between 2 days is 4 px. A day takes the rest of the width in equal parts.
 - The amounts, the weeks and the period are sample content.
