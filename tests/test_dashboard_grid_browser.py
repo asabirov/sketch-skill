@@ -473,6 +473,23 @@ class DashboardGridBrowserTest(unittest.TestCase):
         self.assertEqual(section.evaluate(ORDER), before)
 
 
+    def test_a_short_title_link_text_starts_on_the_title_left_edge(self):
+        for state in ("grid", "tablet", "partial-error"):
+            for width in (820, 1280):
+                with self.subTest(state=state, width=width):
+                    page = self.open(state, width)
+                    section = page.locator(f'section[data-state="{state}"]')
+                    box = section.locator('.cg_title a', has_text="List").evaluate("""a => {
+                        const range = document.createRange();
+                        range.selectNodeContents(a);
+                        const text = range.getBoundingClientRect();
+                        const link = a.getBoundingClientRect();
+                        const title = a.closest('.cg_title').getBoundingClientRect();
+                        return {text: text.left, title: title.left, width: link.width};
+                    }""")
+                    self.assertAlmostEqual(box["text"], box["title"], delta=1)
+                    self.assertGreaterEqual(round(box["width"]), 44)
+
     def test_about_button_has_a_44_px_target_and_opens_its_tooltip(self):
         reaches = """(button, [dx, dy]) => {
             const box = button.getBoundingClientRect();
