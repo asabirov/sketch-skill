@@ -180,6 +180,8 @@ class TimeChartSummaryLinesBrowserTest(unittest.TestCase):
             expect(buttons.nth(index)).to_be_disabled()
             expect(buttons.nth(index)).to_contain_text("–")
         panel = section.locator(".sl_panel")
+        expect(section.locator(".sl_top span")).to_have_text("13:06 to 13:34")
+        expect(section.locator(".sl_top")).not_to_contain_text("Last 30 minutes")
         expect(panel).to_contain_text("No response times from 13:06 to 13:34")
         expect(panel).to_contain_text("The service sent no values in this period.")
         show = section.get_by_role("button", name="Show last 30 minutes")
