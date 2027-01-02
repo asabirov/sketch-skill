@@ -69,6 +69,7 @@ class DayGridScrollerFixedWeeksBrowserTest(unittest.TestCase):
         expect(section.locator("[data-period]")).to_have_text("Last 12 weeks")
         expect(section.locator(".fw_date.first")).to_have_text("14 Sep")
         expect(section.locator(".fw_date.last")).to_have_text("30 Nov")
+        expect(section.locator(".fw_date.mid")).to_have_text(["2", "4", "6", "8", "10"])
         expect(section.locator(".fw_day")).to_have_text(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"])
         badge = section.get_by_role("img", name="3.6% more than the 12 weeks before")
         expect(badge).to_have_attribute("title", "3.6% more than the 12 weeks before")
@@ -82,6 +83,7 @@ class DayGridScrollerFixedWeeksBrowserTest(unittest.TestCase):
         expect(tip).to_have_text(day.get_attribute("aria-label"))
         page.mouse.move(0, 0)
         expect(tip).to_be_hidden()
+        page.mouse.click(1, 1)
         page.keyboard.press("Tab")
         expect(grid).to_be_focused()
         self.assertNotEqual(self.outline(grid)[0], "none")
@@ -179,8 +181,10 @@ class DayGridScrollerFixedWeeksBrowserTest(unittest.TestCase):
                     expect(section.locator(".fw_grid")).to_have_count(0)
                     if state == "fixed-weeks-loading":
                         expect(section.get_by_role("status", name=name)).to_be_visible()
-                    else:
+                    elif state == "fixed-weeks-error":
                         expect(section.get_by_role("alert")).to_contain_text(name)
+                    else:
+                        expect(section.locator(".fw_none b")).to_have_text(name)
                     if state == "fixed-weeks-empty":
                         button = section.get_by_role("button", name="Add transaction")
                         text = section.get_by_text("No spending yet", exact=True).bounding_box()

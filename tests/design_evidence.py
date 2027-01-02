@@ -237,7 +237,7 @@ def assert_design(test, page, section, sketch, state, width, height, *, targets=
         "targetSelectors": list(target_selectors),
         "skipTargets": list(skip_targets),
     }
-    result = section.evaluate(MEASURE, params)
+    result = page.evaluate(MEASURE, params)
     if no_sideways:
         test.assertLessEqual(result["pageWidth"], result["innerWidth"], f"{sketch} {state} {width}px scrolls sideways")
     if targets:
