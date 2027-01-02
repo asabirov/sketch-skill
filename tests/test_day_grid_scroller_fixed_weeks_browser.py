@@ -279,7 +279,7 @@ class DayGridScrollerFixedWeeksBrowserTest(unittest.TestCase):
                 with self.subTest(width=width, state=state):
                     page, section = self.open(state, width, height)
                     assert_design(
-                        self, page, section, "day-grid-fixed-weeks", state, width, height,
+                        self, page, "day-grid-fixed-weeks", state, width, height,
                         graphics=[
                             {"name": "day cell", "selector": ".fw_cell", "prop": "background"},
                             {"name": "key step", "selector": ".fw_step", "prop": "background"},
