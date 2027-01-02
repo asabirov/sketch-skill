@@ -86,7 +86,7 @@ Captured: 2026-12-31
 The sketch has no transition other than the loading pulse.
 
 - `fixed-weeks` with a ring and a hint. Trigger: the pointer on a day, a tap on a day, or an arrow key on the focused grid. Moves: nothing. A ring of 2 px ink, with a gap of 1 px of the page colour between the ring and the day, shows at once on the day, and a dark hint shows with it. The ring is clear on the palest and on the darkest step. estimated.
-- The ring and the hint hide at once when the pointer leaves the grid, when the focus leaves the grid, on Escape, or on a tap outside the grid. A tap on another day moves them to that day and keeps them. estimated.
+- The ring and the hint hide at once when the pointer leaves the grid, when the focus leaves the grid, on Escape, or on a tap outside the grid. A tap on another day moves them to that day and keeps them. A resize that removes the shown day removes its ring and hint at once. A resize that keeps the focused day keeps the focus on the new grid and keeps its ring and hint. estimated.
 - `fixed-weeks-error` to `fixed-weeks-loading`, and `fixed-weeks-empty` to `fixed-weeks-loading`. Trigger: Try again, or Add transaction. Moves: the plate goes, and the pale grid pulses over 1000 ms, ease-in-out, for 1200 ms. Then the grid shows and takes the focus. estimated.
 - `fixed-weeks-loading` to `fixed-weeks`. Trigger: the load ends. Moves: the grid appears at once. The first focus is on the grid. estimated.
 

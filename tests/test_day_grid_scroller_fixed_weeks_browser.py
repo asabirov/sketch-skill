@@ -238,6 +238,30 @@ class DayGridScrollerFixedWeeksBrowserTest(unittest.TestCase):
         self.assertEqual(errors, [])
         self.assert_no_sideways(page, 390)
 
+    def test_a_resize_keeps_keyboard_focus_the_ring_and_the_hint_on_the_same_day(self):
+        page, section = self.open("fixed-weeks", 390, 844)
+        grid = section.locator(".fw_grid")
+        page.mouse.click(1, 1)
+        page.keyboard.press("Tab")
+        expect(grid).to_be_focused()
+        page.keyboard.press("ArrowLeft")
+        ring = section.locator(".fw_cell.on")
+        label = ring.get_attribute("aria-label")
+        expect(ring).to_have_count(1)
+        tip = section.locator(".fw_tip")
+        expect(tip).to_have_text(label)
+        page.set_viewport_size({"width": 1280, "height": 800})
+        page.wait_for_function("() => document.querySelectorAll('section[data-state=\"fixed-weeks\"] .fw_cell').length >= 7 * 40")
+        grid = section.locator(".fw_grid")
+        expect(grid).to_be_focused()
+        expect(section.locator(".fw_cell.on")).to_have_count(1)
+        expect(section.locator(".fw_cell.on")).to_have_attribute("aria-label", label)
+        expect(tip).to_be_visible()
+        expect(tip).to_have_text(label)
+        page.keyboard.press("ArrowUp")
+        expect(section.locator(".fw_cell.on")).to_have_attribute("aria-label", re.compile(r"^Sat 5 Dec: \$"))
+        expect(section.locator(".fw_tip")).to_be_visible()
+
     def test_the_axis_has_even_date_labels_that_never_overlap(self):
         for width, height in WIDTHS:
             with self.subTest(width=width):

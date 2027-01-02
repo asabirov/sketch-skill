@@ -80,7 +80,7 @@
     const q = sel => section.querySelector(sel);
     if ('narrow' in ds) q('.fw_screen').classList.add('narrow');
     const box = q('[data-box]');
-    let weeks = 0, view = 'grid', tap = null, at = null, keys = false, timer = null, shown = null;
+    let weeks = 0, view = 'grid', tap = null, at = null, keys = false, timer = null, shown = null, drawing = false;
     const pin = 'pin' in ds ? ds.pin.split(',').map(Number) : null;
 
     const name = (d, age) => `${days[d]} ${date_of(d, age)}: $${amounts[d][age]}`;
@@ -99,11 +99,16 @@
 
     function draw_grid() {
       view = 'grid';
+      const focused_grid = !!document.activeElement?.matches?.('[data-grid]') && box.contains(document.activeElement);
+      const keep = focused_grid ? {at, keys} : null;
+      drawing = true;
       box.innerHTML = `<div class="fw_grid" data-grid role="group" tabindex="0" aria-label="${grid_name()}" style="--weeks: ${weeks}">${grid_html(false)}</div><p class="fw_tip" hidden data-tip aria-hidden="true"></p>`;
+      drawing = false;
       const grid = q('[data-grid]');
       if (tap && tap[1] >= weeks) tap = null;
       if (at && at[1] >= weeks) at = null;
       if (shown && shown[1] >= weeks) shown = null;
+      if (keep) { at = keep.at && keep.at[1] < weeks ? keep.at : null; keys = keep.keys && !!at; }
 
       grid.addEventListener('pointerover', event => {
         const cell = event.target.closest('.fw_cell');
@@ -127,8 +132,9 @@
         show(...at);
         q('[data-live]').textContent = name(...at);
       });
-      grid.addEventListener('blur', () => { at = null; keys = false; restore(); });
+      grid.addEventListener('blur', () => { if (drawing || !grid.isConnected) return; at = null; keys = false; restore(); });
       if (shown) show(...shown);
+      if (focused_grid) grid.focus({preventScroll: true});
     }
 
     function show(d, age) {
