@@ -19,7 +19,7 @@ The grid opens scrolled to the newest end, at the right. Its own scrollbar under
 
 ## Transitions
 
-The code has no transition, so the sketch has none, and `transitions.json` is empty.
+The base sketch has no transition, so `sketch.html` has none. The only entry in `transitions.json` is the pulse of the loading grid in `fixed-weeks-loading`.
 
 - Each scroll is at once: a drag, a press on the track, a wheel and a key.
 - The thumb changes its fill at once on hover and during a drag.
@@ -61,6 +61,52 @@ The code has no transition, so the sketch has none, and `transitions.json` is em
 - Reduced motion: no change, because nothing moves.
 - Touch: a swipe scrolls the box as a native scroller. Each day is a target of at least 44 × 44 px. The days touch, and no day covers another. The bar is 44 px high, so a finger can take the thumb.
 - Each cell has an accessible name with its date and its count, such as "Wed 2 Dec 2026, 1 event".
+
+## Variations
+
+### `fixed-weeks` — A grid that fits the block and shows more weeks on a wide screen
+File: sketch-fixed-weeks.html
+
+Scenario: a person looks at a small block of a dashboard to see which weekdays had the most spending in the recent weeks.
+
+Captured: 2026-12-31
+
+#### States
+
+- `fixed-weeks`: the block is only the grid, with no title, total, period or key. The grid takes the full width of its container and has the accessible name "Daily spending by weekday over 12 weeks. The arrow keys move from day to day." The grid has 7 rows, Monday first, the weekday at the left of each row, and one column for each week, with the newest week at the right. A day is near to a square. A block up to 440 px wide shows 12 weeks. A wider block shows more weeks, with a day of about 24 to 28 px, up to 52 weeks. So a laptop shows about 43 weeks and a screen of 1600 px shows 52. Under the columns, a date label stands under each fourth week, counted from the newest week, such as "30 Nov", "2 Nov" and "5 Oct". The newest label ends at the right edge of the grid, and the other labels start at their column. No label stands on another label. The axis text is 12 px ink. The fill of a day is the ink at one of 4 steps, from a pale ground to full ink. Nothing scrolls. Opens on: the address of the page.
+- `fixed-weeks-empty`: the grid stays, with pale days that have no amount and the weekday and date labels. A plate in the middle of the grid says "No spending yet" above an "Add transaction" button, both centred. Opens on: a period with no day that has an amount.
+- `fixed-weeks-loading`: the same grid with pale days pulses, and has the status "Loading spending". Opens on: a new period or the first load.
+- `fixed-weeks-error`: the same grid with pale days, and a plate in the middle says "Could not load" above a soft "Try again" button, both centred. Opens on: a load that fails.
+- `fixed-weeks-tooltip`: the newest Sunday has the ring and the hint with the weekday, the date and the amount, such as "Sun 6 Dec: $41". A tap keeps them until a tap outside the grid. Opens on: the pointer, a tap or the arrow keys.
+- `fixed-weeks-focus`: the grid has the keyboard focus. The newest day has the ring and the hint, and the grid outline is removed while a day has the ring. Escape hides the hint, removes the ring and shows the grid outline again, and keeps the focus on the grid. Opens on: the Tab key.
+- `fixed-weeks-narrow`: the block in a column of 390 px at a wide viewport, with 12 weeks. Opens on: a narrow column.
+
+#### Transitions
+
+The sketch has no transition other than the loading pulse.
+
+- `fixed-weeks` with a ring and a hint. Trigger: the pointer on a day, a tap on a day, or an arrow key on the focused grid. Moves: nothing. A ring of 2 px ink, with a gap of 2 px of the page colour between the ring and the day, shows at once on the day, and a dark hint shows with it. The ring is clear on the palest and on the darkest step. estimated.
+- The ring and the hint hide at once when the pointer leaves the grid, when the focus leaves the grid, on Escape, or on a tap outside the grid. A tap on another day moves them to that day and keeps them. A resize that removes the shown day removes its ring and hint at once. A resize that keeps the focused day keeps the focus on the new grid and keeps its ring and hint. estimated.
+- `fixed-weeks-error` to `fixed-weeks-loading`, and `fixed-weeks-empty` to `fixed-weeks-loading`. Trigger: Try again, or Add transaction. Moves: the plate goes, and the pale grid pulses over 1000 ms, ease-in-out, for 1200 ms. Then the grid shows and takes the focus. estimated.
+- `fixed-weeks-loading` to `fixed-weeks`. Trigger: the load ends. Moves: the grid appears at once. The first focus is on the grid. estimated.
+
+#### Hard Cases
+
+- Width: the grid never scrolls sideways at 320, 390, 820, 1280 and 1600 px. The number of weeks follows the width of the block, so a resize can add or remove the oldest weeks.
+- Touch screen: a day is smaller than a 44 px target: at 320 px the smallest day is about 18 px. A tap shows the ring and the hint of the day, and no day takes the keyboard focus. They stay until a tap outside the grid, so the reader can move from day to day. The accessible name of each day gives the same date and amount.
+- Keyboard: the grid is one Tab stop. The first arrow key goes to the newest day, and each next arrow key moves one day or one week. The focused day has the ring.
+- No colour: the 4 steps are tones of one ink.
+- A day with no amount: it has the palest step, and its hint says $0. It has no dashed edge.
+- Hint on the top row: the hint is below the day, so it does not cover the block above.
+- Empty, loading and error: each state keeps the grid, so the block keeps its place and its size. The plate is never wider than the grid.
+- Reduced motion: no change, because nothing moves.
+
+#### Notes
+
+- Use this variation when the range is short and the block is one of many on a page. Use the base states when the reader goes back through many weeks.
+- The label column is 32 px, and the gap between 2 days is 4 px. A day takes the rest of the width in equal parts and keeps its square shape.
+- The block has no title, total, period or key, because the hint gives the exact amount of a day and the grid has an accessible name. The dashboard or the page names the block.
+- The amounts, the weeks and the dates are sample content.
 
 ## Notes
 

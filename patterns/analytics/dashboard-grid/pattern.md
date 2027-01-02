@@ -20,17 +20,18 @@ Related: the template `data/list-card-grid` shows records that people find by pi
 - `tablet`: The page narrows to 820 pixels and shows two columns. Cards keep their order. Drawn.
 - `phone`: The page narrows to 390 pixels and shows one column. Cards keep their order. Drawn.
 - `loading`: Each card has its title and pulsing lines. The bar shows Loaded, which ends the load and opens `grid`. Opens on: the first load. Drawn.
-- `error`: One sentence says that Home could not load the cards, and a Try again button follows it. Try again opens `loading`. Opens on: a failed load. Drawn.
+- `error`: One line says "Could not load", and a soft Try again button follows it at the same left edge. Try again opens `loading`. Opens on: a failed load. Drawn.
+- `partial-error`: The Actions card failed, and each other card shows its data. The body of the Actions card says only "Could not load", with a soft Try again button at its left edge. Its title is plain text, and it has no updated time. Customize stays. Opens on: a failed load of one card. Drawn.
 - `auto-edit`: The header shows + Card and Done. Each card has a light shadow. Its title line ends with 2 icon buttons: settings and remove. One dashed + Card box follows the last card. Opens on: Customize. Done ends edit mode. Drawn.
-- `card-settings`: A popover with the card title opens next to the settings button of its card. The page is not dimmed. The popover shows 3 sizes as pictures. For a line card, it also shows Period, Region and a Previous period switch. Apply is the first button, at the left, and Cancel follows it. Opens on: the settings button in edit mode. Drawn.
+- `card-settings`: A popover with the card title opens next to the settings button of its card. The page is not dimmed. Every field label has one style: Size, Period and Region. The option label of the checkbox has regular text weight. The labels, the controls and the buttons start on one left edge, with 16 px between the groups. Size, Period and Region are selects with a pale fill, no outline and an arrow at the right edge. For a line card, it also shows a Compare with previous period checkbox. Apply is the first button, at the left, and Cancel follows it. Opens on: the settings button in edit mode. Drawn.
 - `card-resized`: The first card spans the full row. Opens on: Large and Apply in card settings. Drawn.
 - `card-filtered`: The first card shows the values of 4 weeks for the North region. A soft badge names each filter that is not the default. Opens on: a filter and Apply in card settings. Drawn.
 - `card-removed`: The Progress card is gone, and the next cards took its place. No toast shows. Opens on: the remove button of a card. Drawn.
-- `add-dialog`: Add cards shows grouped previews and round selection buttons. Apply is the first button, at the left, and Cancel follows it. Each preview shows the body of its card kind, the updated time and a More details link. The first 2 groups show at once. Opens on: + Card. Drawn.
+- `add-dialog`: Add cards shows grouped previews and round selection buttons. Apply is the first button, at the left, and Cancel follows it. Each preview shows the title, the body of its card kind and the updated time. It has no info button and no More details link. The first 2 groups show at once. Opens on: + Card. Drawn.
 - `add-loading`: The library is near the end of its loaded cards. Skeleton bars in 3 card frames hold the place of the next group. This state holds the load. Opens on: a scroll near the end of the library. Drawn.
 - `card-added`: The added card has a filled circle with a check in the library. Further selection changes wait for Apply. Drawn.
 - `auto-done`: Done ends edit mode and keeps the added card. No question appears on leave. Drawn.
-- `detail`: A sample detail page has a Home button, which opens `grid`. Opens on: the title of a card, or More details in the library. Drawn.
+- `detail`: A sample detail page has the title "Card details", a short line below it and a soft Home button below the line. The line and the Home button start on the left edge of the title. Home opens `grid`. Opens on: the title of a card. Drawn.
 
 ## Cards
 
@@ -38,9 +39,10 @@ Related: the template `data/list-card-grid` shows records that people find by pi
 - A line card shows the total, the change in percent and the total of the previous period. Its chart has a line for the current period and a thin line for the previous period. A key names the two lines.
 - A list card shows three rows, each with a name and a value.
 - A breakdown card shows a bar for the share of the first part, and one row for each part.
-- A card with no data shows a dashed box with "No data". Its title is not a link, and it has no More details link.
-- An info button follows each card title. It shows one line about the card on hover and on focus.
+- A card with no data shows a dashed box with "No data". Its title is not a link.
+- An info button follows each dashboard card title. It shows one line about the card on hover, on focus and on a press; a press outside the button or Escape closes it. Its mark is 20 px, and its invisible target is 44 by 44 px. Library previews have no info button.
 - The updated time is the last line of each card.
+- A card whose data did not load keeps its place and its size. Its body says only "Could not load" with a soft Try again button at its left edge, and its title is plain text with no updated time. Try again loads only that card. A screen reader announces the failure, and then the loaded card.
 - On the dashboard, the title of a card is a link to its detail page. In edit mode, the title is plain text, and the settings button and the remove button are at the right end of the title line.
 
 ## Edit mode
@@ -64,10 +66,10 @@ Related: the template `data/list-card-grid` shows records that people find by pi
 - The sketch simulates saving. A reload restores the sample layout. A product needs its own persistence.
 - The remove button removes its card at once. It asks no question, and it shows no Undo and no toast. Add cards puts a removed card back. A screen reader announces the removal.
 - The settings button opens a kit popover next to it. The popover is not modal: the page is not dimmed, and the other cards stay in view. The popover title is the card title.
-- The popover is at most 360 px wide and stays inside the window. On a phone, it leaves 8 px at each side.
+- The popover is at most 360 px wide and stays inside the window. On a phone, it takes the edges of the card column, 16 px from each side of the window.
 - A second click on the settings button closes the popover. The settings button of another card moves the popover to that card.
-- Each size is a picture of 4 columns with 1, 2 or 4 columns filled, above its name. Small spans one column, Medium spans two and Large spans four, limited by available columns.
-- A line card (optional) has 3 filters in the popover: Period, Region and a Previous period switch. The other card kinds show only the sizes.
+- Size is a select with the 3 named options Small, Medium and Large, with no picture. Small spans one column, Medium spans two and Large spans four, limited by available columns.
+- A line card (optional) has 3 filters in the popover: Period, Region and a Compare with previous period checkbox. The other card kinds show only the sizes.
 - In card settings and in Add cards, Apply is the first button of the last row, at the left. Cancel follows it. Add cards stays a dialog.
 - Apply saves the size and the filters at once and closes the popover. Cancel, Escape and a click outside the popover close it and discard them.
 - A filter that is not the default shows as a soft badge above the card value.
@@ -79,12 +81,11 @@ Related: the template `data/list-card-grid` shows records that people find by pi
 
 ## Card library
 
-- + Card opens Add cards. The library uses three preview columns on wide screens and one column on a phone.
-- Each preview has the same title, info button and body as its dashboard card.
-- A round button shows an outlined circle with a plus for an unselected card. It shows a filled circle with a check for a selected card.
+- + Card opens Add cards. The library uses 3 preview columns on a laptop, 2 on a tablet and 1 on a phone.
+- Each preview has the same title and body as its dashboard card, with no info button.
+- A round button shows a pale circle with a plus for an unselected card. It shows a filled circle with a check for a selected card. The circle has no outline.
 - The round button is the kit `soft` icon button. Its circle is 32 px wide, and its target is 44 by 44 px. The part of the target outside the circle is invisible.
-- The last line of a preview shows the updated time and a More details link.
-- More details opens `detail` and closes the library. It discards pending selections, as Cancel does.
+- The last line of a preview shows the updated time.
 - The library has no search box.
 - The library loads its cards in groups. The first 2 groups show at once.
 - When the person scrolls to 160 px or less before the end, the next group loads. The same occurs when the keyboard focus moves there.
@@ -106,6 +107,7 @@ Related: the template `data/list-card-grid` shows records that people find by pi
 - `card-settings`: The popover opens with the kit `open` motion: opacity, 120 ms, cubic-bezier(0.23, 1, 0.32, 1), estimated. It closes in 0 ms, as each kit popover does.
 - `loading`: Lines pulse with opacity over 1000 ms, ease, estimated.
 - `add-loading`: The skeleton bars and their frames pulse with opacity over 1000 ms, ease, estimated.
+- `partial-error`: Try again puts pulsing lines in the body of the card. The lines pulse with opacity over 1000 ms, ease-in-out, estimated. The sketch holds the load for 1200 ms. Then the card shows its data, its title link and its updated time. The other cards do not move.
 - A toast shows and hides in 0 ms, estimated.
 - During a drag, the card follows the pointer, and each card that gives its place moves with the kit `layout` motion. On release, the card settles with the kit `layout` motion, 300 ms, cubic-bezier(0, 0, 0.2, 1), estimated.
 - The lift of a dragged card takes the time and the curve of the kit `push` motion: scale and shadow, 120 ms, cubic-bezier(0.23, 1, 0.32, 1), estimated. The drop after a release or Escape takes the same time and curve.
@@ -113,6 +115,9 @@ Related: the template `data/list-card-grid` shows records that people find by pi
 
 ## Hard cases
 
+- Two or more cards fail: each one shows its own message and its own Try again. When each card fails, show `error`, which has one message for the page.
+- A card fails in edit mode: the card keeps its settings button and its remove button, so the person can remove it. A drag moves it as each other card.
+- A small card that fails on a phone: the message wraps, and Try again stays below it at its full size.
 - A card keeps its configured span, limited to the available columns. Its position in the order stays the same.
 - The grid leaves gaps before wide cards. It does not move later cards into those gaps.
 - When the last card is removed, + Card in the header and the one dashed + Card box remain.

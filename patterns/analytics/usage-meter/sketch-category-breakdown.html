@@ -1,0 +1,224 @@
+<!doctype html>
+<!--
+  Best for: a meter of a used amount against a limit, with a box of details that opens.
+  Row opens: no rows.
+  Related: analytics/usage-overview holds this meter.
+  Variation category-breakdown: one bar shows the used amount split into its categories, and a key below the bar gives the amount of each category and the free amount. Nothing opens.
+  The bar is thin and calm. It has one soft tone of the ink for each category, with a small gap between the parts. The key has no frames and starts on the left edge of the title. The controls below it have no frames at rest, and the limit control is a select labeled Plan with a pale fill and no border. The free part is the ground of the bar. There is no badge at rest. A badge shows only when the plan is almost full, and it says "Almost full" with no amount and no icon. Over the limit there is no badge. The header gives the amount over the limit, the bar scales to the used amount, and a thin ink line marks where the limit is. The last cell of the key changes from Free to Over by, with a short line in the place of the swatch.
+  A press on a category of the key makes the large number the amount of that category, thins the other parts of the bar, makes the text of the other categories lighter, and puts a pale ground on the category. A second press goes back to the total. There is no Reset. At the last step the note says "All sample files added" and Add files is off.
+  Transition values, from transitions.json: a part of the bar changes its width in 300 ms, ease-out. The other parts of the bar and of the key thin in 150 ms, ease. The large number counts to its new value in 400 ms, drawn by the page script. All estimated.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Usage meter: category breakdown</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  [data-sketch] .um_screen { container-type: inline-size; container-name: um_screen; width: 100%; min-width: 0; margin: 0 auto; padding: 24px 0; }
+  [data-sketch] .um_screen.narrow { max-width: 390px; }
+  [data-sketch] .um_screen :is(h1, p) { margin: 0; }
+  [data-sketch] .um_screen ul { padding: 0; list-style: none; }
+  [data-sketch] .um_card { display: grid; gap: 20px; max-width: 640px; width: 100%; min-width: 0; margin: 0 auto; padding: 24px; }
+  [data-sketch] .um_top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px; }
+  [data-sketch] .um_top h1 { font-size: 16px; font-weight: 600; }
+  [data-sketch] .um_pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px; border: 0; border-radius: var(--sketch-radius-pill); font-size: 13px; font-weight: 500; white-space: nowrap; }
+  [data-sketch] .um_pill.soft { background: var(--sketch-wash); color: var(--sketch-ink); }
+  [data-sketch] .um_head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; min-height: 36px; }
+  [data-sketch] .um_num { font-size: 32px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  [data-sketch] .um_unit { color: var(--sketch-muted); font-size: 14px; }
+  [data-sketch] .um_bar { position: relative; display: flex; height: 10px; background: var(--sketch-wash); border-radius: 5px; overflow: hidden; }
+  [data-sketch] .um_seg { display: block; flex: 0 1 auto; width: var(--w); height: 100%; border-right: 2px solid var(--sketch-page); }
+  [data-sketch] .um_seg:not(.zero) { min-width: 3px; }
+  [data-sketch] .um_seg.zero { border-right-width: 0; min-width: 0; }
+  [data-sketch] .um_limit { position: absolute; top: 0; bottom: 0; left: var(--from); width: 2px; background: var(--sketch-ink); box-shadow: 0 0 0 1.5px var(--sketch-page); }
+  [data-sketch] .um_bar[data-over="false"] .um_limit { display: none; }
+  [data-sketch] .um_d { background: color-mix(in srgb, var(--sketch-ink) 92%, var(--sketch-page)); }
+  [data-sketch] .um_p { background: color-mix(in srgb, var(--sketch-ink) 72%, var(--sketch-page)); }
+  [data-sketch] .um_b { background: color-mix(in srgb, var(--sketch-ink) 60%, var(--sketch-page)); }
+  [data-sketch] .um_v { background: color-mix(in srgb, var(--sketch-ink) 82%, var(--sketch-page)); }
+  [data-sketch] .um_s { background: color-mix(in srgb, var(--sketch-ink) 62%, var(--sketch-page)); }
+  [data-sketch] .um_bar.pick .um_seg:not(.on) { opacity: .25; }
+  [data-sketch] .um_key { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 -8px; }
+  [data-sketch] .um_item { position: relative; display: grid; gap: 2px; justify-items: start; align-content: start; width: 100%; min-height: 44px; padding: 6px 8px; border: 0; border-radius: var(--sketch-wobble); background: none; color: inherit; font: inherit; text-align: left; }
+  [data-sketch] button.um_item:not(:disabled) { cursor: pointer; }
+  [data-sketch] button.um_item:hover:not(:disabled), [data-sketch] .um_item[aria-pressed="true"] { background: var(--sketch-wash); }
+  [data-sketch] .um_item:disabled { cursor: default; }
+  [data-sketch] .um_screen.show_focus .um_item[data-cat="d"]:focus { outline: var(--sketch-stroke) solid var(--sketch-ink); outline-offset: 3px; }
+  [data-sketch] .um_key.pick .um_item[aria-pressed="false"] :is(.um_label, .um_val, .um_val small) { color: color-mix(in srgb, var(--sketch-ink) 62%, var(--sketch-page)); }
+  [data-sketch] .um_key.pick .um_item[aria-pressed="false"] .um_swatch { opacity: .45; }
+  [data-sketch] .um_label { display: inline-flex; align-items: flex-start; gap: 8px; color: var(--sketch-muted); font-size: 13px; overflow-wrap: anywhere; }
+  [data-sketch] .um_swatch { flex: none; width: 12px; height: 12px; margin-top: 3px; border-radius: 2px; }
+  [data-sketch] .um_swatch.free { background: var(--sketch-wash); }
+  [data-sketch] .um_swatch.limit { background: linear-gradient(to right, transparent 5px, var(--sketch-ink) 5px 7px, transparent 7px); }
+  [data-sketch] .um_val { padding-left: 20px; font-size: 14px; font-variant-numeric: tabular-nums; }
+  [data-sketch] .um_val small { color: var(--sketch-muted); font-size: 12px; }
+  [data-sketch] .um_foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 8px; }
+  [data-sketch] .um_limit_choice { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+  [data-sketch] .um_plan { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--sketch-muted); white-space: nowrap; }
+  [data-sketch] .um_select.sketch-input { width: auto; max-width: none; min-height: 44px; padding: 10px 36px 10px 12px; border: 0; background-color: var(--sketch-wash); font-size: 13px; line-height: 1.3; }
+  [data-sketch] .um_select.sketch-input:hover:not(:disabled) { background-color: var(--sketch-fill-pressed); }
+  [data-sketch] .um_foot .sketch-button:disabled { opacity: 1; color: var(--sketch-muted); background: var(--sketch-wash); border-color: transparent; }
+  [data-sketch] .um_body { font-size: 14px; line-height: 1.5; color: var(--sketch-ink); }
+  [data-sketch] .um_note { font-size: 13px; color: var(--sketch-muted); }
+  [data-sketch] .um_note:empty { display: none; }
+  [data-sketch] .um_msg { display: grid; align-content: center; justify-content: center; justify-items: center; gap: 12px; min-height: 210px; padding: 24px; background: color-mix(in srgb, var(--sketch-ink) 5%, var(--sketch-page)); border-radius: 12px; text-align: center; }
+  [data-sketch] .um_msg b { font-size: 16px; }
+  [data-sketch] .um_wait { display: grid; gap: 12px; }
+  @container um_screen (max-width: 500px) {
+    [data-sketch] .um_card { padding: 16px; }
+    [data-sketch] .um_key { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch] .um_seg { transition: width 300ms ease-out, opacity 150ms ease; }
+    [data-sketch] .um_swatch { transition: opacity 150ms ease; }
+    [data-sketch] :is(.um_label, .um_val, .um_val small) { transition: color 150ms ease; }
+  }
+</style>
+<body data-sketch>
+<section data-state="category-breakdown"></section>
+<section data-state="category-breakdown-near-limit" data-step="1"></section>
+<section data-state="category-breakdown-over-limit" data-step="2"></section>
+<section data-state="category-breakdown-selected" data-step="2" data-pick="p"></section>
+<section data-state="category-breakdown-larger-limit" data-step="2" data-limit="50"></section>
+<section data-state="category-breakdown-empty" data-empty></section>
+<section data-state="category-breakdown-error" data-error></section>
+<section data-state="category-breakdown-loading" data-loading></section>
+<section data-state="category-breakdown-long-values" data-long-values data-limit="50"></section>
+<section data-state="category-breakdown-narrow" data-narrow></section>
+<section data-state="category-breakdown-focus" data-focus></section>
+
+<script>
+  const steps = [{d: 4.2, p: 5.1, b: 3.1}, {d: 4.2, p: 7.5, b: 3.1}, {d: 4.2, p: 7.5, b: 4.7}, {d: 5.8, p: 7.5, b: 4.7}, {d: 5.8, p: 9.1, b: 4.7}];
+  const names = {d: 'Documents', p: 'Photos', b: 'Backups', v: 'Videos', s: 'Scans'};
+  const long_names = {d: 'Documents and archives', p: 'Photos', b: 'Backups', v: 'Videos', s: 'Scans'};
+  const long_amounts = {d: 612.4, p: 280.1, b: 92.0, v: 39.6, s: 0.4};
+  const long_add = {d: 120.5, p: 45.3, b: 12.3, v: 8.2, s: 0.1};
+  const fmt = v => { const [whole, part] = (Math.round(v * 10) / 10).toFixed(1).split('.'); return `${whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}.${part}`; };
+  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const load_ms = 1200;
+
+  function fill(section) {
+    const ds = section.dataset, id = ds.state;
+    const long = 'longValues' in ds;
+    const start = {step: Number(ds.step || 0), limit: Number(ds.limit || 15), pick: ds.pick || null, empty: 'empty' in ds, long};
+    const s = {...start};
+    let shown = 0, count = 0;
+    const keys_now = () => s.long ? ['d', 'p', 'b', 'v', 's'] : ['d', 'p', 'b'];
+    const name_of = k => (s.long ? long_names : names)[k];
+    const amounts = () => {
+      if (s.long) {
+        const t = Object.fromEntries(Object.keys(long_amounts).map(k => [k, long_amounts[k] + s.step * long_add[k]]));
+        return {...t, sum: Object.values(t).reduce((a, b) => a + b, 0)};
+      }
+      const t = s.empty ? {d: 0, p: 0, b: 0} : steps[s.step];
+      return {...t, sum: t.d + t.p + t.b};
+    };
+    const screen_class = `um_screen${'narrow' in ds ? ' narrow' : ''}${'focus' in ds ? ' show_focus' : ''}`;
+    const limit_control = off => `<select class="sketch-input um_select" data-plan${off ? ' disabled' : ''}>${[15, 50].map(v => `<option value="${v}"${v === s.limit ? ' selected' : ''}>${v} GB</option>`).join('')}</select>`;
+    const foot = off => `<div class="um_foot"><button type="button" class="sketch-button" data-add${off ? ' disabled' : ''}>Add files</button><div class="um_limit_choice"><label class="um_plan"><span>Plan</span>${limit_control(off)}</label></div></div>`;
+    const card = (pill, body) => `<main class="${screen_class}"><div class="um_card"><div class="um_top"><h1>Storage</h1>${pill}</div>${body}</div></main>`;
+
+    function count_to(el, from, to) {
+      const run = ++count, began = performance.now();
+      const frame = now => {
+        if (run !== count) return;
+        const part = Math.min(1, (now - began) / 400);
+        el.textContent = fmt(from + (to - from) * (1 - Math.pow(1 - part, 3)));
+        if (part < 1) requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    }
+
+    function paint(animate) {
+      const t = amounts(), over = t.sum > s.limit, scale = Math.max(s.limit, t.sum, 0.001);
+      const pick = s.pick && t[s.pick] ? s.pick : null;
+      const q = sel => section.querySelector(sel);
+      keys_now().forEach(k => {
+        const seg = q(`[data-seg="${k}"]`);
+        seg.style.setProperty('--w', `${t[k] / scale * 100}%`);
+        seg.classList.toggle('on', k === pick);
+        seg.classList.toggle('zero', !t[k]);
+      });
+      const bar = q('[data-bar]');
+      bar.dataset.over = String(over);
+      bar.classList.toggle('pick', !!pick);
+      bar.style.setProperty('--from', `${s.limit / scale * 100}%`);
+      bar.setAttribute('aria-label', `${fmt(t.sum)} GB of ${s.limit} GB used: ${keys_now().map(k => `${name_of(k)} ${fmt(t[k])} GB`).join(', ')}${over ? `, ${fmt(t.sum - s.limit)} GB over the limit` : ''}`);
+      if (!s.empty) {
+        keys_now().forEach(k => {
+          q(`[data-v="${k}"]`).textContent = fmt(t[k]);
+          q(`[data-cat="${k}"]`).setAttribute('aria-pressed', String(k === pick));
+          q(`[data-cat="${k}"]`).disabled = !t[k];
+        });
+        q('[data-key]').classList.toggle('pick', !!pick);
+        q('[data-free]').innerHTML = over
+          ? `<div class="um_item"><span class="um_label"><i class="um_swatch limit"></i><span>Over by</span></span><span class="um_val"><b>${fmt(t.sum - s.limit)}</b> <small>GB</small></span></div>`
+          : `<div class="um_item"><span class="um_label"><i class="um_swatch free"></i><span>Free</span></span><span class="um_val"><b>${fmt(s.limit - t.sum)}</b> <small>GB</small></span></div>`;
+      }
+      const near = !over && t.sum / s.limit >= .95;
+      q('[data-pill-slot]').innerHTML = !over && near ? '<span class="sketch-badge soft um_pill" data-pill>Almost full</span>' : '';
+      q('[data-unit]').textContent = pick ? `GB in ${name_of(pick)}, ${Math.round(t[pick] / s.limit * 100)}% of plan` : 'GB used';
+      const target = pick ? t[pick] : t.sum;
+      if (animate && !reduced()) count_to(q('[data-num]'), shown, target); else q('[data-num]').textContent = fmt(target);
+      shown = target;
+      q('[data-note]').textContent = s.step === 4 ? 'All sample files added' : '';
+      q('[data-add]').disabled = s.step >= 4 && !s.empty;
+      q('[data-plan]').value = String(s.limit);
+      if (window.initSketch) initSketch();
+    }
+
+    function draw_meter(animate = false) {
+      const items = keys_now().map(k => `<li><button type="button" class="um_item" data-cat="${k}" aria-pressed="false"><span class="um_label"><i class="um_swatch um_${k}"></i><span>${name_of(k)}</span></span><span class="um_val"><b data-v="${k}"></b> <small>GB</small></span></button></li>`).join('');
+      section.innerHTML = card('<div data-pill-slot></div>', `
+        <p class="um_head"><b class="um_num" data-num>0</b><span class="um_unit" data-unit></span></p>
+        <div class="um_bar" data-bar role="img">${keys_now().map(k => `<i class="um_seg um_${k}" data-seg="${k}"></i>`).join('')}<i class="um_limit"></i></div>
+        ${s.empty ? '<p class="um_body">No files yet</p>' : `<ul class="um_key" data-key>${items}<li data-free></li></ul>`}
+        <p class="um_note" role="status" data-note></p>
+        ${foot(false)}`);
+      shown = 0;
+      paint(animate);
+    }
+
+    function draw_loading(focus = false) {
+      section.innerHTML = card('', `
+        <div class="um_wait sketch-pulse" role="status" aria-label="Loading storage" tabindex="-1"><span class="sketch-skeleton" style="width:50%;height:36px"></span><span class="sketch-skeleton wide" style="height:16px"></span><span class="sketch-skeleton wide" style="height:48px"></span></div>
+        ${foot(true)}`);
+      if (focus) section.querySelector('[role="status"]').focus();
+      if (window.initSketch) initSketch();
+    }
+
+    function draw_error() {
+      section.innerHTML = card('', `
+        <div class="um_msg" role="alert"><b>Could not load</b><button type="button" class="sketch-button soft" data-retry>Try again</button></div>
+        ${foot(true)}`);
+      section.querySelector('[data-retry]').addEventListener('click', () => {
+        draw_loading(true);
+        setTimeout(() => { draw_meter(); section.querySelector('[data-add]').focus(); }, load_ms);
+      });
+      if (window.initSketch) initSketch();
+    }
+
+    section.addEventListener('click', event => {
+      const add = event.target.closest('[data-add]'), cat = event.target.closest('[data-cat]');
+      if (add && s.empty) { s.empty = false; s.step = 0; s.pick = null; draw_meter(true); }
+      else if (add) { s.step = Math.min(4, s.step + 1); s.pick = null; paint(true); }
+      if (cat) { s.pick = s.pick === cat.dataset.cat ? null : cat.dataset.cat; paint(true); }
+    });
+    section.addEventListener('change', event => {
+      if (!event.target.matches('[data-plan]')) return;
+      s.limit = Number(event.target.value);
+      if (section.querySelector('[data-bar]')) paint(true);
+    });
+    if ('loading' in ds) draw_loading();
+    else if ('error' in ds) draw_error();
+    else {
+      draw_meter();
+      if ('focus' in ds) requestAnimationFrame(() => section.querySelector('[data-cat="d"]').focus());
+    }
+  }
+
+  document.querySelectorAll('[data-state]').forEach(fill);
+</script>
+<script src="../../../assets/sketch.js"></script>
+</body></html>

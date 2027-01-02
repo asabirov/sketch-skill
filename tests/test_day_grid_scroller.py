@@ -54,8 +54,19 @@ class DayGridScrollerTest(unittest.TestCase):
         self.assertNotIn("sketch-list", sketch)
         self.assertNotIn("day_readout", sketch)
 
-    def test_no_transition_is_recorded(self):
-        self.assertEqual(json.loads((SCROLLER / "transitions.json").read_text(encoding="utf-8")), [])
+    def test_only_the_fixed_weeks_loading_pulse_is_recorded(self):
+        self.assertEqual(
+            json.loads((SCROLLER / "transitions.json").read_text(encoding="utf-8")),
+            [{
+                "label": "fixed-weeks-loading",
+                "element": "the loading grid",
+                "animation": "sketch-pulse",
+                "duration": 1000,
+                "delay": 0,
+                "easing": "ease-in-out",
+                "measurement": "estimated",
+            }],
+        )
         self.assertNotIn("transition:", (SCROLLER / "sketch.html").read_text(encoding="utf-8"))
 
 

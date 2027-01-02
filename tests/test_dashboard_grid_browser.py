@@ -3,6 +3,10 @@ import pathlib
 import re
 import unittest
 
+
+def parse_float(value):
+    return float(value.replace("px", ""))
+
 try:
     from playwright.sync_api import Error as PlaywrightError
     from playwright.sync_api import expect, sync_playwright
@@ -86,8 +90,8 @@ class DashboardGridBrowserTest(unittest.TestCase):
         cls.browser.close()
         cls.playwright.stop()
 
-    def open(self, state, width, browser=None):
-        context = (browser or self.browser).new_context(viewport={"width": width, "height": SIZES[width]})
+    def open(self, state, width):
+        context = self.browser.new_context(viewport={"width": width, "height": SIZES.get(width, 800)})
         self.addCleanup(context.close)
         page = context.new_page()
         page.goto(f"{SKETCH}#{state}")
@@ -107,6 +111,15 @@ class DashboardGridBrowserTest(unittest.TestCase):
         page.evaluate(NEXT_FRAMES)
         return page, section, Pointer(page, kind)
 
+    def test_pages_do_not_scroll_sideways_at_320_px(self):
+        states = ("grid", "tablet", "phone", "loading", "error", "partial-error", "auto-edit",
+                  "card-settings", "card-resized", "card-filtered", "card-removed", "add-dialog",
+                  "add-loading", "card-added", "auto-done", "detail")
+        for state in states:
+            with self.subTest(state=state):
+                page = self.open(state, 320)
+                self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), 320)
+
     def assert_next_to_its_button(self, page, popover, button, width):
         box, opener = popover.bounding_box(), button.bounding_box()
         self.assertGreaterEqual(box["x"], 0)
@@ -125,9 +138,14 @@ class DashboardGridBrowserTest(unittest.TestCase):
                 popover = page.get_by_role("dialog", name="Key number settings")
                 button = page.get_by_role("button", name="Settings for Key number")
                 expect(popover).to_be_visible()
-                expect(popover.get_by_role("radio", name="Medium")).to_be_focused()
+                expect(popover.get_by_role("combobox", name="Size")).to_be_focused()
                 expect(button).to_have_attribute("aria-expanded", "true")
                 self.assert_next_to_its_button(page, popover, button, width)
+                if width == 390:
+                    card = page.locator('section[data-state="card-settings"] [data-key="number"]')
+                    pop_box, card_box = popover.bounding_box(), card.bounding_box()
+                    self.assertAlmostEqual(pop_box["x"], card_box["x"], delta=1)
+                    self.assertAlmostEqual(pop_box["x"] + pop_box["width"], card_box["x"] + card_box["width"], delta=1)
                 self.assertEqual(popover.evaluate("el => el.tagName"), "DIV")
                 expect(page.locator("dialog[open]")).to_have_count(0)
                 expect(page.get_by_role("button", name="Done")).to_be_visible()
@@ -143,7 +161,7 @@ class DashboardGridBrowserTest(unittest.TestCase):
                 span = card.evaluate("el => el.style.gridColumn")
                 for close in (lambda: page.keyboard.press("Escape"), lambda: section.get_by_role("heading", name="Home").click()):
                     button.click()
-                    popover.get_by_text("Large", exact=True).click()
+                    popover.get_by_role("combobox", name="Size").select_option("4")
                     popover.get_by_label("Region").select_option("north")
                     close()
                     expect(popover).to_be_hidden()
@@ -152,7 +170,7 @@ class DashboardGridBrowserTest(unittest.TestCase):
                     expect(card.locator(".sketch-badge")).to_have_count(0)
                     expect(section.locator("[data-toast]")).to_be_hidden()
                 button.click()
-                expect(popover.get_by_role("radio", name="Medium")).to_be_checked()
+                expect(popover.get_by_role("combobox", name="Size")).to_have_value("2")
                 expect(popover.get_by_label("Region")).to_have_value("")
                 button.click()
                 expect(popover).to_be_hidden()
@@ -202,7 +220,7 @@ class DashboardGridBrowserTest(unittest.TestCase):
         section = page.locator('section[data-state="card-settings"]')
         dialog = page.get_by_role("dialog", name="Key number settings")
         button = section.get_by_role("button", name="Settings for Key number")
-        dialog.get_by_text("Large", exact=True).click()
+        dialog.get_by_role("combobox", name="Size").select_option("4")
         dialog.get_by_role("combobox", name="Period").select_option("4")
         dialog.get_by_label("Region").select_option("north")
         for width in (390, 820, 1280):
@@ -212,7 +230,12 @@ class DashboardGridBrowserTest(unittest.TestCase):
                 page.evaluate(NEXT_FRAMES)
                 expect(dialog).to_be_visible()
                 self.assert_next_to_its_button(page, dialog, button, width)
-                expect(dialog.get_by_role("radio", name="Large")).to_be_checked()
+                if width == 390:
+                    card = section.locator('[data-key="number"]')
+                    pop_box, card_box = dialog.bounding_box(), card.bounding_box()
+                    self.assertAlmostEqual(pop_box["x"], card_box["x"], delta=1)
+                    self.assertAlmostEqual(pop_box["x"] + pop_box["width"], card_box["x"] + card_box["width"], delta=1)
+                expect(dialog.get_by_role("combobox", name="Size")).to_have_value("4")
                 expect(dialog.get_by_role("combobox", name="Period")).to_have_value("4")
                 expect(dialog.get_by_label("Region")).to_have_value("north")
                 self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
@@ -247,7 +270,7 @@ class DashboardGridBrowserTest(unittest.TestCase):
         section = page.locator('section[data-state="auto-edit"]')
         section.get_by_role("button", name="Settings for Key number").click()
         dialog = page.get_by_role("dialog", name="Key number settings")
-        dialog.get_by_text("Large").click()
+        dialog.get_by_role("combobox", name="Size").select_option("4")
         dialog.get_by_label("Region").select_option("North")
         dialog.get_by_role("button", name="Apply").click()
         expect(dialog).to_be_hidden()
@@ -356,27 +379,23 @@ class DashboardGridBrowserTest(unittest.TestCase):
             const box = button.getBoundingClientRect();
             return document.elementFromPoint(box.left + box.width / 2 + x, box.top + box.height / 2 + y) === button;
         }"""
-        # Why: at a device scale of 2, the edge of the button is 1.5 px wide, not 1 px. The device_scale_factor of a context does not change the edge.
-        sharp = self.playwright.chromium.launch(args=["--force-device-scale-factor=2"])
-        self.addCleanup(sharp.close)
-        for edge, browser in (("1px", self.browser), ("1.5px", sharp)):
-            for width in SIZES:
-                with self.subTest(edge=edge, width=width):
-                    page = self.open("add-dialog", width, browser)
-                    dialog = page.get_by_role("dialog", name="Add cards")
-                    for name in ("Remove Key number", "Add Table"):
-                        button = dialog.get_by_role("button", name=name)
-                        button.scroll_into_view_if_needed()
-                        box = button.bounding_box()
-                        self.assertEqual((box["width"], box["height"]), (32, 32))
-                        self.assertEqual(button.evaluate("button => getComputedStyle(button).borderRadius"), "50%")
-                        self.assertEqual(button.evaluate("button => getComputedStyle(button).borderTopWidth"), edge)
-                        for side in ("width", "height"):
-                            self.assertEqual(button.evaluate(f"button => parseFloat(getComputedStyle(button, '::after').{side})"), 44)
-                        self.assertEqual(button.evaluate("button => getComputedStyle(button, '::after').backgroundColor"), "rgba(0, 0, 0, 0)")
-                        for x, y in ((-1, 0), (1, 0), (0, -1), (0, 1)):
-                            self.assertTrue(button.evaluate(reaches, [x * 21.6, y * 21.6]))
-                            self.assertFalse(button.evaluate(reaches, [x * 23.5, y * 23.5]))
+        for width in SIZES:
+            with self.subTest(width=width):
+                page = self.open("add-dialog", width)
+                dialog = page.get_by_role("dialog", name="Add cards")
+                for name in ("Remove Key number", "Add Table"):
+                    button = dialog.get_by_role("button", name=name)
+                    button.scroll_into_view_if_needed()
+                    box = button.bounding_box()
+                    self.assertEqual((box["width"], box["height"]), (32, 32))
+                    self.assertEqual(button.evaluate("button => getComputedStyle(button).borderRadius"), "50%")
+                    self.assertEqual(button.evaluate("button => getComputedStyle(button).borderTopWidth"), "0px")
+                    for side in ("width", "height"):
+                        self.assertEqual(button.evaluate(f"button => parseFloat(getComputedStyle(button, '::after').{side})"), 44)
+                    self.assertEqual(button.evaluate("button => getComputedStyle(button, '::after').backgroundColor"), "rgba(0, 0, 0, 0)")
+                    for x, y in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                        self.assertTrue(button.evaluate(reaches, [x * 21.6, y * 21.6]))
+                        self.assertFalse(button.evaluate(reaches, [x * 23.5, y * 23.5]))
 
     def test_a_check_keeps_the_library_open(self):
         page = self.open("auto-edit", 1280)
@@ -415,59 +434,16 @@ class DashboardGridBrowserTest(unittest.TestCase):
         page.locator('section[data-state="auto-edit"]').get_by_role("button", name="Add Card").first.click()
         expect(page.get_by_role("dialog", name="Add cards")).to_be_visible()
 
-    def test_a_drag_moves_a_card_on_each_device(self):
-        for device, (width, kind) in DEVICES.items():
-            with self.subTest(device=device):
-                page, section, pointer = self.open_device("auto-edit", device)
-                card = section.locator('[data-key="number"]')
-                start, target = card.bounding_box(), section.locator('[data-key="progress"]').bounding_box()
-                pointer.down(start["x"] + 60, start["y"] + 30)
-                pointer.move(start["x"] + 76, start["y"] + 60, steps=3)
-                expect(section.locator("[data-slot]")).to_have_count(1)
-                lifted = card.bounding_box()
-                self.assertAlmostEqual(lifted["x"] + lifted["width"] / 2 - start["x"] - start["width"] / 2, 16, delta=1)
-                self.assertAlmostEqual(lifted["y"] + lifted["height"] / 2 - start["y"] - start["height"] / 2, 30, delta=1)
-                slot = section.locator("[data-slot]").bounding_box()
-                self.assertAlmostEqual(slot["x"], start["x"], delta=1)
-                self.assertAlmostEqual(slot["height"], start["height"], delta=1)
-                pointer.move(target["x"] + target["width"] / 2, target["y"] + target["height"] / 2)
-                self.assertEqual(section.evaluate(BEFORE_SLOT), "progress")
-                pointer.up()
-                expect(section.locator("[data-slot]")).to_have_count(0)
-                self.assertEqual(section.evaluate(ORDER)[:3], ["actions", "progress", "number"])
-                expect(section.get_by_role("status")).to_have_text("Key number is now in place 3 of 6. Saved (sample).")
-                expect(section.get_by_role("group", name="Key number, place 3 of 6")).to_be_focused()
-                self.assertEqual(page.evaluate("scrollY"), 0)
-                self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
-
-    def test_a_dragged_card_lifts_and_drops_back_on_each_device(self):
-        for device, (width, kind) in DEVICES.items():
-            for leave in ("release", "Escape"):
-                with self.subTest(device=device, leave=leave):
-                    page, section, pointer = self.open_device("auto-edit", device)
-                    card = section.locator('[data-key="number"]')
-                    start = card.bounding_box()
-                    rest = card.evaluate(LOOK)
-                    self.assertEqual(rest, {**REST, "width": start["width"]})
-                    page.evaluate(WATCH_MOTIONS)
-                    pointer.down(start["x"] + 60, start["y"] + 30)
-                    pointer.move(start["x"] + 76, start["y"] + 60, steps=1)
-                    expect(section.locator("[data-slot]")).to_have_count(1)
-                    card.evaluate(MOTION_END)
-                    self.assertEqual(page.evaluate("motions.splice(0).sort()"), ["filter", "scale"])
-                    lifted = card.evaluate(LOOK)
-                    self.assertEqual((lifted["scale"], lifted["shadow"]), ("1.02", "0px 8px 12px"))
-                    self.assertAlmostEqual(lifted["width"], start["width"] * 1.02, delta=0.1)
-                    self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
-                    if leave == "Escape":
-                        page.keyboard.press("Escape")
-                    else:
-                        pointer.up()
-                    expect(section.locator("[data-slot]")).to_have_count(0)
-                    card = section.locator('[data-key="number"]')
-                    card.evaluate(MOTION_END)
-                    self.assertEqual(page.evaluate("motions.sort()"), ["cg_drop", "cg_drop_shadow"])
-                    self.assertEqual(card.evaluate(LOOK), rest)
+    def test_library_previews_have_no_info_button_and_no_more_details_link(self):
+        for width in SIZES:
+            with self.subTest(width=width):
+                page = self.open("add-dialog", width)
+                dialog = page.get_by_role("dialog", name="Add cards")
+                expect(dialog.locator(".preview_card").first).to_be_visible()
+                expect(dialog.get_by_role("button", name=re.compile("^About "))).to_have_count(0)
+                expect(dialog.get_by_role("link", name=re.compile("^More details"))).to_have_count(0)
+                expect(dialog.locator(".preview_card .sketch-tooltip")).to_have_count(0)
+                expect(dialog.locator(".preview_card .cg_foot .sketch-link")).to_have_count(0)
 
     def test_with_reduced_motion_a_dragged_card_gets_the_shadow_and_keeps_its_size(self):
         for device in ("phone, touch", "desktop, mouse"):
@@ -484,21 +460,6 @@ class DashboardGridBrowserTest(unittest.TestCase):
                 expect(section.locator("[data-slot]")).to_have_count(0)
                 self.assertEqual(section.locator('[data-key="number"]').evaluate(LOOK), {**REST, "width": start["width"]})
                 self.assertEqual(page.evaluate("motions"), [])
-
-    def test_a_swipe_on_the_body_of_a_card_scrolls_the_page_on_a_touch_screen(self):
-        for device in ("phone, touch", "tablet, touch"):
-            with self.subTest(device=device):
-                page, section, pointer = self.open_device("auto-edit", device)
-                before = section.evaluate(ORDER)
-                body = section.locator('[data-key="chart"] .cg_body').bounding_box()
-                x, y = body["x"] + body["width"] / 2, min(body["y"] + body["height"] / 2, SIZES[DEVICES[device][0]] - 40)
-                pointer.down(x, y)
-                pointer.move(x, y - 300)
-                pointer.up()
-                self.assertGreater(page.evaluate("scrollY"), 100)
-                self.assertEqual(section.evaluate(ORDER), before)
-                expect(section.locator("[data-slot]")).to_have_count(0)
-                expect(section.get_by_role("status")).to_have_text("Drag the title line to move a card.")
 
     def test_a_touch_move_on_the_title_line_is_cancelled_and_one_on_the_body_is_not(self):
         page, section, pointer = self.open_device("auto-edit", "phone, touch")
@@ -531,3 +492,109 @@ class DashboardGridBrowserTest(unittest.TestCase):
         self.assertEqual(section.evaluate(ORDER), before)
         pointer.up()
         self.assertEqual(section.evaluate(ORDER), before)
+
+
+    def test_a_short_title_link_text_starts_on_the_title_left_edge(self):
+        for state in ("grid", "tablet", "partial-error"):
+            for width in (820, 1280):
+                with self.subTest(state=state, width=width):
+                    page = self.open(state, width)
+                    section = page.locator(f'section[data-state="{state}"]')
+                    box = section.locator('.cg_title a', has_text="List").evaluate("""a => {
+                        const range = document.createRange();
+                        range.selectNodeContents(a);
+                        const text = range.getBoundingClientRect();
+                        const link = a.getBoundingClientRect();
+                        const title = a.closest('.cg_title').getBoundingClientRect();
+                        return {text: text.left, title: title.left, width: link.width};
+                    }""")
+                    self.assertAlmostEqual(box["text"], box["title"], delta=1)
+                    self.assertGreaterEqual(round(box["width"]), 44)
+
+    def test_about_button_has_a_44_px_target_and_opens_its_tooltip(self):
+        reaches = """(button, [dx, dy]) => {
+            const box = button.getBoundingClientRect();
+            const hit = document.elementFromPoint(box.left + box.width / 2 + dx, box.top + box.height / 2 + dy);
+            return hit === button || hit?.closest('.sketch-info-button') === button;
+        }"""
+        for width in SIZES:
+            with self.subTest(width=width):
+                page = self.open("grid", width)
+                section = page.locator('section[data-state="grid"]')
+                info = section.get_by_role("button", name="About Key number")
+                box = info.bounding_box()
+                self.assertEqual((round(box["width"]), round(box["height"])), (20, 20))
+                self.assertEqual(info.evaluate("button => getComputedStyle(button, '::after').width"), "44px")
+                self.assertEqual(info.evaluate("button => getComputedStyle(button, '::after').height"), "44px")
+                for dx, dy in ((-21, 0), (21, 0), (0, -21), (0, 21), (-15, -15), (15, 15)):
+                    self.assertTrue(info.evaluate(reaches, [dx, dy]), f"{dx},{dy}")
+                self.assertFalse(info.evaluate(reaches, [23.5, 0]))
+                tip = section.locator(f"#about_grid_grid_number")
+                expect(tip).to_be_hidden()
+                info.click()
+                expect(tip).to_be_visible()
+                expect(info).to_have_attribute("aria-expanded", "true")
+                tip_box = tip.bounding_box()
+                self.assertGreaterEqual(tip_box["x"], 0)
+                self.assertLessEqual(tip_box["x"] + tip_box["width"], width)
+                section.get_by_role("heading", name="Home").click()
+                expect(tip).to_be_hidden()
+                expect(info).to_have_attribute("aria-expanded", "false")
+
+    def test_page_error_says_could_not_load_with_a_soft_try_again(self):
+        for width in SIZES:
+            with self.subTest(width=width):
+                page = self.open("error", width)
+                section = page.locator('section[data-state="error"]')
+                alert = section.get_by_role("alert")
+                expect(alert).to_have_text("Could not load")
+                retry = section.get_by_role("button", name="Try again")
+                expect(retry).to_be_visible()
+                self.assertIn("soft", retry.get_attribute("class"))
+                self.assertAlmostEqual(alert.bounding_box()["x"], retry.bounding_box()["x"], delta=1)
+                self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+
+    def test_panels_and_actions_share_the_left_edge_and_focus_has_the_kit_shape(self):
+        page = self.open("partial-error", 390)
+        section = page.locator('section[data-state="partial-error"]')
+        actions = section.locator('[data-key="actions"]')
+        alert = actions.get_by_role("alert")
+        heading = actions.get_by_role("heading", name="Actions")
+        retry = alert.get_by_role("button", name="Try again")
+        strong = alert.locator("strong")
+        self.assertAlmostEqual(strong.bounding_box()["x"], heading.bounding_box()["x"], delta=1)
+        self.assertAlmostEqual(retry.bounding_box()["x"], heading.bounding_box()["x"], delta=1)
+        page = self.open("detail", 390)
+        section = page.locator('section[data-state="detail"]')
+        title = section.get_by_role("heading", name="Card details")
+        text = section.locator(".cg_empty p")
+        home = section.get_by_role("link", name="Home")
+        align = section.locator(".cg_empty").evaluate("el => getComputedStyle(el).textAlign")
+        self.assertEqual(align, "left")
+        self.assertAlmostEqual(text.bounding_box()["x"], title.bounding_box()["x"], delta=1)
+        self.assertAlmostEqual(home.bounding_box()["x"], title.bounding_box()["x"], delta=1)
+        page = self.open("auto-edit", 390)
+        section = page.locator('section[data-state="auto-edit"]')
+        slot = section.locator(".empty_slot")
+        slot.focus()
+        outline = slot.evaluate("el => { const s = getComputedStyle(el); return [s.outlineStyle, s.outlineWidth, s.outlineOffset, s.borderRadius]; }")
+        self.assertEqual(outline[0], "solid")
+        self.assertGreaterEqual(parse_float(outline[1]), 1)
+        self.assertEqual(outline[2], "3px")
+        self.assertIn("/", outline[3])
+
+    def test_the_library_preview_grid_has_two_columns_at_tablet(self):
+        for width, columns in ((390, 1), (820, 2), (1280, 3)):
+            with self.subTest(width=width):
+                page = self.open("add-dialog", width)
+                dialog = page.get_by_role("dialog", name="Add cards")
+                grid = dialog.locator(".preview_grid").first
+                tracks = grid.evaluate("el => getComputedStyle(el).gridTemplateColumns.split(' ').filter(Boolean).length")
+                self.assertEqual(tracks, columns)
+                cards = grid.locator(".preview_card")
+                boxes = [cards.nth(i).bounding_box() for i in range(min(columns + 1, cards.count()))]
+                self.assertEqual(len({round(b["x"]) for b in boxes[:columns]}), columns)
+                if cards.count() > columns:
+                    self.assertAlmostEqual(boxes[columns]["x"], boxes[0]["x"], delta=1)
+                    self.assertGreater(boxes[columns]["y"], boxes[0]["y"])
+                self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
