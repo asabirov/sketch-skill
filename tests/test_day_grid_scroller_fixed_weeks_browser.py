@@ -162,7 +162,6 @@ class DayGridScrollerFixedWeeksBrowserTest(unittest.TestCase):
                     "width": round(min(cell[0] for cell in cells), 1),
                     "height": round(min(cell[1] for cell in cells), 1),
                 })
-                capture_hover_pressed(page, section.locator(".fw_cell").first, "day-grid-fixed-weeks", "cell", width, height)
 
     def test_fixed_weeks_narrow_keeps_a_390_px_column_at_a_wide_viewport(self):
         page, section = self.open("fixed-weeks-narrow", 1280, 800)
@@ -285,6 +284,9 @@ class DayGridScrollerFixedWeeksBrowserTest(unittest.TestCase):
                             {"name": "key step", "selector": ".fw_step", "prop": "background"},
                         ],
                     )
+                    if os.environ.get("EVIDENCE_DIR") and state == "fixed-weeks":
+                        capture_hover_pressed(page, section.locator("[data-grid]"), "day-grid-fixed-weeks", "grid", width, height)
+                        capture_hover_pressed(page, section.locator(".fw_cell").first, "day-grid-fixed-weeks", "cell", width, height)
                     if os.environ.get("EVIDENCE_DIR") and state == "fixed-weeks-empty":
                         capture_hover_pressed(page, section.get_by_role("button", name="Add transaction"), "day-grid-fixed-weeks", "add-transaction", width, height)
                     if os.environ.get("EVIDENCE_DIR") and state == "fixed-weeks-error":

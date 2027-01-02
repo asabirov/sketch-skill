@@ -167,6 +167,17 @@ class DashboardGridPartialErrorBrowserTest(unittest.TestCase):
 
 
     def test_design_evidence_at_three_sizes(self):
+        settle = "section => Promise.all(section.getAnimations({subtree: true}).filter(motion => motion.effect.getComputedTiming().endTime !== Infinity).map(motion => motion.finished)).then(() => true)"
+
+        def reopen(page, state):
+            page.goto(f"{SKETCH}?state={state}#{state}")
+            page.reload()
+            page.evaluate(NEXT_FRAMES)
+            active = page.locator(f'section[data-state="{state}"]')
+            expect(active).to_be_visible()
+            active.evaluate(settle)
+            return active
+
         for width, height in EVIDENCE_SIZES:
             context = self.browser.new_context(viewport={"width": width, "height": height})
             self.addCleanup(context.close)
@@ -178,7 +189,7 @@ class DashboardGridPartialErrorBrowserTest(unittest.TestCase):
                     expect(section).to_be_visible()
                     page.evaluate(NEXT_FRAMES)
                     # Why: the card settings fade in, and a measure during the fade reads a low contrast.
-                    section.evaluate("section => Promise.all(section.getAnimations({subtree: true}).filter(motion => motion.effect.getComputedTiming().endTime !== Infinity).map(motion => motion.finished)).then(() => true)")
+                    section.evaluate(settle)
                     line = []
                     if state in ("grid", "tablet", "phone", "partial-error"):
                         line = [{"name": "card line", "selector": ".sketch-line polyline:not(.compare)", "prop": "stroke"}]
@@ -186,10 +197,55 @@ class DashboardGridPartialErrorBrowserTest(unittest.TestCase):
                         self, page, "dashboard-grid", state, width, height,
                         graphics=line,
                     )
-                    if os.environ.get("EVIDENCE_DIR") and state == "grid":
-                        capture_hover_pressed(page, section.get_by_role("button", name="About Key number"), "dashboard-grid", "about", width, height)
-                    if os.environ.get("EVIDENCE_DIR") and state == "partial-error":
-                        capture_hover_pressed(page, section.get_by_role("alert").get_by_role("button", name="Try again"), "dashboard-grid", "try-again", width, height)
+                    if not os.environ.get("EVIDENCE_DIR"):
+                        continue
+                    controls = []
+                    if state == "grid":
+                        controls = [("about", lambda s: s.get_by_role("button", name="About Key number"))]
+                    elif state == "loading":
+                        controls = [("loaded", lambda s: s.get_by_role("button", name="Loaded"))]
+                    elif state == "error":
+                        controls = [("error-try-again", lambda s: s.get_by_role("button", name="Try again"))]
+                    elif state == "partial-error":
+                        controls = [
+                            ("customize", lambda s: s.get_by_role("button", name="Customize")),
+                            ("card-link", lambda s: s.get_by_role("link", name="Key number", exact=True)),
+                            ("try-again", lambda s: s.get_by_role("alert").get_by_role("button", name="Try again")),
+                        ]
+                    elif state == "auto-edit":
+                        controls = [
+                            ("add-cards", lambda s: s.get_by_role("button", name="Add Card").first),
+                            ("done", lambda s: s.get_by_role("button", name="Done")),
+                            ("card-drag", lambda s: s.locator('[data-key="number"]')),
+                            ("settings", lambda s: s.get_by_role("button", name="Settings for Key number")),
+                            ("remove", lambda s: s.get_by_role("button", name="Remove Key number")),
+                            ("add-card-slot", lambda s: s.locator(".empty_slot")),
+                        ]
+                    elif state == "card-settings":
+                        popover = lambda s: s.locator("[data-settings-popover]")
+                        controls = [
+                            ("size", lambda s: popover(s).locator(".cg_size label").first),
+                            ("period-select", lambda s: popover(s).locator("[data-weeks]")),
+                            ("region-select", lambda s: popover(s).locator("[data-region]")),
+                            ("compare-switch", lambda s: popover(s).locator("[data-compare]")),
+                            ("settings-apply", lambda s: popover(s).get_by_role("button", name="Apply")),
+                            ("settings-cancel", lambda s: popover(s).get_by_role("button", name="Cancel")),
+                        ]
+                    elif state == "add-dialog":
+                        dialog = lambda s: s.get_by_role("dialog", name="Add cards")
+                        controls = [
+                            ("library-close", lambda s: dialog(s).get_by_role("button", name="Close library")),
+                            ("library-add", lambda s: dialog(s).get_by_role("button", name="Add Table")),
+                            ("library-remove", lambda s: dialog(s).get_by_role("button", name="Remove Key number")),
+                            ("library-more-details", lambda s: dialog(s).get_by_role("link", name="More details of Key number")),
+                            ("library-apply", lambda s: dialog(s).get_by_role("button", name="Apply")),
+                            ("library-cancel", lambda s: dialog(s).get_by_role("button", name="Cancel")),
+                        ]
+                    elif state == "detail":
+                        controls = [("home-link", lambda s: s.get_by_role("link", name="Home"))]
+                    for name, find in controls:
+                        active = reopen(page, state)
+                        capture_hover_pressed(page, find(active), "dashboard-grid", name, width, height)
 
     def test_a_drag_moves_a_card_on_each_device(self):
         for device, (width, kind) in DEVICES.items():

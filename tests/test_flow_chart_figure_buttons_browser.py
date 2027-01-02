@@ -525,6 +525,12 @@ class FlowChartFigureButtonsBrowserTest(unittest.TestCase):
                 self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
 
     def test_design_evidence_at_three_sizes(self):
+        def reopen(page, section, state):
+            page.goto(f"{SKETCH}#{state}")
+            page.reload()
+            wait_for_geist(page)
+            expect(section).to_be_visible()
+
         for width, height in SIZES:
             for state in STATES:
                 with self.subTest(width=width, state=state):
@@ -543,12 +549,25 @@ class FlowChartFigureButtonsBrowserTest(unittest.TestCase):
                         ],
                         target_selectors=["rect.node"],
                     )
-                    if state == "figure-buttons":
-                        capture_hover_pressed(page, self.figure(section, "Open positions"), "flow-chart-figure-buttons", "figure", width, height)
-                    if os.environ.get("EVIDENCE_DIR") and state == "figure-buttons-error":
-                        capture_hover_pressed(page, section.get_by_role("button", name="Try again"), "flow-chart-figure-buttons", "try-again", width, height)
-                    if os.environ.get("EVIDENCE_DIR") and state == "figure-buttons-many-items":
-                        capture_hover_pressed(page, section.get_by_role("button", name="Expand Other"), "flow-chart-figure-buttons", "expand-other", width, height)
+                    if os.environ.get("EVIDENCE_DIR"):
+                        if state == "figure-buttons":
+                            reopen(page, section, state)
+                            capture_hover_pressed(page, self.figure(section, "Open positions"), "flow-chart-figure-buttons", "figure", width, height)
+                            reopen(page, section, state)
+                            capture_hover_pressed(page, section.locator("path.band").first, "flow-chart-figure-buttons", "band", width, height)
+                            reopen(page, section, state)
+                            capture_hover_pressed(page, section.locator("rect.node").first, "flow-chart-figure-buttons", "node", width, height)
+                        if state == "figure-buttons-empty":
+                            capture_hover_pressed(page, section.get_by_role("button", name="Show last 12 months"), "flow-chart-figure-buttons", "show-last-12-months", width, height)
+                        if state == "figure-buttons-error":
+                            capture_hover_pressed(page, section.get_by_role("button", name="Try again"), "flow-chart-figure-buttons", "try-again", width, height)
+                        if state == "figure-buttons-many-items":
+                            capture_hover_pressed(page, section.get_by_role("button", name="Expand Other"), "flow-chart-figure-buttons", "expand-other", width, height)
+                            reopen(page, section, state)
+                            section.get_by_role("button", name="Expand Other").click()
+                            group_small = section.get_by_role("button", name="Group small")
+                            expect(group_small).to_be_visible()
+                            capture_hover_pressed(page, group_small, "flow-chart-figure-buttons", "group-small", width, height)
 
 
 if __name__ == "__main__":
