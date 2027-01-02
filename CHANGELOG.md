@@ -8,7 +8,7 @@
 
 ### Added
 
-- **Video player.** A new pattern in the new category "media". A person watches one video on a page and controls the play, the sound, the place in the video, the speed and the captions with the pointer or the keyboard. It has 28 states, with a small player, a full screen on a wide window and a layout for a phone. ([issue](https://github.com/asabirov/sketch-skill/issues/269), [PR](https://github.com/asabirov/sketch-skill/pull/293))
+- **Video player.** A new pattern in the new category "media". A person watches one video on a page and controls the play, the sound, the place in the video, the speed and the captions with the pointer or the keyboard. It has 36 states, with a small player, a full screen on a wide window, a layout for a phone and a frame for a video that is 9:16. The tall frame keeps its shape at each size, from a phone to a desktop, and the message of the link to the site of the video now covers no control. ([issue](https://github.com/asabirov/sketch-skill/issues/269), [PR](https://github.com/asabirov/sketch-skill/pull/293))
 
 ### Changed
 
